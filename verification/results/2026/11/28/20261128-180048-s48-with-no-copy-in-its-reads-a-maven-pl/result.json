@@ -1,0 +1,295 @@
+{
+  "$schema": "../../../../../schema/result.schema.json",
+  "schema": "verification-result/v1",
+  "id": "20261128-180048-s48-with-no-copy-in-its-reads-a-maven-pl",
+  "title": "S48 with no copy in its reads: a Maven plugin's closure comes through a readiness door in one fetch run",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 21m47s, peak 7.1 GiB (estimated 40m00s, 10.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (python3 verification/merged-pr-links/s01-s50/door-maven-war/) was held back 13m03s by its 4-CPU quota in 21m47s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/11/28/20261128-180048-s48-with-no-copy-in-its-reads-a-maven-pl.json",
+    "sha256": "0da437c83113971457a51088b7845809dd1c227406e4511b056a346b7fe800a3",
+    "spec": {
+      "$schema": "../../../../schema/job.schema.json",
+      "schema": "verification-job/v1",
+      "id": "20261128-180048-s48-with-no-copy-in-its-reads-a-maven-pl",
+      "title": "S48 with no copy in its reads: a Maven plugin's closure comes through a readiness door in one fetch run",
+      "description": "Gate 2 of the setup-as-a-tool brief. S48's delayed setup passes today only with a copy of the home's Maven repository declared under the operation's reads (maven-plugin-plugin 3.6.1 and what it needs, 282 artifacts), which each step lays into its empty home: no resolution fetched it, and by rounds none could, since Maven names one artifact a failure. Here the operation reads no such folder and copies nothing. It has a door for both tools of the task: the Gradle build resolves there, and the Maven that the build starts for its plugin's descriptor reads the door's settings in its home and asks there too. What stands for Maven Central is the same copy, read in full against its recorded digest and then served by the gate as a repository on the machine's loopback, with the pinned Maven distribution at its path; the second repository is a folder with every module the retained S cache holds, which has the BOM the base is laid without. One request in a throwaway repository with this checkout's pipeline: one fetch run, one offline run behind the closed door, then a consumer job that reads the four WARs with no network in an empty home, whose readbacks must be the committed ones. Three controls must be withheld with nothing published: a wrong digest for the pinned distribution, a plugin POM that is not what its checksum says, and the closure in no source. No outside source is allowed and none is asked. What it does not show: that Maven Central serves these bytes; the record lists every path the door would have asked it for.",
+      "kind": "real-world",
+      "capabilities": [
+        "jobs:readiness",
+        "jobs:resolution"
+      ],
+      "links": {
+        "examples": [
+          "635"
+        ],
+        "paths": [
+          "verification/merged-pr-links/s01-s50/door-maven-war/gate.py",
+          "verification/merged-pr-links/s01-s50/maven-war/replay.py",
+          "jobs/door.py",
+          "jobs/readiness.py"
+        ]
+      },
+      "expected": "exit 0: every check of the gate passed (gate.json lists each with what was seen): the stand-in is the recorded copy, the operation and the receipt name no folder of the home's Maven repository, ready after one fetch run and one offline run, the plugin and its closure fetched through the door each against its checksum, the BOM from the folder, nothing asked outside, the consumer's readbacks equal to the committed ones, and the three controls withheld",
+      "submitted": {
+        "at": "2026-11-28T18:00:48+00:00",
+        "session": "43b290ac-3fdc-4f32-8f05-45e7bcb78ce2",
+        "run": "single-setup-as-a-tool"
+      },
+      "requires": [
+        "java",
+        "javac",
+        "git",
+        "bwrap"
+      ],
+      "resources": {
+        "cpus": 4.0,
+        "memory": "10G",
+        "duration": "40m",
+        "timeout": "150m",
+        "notes": "The gate by rounds with the copy (20261128-134250) took 12m44s and 5.2 GiB: two rounds of 61 s and 262 s and a consumer. Here: a fetch run, an offline run and a consumer of about 262 s each, and three controls, two of which start the build."
+      },
+      "steps": [
+        {
+          "name": "python3 verification/merged-pr-links/s01-s50/door-maven-war/",
+          "run": "python3 verification/merged-pr-links/s01-s50/door-maven-war/gate.py --output verification/merged-pr-links/s01-s50/door-maven-war/gate.json",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/merged-pr-links/s01-s50/door-maven-war/gate.json"
+      ],
+      "supersedes": "20261128-174738-s48-with-no-copy-in-its-reads-a-maven-pl"
+    }
+  },
+  "sourceCommit": "acc86d0ec1b04302f7be27aee63ea35ab299b9d2",
+  "startedAt": "2026-11-28T18:01:35+00:00",
+  "finishedAt": "2026-11-28T18:23:32+00:00",
+  "wallSeconds": 1317.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2337741,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 16106127360,
+    "timeoutSeconds": 9000.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 10737418240,
+    "durationSeconds": 2400.0,
+    "notes": "The gate by rounds with the copy (20261128-134250) took 12m44s and 5.2 GiB: two rounds of 61 s and 262 s and a consumer. Here: a fetch run, an offline run and a consumer of about 262 s each, and three controls, two of which start the build."
+  },
+  "usage": {
+    "peakMemoryBytes": 7579049984,
+    "wallSeconds": 1307.7,
+    "cpuSeconds": 3277.6,
+    "memoryOfEstimate": 0.71,
+    "durationOfEstimate": 0.54
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "python3 verification/merged-pr-links/s01-s50/door-maven-war/",
+      "run": "python3 verification/merged-pr-links/s01-s50/door-maven-war/gate.py --output verification/merged-pr-links/s01-s50/door-maven-war/gate.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 9000.0,
+      "cancelled": false,
+      "wallSeconds": 1307.68,
+      "cpuSeconds": 3277.581,
+      "cpuThrottledSeconds": 783.655,
+      "peakMemoryBytes": 7579049984,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-python3-verification-merged-pr.log",
+        "lines": 35,
+        "bytes": 2893,
+        "sha256": "28aad6243c9b18c112c21454fb15a22b6a3bec78c787f816019cb457da2f1413",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "ok    the stand-in for Maven Central is the copy the earlier gate recorded, read in full against its digest before it is served",
+        "ok    the second repository is every module version the S cache holds, each file under the SHA-1 Gradle filed it by",
+        "ok    the operation declares no folder of the home's Maven repository, and no step copies one",
+        "ok    the request is one file, the operation under its key",
+        "      the runner is at work; the consumer needs a readiness nobody has resolved",
+        "ok    the unrelated job finished during the wait",
+        "ok    only the consumer waits, and the view says for what",
+        "ok    nothing was fetched or published before the admission",
+        "ok    one resolution job is written for the one request",
+        "      admitted 20261128-180153-resolve-47b63e9f495d-build-and-read-the",
+        "ok    readiness is established by one resolution job",
+        "ok    the resolution's offline run saw no network",
+        "ok    what was fetched is what the task asked for, each verified",
+        "ok    the base was laid without what the task has to ask for, and the receipt says so",
+        "ok    the consumer passed, once, after the resolution",
+        "ok    every step of the consumer ran with no network, shown by a probe",
+        "ok    the consumer ran on the bundle the receipt names",
+        "ok    the consumer's readbacks/parent.json is what verification/merged-pr-links/s01-s50/maven-war/parent.json records",
+        "ok    the consumer's readbacks/fix.json is what verification/merged-pr-links/s01-s50/maven-war/fix.json records",
+        "ok    ready after two starts of the task: one fetch run, and one offline run that asked for nothing more",
+        "ok    in the fetch run the door was the one thing that answered, shown from inside",
+        "ok    the plugin's closure came through the door in the one fetch run: the plugin and what it needs, each against the checksum beside it",
+        "ok    the BOM the base is laid without came through the door from the folder",
+        "ok    nothing was asked of a repository outside the machine, and nothing unverified was served",
+        "ok    the offline run asked the same door, closed, and it is what made the request ready",
+        "ok    the receipt names nothing of the home's Maven repository among what the task reads",
+        "ok    the consumer's job ran behind a closed door of its own, with Maven's settings for it",
+        "      control wrong-maven-digest: a resolution that must be withheld (digest-mismatch)",
+        "ok    control wrong-maven-digest: readiness is withheld at the fetch stage (digest-mismatch), and nothing is published",
+        "      control an-artifact-that-is-not-what-its-checksum-says: a resolution that must be withheld (digest-mismatch)",
+        "ok    control an-artifact-that-is-not-what-its-checksum-says: readiness is withheld at the fetch stage (digest-mismatch), and nothing is published",
+        "      control the-closure-in-no-source: a resolution that must be withheld (absent)",
+        "ok    control the-closure-in-no-source: readiness is withheld at the fetch stage (absent), and nothing is published",
+        "",
+        "28 of 28 checks passed"
+      ],
+      "expectExit": [
+        0
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/merged-pr-links/s01-s50/door-maven-war/gate.json",
+      "change": "added",
+      "bytes": 430821,
+      "sha256": "aee60781a21193c0391e597d4dca571a3b19ada0a28362e8ce43d0052d133c1c",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-11-28T18:24:09+00:00",
+    "applied": [
+      "verification/merged-pr-links/s01-s50/door-maven-war/gate.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "b91a81044c49c9d01db99640e5c5f00704ce42a3af9d1b0c7cd6a9001d092662"
+  },
+  "attempt": {
+    "id": "20261128-180048-s48-with-no-copy-in-its-reads-a-maven-pl.001.aa468f",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261128-180048-s48-with-no-copy-in-its-reads-a-maven-pl/001-aa468f",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 9.1,
+  "declared": [
+    {
+      "path": "verification/merged-pr-links/s01-s50/door-maven-war/gate.json",
+      "required": false,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261128-180048-s48-with-no-copy-in-its-reads-a-maven-pl.001.aa468f"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 47.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 1317.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 9.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1307.7,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 3277.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)"
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261128T182332Z-4865996e830e8756",
+      "outputs": "20261128T182332Z-51580243418886c1",
+      "diff": "20261128T182332Z-5376918a79a7ecab"
+    }
+  }
+}
