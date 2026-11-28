@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-11-28T20:22:13.967Z",
-  "duration_seconds": 1133687,
+  "ended": "2026-11-28T20:33:41.755Z",
+  "duration_seconds": 1134375,
   "stats": {
-    "turns": 1928,
-    "api_calls": 8081,
-    "tool_calls": 7043,
+    "turns": 1929,
+    "api_calls": 8086,
+    "tool_calls": 7046,
     "tool_errors": 75,
     "compactions": 19,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 20160,
-      "output_tokens": 3228680,
-      "cache_read_input_tokens": 2540082051,
-      "cache_creation_input_tokens": 10714867
+      "input_tokens": 20172,
+      "output_tokens": 3229541,
+      "cache_read_input_tokens": 2541384802,
+      "cache_creation_input_tokens": 10717097
     }
   },
   "tools": {
-    "Bash": 6749,
+    "Bash": 6752,
     "SendMessage": 135,
     "Edit": 42,
     "ToolSearch": 28,
@@ -352,24 +352,24 @@
     {
       "index": 19,
       "started": "2026-11-27T20:35:39.144Z",
-      "ended": "2026-11-28T20:22:13.967Z",
-      "turns": 57,
-      "api_calls": 275,
+      "ended": "2026-11-28T20:33:41.755Z",
+      "turns": 58,
+      "api_calls": 280,
       "usage": {
-        "input_tokens": 686,
-        "output_tokens": 75617,
-        "cache_read_input_tokens": 46068038,
-        "cache_creation_input_tokens": 525733
+        "input_tokens": 698,
+        "output_tokens": 76478,
+        "cache_read_input_tokens": 47370789,
+        "cache_creation_input_tokens": 527963
       },
-      "peak_context_tokens": 259563
+      "peak_context_tokens": 261793
     }
   ],
   "log": {
-    "sha256": "e17c399777bfca8962d9abfd22e297d57761fa819fb7866d5a479a6ad74dddc2",
-    "bytes": 121371151,
-    "lines": 71246,
-    "gzip_bytes": 18646999,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/e17c399777bfca8962d9abfd22e297d57761fa819fb7866d5a479a6ad74dddc2.jsonl.gz"
+    "sha256": "7cd2907ab93577555533e84cb270ae03d18a8608582bbeb24609fddfde37d99b",
+    "bytes": 121412998,
+    "lines": 71290,
+    "gzip_bytes": 18652323,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/7cd2907ab93577555533e84cb270ae03d18a8608582bbeb24609fddfde37d99b.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -18415,11 +18415,19 @@
     },
     {
       "change_id": "pouorkmwyluuunxomzmtzsuyytvxxkzl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "5f5e6a7078e59365ccf18fb92903e6e626625b10",
+      "immutable": true,
       "summary": "Let the queue run on from setup-as-a-tool to the door's online follow-up",
       "body": "At the user's word (relayed by the advisor), setup-as-a-tool's holdAfter is cleared, so the door's online follow-up (entry 31) starts on its own once setup-as-a-tool lands. Entry 31 keeps holdAfter=yes, so the queue holds before preservation; its step-1 forecast is approved by the watcher under the user's delegation before case 1 is admitted.",
       "log_sha256": "e17c399777bfca8962d9abfd22e297d57761fa819fb7866d5a479a6ad74dddc2"
+    },
+    {
+      "change_id": "mppxzppyuzoqqlmvpuzxppzzytxslosk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261128-193627-the-acceptance-sample-of-setup-as-a-tool: passed: 1 passed step(s) in 57m53s, peak 24.0 GiB (estimated 1h15m, 16.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the setup-as-a-tool run, which keeps the queue while the run is under way.",
+      "log_sha256": "7cd2907ab93577555533e84cb270ae03d18a8608582bbeb24609fddfde37d99b"
     }
   ],
   "logs": {
@@ -21842,6 +21850,12 @@
       "lines": 25599,
       "gzip_bytes": 8454495,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/7cb00a5c2c05f4ee5ca7bc41dffb352c72798b387c4dad8bd7f6835e80c6a476.jsonl.gz"
+    },
+    "7cd2907ab93577555533e84cb270ae03d18a8608582bbeb24609fddfde37d99b": {
+      "bytes": 121412998,
+      "lines": 71290,
+      "gzip_bytes": 18652323,
+      "url": null
     },
     "7d50e475f7e837c36ebb2002d61581cee3dccd32821ede071f29704a26d1ddeb": {
       "bytes": 27309688,

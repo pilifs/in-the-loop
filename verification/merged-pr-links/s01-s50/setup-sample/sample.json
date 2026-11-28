@@ -1,0 +1,3697 @@
+{
+  "schema": "itl-s-setup-sample/v1",
+  "startedAt": "2026-11-28T19:37:14+00:00",
+  "work": "/home/filip/.cache/in-the-loop/readiness-gates/20261128T193714Z-setup-sample",
+  "asked": {
+    "pins": [
+      "S11",
+      "S01",
+      "S46",
+      "S03",
+      "S15"
+    ],
+    "released": [
+      "S16"
+    ],
+    "firstPass": [
+      "S01",
+      "S02",
+      "S08",
+      "S11",
+      "S15",
+      "S25",
+      "S42",
+      "S46"
+    ]
+  },
+  "settings": {
+    "workers": 3,
+    "cpus": 12.0,
+    "memory": "23G",
+    "fetch_allow": []
+  },
+  "reusedFrom20261127": [
+    "scripts/cases.tsv (each case's jar projects and landed test classes)",
+    "scripts/*.init.gradle (the batch's init scripts)"
+  ],
+  "byRounds": {
+    "record": "verification/results/2026/11/28/20261128-023835-replay-eight-of-the-s-batch-s-first-setu/outputs/verification/merged-pr-links/s01-s50/setup-control/control.json",
+    "summary": {
+      "cases": 8,
+      "outcomes": {
+        "ready, and its job passed": 6,
+        "ready, and its job failed on the transplant alone": 2
+      },
+      "history": {
+        "first": {
+          "passed": 0,
+          "failed": 8
+        },
+        "rerun": {
+          "passed": 6,
+          "failed": 1
+        },
+        "third": {
+          "passed": 0,
+          "failed": 0
+        }
+      },
+      "consumerJobsThatFailedForWantOfAnInput": 0,
+      "rounds": {
+        "ofReady": [
+          1,
+          6,
+          6,
+          6,
+          6,
+          11,
+          11,
+          13
+        ],
+        "median": 6.0,
+        "max": 13,
+        "all": 60
+      },
+      "offlineSeconds": {
+        "roundsThatFailed": 5858.7,
+        "roundsThatPassed": 1001.9,
+        "consumerJobs": 1772.0
+      },
+      "fetch": {
+        "files": 676,
+        "bytes": 162388110,
+        "seconds": 4.8,
+        "reusedFiles": 296,
+        "reusedBytes": 57487195
+      },
+      "elapsedSeconds": 3088.8,
+      "firstResultSeconds": 1645.6,
+      "view": {
+        "unit": "jobs",
+        "of": 16,
+        "byState": {
+          "finished": 16
+        },
+        "drillDown": "jobs[].state; `view --state STATE` lists the rows"
+      }
+    }
+  },
+  "fullMirror": {
+    "modules": 4157,
+    "files": 8120,
+    "bytes": 3081687696,
+    "misfiled": []
+  },
+  "lateMirror": {
+    "modules": 1398,
+    "files": 2879,
+    "bytes": 902749917,
+    "misfiled": []
+  },
+  "pinSeconds": 8.1,
+  "elapsedSeconds": 3463.4,
+  "parts": {
+    "pins": {
+      "batch": "s-sample-pins",
+      "request": "verification/setups/s-sample-pins/request.json",
+      "check": {
+        "batch": "s-sample-pins",
+        "folder": "verification/setups/s-sample-pins",
+        "cases": 7,
+        "tasks": [
+          "S11-landed-tests (tests-run)",
+          "S01-landed-tests (tests-run)",
+          "S46-landed-tests (tests-run)",
+          "S03-landed-tests (tests-run)",
+          "S15-landed-tests (tests-run)"
+        ],
+        "released": [
+          "S16"
+        ],
+        "resolveFrom": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/"
+        ],
+        "tools": [
+          "jdk-8.0.512.0+9-tem",
+          "jdk-11.0.33.0+10-tem",
+          "jdk-17.0.21.0+9-tem",
+          "jdk-21.0.13.0+9-tem",
+          "jdk-25.0.5.0+8-tem",
+          "gradle-9.5.0",
+          "gradle-9.6.1",
+          "gradle-9.7.0",
+          "gradle-9.8.1"
+        ],
+        "writes": [
+          "verification/setups/s-sample-pins/pin.manifest.json",
+          "verification/setups/s-sample-pins/pins.json (the pin job)",
+          "verification/setups/s-sample-pins/input-lock.json",
+          "verification/setups/s-sample-pins/tasks.manifest.json",
+          "verification/readiness/KEY.json (an operation a task)",
+          "verification/setups/s-sample-pins/setup-record.json",
+          "verification/setups/s-sample-pins/setup-record.md"
+        ]
+      },
+      "pinJobs": [
+        {
+          "row": "pin",
+          "job": "20261128-190000-s-sample-pins-pin-pin-3f077437",
+          "state": "finished",
+          "status": "passed"
+        },
+        {
+          "row": "released-S16",
+          "job": "20261128-190000-s-sample-pins-pin-released-s16-38c99cfd",
+          "state": "finished",
+          "status": "failed"
+        }
+      ],
+      "lock": {
+        "state": "pinned",
+        "entries": 24,
+        "signatures": {
+          "missing": 13,
+          "verified": 1
+        },
+        "gradle": [
+          {
+            "id": "tool:gradle-9.5.0",
+            "kind": "gradle-distribution",
+            "pinnedBy": [
+              "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.5.0-bin.zip.sha256"
+            ],
+            "sha256": "553c78f50dafcd54d65b9a444649057857469edf836431389695608536d6b746",
+            "buildPins": false
+          },
+          {
+            "id": "tool:gradle-9.6.1",
+            "kind": "gradle-distribution",
+            "pinnedBy": [
+              "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.6.1-bin.zip.sha256"
+            ],
+            "sha256": "9c0f7faeeb306cb14e4279a3e084ca6b596894089a0638e68a07c945a32c9e14",
+            "buildPins": false
+          },
+          {
+            "id": "tool:gradle-9.7.0",
+            "kind": "gradle-distribution",
+            "pinnedBy": [
+              "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.7.0-bin.zip.sha256"
+            ],
+            "sha256": "84fbba45c7f4c64abc77460e1c00f541e9f960e3c7ed2538f1ede19eacd873ae",
+            "buildPins": false
+          },
+          {
+            "id": "tool:gradle-9.8.1",
+            "kind": "gradle-distribution",
+            "pinnedBy": [
+              "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.8.1-bin.zip.sha256"
+            ],
+            "sha256": "dce76f55f8e251a3a1f130eb120f30b3d271de2b76c9b0729d316b5a1b6dc01f",
+            "buildPins": false
+          }
+        ],
+        "released": [],
+        "signed": {
+          "case": "S49",
+          "signatures": {
+            "fix": {
+              "state": "verified",
+              "kind": "ssh",
+              "key": "SHA256:fkadyCND612Zf0knDkZ/CX1/PIyMWDw/ASqDRfn/drk",
+              "signer": "setup-label-mhalbritter",
+              "by": "ssh-keygen -Y verify with allowed_signers of the batch's keys"
+            },
+            "parent": {
+              "state": "missing"
+            }
+          }
+        }
+      },
+      "record": {
+        "ready": 5,
+        "withheld": [
+          {
+            "case": "S16",
+            "task": "released inputs",
+            "stage": "match",
+            "outcome": "no-match",
+            "why": "no candidate release holds every changed main source file of the revision byte for byte: org.springframework.boot:spring-boot,spring-boot-autoconfigure,spring-boot-test,spring-boot-test-autoconfigure:2.0.0.M3 3 of 11 (partial); org.springframework.boot:spring-boot,spring-boot-autoconfigure,spring-boot-test,spring-boot-test-autoconfigure:2.0.0.M2 0 of 11 (no-match). Whether the nearest one is used all the same, with the pin's own changed files compiled against it, is a judgment call to record: it is then evidence about those files on that release's other classes, not a released input"
+          }
+        ],
+        "judgments": 1,
+        "mayRelyOn": 7,
+        "mayNotRelyOn": 14
+      }
+    },
+    "first-pass": {
+      "batch": "s-sample-first-pass",
+      "request": "verification/setups/s-sample-first-pass/request.json",
+      "check": {
+        "batch": "s-sample-first-pass",
+        "folder": "verification/setups/s-sample-first-pass",
+        "cases": 8,
+        "tasks": [
+          "S01-landed-tests (tests-run)",
+          "S02-landed-tests (tests-run)",
+          "S08-landed-tests (tests-run)",
+          "S11-landed-tests (tests-run)",
+          "S15-landed-tests (tests-run)",
+          "S25-landed-tests (tests-run)",
+          "S42-landed-tests (tests-run)",
+          "S46-landed-tests (tests-run)"
+        ],
+        "released": [],
+        "resolveFrom": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-setup-mirror/"
+        ],
+        "tools": [
+          "jdk-8.0.512.0+9-tem",
+          "jdk-11.0.33.0+10-tem",
+          "jdk-17.0.21.0+9-tem",
+          "jdk-21.0.13.0+9-tem",
+          "jdk-25.0.5.0+8-tem",
+          "gradle-9.6.1",
+          "gradle-9.7.0",
+          "gradle-9.8.1",
+          "gradle-9.9.2"
+        ],
+        "writes": [
+          "verification/setups/s-sample-first-pass/pin.manifest.json",
+          "verification/setups/s-sample-first-pass/pins.json (the pin job)",
+          "verification/setups/s-sample-first-pass/input-lock.json",
+          "verification/setups/s-sample-first-pass/tasks.manifest.json",
+          "verification/readiness/KEY.json (an operation a task)",
+          "verification/setups/s-sample-first-pass/setup-record.json",
+          "verification/setups/s-sample-first-pass/setup-record.md"
+        ]
+      },
+      "pinJobs": [
+        {
+          "row": "pin",
+          "job": "20261128-190000-s-sample-first-pass-pin-3e99e1b1",
+          "state": "finished",
+          "status": "passed"
+        }
+      ],
+      "lock": {
+        "state": "pinned",
+        "entries": 26,
+        "signatures": {
+          "missing": 16
+        },
+        "gradle": [
+          {
+            "id": "tool:gradle-9.6.1",
+            "kind": "gradle-distribution",
+            "pinnedBy": [
+              "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.6.1-bin.zip.sha256"
+            ],
+            "sha256": "9c0f7faeeb306cb14e4279a3e084ca6b596894089a0638e68a07c945a32c9e14",
+            "buildPins": false
+          },
+          {
+            "id": "tool:gradle-9.7.0",
+            "kind": "gradle-distribution",
+            "pinnedBy": [
+              "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.7.0-bin.zip.sha256"
+            ],
+            "sha256": "84fbba45c7f4c64abc77460e1c00f541e9f960e3c7ed2538f1ede19eacd873ae",
+            "buildPins": false
+          },
+          {
+            "id": "tool:gradle-9.8.1",
+            "kind": "gradle-distribution",
+            "pinnedBy": [
+              "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.8.1-bin.zip.sha256"
+            ],
+            "sha256": "dce76f55f8e251a3a1f130eb120f30b3d271de2b76c9b0729d316b5a1b6dc01f",
+            "buildPins": false
+          },
+          {
+            "id": "tool:gradle-9.9.2",
+            "kind": "gradle-distribution",
+            "pinnedBy": [
+              "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.9.2-bin.zip.sha256"
+            ],
+            "sha256": "971fcd7150ca4ba04852c0b2ca0d2d0ab9468e14b03473eab19528809914c76b",
+            "buildPins": false
+          }
+        ],
+        "released": []
+      },
+      "record": {
+        "ready": 8,
+        "withheld": [],
+        "judgments": 1,
+        "mayRelyOn": 9,
+        "mayNotRelyOn": 16
+      }
+    }
+  },
+  "rows": [
+    {
+      "case": "S11",
+      "part": "pins",
+      "level": "tests-run",
+      "state": "ready",
+      "then": {
+        "first": {
+          "job": "20261127-091101-setup-build-spring-boot-51867-s11-at-bot",
+          "status": "failed",
+          "steps": [
+            "failed",
+            "failed",
+            "failed",
+            "passed"
+          ],
+          "seconds": 234.1
+        },
+        "rerun": {
+          "job": "20261127-110820-setup-build-spring-boot-51867-s11-at-bot",
+          "status": "failed",
+          "steps": [
+            "passed",
+            "passed",
+            "failed",
+            "passed"
+          ],
+          "seconds": 379.4
+        }
+      },
+      "byRounds": null,
+      "key": "63d832210636be1858588800d3c775b8b5d701b05c99a7fc56801129d64d2dce",
+      "stage": null,
+      "outcome": "ready",
+      "why": null,
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "toolStarts": {
+        "perStart": 2,
+        "fetchRun": 2,
+        "offline": 2,
+        "perPin": 2
+      },
+      "seconds": {
+        "fetchRun": 148.2,
+        "offline": [
+          142.3
+        ]
+      },
+      "fetch": {
+        "files": 940,
+        "bytes": 325511835,
+        "seconds": 4.786,
+        "reused": 593,
+        "reusedBytes": 141062538,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 946,
+          "outside": 0
+        }
+      },
+      "door": {
+        "requests": 947,
+        "paths": 946,
+        "served": {
+          "held": 0,
+          "staged": 0,
+          "upstream": 940,
+          "unverified": 0
+        },
+        "unverifiable": [],
+        "refused": [],
+        "notFound": 6
+      },
+      "upstream": {
+        "asked": 946,
+        "fetched": 347,
+        "reused": 593,
+        "absent": 6
+      },
+      "outside": [],
+      "offlineDoor": [
+        {
+          "paths": 946,
+          "held": 0,
+          "staged": 940,
+          "notFound": 6
+        }
+      ],
+      "testsExecuted": 41,
+      "lockEntries": [
+        "revision:spring-boot@ab8d5266fbf617b1462d60f5bba5ade2d0f6302d",
+        "revision:spring-boot@b00a873c002d3e5f6edf4cc58313030855ec86cd",
+        "tool:gradle-9.7.0",
+        "tool:jdk-11.0.33.0+10-tem",
+        "tool:jdk-17.0.21.0+9-tem",
+        "tool:jdk-21.0.13.0+9-tem",
+        "tool:jdk-25.0.5.0+8-tem",
+        "tool:jdk-8.0.512.0+9-tem"
+      ],
+      "warnings": [],
+      "shown": {
+        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away",
+        "openDoor": true,
+        "closedDoor": true,
+        "processes": 2,
+        "sockets": []
+      },
+      "doorAsked": {
+        "questions": 946,
+        "outside": 0
+      },
+      "roundsAsked": [],
+      "resolution": {
+        "job": "20261128-193732-resolve-63d832210636-build-s11-s-jar-pro",
+        "status": "passed",
+        "usage": {
+          "peakMemoryBytes": 572370944,
+          "wallSeconds": 292.6,
+          "cpuSeconds": 8.8,
+          "memoryOfEstimate": 0.08,
+          "durationOfEstimate": 0.11
+        },
+        "timing": {
+          "queueWait": {
+            "seconds": 962.0,
+            "state": "measured"
+          },
+          "elapsed": {
+            "seconds": 292.0,
+            "state": "measured"
+          }
+        }
+      },
+      "job": {
+        "id": "20261128-190000-s-sample-pins-s11-landed-tests-e36ff591",
+        "status": "failed",
+        "steps": [
+          {
+            "name": "fix",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 97.107,
+            "tests": 23
+          },
+          {
+            "name": "parent",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 49.272,
+            "tests": null
+          },
+          {
+            "name": "transplant",
+            "status": "failed",
+            "exitCode": 1,
+            "seconds": 47.452,
+            "tests": null
+          }
+        ],
+        "seconds": 193.831,
+        "failedOn": [
+          "transplant"
+        ],
+        "outcome": "failed on the transplant alone"
+      }
+    },
+    {
+      "case": "S01",
+      "part": "pins",
+      "level": "tests-run",
+      "state": "ready",
+      "then": {
+        "first": {
+          "job": "20261127-091100-setup-build-spring-boot-52125-s01-at-bot",
+          "status": "failed",
+          "steps": [
+            "failed",
+            "failed",
+            "failed",
+            "passed"
+          ],
+          "seconds": 331.7
+        },
+        "rerun": {
+          "job": "20261127-110819-setup-build-spring-boot-52125-s01-at-bot",
+          "status": "passed",
+          "steps": [
+            "passed",
+            "passed",
+            "passed",
+            "passed"
+          ],
+          "seconds": 358.4
+        }
+      },
+      "byRounds": null,
+      "key": "3b12386cc72f3e890fdb0b8fbd7476c65a18dec91d76b02875fb54202e28ca47",
+      "stage": null,
+      "outcome": "ready",
+      "why": null,
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "toolStarts": {
+        "perStart": 2,
+        "fetchRun": 2,
+        "offline": 2,
+        "perPin": 2
+      },
+      "seconds": {
+        "fetchRun": 157.3,
+        "offline": [
+          152.8
+        ]
+      },
+      "fetch": {
+        "files": 939,
+        "bytes": 318777235,
+        "seconds": 3.618,
+        "reused": 699,
+        "reusedBytes": 254628880,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 979,
+          "outside": 0
+        }
+      },
+      "door": {
+        "requests": 1097,
+        "paths": 979,
+        "served": {
+          "held": 0,
+          "staged": 0,
+          "upstream": 939,
+          "unverified": 0
+        },
+        "unverifiable": [],
+        "refused": [],
+        "notFound": 40
+      },
+      "upstream": {
+        "asked": 979,
+        "fetched": 240,
+        "reused": 699,
+        "absent": 40
+      },
+      "outside": [],
+      "offlineDoor": [
+        {
+          "paths": 979,
+          "held": 0,
+          "staged": 939,
+          "notFound": 40
+        }
+      ],
+      "testsExecuted": 41,
+      "lockEntries": [
+        "revision:spring-boot@d3c0359e0196e9d604a65e6ff677d114cc270a0f",
+        "revision:spring-boot@e664baa4001e2a12cfd292771f63d747d86b831f",
+        "tool:gradle-9.8.1",
+        "tool:jdk-11.0.33.0+10-tem",
+        "tool:jdk-17.0.21.0+9-tem",
+        "tool:jdk-21.0.13.0+9-tem",
+        "tool:jdk-25.0.5.0+8-tem",
+        "tool:jdk-8.0.512.0+9-tem"
+      ],
+      "warnings": [],
+      "shown": {
+        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away",
+        "openDoor": true,
+        "closedDoor": true,
+        "processes": 2,
+        "sockets": []
+      },
+      "doorAsked": {
+        "questions": 979,
+        "outside": 0
+      },
+      "roundsAsked": [],
+      "resolution": {
+        "job": "20261128-193732-resolve-3b12386cc72f-build-s01-s-jar-pro",
+        "status": "passed",
+        "usage": {
+          "peakMemoryBytes": 443658240,
+          "wallSeconds": 312.1,
+          "cpuSeconds": 8.2,
+          "memoryOfEstimate": 0.06,
+          "durationOfEstimate": 0.12
+        },
+        "timing": {
+          "queueWait": {
+            "seconds": 251.0,
+            "state": "measured"
+          },
+          "elapsed": {
+            "seconds": 312.0,
+            "state": "measured"
+          }
+        }
+      },
+      "job": {
+        "id": "20261128-190000-s-sample-pins-s01-landed-tests-e0485fe2",
+        "status": "passed",
+        "steps": [
+          {
+            "name": "fix",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 92.672,
+            "tests": 21
+          },
+          {
+            "name": "parent",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 48.24,
+            "tests": null
+          },
+          {
+            "name": "transplant",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 47.854,
+            "tests": null
+          }
+        ],
+        "seconds": 188.766,
+        "failedOn": [],
+        "outcome": "passed"
+      }
+    },
+    {
+      "case": "S46",
+      "part": "pins",
+      "level": "tests-run",
+      "state": "ready",
+      "then": {
+        "first": {
+          "job": "20261127-091105-setup-build-spring-boot-51653-s46-at-bot",
+          "status": "failed",
+          "steps": [
+            "passed",
+            "passed",
+            "failed",
+            "passed"
+          ],
+          "seconds": 332.6
+        }
+      },
+      "byRounds": null,
+      "key": "3246b03c16ee3effb2d485a61aae87c0077942173e4254cd6d6342ae47216a82",
+      "stage": null,
+      "outcome": "ready",
+      "why": null,
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "toolStarts": {
+        "perStart": 2,
+        "fetchRun": 2,
+        "offline": 2,
+        "perPin": 2
+      },
+      "seconds": {
+        "fetchRun": 122.3,
+        "offline": [
+          124.9
+        ]
+      },
+      "fetch": {
+        "files": 534,
+        "bytes": 165441906,
+        "seconds": 4.02,
+        "reused": 181,
+        "reusedBytes": 51555117,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 540,
+          "outside": 0
+        }
+      },
+      "door": {
+        "requests": 541,
+        "paths": 540,
+        "served": {
+          "held": 0,
+          "staged": 0,
+          "upstream": 534,
+          "unverified": 0
+        },
+        "unverifiable": [],
+        "refused": [],
+        "notFound": 6
+      },
+      "upstream": {
+        "asked": 540,
+        "fetched": 353,
+        "reused": 181,
+        "absent": 6
+      },
+      "outside": [],
+      "offlineDoor": [
+        {
+          "paths": 540,
+          "held": 0,
+          "staged": 534,
+          "notFound": 6
+        }
+      ],
+      "testsExecuted": 17,
+      "lockEntries": [
+        "revision:spring-boot@59379ae449f15a6d17a333f5505941f4165ab3b2",
+        "revision:spring-boot@c966eca3e7467c2524df980aa52bac517b59a40b",
+        "tool:gradle-9.7.0",
+        "tool:jdk-11.0.33.0+10-tem",
+        "tool:jdk-17.0.21.0+9-tem",
+        "tool:jdk-21.0.13.0+9-tem",
+        "tool:jdk-25.0.5.0+8-tem",
+        "tool:jdk-8.0.512.0+9-tem"
+      ],
+      "warnings": [],
+      "shown": {
+        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away",
+        "openDoor": true,
+        "closedDoor": true,
+        "processes": 2,
+        "sockets": []
+      },
+      "doorAsked": {
+        "questions": 540,
+        "outside": 0
+      },
+      "roundsAsked": [],
+      "resolution": {
+        "job": "20261128-193732-resolve-3246b03c16ee-build-s46-s-jar-pro",
+        "status": "passed",
+        "usage": {
+          "peakMemoryBytes": 494129152,
+          "wallSeconds": 249.2,
+          "cpuSeconds": 7.6,
+          "memoryOfEstimate": 0.07,
+          "durationOfEstimate": 0.09
+        },
+        "timing": {
+          "queueWait": {
+            "seconds": 1.0,
+            "state": "measured"
+          },
+          "elapsed": {
+            "seconds": 249.0,
+            "state": "measured"
+          }
+        }
+      },
+      "job": {
+        "id": "20261128-190000-s-sample-pins-s46-landed-tests-77aa2107",
+        "status": "failed",
+        "steps": [
+          {
+            "name": "fix",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 80.058,
+            "tests": 9
+          },
+          {
+            "name": "parent",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 38.03,
+            "tests": null
+          },
+          {
+            "name": "transplant",
+            "status": "failed",
+            "exitCode": 1,
+            "seconds": 36.449,
+            "tests": null
+          }
+        ],
+        "seconds": 154.537,
+        "failedOn": [
+          "transplant"
+        ],
+        "outcome": "failed on the transplant alone"
+      }
+    },
+    {
+      "case": "S03",
+      "part": "pins",
+      "level": "tests-run",
+      "state": "ready",
+      "then": {
+        "first": {
+          "job": "20261127-091101-setup-build-spring-boot-50773-s03-at-bot",
+          "status": "failed",
+          "steps": [
+            "failed",
+            "failed",
+            "failed",
+            "passed"
+          ],
+          "seconds": 333.1
+        },
+        "rerun": {
+          "job": "20261127-110819-setup-build-spring-boot-50773-s03-at-bot",
+          "status": "passed",
+          "steps": [
+            "passed",
+            "passed",
+            "passed",
+            "passed"
+          ],
+          "seconds": 391.9
+        }
+      },
+      "byRounds": null,
+      "key": "fe651fd9c82eab6ec69949860ae543a38d842a58da324f720f9ebab7c6560d06",
+      "stage": null,
+      "outcome": "ready",
+      "why": null,
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "toolStarts": {
+        "perStart": 2,
+        "fetchRun": 2,
+        "offline": 2,
+        "perPin": 2
+      },
+      "seconds": {
+        "fetchRun": 160.3,
+        "offline": [
+          153.7
+        ]
+      },
+      "fetch": {
+        "files": 917,
+        "bytes": 303795897,
+        "seconds": 4.198,
+        "reused": 587,
+        "reusedBytes": 127146979,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 923,
+          "outside": 0
+        }
+      },
+      "door": {
+        "requests": 924,
+        "paths": 923,
+        "served": {
+          "held": 0,
+          "staged": 0,
+          "upstream": 917,
+          "unverified": 0
+        },
+        "unverifiable": [],
+        "refused": [],
+        "notFound": 6
+      },
+      "upstream": {
+        "asked": 923,
+        "fetched": 330,
+        "reused": 587,
+        "absent": 6
+      },
+      "outside": [],
+      "offlineDoor": [
+        {
+          "paths": 923,
+          "held": 0,
+          "staged": 917,
+          "notFound": 6
+        }
+      ],
+      "testsExecuted": 92,
+      "lockEntries": [
+        "revision:spring-boot@f71e7977614682ced49221321a38bb5cb18bc938",
+        "revision:spring-boot@fe554ff822bf48ee9b04fbc511f54332aa2ca10b",
+        "tool:gradle-9.5.0",
+        "tool:jdk-11.0.33.0+10-tem",
+        "tool:jdk-17.0.21.0+9-tem",
+        "tool:jdk-21.0.13.0+9-tem",
+        "tool:jdk-25.0.5.0+8-tem",
+        "tool:jdk-8.0.512.0+9-tem"
+      ],
+      "warnings": [],
+      "shown": {
+        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away",
+        "openDoor": true,
+        "closedDoor": true,
+        "processes": 2,
+        "sockets": []
+      },
+      "doorAsked": {
+        "questions": 923,
+        "outside": 0
+      },
+      "roundsAsked": [],
+      "resolution": {
+        "job": "20261128-193732-resolve-fe651fd9c82e-build-s03-s-jar-pro",
+        "status": "passed",
+        "usage": {
+          "peakMemoryBytes": 521822208,
+          "wallSeconds": 316.2,
+          "cpuSeconds": 8.1,
+          "memoryOfEstimate": 0.07,
+          "durationOfEstimate": 0.12
+        },
+        "timing": {
+          "queueWait": {
+            "seconds": 1904.0,
+            "state": "measured"
+          },
+          "elapsed": {
+            "seconds": 316.0,
+            "state": "measured"
+          }
+        }
+      },
+      "job": {
+        "id": "20261128-190000-s-sample-pins-s03-landed-tests-0036410a",
+        "status": "passed",
+        "steps": [
+          {
+            "name": "fix",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 106.3,
+            "tests": 47
+          },
+          {
+            "name": "parent",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 55.251,
+            "tests": null
+          },
+          {
+            "name": "transplant",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 55.448,
+            "tests": null
+          }
+        ],
+        "seconds": 216.999,
+        "failedOn": [],
+        "outcome": "passed"
+      }
+    },
+    {
+      "case": "S15",
+      "part": "pins",
+      "level": "tests-run",
+      "state": "ready",
+      "then": {
+        "first": {
+          "job": "20261127-091102-setup-build-spring-boot-50886-s15-at-bot",
+          "status": "failed",
+          "steps": [
+            "failed",
+            "failed",
+            "failed",
+            "passed"
+          ],
+          "seconds": 216.0
+        },
+        "rerun": {
+          "job": "20261127-110820-setup-build-spring-boot-50886-s15-at-bot",
+          "status": "passed",
+          "steps": [
+            "passed",
+            "passed",
+            "passed",
+            "passed"
+          ],
+          "seconds": 413.4
+        }
+      },
+      "byRounds": null,
+      "key": "0df018d00c63f4a2f7a945d48f80e12122749d68fa5302cdb3182125ad3838c7",
+      "stage": null,
+      "outcome": "ready",
+      "why": null,
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "toolStarts": {
+        "perStart": 2,
+        "fetchRun": 2,
+        "offline": 2,
+        "perPin": 2
+      },
+      "seconds": {
+        "fetchRun": 186.8,
+        "offline": [
+          177.7
+        ]
+      },
+      "fetch": {
+        "files": 1303,
+        "bytes": 489856357,
+        "seconds": 15.001,
+        "reused": 83,
+        "reusedBytes": 16517106,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 1309,
+          "outside": 0
+        }
+      },
+      "door": {
+        "requests": 1310,
+        "paths": 1309,
+        "served": {
+          "held": 0,
+          "staged": 0,
+          "upstream": 1303,
+          "unverified": 0
+        },
+        "unverifiable": [],
+        "refused": [],
+        "notFound": 6
+      },
+      "upstream": {
+        "asked": 1309,
+        "fetched": 1220,
+        "reused": 83,
+        "absent": 6
+      },
+      "outside": [],
+      "offlineDoor": [
+        {
+          "paths": 1309,
+          "held": 0,
+          "staged": 1303,
+          "notFound": 6
+        }
+      ],
+      "testsExecuted": 59,
+      "lockEntries": [
+        "revision:spring-boot@39c87d595e24091a4966be36404c87d0dffab9a7",
+        "revision:spring-boot@e1a1e1be824c1720aad9817388394fe55e89e189",
+        "tool:gradle-9.6.1",
+        "tool:jdk-11.0.33.0+10-tem",
+        "tool:jdk-17.0.21.0+9-tem",
+        "tool:jdk-21.0.13.0+9-tem",
+        "tool:jdk-25.0.5.0+8-tem",
+        "tool:jdk-8.0.512.0+9-tem"
+      ],
+      "warnings": [],
+      "shown": {
+        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away",
+        "openDoor": true,
+        "closedDoor": true,
+        "processes": 2,
+        "sockets": []
+      },
+      "doorAsked": {
+        "questions": 1309,
+        "outside": 0
+      },
+      "roundsAsked": [],
+      "resolution": {
+        "job": "20261128-193732-resolve-0df018d00c63-build-s15-s-jar-pro",
+        "status": "passed",
+        "usage": {
+          "peakMemoryBytes": 1659789312,
+          "wallSeconds": 366.5,
+          "cpuSeconds": 19.7,
+          "memoryOfEstimate": 0.22,
+          "durationOfEstimate": 0.14
+        },
+        "timing": {
+          "queueWait": {
+            "seconds": 1.0,
+            "state": "measured"
+          },
+          "elapsed": {
+            "seconds": 367.0,
+            "state": "measured"
+          }
+        }
+      },
+      "job": {
+        "id": "20261128-190000-s-sample-pins-s15-landed-tests-2c7739f3",
+        "status": "passed",
+        "steps": [
+          {
+            "name": "fix",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 113.91,
+            "tests": 33
+          },
+          {
+            "name": "parent",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 56.243,
+            "tests": null
+          },
+          {
+            "name": "transplant",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 46.043,
+            "tests": null
+          }
+        ],
+        "seconds": 216.196,
+        "failedOn": [],
+        "outcome": "passed"
+      }
+    },
+    {
+      "case": "S16",
+      "part": "pins",
+      "level": "released-input",
+      "state": "withheld",
+      "released": [
+        {
+          "coordinates": "org.springframework.boot:spring-boot,spring-boot-autoconfigure,spring-boot-test,spring-boot-test-autoconfigure:2.0.0.M3",
+          "state": "partial",
+          "matched": 3,
+          "of": 11,
+          "differs": [
+            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/http/codec/CodecsAutoConfiguration.java",
+            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/web/reactive/WebFluxAutoConfiguration.java",
+            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/web/reactive/function/client/WebClientAutoConfiguration.java",
+            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/web/reactive/function/client/WebClientCodecCustomizer.java",
+            "spring-boot-test-autoconfigure/src/main/java/org/springframework/boot/test/autoconfigure/web/reactive/WebTestClientAutoConfiguration.java",
+            "spring-boot-test/src/main/java/org/springframework/boot/test/web/reactive/WebTestClientContextCustomizer.java",
+            "spring-boot/src/main/java/org/springframework/boot/web/codec/CodecCustomizer.java",
+            "spring-boot/src/main/java/org/springframework/boot/web/reactive/function/client/WebClientCustomizer.java"
+          ]
+        },
+        {
+          "coordinates": "org.springframework.boot:spring-boot,spring-boot-autoconfigure,spring-boot-test,spring-boot-test-autoconfigure:2.0.0.M2",
+          "state": "no-match",
+          "matched": 0,
+          "of": 11,
+          "differs": [
+            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/http/codec/CodecsAutoConfiguration.java",
+            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/http/codec/package-info.java",
+            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/web/reactive/WebFluxAutoConfiguration.java",
+            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/web/reactive/function/client/WebClientAutoConfiguration.java",
+            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/web/reactive/function/client/WebClientCodecCustomizer.java",
+            "spring-boot-autoconfigure/src/main/resources/META-INF/spring.factories",
+            "spring-boot-test-autoconfigure/src/main/java/org/springframework/boot/test/autoconfigure/web/reactive/WebTestClientAutoConfiguration.java",
+            "spring-boot-test-autoconfigure/src/main/resources/META-INF/spring.factories",
+            "spring-boot-test/src/main/java/org/springframework/boot/test/web/reactive/WebTestClientContextCustomizer.java",
+            "spring-boot/src/main/java/org/springframework/boot/web/codec/CodecCustomizer.java",
+            "spring-boot/src/main/java/org/springframework/boot/web/reactive/function/client/WebClientCustomizer.java"
+          ]
+        }
+      ],
+      "job": {
+        "id": "20261128-190000-s-sample-pins-pin-released-s16-38c99cfd",
+        "status": "failed"
+      },
+      "then": {}
+    },
+    {
+      "case": "S01",
+      "part": "first-pass",
+      "level": "tests-run",
+      "state": "ready",
+      "then": {
+        "first": {
+          "job": "20261127-091100-setup-build-spring-boot-52125-s01-at-bot",
+          "status": "failed",
+          "steps": [
+            "failed",
+            "failed",
+            "failed",
+            "passed"
+          ],
+          "seconds": 331.7
+        },
+        "rerun": {
+          "job": "20261127-110819-setup-build-spring-boot-52125-s01-at-bot",
+          "status": "passed",
+          "steps": [
+            "passed",
+            "passed",
+            "passed",
+            "passed"
+          ],
+          "seconds": 358.4
+        }
+      },
+      "byRounds": {
+        "rounds": 6,
+        "state": "ready",
+        "offlineSecondsThatFailed": 589.6,
+        "offlineSecondsThatPassed": 125.4,
+        "fetch": {
+          "files": 38,
+          "bytes": 9581248,
+          "seconds": 0.029,
+          "reused": 38,
+          "reusedBytes": 9581248
+        },
+        "job": "passed",
+        "outcome": "ready, and its job passed"
+      },
+      "key": "5eb90c4171df22d24dc5e11395e30ec2263c49f42d09e3bbf50b42ff053158a2",
+      "stage": null,
+      "outcome": "ready",
+      "why": null,
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "toolStarts": {
+        "perStart": 2,
+        "fetchRun": 2,
+        "offline": 2,
+        "perPin": 2
+      },
+      "seconds": {
+        "fetchRun": 162.4,
+        "offline": [
+          160.5
+        ]
+      },
+      "fetch": {
+        "files": 46,
+        "bytes": 9759388,
+        "seconds": 0.049,
+        "reused": 46,
+        "reusedBytes": 9759388,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 86,
+          "outside": 0
+        }
+      },
+      "door": {
+        "requests": 2883,
+        "paths": 979,
+        "served": {
+          "held": 893,
+          "staged": 0,
+          "upstream": 46,
+          "unverified": 0
+        },
+        "unverifiable": [],
+        "refused": [],
+        "notFound": 40
+      },
+      "upstream": {
+        "asked": 86,
+        "fetched": 0,
+        "reused": 46,
+        "absent": 40
+      },
+      "outside": [],
+      "offlineDoor": [
+        {
+          "paths": 979,
+          "held": 893,
+          "staged": 46,
+          "notFound": 40
+        }
+      ],
+      "testsExecuted": 41,
+      "lockEntries": [
+        "revision:spring-boot@d3c0359e0196e9d604a65e6ff677d114cc270a0f",
+        "revision:spring-boot@e664baa4001e2a12cfd292771f63d747d86b831f",
+        "tool:gradle-9.8.1",
+        "tool:jdk-11.0.33.0+10-tem",
+        "tool:jdk-17.0.21.0+9-tem",
+        "tool:jdk-21.0.13.0+9-tem",
+        "tool:jdk-25.0.5.0+8-tem",
+        "tool:jdk-8.0.512.0+9-tem"
+      ],
+      "warnings": [],
+      "shown": {
+        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away",
+        "openDoor": true,
+        "closedDoor": true,
+        "processes": 2,
+        "sockets": []
+      },
+      "doorAsked": {
+        "questions": 86,
+        "outside": 0
+      },
+      "roundsAsked": [],
+      "resolution": {
+        "job": "20261128-193732-resolve-5eb90c4171df-build-s01-s-jar-pro",
+        "status": "passed",
+        "usage": {
+          "peakMemoryBytes": 102985728,
+          "wallSeconds": 324.8,
+          "cpuSeconds": 5.3,
+          "memoryOfEstimate": 0.01,
+          "durationOfEstimate": 0.12
+        },
+        "timing": {
+          "queueWait": {
+            "seconds": 946.0,
+            "state": "measured"
+          },
+          "elapsed": {
+            "seconds": 325.0,
+            "state": "measured"
+          }
+        }
+      },
+      "job": {
+        "id": "20261128-190000-s-sample-first-pass-s01-landed-tests-e24197e0",
+        "status": "passed",
+        "steps": [
+          {
+            "name": "fix",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 110.894,
+            "tests": 21
+          },
+          {
+            "name": "parent",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 47.661,
+            "tests": null
+          },
+          {
+            "name": "transplant",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 47.838,
+            "tests": null
+          }
+        ],
+        "seconds": 206.393,
+        "failedOn": [],
+        "outcome": "passed"
+      }
+    },
+    {
+      "case": "S02",
+      "part": "first-pass",
+      "level": "tests-run",
+      "state": "ready",
+      "then": {
+        "first": {
+          "job": "20261127-091100-setup-build-spring-boot-51661-s02-at-bot",
+          "status": "failed",
+          "steps": [
+            "failed",
+            "failed",
+            "failed",
+            "passed"
+          ],
+          "seconds": 332.1
+        },
+        "rerun": {
+          "job": "20261127-110819-setup-build-spring-boot-51661-s02-at-bot",
+          "status": "passed",
+          "steps": [
+            "passed",
+            "passed",
+            "passed",
+            "passed"
+          ],
+          "seconds": 401.0
+        }
+      },
+      "byRounds": {
+        "rounds": 6,
+        "state": "ready",
+        "offlineSecondsThatFailed": 575.6,
+        "offlineSecondsThatPassed": 138.8,
+        "fetch": {
+          "files": 48,
+          "bytes": 12515015,
+          "seconds": 0.129,
+          "reused": 38,
+          "reusedBytes": 9581248
+        },
+        "job": "passed",
+        "outcome": "ready, and its job passed"
+      },
+      "key": "d96f688400d8bc06e7d0fe7cda2ca64a6fcbaab16ea73e6ba814e20ae2914579",
+      "stage": null,
+      "outcome": "ready",
+      "why": null,
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "toolStarts": {
+        "perStart": 2,
+        "fetchRun": 2,
+        "offline": 2,
+        "perPin": 2
+      },
+      "seconds": {
+        "fetchRun": 177.3,
+        "offline": [
+          177.7
+        ]
+      },
+      "fetch": {
+        "files": 56,
+        "bytes": 12693155,
+        "seconds": 0.16,
+        "reused": 46,
+        "reusedBytes": 9759388,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 62,
+          "outside": 0
+        }
+      },
+      "door": {
+        "requests": 2676,
+        "paths": 933,
+        "served": {
+          "held": 871,
+          "staged": 0,
+          "upstream": 56,
+          "unverified": 0
+        },
+        "unverifiable": [],
+        "refused": [],
+        "notFound": 6
+      },
+      "upstream": {
+        "asked": 62,
+        "fetched": 10,
+        "reused": 46,
+        "absent": 6
+      },
+      "outside": [],
+      "offlineDoor": [
+        {
+          "paths": 933,
+          "held": 871,
+          "staged": 56,
+          "notFound": 6
+        }
+      ],
+      "testsExecuted": 320,
+      "lockEntries": [
+        "revision:spring-boot@042c69a4f9c7e7bfb7be14dff6a5dd5af5ff3e72",
+        "revision:spring-boot@26b0e813b0b82e5683524d1ad817ca9b66228b4d",
+        "tool:gradle-9.7.0",
+        "tool:jdk-11.0.33.0+10-tem",
+        "tool:jdk-17.0.21.0+9-tem",
+        "tool:jdk-21.0.13.0+9-tem",
+        "tool:jdk-25.0.5.0+8-tem",
+        "tool:jdk-8.0.512.0+9-tem"
+      ],
+      "warnings": [],
+      "shown": {
+        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away",
+        "openDoor": true,
+        "closedDoor": true,
+        "processes": 2,
+        "sockets": []
+      },
+      "doorAsked": {
+        "questions": 62,
+        "outside": 0
+      },
+      "roundsAsked": [],
+      "resolution": {
+        "job": "20261128-193732-resolve-d96f688400d8-build-s02-s-jar-pro",
+        "status": "passed",
+        "usage": {
+          "peakMemoryBytes": 89194496,
+          "wallSeconds": 357.1,
+          "cpuSeconds": 5.4,
+          "memoryOfEstimate": 0.01,
+          "durationOfEstimate": 0.13
+        },
+        "timing": {
+          "queueWait": {
+            "seconds": 1585.0,
+            "state": "measured"
+          },
+          "elapsed": {
+            "seconds": 358.0,
+            "state": "measured"
+          }
+        }
+      },
+      "job": {
+        "id": "20261128-190000-s-sample-first-pass-s02-landed-tests-468ad51b",
+        "status": "passed",
+        "steps": [
+          {
+            "name": "fix",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 118.889,
+            "tests": 163
+          },
+          {
+            "name": "parent",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 57.648,
+            "tests": null
+          },
+          {
+            "name": "transplant",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 57.061,
+            "tests": null
+          }
+        ],
+        "seconds": 233.598,
+        "failedOn": [],
+        "outcome": "passed"
+      }
+    },
+    {
+      "case": "S08",
+      "part": "first-pass",
+      "level": "tests-run",
+      "state": "ready",
+      "then": {
+        "first": {
+          "job": "20261127-091101-setup-build-spring-boot-52904-s08-at-bot",
+          "status": "failed",
+          "steps": [
+            "failed",
+            "failed",
+            "failed",
+            "passed"
+          ],
+          "seconds": 336.6
+        },
+        "rerun": {
+          "job": "20261127-110820-setup-build-spring-boot-52904-s08-at-bot",
+          "status": "passed",
+          "steps": [
+            "passed",
+            "passed",
+            "passed",
+            "passed"
+          ],
+          "seconds": 374.6
+        }
+      },
+      "byRounds": {
+        "rounds": 6,
+        "state": "ready",
+        "offlineSecondsThatFailed": 577.9,
+        "offlineSecondsThatPassed": 126.2,
+        "fetch": {
+          "files": 42,
+          "bytes": 10892230,
+          "seconds": 0.071,
+          "reused": 38,
+          "reusedBytes": 9581269
+        },
+        "job": "passed",
+        "outcome": "ready, and its job passed"
+      },
+      "key": "5b7dfbabdbfc6f6794ea6867baf8c9af809ddb92c7724dec421b69d570ef1f36",
+      "stage": null,
+      "outcome": "ready",
+      "why": null,
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "toolStarts": {
+        "perStart": 2,
+        "fetchRun": 2,
+        "offline": 2,
+        "perPin": 2
+      },
+      "seconds": {
+        "fetchRun": 154.9,
+        "offline": [
+          152.6
+        ]
+      },
+      "fetch": {
+        "files": 50,
+        "bytes": 11078791,
+        "seconds": 0.092,
+        "reused": 46,
+        "reusedBytes": 9767830,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 56,
+          "outside": 0
+        }
+      },
+      "door": {
+        "requests": 2678,
+        "paths": 930,
+        "served": {
+          "held": 874,
+          "staged": 0,
+          "upstream": 50,
+          "unverified": 0
+        },
+        "unverifiable": [],
+        "refused": [],
+        "notFound": 6
+      },
+      "upstream": {
+        "asked": 56,
+        "fetched": 4,
+        "reused": 46,
+        "absent": 6
+      },
+      "outside": [],
+      "offlineDoor": [
+        {
+          "paths": 930,
+          "held": 874,
+          "staged": 50,
+          "notFound": 6
+        }
+      ],
+      "testsExecuted": 43,
+      "lockEntries": [
+        "revision:spring-boot@906029c2a9b33ef5052141a91eac5de8177ede9d",
+        "revision:spring-boot@cc44b73aca16f06ebac4f1d8692751a80b2b6615",
+        "tool:gradle-9.9.2",
+        "tool:jdk-11.0.33.0+10-tem",
+        "tool:jdk-17.0.21.0+9-tem",
+        "tool:jdk-21.0.13.0+9-tem",
+        "tool:jdk-25.0.5.0+8-tem",
+        "tool:jdk-8.0.512.0+9-tem"
+      ],
+      "warnings": [],
+      "shown": {
+        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away",
+        "openDoor": true,
+        "closedDoor": true,
+        "processes": 2,
+        "sockets": []
+      },
+      "doorAsked": {
+        "questions": 56,
+        "outside": 0
+      },
+      "roundsAsked": [],
+      "resolution": {
+        "job": "20261128-193732-resolve-5b7dfbabdbfc-build-s08-s-jar-pro",
+        "status": "passed",
+        "usage": {
+          "peakMemoryBytes": 82612224,
+          "wallSeconds": 309.7,
+          "cpuSeconds": 5.5,
+          "memoryOfEstimate": 0.01,
+          "durationOfEstimate": 0.11
+        },
+        "timing": {
+          "queueWait": {
+            "seconds": 652.0,
+            "state": "measured"
+          },
+          "elapsed": {
+            "seconds": 310.0,
+            "state": "measured"
+          }
+        }
+      },
+      "job": {
+        "id": "20261128-190000-s-sample-first-pass-s08-landed-tests-089b1fff",
+        "status": "passed",
+        "steps": [
+          {
+            "name": "fix",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 105.506,
+            "tests": 22
+          },
+          {
+            "name": "parent",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 46.436,
+            "tests": null
+          },
+          {
+            "name": "transplant",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 46.844,
+            "tests": null
+          }
+        ],
+        "seconds": 198.786,
+        "failedOn": [],
+        "outcome": "passed"
+      }
+    },
+    {
+      "case": "S11",
+      "part": "first-pass",
+      "level": "tests-run",
+      "state": "ready",
+      "then": {
+        "first": {
+          "job": "20261127-091101-setup-build-spring-boot-51867-s11-at-bot",
+          "status": "failed",
+          "steps": [
+            "failed",
+            "failed",
+            "failed",
+            "passed"
+          ],
+          "seconds": 234.1
+        },
+        "rerun": {
+          "job": "20261127-110820-setup-build-spring-boot-51867-s11-at-bot",
+          "status": "failed",
+          "steps": [
+            "passed",
+            "passed",
+            "failed",
+            "passed"
+          ],
+          "seconds": 379.4
+        }
+      },
+      "byRounds": {
+        "rounds": 11,
+        "state": "ready",
+        "offlineSecondsThatFailed": 1035.6,
+        "offlineSecondsThatPassed": 129.5,
+        "fetch": {
+          "files": 120,
+          "bytes": 44047915,
+          "seconds": 1.145,
+          "reused": 38,
+          "reusedBytes": 9581248
+        },
+        "job": "failed",
+        "outcome": "ready, and its job failed on the transplant alone"
+      },
+      "key": "a98742eb1c71ca23000d6285b460a5414a833ac93ab166be1ac515a7e973ad26",
+      "stage": null,
+      "outcome": "ready",
+      "why": null,
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "toolStarts": {
+        "perStart": 2,
+        "fetchRun": 2,
+        "offline": 2,
+        "perPin": 2
+      },
+      "seconds": {
+        "fetchRun": 155.9,
+        "offline": [
+          155.0
+        ]
+      },
+      "fetch": {
+        "files": 130,
+        "bytes": 44231711,
+        "seconds": 1.094,
+        "reused": 46,
+        "reusedBytes": 9759388,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 136,
+          "outside": 0
+        }
+      },
+      "door": {
+        "requests": 2567,
+        "paths": 946,
+        "served": {
+          "held": 810,
+          "staged": 0,
+          "upstream": 130,
+          "unverified": 0
+        },
+        "unverifiable": [],
+        "refused": [],
+        "notFound": 6
+      },
+      "upstream": {
+        "asked": 136,
+        "fetched": 84,
+        "reused": 46,
+        "absent": 6
+      },
+      "outside": [],
+      "offlineDoor": [
+        {
+          "paths": 946,
+          "held": 810,
+          "staged": 130,
+          "notFound": 6
+        }
+      ],
+      "testsExecuted": 41,
+      "lockEntries": [
+        "revision:spring-boot@ab8d5266fbf617b1462d60f5bba5ade2d0f6302d",
+        "revision:spring-boot@b00a873c002d3e5f6edf4cc58313030855ec86cd",
+        "tool:gradle-9.7.0",
+        "tool:jdk-11.0.33.0+10-tem",
+        "tool:jdk-17.0.21.0+9-tem",
+        "tool:jdk-21.0.13.0+9-tem",
+        "tool:jdk-25.0.5.0+8-tem",
+        "tool:jdk-8.0.512.0+9-tem"
+      ],
+      "warnings": [],
+      "shown": {
+        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away",
+        "openDoor": true,
+        "closedDoor": true,
+        "processes": 2,
+        "sockets": []
+      },
+      "doorAsked": {
+        "questions": 136,
+        "outside": 0
+      },
+      "roundsAsked": [],
+      "resolution": {
+        "job": "20261128-193732-resolve-a98742eb1c71-build-s11-s-jar-pro",
+        "status": "passed",
+        "usage": {
+          "peakMemoryBytes": 197918720,
+          "wallSeconds": 312.8,
+          "cpuSeconds": 6.1,
+          "memoryOfEstimate": 0.03,
+          "durationOfEstimate": 0.12
+        },
+        "timing": {
+          "queueWait": {
+            "seconds": 1272.0,
+            "state": "measured"
+          },
+          "elapsed": {
+            "seconds": 313.0,
+            "state": "measured"
+          }
+        }
+      },
+      "job": {
+        "id": "20261128-190000-s-sample-first-pass-s11-landed-tests-0b71cc9f",
+        "status": "failed",
+        "steps": [
+          {
+            "name": "fix",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 111.504,
+            "tests": 23
+          },
+          {
+            "name": "parent",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 46.447,
+            "tests": null
+          },
+          {
+            "name": "transplant",
+            "status": "failed",
+            "exitCode": 1,
+            "seconds": 49.451,
+            "tests": null
+          }
+        ],
+        "seconds": 207.40200000000002,
+        "failedOn": [
+          "transplant"
+        ],
+        "outcome": "failed on the transplant alone"
+      }
+    },
+    {
+      "case": "S15",
+      "part": "first-pass",
+      "level": "tests-run",
+      "state": "ready",
+      "then": {
+        "first": {
+          "job": "20261127-091102-setup-build-spring-boot-50886-s15-at-bot",
+          "status": "failed",
+          "steps": [
+            "failed",
+            "failed",
+            "failed",
+            "passed"
+          ],
+          "seconds": 216.0
+        },
+        "rerun": {
+          "job": "20261127-110820-setup-build-spring-boot-50886-s15-at-bot",
+          "status": "passed",
+          "steps": [
+            "passed",
+            "passed",
+            "passed",
+            "passed"
+          ],
+          "seconds": 413.4
+        }
+      },
+      "byRounds": {
+        "rounds": 11,
+        "state": "ready",
+        "offlineSecondsThatFailed": 1133.6,
+        "offlineSecondsThatPassed": 141.7,
+        "fetch": {
+          "files": 182,
+          "bytes": 38165994,
+          "seconds": 1.888,
+          "reused": 33,
+          "reusedBytes": 4423938
+        },
+        "job": "passed",
+        "outcome": "ready, and its job passed"
+      },
+      "key": "5886b92862b1a0e0ab1afd20fabd0f254ec454c64d9d7af8442945fd3d989515",
+      "stage": null,
+      "outcome": "ready",
+      "why": null,
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "toolStarts": {
+        "perStart": 2,
+        "fetchRun": 2,
+        "offline": 2,
+        "perPin": 2
+      },
+      "seconds": {
+        "fetchRun": 193.3,
+        "offline": [
+          186.9
+        ]
+      },
+      "fetch": {
+        "files": 190,
+        "bytes": 38344134,
+        "seconds": 1.709,
+        "reused": 39,
+        "reusedBytes": 4497061,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 196,
+          "outside": 0
+        }
+      },
+      "door": {
+        "requests": 3536,
+        "paths": 1309,
+        "served": {
+          "held": 1113,
+          "staged": 0,
+          "upstream": 190,
+          "unverified": 0
+        },
+        "unverifiable": [],
+        "refused": [],
+        "notFound": 6
+      },
+      "upstream": {
+        "asked": 196,
+        "fetched": 151,
+        "reused": 39,
+        "absent": 6
+      },
+      "outside": [],
+      "offlineDoor": [
+        {
+          "paths": 1309,
+          "held": 1113,
+          "staged": 190,
+          "notFound": 6
+        }
+      ],
+      "testsExecuted": 59,
+      "lockEntries": [
+        "revision:spring-boot@39c87d595e24091a4966be36404c87d0dffab9a7",
+        "revision:spring-boot@e1a1e1be824c1720aad9817388394fe55e89e189",
+        "tool:gradle-9.6.1",
+        "tool:jdk-11.0.33.0+10-tem",
+        "tool:jdk-17.0.21.0+9-tem",
+        "tool:jdk-21.0.13.0+9-tem",
+        "tool:jdk-25.0.5.0+8-tem",
+        "tool:jdk-8.0.512.0+9-tem"
+      ],
+      "warnings": [],
+      "shown": {
+        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away",
+        "openDoor": true,
+        "closedDoor": true,
+        "processes": 2,
+        "sockets": []
+      },
+      "doorAsked": {
+        "questions": 196,
+        "outside": 0
+      },
+      "roundsAsked": [],
+      "resolution": {
+        "job": "20261128-193732-resolve-5886b92862b1-build-s15-s-jar-pro",
+        "status": "passed",
+        "usage": {
+          "peakMemoryBytes": 313229312,
+          "wallSeconds": 382.3,
+          "cpuSeconds": 7.6,
+          "memoryOfEstimate": 0.04,
+          "durationOfEstimate": 0.14
+        },
+        "timing": {
+          "queueWait": {
+            "seconds": 564.0,
+            "state": "measured"
+          },
+          "elapsed": {
+            "seconds": 382.0,
+            "state": "measured"
+          }
+        }
+      },
+      "job": {
+        "id": "20261128-190000-s-sample-first-pass-s15-landed-tests-44a5d403",
+        "status": "passed",
+        "steps": [
+          {
+            "name": "fix",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 132.894,
+            "tests": 33
+          },
+          {
+            "name": "parent",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 55.463,
+            "tests": null
+          },
+          {
+            "name": "transplant",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 48.847,
+            "tests": null
+          }
+        ],
+        "seconds": 237.204,
+        "failedOn": [],
+        "outcome": "passed"
+      }
+    },
+    {
+      "case": "S25",
+      "part": "first-pass",
+      "level": "tests-run",
+      "state": "ready",
+      "then": {
+        "first": {
+          "job": "20261127-091103-setup-build-spring-boot-52190-s25-at-bot",
+          "status": "failed",
+          "steps": [
+            "failed",
+            "failed",
+            "failed",
+            "passed"
+          ],
+          "seconds": 323.8
+        },
+        "rerun": {
+          "job": "20261127-110822-setup-build-spring-boot-52190-s25-at-bot",
+          "status": "passed",
+          "steps": [
+            "passed",
+            "passed",
+            "passed",
+            "passed"
+          ],
+          "seconds": 454.5
+        }
+      },
+      "byRounds": {
+        "rounds": 13,
+        "state": "ready",
+        "offlineSecondsThatFailed": 1480.4,
+        "offlineSecondsThatPassed": 118.5,
+        "fetch": {
+          "files": 198,
+          "bytes": 34526256,
+          "seconds": 1.039,
+          "reused": 111,
+          "reusedBytes": 14738244
+        },
+        "job": "passed",
+        "outcome": "ready, and its job passed"
+      },
+      "key": "c037f1b6d764232de82d71cf0380ecf2cc64d78a34d7beeb1ce93a42b3ca378d",
+      "stage": null,
+      "outcome": "ready",
+      "why": null,
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "toolStarts": {
+        "perStart": 2,
+        "fetchRun": 2,
+        "offline": 2,
+        "perPin": 2
+      },
+      "seconds": {
+        "fetchRun": 201.4,
+        "offline": [
+          195.3
+        ]
+      },
+      "fetch": {
+        "files": 206,
+        "bytes": 34712817,
+        "seconds": 0.913,
+        "reused": 119,
+        "reusedBytes": 14924805,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 281,
+          "outside": 0
+        }
+      },
+      "door": {
+        "requests": 4137,
+        "paths": 1487,
+        "served": {
+          "held": 1206,
+          "staged": 0,
+          "upstream": 206,
+          "unverified": 0
+        },
+        "unverifiable": [],
+        "refused": [],
+        "notFound": 75
+      },
+      "upstream": {
+        "asked": 281,
+        "fetched": 87,
+        "reused": 119,
+        "absent": 75
+      },
+      "outside": [],
+      "offlineDoor": [
+        {
+          "paths": 1487,
+          "held": 1206,
+          "staged": 206,
+          "notFound": 75
+        }
+      ],
+      "testsExecuted": 114,
+      "lockEntries": [
+        "revision:spring-boot@425bad9c72f10bdd03964c5ed0c0290a4678a663",
+        "revision:spring-boot@ac1b357395ee443a87c6d20a4faf815f40550b88",
+        "tool:gradle-9.8.1",
+        "tool:jdk-11.0.33.0+10-tem",
+        "tool:jdk-17.0.21.0+9-tem",
+        "tool:jdk-21.0.13.0+9-tem",
+        "tool:jdk-25.0.5.0+8-tem",
+        "tool:jdk-8.0.512.0+9-tem"
+      ],
+      "warnings": [],
+      "shown": {
+        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away",
+        "openDoor": true,
+        "closedDoor": true,
+        "processes": 2,
+        "sockets": []
+      },
+      "doorAsked": {
+        "questions": 281,
+        "outside": 0
+      },
+      "roundsAsked": [],
+      "resolution": {
+        "job": "20261128-193732-resolve-c037f1b6d764-build-s25-s-jar-pro",
+        "status": "passed",
+        "usage": {
+          "peakMemoryBytes": 275251200,
+          "wallSeconds": 398.6,
+          "cpuSeconds": 7.4,
+          "memoryOfEstimate": 0.04,
+          "durationOfEstimate": 0.15
+        },
+        "timing": {
+          "queueWait": {
+            "seconds": 1505.0,
+            "state": "measured"
+          },
+          "elapsed": {
+            "seconds": 398.0,
+            "state": "measured"
+          }
+        }
+      },
+      "job": {
+        "id": "20261128-190000-s-sample-first-pass-s25-landed-tests-e132ce71",
+        "status": "passed",
+        "steps": [
+          {
+            "name": "fix",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 137.928,
+            "tests": 58
+          },
+          {
+            "name": "parent",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 59.853,
+            "tests": null
+          },
+          {
+            "name": "transplant",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 58.866,
+            "tests": null
+          }
+        ],
+        "seconds": 256.647,
+        "failedOn": [],
+        "outcome": "passed"
+      }
+    },
+    {
+      "case": "S42",
+      "part": "first-pass",
+      "level": "tests-run",
+      "state": "ready",
+      "then": {
+        "first": {
+          "job": "20261127-091105-setup-build-spring-boot-52285-s42-at-bot",
+          "status": "failed",
+          "steps": [
+            "failed",
+            "passed",
+            "passed",
+            "passed"
+          ],
+          "seconds": 361.1
+        },
+        "rerun": {
+          "job": "20261127-110823-setup-build-spring-boot-52285-s42-at-bot",
+          "status": "passed",
+          "steps": [
+            "passed",
+            "passed",
+            "passed",
+            "passed"
+          ],
+          "seconds": 317.0
+        }
+      },
+      "byRounds": {
+        "rounds": 6,
+        "state": "ready",
+        "offlineSecondsThatFailed": 466.0,
+        "offlineSecondsThatPassed": 98.9,
+        "fetch": {
+          "files": 48,
+          "bytes": 12659452,
+          "seconds": 0.505,
+          "reused": 0,
+          "reusedBytes": 0
+        },
+        "job": "passed",
+        "outcome": "ready, and its job passed"
+      },
+      "key": "54c58f0c6db192827bc61c21a42904946b1ebe4d70ac34627d9d18f25a0c9004",
+      "stage": null,
+      "outcome": "ready",
+      "why": null,
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "toolStarts": {
+        "perStart": 2,
+        "fetchRun": 2,
+        "offline": 2,
+        "perPin": 2
+      },
+      "seconds": {
+        "fetchRun": 143.6,
+        "offline": [
+          137.6
+        ]
+      },
+      "fetch": {
+        "files": 56,
+        "bytes": 12846013,
+        "seconds": 0.61,
+        "reused": 0,
+        "reusedBytes": 0,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 94,
+          "outside": 0
+        }
+      },
+      "door": {
+        "requests": 2235,
+        "paths": 770,
+        "served": {
+          "held": 676,
+          "staged": 0,
+          "upstream": 56,
+          "unverified": 0
+        },
+        "unverifiable": [],
+        "refused": [],
+        "notFound": 38
+      },
+      "upstream": {
+        "asked": 94,
+        "fetched": 56,
+        "reused": 0,
+        "absent": 38
+      },
+      "outside": [],
+      "offlineDoor": [
+        {
+          "paths": 770,
+          "held": 676,
+          "staged": 56,
+          "notFound": 38
+        }
+      ],
+      "testsExecuted": 70,
+      "lockEntries": [
+        "revision:spring-boot@1434d2112bb979f6464e283d7a17ab728bf40ce4",
+        "revision:spring-boot@57a1ca37c36f3cf355211aa8dea8c500b2dd3a09",
+        "tool:gradle-9.8.1",
+        "tool:jdk-11.0.33.0+10-tem",
+        "tool:jdk-17.0.21.0+9-tem",
+        "tool:jdk-21.0.13.0+9-tem",
+        "tool:jdk-25.0.5.0+8-tem",
+        "tool:jdk-8.0.512.0+9-tem"
+      ],
+      "warnings": [],
+      "shown": {
+        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away",
+        "openDoor": true,
+        "closedDoor": true,
+        "processes": 2,
+        "sockets": []
+      },
+      "doorAsked": {
+        "questions": 94,
+        "outside": 0
+      },
+      "roundsAsked": [],
+      "resolution": {
+        "job": "20261128-193732-resolve-54c58f0c6db1-build-s42-s-jar-pro",
+        "status": "passed",
+        "usage": {
+          "peakMemoryBytes": 150765568,
+          "wallSeconds": 283.4,
+          "cpuSeconds": 5.6,
+          "memoryOfEstimate": 0.02,
+          "durationOfEstimate": 0.1
+        },
+        "timing": {
+          "queueWait": {
+            "seconds": 368.0,
+            "state": "measured"
+          },
+          "elapsed": {
+            "seconds": 284.0,
+            "state": "measured"
+          }
+        }
+      },
+      "job": {
+        "id": "20261128-190000-s-sample-first-pass-s42-landed-tests-3275cc34",
+        "status": "passed",
+        "steps": [
+          {
+            "name": "fix",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 94.071,
+            "tests": 36
+          },
+          {
+            "name": "parent",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 41.057,
+            "tests": null
+          },
+          {
+            "name": "transplant",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 35.845,
+            "tests": null
+          }
+        ],
+        "seconds": 170.973,
+        "failedOn": [],
+        "outcome": "passed"
+      }
+    },
+    {
+      "case": "S46",
+      "part": "first-pass",
+      "level": "tests-run",
+      "state": "ready",
+      "then": {
+        "first": {
+          "job": "20261127-091105-setup-build-spring-boot-51653-s46-at-bot",
+          "status": "failed",
+          "steps": [
+            "passed",
+            "passed",
+            "failed",
+            "passed"
+          ],
+          "seconds": 332.6
+        }
+      },
+      "byRounds": {
+        "rounds": 1,
+        "state": "ready",
+        "offlineSecondsThatFailed": 0,
+        "offlineSecondsThatPassed": 122.9,
+        "fetch": {
+          "files": 0,
+          "bytes": 0,
+          "seconds": 0,
+          "reused": 0,
+          "reusedBytes": 0
+        },
+        "job": "failed",
+        "outcome": "ready, and its job failed on the transplant alone"
+      },
+      "key": "81ad9e72f66f79368208355804829335e7c2f5d79c057187985ab4a8b58d8116",
+      "stage": null,
+      "outcome": "ready",
+      "why": null,
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "toolStarts": {
+        "perStart": 2,
+        "fetchRun": 2,
+        "offline": 2,
+        "perPin": 2
+      },
+      "seconds": {
+        "fetchRun": 125.5,
+        "offline": [
+          122.2
+        ]
+      },
+      "fetch": {
+        "files": 0,
+        "bytes": 0,
+        "seconds": 0,
+        "reused": 0,
+        "reusedBytes": 0,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 6,
+          "outside": 0
+        }
+      },
+      "door": {
+        "requests": 1609,
+        "paths": 540,
+        "served": {
+          "held": 534,
+          "staged": 0,
+          "upstream": 0,
+          "unverified": 0
+        },
+        "unverifiable": [],
+        "refused": [],
+        "notFound": 6
+      },
+      "upstream": {
+        "asked": 6,
+        "fetched": 0,
+        "reused": 0,
+        "absent": 6
+      },
+      "outside": [],
+      "offlineDoor": [
+        {
+          "paths": 540,
+          "held": 534,
+          "staged": 0,
+          "notFound": 6
+        }
+      ],
+      "testsExecuted": 17,
+      "lockEntries": [
+        "revision:spring-boot@59379ae449f15a6d17a333f5505941f4165ab3b2",
+        "revision:spring-boot@c966eca3e7467c2524df980aa52bac517b59a40b",
+        "tool:gradle-9.7.0",
+        "tool:jdk-11.0.33.0+10-tem",
+        "tool:jdk-17.0.21.0+9-tem",
+        "tool:jdk-21.0.13.0+9-tem",
+        "tool:jdk-25.0.5.0+8-tem",
+        "tool:jdk-8.0.512.0+9-tem"
+      ],
+      "warnings": [],
+      "shown": {
+        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away",
+        "openDoor": true,
+        "closedDoor": true,
+        "processes": 2,
+        "sockets": []
+      },
+      "doorAsked": {
+        "questions": 6,
+        "outside": 0
+      },
+      "roundsAsked": [],
+      "resolution": {
+        "job": "20261128-193732-resolve-81ad9e72f66f-build-s46-s-jar-pro",
+        "status": "passed",
+        "usage": {
+          "peakMemoryBytes": 59539456,
+          "wallSeconds": 249.4,
+          "cpuSeconds": 3.9,
+          "memoryOfEstimate": 0.01,
+          "durationOfEstimate": 0.09
+        },
+        "timing": {
+          "queueWait": {
+            "seconds": 1255.0,
+            "state": "measured"
+          },
+          "elapsed": {
+            "seconds": 249.0,
+            "state": "measured"
+          }
+        }
+      },
+      "job": {
+        "id": "20261128-190000-s-sample-first-pass-s46-landed-tests-2903cd9a",
+        "status": "failed",
+        "steps": [
+          {
+            "name": "fix",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 90.515,
+            "tests": 9
+          },
+          {
+            "name": "parent",
+            "status": "passed",
+            "exitCode": 0,
+            "seconds": 35.028,
+            "tests": null
+          },
+          {
+            "name": "transplant",
+            "status": "failed",
+            "exitCode": 1,
+            "seconds": 35.83,
+            "tests": null
+          }
+        ],
+        "seconds": 161.373,
+        "failedOn": [
+          "transplant"
+        ],
+        "outcome": "failed on the transplant alone"
+      }
+    }
+  ],
+  "comparison": {
+    "cases": 8,
+    "byRounds": {
+      "rounds": 60,
+      "medianRounds": 6.0,
+      "offlineSecondsThatFailed": 5858.7,
+      "offlineSecondsThatPassed": 1001.9
+    },
+    "throughTheDoor": {
+      "fetchRuns": 8,
+      "offlineRuns": 8,
+      "fetchRunSeconds": 1314.3,
+      "offlineSecondsThatPassed": 1287.8,
+      "offlineSecondsThatFailed": 0
+    }
+  },
+  "summary": {
+    "cases": 14,
+    "ready": 13,
+    "withheld": [
+      "S16 (pins)"
+    ],
+    "jobs": {
+      "failed on the transplant alone": 4,
+      "passed": 9
+    },
+    "filesFetched": 5367,
+    "filesReused": 2485,
+    "outsideFiles": 0
+  },
+  "finishedAt": "2026-11-28T20:35:08+00:00",
+  "checks": [
+    {
+      "check": "the upstream of the cases from the pins is every module version the S cache holds, each file under the SHA-1 Gradle filed it by",
+      "passed": true,
+      "detail": {
+        "modules": 4157,
+        "files": 8120,
+        "bytes": 3081687696,
+        "misfiled": []
+      }
+    },
+    {
+      "check": "the upstream of the cases from the first pass's state is the second pass's modules",
+      "passed": true,
+      "detail": {
+        "modules": 1398,
+        "files": 2879,
+        "bytes": 902749917,
+        "misfiled": [],
+        "descriptorsLeftOut": 1392
+      }
+    },
+    {
+      "check": "pins: every input is pinned, and the lock is composed from what the pin job wrote",
+      "passed": true,
+      "detail": {
+        "lock": "verification/setups/s-sample-pins/input-lock.json",
+        "state": "pinned",
+        "entries": 24,
+        "problems": [],
+        "from": [
+          {
+            "row": "pin",
+            "job": "20261128-190000-s-sample-pins-pin-pin-3f077437",
+            "status": "passed",
+            "sha256": "edcd49fd5dc78efb0ac4ce5c4f6946aa56d1104689849bf601d17bd6eb1c9fb6"
+          },
+          {
+            "row": "released-S16",
+            "job": "20261128-190000-s-sample-pins-pin-released-s16-38c99cfd",
+            "status": "failed",
+            "state": "finished",
+            "sha256": "2c03c00e8f1a631fe63c0dc19f2ee180a8fb42c5a8ad936fff644cbd97fdce4e",
+            "matched": "no-match",
+            "candidates": [
+              {
+                "coordinates": "org.springframework.boot:spring-boot,spring-boot-autoconfigure,spring-boot-test,spring-boot-test-autoconfigure:2.0.0.M3",
+                "state": "partial",
+                "matched": 3,
+                "of": 11
+              },
+              {
+                "coordinates": "org.springframework.boot:spring-boot,spring-boot-autoconfigure,spring-boot-test,spring-boot-test-autoconfigure:2.0.0.M2",
+                "state": "no-match",
+                "matched": 0,
+                "of": 11
+              }
+            ]
+          }
+        ],
+        "next": [
+          "python3 jobs/setup.py tasks verification/setups/s-sample-pins/request.json"
+        ],
+        "jobs": [
+          {
+            "row": "pin",
+            "job": "20261128-190000-s-sample-pins-pin-pin-3f077437",
+            "state": "finished",
+            "status": "passed"
+          },
+          {
+            "row": "released-S16",
+            "job": "20261128-190000-s-sample-pins-pin-released-s16-38c99cfd",
+            "state": "finished",
+            "status": "failed"
+          }
+        ]
+      }
+    },
+    {
+      "check": "first-pass: every input is pinned, and the lock is composed from what the pin job wrote",
+      "passed": true,
+      "detail": {
+        "lock": "verification/setups/s-sample-first-pass/input-lock.json",
+        "state": "pinned",
+        "entries": 26,
+        "problems": [],
+        "from": [
+          {
+            "row": "pin",
+            "job": "20261128-190000-s-sample-first-pass-pin-3e99e1b1",
+            "status": "passed",
+            "sha256": "68a760c233c4abf841bac89b2a31b0d7390451035a7ce8795a4a4aa743e00194"
+          }
+        ],
+        "next": [
+          "python3 jobs/setup.py tasks verification/setups/s-sample-first-pass/request.json"
+        ],
+        "jobs": [
+          {
+            "row": "pin",
+            "job": "20261128-190000-s-sample-first-pass-pin-3e99e1b1",
+            "state": "finished",
+            "status": "passed"
+          }
+        ]
+      }
+    },
+    {
+      "check": "every case's job waits, and nothing is fetched before the admission",
+      "passed": true,
+      "detail": [
+        "waiting"
+      ]
+    },
+    {
+      "check": "one admission writes one resolution job for each case's request",
+      "passed": true,
+      "detail": {
+        "written": 13,
+        "wanted": 13,
+        "skipped": []
+      }
+    },
+    {
+      "check": "pins: the setup record has its five sections, and accounts for every case something was asked for",
+      "passed": true,
+      "detail": {
+        "sections": [
+          "What was asked",
+          "What is ready, at which level, by which receipt",
+          "What was withheld, and why",
+          "The judgment calls, and by whom",
+          "What a domain agent may and may not rely on"
+        ],
+        "ready": [
+          "S01",
+          "S03",
+          "S11",
+          "S15",
+          "S46"
+        ],
+        "withheld": [
+          "S16"
+        ]
+      }
+    },
+    {
+      "check": "pins: no revision's signature fails, and each Gradle distribution a pin's wrapper names is pinned by a digest, with who says it",
+      "passed": true,
+      "detail": {
+        "signatures": {
+          "missing": 13,
+          "verified": 1
+        },
+        "gradle": [
+          {
+            "id": "tool:gradle-9.5.0",
+            "kind": "gradle-distribution",
+            "pinnedBy": [
+              "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.5.0-bin.zip.sha256"
+            ],
+            "sha256": "553c78f50dafcd54d65b9a444649057857469edf836431389695608536d6b746",
+            "buildPins": false
+          },
+          {
+            "id": "tool:gradle-9.6.1",
+            "kind": "gradle-distribution",
+            "pinnedBy": [
+              "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.6.1-bin.zip.sha256"
+            ],
+            "sha256": "9c0f7faeeb306cb14e4279a3e084ca6b596894089a0638e68a07c945a32c9e14",
+            "buildPins": false
+          },
+          {
+            "id": "tool:gradle-9.7.0",
+            "kind": "gradle-distribution",
+            "pinnedBy": [
+              "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.7.0-bin.zip.sha256"
+            ],
+            "sha256": "84fbba45c7f4c64abc77460e1c00f541e9f960e3c7ed2538f1ede19eacd873ae",
+            "buildPins": false
+          },
+          {
+            "id": "tool:gradle-9.8.1",
+            "kind": "gradle-distribution",
+            "pinnedBy": [
+              "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.8.1-bin.zip.sha256"
+            ],
+            "sha256": "dce76f55f8e251a3a1f130eb120f30b3d271de2b76c9b0729d316b5a1b6dc01f",
+            "buildPins": false
+          }
+        ]
+      }
+    },
+    {
+      "check": "S49: the batch's one signed pin verifies with the keys its setup retained, and says by whom",
+      "passed": true,
+      "detail": {
+        "fix": {
+          "state": "verified",
+          "kind": "ssh",
+          "key": "SHA256:fkadyCND612Zf0knDkZ/CX1/PIyMWDw/ASqDRfn/drk",
+          "signer": "setup-label-mhalbritter",
+          "by": "ssh-keygen -Y verify with allowed_signers of the batch's keys"
+        },
+        "parent": {
+          "state": "missing"
+        }
+      }
+    },
+    {
+      "check": "S16: set up from released inputs, by blob id, or withheld with the files that differ; never as a build",
+      "passed": true,
+      "detail": [
+        {
+          "coordinates": "org.springframework.boot:spring-boot,spring-boot-autoconfigure,spring-boot-test,spring-boot-test-autoconfigure:2.0.0.M3",
+          "state": "partial",
+          "matched": 3,
+          "of": 11,
+          "differs": [
+            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/http/codec/CodecsAutoConfiguration.java",
+            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/web/reactive/WebFluxAutoConfiguration.java",
+            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/web/reactive/function/client/WebClientAutoConfiguration.java",
+            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/web/reactive/function/client/WebClientCodecCustomizer.java",
+            "spring-boot-test-autoconfigure/src/main/java/org/springframework/boot/test/autoconfigure/web/reactive/WebTestClientAutoConfiguration.java",
+            "spring-boot-test/src/main/java/org/springframework/boot/test/web/reactive/WebTestClientContextCustomizer.java",
+            "spring-boot/src/main/java/org/springframework/boot/web/codec/CodecCustomizer.java",
+            "spring-boot/src/main/java/org/springframework/boot/web/reactive/function/client/WebClientCustomizer.java"
+          ]
+        },
+        {
+          "coordinates": "org.springframework.boot:spring-boot,spring-boot-autoconfigure,spring-boot-test,spring-boot-test-autoconfigure:2.0.0.M2",
+          "state": "no-match",
+          "matched": 0,
+          "of": 11,
+          "differs": [
+            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/http/codec/CodecsAutoConfiguration.java",
+            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/http/codec/package-info.java",
+            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/web/reactive/WebFluxAutoConfiguration.java",
+            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/web/reactive/function/client/WebClientAutoConfiguration.java",
+            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/web/reactive/function/client/WebClientCodecCustomizer.java",
+            "spring-boot-autoconfigure/src/main/resources/META-INF/spring.factories",
+            "spring-boot-test-autoconfigure/src/main/java/org/springframework/boot/test/autoconfigure/web/reactive/WebTestClientAutoConfiguration.java",
+            "spring-boot-test-autoconfigure/src/main/resources/META-INF/spring.factories",
+            "spring-boot-test/src/main/java/org/springframework/boot/test/web/reactive/WebTestClientContextCustomizer.java",
+            "spring-boot/src/main/java/org/springframework/boot/web/codec/CodecCustomizer.java",
+            "spring-boot/src/main/java/org/springframework/boot/web/reactive/function/client/WebClientCustomizer.java"
+          ]
+        }
+      ]
+    },
+    {
+      "check": "first-pass: the setup record has its five sections, and accounts for every case something was asked for",
+      "passed": true,
+      "detail": {
+        "sections": [
+          "What was asked",
+          "What is ready, at which level, by which receipt",
+          "What was withheld, and why",
+          "The judgment calls, and by whom",
+          "What a domain agent may and may not rely on"
+        ],
+        "ready": [
+          "S01",
+          "S02",
+          "S08",
+          "S11",
+          "S15",
+          "S25",
+          "S42",
+          "S46"
+        ],
+        "withheld": []
+      }
+    },
+    {
+      "check": "first-pass: no revision's signature fails, and each Gradle distribution a pin's wrapper names is pinned by a digest, with who says it",
+      "passed": true,
+      "detail": {
+        "signatures": {
+          "missing": 16
+        },
+        "gradle": [
+          {
+            "id": "tool:gradle-9.6.1",
+            "kind": "gradle-distribution",
+            "pinnedBy": [
+              "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.6.1-bin.zip.sha256"
+            ],
+            "sha256": "9c0f7faeeb306cb14e4279a3e084ca6b596894089a0638e68a07c945a32c9e14",
+            "buildPins": false
+          },
+          {
+            "id": "tool:gradle-9.7.0",
+            "kind": "gradle-distribution",
+            "pinnedBy": [
+              "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.7.0-bin.zip.sha256"
+            ],
+            "sha256": "84fbba45c7f4c64abc77460e1c00f541e9f960e3c7ed2538f1ede19eacd873ae",
+            "buildPins": false
+          },
+          {
+            "id": "tool:gradle-9.8.1",
+            "kind": "gradle-distribution",
+            "pinnedBy": [
+              "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.8.1-bin.zip.sha256"
+            ],
+            "sha256": "dce76f55f8e251a3a1f130eb120f30b3d271de2b76c9b0729d316b5a1b6dc01f",
+            "buildPins": false
+          },
+          {
+            "id": "tool:gradle-9.9.2",
+            "kind": "gradle-distribution",
+            "pinnedBy": [
+              "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.9.2-bin.zip.sha256"
+            ],
+            "sha256": "971fcd7150ca4ba04852c0b2ca0d2d0ab9468e14b03473eab19528809914c76b",
+            "buildPins": false
+          }
+        ]
+      }
+    },
+    {
+      "check": "pins: a case came ready, and its job ran its tests on the prepared inputs (the gate exercised something)",
+      "passed": true,
+      "detail": [
+        {
+          "case": "S11",
+          "state": "ready",
+          "testsExecuted": 41,
+          "job": "failed on the transplant alone"
+        },
+        {
+          "case": "S01",
+          "state": "ready",
+          "testsExecuted": 41,
+          "job": "passed"
+        },
+        {
+          "case": "S46",
+          "state": "ready",
+          "testsExecuted": 17,
+          "job": "failed on the transplant alone"
+        },
+        {
+          "case": "S03",
+          "state": "ready",
+          "testsExecuted": 92,
+          "job": "passed"
+        },
+        {
+          "case": "S15",
+          "state": "ready",
+          "testsExecuted": 59,
+          "job": "passed"
+        }
+      ]
+    },
+    {
+      "check": "pins: every case is ready, or withheld with a stage and an outcome that names what it lacks",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "pins: two starts of the build tool for each pin of a ready case (one fetch run, one offline run)",
+      "passed": true,
+      "detail": [
+        {
+          "case": "S11",
+          "starts": {
+            "fetchRun": 1,
+            "offline": 1
+          }
+        },
+        {
+          "case": "S01",
+          "starts": {
+            "fetchRun": 1,
+            "offline": 1
+          }
+        },
+        {
+          "case": "S46",
+          "starts": {
+            "fetchRun": 1,
+            "offline": 1
+          }
+        },
+        {
+          "case": "S03",
+          "starts": {
+            "fetchRun": 1,
+            "offline": 1
+          }
+        },
+        {
+          "case": "S15",
+          "starts": {
+            "fetchRun": 1,
+            "offline": 1
+          }
+        }
+      ]
+    },
+    {
+      "check": "first-pass: a case came ready, and its job ran its tests on the prepared inputs (the gate exercised something)",
+      "passed": true,
+      "detail": [
+        {
+          "case": "S01",
+          "state": "ready",
+          "testsExecuted": 41,
+          "job": "passed"
+        },
+        {
+          "case": "S02",
+          "state": "ready",
+          "testsExecuted": 320,
+          "job": "passed"
+        },
+        {
+          "case": "S08",
+          "state": "ready",
+          "testsExecuted": 43,
+          "job": "passed"
+        },
+        {
+          "case": "S11",
+          "state": "ready",
+          "testsExecuted": 41,
+          "job": "failed on the transplant alone"
+        },
+        {
+          "case": "S15",
+          "state": "ready",
+          "testsExecuted": 59,
+          "job": "passed"
+        },
+        {
+          "case": "S25",
+          "state": "ready",
+          "testsExecuted": 114,
+          "job": "passed"
+        },
+        {
+          "case": "S42",
+          "state": "ready",
+          "testsExecuted": 70,
+          "job": "passed"
+        },
+        {
+          "case": "S46",
+          "state": "ready",
+          "testsExecuted": 17,
+          "job": "failed on the transplant alone"
+        }
+      ]
+    },
+    {
+      "check": "first-pass: every case is ready, or withheld with a stage and an outcome that names what it lacks",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "first-pass: two starts of the build tool for each pin of a ready case (one fetch run, one offline run)",
+      "passed": true,
+      "detail": [
+        {
+          "case": "S01",
+          "starts": {
+            "fetchRun": 1,
+            "offline": 1
+          }
+        },
+        {
+          "case": "S02",
+          "starts": {
+            "fetchRun": 1,
+            "offline": 1
+          }
+        },
+        {
+          "case": "S08",
+          "starts": {
+            "fetchRun": 1,
+            "offline": 1
+          }
+        },
+        {
+          "case": "S11",
+          "starts": {
+            "fetchRun": 1,
+            "offline": 1
+          }
+        },
+        {
+          "case": "S15",
+          "starts": {
+            "fetchRun": 1,
+            "offline": 1
+          }
+        },
+        {
+          "case": "S25",
+          "starts": {
+            "fetchRun": 1,
+            "offline": 1
+          }
+        },
+        {
+          "case": "S42",
+          "starts": {
+            "fetchRun": 1,
+            "offline": 1
+          }
+        },
+        {
+          "case": "S46",
+          "starts": {
+            "fetchRun": 1,
+            "offline": 1
+          }
+        }
+      ]
+    },
+    {
+      "check": "nothing was asked of a repository outside the machine, by any case: no file, and no question a door's upstream put",
+      "passed": true,
+      "detail": [
+        {
+          "case": "S11",
+          "part": "pins",
+          "outside": {
+            "files": 0,
+            "bytes": 0
+          },
+          "doorAsked": {
+            "questions": 946,
+            "outside": 0
+          }
+        },
+        {
+          "case": "S01",
+          "part": "pins",
+          "outside": {
+            "files": 0,
+            "bytes": 0
+          },
+          "doorAsked": {
+            "questions": 979,
+            "outside": 0
+          }
+        },
+        {
+          "case": "S46",
+          "part": "pins",
+          "outside": {
+            "files": 0,
+            "bytes": 0
+          },
+          "doorAsked": {
+            "questions": 540,
+            "outside": 0
+          }
+        },
+        {
+          "case": "S03",
+          "part": "pins",
+          "outside": {
+            "files": 0,
+            "bytes": 0
+          },
+          "doorAsked": {
+            "questions": 923,
+            "outside": 0
+          }
+        },
+        {
+          "case": "S15",
+          "part": "pins",
+          "outside": {
+            "files": 0,
+            "bytes": 0
+          },
+          "doorAsked": {
+            "questions": 1309,
+            "outside": 0
+          }
+        },
+        {
+          "case": "S01",
+          "part": "first-pass",
+          "outside": {
+            "files": 0,
+            "bytes": 0
+          },
+          "doorAsked": {
+            "questions": 86,
+            "outside": 0
+          }
+        },
+        {
+          "case": "S02",
+          "part": "first-pass",
+          "outside": {
+            "files": 0,
+            "bytes": 0
+          },
+          "doorAsked": {
+            "questions": 62,
+            "outside": 0
+          }
+        },
+        {
+          "case": "S08",
+          "part": "first-pass",
+          "outside": {
+            "files": 0,
+            "bytes": 0
+          },
+          "doorAsked": {
+            "questions": 56,
+            "outside": 0
+          }
+        },
+        {
+          "case": "S11",
+          "part": "first-pass",
+          "outside": {
+            "files": 0,
+            "bytes": 0
+          },
+          "doorAsked": {
+            "questions": 136,
+            "outside": 0
+          }
+        },
+        {
+          "case": "S15",
+          "part": "first-pass",
+          "outside": {
+            "files": 0,
+            "bytes": 0
+          },
+          "doorAsked": {
+            "questions": 196,
+            "outside": 0
+          }
+        },
+        {
+          "case": "S25",
+          "part": "first-pass",
+          "outside": {
+            "files": 0,
+            "bytes": 0
+          },
+          "doorAsked": {
+            "questions": 281,
+            "outside": 0
+          }
+        },
+        {
+          "case": "S42",
+          "part": "first-pass",
+          "outside": {
+            "files": 0,
+            "bytes": 0
+          },
+          "doorAsked": {
+            "questions": 94,
+            "outside": 0
+          }
+        },
+        {
+          "case": "S46",
+          "part": "first-pass",
+          "outside": {
+            "files": 0,
+            "bytes": 0
+          },
+          "doorAsked": {
+            "questions": 6,
+            "outside": 0
+          }
+        }
+      ]
+    },
+    {
+      "check": "each ready case's runs were alone: the fetch run's work tree thrown away, both doors shown by a probe, no process or socket of the host's in sight",
+      "passed": true,
+      "detail": [
+        {
+          "case": "S11",
+          "part": "pins",
+          "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away",
+          "openDoor": true,
+          "closedDoor": true,
+          "processes": 2,
+          "sockets": []
+        },
+        {
+          "case": "S01",
+          "part": "pins",
+          "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away",
+          "openDoor": true,
+          "closedDoor": true,
+          "processes": 2,
+          "sockets": []
+        },
+        {
+          "case": "S46",
+          "part": "pins",
+          "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away",
+          "openDoor": true,
+          "closedDoor": true,
+          "processes": 2,
+          "sockets": []
+        },
+        {
+          "case": "S03",
+          "part": "pins",
+          "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away",
+          "openDoor": true,
+          "closedDoor": true,
+          "processes": 2,
+          "sockets": []
+        },
+        {
+          "case": "S15",
+          "part": "pins",
+          "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away",
+          "openDoor": true,
+          "closedDoor": true,
+          "processes": 2,
+          "sockets": []
+        },
+        {
+          "case": "S01",
+          "part": "first-pass",
+          "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away",
+          "openDoor": true,
+          "closedDoor": true,
+          "processes": 2,
+          "sockets": []
+        },
+        {
+          "case": "S02",
+          "part": "first-pass",
+          "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away",
+          "openDoor": true,
+          "closedDoor": true,
+          "processes": 2,
+          "sockets": []
+        },
+        {
+          "case": "S08",
+          "part": "first-pass",
+          "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away",
+          "openDoor": true,
+          "closedDoor": true,
+          "processes": 2,
+          "sockets": []
+        },
+        {
+          "case": "S11",
+          "part": "first-pass",
+          "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away",
+          "openDoor": true,
+          "closedDoor": true,
+          "processes": 2,
+          "sockets": []
+        },
+        {
+          "case": "S15",
+          "part": "first-pass",
+          "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away",
+          "openDoor": true,
+          "closedDoor": true,
+          "processes": 2,
+          "sockets": []
+        },
+        {
+          "case": "S25",
+          "part": "first-pass",
+          "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away",
+          "openDoor": true,
+          "closedDoor": true,
+          "processes": 2,
+          "sockets": []
+        },
+        {
+          "case": "S42",
+          "part": "first-pass",
+          "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away",
+          "openDoor": true,
+          "closedDoor": true,
+          "processes": 2,
+          "sockets": []
+        },
+        {
+          "case": "S46",
+          "part": "first-pass",
+          "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away",
+          "openDoor": true,
+          "closedDoor": true,
+          "processes": 2,
+          "sockets": []
+        }
+      ]
+    },
+    {
+      "check": "no case's job failed for want of an input: a job that failed, failed on the transplant alone",
+      "passed": true,
+      "detail": [
+        {
+          "case": "S11",
+          "part": "pins",
+          "job": "failed on the transplant alone"
+        },
+        {
+          "case": "S01",
+          "part": "pins",
+          "job": "passed"
+        },
+        {
+          "case": "S46",
+          "part": "pins",
+          "job": "failed on the transplant alone"
+        },
+        {
+          "case": "S03",
+          "part": "pins",
+          "job": "passed"
+        },
+        {
+          "case": "S15",
+          "part": "pins",
+          "job": "passed"
+        },
+        {
+          "case": "S01",
+          "part": "first-pass",
+          "job": "passed"
+        },
+        {
+          "case": "S02",
+          "part": "first-pass",
+          "job": "passed"
+        },
+        {
+          "case": "S08",
+          "part": "first-pass",
+          "job": "passed"
+        },
+        {
+          "case": "S11",
+          "part": "first-pass",
+          "job": "failed on the transplant alone"
+        },
+        {
+          "case": "S15",
+          "part": "first-pass",
+          "job": "passed"
+        },
+        {
+          "case": "S25",
+          "part": "first-pass",
+          "job": "passed"
+        },
+        {
+          "case": "S42",
+          "part": "first-pass",
+          "job": "passed"
+        },
+        {
+          "case": "S46",
+          "part": "first-pass",
+          "job": "failed on the transplant alone"
+        }
+      ]
+    },
+    {
+      "check": "from the first pass's state, every case that came ready by rounds comes ready through the door",
+      "passed": true,
+      "detail": [
+        {
+          "case": "S01",
+          "state": "ready",
+          "byRounds": 6
+        },
+        {
+          "case": "S02",
+          "state": "ready",
+          "byRounds": 6
+        },
+        {
+          "case": "S08",
+          "state": "ready",
+          "byRounds": 6
+        },
+        {
+          "case": "S11",
+          "state": "ready",
+          "byRounds": 11
+        },
+        {
+          "case": "S15",
+          "state": "ready",
+          "byRounds": 11
+        },
+        {
+          "case": "S25",
+          "state": "ready",
+          "byRounds": 13
+        },
+        {
+          "case": "S42",
+          "state": "ready",
+          "byRounds": 6
+        },
+        {
+          "case": "S46",
+          "state": "ready",
+          "byRounds": 1
+        }
+      ]
+    }
+  ],
+  "timeline": [
+    {
+      "at": "2026-11-28T19:37:32+00:00",
+      "what": "admitted 13 resolution job(s)"
+    }
+  ],
+  "passed": true,
+  "runnerLog": [
+    "ro: started at c7077fb91b42 (4 CPU, limit 9.0 GiB, timeout 3h00m)",
+    "20261128-193732-resolve-d96f688400d8-build-s02-s-jar-pro: passed: 1 passed step(s) in 5m57s, peak 85.1 MiB (estimated 45m00s, 7.0 GiB); 1 output file(s) changed",
+    "20261128-190000-s-sample-first-pass-s01-landed-tests-e24197e0: started at ee8622bd603f (4 CPU, limit 9.0 GiB, timeout 3h00m)",
+    "20261128-190000-s-sample-first-pass-s01-landed-tests-e24197e0: passed: 3 passed step(s) in 3m26s, peak 55.6 MiB (estimated 45m00s, 7.0 GiB); 3 output file(s) changed",
+    "20261128-190000-s-sample-first-pass-s02-landed-tests-468ad51b: started at ee8622bd603f (4 CPU, limit 9.0 GiB, timeout 3h00m)",
+    "20261128-193732-resolve-fe651fd9c82e-build-s03-s-jar-pro: passed: 1 passed step(s) in 5m16s, peak 497.6 MiB (estimated 45m00s, 7.0 GiB); 1 output file(s) changed",
+    "20261128-190000-s-sample-first-pass-s08-landed-tests-089b1fff: started at ee8622bd603f (4 CPU, limit 9.0 GiB, timeout 3h00m)",
+    "20261128-190000-s-sample-first-pass-s02-landed-tests-468ad51b: passed: 3 passed step(s) in 3m53s, peak 60.3 MiB (estimated 45m00s, 7.0 GiB); 3 output file(s) changed",
+    "20261128-190000-s-sample-first-pass-s11-landed-tests-0b71cc9f: started at ee8622bd603f (4 CPU, limit 9.0 GiB, timeout 3h00m)",
+    "20261128-190000-s-sample-first-pass-s08-landed-tests-089b1fff: passed: 3 passed step(s) in 3m18s, peak 60.3 MiB (estimated 45m00s, 7.0 GiB); 3 output file(s) changed",
+    "20261128-190000-s-sample-first-pass-s15-landed-tests-44a5d403: started at ee8622bd603f (4 CPU, limit 9.0 GiB, timeout 3h00m)",
+    "20261128-190000-s-sample-first-pass-s11-landed-tests-0b71cc9f: failed: 2 passed, 1 failed step(s) in 3m27s, peak 62.2 MiB (estimated 45m00s, 7.0 GiB); 3 output file(s) changed",
+    "20261128-190000-s-sample-first-pass-s25-landed-tests-e132ce71: started at ee8622bd603f (4 CPU, limit 9.0 GiB, timeout 3h00m)",
+    "20261128-190000-s-sample-first-pass-s15-landed-tests-44a5d403: passed: 3 passed step(s) in 3m57s, peak 62.6 MiB (estimated 45m00s, 7.0 GiB); 3 output file(s) changed",
+    "20261128-190000-s-sample-first-pass-s42-landed-tests-3275cc34: started at ee8622bd603f (4 CPU, limit 9.0 GiB, timeout 3h00m)",
+    "20261128-190000-s-sample-first-pass-s42-landed-tests-3275cc34: passed: 3 passed step(s) in 2m50s, peak 62.6 MiB (estimated 45m00s, 7.0 GiB); 3 output file(s) changed",
+    "20261128-190000-s-sample-first-pass-s46-landed-tests-2903cd9a: started at ee8622bd603f (4 CPU, limit 9.0 GiB, timeout 3h00m)",
+    "20261128-190000-s-sample-first-pass-s25-landed-tests-e132ce71: passed: 3 passed step(s) in 4m16s, peak 62.6 MiB (estimated 45m00s, 7.0 GiB); 3 output file(s) changed",
+    "20261128-190000-s-sample-pins-s01-landed-tests-e0485fe2: started at 4879ab530f33 (4 CPU, limit 9.0 GiB, timeout 3h00m)",
+    "20261128-190000-s-sample-first-pass-s46-landed-tests-2903cd9a: failed: 2 passed, 1 failed step(s) in 2m41s, peak 64.7 MiB (estimated 45m00s, 7.0 GiB); 3 output file(s) changed",
+    "20261128-190000-s-sample-pins-s03-landed-tests-0036410a: started at 4879ab530f33 (4 CPU, limit 9.0 GiB, timeout 3h00m)",
+    "20261128-190000-s-sample-pins-s01-landed-tests-e0485fe2: passed: 3 passed step(s) in 3m08s, peak 64.7 MiB (estimated 45m00s, 7.0 GiB); 3 output file(s) changed",
+    "20261128-190000-s-sample-pins-s11-landed-tests-e36ff591: started at 4879ab530f33 (4 CPU, limit 9.0 GiB, timeout 3h00m)",
+    "20261128-190000-s-sample-pins-s03-landed-tests-0036410a: passed: 3 passed step(s) in 3m36s, peak 64.7 MiB (estimated 45m00s, 7.0 GiB); 3 output file(s) changed",
+    "20261128-190000-s-sample-pins-s15-landed-tests-2c7739f3: started at 4879ab530f33 (4 CPU, limit 9.0 GiB, timeout 3h00m)",
+    "20261128-190000-s-sample-pins-s11-landed-tests-e36ff591: failed: 2 passed, 1 failed step(s) in 3m13s, peak 64.7 MiB (estimated 45m00s, 7.0 GiB); 3 output file(s) changed",
+    "20261128-190000-s-sample-pins-s46-landed-tests-77aa2107: started at 4879ab530f33 (4 CPU, limit 9.0 GiB, timeout 3h00m)",
+    "20261128-190000-s-sample-pins-s46-landed-tests-77aa2107: failed: 2 passed, 1 failed step(s) in 2m34s, peak 69.1 MiB (estimated 45m00s, 7.0 GiB); 3 output file(s) changed",
+    "20261128-190000-s-sample-pins-s15-landed-tests-2c7739f3: passed: 3 passed step(s) in 3m36s, peak 69.1 MiB (estimated 45m00s, 7.0 GiB); 3 output file(s) changed",
+    "stopping on SIGTERM: running steps are cancelled, their jobs recorded",
+    "finished 29 job(s): 20261128-190000-s-sample-pins-pin-pin-3f077437, 20261128-190000-s-sample-first-pass-pin-3e99e1b1, 20261128-190000-s-sample-pins-pin-released-s16-38c99cfd, 20261128-193732-resolve-3246b03c16ee-build-s46-s-jar-pro, 20261128-193732-resolve-0df018d00c63-build-s15-s-jar-pro, 20261128-193732-resolve-3b12386cc72f-build-s01-s-jar-pro, 20261128-193732-resolve-54c58f0c6db1-build-s42-s-jar-pro, 20261128-193732-resolve-5886b92862b1-build-s15-s-jar-pro, 20261128-193732-resolve-5b7dfbabdbfc-build-s08-s-jar-pro, 20261128-193732-resolve-63d832210636-build-s11-s-jar-pro, 20261128-193732-resolve-5eb90c4171df-build-s01-s-jar-pro, 20261128-193732-resolve-81ad9e72f66f-build-s46-s-jar-pro, 20261128-193732-resolve-a98742eb1c71-build-s11-s-jar-pro, 20261128-193732-resolve-c037f1b6d764-build-s25-s-jar-pro, 20261128-193732-resolve-d96f688400d8-build-s02-s-jar-pro, 20261128-190000-s-sample-first-pass-s01-landed-tests-e24197e0, 20261128-193732-resolve-fe651fd9c82e-build-s03-s-jar-pro, 20261128-190000-s-sample-first-pass-s02-landed-tests-468ad51b, 20261128-190000-s-sample-first-pass-s08-landed-tests-089b1fff, 20261128-190000-s-sample-first-pass-s11-landed-tests-0b71cc9f, 20261128-190000-s-sample-first-pass-s15-landed-tests-44a5d403, 20261128-190000-s-sample-first-pass-s42-landed-tests-3275cc34, 20261128-190000-s-sample-first-pass-s25-landed-tests-e132ce71, 20261128-190000-s-sample-first-pass-s46-landed-tests-2903cd9a, 20261128-190000-s-sample-pins-s01-landed-tests-e0485fe2, 20261128-190000-s-sample-pins-s03-landed-tests-0036410a, 20261128-190000-s-sample-pins-s11-landed-tests-e36ff591, 20261128-190000-s-sample-pins-s46-landed-tests-77aa2107, 20261128-190000-s-sample-pins-s15-landed-tests-2c7739f3; collect them with: python3 verification/pipeline.py collect"
+  ]
+}
