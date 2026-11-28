@@ -1,0 +1,1132 @@
+--- /dev/null
++++ b/verification/merged-pr-links/s01-s50/door-gradle-module/gate.json
+@@ -0,0 +1,1129 @@
++{
++  "schema": "itl-door-gradle-module-gate/v1",
++  "startedAt": "2026-11-28T19:22:50+00:00",
++  "work": "/home/filip/.cache/in-the-loop/readiness-gates/20261128T192250Z-door-gradle-module",
++  "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
++  "operation": {
++    "schema": "itl-readiness-operation/v1",
++    "title": "Compile Spring Boot's core module behind a door, with a library the base is laid without",
++    "consumer": "the gate beside this file",
++    "describes": {
++      "project": "spring-projects/spring-boot",
++      "pullRequest": 51551,
++      "example": "635",
++      "revisions": {
++        "parent": "d34a479879d348a1758196b7d1c696ea4f8ea8f0"
++      },
++      "module": "core/spring-boot",
++      "task": ":core:spring-boot:compileJava",
++      "profiles": [],
++      "wrapper": "gradle 9.7.0, from the base (tools/gradle-9.7.0)",
++      "toolchain": {
++        "java": [
++          "8.0.512.0+9-tem",
++          "11.0.33.0+10-tem",
++          "17.0.21.0+9-tem",
++          "21.0.13.0+9-tem",
++          "25.0.5.0+8-tem"
++        ]
++      },
++      "platform": "linux-x86_64",
++      "configuration": "compile.sh beside the gate: Gradle with no --offline, a read-only dependency cache, a fresh Gradle home, and the readiness view's init script, which sends every repository of the build to the door"
++    },
++    "level": "builds",
++    "base": {
++      "path": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50",
++      "without": [
++        "gradle-home/caches/modules-2/files-2.1/org.jspecify/jspecify",
++        "gradle-home/caches/modules-2/metadata-2.107/descriptors/org.jspecify/jspecify",
++        "m2/org/jspecify/jspecify",
++        "tmp/"
++      ],
++      "why": "A state made insufficient for this gate, not one the cache is known to have been in: org.jspecify:jspecify, which the setup phase cached and every module of the build compiles against, is taken out wherever it is recorded (Gradle's file store, Gradle's descriptors, Maven's local repository), in every version. It stands for the commonest offline miss of a domain run, a library Gradle has no record of, and it is published with Gradle's module metadata, which Gradle then requires beside the POM."
++    },
++    "view": {
++      "env": "SPRING_BOOT_S_CACHE",
++      "walk": [
++        "m2"
++      ]
++    },
++    "reads": [
++      "~/.sdkman/candidates/java",
++      "~/.cache/in-the-loop/git-mirrors/spring-boot.git"
++    ],
++    "layout": {
++      "maven": "m2"
++    },
++    "repositories": [
++      "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/"
++    ],
++    "task": {
++      "steps": [
++        {
++          "name": "compile",
++          "run": "bash verification/merged-pr-links/s01-s50/door-gradle-module/compile.sh"
++        }
++      ],
++      "timeout": 1500
++    },
++    "outputs": [
++      {
++        "path": "compiled.json"
++      }
++    ],
++    "resources": {
++      "cpus": 3,
++      "memory": "6G",
++      "duration": "12m"
++    },
++    "rounds": 3,
++    "door": {
++      "tools": [
++        "gradle"
++      ],
++      "held": [
++        {
++          "layout": "gradle-files",
++          "path": "gradle-home/caches/modules-2/files-2.1"
++        }
++      ]
++    }
++  },
++  "mirror": {
++    "modules": 4157,
++    "files": 8120,
++    "bytes": 3081687696,
++    "misfiled": []
++  },
++  "request": {
++    "key": "8b172b3d206a0daed8c7811d35060decf0dadf9ec2364c09a1660990e37b42c8",
++    "consumer": "20261128-192255-read-the-task-s-outputs-offline-on-the-p",
++    "resolver": "20261128-192259-resolve-8b172b3d206a-compile-spring-boot",
++    "unrelated": "20261128-192256-an-unrelated-job-to-finish-while-the-con",
++    "receipt": {
++      "state": "ready",
++      "stage": null,
++      "outcome": "ready",
++      "why": null,
++      "level": "builds",
++      "rounds": [
++        {
++          "n": 1,
++          "fetched": [],
++          "missing": [],
++          "result": "passed",
++          "offlineSeconds": 111.8,
++          "door": {
++            "paths": 577,
++            "held": 566,
++            "staged": 5,
++            "notFound": 6
++          }
++        }
++      ],
++      "fetch": {
++        "files": 5,
++        "bytes": 12608,
++        "seconds": 0.044,
++        "reused": 0,
++        "reusedBytes": 0,
++        "outside": {
++          "files": 0,
++          "bytes": 0
++        },
++        "doorAsked": {
++          "questions": 11,
++          "outside": 0
++        }
++      },
++      "base": {
++        "path": "/home/filip/.cache/in-the-loop/spring-boot-pr-links-s01-s50",
++        "without": [
++          "gradle-home/caches/modules-2/files-2.1/org.jspecify/jspecify",
++          "gradle-home/caches/modules-2/metadata-2.107/descriptors/org.jspecify/jspecify",
++          "m2/org/jspecify/jspecify",
++          "tmp/"
++        ],
++        "reconstructed": true,
++        "why": "A state made insufficient for this gate, not one the cache is known to have been in: org.jspecify:jspecify, which the setup phase cached and every module of the build compiles against, is taken out wherever it is recorded (Gradle's file store, Gradle's descriptors, Maven's local repository), in every version. It stands for the commonest offline miss of a domain run, a library Gradle has no record of, and it is published with Gradle's module metadata, which Gradle then requires beside the POM."
++      },
++      "reads": [
++        {
++          "path": "~/.sdkman/candidates/java",
++          "verified": false
++        },
++        {
++          "path": "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
++          "verified": false
++        }
++      ],
++      "offline": {
++        "network": {
++          "mode": "none",
++          "enforced": true,
++          "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++          "probe": {
++            "interfaces": [
++              "lo"
++            ],
++            "connect": "OSError: Network is unreachable",
++            "lookup": "gaierror: Temporary failure in name resolution",
++            "processes": 2,
++            "sockets": []
++          },
++          "alone": {
++            "home": "empty, of this run",
++            "tmp": "empty, of this run",
++            "reads": [
++              "/home/filip/.cache/in-the-loop/spring-boot-pr-links-s01-s50",
++              "/home/filip/.cache/in-the-loop/readiness-gates/20261128T192250Z-door-gradle-module/store/staging/8b172b3d206a0dae-c24ee31f",
++              "/home/filip/.sdkman/candidates/java",
++              "/home/filip/.cache/in-the-loop/git-mirrors/spring-boot.git"
++            ],
++            "workTree": "the task's own, as each round leaves it for the next"
++          },
++          "door": {
++            "state": "closed",
++            "address": "http://127.0.0.1:18480/",
++            "probe": {
++              "interfaces": [
++                "lo"
++              ],
++              "door": "closed",
++              "connect": "OSError: Network is unreachable"
++            },
++            "enforced": true
++          }
++        },
++        "steps": [
++          {
++            "name": "compile",
++            "run": "bash verification/merged-pr-links/s01-s50/door-gradle-module/compile.sh",
++            "exitCode": 0,
++            "seconds": 111.6
++          }
++        ],
++        "round": 1,
++        "log": "/home/filip/.cache/in-the-loop/readiness-gates/20261128T192250Z-door-gradle-module/store/work/8b172b3d206a0dae-a059ff88/consumer-1.log",
++        "outputs": [
++          {
++            "path": "compiled.json",
++            "sha256": "00e67f9b1f6c073cffd10ac2fe355cfdc7e5e42094f82f79754a1ca067685733"
++          }
++        ]
++      },
++      "at": "2026-11-28T19:26:41+00:00",
++      "fetchRun": {
++        "exitedZero": true,
++        "seconds": 108.3,
++        "slot": null,
++        "steps": [
++          {
++            "name": "compile",
++            "run": "bash verification/merged-pr-links/s01-s50/door-gradle-module/compile.sh",
++            "exitCode": 0,
++            "seconds": 108.0
++          }
++        ],
++        "network": {
++          "mode": "none",
++          "enforced": true,
++          "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++          "probe": {
++            "interfaces": [
++              "lo"
++            ],
++            "connect": "OSError: Network is unreachable",
++            "lookup": "gaierror: Temporary failure in name resolution",
++            "processes": 2,
++            "sockets": []
++          },
++          "alone": {
++            "home": "empty, of this run",
++            "tmp": "empty, of this run",
++            "reads": [
++              "/home/filip/.cache/in-the-loop/spring-boot-pr-links-s01-s50",
++              "/home/filip/.cache/in-the-loop/readiness-gates/20261128T192250Z-door-gradle-module/store/staging/8b172b3d206a0dae-c24ee31f",
++              "/home/filip/.sdkman/candidates/java",
++              "/home/filip/.cache/in-the-loop/git-mirrors/spring-boot.git"
++            ],
++            "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away"
++          },
++          "door": {
++            "state": "open",
++            "address": "http://127.0.0.1:18480/",
++            "probe": {
++              "interfaces": [
++                "lo"
++              ],
++              "door": "open",
++              "connect": "OSError: Network is unreachable"
++            },
++            "enforced": true
++          }
++        },
++        "log": "/home/filip/.cache/in-the-loop/readiness-gates/20261128T192250Z-door-gradle-module/store/work/8b172b3d206a0dae-a059ff88/consumer-fetch.log",
++        "door": {
++          "requests": 1710,
++          "paths": 577,
++          "served": {
++            "held": 566,
++            "staged": 0,
++            "upstream": 5,
++            "unverified": 0
++          },
++          "unverifiable": [],
++          "refused": [],
++          "notFound": 6
++        },
++        "upstream": {
++          "asked": 11,
++          "fetched": 5,
++          "reused": 0,
++          "absent": 6,
++          "outside": []
++        },
++        "fetched": [
++          {
++            "path": "m2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.pom",
++            "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.pom",
++            "bytes": 1511,
++            "verifiedBy": "the repository's sha1",
++            "seconds": 0.01,
++            "phase": "the fetch run"
++          },
++          {
++            "path": "m2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.module",
++            "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.module",
++            "bytes": 3439,
++            "verifiedBy": "the repository's sha1",
++            "seconds": 0.007,
++            "phase": "the fetch run"
++          },
++          {
++            "path": "m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.pom",
++            "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.pom",
++            "bytes": 1937,
++            "verifiedBy": "the repository's sha1",
++            "seconds": 0.011,
++            "phase": "the fetch run"
++          },
++          {
++            "path": "m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.module",
++            "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.module",
++            "bytes": 2657,
++            "verifiedBy": "the repository's sha1",
++            "seconds": 0.008,
++            "phase": "the fetch run"
++          },
++          {
++            "path": "m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar",
++            "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar",
++            "bytes": 3064,
++            "verifiedBy": "the repository's sha1",
++            "seconds": 0.008,
++            "phase": "the fetch run"
++          }
++        ]
++      },
++      "starts": {
++        "fetchRun": 1,
++        "offline": 1
++      },
++      "bundle": {
++        "digest": "757f3e7dcdaab65af1ecf383bde57114aacf560bfe90984f5ec49e80dd76d098",
++        "files": [
++          {
++            "path": "m2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.module",
++            "sha256": "d307ca77a54e18ac1ef1aaed4e5bbe014bd2f49f29e1d2f813e47c278283195b",
++            "bytes": 3439,
++            "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.module",
++            "verifiedBy": "the repository's sha1",
++            "phase": "the fetch run"
++          },
++          {
++            "path": "m2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.module.sha1",
++            "sha256": "ee7d44f493272b31c4564664f6458d028733e295b8235234193932a205616465",
++            "bytes": 41
++          },
++          {
++            "path": "m2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.pom",
++            "sha256": "cdab929a3b95211f43d2090c5e2d0dfe8465960e378bc32b35841dab324433a6",
++            "bytes": 1511,
++            "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.pom",
++            "verifiedBy": "the repository's sha1",
++            "phase": "the fetch run"
++          },
++          {
++            "path": "m2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.pom.sha1",
++            "sha256": "2cb0bef1711dc55074194957f5c6314939f4ded1479bdb049ef7dbe0f71ad704",
++            "bytes": 41
++          },
++          {
++            "path": "m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar",
++            "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
++            "bytes": 3064,
++            "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar",
++            "verifiedBy": "the repository's sha1",
++            "phase": "the fetch run"
++          },
++          {
++            "path": "m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar.sha1",
++            "sha256": "e8c5503bdaee26057fb630535894a3debc993369de53e078567875c5010d2b11",
++            "bytes": 41
++          },
++          {
++            "path": "m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.module",
++            "sha256": "6835d6ac762a99c85e6c3ba6c942be2c6997aaec98f07dedfe9917dae22bda96",
++            "bytes": 2657,
++            "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.module",
++            "verifiedBy": "the repository's sha1",
++            "phase": "the fetch run"
++          },
++          {
++            "path": "m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.module.sha1",
++            "sha256": "2fd1cd460c6ead2f919cabe0118c86690bd753a7589b4f14bf9b34f2df7da0fa",
++            "bytes": 41
++          },
++          {
++            "path": "m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.pom",
++            "sha256": "55b38bf1a7b1d8ea518cf2f4f3ae9aaa236e61bbf0b6bd31ffb49753a059dd5e",
++            "bytes": 1937,
++            "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.pom",
++            "verifiedBy": "the repository's sha1",
++            "phase": "the fetch run"
++          },
++          {
++            "path": "m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.pom.sha1",
++            "sha256": "4a03288919a199ccebeae820fa3809e4014ab10900b3e3bc067a599ecf7aaa9e",
++            "bytes": 41
++          }
++        ]
++      }
++    },
++    "consumerResult": {
++      "status": "passed",
++      "summary": "passed: 1 passed step(s) in 1m51s, peak 47.7 MiB (estimated 12m00s, 6.0 GiB); 1 output file(s) changed",
++      "attention": [],
++      "readiness": [
++        {
++          "key": "8b172b3d206a0daed8c7811d35060decf0dadf9ec2364c09a1660990e37b42c8",
++          "view": "/home/filip/.cache/in-the-loop/readiness-gates/20261128T192250Z-door-gradle-module/repository/verification/.state/attempts/20261128-192255-read-the-task-s-outputs-offline-on-the-p/001-e4bbd3/readiness/8b172b3d206a0dae",
++          "env": "SPRING_BOOT_S_CACHE",
++          "tools": {
++            "ITL_READINESS_M2": "/home/filip/.cache/in-the-loop/readiness-gates/20261128T192250Z-door-gradle-module/repository/verification/.state/attempts/20261128-192255-read-the-task-s-outputs-offline-on-the-p/001-e4bbd3/readiness/8b172b3d206a0dae/m2",
++            "ITL_READINESS_FETCHED_M2": "/home/filip/.cache/in-the-loop/readiness-gates/20261128T192250Z-door-gradle-module/repository/verification/.state/attempts/20261128-192255-read-the-task-s-outputs-offline-on-the-p/001-e4bbd3/readiness/8b172b3d206a0dae/itl-readiness-fetched",
++            "ITL_READINESS_GRADLE_INIT": "/home/filip/.cache/in-the-loop/readiness-gates/20261128T192250Z-door-gradle-module/repository/verification/.state/attempts/20261128-192255-read-the-task-s-outputs-offline-on-the-p/001-e4bbd3/readiness/8b172b3d206a0dae/itl-readiness.init.gradle",
++            "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
++            "ITL_READINESS_PHASE": "offline"
++          },
++          "bundleDigest": "757f3e7dcdaab65af1ecf383bde57114aacf560bfe90984f5ec49e80dd76d098",
++          "receiptAt": "2026-11-28T19:26:41+00:00",
++          "level": "builds",
++          "reads": [
++            {
++              "path": "~/.sdkman/candidates/java",
++              "verified": false
++            },
++            {
++              "path": "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
++              "verified": false
++            }
++          ],
++          "resolvedBy": {
++            "job": "20261128-192259-resolve-8b172b3d206a-compile-spring-boot",
++            "host": "claude-vm"
++          },
++          "door": {
++            "address": "http://127.0.0.1:18480/",
++            "tools": [
++              "gradle"
++            ],
++            "state": "closed"
++          }
++        }
++      ],
++      "timing": {
++        "queueWait": {
++          "seconds": 227.0,
++          "state": "measured"
++        },
++        "elapsed": {
++          "seconds": 111.0,
++          "state": "measured"
++        },
++        "preparation": {
++          "seconds": 0.2,
++          "state": "measured"
++        },
++        "requestedSteps": {
++          "seconds": 111.3,
++          "state": "measured",
++          "ran": 1,
++          "planned": 1
++        },
++        "cpuSeconds": 0.0,
++        "source": "the runner's clock; CPU and peak memory from each step's process, as the kernel accounts it",
++        "byPhase": {
++          "test": 111.3
++        }
++      },
++      "startedAt": "2026-11-28T19:26:42+00:00",
++      "finishedAt": "2026-11-28T19:28:33+00:00"
++    },
++    "readbacks": {
++      "compiled.json": {
++        "class": "org/springframework/boot/SpringApplication.class",
++        "classes": 831,
++        "revision": "d34a479879d348a1758196b7d1c696ea4f8ea8f0",
++        "sha256": "320476c41bec2e01b894dd98726392cf501cbd7dfff1e835054c6b2ca647efbc",
++        "task": ":core:spring-boot:compileJava",
++        "withheldModuleFrom": "the door"
++      }
++    }
++  },
++  "controls": [
++    {
++      "control": "outside-source-not-allowed",
++      "key": "eda474d3dfb1636d1312d1414c48a9a34fb621d88d5a23c6a293c1a81c6e6302",
++      "exit": 1,
++      "state": "failed",
++      "stage": "fetch",
++      "outcome": "unauthorized-source",
++      "why": "https://repo.maven.apache.org/maven2/de/undercouch/download/de.undercouch.download.gradle.plugin/5.5.0/de.undercouch.download.gradle.plugin-5.5.0.jar is not under a source this runner may fetch from (none)",
++      "rounds": [],
++      "said": "readiness eda474d3dfb1: failed after a fetch run and 0 round(s), 0 file(s) fetched; withheld at the fetch stage (unauthorized-source): https://repo.maven.apache.org/maven2/de/undercouch/download/de.undercouch.download.gradle.plugin/5.5.0/de.undercouch.download.gradle.plugin-5.5.0.jar is not under a source this runner may fetch from (none)"
++    },
++    {
++      "control": "library-in-no-source",
++      "key": "78f74e1ebdf03a3eb6daa2485608f2d905caf6ab1cd77e7b6f430426d27977d9",
++      "exit": 1,
++      "state": "failed",
++      "stage": "fetch",
++      "outcome": "absent",
++      "why": "org.jspecify:jspecify:1.0.1: file:///home/filip/.cache/in-the-loop/readiness-gates/20261128T192250Z-door-gradle-module/empty-repository/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.pom: no such file",
++      "rounds": [
++        {
++          "n": 1,
++          "missing": [
++            "org.jspecify:jspecify:1.0.1"
++          ],
++          "result": "failed",
++          "offlineSeconds": 38.8
++        },
++        {
++          "n": 2,
++          "missing": [],
++          "result": null,
++          "offlineSeconds": null
++        }
++      ],
++      "said": "readiness 78f74e1ebdf0: failed after a fetch run and 2 round(s), 0 file(s) fetched; withheld at the fetch stage (absent): org.jspecify:jspecify:1.0.1: file:///home/filip/.cache/in-the-loop/readiness-gates/20261128T192250Z-door-gradle-module/empty-repository/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.pom: no such file"
++    }
++  ],
++  "finishedAt": "2026-11-28T19:30:33+00:00",
++  "checks": [
++    {
++      "check": "the repository is every module version the S cache holds, each file under the SHA-1 Gradle filed it by",
++      "passed": true,
++      "detail": {
++        "modules": 4157,
++        "files": 8120,
++        "bytes": 3081687696,
++        "misfiled": []
++      }
++    },
++    {
++      "check": "the request is one file, the operation under its key",
++      "passed": true,
++      "detail": [
++        "8b172b3d206a0daed8c7811d35060decf0dadf9ec2364c09a1660990e37b42c8.json"
++      ]
++    },
++    {
++      "check": "the unrelated job finished during the wait",
++      "passed": true,
++      "detail": {
++        "job": "20261128-192256-an-unrelated-job-to-finish-while-the-con"
++      }
++    },
++    {
++      "check": "only the consumer waits, and the view says for what",
++      "passed": true,
++      "detail": {
++        "state": "waiting",
++        "why": "readiness 8b172b3d206a has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)",
++        "request": {
++          "key": "8b172b3d206a0daed8c7811d35060decf0dadf9ec2364c09a1660990e37b42c8",
++          "state": "waiting",
++          "why": "readiness 8b172b3d206a has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)",
++          "operation": "verification/readiness/8b172b3d206a0daed8c7811d35060decf0dadf9ec2364c09a1660990e37b42c8.json",
++          "wantedBy": [
++            "20261128-192255-read-the-task-s-outputs-offline-on-the-p"
++          ],
++          "resolvers": [],
++          "unanswered": true
++        }
++      }
++    },
++    {
++      "check": "nothing was fetched or published before the admission",
++      "passed": true,
++      "detail": []
++    },
++    {
++      "check": "one resolution job is written for the one request",
++      "passed": true,
++      "detail": {
++        "schema": "itl-job-resolve/v1",
++        "written": [
++          {
++            "key": "8b172b3d206a0daed8c7811d35060decf0dadf9ec2364c09a1660990e37b42c8",
++            "job": "20261128-192259-resolve-8b172b3d206a-compile-spring-boot",
++            "path": "verification/jobs/2026/11/28/20261128-192259-resolve-8b172b3d206a-compile-spring-boot.json",
++            "wantedBy": [
++              "20261128-192255-read-the-task-s-outputs-offline-on-the-p"
++            ]
++          }
++        ],
++        "skipped": []
++      }
++    },
++    {
++      "check": "readiness is established by one resolution job",
++      "passed": true,
++      "detail": {
++        "status": "passed",
++        "summary": "passed: 1 passed step(s) in 3m40s, peak 61.5 MiB (estimated 12m00s, 6.0 GiB); 1 output file(s) changed",
++        "conclusion": {
++          "key": "8b172b3d206a0daed8c7811d35060decf0dadf9ec2364c09a1660990e37b42c8",
++          "verdict": "ready",
++          "stage": null,
++          "outcome": "ready",
++          "why": null,
++          "level": "builds",
++          "rounds": 1,
++          "fetch": {
++            "files": 5,
++            "bytes": 12608,
++            "seconds": 0.044,
++            "reused": 0,
++            "reusedBytes": 0,
++            "outside": {
++              "files": 0,
++              "bytes": 0
++            },
++            "doorAsked": {
++              "questions": 11,
++              "outside": 0
++            }
++          },
++          "reused": false,
++          "bundleDigest": "757f3e7dcdaab65af1ecf383bde57114aacf560bfe90984f5ec49e80dd76d098",
++          "warnings": []
++        },
++        "tail": [
++          "readiness 8b172b3d206a: ready after a fetch run and 1 round(s), 5 file(s) fetched"
++        ]
++      }
++    },
++    {
++      "check": "the resolution's offline run saw no network",
++      "passed": true,
++      "detail": {
++        "mode": "none",
++        "enforced": true,
++        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++        "probe": {
++          "interfaces": [
++            "lo"
++          ],
++          "connect": "OSError: Network is unreachable",
++          "lookup": "gaierror: Temporary failure in name resolution",
++          "processes": 2,
++          "sockets": []
++        },
++        "alone": {
++          "home": "empty, of this run",
++          "tmp": "empty, of this run",
++          "reads": [
++            "/home/filip/.cache/in-the-loop/spring-boot-pr-links-s01-s50",
++            "/home/filip/.cache/in-the-loop/readiness-gates/20261128T192250Z-door-gradle-module/store/staging/8b172b3d206a0dae-c24ee31f",
++            "/home/filip/.sdkman/candidates/java",
++            "/home/filip/.cache/in-the-loop/git-mirrors/spring-boot.git"
++          ],
++          "workTree": "the task's own, as each round leaves it for the next"
++        },
++        "door": {
++          "state": "closed",
++          "address": "http://127.0.0.1:18480/",
++          "probe": {
++            "interfaces": [
++              "lo"
++            ],
++            "door": "closed",
++            "connect": "OSError: Network is unreachable"
++          },
++          "enforced": true
++        }
++      }
++    },
++    {
++      "check": "what was fetched is what the task asked for, each verified",
++      "passed": true,
++      "detail": [
++        {
++          "path": "m2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.module",
++          "bytes": 3439,
++          "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.module",
++          "verifiedBy": "the repository's sha1"
++        },
++        {
++          "path": "m2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.module.sha1",
++          "bytes": 41,
++          "source": null,
++          "verifiedBy": null
++        },
++        {
++          "path": "m2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.pom",
++          "bytes": 1511,
++          "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.pom",
++          "verifiedBy": "the repository's sha1"
++        },
++        {
++          "path": "m2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.pom.sha1",
++          "bytes": 41,
++          "source": null,
++          "verifiedBy": null
++        },
++        {
++          "path": "m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar",
++          "bytes": 3064,
++          "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar",
++          "verifiedBy": "the repository's sha1"
++        },
++        {
++          "path": "m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar.sha1",
++          "bytes": 41,
++          "source": null,
++          "verifiedBy": null
++        },
++        {
++          "path": "m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.module",
++          "bytes": 2657,
++          "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.module",
++          "verifiedBy": "the repository's sha1"
++        },
++        {
++          "path": "m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.module.sha1",
++          "bytes": 41,
++          "source": null,
++          "verifiedBy": null
++        },
++        {
++          "path": "m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.pom",
++          "bytes": 1937,
++          "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.pom",
++          "verifiedBy": "the repository's sha1"
++        },
++        {
++          "path": "m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.pom.sha1",
++          "bytes": 41,
++          "source": null,
++          "verifiedBy": null
++        }
++      ]
++    },
++    {
++      "check": "the base was laid without what the task has to ask for, and the receipt says so",
++      "passed": true,
++      "detail": {
++        "path": "/home/filip/.cache/in-the-loop/spring-boot-pr-links-s01-s50",
++        "without": [
++          "gradle-home/caches/modules-2/files-2.1/org.jspecify/jspecify",
++          "gradle-home/caches/modules-2/metadata-2.107/descriptors/org.jspecify/jspecify",
++          "m2/org/jspecify/jspecify",
++          "tmp/"
++        ],
++        "reconstructed": true,
++        "why": "A state made insufficient for this gate, not one the cache is known to have been in: org.jspecify:jspecify, which the setup phase cached and every module of the build compiles against, is taken out wherever it is recorded (Gradle's file store, Gradle's descriptors, Maven's local repository), in every version. It stands for the commonest offline miss of a domain run, a library Gradle has no record of, and it is published with Gradle's module metadata, which Gradle then requires beside the POM."
++      }
++    },
++    {
++      "check": "the consumer passed, once, after the resolution",
++      "passed": true,
++      "detail": {
++        "status": "passed",
++        "summary": "passed: 1 passed step(s) in 1m51s, peak 47.7 MiB (estimated 12m00s, 6.0 GiB); 1 output file(s) changed",
++        "attention": [],
++        "previous": [],
++        "tail": [
++          "[Incubating] Problems report is available at: file:///home/filip/.cache/in-the-loop/readiness-gates/20261128T192250Z-door-gradle-module/repository/verification/.state/attempts/20261128-192255-read-the-task-s-outputs-offline-on-the-p/001-e4bbd3/work/compile-Bh404P/tree/build/reports/problems/problems",
++          "",
++          "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
++          "",
++          "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
++          "",
++          "For more on this, please refer to https://docs.gradle.org/9.7.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
++          "",
++          "BUILD SUCCESSFUL in 1m 48s",
++          "17 actionable tasks: 17 executed",
++          "Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.0/userguide/configuration_cache_enabling.html",
++          "{\"class\": \"org/springframework/boot/SpringApplication.class\", \"classes\": 831, \"revision\": \"d34a479879d348a1758196b7d1c696ea4f8ea8f0\", \"sha256\": \"320476c41bec2e01b894dd98726392cf501cbd7dfff1e835054c6b2ca647efbc\", \"task\": \":core:spring-boot:compileJava\", \"withheldModuleFrom\": \"the door\"}"
++        ]
++      }
++    },
++    {
++      "check": "every step of the consumer ran with no network, shown by a probe",
++      "passed": true,
++      "detail": [
++        [
++          "compile",
++          {
++            "mode": "none",
++            "enforced": true,
++            "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++            "probe": {
++              "interfaces": [
++                "lo"
++              ],
++              "connect": "OSError: Network is unreachable",
++              "lookup": "gaierror: Temporary failure in name resolution",
++              "processes": 2,
++              "sockets": []
++            },
++            "alone": {
++              "home": "empty, of this step",
++              "tmp": "empty, of this step"
++            },
++            "door": {
++              "state": "closed",
++              "address": "http://127.0.0.1:18480/",
++              "probe": {
++                "interfaces": [
++                  "lo"
++                ],
++                "door": "closed",
++                "connect": "OSError: Network is unreachable"
++              },
++              "enforced": true
++            }
++          }
++        ]
++      ]
++    },
++    {
++      "check": "the consumer ran on the bundle the receipt names",
++      "passed": true,
++      "detail": [
++        {
++          "key": "8b172b3d206a0daed8c7811d35060decf0dadf9ec2364c09a1660990e37b42c8",
++          "view": "/home/filip/.cache/in-the-loop/readiness-gates/20261128T192250Z-door-gradle-module/repository/verification/.state/attempts/20261128-192255-read-the-task-s-outputs-offline-on-the-p/001-e4bbd3/readiness/8b172b3d206a0dae",
++          "env": "SPRING_BOOT_S_CACHE",
++          "tools": {
++            "ITL_READINESS_M2": "/home/filip/.cache/in-the-loop/readiness-gates/20261128T192250Z-door-gradle-module/repository/verification/.state/attempts/20261128-192255-read-the-task-s-outputs-offline-on-the-p/001-e4bbd3/readiness/8b172b3d206a0dae/m2",
++            "ITL_READINESS_FETCHED_M2": "/home/filip/.cache/in-the-loop/readiness-gates/20261128T192250Z-door-gradle-module/repository/verification/.state/attempts/20261128-192255-read-the-task-s-outputs-offline-on-the-p/001-e4bbd3/readiness/8b172b3d206a0dae/itl-readiness-fetched",
++            "ITL_READINESS_GRADLE_INIT": "/home/filip/.cache/in-the-loop/readiness-gates/20261128T192250Z-door-gradle-module/repository/verification/.state/attempts/20261128-192255-read-the-task-s-outputs-offline-on-the-p/001-e4bbd3/readiness/8b172b3d206a0dae/itl-readiness.init.gradle",
++            "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
++            "ITL_READINESS_PHASE": "offline"
++          },
++          "bundleDigest": "757f3e7dcdaab65af1ecf383bde57114aacf560bfe90984f5ec49e80dd76d098",
++          "receiptAt": "2026-11-28T19:26:41+00:00",
++          "level": "builds",
++          "reads": [
++            {
++              "path": "~/.sdkman/candidates/java",
++              "verified": false
++            },
++            {
++              "path": "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
++              "verified": false
++            }
++          ],
++          "resolvedBy": {
++            "job": "20261128-192259-resolve-8b172b3d206a-compile-spring-boot",
++            "host": "claude-vm"
++          },
++          "door": {
++            "address": "http://127.0.0.1:18480/",
++            "tools": [
++              "gradle"
++            ],
++            "state": "closed"
++          }
++        }
++      ]
++    },
++    {
++      "check": "the consumer's compiled.json is byte for byte what the resolution's offline run wrote",
++      "passed": true,
++      "detail": {
++        "class": "org/springframework/boot/SpringApplication.class",
++        "classes": 831,
++        "revision": "d34a479879d348a1758196b7d1c696ea4f8ea8f0",
++        "sha256": "320476c41bec2e01b894dd98726392cf501cbd7dfff1e835054c6b2ca647efbc",
++        "task": ":core:spring-boot:compileJava",
++        "withheldModuleFrom": "the door"
++      }
++    },
++    {
++      "check": "ready after two starts of the build: one fetch run, and one offline run that asked for nothing more",
++      "passed": true,
++      "detail": {
++        "starts": {
++          "fetchRun": 1,
++          "offline": 1
++        },
++        "rounds": [
++          {
++            "n": 1,
++            "result": "passed",
++            "offlineSeconds": 111.8,
++            "door": {
++              "paths": 577,
++              "held": 566,
++              "staged": 5,
++              "notFound": 6
++            }
++          }
++        ],
++        "fetchRunSeconds": 108.3
++      }
++    },
++    {
++      "check": "in the fetch run the door was the one thing that answered, shown from inside",
++      "passed": true,
++      "detail": {
++        "state": "open",
++        "address": "http://127.0.0.1:18480/",
++        "probe": {
++          "interfaces": [
++            "lo"
++          ],
++          "door": "open",
++          "connect": "OSError: Network is unreachable"
++        },
++        "enforced": true
++      }
++    },
++    {
++      "check": "Gradle asked the door for the build's whole graph, and the base's own cache answered all but the library",
++      "passed": true,
++      "detail": {
++        "door": {
++          "requests": 1710,
++          "paths": 577,
++          "served": {
++            "held": 566,
++            "staged": 0,
++            "upstream": 5,
++            "unverified": 0
++          },
++          "unverifiable": [],
++          "refused": [],
++          "notFound": 6
++        },
++        "upstream": {
++          "asked": 11,
++          "fetched": 5,
++          "reused": 0,
++          "absent": 6
++        }
++      }
++    },
++    {
++      "check": "what the fetch run brought is the library, each file against the repository's own checksum, from the folder",
++      "passed": true,
++      "detail": [
++        {
++          "path": "m2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.pom",
++          "bytes": 1511,
++          "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.pom",
++          "verifiedBy": "the repository's sha1",
++          "phase": "the fetch run"
++        },
++        {
++          "path": "m2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.module",
++          "bytes": 3439,
++          "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.module",
++          "verifiedBy": "the repository's sha1",
++          "phase": "the fetch run"
++        },
++        {
++          "path": "m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.pom",
++          "bytes": 1937,
++          "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.pom",
++          "verifiedBy": "the repository's sha1",
++          "phase": "the fetch run"
++        },
++        {
++          "path": "m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.module",
++          "bytes": 2657,
++          "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.module",
++          "verifiedBy": "the repository's sha1",
++          "phase": "the fetch run"
++        },
++        {
++          "path": "m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar",
++          "bytes": 3064,
++          "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar",
++          "verifiedBy": "the repository's sha1",
++          "phase": "the fetch run"
++        }
++      ]
++    },
++    {
++      "check": "nothing was asked of a repository outside the machine",
++      "passed": true,
++      "detail": {
++        "fetch": {
++          "files": 5,
++          "bytes": 12608,
++          "seconds": 0.044,
++          "reused": 0,
++          "reusedBytes": 0,
++          "outside": {
++            "files": 0,
++            "bytes": 0
++          },
++          "doorAsked": {
++            "questions": 11,
++            "outside": 0
++          }
++        },
++        "slot": null
++      }
++    },
++    {
++      "check": "the offline run asked the same door, closed, and was answered from the base and what was staged",
++      "passed": true,
++      "detail": {
++        "door": {
++          "state": "closed",
++          "address": "http://127.0.0.1:18480/",
++          "probe": {
++            "interfaces": [
++              "lo"
++            ],
++            "door": "closed",
++            "connect": "OSError: Network is unreachable"
++          },
++          "enforced": true
++        },
++        "round": {
++          "paths": 577,
++          "held": 566,
++          "staged": 5,
++          "notFound": 6
++        }
++      }
++    },
++    {
++      "check": "the consumer's job ran behind a closed door of its own",
++      "passed": true,
++      "detail": {
++        "address": "http://127.0.0.1:18480/",
++        "tools": [
++          "gradle"
++        ],
++        "state": "closed"
++      }
++    },
++    {
++      "check": "control outside-source-not-allowed: readiness is withheld at the fetch stage (unauthorized-source), and nothing is published",
++      "passed": true,
++      "detail": {
++        "exit": 1,
++        "state": "failed",
++        "stage": "fetch",
++        "outcome": "unauthorized-source",
++        "why": "https://repo.maven.apache.org/maven2/de/undercouch/download/de.undercouch.download.gradle.plugin/5.5.0/de.undercouch.download.gradle.plugin-5.5.0.jar is not under a source this runner may fetch from (none)",
++        "rounds": [],
++        "said": "readiness eda474d3dfb1: failed after a fetch run and 0 round(s), 0 file(s) fetched; withheld at the fetch stage (unauthorized-source): https://repo.maven.apache.org/maven2/de/undercouch/download/de.undercouch.download.gradle.plugin/5.5.0/de.undercouch.download.gradle.plugin-5.5.0.jar is not under a source this runner may fetch from (none)"
++      }
++    },
++    {
++      "check": "control library-in-no-source: readiness is withheld at the fetch stage (absent), and nothing is published",
++      "passed": true,
++      "detail": {
++        "exit": 1,
++        "state": "failed",
++        "stage": "fetch",
++        "outcome": "absent",
++        "why": "org.jspecify:jspecify:1.0.1: file:///home/filip/.cache/in-the-loop/readiness-gates/20261128T192250Z-door-gradle-module/empty-repository/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.pom: no such file",
++        "rounds": [
++          {
++            "n": 1,
++            "missing": [
++              "org.jspecify:jspecify:1.0.1"
++            ],
++            "result": "failed",
++            "offlineSeconds": 38.8
++          },
++          {
++            "n": 2,
++            "missing": [],
++            "result": null,
++            "offlineSeconds": null
++          }
++        ],
++        "said": "readiness 78f74e1ebdf0: failed after a fetch run and 2 round(s), 0 file(s) fetched; withheld at the fetch stage (absent): org.jspecify:jspecify:1.0.1: file:///home/filip/.cache/in-the-loop/readiness-gates/20261128T192250Z-door-gradle-module/empty-repository/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.pom: no such file"
++      }
++    },
++    {
++      "check": "control outside-source-not-allowed: the door refused an address of that source by name, and no offline run was started on it",
++      "passed": true,
++      "detail": {
++        "asked": "https://repo.maven.apache.org/maven2/de/undercouch/download/de.undercouch.download.gradle.plugin/5.5.0/de.undercouch.download.gradle.plugin-5.5.0.jar",
++        "rounds": 0,
++        "fetch": {
++          "files": 0,
++          "bytes": 0,
++          "seconds": 0,
++          "reused": 0,
++          "reusedBytes": 0,
++          "outside": {
++            "files": 0,
++            "bytes": 0
++          },
++          "doorAsked": {
++            "questions": 6,
++            "outside": 6
++          }
++        }
++      }
++    }
++  ],
++  "timeline": [
++    {
++      "at": "2026-11-28T19:22:56+00:00",
++      "what": "the runner is at work; the consumer needs a readiness nobody has resolved"
++    },
++    {
++      "at": "2026-11-28T19:23:00+00:00",
++      "what": "admitted 20261128-192259-resolve-8b172b3d206a-compile-spring-boot"
++    },
++    {
++      "at": "2026-11-28T19:28:35+00:00",
++      "what": "control outside-source-not-allowed: a resolution that must be withheld (unauthorized-source)"
++    },
++    {
++      "at": "2026-11-28T19:29:16+00:00",
++      "what": "control library-in-no-source: a resolution that must be withheld (absent)"
++    }
++  ],
++  "passed": true,
++  "runnerLog": [
++    "runner: 2 worker(s), 4 CPUs, 9.0 GiB (at most 8.0 GiB a job), isolation none, keeping 0 B of the machine free, jobs at oom_score_adj 1000, state /home/filip/.cache/in-the-loop/readiness-gates/20261128T192250Z-door-gradle-module/repository/verification/.state",
++    "20261128-192255-read-the-task-s-outputs-offline-on-the-p: waiting: readiness 8b172b3d206a has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)",
++    "20261128-192256-an-unrelated-job-to-finish-while-the-con: started at e53fadcca815 (1 CPU, limit 384.0 MiB, timeout 5m00s)",
++    "20261128-192256-an-unrelated-job-to-finish-while-the-con: passed: 1 passed step(s) in 0.2s, peak 46.6 MiB (estimated 1m00s, 256.0 MiB)",
++    "20261128-192259-resolve-8b172b3d206a-compile-spring-boot: started at a48dca44543e (3 CPU, limit 8.0 GiB, timeout 48m00s)",
++    "20261128-192255-read-the-task-s-outputs-offline-on-the-p: waiting: resolution job 20261128-192259-resolve-8b172b3d206a-compile-spring-boot for readiness 8b172b3d206a has not finished",
++    "20261128-192259-resolve-8b172b3d206a-compile-spring-boot: passed: 1 passed step(s) in 3m40s, peak 61.5 MiB (estimated 12m00s, 6.0 GiB); 1 output file(s) changed",
++    "20261128-192255-read-the-task-s-outputs-offline-on-the-p: started at e53fadcca815 (3 CPU, limit 8.0 GiB, timeout 48m00s)",
++    "20261128-192255-read-the-task-s-outputs-offline-on-the-p: passed: 1 passed step(s) in 1m51s, peak 47.7 MiB (estimated 12m00s, 6.0 GiB); 1 output file(s) changed",
++    "stopping on SIGTERM: running steps are cancelled, their jobs recorded",
++    "finished 3 job(s): 20261128-192256-an-unrelated-job-to-finish-while-the-con, 20261128-192259-resolve-8b172b3d206a-compile-spring-boot, 20261128-192255-read-the-task-s-outputs-offline-on-the-p; collect them with: python3 verification/pipeline.py collect"
++  ]
++}

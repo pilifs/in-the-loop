@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-11-28T18:24:09.455Z",
-  "duration_seconds": 971186,
+  "ended": "2026-11-28T19:23:44.406Z",
+  "duration_seconds": 974761,
   "stats": {
     "turns": 360,
-    "api_calls": 3576,
-    "tool_calls": 3154,
+    "api_calls": 3583,
+    "tool_calls": 3159,
     "tool_errors": 30,
     "compactions": 12,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 107931,
-      "output_tokens": 2268540,
-      "cache_read_input_tokens": 1187080576,
-      "cache_creation_input_tokens": 7765942
+      "input_tokens": 107949,
+      "output_tokens": 2271877,
+      "cache_read_input_tokens": 1189328194,
+      "cache_creation_input_tokens": 7772408
     }
   },
   "tools": {
-    "Bash": 2790,
+    "Bash": 2795,
     "SendMessage": 113,
     "Edit": 83,
     "Read": 59,
@@ -288,24 +288,24 @@
     {
       "index": 12,
       "started": "2026-11-28T14:42:05.996Z",
-      "ended": "2026-11-28T18:24:09.455Z",
+      "ended": "2026-11-28T19:23:44.406Z",
       "turns": 6,
-      "api_calls": 180,
+      "api_calls": 187,
       "usage": {
-        "input_tokens": 388,
-        "output_tokens": 102294,
-        "cache_read_input_tokens": 40411364,
-        "cache_creation_input_tokens": 289331
+        "input_tokens": 406,
+        "output_tokens": 105631,
+        "cache_read_input_tokens": 42658982,
+        "cache_creation_input_tokens": 295797
       },
-      "peak_context_tokens": 318094
+      "peak_context_tokens": 324560
     }
   ],
   "log": {
-    "sha256": "c5c5e29d22aecdb2213a3d1e9fa9b947843b097cf8feb833f5024b3e2e49844b",
-    "bytes": 61181803,
-    "lines": 29479,
-    "gzip_bytes": 10268728,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/c5c5e29d22aecdb2213a3d1e9fa9b947843b097cf8feb833f5024b3e2e49844b.jsonl.gz"
+    "sha256": "f40dfbbeb54ab13e84ec7bd8b935e5139182bf3e0b15daff623e7f2db6639d3c",
+    "bytes": 61257441,
+    "lines": 29539,
+    "gzip_bytes": 10279383,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/f40dfbbeb54ab13e84ec7bd8b935e5139182bf3e0b15daff623e7f2db6639d3c.jsonl.gz"
   },
   "subagents": [
     {
@@ -16234,6 +16234,22 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261128-180048-s48-with-no-copy-in-its-reads-a-maven-pl: passed: 1 passed step(s) in 21m47s, peak 7.1 GiB (estimated 40m00s, 10.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the setup-as-a-tool run, which keeps the queue while the run is under way.",
       "log_sha256": "c5c5e29d22aecdb2213a3d1e9fa9b947843b097cf8feb833f5024b3e2e49844b"
+    },
+    {
+      "change_id": "voqunzyuuupxoqvnvvuruvzxpwtnmwtm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261128-184011-pilot-of-the-setup-sample-one-s-case-fro: failed: 1 failed step(s) in 8m54s, peak 12.1 GiB (estimated 30m00s, 16.0 GiB); 1 output file(s) changed Collected by the watcher of the setup-as-a-tool run, which keeps the queue while the run is under way.",
+      "log_sha256": "f40dfbbeb54ab13e84ec7bd8b935e5139182bf3e0b15daff623e7f2db6639d3c"
+    },
+    {
+      "change_id": "vxorywrknnmttkytmroknxzqmtxqqykq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 with outputs not applied because they changed since the job's commit. 20261128-192124-a-real-gradle-build-resolves-behind-a-re: passed: 1 passed step(s) in 7m43s, peak 3.7 GiB (estimated 15m00s, 9.0 GiB); 1 output file(s) changed 1 output(s) not applied: changed since the job's commit. Collected by the watcher of the setup-as-a-tool run, which keeps the queue while the run is under way.",
+      "log_sha256": "f40dfbbeb54ab13e84ec7bd8b935e5139182bf3e0b15daff623e7f2db6639d3c"
     }
   ],
   "logs": {
@@ -18522,6 +18538,12 @@
       "lines": 22886,
       "gzip_bytes": 8289431,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/f3fd8b2b812315abeb11771493af72e1471b1f6b12e6e83993c36c58757c6c5e.jsonl.gz"
+    },
+    "f40dfbbeb54ab13e84ec7bd8b935e5139182bf3e0b15daff623e7f2db6639d3c": {
+      "bytes": 61257441,
+      "lines": 29539,
+      "gzip_bytes": 10279383,
+      "url": null
     },
     "f46dc07853d514a8683eae1f4d14170966b15113b016344c562f5be46890ca8c": {
       "bytes": 18638458,
