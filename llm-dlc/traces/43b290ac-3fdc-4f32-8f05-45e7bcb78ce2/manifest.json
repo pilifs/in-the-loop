@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-11-27T15:13:41.381Z",
-  "ended": "2026-11-28T22:01:04.406Z",
-  "duration_seconds": 110843,
+  "ended": "2026-11-28T22:02:18.633Z",
+  "duration_seconds": 110917,
   "stats": {
     "turns": 58,
-    "api_calls": 1936,
-    "tool_calls": 2040,
+    "api_calls": 1937,
+    "tool_calls": 2041,
     "tool_errors": 31,
     "compactions": 13,
     "peak_context_tokens": 569728,
     "usage": {
-      "input_tokens": 3910,
-      "output_tokens": 3232876,
-      "cache_read_input_tokens": 597078714,
-      "cache_creation_input_tokens": 6760767
+      "input_tokens": 3912,
+      "output_tokens": 3235290,
+      "cache_read_input_tokens": 597468924,
+      "cache_creation_input_tokens": 6762253
     }
   },
   "tools": {
-    "Bash": 1786,
+    "Bash": 1787,
     "Read": 136,
     "Write": 61,
     "Edit": 26,
@@ -296,24 +296,24 @@
     {
       "index": 13,
       "started": "2026-11-28T21:02:52.127Z",
-      "ended": "2026-11-28T22:01:04.406Z",
+      "ended": "2026-11-28T22:02:18.633Z",
       "turns": 4,
-      "api_calls": 121,
+      "api_calls": 122,
       "usage": {
-        "input_tokens": 242,
-        "output_tokens": 175134,
-        "cache_read_input_tokens": 30458234,
-        "cache_creation_input_tokens": 378373
+        "input_tokens": 244,
+        "output_tokens": 177548,
+        "cache_read_input_tokens": 30848444,
+        "cache_creation_input_tokens": 379859
       },
-      "peak_context_tokens": 390212
+      "peak_context_tokens": 391698
     }
   ],
   "log": {
-    "sha256": "30efd9d441ab64d2cbeee7a8801c484306e42bcc5c27b78fac66bd82988559f9",
-    "bytes": 54040631,
-    "lines": 20522,
-    "gzip_bytes": 9550102,
-    "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/30efd9d441ab64d2cbeee7a8801c484306e42bcc5c27b78fac66bd82988559f9.jsonl.gz"
+    "sha256": "b637a7a0689a203116ec6fd8fdd00bd403fccc825d79f02a18b61395ff738a99",
+    "bytes": 54062483,
+    "lines": 20535,
+    "gzip_bytes": 9553078,
+    "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/b637a7a0689a203116ec6fd8fdd00bd403fccc825d79f02a18b61395ff738a99.jsonl.gz"
   },
   "subagents": [
     {
@@ -1077,6 +1077,14 @@
       "summary": "Say how many builds really ran at a time, and fix what the reader's second pass found in the gate's summary and the follow-up brief",
       "body": "Watching the whole-batch job showed an error of this run's own. A gate's inner runner sets aside each job's memory limit, which without one named is one and a half times its estimate up to the runner's ceiling, so workers is only a ceiling: the sample and its pilots were given three workers and ran two builds at a time (their runners' logs show at most two at work, and the sample's record has 6,797 s of job time in 3,463 s), the eight-case control by rounds was given four and ran three, and the whole batch, given four, runs three. The pages said three, four and four. They now say two, three and three, with the evidence; the pilot's memory figure is 4.7 GB a build and not 3.1; and the batch will take about three hours, not an hour and three quarters. The gate names each build's limit equal to its estimate from here on, so that --workers is how many run at a time, and its record says how many were at work at once (atOnce, from the runner's own log).\n\nFrom the second reader's follow-up pass, which found no vacuous check in the gate as it runs and four counts its summary gets wrong: a built case with no job was counted nowhere, a round that ended at its fetch was counted as a run of the task, the cases set against 2026-11-27 left out the ones with no job, and the same end was taken for the same transplant. The summary is now a function of a record's rows (gate.py --summary RECORD runs nothing and sums a record again), tried on the sample's and the pilot's records, so the whole batch's record can be summed by the corrected code. Gate 2's higher count at the closed door is traced, not guessed: the resolver of that commit counted a path once for each of the task's two steps.\n\nThe follow-up brief: no job that asks outside is submitted until the user says so in the continue message, which is theirs alone (a new cycle is the watcher's judgment and is not that word); the stop rule about a file with no checksum is the door's, since a released-input job asks for none; and what to read for case 2, which has no receipt. The change selects no test.",
       "log_sha256": "30efd9d441ab64d2cbeee7a8801c484306e42bcc5c27b78fac66bd82988559f9"
+    },
+    {
+      "change_id": "vzurvkpukrupwlnmsqswxyomxvxssqwx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the second reader's second pass in the results page",
+      "body": "The same fresh reader, sent back for the pages it had not reached and for the gate as changed: what it replayed and found sound, the four counts of the gate's summary it found wrong (fixed in the commit before this one), the two limits of the comparison with 2026-11-27 it named, the two sentences of the follow-up brief it found unsafe, and what neither of its passes covered. A page only.",
+      "log_sha256": "b637a7a0689a203116ec6fd8fdd00bd403fccc825d79f02a18b61395ff738a99"
     }
   ],
   "logs": {
@@ -1402,6 +1410,12 @@
       "bytes": 29352737,
       "lines": 10774,
       "gzip_bytes": 5323869,
+      "url": null
+    },
+    "b637a7a0689a203116ec6fd8fdd00bd403fccc825d79f02a18b61395ff738a99": {
+      "bytes": 54062483,
+      "lines": 20535,
+      "gzip_bytes": 9553078,
       "url": null
     },
     "b76a3d6285137e6cf0a8f2559769284f56b237fed8cd0b9065009d0ee501ef1d": {

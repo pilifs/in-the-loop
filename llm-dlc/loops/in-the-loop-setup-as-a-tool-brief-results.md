@@ -673,10 +673,35 @@ named test exists, and for seven the fix is where the row says).
 | The follow-up brief: its first forecast is not a bound (Maven Central may have what the local copy lacked); stopping the runner does not keep a job stopped (a cancelled job runs again); its second forecast had no basis; its first step left the first outside request to the agent's reading | Each corrected in the brief: a forecast and a stop rule, what keeps a job from asking again, 12 requests for S16 (eight files and four signatures, no checksum file), and no outside request in the first cycle |
 | Two controls are in other test files than the tables lead to | Said where the tables begin |
 
-**What it did not do, so this review does not cover it:** a full sweep of `jobs/README.md`, `ARCHITECTURE.md`,
-the operating notes and the setup template against the code (it checked the skill page's commands, `CLAUDE.md`
-and a few facts); the bodies of the tests, and the other rows of the tables of controls; gates 1 and 3's
-tables of fixtures.
+**Its second pass.** Sent back for what it had not reached and for the gate as changed, while the whole batch
+ran on it:
+
+- **The gate as it runs.** No check of it is one that cannot fail. `said_of`, `outcome_of` and the mirror's
+  second address read real data rightly: it replayed them on the results of both days and on the cache (two
+  files in 1,020 module files, no clash). It found four counts the gate's *summary* gets wrong: a built case
+  with no job counted nowhere; `cases` and `ready` taken over every row, S16's among them; a round that ended
+  at its fetch counted as a run; the cases set against 2026-11-27 leaving out those with no job. And two
+  limits of the comparison: the same end is not the same transplant (one that failed by its tests then and
+  does not compile now passes both days), and a transplant whose Gradle exits 0 is not yet shown to have run
+  its tests. The summary is now a function of a record's rows (`gate.py --summary RECORD`), so the batch's
+  record is summed by the corrected code; what each transplant said on both days is in every row, and is set
+  side by side under *The whole batch*.
+- **This page's corrections.** The guess at why gate 2's first record counts more paths did not fit two of its
+  three numbers; the cause is traced since (a path counted once for each step). The pilot's memory figure
+  left out folders kept in memory; said. One row here said VF-070 and VF-072 carried a result that was not in
+  yet.
+- **The follow-up brief.** "The run's next cycle is their go-ahead" would have let an agent take the watcher's
+  continuation for the user's consent: the go-ahead is now a line of the continue message, which is the
+  user's alone. A stop rule about files with no checksum contradicted case 2, whose job asks for none.
+- **The pages against the code.** `CLAUDE.md`'s new sentences, the setup template, the watcher's setup page,
+  the operating notes' entries on fetching and the door, the README's two lists of limits and
+  `ARCHITECTURE.md`'s lines on setup: nothing found that the code does not do, read at those passages by
+  search and not line by line.
+
+**What neither pass did, so this review does not cover it:** the bodies of the tests, and the rows of the
+tables of controls beyond the 23 sampled; gates 1 and 3's tables of fixtures; how a person at a terminal is
+told from an agent's shell; a line-by-line reading of `jobs/README.md`, `ARCHITECTURE.md` and the operating
+notes.
 
 ## What of setup is not built
 
