@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-11-28T16:57:48.611Z",
-  "duration_seconds": 1121422,
+  "ended": "2026-11-28T17:01:41.594Z",
+  "duration_seconds": 1121655,
   "stats": {
-    "turns": 1909,
-    "api_calls": 8004,
-    "tool_calls": 6986,
+    "turns": 1910,
+    "api_calls": 8008,
+    "tool_calls": 6989,
     "tool_errors": 75,
     "compactions": 19,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 19960,
-      "output_tokens": 3210405,
-      "cache_read_input_tokens": 2521905566,
-      "cache_creation_input_tokens": 10671094
+      "input_tokens": 19970,
+      "output_tokens": 3211840,
+      "cache_read_input_tokens": 2522772667,
+      "cache_creation_input_tokens": 10673529
     }
   },
   "tools": {
-    "Bash": 6694,
+    "Bash": 6697,
     "SendMessage": 133,
     "Edit": 42,
     "ToolSearch": 28,
@@ -352,24 +352,24 @@
     {
       "index": 19,
       "started": "2026-11-27T20:35:39.144Z",
-      "ended": "2026-11-28T16:57:48.611Z",
-      "turns": 38,
-      "api_calls": 198,
+      "ended": "2026-11-28T17:01:41.594Z",
+      "turns": 39,
+      "api_calls": 202,
       "usage": {
-        "input_tokens": 486,
-        "output_tokens": 57342,
-        "cache_read_input_tokens": 27891553,
-        "cache_creation_input_tokens": 481960
+        "input_tokens": 496,
+        "output_tokens": 58777,
+        "cache_read_input_tokens": 28758654,
+        "cache_creation_input_tokens": 484395
       },
-      "peak_context_tokens": 215623
+      "peak_context_tokens": 218058
     }
   ],
   "log": {
-    "sha256": "edb879ae9d7fc68b0b88f231f82f0909a254ab584b16ed384b94ef136683d50b",
-    "bytes": 120618293,
-    "lines": 70610,
-    "gzip_bytes": 18560812,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/edb879ae9d7fc68b0b88f231f82f0909a254ab584b16ed384b94ef136683d50b.jsonl.gz"
+    "sha256": "7eba8919e7f9cafb0cd4d01f12bd08e3cd17b071f7c8bbe8d7d5c87dcc073939",
+    "bytes": 120666555,
+    "lines": 70644,
+    "gzip_bytes": 18567806,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/7eba8919e7f9cafb0cd4d01f12bd08e3cd17b071f7c8bbe8d7d5c87dcc073939.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -18335,11 +18335,19 @@
     },
     {
       "change_id": "mvtvkwkpyxupxlxowzqwmssnqxntykyu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c7e7c5d9a499f4b2dc69e29258f6ffeadba18515",
+      "immutable": true,
       "summary": "Queue the brief setup-as-a-tool",
       "body": "The brief ~/code/in-the-loop/llm-dlc/loops/in-the-loop-setup-as-a-tool-brief.md is copied unchanged to llm-dlc/loops/in-the-loop-setup-as-a-tool-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the head, with its own settings {\"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"xhigh\", \"session\": \"previous\", \"holdAfter\": \"yes\", \"setup\": \"none\"}.",
       "log_sha256": "edb879ae9d7fc68b0b88f231f82f0909a254ab584b16ed384b94ef136683d50b"
+    },
+    {
+      "change_id": "pqwynkzpwnlomvzvsroklppunykymrvz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
+      "log_sha256": "7eba8919e7f9cafb0cd4d01f12bd08e3cd17b071f7c8bbe8d7d5c87dcc073939"
     }
   ],
   "logs": {
@@ -21804,6 +21812,12 @@
       "lines": 58315,
       "gzip_bytes": 16172114,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/7e4e78814d7446f54b13196dc0711054c55c77cd0802a9716d950b94f00a6c92.jsonl.gz"
+    },
+    "7eba8919e7f9cafb0cd4d01f12bd08e3cd17b071f7c8bbe8d7d5c87dcc073939": {
+      "bytes": 120666555,
+      "lines": 70644,
+      "gzip_bytes": 18567806,
+      "url": null
     },
     "7eed6c054910de59dbf748798ef9daba49b735d404665cb1238db476477d2273": {
       "bytes": 40974434,
