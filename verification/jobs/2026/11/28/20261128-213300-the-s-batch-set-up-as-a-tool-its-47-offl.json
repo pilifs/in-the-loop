@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../schema/job.schema.json",
+  "schema": "verification-job/v1",
+  "id": "20261128-213300-the-s-batch-set-up-as-a-tool-its-47-offl",
+  "title": "The S batch set up as a tool: its 47 offline cases from their pins in one request, and S16 from released inputs",
+  "description": "Gate 4 of the setup-as-a-tool brief, as the user set it on 2026-11-28 after the 14-case sample (job 20261128-193627) had run: the S batch's 47 offline cases, set up through the /run-setup steps from the retained mirror and compared with 2026-11-27, with each case's report. The gate takes one setup request through jobs/setup.py in a throwaway repository with this checkout's pipeline: one pin job for the 94 revisions, the six Gradle distributions their wrappers name and the JDKs; a released-input job for S16, which has no build; the input lock; one readiness operation a case with a door for Gradle; one admission of 47 resolutions; one job a case (its fix, its parent, and the landed tests transplanted onto the parent); and the setup record. Every case starts with empty dependency caches, and the door's upstream is a folder in Maven's layout of every module version the retained S cache holds. No outside source is allowed and none is asked. What it reuses from 2026-11-27 is the task table and the batch's init scripts, which were that setup agent's judgment. The record (batch.json) has for each case: the runs of its task and the starts of Gradle, the seconds of the fetch run and of each offline run, the files and bytes fetched and how many came from the pool, the readiness level or the stage and outcome it was withheld at, the tests executed, and its job's outcome beside its jobs of 2026-11-27 (41 of the 47 failed their first job that day; at last 44 passed and S11, S12 and S46 failed on the transplant alone, the landed tests passing on the parent). Checks added after the pilot (job 20261128-211058, in which S36 was withheld and the gate still passed): every case asked to be built comes ready; a job counts as failed on the transplant alone only when the transplant's own Gradle ran through; each job ends as its last job of 2026-11-27 did. The pilot's S36 lacked a Guava JAR that the cache keeps under another version's folder than a repository publishes it at, and the folder is now laid by the module metadata's address as well.",
+  "kind": "real-world",
+  "capabilities": [
+    "jobs:readiness",
+    "jobs:resolution",
+    "jobs:setup"
+  ],
+  "links": {
+    "paths": [
+      "verification/merged-pr-links/s01-s50/setup-sample/gate.py",
+      "verification/merged-pr-links/s01-s50/setup-control/gate.py",
+      "jobs/setup.py",
+      "jobs/door.py",
+      ".claude/skills/run-setup/SKILL.md"
+    ]
+  },
+  "expected": "exit 0: every check of the gate passed (batch.json has each case's row and each check with what was seen): all 47 offline cases asked for, the inputs pinned and the one signed pin verified, every case ready after one fetch run and one offline run, each run alone in its sandbox, nothing asked outside, each case's job ending as its last job of 2026-11-27 did (44 passed, 3 failed on the transplant alone with the transplant's Gradle run through), S16 set up from released inputs or withheld with the files that differ, the record in its five sections. A case that is withheld fails the gate and is named with what it lacks: that is a result to record, not to route round.",
+  "submitted": {
+    "at": "2026-11-28T21:33:00+00:00",
+    "session": "43b290ac-3fdc-4f32-8f05-45e7bcb78ce2",
+    "run": "single-setup-as-a-tool"
+  },
+  "requires": [
+    "java",
+    "javac",
+    "git",
+    "bwrap"
+  ],
+  "resources": {
+    "cpus": 16.0,
+    "memory": "20G",
+    "duration": "110m",
+    "memoryLimit": "24G",
+    "timeout": "320m",
+    "notes": "Four builds at a time. The pilot (three at a time) held 9.4 GB in its processes at its sampled peak, about 3.1 GB a build, and 13.2 GB with cached files; four at a time ran under this limit in the eight-case control. A case is one resolution of five to six minutes and one job of three to four, so 47 cases at four at a time are about an hour and three quarters."
+  },
+  "steps": [
+    {
+      "name": "python3 verification/merged-pr-links/s01-s50/setup-sample/ga",
+      "run": "python3 verification/merged-pr-links/s01-s50/setup-sample/gate.py --pins all --released S16 --first-pass none --name batch --workers 4 --job-memory 5 --wait 18000 --output verification/merged-pr-links/s01-s50/setup-sample/batch.json",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/merged-pr-links/s01-s50/setup-sample/batch.json"
+  ]
+}

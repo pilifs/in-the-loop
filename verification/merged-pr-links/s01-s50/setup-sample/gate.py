@@ -34,7 +34,7 @@ sample above is fourteen case setups; it is a sample and says so, and the batch'
 case's job is then held to how its last job of 2026-11-27 ended (passed, or failed on the transplant alone).
 
   python3 verification/merged-pr-links/s01-s50/setup-sample/gate.py --output FILE [--pins S11,S01,...|all|none] [--released S16|none]
-      [--first-pass S01,...|none] [--name sample|batch|...] [--workers N]
+      [--first-pass S01,...|none] [--name sample|batch|...] [--workers N] [--job-memory GIB]
 
 Exit 0 when every check passed; the record (FILE) has each case's row and each check with what was seen.
 """
@@ -42,6 +42,7 @@ import argparse
 import datetime as dt
 import importlib.util
 import json
+import re
 import statistics
 import subprocess
 import sys
@@ -78,6 +79,28 @@ TITLES = {"sample": "A sample of the S batch set up as a tool"}       # any othe
 THEN_STEPS = ("fix", "parent", "transplant", "clean")        # the steps of a case's setup job of 2026-11-27, in their order
 
 
+def said_of(step: dict | None) -> dict:
+    """What a transplant step said of itself at the end of its log: how its Gradle exited, and its own verdict. The
+    step fails when the landed tests did not fail on the parent, and says `TRANSPLANT DID NOT FAIL` for two things
+    that are not alike: with an exit of 0 the tests ran and passed, which is a finding about the tests; with any
+    other exit the build did not get as far as a verdict, which is what a missing input looks like."""
+    tail = (step or {}).get("tail")
+    text = "\n".join(str(line) for line in tail) if isinstance(tail, list) else str(tail or "")
+    exits, verdicts = re.findall(r"gradle-exit=(\d+)", text), re.findall(r"TRANSPLANT[A-Z -]+[A-Z]", text)
+    return {"gradleExit": int(exits[-1]) if exits else None, "said": verdicts[-1] if verdicts else None}
+
+
+def outcome_of(status: str, failed: list, transplant: dict | None) -> str:
+    """A job's end in the words both days are compared in. `failed on the transplant alone` is kept for the one
+    thing it should mean: every other step passed, and the transplant's own Gradle ran through (exit 0)."""
+    if status == "passed":
+        return "passed"
+    if failed == ["transplant"]:
+        code = (transplant or {}).get("gradleExit")
+        return "failed on the transplant alone" if code == 0 else f"failed on the transplant, whose build did not run through (gradle-exit {code})"
+    return f"failed on {', '.join(failed) or 'its outputs'}"
+
+
 def then_outcome(then: dict) -> dict | None:
     """How a case's setup job of 2026-11-27 ended at last: the last of its runs that day, by the steps that did not
     pass, in the words this gate uses for its own jobs."""
@@ -86,21 +109,27 @@ def then_outcome(then: dict) -> dict | None:
             last = then[label]
             named = len(last["steps"]) == len(THEN_STEPS)
             failed = [THEN_STEPS[i] if named else f"step {i + 1}" for i, status in enumerate(last["steps"]) if status != "passed"]
+            transplant = None
+            try:
+                steps = json.loads((ROOT / "verification/results/2026/11/27" / last["job"] / "result.json").read_text())["steps"]
+                transplant = said_of(steps[THEN_STEPS.index("transplant")]) if named else None
+            except (OSError, ValueError, KeyError, IndexError):
+                pass
             return {"run": label, "runs": len(then), "job": last["job"], "status": last["status"], "failedOn": failed, "seconds": last["seconds"],
-                    "outcome": "passed" if last["status"] == "passed" else
-                    "failed on the transplant alone" if failed == ["transplant"] else f"failed on {', '.join(failed) or 'its outputs'}"}
+                    "transplant": transplant, "outcome": outcome_of(last["status"], failed, transplant)}
     return None
 
 
 class Memory(threading.Thread):
     """What the gate's own control group holds while it runs, sampled every five seconds: the memory of its
-    processes (`anon`), which is what a job's limit can stop it for, apart from the files the kernel keeps cached
-    for it and gives back when asked. A job's recorded peak counts both, so it says nothing of how many builds fit
-    beside each other; this does."""
+    processes (`anon`) and what they wrote to folders kept in memory (`shmem`: a step's /tmp), which is what a
+    job's limit can stop it for, apart from the files the kernel keeps cached for it and gives back when asked. A
+    job's recorded peak counts all three, so it says nothing of how many builds fit beside each other; this does,
+    as far as a sample every five seconds sees a peak."""
 
     def __init__(self) -> None:
         super().__init__(daemon=True)
-        self.done, self.samples, self.anon, self.current, self.folder = threading.Event(), 0, 0, 0, None
+        self.done, self.samples, self.anon, self.kept, self.current, self.folder = threading.Event(), 0, 0, 0, 0, None
         try:
             group = next(line.split("::", 1)[1].strip() for line in Path("/proc/self/cgroup").read_text().splitlines() if line.startswith("0::"))
             self.folder = Path("/sys/fs/cgroup") / group.lstrip("/")
@@ -116,14 +145,15 @@ class Memory(threading.Thread):
 
     def run(self) -> None:
         while self.folder and not self.done.wait(5):
-            anon, current = self.read("memory.stat", "anon"), self.read("memory.current")
+            anon, shmem, current = self.read("memory.stat", "anon"), self.read("memory.stat", "shmem"), self.read("memory.current")
             if anon is not None:
                 self.samples, self.anon, self.current = self.samples + 1, max(self.anon, anon), max(self.current, current or 0)
+                self.kept = max(self.kept, anon + (shmem or 0))
 
     def seen(self) -> dict:
         self.done.set()
         return {"group": str(self.folder) if self.folder else None, "samples": self.samples, "everySeconds": 5, "anonPeakBytes": self.anon,
-                "withFileCachePeakBytes": self.current, "limitBytes": self.read("memory.max")}
+                "anonAndInMemoryFoldersPeakBytes": self.kept, "withFileCachePeakBytes": self.current, "limitBytes": self.read("memory.max")}
 
 
 def wrapper_version(mirror: Path, commit: str) -> str | None:
@@ -299,9 +329,9 @@ def case_row(gate, part: Part, case: str, document: dict, lock: dict, by_rounds:
         steps = [{"name": s.get("name"), "status": s.get("status"), "exitCode": s.get("exitCode"), "seconds": s.get("wallSeconds"),
                   "tests": ((s.get("evidence") or [{}])[0] or {}).get("executed")} for s in job["steps"]]
         failed = [s["name"] for s in steps if s["status"] != "passed"]
+        transplant = said_of(next((s for s in job["steps"] if s.get("name") == "transplant"), None))
         row["job"] = {"id": job["id"], "status": job["status"], "steps": steps, "seconds": sum(s["seconds"] or 0 for s in steps),
-                      "failedOn": failed, "outcome": "passed" if job["status"] == "passed" else
-                      "failed on the transplant alone" if failed == ["transplant"] else f"failed on {', '.join(failed) or 'its outputs'}"}
+                      "failedOn": failed, "transplant": transplant, "outcome": outcome_of(job["status"], failed, transplant)}
         row["job"]["asThen"] = bool(row["thenLast"]) and row["job"]["outcome"] == row["thenLast"]["outcome"]
     return row
 
@@ -315,6 +345,8 @@ def main(argv=None) -> int:
     parser.add_argument("--first-pass", default=FIRST_PASS, help="the cases set up from the first pass's state, or none")
     parser.add_argument("--signed", default=SIGNED, help="a case whose pins are pinned with those of the cases from the pins, for its signature, or none")
     parser.add_argument("--workers", type=int, default=4, help="jobs at once in the throwaway repository's runner")
+    parser.add_argument("--job-memory", type=int, default=7, help="GiB the throwaway repository's runner sets aside for one build (its isolation is none: "
+                        "the figure schedules, and the limit that holds is this gate's own job's)")
     parser.add_argument("--work", type=Path)
     parser.add_argument("--wait", type=float, default=10800)
     args = parser.parse_args(argv)
@@ -327,7 +359,9 @@ def main(argv=None) -> int:
     work = args.work or gates / (dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ") + f"-setup-{args.name}")
     work.mkdir(parents=True, exist_ok=True)
     full, late = (gates / "s-full-mirror").as_uri() + "/", (gates / "s-setup-mirror").as_uri() + "/"
-    settings = {"isolation": "none", "workers": args.workers, "cpus": 4.0 * args.workers, "memory": f"{7 * args.workers + 2}G", "job_memory_max": "9G",
+    RESOURCES["memory"] = f"{args.job_memory}G"
+    settings = {"isolation": "none", "workers": args.workers, "cpus": 4.0 * args.workers, "memory": f"{args.job_memory * args.workers + 2}G",
+                "job_memory_max": f"{args.job_memory + 2}G",
                 "memory_floor": "0", "keep_workdirs": "never", "poll_seconds": 3, "link": [], "after_collect": [],
                 "fetch_allow": []}        # no outside source: both requests resolve from folders of this machine
     gate = readiness_gate.Gate(work, {}, [], {}, settings)
@@ -335,7 +369,7 @@ def main(argv=None) -> int:
               "name": args.name, "asked": {"pins": from_pins, "released": listed(args.released), "firstPass": listed(args.first_pass)},
               "batch": {"rows": len(table), "offline": len(offline), "online": [case for case in table if case not in offline],
                         "noRow": [case for case in sorted(pins) if case not in table]},
-              "settings": {k: settings[k] for k in ("workers", "cpus", "memory", "fetch_allow")},
+              "settings": {k: settings[k] for k in ("workers", "cpus", "memory", "fetch_allow")} | {"aBuild": dict(RESOURCES)},
               "reusedFrom20261127": ["scripts/cases.tsv (each case's jar projects and landed test classes)", "scripts/*.init.gradle (the batch's init scripts)"]}
     memory = Memory()
     memory.start()
@@ -351,6 +385,9 @@ def main(argv=None) -> int:
             record["byRounds"] = {"record": BY_ROUNDS, "summary": was["summary"]}
         except (OSError, ValueError, KeyError) as e:
             record["byRounds"] = {"record": BY_ROUNDS, "unread": f"{type(e).__name__}: {e}"}
+        if listed(args.first_pass):
+            gate.check("the measurement by rounds of 2026-11-28 was read, for the cases it is compared with", all(case in by_rounds for case in listed(args.first_pass)),
+                       record["byRounds"].get("unread") or sorted(by_rounds))
         parts = []
         if args.pins == "all":
             gate.check("every case the batch's table marks offline is asked for, from its pins", len(from_pins) == len(offline) >= 40 and
@@ -392,7 +429,6 @@ def main(argv=None) -> int:
         settled = lambda: all(r["state"] in ("finished", "blocked", "unschedulable", "invalid") for part in with_tasks for r in part.rows())      # noqa: E731
         gate.until(settled, "every case has a result or is blocked with its reason", args.wait)
         record["elapsedSeconds"] = round(time.monotonic() - began, 1)
-        record["memory"] = memory.seen()
         gate.stop_runner()
         record["parts"], rows = {}, []
         record["rows"] = rows       # filled as it is read: what stops the reading leaves the rows read so far
@@ -451,6 +487,8 @@ def main(argv=None) -> int:
         gate.check("every case's row was read from its receipt and its jobs' results", not any(r["state"] == "unread" for r in built),
                    [{k: r.get(k) for k in ("case", "part", "error")} for r in built if r["state"] == "unread"])
         ready = [r for r in built if r["state"] == "ready"]
+        gate.check("every case asked to be built comes ready from what the machine holds: none is withheld", bool(built) and len(ready) == len(built),
+                   [{k: r.get(k) for k in ("case", "part", "state", "stage", "outcome", "why")} for r in built if r["state"] != "ready"] or f"{len(ready)} of {len(built)}")
         for name in ("pins", "first-pass"):
             mine = [r for r in built if r["part"] == name]
             if not mine:
@@ -473,9 +511,10 @@ def main(argv=None) -> int:
                    bool(ready) and all((r["shown"]["workTree"] or "").startswith("read as it is") and r["shown"]["openDoor"] is True and r["shown"]["closedDoor"] is True
                                        and (r["shown"]["processes"] or 99) <= 3 and r["shown"]["sockets"] == [] for r in ready),
                    [{"case": r["case"], "part": r["part"], **r["shown"]} for r in ready])
-        gate.check("no case's job failed for want of an input: a job that failed, failed on the transplant alone",
+        gate.check("no case's job failed for want of an input: a job that failed, failed on the transplant alone, whose own Gradle ran through",
                    all((r.get("job") or {}).get("outcome") in ("passed", "failed on the transplant alone") for r in ready),
-                   [{"case": r["case"], "part": r["part"], "job": (r.get("job") or {}).get("outcome")} for r in ready])
+                   [{"case": r["case"], "part": r["part"], "job": (r.get("job") or {}).get("outcome"), "transplant": (r.get("job") or {}).get("transplant")}
+                    for r in ready if (r.get("job") or {}).get("outcome") != "passed"])
         gate.check("each ready case's job ends as its last job of 2026-11-27 did: passed, or failed on the transplant alone",
                    bool(ready) and all((r.get("job") or {}).get("asThen") for r in ready),
                    [{"case": r["case"], "part": r["part"], "job": (r.get("job") or {}).get("outcome"), "then": (r.get("thenLast") or {}).get("outcome"),
@@ -503,7 +542,9 @@ def main(argv=None) -> int:
         total = lambda pick, among=built: round(sum(pick(r) or 0 for r in among), 1)       # noqa: E731
         count = lambda values: {value: values.count(value) for value in sorted(set(values))}     # noqa: E731
         record["summary"]["totals"] = {
-            "toolStarts": int(total(lambda r: (r.get("toolStarts") or {}).get("fetchRun")) + total(lambda r: (r.get("toolStarts") or {}).get("offline"))),
+            # A run of the task starts Gradle once for each step, and a case's task has two (its fix and its parent).
+            "runsOfTheTask": int(total(lambda r: (r.get("starts") or {}).get("fetchRun")) + total(lambda r: (r.get("starts") or {}).get("offline"))),
+            "startsOfGradle": int(total(lambda r: (r.get("toolStarts") or {}).get("fetchRun")) + total(lambda r: (r.get("toolStarts") or {}).get("offline"))),
             "fetchRunSeconds": total(lambda r: (r.get("seconds") or {}).get("fetchRun")),
             "offlineSeconds": total(lambda r: sum(x or 0 for x in (r.get("seconds") or {}).get("offline") or [])),
             "resolutionJobSeconds": total(lambda r: ((r.get("resolution") or {}).get("usage") or {}).get("wallSeconds")),
@@ -520,6 +561,7 @@ def main(argv=None) -> int:
     except Exception as e:  # noqa: BLE001  (the record says what stopped it)
         gate.check("the gate ran to its end", False, f"{type(e).__name__}: {e}"[:1500])
     finally:
+        record["memory"] = memory.seen()
         gate.stop_runner()
     return readiness_gate.conclude(gate, record, work, args.output)
 

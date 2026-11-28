@@ -14,7 +14,7 @@ Nothing here is a measurement of speed. It is the first look at what the door do
 
 ## What is known before it starts
 
-- **The door, the fetch run and the fetcher's rules are built and tested on loopback.** S48's Maven plugin closure resolves through the door from a local copy in one fetch run and one offline run; a real Gradle build does the same. A fresh reader's review of the door was fixed before the acceptance sample (the results page lists each finding).
+- **The door, the fetch run and the fetcher's rules are built and tested on loopback.** S48's Maven plugin closure resolves through the door from a local copy in one fetch run and one offline run; a real Gradle build does the same. A fresh reader's review of the door was fixed before the sample of gate 4 was taken (the results page lists each finding).
 - **No new source is needed.** `python3 jobs/pipeline.py sources` on this machine lists `https://repo.maven.apache.org/maven2/`, `https://plugins.gradle.org/m2/`, `https://services.gradle.org/distributions/` and `https://repo.spring.io/` as allowed. Both cases below stay inside them. If a case turns out to need another, it waits and the user decides: the agent adds none.
 - **The rule for outside requests is the machine's** (the user, 2026-11-28): one request at a time for the whole machine, 0.2 s between two to one host, a repository that answers 429 or 503 asked once more and never a third time, a warning and no stop above 1,000 files or 1 GiB in one resolution, no header that names the user or the project.
 - **Local first.** A request names the machine's mirrors before any outside repository, so that only what no mirror holds is asked outside.
@@ -49,11 +49,20 @@ If it holds, gate 2's qualifier "resolved through the door from a local copy" be
 
 ## Case 2: S16's released inputs, from the next milestone
 
-S16 (Spring Boot PR 9558) can't be built from its pin, and the two releases this machine holds don't match it: the acceptance sample left it `withheld`, with the fix's changed files matching 2.0.0.M3 in part and 2.0.0.M2 not at all. The landing came after M3, so the next milestone is the candidate, and this machine does not hold it.
+S16 (Spring Boot PR 9558) can't be built from its pin, and the two releases this machine holds don't match it: the setup-as-a-tool run left it `withheld`, with the fix's changed files matching 2.0.0.M3 in part (3 of 11) and 2.0.0.M2 not at all. The landing came after M3, so the next milestone is the candidate, and this machine does not hold it.
 
 **The request.** S16's released-input row with one more candidate, `2.0.0.M4`, for the four modules the landing changed (`spring-boot`, `spring-boot-autoconfigure`, `spring-boot-test`, `spring-boot-test-autoconfigure`): each module's sources JAR and JAR under `https://repo.spring.io/milestone/org/springframework/boot/`.
 
-**The forecast.** Eight files and their checksums: at most 24 requests to `repo.spring.io`, a few megabytes.
+**The forecast.** A released-input job asks for each file it is named once, and for the signature beside each JAR (`.asc`); it asks for no checksum file.
+
+| What | Forecast |
+|---|---|
+| Files `repo.spring.io` is asked for | 8: four sources JARs and four JARs, a few megabytes |
+| Signatures | 4: the `.asc` beside each JAR |
+| Requests to `repo.spring.io` in all | 12, so under 3 s of waiting at 0.2 s apart |
+| Against the ceiling | far under it: no warning expected |
+
+**What the job does not do, and the record must say.** It does not go through the door, and it compares no file with a checksum the repository publishes: each JAR is pinned by the digest of what came. Its signature is checked with the keys the S setup retained and no other, so each JAR ends in one of these states: `verified`, with the signer; `not-checked`, with the key's id, when the signer's key is not among them (adding a key is the user's); `missing`, when the repository has no `.asc`; or `failed`, which blocks the lock and is reported, never left out.
 
 **What it shows.** One of three results, each a result:
 - every changed file of the fix is in M4's sources byte for byte (by git blob id): S16 has a released input, with that evidence and what it does and doesn't support;

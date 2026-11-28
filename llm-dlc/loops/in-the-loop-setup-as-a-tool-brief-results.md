@@ -14,7 +14,7 @@ the skill is [`/run-setup`](../../.claude/skills/run-setup/SKILL.md).
 | 2. S48 without the copy in its `reads` | done, **with the closure served from a local copy that stands for Maven Central** | The gate `door-maven-war` (`lotvtryuxoll`, `pkstkvysqykm`): **28 of 28** checks (job `20261128-180048-s48-with-no-copy-in-its-reads-a-maven-pl`). The Maven plugin's closure came through the door in one fetch run, which rounds cannot do; no declared folder, no copy step. Removing the qualification is the follow-up run's first case |
 | 3. `/run-setup` and its tools | done | [`jobs/setup.py`](../../jobs/setup.py), the skill, the input lock and its schema, the setup record read by `single_run.py notes`, the setup template and the `/orchestrate-run` setup page rewritten around the skill, C6's last part, the stand-in command for a repository that is gone, and Codex parity (`kqpsoykvnwsl`, `tmnmorysnumz`). Its test takes one request through the pipeline in a throwaway repository, with a mid-proof ask for the same case |
 | Before gate 4: the cheaper checks | done | Every control of gates 1 to 3 rerun with its guard taken out: 25 mutations, each control fails without what it guards. One fresh reader on the door's verification and the offline proof: ten findings and five controls that guarded nothing, each fixed with a test, and those 35 controls rerun without their guards. See *Before gate 4* |
-| 4. The acceptance test: the S batch's 47 offline cases | **partial** | **The whole batch is not run yet.** The user said during the run (2026-11-28) that this gate is the batch's 47 offline cases and that the 14-case job is a sample, "never as the acceptance result"; the brief as committed had sized the gate as that sample. **The sample** ([`setup-sample`](../../verification/merged-pr-links/s01-s50/setup-sample/gate.py), `soxrtsnxvvts`; job `20261128-193627-the-acceptance-sample-of-setup-as-a-tool`, 22 of 22 checks, 58 minutes): fourteen case setups through `jobs/setup.py`, from this machine's own mirrors, thirteen ready after one fetch run and one offline run each, S16 withheld with the files that differ, nothing asked outside the machine; the eight cases measured by rounds took 16 starts of the build tool where rounds took 60. **The whole batch** is the same gate asked for every offline case (`pktvsroqpztm`): its pilot is job `20261128-211058-pilot-of-the-whole-s-batch-through-setup`, and the 47 follow it. See *Gate 4* |
+| 4. The acceptance test: the S batch's 47 offline cases | **partial** | **The whole batch is not run yet.** The user said during the run (2026-11-28) that this gate is the batch's 47 offline cases and that the 14-case job is a sample, "never as the acceptance result"; the brief as committed had sized the gate as that sample. **The sample** ([`setup-sample`](../../verification/merged-pr-links/s01-s50/setup-sample/gate.py), `soxrtsnxvvts`; job `20261128-193627-the-acceptance-sample-of-setup-as-a-tool`, 22 of 22 checks, 58 minutes): fourteen case setups through `jobs/setup.py`, from this machine's own mirrors, thirteen ready after one fetch run and one offline run each, S16 withheld with the files that differ, nothing asked outside the machine; the eight cases measured by rounds took 16 starts of the build tool where rounds took 60. **The whole batch** is the same gate asked for every offline case (`pktvsroqpztm`). Its pilot (job `20261128-211058-…`, three cases) passed while one case, S36, was withheld: the gate's mirror was missing a file the machine holds, and the gate had no check that every case comes ready. Both are fixed, and the 47 are queued as job `20261128-213300-the-s-batch-set-up-as-a-tool-its-47-offl`. See *Gate 4* |
 | 5. Adopt | **in progress** | `jobs/README.md`, `ARCHITECTURE.md`, `CLAUDE.md`, the skills and the operating notes moved with each change; VF-070, VF-072 and VF-076 updated; the review at the end; the [brief for the follow-up run](in-the-loop-door-online-follow-up-brief.md) |
 
 **Tests.** Each commit ran the tests its change selects (37 of 37 files and 35 of 35 for the two larger ones). The
@@ -419,8 +419,41 @@ failed on the transplant alone (S11, S12, S46); 41 of the 47 failed their first 
 batch's totals, and the memory the gate's processes hold apart from cached files, which is what limits how
 many builds run at a time under the 24 GiB a job may have here.
 
-A pilot of the extended gate runs first, on three cases the sample did not have (S36, S07, S49): job
-`20261128-211058-pilot-of-the-whole-s-batch-through-setup`.
+**The pilot** (job `20261128-211058-pilot-of-the-whole-s-batch-through-setup`, three cases the sample did not
+have, three builds at a time, 844 s; record `setup-sample/batch-pilot.json` on the watcher's line, commit
+`0004024b7e20`). It passed its 15 checks, **and it should not have: S36 was withheld.**
+
+| Case | Runs of its task | Fetch run, offline runs | Fetched: files, bytes, of them from the pool | Tests in the offline run | Its job | Its last job of 2026-11-27 |
+|---|---|---|---|---|---|---|
+| S36 | 1 fetch run, then 2 offline runs that failed | 146 s; 136 s, 90 s | 962, 330,695,274, 138 | none: **withheld** at `fetch`, `absent` | did not run (blocked) | passed, at its third run |
+| S07 | 1 + 1 | 168 s; 153 s | 935, 312,392,221, 517 | 51 | passed, 194 s | passed, at its second run |
+| S49 | 1 + 1 | 155 s; 149 s | 874, 298,420,516, 245 | 241 | passed, 199 s | passed, at its second run |
+
+- **What S36 lacked, and whose fault it was.** `com.google.guava:guava:33.6.0-jre`'s JAR, which this machine
+  holds. Guava's `-android` module names its JVM variant's file as `../33.6.0-jre/guava-33.6.0-jre.jar`;
+  Gradle's cache keeps that file under the module that named it (`33.6.0-android`), and the gate's mirror was
+  laid by the cache's folders, so the door asked the folder at the address a repository has the file at and it
+  was not there. That is a fault of how the gate built its stand-in for a repository, not of the door or of the
+  setup tool: the door asked the right address, the resolver named the module, and the case ended withheld
+  with it. The mirror now lays a file at the address its module's metadata publishes as well
+  (`setup-control/gate.py`, `mirror`): of the cache's 1,020 module files, two name a file the cache holds
+  elsewhere (Guava 33.3.1 and 33.6.0), checked without a build.
+- **What the gate lacked.** Nothing in it failed when a case was withheld: it asked for one ready case, and for
+  a stage and an outcome on the others. The fresh reader of the review at the end had said so from the code the
+  same hour. A check now fails unless **every case asked to be built comes ready**.
+- **A transplant that fails.** The reader's second point: the step that transplants the landed tests onto the
+  parent says the same words whether those tests passed there (its Gradle exits 0) or its build never got that
+  far (any other exit), and on 2026-11-27 the first jobs of S11 and S12 were of the second kind. The gate now
+  reads the step's own line: a job counts as *failed on the transplant alone* only when the transplant's Gradle
+  ran through. Read back over the sample's four such jobs, from the results its work folder still holds: each
+  says `gradle-exit=0`. The same is read from each case's last job of 2026-11-27 (S11, S12 and S46: exit 0).
+- **Memory.** The gate now samples what its processes hold apart from cached files. Three builds at a time held
+  9.4 GB at the sampled peak, about 3.1 GB a build, and 13.2 GB with cached files. So the whole batch runs four
+  at a time, as the eight-case control did, under the same 24 GiB.
+
+**The whole batch is queued** as job `20261128-213300-the-s-batch-set-up-as-a-tool-its-47-offl` (four builds at
+a time, about an hour and three quarters; its record will be `setup-sample/batch.json`). Until it is in, what
+is not shown stays as said above.
 
 ## The review at the end
 
