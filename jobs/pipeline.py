@@ -176,8 +176,21 @@ def job_revision(job):
     return ((job.get("source") or {}).get("revision") if is_v2(job) else job.get("revision")) or None
 
 
-def job_env(job) -> dict:
+# What the runner alone tells a job's steps: which sources the machine may fetch from and how it asks them, the
+# stand-ins a person approved, the queue its requests take turns by, and where its readiness store is. A job that
+# set one of them for itself would decide what the machine asks of others, which is its owner's to decide.
+RUNNERS_OWN = ("ITL_FETCH_", "ITL_READINESS_STORE")
+
+
+def job_variables(job) -> dict:
+    """The variables a job's file names, as written."""
     return ((job.get("environment") or {}).get("variables") if is_v2(job) else job.get("env")) or {}
+
+
+def job_env(job) -> dict:
+    """The variables a job gives its own steps: what its file names, without the ones that are the runner's to
+    set (`RUNNERS_OWN`: `job_problems` says so of a job that names one, and it is never applied)."""
+    return {k: v for k, v in job_variables(job).items() if not str(k).startswith(RUNNERS_OWN)}
 
 
 def job_outputs(job) -> list[dict]:
@@ -758,6 +771,9 @@ def job_problems(job):
             if step_network(job, step) == "fetch" and job.get("purpose") != "resolve":
                 problems.append(f"steps/{i}: only a resolve job has a fetch step: a {job.get('purpose')} job's "
                                 "prerequisites are resolved by a job of their own")
+    for name in sorted(str(n) for n in job_variables(job) if str(n).startswith(RUNNERS_OWN)):
+        problems.append(f"environment: {name} is the runner's to set (what this machine may fetch from, how it asks, and where its "
+                        "readiness store is), never a job's")
     if "id" in job and not ID_PATTERN.match(str(job["id"])):
         problems.append(f"id {job['id']!r} is not YYYYMMDD-HHMMSS-slug")
     resources = job.get("resources") or {}
@@ -1619,7 +1635,17 @@ class Runner:
                     for at in doors:
                         readiness.furnish(entry["alone"] / "box" / str(i) / "home", at["operation"])
                     box = box + readiness.door_enter(doors[0]["port"], *(x for at in doors for x in ("--closed", at["config"])))
-                    offline["door"] = {"state": "closed", "address": f"http://127.0.0.1:{doors[0]['port']}/"}
+
+                    def behind(cmd, box=box, step_env=step_env):
+                        try:
+                            subprocess.run([*box, *cmd], cwd=work, env=step_env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)
+                        except (OSError, subprocess.TimeoutExpired):
+                            pass
+                    # Shown, as the offline condition is: a probe in the step's own sandbox asks the door what it is.
+                    offline["door"] = readiness.door_seen(behind, f"http://127.0.0.1:{doors[0]['port']}/", tmp, "closed")
+                    if not offline["door"]["enforced"]:
+                        raise RuntimeError(f"step {i} ({name}) is to run behind a closed door, and the door could not be shown to be the one "
+                                           f"thing that answers there ({json.dumps(offline['door']['probe'])[:300]}): it was not run")
             elif network == "none":
                 box = sandbox.prefix(binds=[("ro", path, path) for path in entry.get("readonly", [])])
             step = Step(f"vjob-{scope_id(job['id'])}-{i}", self.isolation, result["limits"]["cpus"],

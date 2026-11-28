@@ -18,6 +18,7 @@ import os
 import sys
 import tempfile
 import threading
+import time
 import unittest
 import unittest.mock
 from pathlib import Path
@@ -37,7 +38,7 @@ from cost_tier import cost  # noqa: E402
 # A stand-in for a build tool. With a door (ITL_READINESS_DOOR) it asks there for each file and its checksum, into a
 # cache in its home, which is empty at every start; without one it reads what its view lays under m2/.
 TOOL = r'''
-import hashlib, json, os, socket, sys, urllib.error, urllib.request
+import hashlib, http.client, json, os, socket, subprocess, sys, urllib.error, urllib.request
 from pathlib import Path
 
 view, out = Path(os.environ["FIXTURE_CACHE"]), Path(os.environ["ITL_READINESS_OUT"])
@@ -72,8 +73,46 @@ def unreachable(address):
 
 
 mode = sys.argv[1]
-if os.environ.get("FIXTURE_LINGER") and os.environ.get("ITL_READINESS_PHASE") == "fetch":
+fetching = os.environ.get("ITL_READINESS_PHASE") == "fetch"
+if os.environ.get("FIXTURE_LINGER") and fetching:
     __import__("time").sleep(float(os.environ["FIXTURE_LINGER"]))      # a fetch run that takes a while
+leaves = os.environ.get("FIXTURE_LEAVES")      # a made-up token: what a fetch run leaves behind, which an offline run must not find
+if leaves:
+    marks = [Path.cwd() / f"left-{leaves}", Path("/var/tmp") / f"left-{leaves}", Path("/dev/shm") / f"left-{leaves}"]
+    if fetching:
+        for mark in marks:
+            mark.write_text("written by the fetch run\n")
+        # And a process that outlives the tool, as a build daemon does: it holds a connection to the door, and asks
+        # on it for one more file once the tool is long gone.
+        late = ("import http.client, sys, time\nc = http.client.HTTPConnection('127.0.0.1', int(sys.argv[1]), timeout=30)\n"
+                "c.request('GET', '/.itl-door'); c.getresponse().read()\ntime.sleep(1.5)\n"
+                "c.request('GET', '/g/late/1.0/late-1.0.pom'); c.getresponse().read()\n")
+        subprocess.Popen([sys.executable, "-c", late, at.rstrip("/").rsplit(":", 1)[1]], start_new_session=True,
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    else:
+        found = [str(mark) for mark in marks if mark.exists()]
+        if found:
+            sys.exit(print(f"what the fetch run wrote is here for the offline run: {found}") or 11)
+        try:      # what its closed door is told to serve is not the task's to change
+            open(out.parent / f"door-{out.name}.json", "a").close()
+            sys.exit(print("the task can write what its closed door is told") or 12)
+        except OSError:
+            pass
+if os.environ.get("FIXTURE_FORGES") and not fetching:
+    # A task that writes the closed door's own list of what it could not serve: a path that leads out of the
+    # repository, one written a second way, and one that is a path of the repository.
+    with open(out.parent / f"door-{out.name.split('-')[1]}.jsonl", "a") as log:
+        for path in ("../secret.pom", "g/../../secret.pom", "g/%2e%2e/%2e%2e/secret.pom", "g/forged/1.0/forged-1.0.pom"):
+            log.write(json.dumps({"path": path, "status": 404, "from": "nowhere"}) + "\n")
+        log.write("not a row at all\n")
+    sys.exit(print("the build failed, and named nothing") or 1)
+if at and os.environ.get("FIXTURE_OPTIONAL"):
+    try:      # a question the tool can live without an answer to (a module's optional metadata)
+        ask.open(at + os.environ["FIXTURE_OPTIONAL"], timeout=30).read()
+    except urllib.error.HTTPError:
+        pass
+    if os.environ.get("FIXTURE_LAZY") and fetching:
+        sys.exit(print("a fetch run that asked for nothing the task needs") or 0)
 if cache.exists():
     sys.exit(print("this tool's cache outlived a start: its home is not empty") or 10)
 if not unreachable(("127.0.0.1", int(os.environ["REPOSITORY_PORT"]))) or not unreachable(("1.1.1.1", 443)):
@@ -113,7 +152,8 @@ class Paths(unittest.TestCase):
     def test_a_request_is_a_path_of_a_repository_or_it_is_refused(self):
         self.assertEqual(door.clean("/g/a/1.0/a-1.0.pom?x=1"), "g/a/1.0/a-1.0.pom")
         self.assertEqual(door.clean("/g/a%20b/1.0/a.pom"), "g/a b/1.0/a.pom")
-        for raw in ("/", "/g/../../etc/passwd", "/g//a", "/g/./a", "/g/%2e%2e/a", "/g\\a"):
+        # A second encoding too (%252e%252e is `..` to a server that decodes twice): no path of a repository needs a `%`.
+        for raw in ("/", "/g/../../etc/passwd", "/g//a", "/g/./a", "/g/%2e%2e/a", "/g\\a", "/g/%252e%252e/a", "/g/a%2520b/a.pom", "/g/%25/a"):
             self.assertIsNone(door.clean(raw), raw)
         # What a repository may answer differently tomorrow is asked each time and never kept for another resolution.
         self.assertEqual([door.mutable(p) for p in ("g/a/1.0/a-1.0.pom", "g/a/maven-metadata.xml", "g/a/1.0-SNAPSHOT/a-1.0-SNAPSHOT.jar",
@@ -145,7 +185,56 @@ class Paths(unittest.TestCase):
             self.assertEqual(json.loads(closed.answer("/.itl-door")[1]), {"door": "closed"})
             self.assertEqual([(row["path"], row["status"], row["from"]) for row in map(json.loads, (root / "door.jsonl").read_text().splitlines())],
                              [("g/c/3.0/c-3.0.pom", 200, "staged"), ("g/a/1.0/a-1.0.pom", 200, "held"), ("g/c/3.0/c-3.0.jar", 404, "nowhere")])
-            self.assertEqual(closed.summary()["served"], {"held": 1, "staged": 1, "upstream": 0})
+            self.assertEqual(closed.summary()["served"], {"held": 1, "staged": 1, "upstream": 0, "unverified": 0})
+            # A file that is both staged and in what the base holds (a view lays the staged files among the base's
+            # own, in one Maven-layout folder) is said to be staged: it is the resolution that brought it.
+            (root / "staged/g/a/1.0").mkdir(parents=True)
+            (root / "staged/g/a/1.0/a-1.0.pom").write_text("a")
+            again = door.closed([{"staged": [str(root / "staged")], "held": [maven, gradle]}])
+            self.assertEqual((again.find("g/a/1.0/a-1.0.pom")["from"], again.find("org/x/b/2.0-SNAPSHOT/b-2.0-SNAPSHOT.jar")["from"]), ("staged", "held"))
+
+    @cost("tool")
+    def test_an_open_door_whose_run_is_over_asks_nobody_and_answers_no_one_it_still_held(self):
+        with tempfile.TemporaryDirectory() as d:
+            root, asked = Path(d), []
+            (root / "u").mkdir()
+
+            def upstream(path):
+                asked.append(path)
+                if "broken" in path:
+                    raise RuntimeError("an answer the fetcher has no name for")
+                if "unvouched" in path:
+                    (root / "u/unvouched.pom").write_text("u")
+                    return {"status": "unverifiable", "file": str(root / "u/unvouched.pom"), "source": "http://repo/unvouched.pom", "why": "no .sha1"}
+                (root / "u" / path.replace("/", "_")).write_text(path)
+                return {"status": "served", "file": str(root / "u" / path.replace("/", "_")), "source": "http://repo/" + path}
+            opened = door.Door(staged=[root / "staged"], upstream=upstream)
+            listening = door.listen(0)
+            port = listening.getsockname()[1]
+            serving = opened.serve(listening)
+            self.addCleanup(serving.server_close)
+            self.addCleanup(serving.shutdown)
+            import http.client
+            held = http.client.HTTPConnection("127.0.0.1", port, timeout=10)      # one connection, kept open, as a build daemon keeps one
+
+            def get(path):
+                held.request("GET", path)
+                answer = held.getresponse()
+                return answer.status, answer.read()
+            self.assertEqual(get("/g/a/1.0/a-1.0.pom"), (200, b"g/a/1.0/a-1.0.pom"))
+            # Whatever the fetcher could not name is a refusal that is recorded, and the door goes on answering.
+            self.assertEqual((get("/g/broken/1.0/broken-1.0.pom")[0], get("/g/b/1.0/b-1.0.pom")[0]), (503, 200))
+            self.assertEqual([(r["path"], r["outcome"]) for r in opened.summary()["refused"]], [("g/broken/1.0/broken-1.0.pom", "repository-unavailable")])
+            # A file nothing vouches for reached the tool: it is counted apart from what was fetched, verified and staged.
+            self.assertEqual(get("/g/unvouched/1.0/unvouched.pom"), (200, b"u"))
+            self.assertEqual(opened.summary()["served"], {"held": 0, "staged": 0, "upstream": 2, "unverified": 1})
+            # The run ends. The connection that was still open is closed, and a path nobody had asked for is not asked upstream.
+            opened.end()
+            with self.assertRaises((ConnectionError, http.client.HTTPException, OSError)):
+                get("/g/late/1.0/late-1.0.pom")
+            self.assertEqual((opened.answer("/g/late/1.0/late-1.0.pom")[0], opened.answer("/g/a/1.0/a-1.0.pom")[0]), (503, 200))
+            self.assertNotIn("g/late/1.0/late-1.0.pom", asked)
+            self.assertEqual(opened.summary()["refused"][-1]["outcome"], "door-ended")
 
     def test_an_operation_says_which_tools_its_door_serves_and_what_its_base_holds(self):
         operation = {"schema": readiness.OPERATION, "describes": {"x": 1}, "level": "builds", "base": {"path": "/base"}, "task": {"steps": [{"run": "true"}]}}
@@ -195,7 +284,7 @@ class BehindADoor(fixture.NestedBuild):
         # nobody had named, and the door fetched each from the repository against the repository's own checksum.
         run = receipt["fetchRun"]
         self.assertEqual((run["exitedZero"], run["door"]["served"], run["door"]["refused"], run["door"]["unverifiable"]),
-                         (True, {"held": 0, "staged": 0, "upstream": 4}, [], []))
+                         (True, {"held": 0, "staged": 0, "upstream": 4, "unverified": 0}, [], []))
         self.assertEqual(sorted((f["path"], f["phase"], f["verifiedBy"]) for f in run["fetched"]),
                          [("downloads/tool-3.tar.gz", "pinned", "the operation's sha256"), *((path, "the fetch run", "the repository's sha1") for path in NESTED)])
         self.assertEqual((run["upstream"]["asked"], run["upstream"]["fetched"], run["upstream"]["outside"]), (4, 4, []))
@@ -261,6 +350,102 @@ class BehindADoor(fixture.NestedBuild):
         self.assertFalse((failed / "m2/g/nested-tool/2.0/nested-tool-2.0.jar").exists())
         self.nothing_published(receipt)
 
+    def test_what_a_fetch_run_wrote_and_whom_it_left_behind_are_not_there_for_the_offline_run(self):
+        """Review of 2026-11-28: the offline run found the fetch run's work tree as that had left it, and the open
+        door went on answering a process the tool had started."""
+        self.publish("g/late/1.0/late-1.0.pom", b"<project>asked for after the fetch run ended</project>\n")
+        token = os.urandom(6).hex()
+        before = sorted(p.name for p in self.cwd.iterdir())
+        receipt = self.resolve(self.operation(door={}, task=self.task(FIXTURE_LEAVES=token)))
+        self.assertEqual((receipt["state"], receipt["starts"], receipt["fetchRun"]["exitedZero"]), ("ready", {"fetchRun": 1, "offline": 1}, True),
+                         (receipt.get("why"), (self.dir / "work-1/consumer-1.log").read_text()[-300:]))
+        # The work tree is as it was, on the machine too, and so are the folders every user of the machine shares.
+        self.assertEqual(sorted(p.name for p in self.cwd.iterdir()), before)
+        self.assertEqual([p for p in (Path("/var/tmp") / f"left-{token}", Path("/dev/shm") / f"left-{token}") if p.exists()], [])
+        self.assertIn("read as it is", receipt["fetchRun"]["network"]["alone"]["workTree"])
+        self.assertFalse((self.dir / "work-1/over-fetch").exists())
+        # The process the tool left behind was not answered: the repository was never asked for its file.
+        time.sleep(2.5)
+        self.assertNotIn("/g/late/1.0/late-1.0.pom", fixture.Quiet.seen)
+        self.assertNotIn("m2/g/late/1.0/late-1.0.pom", [f["path"] for f in receipt["bundle"]["files"]])
+
+    def test_a_count_of_rounds_that_is_none_does_not_publish_what_no_offline_run_showed(self):
+        """Review of 2026-11-28: `rounds: -1` ran the fetch run, no offline run at all, and published `ready`."""
+        self.assertIn("`rounds` is how many offline rounds a resolution may take, from 1 to 50: -1", readiness.problems(self.operation(door={}, rounds=-1)))
+        self.assertEqual([readiness.problems(self.operation(rounds=n)) for n in (1, 50)], [[], []])
+        self.assertTrue(all(readiness.problems(self.operation(rounds=n)) for n in (0, 51, True, "3", 2.0)))
+        # Whatever the rounds did, nothing is published that the last round's own record does not show passed: here
+        # the count is taken as it is written, the fetch run brings every file, and no round runs.
+        with unittest.mock.patch.object(readiness, "max", lambda *values: values[-1], create=True):
+            none = self.resolve(self.operation(door={}, task=self.task(), rounds=-1))
+        self.assertEqual((none["state"], none["stage"], none["outcome"], none["rounds"], none["fetchRun"]["exitedZero"]),
+                         ("failed", "rounds", "no-offline-run", [], True), none.get("why"))
+        self.nothing_published(none)
+        # And a count that is none is never taken as it is written (a caller that did not ask what is wrong with it):
+        # one round at least, which is what shows it ready.
+        receipt = self.resolve(self.operation(door={}, task=self.task(), rounds=-1), n=2)
+        self.assertEqual((receipt["state"], receipt["starts"], receipt["rounds"][-1]["result"]), ("ready", {"fetchRun": 1, "offline": 1}, "passed"), receipt.get("why"))
+
+    def test_a_door_that_cannot_be_shown_to_be_the_one_thing_that_answers_withholds_and_no_step_runs(self):
+        """The control the review of 2026-11-28 found unexercised."""
+        answers = 'import json, sys\nopen(sys.argv[2], "w").write(json.dumps({"door": "open", "interfaces": ["lo"], "connect": "connected"}))\n'
+        with unittest.mock.patch.object(readiness, "DOOR_PROBE", answers):
+            receipt = self.resolve(self.operation(door={}, task=self.task()))
+        self.assertEqual((receipt["state"], receipt["stage"], receipt["outcome"]), ("failed", "consumer", "door-unenforceable"), receipt.get("why"))
+        self.assertNotIn("phase=", (self.dir / "work-1/consumer-fetch.log").read_text() if (self.dir / "work-1/consumer-fetch.log").exists() else "")
+        self.nothing_published(receipt)
+        # What counts as shown: the door in the state it is said to be in, loopback alone, and no public address.
+        def shown(state, **probe):
+            said = {"door": "closed", "interfaces": ["lo"], "connect": "OSError: Network is unreachable", **probe}
+            return readiness.door_seen(lambda cmd: (self.dir / "itl-door-probe.json").write_text(json.dumps(said)), "http://127.0.0.1:18480/", self.dir, state)["enforced"]
+        self.assertEqual([shown("closed"), shown("open"), shown("closed", door="open"), shown("closed", interfaces=["eth0", "lo"]),
+                          shown("closed", connect="connected"), shown("closed", door="no answer: URLError")], [True, False, False, False, False, False])
+        self.assertFalse(readiness.door_seen(lambda cmd: None, "http://127.0.0.1:18480/", self.dir, "closed")["enforced"])      # a probe that said nothing
+
+    def test_a_path_a_task_wrote_into_its_closed_doors_list_is_asked_for_only_as_a_path_of_a_repository(self):
+        """Review of 2026-11-28: the list is written where the task can write, and a path in it that led out of a
+        repository that is a folder was read from outside that folder and staged."""
+        self.publish("g/forged/1.0/forged-1.0.pom", b"<project>a path of the repository</project>\n")
+        secret = self.repository.parent / "secret.pom"
+        secret.write_text("not a file of the repository\n")
+        Path(str(secret) + ".sha1").write_text(hashlib.sha1(secret.read_bytes()).hexdigest() + "\n")
+        receipt = self.resolve(self.operation(door={}, task=self.task(FIXTURE_FORGES=1), repositories=[f"file://{self.repository}/"]))
+        self.assertEqual((receipt["state"], receipt["stage"], receipt["outcome"]), ("failed", "consumer", "undiagnosed"), receipt.get("why"))
+        # The one row that is a path of a repository was asked for there, as a path the door could not serve is; no other row was.
+        first = receipt["rounds"][0]
+        self.assertEqual((first["door"]["notFound"], first["upstream"]["asked"], first["upstream"]["fetched"]), (1, 1, 1))
+        self.assertEqual([f["path"] for f in receipt["rounds"][1]["fetched"]], ["m2/g/forged/1.0/forged-1.0.pom"])
+        self.assertEqual([p for p in self.store.root.rglob("secret.pom*")], [])
+        self.nothing_published(receipt)
+
+    def test_a_path_no_repository_has_is_asked_for_once_in_a_resolution_and_every_question_is_counted(self):
+        """Review of 2026-11-28: every failing round asked the repositories again for every path they had said they
+        do not have, and what the rounds asked was in no count."""
+        optional = "g/optional/1.0/optional-1.0.module"
+        receipt = self.resolve(self.operation(door={}, task=self.task(FIXTURE_OPTIONAL=optional, FIXTURE_LAZY=1), rounds=6))
+        self.assertEqual((receipt["state"], receipt["starts"]), ("ready", {"fetchRun": 1, "offline": 5}), receipt.get("why"))
+        # The door was asked for it in the fetch run and in each of five rounds; the repository, once.
+        self.assertEqual(fixture.Quiet.seen.count("/" + optional), 1)
+        self.assertEqual((receipt["fetchRun"]["upstream"]["asked"], receipt["fetchRun"]["upstream"]["absent"]), (1, 1))
+        self.assertEqual([(r["result"], r["door"]["notFound"], (r.get("upstream") or {}).get("asked"), (r.get("upstream") or {}).get("fetched")) for r in receipt["rounds"]],
+                         [("failed", 2, 1, 1)] * 4 + [("passed", 1, None, None)])
+        self.assertEqual(receipt["fetch"]["doorAsked"], {"questions": 5, "outside": 0})
+
+    def test_a_file_its_repository_may_answer_differently_tomorrow_is_asked_for_again_by_the_next_resolution(self):
+        """The control the review of 2026-11-28 found unexercised: no path of this kind went through a door in any test."""
+        index = "g/idx/maven-metadata.xml"
+        self.publish(index, b"<metadata><latest>1.0</latest></metadata>\n")
+        first = self.resolve(self.operation(door={}, task=self.task(FIXTURE_ALSO=index)))
+        self.publish(index, b"<metadata><latest>2.0</latest></metadata>\n")
+        later = self.operation(door={}, task=self.task(FIXTURE_ALSO=index), consumer="tomorrow")
+        later["describes"] = {**later["describes"], "module": "tomorrow"}      # another request, on the same store and its pool
+        second = self.resolve(later, n=2)
+        self.assertEqual((first["state"], second["state"]), ("ready", "ready"), (first.get("why"), second.get("why")))
+        self.assertIn(b"<latest>2.0</latest>", (Path(second["bundle"]["path"]) / "m2" / index).read_bytes())
+        # The index was asked of the repository both times; a file that does not change was taken from the pool the second time.
+        self.assertEqual((fixture.Quiet.seen.count("/" + index), fixture.Quiet.seen.count("/g/stage-one/1.0/stage-one-1.0.pom")), (2, 1))
+        self.assertEqual(sorted(f["path"] for f in second["fetchRun"]["fetched"] if not f.get("reused")), ["m2/" + index])
+
     def test_a_fetch_run_that_brings_nothing_the_task_needs_decides_nothing_and_the_rounds_go_on(self):
         # A task whose tool has no way to the door (the build of jobs/test_readiness.py, which reads its view alone).
         receipt = self.resolve(self.operation(door={}))
@@ -295,9 +480,38 @@ class BehindADoor(fixture.NestedBuild):
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
-        receipt = self.resolve(self.operation(door={}, task=self.task(), repositories=[f"http://127.0.0.1:{server.server_address[1]}/"]))
+        mirror = f"http://127.0.0.1:{server.server_address[1]}/"
+        receipt = self.resolve(self.operation(door={}, task=self.task(), repositories=[mirror]), allow=["https://repo.example.invalid/"])
+        # Not followed though the host it names is allowed: a source outside is asked by its own address, where the
+        # request takes its turn and is counted, and never by way of a mirror on this machine. Nothing is offered to allow.
         self.assertEqual((receipt["state"], receipt["outcome"], receipt["asked"]),
-                         ("failed", "unauthorized-source", "https://repo.example.invalid/maven2/g/stage-one/1.0/stage-one-1.0.pom"), receipt.get("why"))
+                         ("failed", "unauthorized-source", mirror + "g/stage-one/1.0/stage-one-1.0.pom"), receipt.get("why"))
+        self.assertIn("sends on to https://repo.example.invalid/maven2/g/stage-one/1.0/stage-one-1.0.pom, outside it", receipt["why"])
+        self.nothing_published(receipt)
+
+    def test_a_source_outside_that_sends_the_door_back_into_this_machine_is_not_followed_there(self):
+        """The control the review of 2026-11-28 found vacuous: every hop was allowed back in and no test said otherwise."""
+        class SendsBack(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(302)
+                self.send_header("Location", fixture_url + self.path.lstrip("/"))
+                self.end_headers()
+
+            def log_message(self, *args):
+                pass
+        fixture_url = self.url
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), SendsBack)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        # By the rule's own list, `localhost` is outside the machine here and 127.0.0.1 is the machine: the source is
+        # allowed, answers, and sends the fetcher to the machine's own repository, which holds the very file.
+        source = f"http://localhost:{server.server_address[1]}/"
+        with self.as_outside(local=["127.0.0.1"]):
+            receipt = self.resolve(self.operation(door={}, task=self.task(), repositories=[source]), allow=[source])
+        self.assertEqual((receipt["state"], receipt["outcome"], receipt["asked"]),
+                         ("failed", "unauthorized-source", self.url + "g/stage-one/1.0/stage-one-1.0.pom"), receipt.get("why"))
+        self.assertEqual(fixture.Quiet.seen, ["/dist/tool-3.tar.gz"])      # the machine's repository was asked for the pinned tool, and for no module
         self.nothing_published(receipt)
 
     def test_what_a_door_asks_outside_takes_its_turn_is_counted_and_listed_and_warns_above_the_ceiling(self):
@@ -343,7 +557,7 @@ class BehindADoor(fixture.NestedBuild):
         (filed / "stage-one-1.0.pom").write_bytes(pom)
         receipt = self.resolve(self.operation(door={"held": [{"layout": "gradle-files", "path": "files"}]}, task=self.task()))
         self.assertEqual((receipt["state"], receipt["starts"]), ("ready", {"fetchRun": 1, "offline": 1}), receipt.get("why"))
-        self.assertEqual(receipt["fetchRun"]["door"]["served"], {"held": 1, "staged": 0, "upstream": 3})
+        self.assertEqual(receipt["fetchRun"]["door"]["served"], {"held": 1, "staged": 0, "upstream": 3, "unverified": 0})
         self.assertEqual(receipt["rounds"][0]["door"], {"paths": 4, "held": 1, "staged": 3, "notFound": 0})
         self.assertNotIn("/g/stage-one/1.0/stage-one-1.0.pom", fixture.Quiet.seen)
         self.assertEqual(sorted(f["path"] for f in receipt["bundle"]["files"] if f["path"].startswith("m2/g/") and not f["path"].endswith(".sha1")), NESTED[:3])

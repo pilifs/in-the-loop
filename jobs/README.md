@@ -178,9 +178,10 @@ finish where the tool names one artifact a failure (a Maven plugin's closure). W
 would online, and the machine decides what it reaches:
 
 - **The door is one address**, `http://127.0.0.1:18480/` in the task's own network namespace (`door.port` names
-  another), where every path is a repository's in Maven's layout. It answers from what the base already holds
-  (`door.held`: a Maven-layout folder of the base, or the file store of its Gradle cache, served as it is and
-  never copied), then from what is staged, then from the operation's `repositories` in their order.
+  another), where every path is a repository's in Maven's layout. It answers from what is staged, then from
+  what the base already holds (`door.held`: a Maven-layout folder of the base, or the file store of its Gradle
+  cache, served as it is and never copied), then from the operation's `repositories` in their order. A path
+  that leads out of a repository, however it is written (`..`, `%2e%2e`, a second encoding), is no path: `400`.
 - **`door.tools` says how the tool is pointed at it.** `maven`: a `settings.xml` in the run's otherwise empty
   home (`~/.m2/settings.xml`, also `ITL_READINESS_MAVEN_SETTINGS`) with the door as the mirror of everything,
   which a Maven that another build starts reads too. `gradle`: the view's init script, which with a door sends
@@ -191,27 +192,41 @@ would online, and the machine decides what it reaches:
   listening socket is made inside and handed out), so the task reaches the door and nothing else, which a probe
   inside shows (`fetchRun.network.door`). What the door asks upstream goes by the fetcher's rules: a mirror on
   the machine with no permission, outside only the allowed sources, every redirect checked, one request at a
-  time for the machine. Each file is verified against its repository's own SHA-1, kept in the pool and staged.
-  The run's own writes, its tool's cache and its exit code are thrown away.
+  time for the machine. Each file is verified against its repository's own SHA-1, kept in the pool and staged:
+  it arrives beside the staging folder and is moved in once verified, so staging holds verified files alone at
+  every moment. The run's own writes, its tool's cache and its exit code are thrown away, its work tree
+  included: the task reads the tree as it is, and what it writes there goes to a folder that is discarded (an
+  overlay; `fetchRun.network.alone.workTree` says so, or says that this host cannot and the tree was written
+  in place). When the run ends the door ends with it: it asks nobody from then on, the connections it still
+  held are closed, and every process the tool started is gone with the tool's process namespace.
 - **Then the rounds, behind the same door, closed** (`ITL_READINESS_PHASE=offline`): it has no upstream and runs
   inside the namespace beside the task, answering from the base and what is staged. The task asks for what it
   asked in the fetch run and is answered from the bundle-to-be, so a build that resolved online resolves here
   by construction, with no second way of reading files to go wrong. Only this run decides readiness. What the
   closed door could not serve is known by its path, and the repositories are asked for exactly that before the
-  next round; when that brings nothing, the log is read as without a door.
+  next round; when that brings nothing, the log is read as without a door. The closed door is told what to
+  serve by a file the task cannot write. Its list of what it could not serve is written where the task runs,
+  so it is read as no more than a list of paths of a repository: a row that is not one is dropped, and a path
+  every repository said it does not have is asked for once in a resolution, however many rounds name it.
 - **What does not get through.** A source the machine may not ask is refused at the door (`403` to the tool),
   and the resolution is withheld as `unauthorized-source` with the address in `asked`, so `pipeline.py sources`
   shows it. A file that is not what its repository's checksum says is not served (`502`), and the resolution is
   withheld as `digest-mismatch`. A file with no checksum beside it reaches the tool in the fetch run, is marked
-  `unverifiable`, and is never staged: the offline run then lacks it, and the answer is `unverifiable`.
+  `unverifiable`, counted apart from what was fetched and verified (`served.unverified`), and is never staged:
+  the offline run then lacks it, and the answer is `unverifiable`. An answer the fetcher has no name for (cut
+  short, no status line, an address it cannot write) is `repository-unavailable`, and leaves no part of a file.
 - **A file a repository may change** (an index of versions, a snapshot's file: `door.mutable`) is verified and
   staged like any other, asked for each time and never pooled.
 - **A job that runs on the bundle** gets the same closed door in every step, and the same settings in its home:
-  its result says so (`readiness[].door`, and each step's `network.door`).
+  its result says so (`readiness[].door`, and each step's `network.door`, which is what a probe in the step's
+  own sandbox saw when it asked the door what it is: a step whose door cannot be shown so is not run).
 
 The receipt has the fetch run (`fetchRun`: its steps, the probe, what the door served from where, every path
-asked of an outside repository with its bytes and seconds), each round's door (`rounds[].door`), the phase that
-brought each file (`phase`, also in the bundle's manifest), and how often the tool was started (`starts`). On
+asked of an outside repository with its bytes and seconds), each round's door (`rounds[].door`) and what its
+misses were then asked of the repositories (`rounds[].upstream`), every question a door's upstream put to a
+repository in the whole resolution (`fetch.doorAsked`: the ones answered "not here" are requests too), the
+phase that brought each file (`phase`, also in the bundle's manifest), and how often the tool was started
+(`starts`). On
 the fixtures of [`test_door.py`](test_door.py): the nested build is ready after two starts where rounds take
 three, and a tool that names one artifact a failure, with a closure of twenty, after two where rounds take
 twenty-one.
@@ -223,8 +238,12 @@ the build file names.
 
 **The task runs on prepared inputs alone** ([`sandbox.py`](sandbox.py), `alone`), in a resolution's rounds and
 in every step of a job that needs a readiness (such a job's steps all have no network; `submit` sets it, and a
-job that says otherwise is not valid). Its home directory is an empty folder of that run's own and so is `/tmp`;
-it can write in its work, and read the view, the base, the bundle and what the operation `reads`. So no
+job that says otherwise is not valid). Its home directory is an empty folder of that run's own and so are `/tmp`
+and `/var/tmp`, and `/dev/shm` is empty; it has a process namespace of its own, so whatever it starts ends
+with it (a build daemon does not outlive its step), and an empty `/run`, so that no socket file of a service
+of the host's answers it (a container engine, the user's bus, the resolver: the probe looks). It can write in
+its work (in a resolution: its work tree, its output folder and its scratch folder, and no other folder of the
+attempt), and read the view, the base, the bundle and what the operation `reads`. So no
 `~/.m2`, no `~/.gradle`, no settings of the user's: a build that passes read its inputs from the base and the
 bundle, or it did not pass. What a build must still read from elsewhere is named under `reads`, with its digest
 when it is an input and not a tool: verified so, it is known to be the same bytes each time, which is less than
@@ -252,6 +271,7 @@ readiness is withheld, with the stage and a named outcome, and nothing is publis
 | `undiagnosed` | consumer | the task failed offline and named nothing it lacks |
 | `no-progress` | consumer | it asks again for what it was given: a second tool of the task reads another place than the files were laid in. The reason quotes its line |
 | `round-limit` | rounds | the operation's rounds were not enough |
+| `no-offline-run` | rounds | no offline run of the task passed, whatever else happened: nothing is published (`rounds` is a count from 1 to 50, and one round runs at least) |
 | `output-mismatch` | outputs | the task ran, and an output is missing or is not what was declared |
 | `tests-not-shown`, `tests-not-as-declared` | level | the task ran through at the level `tests-run`, and nothing shows a test that executed, or tests failed that the operation did not say would |
 | `offline-unenforceable` | consumer | this runner cannot take the network away, so nothing was proved |
@@ -271,7 +291,13 @@ the earlier attempts.
 What it does not do: the resolver itself, the process that owns the door and fetches for the rounds, restricts
 fetching to the operation's repositories under the runner's `fetch_allow` by its own rule, not by a firewall
 around the resolution job, whose step has the host's network. The task it runs is behind a boundary in every
-run: no network in a round, the door alone in a fetch run. Without a door it discovers Maven coordinates from
+run: no network in a round, the door alone in a fetch run. That boundary is made for a build that is not
+trying to get round it. A task that set out to could still write its closed door's list of misses (each row is
+then asked for as a path of the operation's repositories, verified, and no more), end the door beside it, or
+leave files in a folder outside its home that the machine lets every user write (`/var/tmp` and `/dev/shm` are
+its own; a folder a machine adds is not). On a host whose bubblewrap cannot lay one folder over another, the
+fetch run writes its work tree in place and the receipt says so. A step's own command line can set any
+variable for the command it starts, the runner's included; a job's file cannot (below). Without a door it discovers Maven coordinates from
 the lines Gradle and Maven print for a module they could not find or do not have cached for offline mode
 (`readiness.MISSING`, and `MISSING_FILE` for a file of a module), and nothing else: a task that fails offline
 for another kind of missing input (a wrapper's distribution that the operation did not pin) ends `undiagnosed`,
@@ -286,6 +312,9 @@ that needs one of them fails in both runs alike.
 (`[runner] fetch_allow = ["https://repo.maven.apache.org/maven2/"]` in the machine's `pipeline.toml`): which
 outside sources a machine fetches from is its owner's to say. With none, a job with a fetch step of its own is
 `unschedulable` and says so, and a resolution job still runs: its fetcher authorises each address itself.
+What the runner tells a resolution about fetching (`ITL_FETCH_ALLOW`, `ITL_FETCH_RULE`, `ITL_FETCH_REPLACE`,
+`ITL_FETCH_QUEUE`) and where its store is (`ITL_READINESS_STORE`) are the runner's to set: a job whose file
+names one of them among its variables is not valid, and none would reach its steps.
 `fetch_slots` (ten) is how many fetch runs that may ask a repository outside the machine go on at once, on the
 whole machine: the resolver takes one for as long as such a run lasts, whichever runner or checkout it works
 for, and the receipt says which and how long it waited (`fetchRun.slot`). A fetch run whose every source is on
@@ -295,8 +324,11 @@ the machine takes none, and the scheduler does not count them: a resolution job 
 repository on the machine's loopback (`fetch_local`) is read by any operation that names it. The allow list is
 about what the machine asks of others, and a local mirror is the lesser risk and the first thing to use. What a
 resolution takes from one is verified like anything else (the checksum beside it, or the operation's digest),
-takes no turn in the queue and is not counted as asked of outside. A redirect from an outside source into the
-machine is not followed, and one from a local mirror to an outside host needs that host to be allowed.
+takes no turn in the queue and is not counted as asked of outside. A redirect is never followed across the
+machine's edge, in either direction: not from an outside source into the machine, and not from a local mirror
+to a host outside, allowed or not, since a source outside is asked by its own address, where the request
+takes its turn and is counted (name it among the operation's `repositories`). A local mirror may send on to
+another address of the machine, and an outside source to another allowed one.
 
 **Every request to a repository outside the machine takes its turn in one queue**
 ([`operating-notes.md`](../llm-dlc/operating-notes.md#fetches-of-a-builds-inputs-go-through-one-queue); the
@@ -418,7 +450,12 @@ released-input job compares the git blob id of each changed main source file at 
 file in each candidate release's sources artifact. A release that holds them all is a released input. It is
 recorded as that, and never as a build of the revision: the record says it supports claims about the released
 classes whose sources are the revision's changed files, and nothing about the revision's build, its other modules
-or its tests.
+or its tests. A candidate may be a release's several modules (`sources` as a list), and each file is then matched
+in whichever holds it. Where no release holds them all, the job fails, the case is withheld, and the record says
+how near each candidate came (S16 of the Spring Boot batch: 3 of 11 files in the release after its landing).
+Using the nearest release all the same, with the pin's own changed files compiled against it, is the agent's
+judgment call, recorded as that: it is then evidence about those files beside that release's other classes, and
+not a released input.
 
 **The setup record** (`itl-setup-record/v1`, and the section `## Setup record` of a page) replaces the free-form
 notes. It has five sections, always, so that the proof work starts from the same place: what was asked; what is

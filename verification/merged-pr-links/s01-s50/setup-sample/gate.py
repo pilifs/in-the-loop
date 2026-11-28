@@ -64,6 +64,8 @@ TASK = f"{control.REL}/case_task.sh"
 JAVA = ["8.0.512.0+9-tem", "11.0.33.0+10-tem", "17.0.21.0+9-tem", "21.0.13.0+9-tem", "25.0.5.0+8-tem"]
 PROJECT = "https://github.com/spring-projects/spring-boot"
 PINS, RELEASED, FIRST_PASS = "S11,S01,S46,S03,S15", "S16", "S01,S02,S08,S11,S15,S25,S42,S46"
+SIGNED = "S49"        # the one case of the batch with a signed pin (its fix, by SSH): pinned with the sample, so that a real signature is checked
+MODULES = ("spring-boot", "spring-boot-autoconfigure", "spring-boot-test", "spring-boot-test-autoconfigure")      # the modules S16's landing changed
 BY_ROUNDS = "verification/results/2026/11/28/20261128-023835-replay-eight-of-the-s-batch-s-first-setu/outputs/verification/merged-pr-links/s01-s50/setup-control/control.json"
 RESOURCES = {"cpus": 4, "memory": "7G", "duration": "45m"}
 
@@ -76,7 +78,7 @@ def wrapper_version(mirror: Path, commit: str) -> str | None:
     return None
 
 
-def request(part: str, cases: list, released: list, table: dict, pins: dict, cache: Path, source: str, unknown: list) -> dict:
+def request(part: str, cases: list, released: list, table: dict, pins: dict, cache: Path, source: str, unknown: list, pin_only=()) -> dict:
     """The setup request of one part, as an agent following the skill's first step would write it."""
     mirror = Path(MIRROR).expanduser()
     from_pins = part == "pins"
@@ -131,9 +133,12 @@ def request(part: str, cases: list, released: list, table: dict, pins: dict, cac
             "case": case, "source": "spring-boot", "pullRequest": f"{PROJECT}/pull/{pins[case]['pr']}",
             "revisions": {"fix": pins[case]["fix"], "parent": pins[case]["parent"]}, "tasks": [],
             "released": {"revision": "fix", "candidates": [
-                {"coordinates": f"org.springframework.boot:spring-boot,spring-boot-autoconfigure:{version}",
-                 "sources": [f"{sets}/spring-boot-{version}-sources.jar", f"{sets}/spring-boot-autoconfigure-{version}-sources.jar"],
-                 "jar": [f"{sets}/spring-boot-{version}.jar", f"{sets}/spring-boot-autoconfigure-{version}.jar"]} for version in ("2.0.0.M3", "2.0.0.M2")]}})
+                {"coordinates": f"org.springframework.boot:{','.join(MODULES)}:{version}",
+                 "sources": [f"{sets}/{module}-{version}-sources.jar" for module in MODULES],
+                 "jar": [f"{sets}/{module}-{version}.jar" for module in MODULES]} for version in ("2.0.0.M3", "2.0.0.M2")]}})
+    for case in pin_only:       # nothing is made ready for it: its revisions are pinned, and their signatures checked
+        rows.append({"case": case, "source": "spring-boot", "pullRequest": f"{PROJECT}/pull/{pins[case]['pr']}",
+                     "revisions": {"fix": pins[case]["fix"], "parent": pins[case]["parent"]}, "tasks": []})
     return {"schema": "itl-setup-request/v1", "batch": f"s-sample-{part}", "created": "2026-11-28T19:00:00+00:00", "folder": folder,
             "title": f"The acceptance sample of setup as a tool, {'from the pins' if from_pins else 'from the first pass state'}",
             "askedBy": "the acceptance gate of the setup-as-a-tool brief, following the /run-setup skill's steps",
@@ -220,7 +225,14 @@ def case_row(gate, part: Part, case: str, document: dict, lock: dict, by_rounds:
                fetch=receipt.get("fetch"), door=run.get("door"), upstream={k: v for k, v in (run.get("upstream") or {}).items() if k != "outside"},
                outside=(run.get("upstream") or {}).get("outside"), offlineDoor=[r.get("door") for r in rounds],
                testsExecuted=(ready or {}).get("testsExecuted"), lockEntries=(receipt.get("lock") or {}).get("entries"),
-               warnings=receipt.get("warnings") or [])
+               warnings=receipt.get("warnings") or [],
+               # What the sandbox of each run was shown to be: the fetch run's work tree, and the two doors by their probes.
+               shown={"workTree": (((run.get("network") or {}).get("alone")) or {}).get("workTree"),
+                      "openDoor": ((run.get("network") or {}).get("door") or {}).get("enforced"),
+                      "closedDoor": (((receipt.get("offline") or {}).get("network") or {}).get("door") or {}).get("enforced"),
+                      "processes": (((receipt.get("offline") or {}).get("network") or {}).get("probe") or {}).get("processes"),
+                      "sockets": (((receipt.get("offline") or {}).get("network") or {}).get("probe") or {}).get("sockets")},
+               doorAsked=(receipt.get("fetch") or {}).get("doorAsked"), roundsAsked=[r.get("upstream") for r in rounds if r.get("upstream")])
     resolver = next((j["id"] for j in gate.view()["jobs"] if planned["key"] in ((j.get("labels") or {}).get("readiness") or [])), None)
     resolved, job = staged(gate, resolver), staged(gate, ((ready or withheld or {}).get("job") or {}).get("id"))
     if resolved:
@@ -228,7 +240,7 @@ def case_row(gate, part: Part, case: str, document: dict, lock: dict, by_rounds:
                              "timing": {k: (resolved.get("timing") or {}).get(k) for k in ("queueWait", "elapsed")}}
     if job:
         steps = [{"name": s.get("name"), "status": s.get("status"), "exitCode": s.get("exitCode"), "seconds": s.get("wallSeconds"),
-                  "tests": ((s.get("promises") or {}).get("tests") or s.get("tests") or {}).get("executed")} for s in job["steps"]]
+                  "tests": ((s.get("evidence") or [{}])[0] or {}).get("executed")} for s in job["steps"]]
         failed = [s["name"] for s in steps if s["status"] != "passed"]
         row["job"] = {"id": job["id"], "status": job["status"], "steps": steps, "seconds": sum(s["seconds"] or 0 for s in steps),
                       "failedOn": failed, "outcome": "passed" if job["status"] == "passed" else
@@ -242,6 +254,7 @@ def main(argv=None) -> int:
     parser.add_argument("--pins", default=PINS, help="the cases set up from the pins, or none")
     parser.add_argument("--released", default=RELEASED, help="the case set up from released inputs, or none")
     parser.add_argument("--first-pass", default=FIRST_PASS, help="the cases set up from the first pass's state, or none")
+    parser.add_argument("--signed", default=SIGNED, help="a case whose pins are pinned with those of the cases from the pins, for its signature, or none")
     parser.add_argument("--workers", type=int, default=4, help="jobs at once in the throwaway repository's runner")
     parser.add_argument("--work", type=Path)
     parser.add_argument("--wait", type=float, default=10800)
@@ -278,7 +291,7 @@ def main(argv=None) -> int:
             record["fullMirror"] = made = control.mirror(cache, gates / "s-full-mirror", everything=True)
             gate.check("the upstream of the cases from the pins is every module version the S cache holds, each file under the SHA-1 Gradle filed it by",
                        made["modules"] > 3000 and not made["misfiled"], {**made, "misfiled": made["misfiled"][:5]})
-            parts.append(("pins", request("pins", listed(args.pins), listed(args.released), table, pins, cache, full, [])))
+            parts.append(("pins", request("pins", listed(args.pins), listed(args.released), table, pins, cache, full, [], listed(args.signed))))
         if listed(args.first_pass):
             record["lateMirror"] = made = control.mirror(cache, gates / "s-setup-mirror")
             unknown = control.unknown_then(cache)
@@ -331,11 +344,17 @@ def main(argv=None) -> int:
                                                      "mayRelyOn": len(document["rely"]["may"]), "mayNotRelyOn": len(document["rely"]["mayNot"])}}
             sections = [title for title in ("What was asked", "What is ready, at which level, by which receipt", "What was withheld, and why",
                                             "The judgment calls, and by whom", "What a domain agent may and may not rely on") if f"### {title}" in page]
-            gate.check(f"{part.name}: the setup record has its five sections, and accounts for every case", len(sections) == 5 and
-                       len({r["case"] for r in document["ready"]} | {w.get("case") for w in document["withheld"]} - {None}) == len(part.asked["cases"]),
+            asked_for = [c for c in part.asked["cases"] if c.get("tasks") or c.get("released")]
+            gate.check(f"{part.name}: the setup record has its five sections, and accounts for every case something was asked for", len(sections) == 5 and
+                       len({r["case"] for r in document["ready"]} | {w.get("case") for w in document["withheld"]} - {None}) == len(asked_for),
                        {"sections": sections, "ready": sorted({r["case"] for r in document["ready"]}), "withheld": sorted({w.get("case") or w.get("what") for w in document["withheld"]})})
             gate.check(f"{part.name}: no revision's signature fails, and each Gradle distribution a pin's wrapper names is pinned by a digest, with who says it",
                        not signatures.get("failed") and bool(tools) and all(t["pinnedBy"] and t["sha256"] for t in tools), {"signatures": signatures, "gradle": tools})
+            for case in [c["case"] for c in part.asked["cases"] if not c.get("tasks") and not c.get("released")]:
+                found = {c["as"]: e["signature"] for e in lock["entries"] if e["kind"] == "revision" for c in e["cases"] if c["case"] == case}
+                record["parts"][part.name]["lock"]["signed"] = {"case": case, "signatures": found}
+                gate.check(f"{case}: the batch's one signed pin verifies with the keys its setup retained, and says by whom",
+                           any(sig["state"] == "verified" and sig.get("signer") for sig in found.values()), found)
             for case in [c["case"] for c in part.asked["cases"] if c.get("tasks")]:
                 rows.append(case_row(gate, part, case, document, lock, by_rounds))
             for case in [c["case"] for c in part.asked["cases"] if c.get("released")]:
@@ -370,9 +389,14 @@ def main(argv=None) -> int:
                        [{k: r.get(k) for k in ("case", "state", "stage", "outcome", "why")} for r in mine if r["state"] != "ready"])
             gate.check(f"{name}: two starts of the build tool for each pin of a ready case (one fetch run, one offline run)",
                        bool(good) and all(r["starts"] == {"fetchRun": 1, "offline": 1} for r in good), [{"case": r["case"], "starts": r.get("starts")} for r in good])
-        gate.check("nothing was asked of a repository outside the machine, by any case",
-                   all((r.get("fetch") or {}).get("outside") in ({"files": 0, "bytes": 0}, None) and not r.get("outside") for r in built),
-                   [{"case": r["case"], "part": r["part"], "outside": (r.get("fetch") or {}).get("outside")} for r in built])
+        gate.check("nothing was asked of a repository outside the machine, by any case: no file, and no question a door's upstream put",
+                   all((r.get("fetch") or {}).get("outside") in ({"files": 0, "bytes": 0}, None) and not r.get("outside")
+                       and not (r.get("doorAsked") or {}).get("outside") for r in built),
+                   [{"case": r["case"], "part": r["part"], "outside": (r.get("fetch") or {}).get("outside"), "doorAsked": r.get("doorAsked")} for r in built])
+        gate.check("each ready case's runs were alone: the fetch run's work tree thrown away, both doors shown by a probe, no process or socket of the host's in sight",
+                   bool(ready) and all((r["shown"]["workTree"] or "").startswith("read as it is") and r["shown"]["openDoor"] is True and r["shown"]["closedDoor"] is True
+                                       and (r["shown"]["processes"] or 99) <= 3 and r["shown"]["sockets"] == [] for r in ready),
+                   [{"case": r["case"], "part": r["part"], **r["shown"]} for r in ready])
         gate.check("no case's job failed for want of an input: a job that failed, failed on the transplant alone",
                    all((r.get("job") or {}).get("outcome") in ("passed", "failed on the transplant alone") for r in ready),
                    [{"case": r["case"], "part": r["part"], "job": (r.get("job") or {}).get("outcome")} for r in ready])

@@ -1,0 +1,276 @@
+# Setup as a tool: results
+
+The record of the run on [`in-the-loop-setup-as-a-tool-brief.md`](in-the-loop-setup-as-a-tool-brief.md) (queue
+entry `setup-as-a-tool`, 2026-11-28; Claude Fable 5.2, session `43b290ac`, in the workspace
+`foundation-domain-streams`). It follows the brief's five gates. Each row says what is in the repository, with the
+commit, and what is still open. The operator's page is [`jobs/README.md`](../../jobs/README.md#setup-as-a-tool), and
+the skill is [`/run-setup`](../../.claude/skills/run-setup/SKILL.md).
+
+## Where the work stands
+
+| Gate | State | What is in the repository |
+|---|---|---|
+| 1. The door and the fetch run, on fixtures | done | [`jobs/door.py`](../../jobs/door.py) and the fetch run in [`jobs/readiness.py`](../../jobs/readiness.py) (`xklmpowmnkrp`): the made-up nested build is ready after **two starts** where rounds take three, and a tool that names one artifact a failure, with a closure of twenty, after two where rounds take twenty-one. Four controls with nothing published (a source that is not allowed, a checksum that does not match, no connection but the door, a fetch run that brings nothing). With it C9, C14, B13 and the door's own redirect test (`yrvulqtzmqkt`). On a real build: Spring Boot's core module behind the door, **24 of 24** checks (`lotvtryuxoll`, job `20261128-174738-a-real-gradle-build-resolves-behind-a-re`) |
+| 2. S48 without the copy in its `reads` | done, **with the closure served from a local copy that stands for Maven Central** | The gate `door-maven-war` (`lotvtryuxoll`, `pkstkvysqykm`): **28 of 28** checks (job `20261128-180048-s48-with-no-copy-in-its-reads-a-maven-pl`). The Maven plugin's closure came through the door in one fetch run, which rounds cannot do; no declared folder, no copy step. Removing the qualification is the follow-up run's first case |
+| 3. `/run-setup` and its tools | done | [`jobs/setup.py`](../../jobs/setup.py), the skill, the input lock and its schema, the setup record read by `single_run.py notes`, the setup template and the `/orchestrate-run` setup page rewritten around the skill, C6's last part, the stand-in command for a repository that is gone, and Codex parity (`kqpsoykvnwsl`, `tmnmorysnumz`). Its test takes one request through the pipeline in a throwaway repository, with a mid-proof ask for the same case |
+| Before gate 4: the cheaper checks | done | Every control of gates 1 to 3 rerun with its guard taken out: 25 mutations, each control fails without what it guards. One fresh reader on the door's verification and the offline proof: ten findings and five controls that guarded nothing, each fixed with a test, and those 35 controls rerun without their guards. See *Before gate 4* |
+| 4. The acceptance sample | **in progress** | The gate [`setup-sample`](../../verification/merged-pr-links/s01-s50/setup-sample/gate.py) (`soxrtsnxvvts`) and its pilot, which showed the cases going as intended and one fault of the record. The pilot is run again on the fixed sandbox, with the two door gates, before the sample's own job is queued. See *Gate 4* |
+| 5. Adopt | **in progress** | `jobs/README.md`, `ARCHITECTURE.md`, `CLAUDE.md`, the skills and the operating notes moved with each change; VF-070, VF-072 and VF-076 updated; the review at the end; the [brief for the follow-up run](in-the-loop-door-online-follow-up-brief.md) |
+
+**Tests.** Each commit ran the tests its change selects (37 of 37 files and 35 of 35 for the two larger ones). The
+whole default run is owed at a promotion and was not run on this line. The flaky test of
+`verification/test_pipeline.py` did not show: twenty runs of the file on a snapshot of this line, 53 tests each, all
+passed, while two gate jobs and other tests ran on the machine.
+
+**The runner at work was the landed code** throughout. What a job's own step runs (the resolver, the door, the
+fetch run, `setup.py`) is this line's, from the job's commit; the changes to the runner itself (C9, C14, B13, the
+keeper) are shown in throwaway repositories and take effect in the default checkout when the line lands.
+
+## Decisions taken in the run, with their reasons
+
+| Decision | Why |
+|---|---|
+| **The proof runs behind the same door, closed,** and not on files laid into the task's home (the brief's `layout.home`) | Three tools refuse files laid in place. Spring Boot's build starts an embedded Maven 3.6.3 with HTTP transport only and no file transport; a Maven local repository names its metadata by repository id, so files fetched under one id are not found under another; an offline Gradle reads a remote repository's modules only from its own cache, keyed by the repository that supplied them. A closed door replays the fetch run's requests against the base and what was staged, with no upstream, inside the task's network namespace. Readiness is still decided only by a run with no network. A consumer job's steps run behind a closed door of their own, from the published bundle |
+| **The door lives in the resolver's process, and its listening socket is made inside the sandbox** | The task's namespace has loopback alone, so nothing outside it can be connected to. `door.py enter` binds inside the namespace and hands the socket out over an inherited socket pair; the resolver answers on it with the host's network. No bridge, no second namespace, no privilege |
+| **What the base already holds is served as it is** (`door.held`) | A fetch run over a populated cache would otherwise fetch everything again. The Gradle gate asked the door for 577 paths and fetched 5 files; S48 asked for 2,008 and fetched 241 |
+| **A fetch slot is a fetch run that may ask outside** (B13) | The scheduler counted slots for a whole job, and no test named them. The thing worth limiting is how many build tools ask outside at once; the resolver takes one of the machine's slots for as long as the fetch run lasts, and a run whose repositories are all on the machine takes none |
+| **Setup is two submissions, pin then tasks** | An operation carries the lock's digests (a JDK's tree under `reads`, a distribution under `pinned`), so it cannot be written before the pin job has run. The lock is composed by a command from what the jobs wrote, wherever their result is recorded, so that an agent in another workspace than the runner's has it without a merge |
+| **Signatures are checked with `gpgv` and `ssh-keygen`, on a keyring made of the batch's own keys** | No agent, no `dirmngr`, no key server and nothing left running: the earlier setups had to stop a `gpg-agent` that kept a loop's scope alive. A key that is not held is a recorded state, not a lookup |
+| **A released input is a release that holds every changed main source file byte for byte.** One that holds some is withheld, with how near it came | The rule the O and P setups applied by hand. S16 shows why it must not be loosened silently: its landing's files changed again before the next release, and the nearest release holds 3 of 11. Using it all the same is a judgment call the agent records, and is then evidence of another kind |
+| **The sample's gate plays the watcher's one part and reuses the task table of 2026-11-27** | The gate measures the recipe: which jar projects and test classes a case needs was the setup agent's judgment then, and is recorded as that in each request. A real setup phase has an agent making those calls |
+| **S49's pins are pinned with the sample** | Of the batch's 100 pins one is signed. Without it the sample would have checked no real signature |
+
+## Gate 1: the door and the fetch run
+
+**The design.** A resolution of an operation with a `door` first runs the task's own steps once in the clean
+sandbox it has today (an empty home and `/tmp`, the base and the declared `reads` read-only), where a repository
+door on `http://127.0.0.1:18480/` is the one thing that answers. `door.tools` says how the tool is pointed at it:
+for Maven, a `settings.xml` in the run's home with a mirror of everything; for Gradle, the view's init script,
+which sends every Maven repository of the build, its settings, its plugin management and its build scripts there.
+The door answers from what is staged, from what the base holds (`door.held`), and otherwise from the operation's
+repositories in their order (each through its stand-in, where the machine has one), under the fetcher's own rule
+(`authorise`, every redirect checked, one queue for requests outside the machine, the pool). It verifies each
+file by the repository's checksum and stages it; a file with no checksum reaches the tool and is never staged; a
+request to a source that is not allowed is refused and named. Then the rounds, behind the same door closed. What
+a closed door could not serve is known by its path, and is asked of the repositories before the next round.
+
+| On fixtures ([`jobs/test_door.py`](../../jobs/test_door.py), 15 tests then, 23 since the review before gate 4) | Seen |
+|---|---|
+| The made-up nested build | ready after one fetch run and one offline run; by rounds, three |
+| A tool that names one artifact a failure, closure of twenty | two starts; by rounds, twenty-one |
+| A source the machine may not ask | refused at the door, named in the receipt (`asked`), withheld at `fetch` as `unauthorized-source`, nothing published, no offline run started |
+| A file that is not what its repository's checksum says | not served, withheld as `digest-mismatch`, nothing published |
+| A direct connection from inside the fetch run | the probe inside the sandbox sees loopback alone and no connection to a public address; a door that cannot be shown to be the one thing that answers ends the resolution (`door-unenforceable`) |
+| A fetch run that brings nothing the task needs | decides nothing: the rounds go on and make it ready |
+| A file nothing vouches for | reaches the tool in the fetch run, is never in staging, and the resolution is withheld as `unverifiable` |
+| A mirror that redirects to a host that is not allowed (R7, for the door) | not followed, with the address named |
+| What the door asks outside | takes its turn in the machine's queue, is counted and listed (`fetchRun.upstream.outside`), and warns above the ceiling without stopping |
+| Fetch slots (B13) | a fetch run that may ask outside takes one of the machine's; the eleventh waits; one whose repositories are on the machine takes none |
+| A repository that is gone | asked for at its stand-in, never at its own address, and the receipt says which stood in |
+
+**On a real build** (the gate [`door-gradle-module`](../../verification/merged-pr-links/s01-s50/door-gradle-module/gate.py)):
+Spring Boot's core module at S48's parent pin, with `org.jspecify:jspecify` taken out of every cache, and no
+`--offline`. One request, one resolution, two starts: the fetch run took 93.4 s and the offline run 91.1 s. Gradle
+sent 1,710 requests to the door for 577 paths; 566 were answered from the base's own Gradle cache, 5 files
+(12,608 bytes) were fetched from a folder of this machine against their checksums, and 6 were answered "not
+there" (the JAR Gradle probes for beside a plugin's marker). The consumer's job compiled the module behind a
+closed door of its own, and its output is byte for byte the resolution's. Two controls were withheld with nothing
+published: Maven Central as the only repository on a machine that allows no outside source (refused by name, no
+offline run started), and a repository that has nothing (`absent`). By rounds the same build took one failed
+round of 21.1 s and one of 69.1 s: here the saving is small, because one library was missing. What the gate
+shows is the adapter, on a build with settings plugin management and a `buildSrc`.
+
+**The runner's findings fixed with it** (`yrvulqtzmqkt`), each with a test that fails before its fix: a job with
+a step that was not started because the runner was stopped is `cancelled` and runs again (C9); a collect does not
+prune where the runner is told to keep every work directory (C14); a fetch slot is a fetch run (B13).
+
+## Gate 2: S48 without the copy in its `reads`
+
+S48's delayed setup passed only with a copy of the home's Maven repository declared under the operation's `reads`
+(maven-plugin-plugin 3.6.1 and what it needs), which each step copied into its empty home. The gate
+[`door-maven-war`](../../verification/merged-pr-links/s01-s50/door-maven-war/gate.py) is the same task with no such
+read and no copy step. The operation has a door for both tools: the Gradle build resolves there, and the Maven
+that the build starts for its plugin's descriptor reads the door's settings in its home and asks there too.
+
+**How the copy was served.** `~/.cache/in-the-loop/readiness-gates/s48-home-m2/repository` is a Maven *local*
+repository, not a remote one: it has `_remote.repositories` markers and no `maven-metadata.xml`. The gate reads it
+in full against the digest the earlier gate recorded (`6780dd401eda…`), then serves it on the machine's loopback
+as a repository that stands for Maven Central: the 282 artifacts with the `.sha1` beside each, the markers hidden,
+and the pinned Maven distribution at its path in Central's layout. The door's second repository is a folder with
+every module version the retained S cache holds, which has the BOM the base is laid without.
+
+| | Seen (job `20261128-180048-s48-with-no-copy-in-its-reads-a-maven-pl`, 28 of 28 checks) |
+|---|---|
+| Starts | one fetch run (364.5 s) and one offline run (328.0 s). By rounds with the declared copy: 61 s and 262 s; by rounds without it: not possible, since Maven names one artifact a failure |
+| What the door was asked | 10,932 requests for 2,008 paths: 1,725 from the base's own cache, 241 fetched, 42 "not there" |
+| What came through the door | 240 files (10,772,864 bytes) of the plugin's closure from the stand-in, each against the `.sha1` beside it; 1 BOM from the folder; and the pinned Maven distribution by the operation's digest. **Everything of the stand-in's 240 is what the door would have asked Central for**; the gate's record lists the paths (`throughTheDoor.fromTheStandIn`) |
+| Outside the machine | nothing asked, nothing unverified, nothing refused |
+| The proof | the offline run asked the closed door for the same 2,008 paths, and the consumer's job, in an empty home behind a closed door of its own, read the four WARs: its readbacks are the committed ones |
+| Controls, each withheld with nothing published | a wrong digest for the pinned distribution (`digest-mismatch`); a plugin POM that is not what its checksum says (`digest-mismatch`); the closure in no source (`absent`) |
+
+**What it shows:** a Maven plugin's closure resolved by one fetch run through the door, with no copy step and no
+declared read. **What it does not:** the bytes are still the copy made on 2026-11-28, verified by the checksums
+inside that copy. The qualification of the earlier gate changes from "a declared folder" to "resolved through the
+door from a local copy", and is removed when Maven Central serves the same closure.
+
+The gate's first run failed after 1.8 s: it and the Gradle gate started together and both built the folder of the
+S cache's modules. The helper now tolerates another builder (`pkstkvysqykm`), and the rule is in the operating
+notes.
+
+## Gate 3: `/run-setup` and its tools
+
+| Part of the brief | What was built | Where it is tested |
+|---|---|---|
+| A1, the skill | [`.claude/skills/run-setup/SKILL.md`](../../.claude/skills/run-setup/SKILL.md): seven steps, what it never does, and the commands. A working agent may use it in Claude Code and in Codex (`agents/openai.yaml`, a link under `.agents/skills/`); `agent_client.py instructions --client codex` reports no problem and lists it for work turns | the parity check itself |
+| A1, the command | [`jobs/setup.py`](../../jobs/setup.py): `check`, `pin`, `lock`, `tasks`, `add`, `judge`, `record`, and the two job steps (`pin --run`, `released --run`). It writes manifests and records; a session's use of it fetches, clones and builds nothing | [`jobs/test_setup.py`](../../jobs/test_setup.py), 15 tests |
+| A2, the input lock | `itl-input-lock/v1`, [`jobs/schema/input-lock.schema.json`](../../jobs/schema/input-lock.schema.json): revisions by commit id, checked to be in the mirror, with the state of each signature; tool distributions by digest with who says it; JDKs by their tree; released inputs with their evidence. An operation names the entries it uses and its receipt repeats them | the lock against its schema; an operation written from a lock; the receipt's `lock` after a real resolution |
+| A2, signatures | `gpgv` and `ssh-keygen -Y verify` against the batch's keys: `verified`, `failed` (blocks the pin), `not-checked` (key not held, with its id), `missing` | a made-up repository with an SSH-signed and an OpenPGP-signed commit, each also changed after signing |
+| A2, the online path | `git clone --mirror` from the source's `url` under the fetcher's rule | a repository on loopback that counts as outside: cloned when allowed, refused by name when not, with nothing asked |
+| A2, a wrapper's distribution (B7) | pinned from the revision's own wrapper properties, by the build's digest or the publisher's checksum, and carried to the task as a pinned input | the end-to-end test: the build pins none, the publisher's checksum does, and the task finds the file |
+| A3, released inputs | a job that matches changed main source files against a release's sources artifacts by git blob id, across the release's modules | a release that matches, one that differs in one file, one that cannot be read, and two modules |
+| A4, replacements | `python3 jobs/pipeline.py sources replace DEAD STAND-IN`, a person's command kept with the grants; the runner hands the stand-ins to a resolution; a request proposes one with its evidence | a request for a gone repository waits, an agent's attempt is refused, and after the person's entry it resolves through the stand-in |
+| A5, the setup phase | [`setup-agent-template.md`](setup-agent-template.md) and the [`/orchestrate-run` setup page](../../.claude/skills/orchestrate-run/setup.md) rewritten: one request for the batch, no inline fetch or build, judgment calls recorded. `single_run.py notes` reads the record's section and refuses one that lacks any of its five | `llm-dlc/tools/test_single_run.py` |
+| The setup record | five sections, always, written whole from the request, the lock, the queue's view and the receipts | the record with nothing pinned, with a ready task, with a withheld one, with a released input and with none |
+| C6, its last part | the keeper says a request only the user can answer once, starts the runner for the other jobs, and starts none for the jobs that wait on that answer | `llm-dlc/tools/test_queue_keeping.py` |
+| The gate's own test | one request through the pipeline in a throwaway repository: pin job, lock, one task made ready behind the resolver, its job, the record; then a domain agent's mid-proof ask for the same case, which adds one operation and one job, asks nothing again of the task that was ready, and appears in the record with who asked and for want of what. No command but the jobs' steps fetched anything | `ASetupThroughThePipeline` |
+
+**Mid-proof, "for one S case, on fixtures".** The test's case is named S48 and stands for it: the task is the
+made-up nested build with its stand-in tool, not Spring Boot's. The real S cases go through the same commands in
+gate 4.
+
+## Before gate 4: the cheaper checks
+
+**Every control, with its guard taken out.** On a scratch copy of the tree, one guard at a time was replaced by
+a no-op and the control's test run again: each passes as it is and fails without its guard. Gate 2's controls
+are a job of real builds, so their guards were checked at the level of the same code on fixtures.
+
+| The guard | In | The control | Without the guard |
+|---|---|---|---|
+| a source the machine may not ask is refused (authorise) | `jobs/readiness.py` | `test_a_source_the_machine_may_not_ask_is_refused_at_the_door_named_and_n` | passed, then failed |
+| a file is checked against its repository's checksum | `jobs/readiness.py` | `test_a_file_that_is_not_what_its_repository_says_is_not_served_and_nothi` | passed, then failed |
+| the fetch run has no network but the door (the namespace) | `jobs/readiness.py` | `test_the_nested_build_is_ready_after_one_fetch_run_and_one_offline_run_w` | passed, then failed |
+| with the namespace gone and the door's own check silenced, the task itself still sees the network | `jobs/readiness.py` | `test_the_nested_build_is_ready_after_one_fetch_run_and_one_offline_run_w` | passed, then failed |
+| a fetch run decides nothing: after one that failed, the rounds go on | `jobs/readiness.py` | `test_a_fetch_run_that_brings_nothing_the_task_needs_decides_nothing_and_` | passed, then failed |
+| a redirect is followed only to an allowed address (R7) | `jobs/readiness.py` | `test_a_mirror_that_sends_the_door_on_to_a_host_that_is_not_allowed_is_no` | passed, then failed |
+| a file nothing vouches for is never in staging | `jobs/readiness.py` | `test_a_file_nothing_vouches_for_reaches_the_tool_in_the_fetch_run_and_is` | passed, then failed |
+| a fetch run that may ask outside takes a slot (B13) | `jobs/readiness.py` | `test_fetch_slots_are_how_many_fetch_runs_that_may_ask_outside_go_on_at_o` | passed, then failed |
+| a stopped runner's job is cancelled (C9) | `jobs/pipeline.py` | `test_a_job_a_stopped_runner_did_not_finish_is_cancelled_wherever_it_was` | passed, then failed |
+| work folders a runner is told to keep outlive a collect (C14) | `jobs/pipeline.py` | `test_work_directories_a_runner_is_told_to_keep_outlive_a_collect` | passed, then failed |
+| a pinned input with another digest is refused (S48: wrong-maven-digest) | `jobs/readiness.py` | `test_a_tool_distribution_with_another_digest_is_refused_and_nothing_of_i` | passed, then failed |
+| the level tests-run needs evidence of tests (VF-070) | `jobs/readiness.py` | `test_at_the_level_tests_run_a_task_that_ran_through_and_shows_no_test_is` | passed, then failed |
+| a signature that fails to verify blocks the pin | `jobs/setup.py` | `test_a_signature_verifies_by_the_batchs_keys_is_not_checked_without_its_` | passed, then failed |
+| an SSH signature on other content is a failure, not an unknown key | `jobs/setup.py` | `test_a_signature_verifies_by_the_batchs_keys_is_not_checked_without_its_` | passed, then failed |
+| an OpenPGP signature on other content is a failure | `jobs/setup.py` | `test_an_openpgp_signature_is_checked_by_gpgv_with_the_batchs_keys_and_no` | passed, then failed |
+| a revision the mirror lacks blocks the pin | `jobs/setup.py` | `test_what_blocks_a_pin_a_revision_the_mirror_lacks_a_file_that_is_not_it` | passed, then failed |
+| digests that disagree block the pin | `jobs/setup.py` | `test_revisions_in_the_mirror_a_tree_by_its_digest_and_a_wrappers_distrib` | passed, then failed |
+| a mirror is cloned only from a source the machine allows | `jobs/setup.py` | `test_a_mirror_is_cloned_from_a_repository_on_loopback_under_the_fetchers` | passed, then failed |
+| an operation is written only from a lock that holds what it names | `jobs/setup.py` | `test_an_operation_reads_and_pins_by_the_locks_digests_and_names_the_entr` | passed, then failed |
+| no task is written from a blocked lock | `jobs/setup.py` | `test_a_pin_that_is_blocked_fails_its_job_and_the_lock_and_the_record_say` | passed, then failed |
+| what a session runs fetches nothing: only the pin job's step does | `jobs/setup.py` | `test_one_request_is_a_pin_job_a_lock_a_task_made_ready_and_a_record_and_` | passed, then failed |
+| a release that differs in one changed file is not a released input | `jobs/setup.py` | `test_a_release_whose_sources_hold_the_changed_files_byte_for_byte_is_a_r` | passed, then failed |
+| a record that lacks a section is refused by the notes step | `llm-dlc/tools/single_run.py` | `test_a_setup_phase_runs_the_templates_texts_on_opus_and_puts_its_notes_i` | passed, then failed |
+| a request only the user can answer holds nothing else back (C6) | `llm-dlc/tools/queue_keeping.py` | `test_a_request_that_waits_for_the_user_is_said_once_and_the_other_jobs_g` | passed, then failed |
+| only a person approves a stand-in for a repository (A4) | `jobs/pipeline.py` | `test_a_repository_that_is_gone_is_asked_for_at_the_stand_in_a_person_app` | passed, then failed |
+
+Two of the 25 at first seemed to survive. The mutation had been aimed at the host's own ability to make a network
+namespace, and the tests that need one skip where the host cannot: a harness that read the exit code counted the
+skip as a pass. Aimed at the resolver's own runs, both fail. The rule is in the operating notes.
+
+**One fresh reader, on the door's verification and the offline proof.** A reader with no part in the work was
+given the brief, the code of the door, the fetcher and the sandbox, and a scratch copy to experiment on, and
+none of this page's conclusions. It came back with ten findings, eight of them shown by an experiment it ran, and
+five controls that guarded nothing. Each was fixed before the acceptance sample's numbers were taken, and what a
+fix leaves open is said in the last column and in [`jobs/README.md`](../../jobs/README.md#setup-a-running-case-asks-for)
+("What it does not do").
+
+| # | What the reader found | Shown | What was done | Left as a limit |
+|---|---|---|---|---|
+| 1 | An operation with `rounds: -1` ran its fetch run, no offline run at all, and was published `ready`. | by experiment | `rounds` is a count from 1 to 50, or the operation is not one. A resolution runs one round at least whatever it is given. Nothing is published unless the last round's own record says it passed (`no-offline-run`). | none |
+| 2 | The open door outlived the fetch run: a process the tool had started still held a connection, was answered, and the door asked upstream for it. A download was moved into staging before its checksum was checked, and the door serves from staging. | by experiment | The door ends with the run (`Door.end`: it asks nobody from then on and closes what it held). Every sandbox has a process namespace, so what a step starts ends with it. A file arrives beside the staging folder and is moved in once verified. | none |
+| 3 | What the fetch run wrote in its work tree, and in the attempt's folder, was there for the offline run to read. | by experiment | In a fetch run the work tree is read as it is and written to a folder that is thrown away (an overlay). A task writes in its work tree, its output folder and its scratch folder, and no other folder of the attempt. `/var/tmp` and `/dev/shm` are the task's own. | a host whose bubblewrap can't lay one folder over another writes the tree in place, and the receipt says so |
+| 4 | The closed door's list of what it could not serve, and the file that tells it what to serve, were in a folder the task could write. A path in the list reached the repositories as written: with a repository that is a folder, a path with `..` in it read a file outside the folder and staged it. | with a task written to do it | The file the door is told by is read-only where the task runs. A row of the list counts only as a path of a repository; the fetcher refuses an address whose path leads out, on this machine too. | a task can still write the list: a row that is a path of a repository is then asked for there, verified, and no more |
+| 5 | Whether a redirect was followed was decided by the first address. A mirror on the machine could send the fetcher outside, and from there back into the machine; the hop outside took no turn in the queue and was in no count. | by experiment | A redirect is never followed across the machine's edge, in either direction. A source outside is asked by its own address. | none |
+| 6 | In the sandbox with "no network", socket files of the host's own services answered: a container engine, the user's bus, the resolver. Older than the door. | by experiment | Every sandbox has an empty `/run`. The probe that decides whether the network is off looks for a socket that answers, and one that does means it isn't. | a socket file a machine keeps outside `/run` and outside the home |
+| 7 | A path encoded twice (`%252e%252e`) passed the door's and the fetcher's checks. | likely: it needs a server that decodes twice | A `%` left after one decoding is no path of a repository. The address the door asks upstream is written as a URL writes it. | none |
+| 8 | The receipt was off in four places: what the rounds asked upstream was in no count; every failing round asked again for each path the repositories had said they don't have; a file nothing vouches for was counted as served from upstream; a staged file was reported as held when the view lays both in one folder. | by experiment | Each round records what its misses were asked (`rounds[].upstream`) and the receipt counts every question (`fetch.doorAsked`). A path no repository has is asked for once in a resolution. `served.unverified` is its own count. The door looks in what is staged first. | none |
+| 9 | An answer the client has no name for (cut short, no status line, an address with a space in it) ended a thread of the door or the resolver itself, and a `.part` file could stay where files are published from. | by experiment | Each is `repository-unavailable`, and no part of a file is left. Writing the test found one more: read in pieces, a body cut short is taken by the client for its end. The fetcher now says so by the length the answer declared. | none |
+| 10 | A job's own variables were applied after the runner's, so a job that named `ITL_FETCH_ALLOW` chose its own sources. | likely: no job did | A job whose file names a variable that is the runner's is not valid, and none would reach its steps. | a step's own command line can set a variable for the command it starts, as it could run any command |
+
+The five controls that guarded nothing, each now a test that fails without its guard:
+- (a) an outside source that redirects into the machine: every hop was allowed back in and no test noticed;
+- (b) `door-unenforceable` was never raised in any test;
+- (c) no path of the kind a repository may change (`maven-metadata.xml`, a snapshot) went through a door;
+- (d) the queue's test saw that the queue's file existed, and not that a request waited its turn;
+- (e) a consumer step's `network.door` was written, not probed. It is now what a probe in the step's sandbox saw, and a step whose door can't be shown is not run.
+
+What the reader tried and found sound: a request's path is confined to its repository; a checksum request is
+answered from the bytes served; an unverifiable file is kept aside and never staged; the pool; one fetch for a
+path in a door's life; no header that names the user; stand-ins; a closed door has no upstream; with rounds as
+they usually are the fetch run's exit decides nothing; a failed offline run publishes nothing; a consumer reads
+its bundle in full against the receipt.
+
+**The new controls, with their guards taken out,** as the 25 above: 35 of 35 fail without their guard. Where two
+guards each stop the same thing (the process namespace and the door's end; the two checks of a logged path),
+each has a test of its own and the pair is taken out together for the end-to-end one. Four controls of gates 1
+and 2 whose code these fixes rewrote are in the list again, at their new text.
+
+| The guard | In | The control | Without the guard |
+|---|---|---|---|
+| a count of rounds is never fewer than one (finding 1) | `jobs/readiness.py` | `test_a_count_of_rounds_that_is_none_does_not_publish_what_no_offline_run` | passed, then failed |
+| nothing is published that the last round did not show passed (finding 1) | `jobs/readiness.py` | `test_a_count_of_rounds_that_is_none_does_not_publish_what_no_offline_run` | passed, then failed |
+| an operation whose rounds is no count is said not to be one (finding 1) | `jobs/readiness.py` | `test_a_count_of_rounds_that_is_none_does_not_publish_what_no_offline_run` | passed, then failed |
+| a door that has ended asks nobody and closes what it held (finding 2) | `jobs/door.py` | `test_an_open_door_whose_run_is_over_asks_nobody_and_answers_no_one_it_st` | passed, then failed |
+| what a command started ends with it (the process namespace) (finding 2) | `jobs/sandbox.py` | `test_what_a_command_started_ends_with_it_and_no_socket_of_the_hosts_answ` | passed, then failed |
+| with the process namespace and the door's end both gone, the process a fetch run left is answered (finding 2) | `jobs/sandbox.py` | `test_what_a_fetch_run_wrote_and_whom_it_left_behind_are_not_there_for_th` | passed, then failed |
+| a file arrives beside staging, never in it (finding 2) | `jobs/readiness.py` | `test_a_file_is_in_staging_only_once_its_repository_has_vouched_for_it` | passed, then failed |
+| what a fetch run writes in its work tree is thrown away (finding 3) | `jobs/readiness.py` | `test_what_a_fetch_run_wrote_and_whom_it_left_behind_are_not_there_for_th` | passed, then failed |
+| /var/tmp and /dev/shm are the task's own (finding 3) | `jobs/sandbox.py` | `test_a_task_alone_finds_no_folder_the_machine_shares_and_a_tree_it_may_w` | passed, then failed |
+| what a closed door is told is not the task's to write (finding 4) | `jobs/readiness.py` | `test_what_a_fetch_run_wrote_and_whom_it_left_behind_are_not_there_for_th` | passed, then failed |
+| a row of the closed door's list counts only as a path of a repository (both checks out) (finding 4) | `jobs/readiness.py` | `test_a_path_a_task_wrote_into_its_closed_doors_list_is_asked_for_only_as` | passed, then failed |
+| a local mirror's redirect to outside is not followed (finding 5) | `jobs/readiness.py` | `test_a_mirror_that_sends_the_door_on_to_a_host_that_is_not_allowed_is_no` | passed, then failed |
+| a local mirror's redirect to outside is not followed (finding 5) | `jobs/readiness.py` | `test_a_mirror_on_this_machine_needs_no_permission_and_does_not_lead_outs` | passed, then failed |
+| an outside source's redirect into the machine is not followed (vacuous control a) (finding 5) | `jobs/readiness.py` | `test_a_source_outside_that_sends_the_door_back_into_this_machine_is_not_` | passed, then failed |
+| no socket file of the host's is in the sandbox (/run) (finding 6) | `jobs/sandbox.py` | `test_what_a_command_started_ends_with_it_and_no_socket_of_the_hosts_answ` | passed, then failed |
+| a sandbox where a host's socket answers is not called enforced (finding 6) | `jobs/sandbox.py` | `test_what_a_command_started_ends_with_it_and_no_socket_of_the_hosts_answ` | passed, then failed |
+| a path encoded twice is no path of a repository (the door) (finding 7) | `jobs/door.py` | `test_a_request_is_a_path_of_a_repository_or_it_is_refused` | passed, then failed |
+| an address whose path leads out is refused, however it is written and wherever it leads (finding 7) | `jobs/readiness.py` | `test_a_source_is_allowed_by_its_parts_and_a_line_that_names_no_module_is` | passed, then failed |
+| a path no repository has is asked for once in a resolution (finding 8) | `jobs/readiness.py` | `test_a_path_no_repository_has_is_asked_for_once_in_a_resolution_and_ever` | passed, then failed |
+| a file nothing vouches for is counted apart (finding 8) | `jobs/door.py` | `test_an_open_door_whose_run_is_over_asks_nobody_and_answers_no_one_it_st` | passed, then failed |
+| what is staged is said to be staged, before what the base holds (finding 8) | `jobs/door.py` | `test_what_prepared_inputs_hold_is_found_in_mavens_layout_and_in_a_gradle` | passed, then failed |
+| an answer the client has no name for is a repository that could not be asked (finding 9) | `jobs/readiness.py` | `test_an_answer_the_client_has_no_name_for_is_a_repository_that_could_not` | passed, then failed |
+| an answer cut short is said (finding 9) | `jobs/readiness.py` | `test_an_answer_the_client_has_no_name_for_is_a_repository_that_could_not` | passed, then failed |
+| whatever the fetcher could not name is a refusal the door records (finding 9) | `jobs/door.py` | `test_an_open_door_whose_run_is_over_asks_nobody_and_answers_no_one_it_st` | passed, then failed |
+| a job's file may not name a variable that is the runner's (said) (finding 10) | `jobs/pipeline.py` | `test_what_the_machine_may_fetch_from_is_the_runners_to_say_and_never_a_j` | passed, then failed |
+| a job's file may not name a variable that is the runner's (never applied) (finding 10) | `jobs/pipeline.py` | `test_what_the_machine_may_fetch_from_is_the_runners_to_say_and_never_a_j` | passed, then failed |
+| a door that cannot be shown to be the one thing that answers withholds (control b) | `jobs/readiness.py` | `test_a_door_that_cannot_be_shown_to_be_the_one_thing_that_answers_withho` | passed, then failed |
+| what counts as a door shown (control b) | `jobs/readiness.py` | `test_a_door_that_cannot_be_shown_to_be_the_one_thing_that_answers_withho` | passed, then failed |
+| a file its repository may change is asked for each time, never pooled (control c) | `jobs/readiness.py` | `test_a_file_its_repository_may_answer_differently_tomorrow_is_asked_for_` | passed, then failed |
+| every request to outside takes its turn (control d) | `jobs/readiness.py` | `test_every_request_to_outside_takes_its_turn_whichever_file_it_is_for` | passed, then failed |
+| a job's step behind a closed door is shown its door by a probe (control e) | `jobs/pipeline.py` | `test_a_job_on_an_operation_with_a_door_runs_behind_the_same_door_closed` | passed, then failed |
+| the fetch run has no network but the door (the namespace) (gate 1) | `jobs/readiness.py` | `test_the_nested_build_is_ready_after_one_fetch_run_and_one_offline_run_w` | passed, then failed |
+| a file is checked against its repository's checksum (gate 1) | `jobs/readiness.py` | `test_a_file_that_is_not_what_its_repository_says_is_not_served_and_nothi` | passed, then failed |
+| a file nothing vouches for is never in staging (gate 1) | `jobs/readiness.py` | `test_a_file_nothing_vouches_for_reaches_the_tool_in_the_fetch_run_and_is` | passed, then failed |
+| a pinned input with another digest is refused (gate 2) | `jobs/readiness.py` | `test_a_tool_distribution_with_another_digest_is_refused_and_nothing_of_i` | passed, then failed |
+
+Two things the harness itself taught. The first run hung: with the process namespace taken out, the new test
+left a day-long `sleep` holding the test's own pipes, which is the fault it is there to catch, and the test now
+fails in two seconds and ends what it left. And two rows named a test class that does not exist, which reads as
+"failed, as it must" when only the mutated run is looked at: the harness runs each control unmutated first, and
+that is what caught it.
+
+**The pilot of the acceptance sample** (one case from its pins, one from the first pass's state, one from released
+inputs; job `20261128-184011-pilot-of-the-setup-sample-one-s-case-fro`, failed with 18 of 20 checks). Both
+failures were one fault of this run's own tools: at the level `tests-run` the setup record read the count of
+executed tests from a field the receipt does not have, and the unit test's made-up receipt had the same wrong
+shape, so it passed. The record now reads `offline.evidence`, as the receipt writes it. The cases themselves
+went as intended: S03 from its pins was ready after one fetch run (157.7 s) and one offline run (151.6 s), with
+917 files (303,795,897 bytes) through the door from the machine's own mirror and nothing asked outside; S46
+from the first pass's state was ready as it was by rounds; S16 was withheld, with the files that differ.
+
+## Gate 4: the acceptance sample
+
+Not run yet. The pilot's record is under *Before gate 4*. Three jobs run again what the review's fixes reach on
+real builds, at the commit that holds them: the Gradle gate of gate 1
+(`20261128-192124-a-real-gradle-build-resolves-behind-a-re`), S48's gate of gate 2
+(`20261128-192124-s48-with-no-copy-in-its-reads-a-maven-pl`) and the pilot
+(`20261128-192125-pilot-of-the-setup-sample-one-s-case-fro`). The sample is queued when they have passed.

@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../schema/job.schema.json",
+  "schema": "verification-job/v1",
+  "id": "20261128-192124-a-real-gradle-build-resolves-behind-a-re",
+  "title": "A real Gradle build resolves behind a readiness door, and is ready after two starts",
+  "description": "The first real build tool behind the repository door of jobs/door.py (the setup-as-a-tool brief, gate 1). Spring Boot's core module at S48's parent pin is compiled with org.jspecify:jspecify taken out of every cache, as in the gate of 2026-11-28 that showed an offline Gradle build reading a fetched library from a file repository; here Gradle is not offline. The view's init script sends every repository of the build, of buildSrc, of the settings and of the plugin management to the door, which answers from the file store of the base's own Gradle cache and, for the one library the base is laid without, from the operation's repository: a folder on this machine with every module the retained S cache holds. One request in a throwaway repository with this checkout's pipeline: the resolution job runs the task once behind the open door and once behind the closed one, and a consumer job compiles the module behind a closed door of its own, with no network. Two controls must be withheld with nothing published: Maven Central as the only repository on a machine that allows no outside source, and a repository that has nothing. No outside source is allowed and none is asked.",
+  "kind": "real-world",
+  "capabilities": [
+    "jobs:readiness",
+    "jobs:resolution"
+  ],
+  "links": {
+    "examples": [
+      "635"
+    ],
+    "paths": [
+      "verification/merged-pr-links/s01-s50/door-gradle-module/gate.py",
+      "jobs/door.py",
+      "jobs/readiness.py"
+    ]
+  },
+  "expected": "exit 0: every check of the gate passed (gate.json lists each with what was seen): ready after one fetch run and one offline run, the door shown to be the one thing that answered, the build's graph answered from the base's cache and the library fetched from the folder against its checksum, nothing asked outside, the consumer's compile equal to the resolution's, and both controls withheld",
+  "submitted": {
+    "at": "2026-11-28T19:21:24+00:00",
+    "session": "43b290ac-3fdc-4f32-8f05-45e7bcb78ce2",
+    "run": "single-setup-as-a-tool"
+  },
+  "requires": [
+    "java",
+    "javac",
+    "git",
+    "bwrap"
+  ],
+  "resources": {
+    "cpus": 4.0,
+    "memory": "9G",
+    "duration": "15m",
+    "timeout": "60m",
+    "notes": "The gate by rounds (20261128-023123) took about 3 minutes and 3.2 GiB for two starts of this compile. Here: hashing the S cache's 2.9 GiB once for the folder, three starts for the request and three or four for the two controls."
+  },
+  "steps": [
+    {
+      "name": "python3 verification/merged-pr-links/s01-s50/door-gradle-mod",
+      "run": "python3 verification/merged-pr-links/s01-s50/door-gradle-module/gate.py --output verification/merged-pr-links/s01-s50/door-gradle-module/gate.json",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/merged-pr-links/s01-s50/door-gradle-module/gate.json"
+  ],
+  "supersedes": "20261128-174738-a-real-gradle-build-resolves-behind-a-re"
+}

@@ -8,11 +8,13 @@ namespace with loopback alone, where the door listens on one port. Every reposit
 (a Maven `settings.xml` with a mirror of everything, a Gradle init script: jobs/readiness.py lays them), and the
 door answers each path in Maven's layout from, in order:
 
+  staged    what a resolution fetched and verified, and a bundle then publishes;
   held      what the task's prepared inputs already hold (the view of its base: a Maven-layout folder, or the file
             store of a Gradle cache), served as it is and never copied;
-  staged    what a resolution fetched and verified, and a bundle then publishes;
   upstream  the operation's repositories, asked by the resolver that owns the door, under its rules (the sources the
             machine allows, one request at a time for the machine, each file against the repository's own checksum).
+            A file a repository has with nothing to vouch for it reaches the tool that asked, is counted apart
+            (`unverified`) and is never staged.
 
 The same door answers in two states. **Open**, in a resolution's fetch run: it has an upstream, and it runs in the
 resolver's own process, outside the tool's namespace, on a listening socket made inside it and handed out. **Closed**,
@@ -53,7 +55,9 @@ def clean(raw: str) -> str | None:
     """A request's path as a repository's own: relative, with no query, and no part that leads out of a folder."""
     path = unquote(urlsplit(raw).path).lstrip("/")
     parts = path.split("/")
-    if not path or "\\" in path or "\0" in path or any(part in ("", ".", "..") for part in parts):
+    # A `%` left after one decoding is a second encoding (`%252e%252e` for `..`), which a repository's own server
+    # might decode once more: no path of a repository needs one.
+    if not path or "\\" in path or "\0" in path or "%" in path or any(part in ("", ".", "..") for part in parts):
         return None
     return path
 
@@ -99,7 +103,9 @@ class Door:
         self.known: dict[str, dict] = {}
         self.digests: dict[tuple, str] = {}
         self.requests = 0
+        self.ended = False               # an open door whose run is over asks nobody: `end()`
         self._lock = threading.Lock()
+        self._connections: set = set()
 
     def find(self, path: str) -> dict:
         """Where a path is, decided once for this door's life: an upstream is asked for a file one time."""
@@ -114,21 +120,44 @@ class Door:
                         out.write(json.dumps({"path": path, **{k: (str(v) if isinstance(v, Path) else v) for k, v in found.items()}}) + "\n")
             return self.known[path]
 
+    def end(self) -> None:
+        """The run this door was opened for is over: nothing more is asked upstream, whoever still holds a connection
+        (a process the tool left behind), and what it has not served by now it does not serve. Returns once a
+        question that was on its way upstream has been answered: none is, afterwards."""
+        with self._lock:
+            self.ended = True
+        self.hang_up()
+
+    def hang_up(self) -> None:
+        """Close every connection this door still holds: the command it answered has ended."""
+        for connection in list(self._connections):
+            try:
+                connection.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+
     def _find(self, path: str) -> dict:
+        # What a resolution staged before what the base holds: where a view lays the staged files among the base's
+        # (one Maven-layout folder), a staged file is said to be staged.
+        for root in self.staged:
+            if (root / path).is_file():
+                return {"status": 200, "from": "staged", "file": root / path}
         for held in self.held:
             found = held_file(held, path)
             if found:
                 return {"status": 200, "from": "held", "file": found}
-        for root in self.staged:
-            if (root / path).is_file():
-                return {"status": 200, "from": "staged", "file": root / path}
         if self.upstream is None:
             return {"status": 404, "from": "nowhere"}
-        said = self.upstream(path)
+        if self.ended:
+            return {"status": 503, "from": "upstream", "outcome": "door-ended", "why": "the fetch run this door was opened for is over"}
+        try:
+            said = self.upstream(path)
+        except Exception as e:  # noqa: BLE001  (whatever the fetcher could not name is a refusal that is recorded, not a thread that dies)
+            said = {"status": "repository-unavailable", "why": f"{type(e).__name__}: {e}"[:300]}
         if said["status"] == "served":
             return {"status": 200, "from": "upstream", "file": Path(said["file"]), "source": said.get("source")}
         if said["status"] == "unverifiable":       # the tool gets it, and it is never staged: nothing vouches for it
-            return {"status": 200, "from": "upstream", "file": Path(said["file"]), "source": said.get("source"), "unverifiable": True, "why": said.get("why")}
+            return {"status": 200, "from": "unverified", "file": Path(said["file"]), "source": said.get("source"), "unverifiable": True, "why": said.get("why")}
         if said["status"] == "absent":
             return {"status": 404, "from": "nowhere"}
         code = {"unauthorized-source": 403, "repository-unavailable": 503}.get(said["status"], 502)
@@ -167,7 +196,8 @@ class Door:
             rows = dict(self.known)
         by = lambda where: sum(1 for r in rows.values() if r["status"] == 200 and r["from"] == where)      # noqa: E731
         return {"requests": self.requests, "paths": len(rows),
-                "served": {"held": by("held"), "staged": by("staged"), "upstream": by("upstream")},
+                # `upstream`: fetched, verified and staged. A file nothing vouches for reached the tool and is counted apart.
+                "served": {"held": by("held"), "staged": by("staged"), "upstream": by("upstream"), "unverified": by("unverified")},
                 "notFound": sorted(p for p, r in rows.items() if r["status"] == 404),
                 "unverifiable": sorted(p for p, r in rows.items() if r.get("unverifiable")),
                 "refused": [{"path": p, "outcome": r.get("outcome"), "asked": r.get("asked"), "why": r.get("why")}
@@ -183,6 +213,14 @@ class Door:
 
             def log_message(self, *args):
                 pass
+
+            def setup(self):
+                super().setup()
+                door._connections.add(self.connection)
+
+            def finish(self):
+                door._connections.discard(self.connection)
+                super().finish()
 
             def reply(self, body: bool) -> None:
                 status, payload = door.answer(self.path)

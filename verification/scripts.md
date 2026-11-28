@@ -17,7 +17,7 @@ A brief, a results page or a finding that names a script is a *record*: it shows
 
 | Script | Owner | Committed jobs that run it | Tests | Other callers |
 |---|---|---|---|---|
-| `pipeline.py` | the pipeline | none | `test_workflow.py`, `test_build.py`, `test_batch.py` | `examples/tools/accept.py`; `examples/tools/build.py`; `examples/tools/targets/workflow_handoff.py`; 23 page(s), such as `ARCHITECTURE.md`; 34 run record(s), such as `llm-dlc/loops/application-core.md` |
+| `pipeline.py` | the pipeline | none | `test_workflow.py`, `test_build.py`, `test_batch.py` | `examples/tools/accept.py`; `examples/tools/build.py`; `examples/tools/targets/workflow_handoff.py`; 23 page(s), such as `ARCHITECTURE.md`; 35 run record(s), such as `llm-dlc/loops/application-core.md` |
 
 ## Test (4)
 
@@ -26,7 +26,7 @@ A brief, a results page or a finding that names a script is a *record*: it shows
 | `test_capture.py` | the pipeline | none | `test_attempts.py`, `test_brief_queue.py`, `test_pipeline.py` | 3 page(s), such as `jobs/README.md`; 1 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
 | `test_layout.py` | the pipeline | none | none | 2 page(s), such as `lib/tests/costs.json` |
 | `test_merged_pr_qualification.py` | the pipeline | none | `test_script_inventory.py` | `jobs/script_inventory.py`; 1 page(s), such as `lib/tests/costs.json`; 2 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
-| `test_pipeline.py` | the pipeline | none | `test_formats.py`, `test_test_costs.py`, `test_capture.py` | `jobs/pipeline.py`; 3 page(s), such as `lib/README.md`; 8 run record(s), such as `llm-dlc/loops/build-orchestration.md` |
+| `test_pipeline.py` | the pipeline | none | `test_formats.py`, `test_test_costs.py`, `test_capture.py` | `jobs/pipeline.py`; 3 page(s), such as `lib/README.md`; 9 run record(s), such as `llm-dlc/loops/build-orchestration.md` |
 
 ## Supported campaign replay (41)
 
@@ -101,13 +101,13 @@ A brief, a results page or a finding that names a script is a *record*: it shows
 | `merged-pr-links/s01-s50/audit.py` | merged-pr-links | 3, the last `20261127-143936-recheck-spring-boot-services-deployments` (passed) | none | `verification/merged-pr-links/s01-s50/repaired_guards.py`; 1 run record(s), such as `llm-dlc/loops/spring-boot-merged-pr-links-s01-s50-brief-results.md` |
 | `merged-pr-links/s01-s50/collect.py` | merged-pr-links | 1, the last `20261127-143936-recheck-spring-boot-services-deployments` (passed) | none | none |
 | `merged-pr-links/s01-s50/door-gradle-module/compile.sh` | merged-pr-links | none | none | `verification/merged-pr-links/s01-s50/door-gradle-module/gate.py` |
-| `merged-pr-links/s01-s50/door-gradle-module/gate.py` | merged-pr-links | 1, the last `20261128-174738-a-real-gradle-build-resolves-behind-a-re` (not collected) | none | `verification/merged-pr-links/s01-s50/door-gradle-module/compile.sh` |
-| `merged-pr-links/s01-s50/door-maven-war/gate.py` | merged-pr-links | 2, the last `20261128-180048-s48-with-no-copy-in-its-reads-a-maven-pl` (not collected) | none | none |
+| `merged-pr-links/s01-s50/door-gradle-module/gate.py` | merged-pr-links | 2, the last `20261128-192124-a-real-gradle-build-resolves-behind-a-re` (not collected) | none | `verification/merged-pr-links/s01-s50/door-gradle-module/compile.sh`; 1 run record(s), such as `llm-dlc/loops/in-the-loop-setup-as-a-tool-brief-results.md` |
+| `merged-pr-links/s01-s50/door-maven-war/gate.py` | merged-pr-links | 3, the last `20261128-192124-s48-with-no-copy-in-its-reads-a-maven-pl` (not collected) | none | 2 run record(s), such as `llm-dlc/loops/in-the-loop-door-online-follow-up-brief.md` |
 | `merged-pr-links/s01-s50/external_results.py` | merged-pr-links | none | none | `verification/merged-pr-links/s01-s50/audit.py` |
 | `merged-pr-links/s01-s50/repaired_guards.py` | merged-pr-links | 1, the last `20261127-143936-recheck-spring-boot-services-deployments` (passed) | none | none |
 | `merged-pr-links/s01-s50/setup-control/case_task.sh` | merged-pr-links | none | none | `verification/merged-pr-links/s01-s50/setup-control/gate.py`; `verification/merged-pr-links/s01-s50/setup-sample/gate.py` |
 | `merged-pr-links/s01-s50/setup-control/gate.py` | merged-pr-links | 3, the last `20261128-023835-replay-eight-of-the-s-batch-s-first-setu` (passed) | none | `verification/merged-pr-links/s01-s50/door-gradle-module/gate.py`; `verification/merged-pr-links/s01-s50/door-maven-war/gate.py`; `verification/merged-pr-links/s01-s50/setup-sample/gate.py`; 1 run record(s), such as `llm-dlc/loops/in-the-loop-build-driven-fetch-brief.md` |
-| `merged-pr-links/s01-s50/setup-sample/gate.py` | merged-pr-links | 1, the last `20261128-184011-pilot-of-the-setup-sample-one-s-case-fro` (not collected) | none | none |
+| `merged-pr-links/s01-s50/setup-sample/gate.py` | merged-pr-links | 2, the last `20261128-192125-pilot-of-the-setup-sample-one-s-case-fro` (not collected) | none | none |
 | `product-behaviour/audit.py` | product-behaviour | none | none | 1 run record(s), such as `llm-dlc/loops/organic-java-pr-product-behaviour-20-additional-cases-results.md` |
 | `product-behaviour/checked.py` | product-behaviour | 3, the last `20261124-220445-consume-the-zip4j-entry-selection-in-the` (passed) | none | `verification/product-behaviour/audit.py`; 1 run record(s), such as `llm-dlc/loops/organic-java-pr-product-behaviour-20-additional-cases-results.md` |
 | `product-behaviour/maven_order.py` | product-behaviour | 1, the last `20261124-221934-use-checked-maven-comparison-returns-in` (passed) | none | `verification/product-behaviour/audit.py` |

@@ -177,7 +177,8 @@ class TheRequestAndTheRecord(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root, unittest.mock.patch.object(setup, "ROOT", Path(root)):
             plan, = setup.planned(asked, lock())
             receipt = {"state": "ready", "key": plan["key"], "lock": plan["operation"]["lock"], "starts": {"fetchRun": 1, "offline": 1},
-                       "rounds": [{"n": 1, "tests": {"executed": 12}}], "fetch": {"files": 3, "bytes": 10, "outside": {"files": 0, "bytes": 0}},
+                       # As jobs/readiness.py writes it: what the offline run that passed showed is under `offline.evidence`.
+                       "rounds": [{"n": 1, "result": "passed"}], "offline": {"round": 1, "evidence": {"executed": 12, "promised": {"min": 1}}}, "fetch": {"files": 3, "bytes": 10, "outside": {"files": 0, "bytes": 0}},
                        "bundle": {"digest": "d" * 64}, "warnings": []}
             setup.write_json(Path(root) / readiness.FOLDER / "receipts" / f"{plan['key']}.json", receipt)
             done = setup.record(asked, "request.json", lock(), {"jobs": [], "readiness": [{"key": plan["key"], "state": "ready"}]}, calls)
@@ -520,6 +521,14 @@ class WhatThePinJobFinds(Fixture):
         with unittest.mock.patch.object(setup, "ROOT", self.dir):
             done = setup.record(asked, "request.json", {**pins, "schema": setup.LOCK, "entries": pins["entries"] + said["entries"], "from": []}, {"jobs": [], "readiness": []}, [])
         self.assertEqual([(r["case"], r["level"], r["coordinates"]) for r in done["ready"]], [("S48", "released-input", "g:made-up:1.1")])
+        # And where no release holds the files, the case is withheld with how near each came: the rest is the agent's call.
+        near = {**pins, "schema": setup.LOCK, "from": [{"row": "released-S48", "job": "j", "matched": "no-match",
+                                                        "candidates": [{"coordinates": "g:made-up:1.2", "state": "partial", "matched": 1, "of": 2}]}]}
+        with unittest.mock.patch.object(setup, "ROOT", self.dir):
+            none = setup.record(asked, "request.json", near, {"jobs": [], "readiness": []}, [])
+        self.assertEqual((none["ready"], none["withheld"][0]["outcome"]), ([], "no-match"))
+        self.assertIn("g:made-up:1.2 1 of 2 (partial)", none["withheld"][0]["why"])
+        self.assertIn("S48: no released input: no candidate release is the revision's changed files.", none["rely"]["mayNot"])
         self.assertTrue(any("S48: its released-input setup is not a build of the revision" in line for line in done["rely"]["mayNot"]))
 
 

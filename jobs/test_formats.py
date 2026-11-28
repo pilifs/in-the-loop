@@ -277,6 +277,26 @@ class TheNetworkAStepHas(SecondFormat):
         self.assertIn("this machine cannot take the network away (bubblewrap (bwrap) is not installed",
                       self.repo.pipeline("status", "--rev", "HEAD", env=bare).stdout)
 
+    def test_what_the_machine_may_fetch_from_is_the_runners_to_say_and_never_a_jobs_own_variable(self):
+        """Review of 2026-11-28: a job's own variables were applied after the runner's, so a job that named
+        ITL_FETCH_ALLOW decided for itself which sources its resolution might ask."""
+        job_id = self.repo.submit2("Says where it may fetch from", "test", "--run", "env | grep -c ^ITL_FETCH_ > seen.txt; echo \"$ITS_OWN\" >> seen.txt",
+                                   "--output", "seen.txt")
+        path = self.repo.job_path(job_id)
+        job = json.loads(path.read_text())
+        job["environment"] = {**(job.get("environment") or {}), "variables": {
+            "ITL_FETCH_ALLOW": '["https://anywhere.example/"]', "ITL_FETCH_RULE": '{"local": ["anywhere.example"]}',
+            "ITL_FETCH_REPLACE": "{}", "ITL_READINESS_STORE": "/somewhere/else", "ITS_OWN": "kept"}}
+        self.assertEqual([p.split(" is ")[0] for p in pipeline.job_problems(job) if "the runner's to set" in p],
+                         ["environment: ITL_FETCH_ALLOW", "environment: ITL_FETCH_REPLACE", "environment: ITL_FETCH_RULE", "environment: ITL_READINESS_STORE"])
+        # And were such a job run all the same, none of them would reach a step: what the job gives its steps is the rest.
+        self.assertEqual(pipeline.job_env(job), {"ITS_OWN": "kept"})
+        self.assertEqual(pipeline.job_env({"env": {"ITL_FETCH_ALLOW": "[]", "A": "1"}}), {"A": "1"})      # a job of the first format the same
+        path.write_text(json.dumps(job, indent=2) + "\n")
+        out = self.run_all()
+        self.assertNotIn(f"{job_id}: started", out)
+        self.assertIn("ITL_FETCH_ALLOW is the runner's to set", self.repo.pipeline("status", "--rev", "HEAD").stdout)
+
     def test_only_a_resolve_job_may_fetch(self):
         refused = self.repo.pipeline("submit", "--title", "A build that fetches", "--description", DESCRIPTION, "--purpose", "build",
                                      "--network", "fetch", "--run", "true", check=False)

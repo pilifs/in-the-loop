@@ -207,6 +207,11 @@ requests are open at once is.
   loopback, is usable by any operation that names it. The user's words: "If it's a local mirror, then it should
   be usable as needed -- certainly the risk here is lower than remote mirrors, which is the intent of the allow
   list." Where a local mirror can serve, use it before asking outside, for efficiency and for consistency.
+- **A redirect never crosses the machine's edge.** An outside source that sends the fetcher into the machine is
+  not followed, and neither is a local mirror that sends it outside, allowed or not: a source outside is asked
+  by its own address, where the request takes its turn and is counted. Name it among the operation's
+  repositories (a fresh reader's finding of 2026-11-28: a local mirror's redirect outside took no turn and was
+  in no count).
 - **A repository that says "not now"** (429, 503) is asked once more, after the time it names, and never a
   third time: the resolution ends there as `repository-unavailable`.
 - **Each file once.** What a resolution fetched and verified is kept in the runner's pool, and a later
@@ -219,12 +224,56 @@ requests are open at once is.
   permission, which waits for the person whose it is (a new source, an allow-list approval).
 - **Plain.** No header names the user or the project; the client's own User-Agent.
 
-A build tool that an agent starts online by hand, in a setup phase, is outside this queue today, at the tool's
-own pace. A fetch run in which the build tool itself asks through a local door would put that traffic in the
-same queue ([the brief for it](loops/in-the-loop-setup-as-a-tool-brief.md), not built).
+A build tool's own resolver is in this queue too, since 2026-11-28: in a resolution's fetch run the tool asks a
+repository door on loopback ([`jobs/door.py`](../jobs/door.py)), and the door's requests upstream take their turn
+here whatever the tool's own parallelism. At most ten fetch runs that may ask outside go on at once on the machine
+(`fetch_slots`). A build tool an agent starts online by hand is outside the queue, and is no longer how a setup
+is done ([Setup is a request and jobs](#setup-is-a-request-and-jobs)).
 
 **Why:** the network the machine is on is constrained, and the user's address is theirs. A queue keeps the
 number of open connections at one whatever a build needs, so the count of files stops mattering.
+
+## Setup is a request and jobs
+
+Since 2026-11-28 (the setup-as-a-tool run). Until then a setup agent cloned, fetched and built in its own session,
+and on the S batch 41 of 49 first jobs failed for setup reasons (VF-070, VF-072 item 6).
+
+- **Use the [`/run-setup`](../.claude/skills/run-setup/SKILL.md) skill** to prepare a case or a batch, and again
+  mid-proof when a case reaches a task its setup never made ready. One request, a pin job, one job a task; from
+  them the input lock, a readiness receipt a task and the setup record
+  ([`jobs/README.md`](../jobs/README.md#setup-as-a-tool)). Nothing of it is run inline, not even to see.
+- **A build resolves at a door.** An operation with a `door` gets one fetch run in which the build tool's own
+  resolver asks a repository door on loopback, the one thing that answers in its sandbox; the door asks the
+  operation's repositories under the fetch rule above, verifies and stages each file. Readiness is still decided
+  by a run with no upstream. A Gradle task behind a door is run with the view's init script and **without**
+  `--offline`; a Maven reads the settings laid in its empty home.
+- **What a task may write, and what outlives a step.** In a resolution the task writes in its work tree, in
+  `$ITL_READINESS_OUT` and in `$ITL_READINESS_SCRATCH`; no other folder of the attempt is there. What the fetch
+  run writes in its work tree is thrown away with the run, so each run makes what it needs itself (a worktree,
+  a build folder), and a task that reads in an offline run what it left in the fetch run fails there. Every
+  process a step starts ends with the step, a Gradle daemon included, and `/run`, `/var/tmp` and `/dev/shm`
+  are empty: a step that needs a service starts it. (From a fresh reader's review of the door, 2026-11-28.)
+- **Local first, and no switch.** Whether anything is asked outside is decided by the repositories a request
+  names (`resolveFrom`), mirrors on this machine first. A case a local mirror cannot serve ends withheld, with
+  what it lacks named: it is a result, and is not filled from outside to make something pass.
+- **A repository that is gone** has a stand-in a person approves (`python3 jobs/pipeline.py sources replace DEAD
+  STAND-IN`). An agent proposes one in the request, with its evidence, and never adds one.
+- **A signature is checked with the batch's own keys and no agent**: `gpgv` on a keyring made of the public keys
+  the setup retained, or `ssh-keygen -Y verify` with its `allowed_signers`. No key is looked up anywhere, and no
+  `gpg-agent` or `dirmngr` is started, so nothing is left running that keeps a loop's scope alive. One that
+  fails blocks the pin and is reported; of the S batch's 100 pins one is signed, so `missing` is the usual
+  state and is recorded, not hidden.
+- **Two gates that build one shared folder at once must each tolerate the other.** The first run of S48's door
+  gate failed in 1.8 s because it and another gate built the same mirror together. A helper that lays links and
+  checksum files takes a link that is there as laid, and writes a checksum whole or not at all (a temporary
+  file renamed into place), since another job may be reading the folder as its repository.
+- **When you check that a control fails without its guard, a skipped test is not a failing one.** The tests that
+  need a network namespace skip where the host cannot make one, and a mutation aimed at the host's own probe
+  made them skip, which a harness that reads the exit code counts as a pass. Aim the mutation at the code under
+  test, and count skips. Run each control as it is first, too: a test named wrongly fails with its guard in
+  and out, and reads as caught. And a test of "nothing is left running" must end what it started when it
+  fails, and hand it none of its own pipes: with its guard out, one left a day-long process that held the
+  harness for as long.
 
 ## Check for a decision before fixing an infrastructure problem met mid-task
 

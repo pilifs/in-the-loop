@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-11-27T15:13:41.381Z",
-  "ended": "2026-11-28T18:40:51.483Z",
-  "duration_seconds": 98830,
+  "ended": "2026-11-28T19:22:10.636Z",
+  "duration_seconds": 101309,
   "stats": {
-    "turns": 51,
-    "api_calls": 1506,
-    "tool_calls": 1600,
-    "tool_errors": 22,
-    "compactions": 10,
+    "turns": 52,
+    "api_calls": 1648,
+    "tool_calls": 1746,
+    "tool_errors": 27,
+    "compactions": 11,
     "peak_context_tokens": 567323,
     "usage": {
-      "input_tokens": 3050,
-      "output_tokens": 2624683,
-      "cache_read_input_tokens": 469588227,
-      "cache_creation_input_tokens": 5382310
+      "input_tokens": 3334,
+      "output_tokens": 2836199,
+      "cache_read_input_tokens": 514132454,
+      "cache_creation_input_tokens": 5844036
     }
   },
   "tools": {
-    "Bash": 1385,
-    "Read": 108,
-    "Write": 56,
+    "Bash": 1521,
+    "Read": 114,
+    "Write": 60,
     "Edit": 26,
     "AskUserQuestion": 7,
     "Agent": 4,
@@ -71,7 +71,9 @@
     "jobs/test_setup.py",
     "jobs/test_workloads.py",
     "llm-dlc/loops/brief-generation-template.md",
+    "llm-dlc/loops/in-the-loop-door-online-follow-up-brief.md",
     "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md",
+    "llm-dlc/loops/in-the-loop-setup-as-a-tool-brief-results.md",
     "llm-dlc/loops/setup-agent-template.md",
     "llm-dlc/retired.md",
     "llm-dlc/tools/brief_queue.py",
@@ -91,7 +93,9 @@
     "verification/merged-pr-links/s01-s50/setup-sample/gate.py",
     "~/.cache/in-the-loop/tmp/orch/advisor-note.md",
     "~/.cache/in-the-loop/tmp/orch/advisor-verify.md",
+    "~/.cache/in-the-loop/tmp/orch/bin/bw_try.py",
     "~/.cache/in-the-loop/tmp/orch/bin/mutate.py",
+    "~/.cache/in-the-loop/tmp/orch/bin/mutate2.py",
     "~/.cache/in-the-loop/tmp/orch/gjp/new_tests_graph.txt",
     "~/.cache/in-the-loop/tmp/orch/gjp/new_tests_unit.txt",
     "~/.cache/in-the-loop/tmp/orch/gjp/readiness_patch3.py",
@@ -249,24 +253,38 @@
     {
       "index": 10,
       "started": "2026-11-28T17:50:54.281Z",
-      "ended": "2026-11-28T18:40:51.483Z",
+      "ended": "2026-11-28T18:49:52.107Z",
       "turns": 1,
-      "api_calls": 154,
+      "api_calls": 183,
       "usage": {
-        "input_tokens": 308,
-        "output_tokens": 256705,
-        "cache_read_input_tokens": 40365779,
-        "cache_creation_input_tokens": 472346
+        "input_tokens": 366,
+        "output_tokens": 304013,
+        "cache_read_input_tokens": 55373511,
+        "cache_creation_input_tokens": 552721
       },
-      "peak_context_tokens": 484185
+      "peak_context_tokens": 564560
+    },
+    {
+      "index": 11,
+      "started": "2026-11-28T18:52:38.523Z",
+      "ended": "2026-11-28T19:22:10.636Z",
+      "turns": 1,
+      "api_calls": 113,
+      "usage": {
+        "input_tokens": 226,
+        "output_tokens": 164208,
+        "cache_read_input_tokens": 29536495,
+        "cache_creation_input_tokens": 381351
+      },
+      "peak_context_tokens": 396518
     }
   ],
   "log": {
-    "sha256": "3d1848722d1bc6389b0d57f2f191c95a2c54910701df3fa19247bf41d287fdd5",
-    "bytes": 42214123,
-    "lines": 15799,
-    "gzip_bytes": 7584307,
-    "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/3d1848722d1bc6389b0d57f2f191c95a2c54910701df3fa19247bf41d287fdd5.jsonl.gz"
+    "sha256": "6c4d9eb1b6c758ca2e99b3b01d57893a2197f941bedf4e10d5d7c8e9403690bc",
+    "bytes": 46079514,
+    "lines": 17321,
+    "gzip_bytes": 8231058,
+    "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/6c4d9eb1b6c758ca2e99b3b01d57893a2197f941bedf4e10d5d7c8e9403690bc.jsonl.gz"
   },
   "subagents": [
     {
@@ -276,24 +294,24 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 26,
-        "tool_calls": 31,
+        "api_calls": 35,
+        "tool_calls": 40,
         "tool_errors": 0,
         "compactions": 0,
-        "peak_context_tokens": 184915,
+        "peak_context_tokens": 225502,
         "usage": {
-          "input_tokens": 52,
-          "output_tokens": 59015,
-          "cache_read_input_tokens": 3187352,
-          "cache_creation_input_tokens": 184913
+          "input_tokens": 70,
+          "output_tokens": 98033,
+          "cache_read_input_tokens": 5011505,
+          "cache_creation_input_tokens": 225500
         }
       },
       "log": {
-        "sha256": "2ccee91d0231c9301d4b1c15ca5c0f9ee701c628b49d2cc8fbaa7a1bb958189b",
-        "bytes": 814272,
-        "lines": 169,
-        "gzip_bytes": 195241,
-        "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/2ccee91d0231c9301d4b1c15ca5c0f9ee701c628b49d2cc8fbaa7a1bb958189b.jsonl.gz"
+        "sha256": "81799e5b0467a668208a30577ef0446e55df2c503890fbfe0edb0211a8ef7e6e",
+        "bytes": 942191,
+        "lines": 219,
+        "gzip_bytes": 210387,
+        "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/81799e5b0467a668208a30577ef0446e55df2c503890fbfe0edb0211a8ef7e6e.jsonl.gz"
       }
     },
     {
@@ -842,6 +860,14 @@
       "summary": "Add the acceptance sample's gate, which takes S cases through jobs/setup.py, and pilot it (verification pending)",
       "body": "The gate of the setup-as-a-tool brief's fourth gate: verification/merged-pr-links/s01-s50/setup-sample/gate.py writes a setup request as the /run-setup skill's first step describes, and takes it through the skill's steps with jobs/setup.py in a throwaway repository with this checkout's pipeline, playing the watcher's one part (admitting the resolutions). Two requests, both resolving from folders of this machine and nothing else: cases from their pins, with empty dependency caches (the S cache laid without everything but its scripts and its unpacked Gradle distributions, each pin's tree taken from the bare mirror by its commit id) and one case from released inputs; and cases from the state the setup's first pass left, with the base's own cache behind the door, as in the control of 2026-11-28. Each case's row has its starts, their seconds, what was fetched and reused, its job's outcome, and the same case on 2026-11-27 and by rounds. The task table and the init scripts of 2026-11-27 are reused and recorded as that setup agent's judgment.\n\nThe S case task (setup-control/case_task.sh) now takes a door (no --offline, the view's init script) and the pins themselves (the tree from the mirror by commit id, the landed files from the mirror's own diff, which for S11 is the retained list), and reads the base's Gradle cache only where the base has one; without either it runs as before. jobs/setup.py lets a case's own job go on after a failed step (the transplant after the two pins). Spring Boot's wrapper properties pin no distribution digest at these pins, so the sample exercises the pin job's own pinning of it.\n\nVerified so far: both requests are valid by setup.py's own check, built inline from the cache's tables; the setup tests pass (15). Before this, every control of gates 1 to 3 was rerun with its guard taken out, on a scratch copy: 25 mutations, and each control fails without what it guards (two were first aimed at the host's own probe, which made the suite skip and look like a pass; aimed at the resolver's runs they fail too). The gate itself has not run: job 20261128-184011-pilot-of-the-setup-sample-one-s-case-fro is a pilot of three cases (S03 from its pins, S46 from the first pass's state, S16 from released inputs), to see its mechanics before the sample's numbers are taken.",
       "log_sha256": "3d1848722d1bc6389b0d57f2f191c95a2c54910701df3fa19247bf41d287fdd5"
+    },
+    {
+      "change_id": "wkmtyptxlqrvwlxknvunlzvqurkzvtnl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix what a fresh reader found in the door and the offline sandbox, with a control for each (verification pending)",
+      "body": "A fresh reader, given the brief and the code of the door, the fetcher and the sandbox and none of the run's conclusions, reported ten findings (eight shown by an experiment) and five controls that guarded nothing. Each is fixed here, before the acceptance sample's numbers are taken, with a test that fails without its guard.\n\nWhat changed. A resolution runs one offline round at least and publishes nothing unless its last round's record says it passed (rounds: -1 had published ready with no offline run). The open door ends with the fetch run: it asks nobody afterwards and closes the connections it held. Every sandbox has a process namespace, so what a step starts ends with it, and an empty /run, so no socket file of a host service answers a step that has no network; the probe looks for one. In a fetch run the task's work tree is read as it is and written to a folder that is thrown away (an overlay), and a task writes in its work tree, its output and its scratch folder alone; /var/tmp and /dev/shm are its own. A file arrives beside the staging folder and is moved in once verified. The closed door is told what to serve by a file the task cannot write, and its list of misses is read as paths of a repository and no more: a path with .. in it had been read from outside a folder repository and staged. A redirect is never followed across the machine's edge, in either direction. A path encoded twice is refused. The receipt counts what the rounds asked upstream, a path no repository has is asked for once in a resolution, an unverifiable file is counted apart, and a staged file is said to be staged. An answer the client has no name for is repository-unavailable and leaves no part of a file; a body cut short is said by its declared length. A job whose file names a variable that is the runner's (ITL_FETCH_*, ITL_READINESS_STORE) is not valid. A consumer step's door is shown by a probe in the step's own sandbox.\n\nThe pilot of the acceptance sample (job 20261128-184011-pilot-of-the-setup-sample-one-s-case-fro) failed with 18 of 20 checks, both for one fault of this run's tools: the setup record read the count of executed tests from a field the receipt does not have. It reads offline.evidence now. The cases went as intended: S03 from its pins ready after one fetch run and one offline run with 917 files through the door from the machine's mirror, S46 ready as by rounds, S16 withheld with the files that differ.\n\nVerified: jobs/test_sandbox.py, test_door.py, test_readiness.py, test_delayed_setup.py, test_formats.py, test_setup.py; the tests the change selects; and each of the 35 new controls rerun on a scratch copy with its guard taken out, all failing as they must. Three jobs rerun what the change reaches on real builds: 20261128-192124-a-real-gradle-build-resolves-behind-a-re (gate 1 on a real Gradle build), 20261128-192124-s48-with-no-copy-in-its-reads-a-maven-pl (gate 2, S48) and 20261128-192125-pilot-of-the-setup-sample-one-s-case-fro (the pilot again). The results page lists every finding, what was done and what stays a limit, and the brief for the follow-up run is written (llm-dlc/loops/in-the-loop-door-online-follow-up-brief.md).",
+      "log_sha256": "6c4d9eb1b6c758ca2e99b3b01d57893a2197f941bedf4e10d5d7c8e9403690bc"
     }
   ],
   "logs": {
@@ -903,12 +929,6 @@
       "bytes": 40749821,
       "lines": 15110,
       "gzip_bytes": 7387622,
-      "url": null
-    },
-    "2ccee91d0231c9301d4b1c15ca5c0f9ee701c628b49d2cc8fbaa7a1bb958189b": {
-      "bytes": 814272,
-      "lines": 169,
-      "gzip_bytes": 195241,
       "url": null
     },
     "2e5f5f0d1fcf1ef8118132313d72bea99090578ca78c58b9fb14fded45982010": {
@@ -1019,6 +1039,12 @@
       "gzip_bytes": 2083246,
       "url": null
     },
+    "6c4d9eb1b6c758ca2e99b3b01d57893a2197f941bedf4e10d5d7c8e9403690bc": {
+      "bytes": 46079514,
+      "lines": 17321,
+      "gzip_bytes": 8231058,
+      "url": null
+    },
     "6c673ab9b230f1a142404a03a95876cbf27597f0a8f4307cfd254d1482f0751c": {
       "bytes": 25406161,
       "lines": 9139,
@@ -1053,6 +1079,12 @@
       "bytes": 7402345,
       "lines": 2177,
       "gzip_bytes": 1458851,
+      "url": null
+    },
+    "81799e5b0467a668208a30577ef0446e55df2c503890fbfe0edb0211a8ef7e6e": {
+      "bytes": 942191,
+      "lines": 219,
+      "gzip_bytes": 210387,
       "url": null
     },
     "86c2329ef2f407f1709389ded32e0fa0f819c66b4fc7ef33eee814c388760dc5": {

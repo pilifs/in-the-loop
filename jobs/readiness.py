@@ -56,6 +56,7 @@ import contextlib
 import datetime as dt
 import fcntl
 import hashlib
+import http.client
 import json
 import os
 import pwd
@@ -68,7 +69,7 @@ import sys
 import time
 import urllib.error
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import quote, unquote, urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, build_opener
 
 HERE = Path(__file__).resolve().parent
@@ -192,6 +193,8 @@ def problems(operation: dict) -> list[str]:
     if not isinstance(reads, list) or not all(whole(r) or with_digest(r) for r in reads):
         found.append("`reads` lists whole paths on the runner that the task reads beside its base (a JDK): each begins with / or ~/, "
                      "alone or as {\"path\", \"sha256\"} with the digest it must have (readiness.py digest PATH prints it)")
+    if "rounds" in operation and not (type(operation["rounds"]) is int and 1 <= operation["rounds"] <= 50):
+        found.append(f"`rounds` is how many offline rounds a resolution may take, from 1 to 50: {operation['rounds']!r}")
     lock = operation.get("lock")
     if lock is not None and not (isinstance(lock, dict) and isinstance(lock.get("file"), str) and isinstance(lock.get("entries"), list)
                                  and all(isinstance(e, str) and e for e in lock["entries"])):
@@ -507,9 +510,16 @@ def authorise(url: str, allow: list[str], local_ok: bool = True, local: list | N
     A mirror on this machine itself (a folder, a repository on its loopback: `outside`) needs no permission: the
     allow list is about what the machine asks of others (the user, 2026-11-28). `local_ok=False` is for a redirect
     from outside, which is never followed back into the machine."""
+    asked = urlsplit(url)
+    # `..` as it is written and as a server reads it (%2e%2e), and nothing left to decode a second time (%252e):
+    # refused wherever it leads, a folder of this machine included, since a path of a file is built from what a
+    # tool asked for.
+    once = unquote(asked.path)
+    if ".." in asked.path.split("/") or ".." in once.split("/") or "\\" in once or "%" in once:
+        raise Withheld("fetch", "unauthorized-source", f"{url} is not the address of a file of a source: its path leads out of a folder, or is "
+                                                       "written to be decoded twice", asked=url)
     if local_ok and not outside(url, local):
         return
-    asked = urlsplit(url)
 
     def under(source: str) -> bool:
         allowed = urlsplit(source)
@@ -518,7 +528,7 @@ def authorise(url: str, allow: list[str], local_ok: bool = True, local: list | N
             same = (asked.scheme, asked.hostname, asked.port) == (allowed.scheme, allowed.hostname, allowed.port)
         except ValueError:
             return False
-        return same and asked.username is None and asked.path.startswith(folder) and ".." not in asked.path.split("/")
+        return same and asked.username is None and asked.path.startswith(folder)
     if not any(under(source) for source in allow):
         raise Withheld("fetch", "unauthorized-source", f"{url} is not under a source this runner may fetch from ({', '.join(allow) or 'none'})", asked=url)
 
@@ -571,13 +581,19 @@ def not_allowed(operation: dict, allow: list[str], local: list | None = None, re
 
 
 class _EveryHop(HTTPRedirectHandler):
-    """A source that redirects is followed only to an address that is itself allowed. A mirror on this machine may
-    send on to another address of this machine; an outside source may not send the fetcher back into it."""
+    """A source that redirects is followed only to an address that is itself allowed, and never across the
+    machine's edge. A mirror on this machine may send on to another address of this machine, and not to one
+    outside it: a source outside is asked by its own address, where the request takes its turn and is counted
+    as one that left the machine. An outside source may send on to another allowed one, and never back into the
+    machine. Each hop is judged by where the chain is at that hop, not by where it began."""
 
     def __init__(self, allow: list[str], from_local: bool = False) -> None:
         self.allow, self.from_local = allow, from_local
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if self.from_local and outside(newurl):
+            raise Withheld("fetch", "unauthorized-source", f"{req.full_url} is on this machine and sends on to {newurl}, outside it: a source outside "
+                                                           "is named among the operation's repositories and asked by its own address, never by way of a mirror here")
         authorise(newurl, self.allow, local_ok=self.from_local)
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
@@ -683,33 +699,45 @@ def download(url: str, dest: Path, allow: list[str], timeout: float = 120) -> in
     authorise(url, allow)
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_name(f".{dest.name}.part")
-    for attempt in (1, 2):
-        try:
-            with turn(url):
-                with build_opener(ProxyHandler({}), _EveryHop(allow, from_local=not outside(url))).open(url, timeout=timeout) as response, open(tmp, "wb") as out:
-                    shutil.copyfileobj(response, out)
-            break
-        except Withheld:
-            tmp.unlink(missing_ok=True)
-            raise
-        except urllib.error.HTTPError as e:
-            wait = _retry_after(e.headers)
-            e.close()
-            tmp.unlink(missing_ok=True)
-            if e.code in (404, 410):
-                raise Withheld("fetch", "absent", f"{url}: HTTP {e.code}") from None
-            if e.code in (429, 503) and attempt == 1:
-                time.sleep(wait)
-                continue
-            raise Withheld("fetch", "repository-unavailable", f"{url}: HTTP {e.code}" + (
-                ", twice: the repository asks this client to stop, and it is not asked a third time" if e.code in (429, 503) else "")) from None
-        except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError, OSError) as e:
-            tmp.unlink(missing_ok=True)
-            if isinstance(getattr(e, "reason", e), FileNotFoundError):     # a repository that is a folder (file://), and has no such file
-                raise Withheld("fetch", "absent", f"{url}: no such file") from None
-            raise Withheld("fetch", "repository-unavailable", f"{url}: {getattr(e, 'reason', e)}") from None
-    os.replace(tmp, dest)
+    try:
+        for attempt in (1, 2):
+            try:
+                with turn(url):
+                    with build_opener(ProxyHandler({}), _EveryHop(allow, from_local=not outside(url))).open(url, timeout=timeout) as response, open(tmp, "wb") as out:
+                        shutil.copyfileobj(response, out)
+                        said, got = str(response.headers.get("Content-Length") or "").strip(), out.tell()
+                    if said.isdigit() and int(said) != got:
+                        # The client reads a body in pieces and takes a connection that closed early for its end: said here.
+                        raise Withheld("fetch", "repository-unavailable", f"{url}: the answer was cut short ({got:,} of {int(said):,} bytes)")
+                break
+            except Withheld:
+                raise
+            except urllib.error.HTTPError as e:
+                wait = _retry_after(e.headers)
+                e.close()
+                if e.code in (404, 410):
+                    raise Withheld("fetch", "absent", f"{url}: HTTP {e.code}") from None
+                if e.code in (429, 503) and attempt == 1:
+                    time.sleep(wait)
+                    continue
+                raise Withheld("fetch", "repository-unavailable", f"{url}: HTTP {e.code}" + (
+                    ", twice: the repository asks this client to stop, and it is not asked a third time" if e.code in (429, 503) else "")) from None
+            except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError, OSError, http.client.HTTPException, ValueError) as e:
+                # An answer cut short, a status line that is none, an address the client cannot write: each is a
+                # repository that could not be asked, with a name, and never an exception that ends the resolver.
+                if isinstance(getattr(e, "reason", e), FileNotFoundError):     # a repository that is a folder (file://), and has no such file
+                    raise Withheld("fetch", "absent", f"{url}: no such file") from None
+                raise Withheld("fetch", "repository-unavailable", f"{url}: {type(e).__name__}: {getattr(e, 'reason', e)}") from None
+        os.replace(tmp, dest)
+    finally:
+        tmp.unlink(missing_ok=True)      # whatever ended it: no part of a file stays where a file is expected
     return dest.stat().st_size
+
+
+def incoming(staging: Path) -> Path:
+    """Where a file is while nothing has vouched for it yet: beside the staging folder, never in it. Staging holds
+    verified files alone at every moment, since an open door serves from it and a task may read it."""
+    return staging.with_name(staging.name + ".incoming")
 
 
 def fetch_file(url: str, staging: Path, rel: str, allow: list[str], store: Store | None = None, aside: Path | None = None, changing: bool = False) -> dict:
@@ -723,33 +751,40 @@ def fetch_file(url: str, staging: Path, rel: str, allow: list[str], store: Store
     started = time.monotonic()
     dest = staging / rel
     kept = store.pooled(url) if store and not changing else None
+    arrived = incoming(staging) / rel
+    vouching = arrived.with_name(arrived.name + ".sha1")
     if kept:
+        arrived.parent.mkdir(parents=True, exist_ok=True)
         dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(kept[0], dest)
+        shutil.copyfile(kept[0], arrived)      # whole before it is in staging, as a fetched file is
         dest.with_name(dest.name + ".sha1").write_text(kept[1]["sha1"] + "\n")
+        os.replace(arrived, dest)
         return {"path": rel, "source": url, "bytes": kept[1]["bytes"], "verifiedBy": kept[1]["verifiedBy"], "reused": True,
                 "seconds": round(time.monotonic() - started, 3)}
-    size = download(url, dest, allow)
     try:
+        size = download(url, arrived, allow)
         try:
-            download(url + ".sha1", staging / (rel + ".sha1"), allow)
+            download(url + ".sha1", vouching, allow)
         except Withheld as e:
             if e.outcome == "absent":      # the file is there and nothing vouches for it: said, not passed over as if it were not there
                 unvouched = Withheld("fetch", "unverifiable", f"{url} is in the repository with no .sha1 beside it: nothing vouches for it")
                 if aside is not None:
                     (aside / rel).parent.mkdir(parents=True, exist_ok=True)
-                    os.replace(dest, aside / rel)
+                    os.replace(arrived, aside / rel)
                     unvouched.kept = aside / rel
                 raise unvouched from None
             raise
-        expected = ((staging / (rel + ".sha1")).read_text(errors="replace").split() or [""])[0].lower()
-        if digest(dest, "sha1") != expected:
+        expected = (vouching.read_text(errors="replace").split() or [""])[0].lower()
+        if digest(arrived, "sha1") != expected:
             raise Withheld("fetch", "digest-mismatch", f"{url} is not what the repository's own .sha1 says")
-    except Withheld:
-        # Staging holds verified files and nothing else: whatever is there when the task has run through is published.
-        dest.unlink(missing_ok=True)
-        (staging / (rel + ".sha1")).unlink(missing_ok=True)
-        raise
+        # Staging holds verified files and nothing else, at every moment: whatever is there when the task has run
+        # through is published, and an open door serves from it meanwhile. The checksum first, then what it vouches for.
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        os.replace(vouching, staging / (rel + ".sha1"))
+        os.replace(arrived, dest)
+    finally:
+        arrived.unlink(missing_ok=True)
+        vouching.unlink(missing_ok=True)
     if store and not changing:
         store.pool(url, dest, "the repository's sha1")
     return {"path": rel, "source": url, "bytes": size, "verifiedBy": "the repository's sha1", "seconds": round(time.monotonic() - started, 3)}
@@ -814,15 +849,20 @@ def fetch_pinned(pin: dict, staging: Path, allow: list[str], store: Store | None
     kept = store.pooled(pin["url"]) if store else None
     if kept and digest(kept[0], kind) != pin[kind].lower():
         kept = None                        # what the pool has from that address is not what this operation pins: the source is asked
-    if kept:
+    arrived = incoming(staging) / pin["path"]
+    try:
+        if kept:
+            arrived.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(kept[0], arrived)
+            size = kept[1]["bytes"]
+        else:
+            size = download(pin["url"], arrived, allow)
+        if digest(arrived, kind) != pin[kind].lower():
+            raise Withheld("fetch", "digest-mismatch", f"{pin['url']} is not the {kind} the operation pins for {pin['path']}")
         (staging / pin["path"]).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(kept[0], staging / pin["path"])
-        size = kept[1]["bytes"]
-    else:
-        size = download(pin["url"], staging / pin["path"], allow)
-    if digest(staging / pin["path"], kind) != pin[kind].lower():
-        (staging / pin["path"]).unlink()
-        raise Withheld("fetch", "digest-mismatch", f"{pin['url']} is not the {kind} the operation pins for {pin['path']}")
+        os.replace(arrived, staging / pin["path"])       # in staging only as the pinned bytes
+    finally:
+        arrived.unlink(missing_ok=True)
     if store and not kept:
         store.pool(pin["url"], staging / pin["path"], f"an operation's {kind}")
     return {"path": pin["path"], "source": pin["url"], "bytes": size, "verifiedBy": f"the operation's {kind}", **({"reused": True} if kept else {}),
@@ -1020,6 +1060,7 @@ def through(the_door: door.Door, box: list[str], port: int, cmd: list[str], time
             if serving:
                 serving.shutdown()
                 serving.server_close()
+            the_door.hang_up()      # the command is over: nobody it left behind goes on being answered
 
 
 def equip(view: Path, operation: dict, files: dict | None = None) -> dict:
@@ -1046,13 +1087,31 @@ def equip(view: Path, operation: dict, files: dict | None = None) -> dict:
     return {"ITL_READINESS_M2": str(view / maven), "ITL_READINESS_FETCHED_M2": str(fetched), "ITL_READINESS_GRADLE_INIT": str(init), **at_the_door}
 
 
+def door_seen(run, url: str, tmp: Path, state: str) -> dict:
+    """What a probe saw behind a door, and whether that shows the door to be the one thing that answers there, in
+    the state it is said to be in. `run(cmd)` starts a command behind the door, in the task's sandbox, whose /tmp
+    is the folder `tmp`."""
+    said = tmp / "itl-door-probe.json"
+    run([sys.executable, "-c", DOOR_PROBE, url, "/tmp/" + said.name])
+    try:
+        probe = json.loads(said.read_text())
+    except (OSError, ValueError):
+        probe = {"door": "the probe behind the door said nothing"}
+    said.unlink(missing_ok=True)
+    return {"state": state, "address": url, "probe": probe,
+            "enforced": probe.get("door") == state and probe.get("interfaces") in (["lo"], []) and probe.get("connect") != "connected"}
+
+
 def run_consumer(operation: dict, view: Path, out: Path, cwd: Path, log: Path, base: Path, extra_ro=(), fetched=None,
-                 the_door: door.Door | None = None, staged: Path | None = None, door_log: Path | None = None, scratch: Path | None = None) -> tuple[bool, list[dict], dict]:
+                 the_door: door.Door | None = None, staged: Path | None = None, door_log: Path | None = None, scratch: Path | None = None,
+                 over: Path | None = None) -> tuple[bool, list[dict], dict]:
     """The operation's task with no network and the base read-only: whether every step exited 0, each
     step's record, and what a probe saw in the sandbox it ran in. A step that fails ends the run, unless the
     task says its steps are `independent` (one a pin): then each runs, and a round learns what every one lacks.
     An operation with a door runs behind it: `the_door`, open, for a fetch run; else a closed one over the view and
-    the verified files under `staged`, which writes what it could not serve to `door_log`."""
+    the verified files under `staged`, which writes what it could not serve to `door_log`. What the task may
+    write: its work tree (`cwd`), `out` and its scratch folder, and no other folder of the attempt. `over`, for a
+    fetch run: where what it writes in its work tree goes instead, so that the tree is afterwards as it was."""
     seen = sandbox.probe()
     if not seen["enforced"]:
         raise Withheld("consumer", "offline-unenforceable", f"the network cannot be taken away here: {seen.get('why')}")
@@ -1064,9 +1123,29 @@ def run_consumer(operation: dict, view: Path, out: Path, cwd: Path, log: Path, b
     scratch.mkdir(exist_ok=True)
     spec = door_of(operation)
     # Prepared inputs alone: an empty home and an empty /tmp for this run, its own folders to write in, and the
-    # base, what is staged and the tools the operation declares (`reads`) to read. Nothing else under the home.
-    box, tmp = sandbox.alone(out.parent / "box" / out.name, [cwd, out.parent], [view, base, *extra_ro, *reads, *([HERE] if spec else [])])
-    seen["alone"] = {"home": "empty, of this run", "tmp": "empty, of this run", "reads": [str(p) for p in (base, *extra_ro, *reads)]}
+    # base, what is staged and the tools the operation declares (`reads`) to read. Nothing else under the home:
+    # not the attempt's other folders either (the logs, the other rounds' outputs, what a closed door is told).
+    writable, readable, discarded = [cwd, out, scratch], [view, base, *extra_ro, *reads, *([HERE] if spec else [])], None
+    tree_is = "the task's own, as each round leaves it for the next"
+    if over is not None:
+        can = sandbox.overlays()
+        if can["can"]:
+            writable, discarded = [out, scratch], {cwd: over}
+            tree_is = "read as it is: what this run wrote in it went to a folder that was thrown away"
+        else:
+            tree_is = f"written in place, so what this run wrote in it is there for the next: this host cannot lay a folder over it ({can.get('why')})"
+    config = out.parent / f"door-{out.name}.json"
+    if spec and the_door is None:
+        # A closed door is told what to serve by a file the task cannot change, and writes what it could not serve to
+        # one file, the only thing of the resolver's that is writable where the task runs.
+        config.write_text(json.dumps(door_config(view, operation, staged or view / "nothing-staged", door_log)) + "\n")
+        readable.append(config)
+        if door_log is not None:
+            door_log.touch()
+            writable.append(door_log)
+    box, tmp = sandbox.alone(out.parent / "box" / out.name, writable, readable, discarded)
+    seen["alone"] = {"home": "empty, of this run", "tmp": "empty, of this run", "reads": [str(p) for p in (base, *extra_ro, *reads)],
+                     "workTree": tree_is}
     env = {**sandbox.clean(os.environ, Path("/tmp")), **(operation["task"].get("env") or {}),
            (operation.get("view") or {}).get("env", "ITL_READINESS_VIEW"): str(view), "ITL_READINESS_VIEW": str(view),
            "ITL_READINESS_OUT": str(out), "ITL_READINESS_SCRATCH": str(scratch), **equip(view, operation, fetched)}
@@ -1078,23 +1157,15 @@ def run_consumer(operation: dict, view: Path, out: Path, cwd: Path, log: Path, b
             env["ITL_READINESS_PHASE"] = "fetch"
             behind = lambda cmd, **popen: through(the_door, box, spec["port"], cmd, timeout, **popen)      # noqa: E731
         else:
-            config = out.parent / f"door-{out.name}.json"
-            config.write_text(json.dumps(door_config(view, operation, staged or view / "nothing-staged", door_log)) + "\n")
             enter = door_enter(spec["port"], "--closed", str(config))
             behind = lambda cmd, **popen: subprocess.run([*box, *enter, *cmd], timeout=timeout, **popen).returncode      # noqa: E731
         # Shown, as the offline condition is: the door answers in the task's sandbox, and nothing else does.
-        said = out.parent / f"door-probe-{out.name}.json"
-        behind([sys.executable, "-c", DOOR_PROBE, spec["url"], str(said)], cwd=cwd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        try:
-            probe = json.loads(said.read_text())
-        except (OSError, ValueError):
-            probe = {"door": "the probe behind the door said nothing"}
         state = "open" if the_door is not None else "closed"
-        seen["door"] = {"state": state, "address": spec["url"], "probe": probe,
-                        "enforced": probe.get("door") == state and probe.get("interfaces") in (["lo"], []) and probe.get("connect") != "connected"}
+        seen["door"] = door_seen(lambda cmd: behind(cmd, cwd=cwd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL), spec["url"], tmp, state)
         if not seen["door"]["enforced"]:
-            shutil.rmtree(out.parent / "box" / out.name, ignore_errors=True)
-            raise Withheld("consumer", "door-unenforceable", f"the task's door could not be shown to be the one thing that answers ({state}): {json.dumps(probe)[:300]}")
+            sandbox.discard(out.parent / "box" / out.name)
+            raise Withheld("consumer", "door-unenforceable", f"the task's door could not be shown to be the one thing that answers ({state}): "
+                                                             f"{json.dumps(seen['door']['probe'])[:300]}")
     steps, ok = [], True
     with open(log, "a") as sink:
         for step in operation["task"]["steps"]:
@@ -1112,7 +1183,7 @@ def run_consumer(operation: dict, view: Path, out: Path, cwd: Path, log: Path, b
                 ok = False
                 if not operation["task"].get("independent"):
                     break
-    shutil.rmtree(out.parent / "box" / out.name, ignore_errors=True)       # the run's home and /tmp: nothing of them is a result
+    sandbox.discard(out.parent / "box" / out.name)       # the run's home and /tmp: nothing of them is a result
     return ok, steps, seen
 
 
@@ -1186,13 +1257,22 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
         receipt["replaced"] = [{"repository": s["repository"], "by": s["asked"]} for s in sources if s["asked"] != s["repository"]]
     spec = door_of(operation)
     asked, brought, phase = [], [], ["the fetch run"]      # what a door's upstream was asked, what that brought, and for whom
+    none_has = set()                                       # the paths every repository answered for and none has
 
     def upstream(path: str) -> dict:
         """What the operation's repositories have for a path a door was asked for: from the first that has it,
-        against that repository's own checksum, into staging. The answer is in a door's words (jobs/door.py)."""
+        against that repository's own checksum, into staging. The answer is in a door's words (jobs/door.py).
+        A path every repository said it does not have is not asked for again in this resolution: a round that
+        fails for something else would otherwise repeat every such question (a module's optional metadata)."""
+        if door.clean(path) != path:
+            return {"status": "absent"}        # not a path of a repository (it leads out of one, or is written to): nobody is asked
+        if path in none_has:
+            return {"status": "absent"}
         rel, unavailable = f"{under}/{path}", None
+        if (staging / rel).is_file():      # here already, verified: a round whose door says it lacks it is not a reason to ask again
+            return {"status": "served", "file": str(staging / rel), "source": None}
         for repository in repositories:
-            url = repository.rstrip("/") + "/" + path
+            url = repository.rstrip("/") + "/" + quote(path, safe="/+")
             try:
                 got = fetch_file(url, staging, rel, allow, store, aside=work / "unverified", changing=door.mutable(path))
             except Withheld as e:
@@ -1208,7 +1288,17 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
             asked.append({"url": url, "outcome": "reused" if got.get("reused") else "fetched", "bytes": got["bytes"], "seconds": got["seconds"]})
             brought.append({**got, "phase": phase[0]})
             return {"status": "served", "file": str(staging / rel), "source": url}
-        return {"status": "repository-unavailable", "why": unavailable.why} if unavailable else {"status": "absent"}
+        if unavailable:
+            return {"status": "repository-unavailable", "why": unavailable.why}
+        none_has.add(path)
+        return {"status": "absent"}
+
+    def asks(since: int = 0) -> dict:
+        """What the repositories were asked on a door's behalf, from the `since`-th question on: each path of each
+        repository is one, counted, and listed where it left the machine."""
+        rows = asked[since:]
+        return {"asked": len(rows), "fetched": sum(a["outcome"] == "fetched" for a in rows), "reused": sum(a["outcome"] == "reused" for a in rows),
+                "absent": sum(a["outcome"] == "absent" for a in rows), "outside": [a for a in rows if outside(a["url"])]}
 
     def lay(view: Path) -> dict:
         """A view of the base with what is staged so far laid over it: the files by their path in it."""
@@ -1251,7 +1341,7 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
             kind = "sha512" if pin.get("sha512") else "sha256"
             if ("pinned", pin) not in need and digest(base / pin["path"], kind) != pin[kind].lower():
                 raise Withheld("base", "digest-mismatch", f"{pin['path']} in the base is not the {kind} the operation pins")
-        limit = int(operation.get("rounds") or 5)
+        limit = max(1, int(operation.get("rounds") or 5))      # never fewer than one: readiness is an offline run that passed
         carried, taken = [], 0      # what a closed door's misses brought for the next round, and how much of `brought` is staged
         if spec:
             # The fetch run: the task's own steps once, behind an open door. Its pinned inputs first, since the tool
@@ -1263,22 +1353,29 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
             out.mkdir(exist_ok=True)
             the_door = door.Door(staged=[staging / under], held=door_config(view, operation, staging / under)["held"], upstream=upstream,
                                  log=work / "door-fetch.jsonl")
-            with fetch_slot(repositories) as slot:      # one of the machine's, when a repository of it is outside
-                started = time.monotonic()
-                ok, steps, seen = run_consumer(operation, view, out, cwd, log, base, extra_ro=[staging], fetched=laid, the_door=the_door,
-                                               scratch=work / "scratch-fetch")
-            shutil.rmtree(work / "scratch-fetch", ignore_errors=True)      # the tool's own cache of what it fetched: an offline run gets none of it
-            shutil.rmtree(out, ignore_errors=True)
+            # What the task writes in the fetch run is no result and no input of the offline run: its work tree is
+            # read as it is and written to a folder that is thrown away, where this host can lay one over the other.
+            over = work / "over-fetch"
+            if cwd.resolve() in (over.resolve(), *over.resolve().parents):       # never a folder inside the one it is laid over
+                over = store.root / "work" / f"{k[:16]}-over-{secrets.token_hex(4)}"
+            try:
+                with fetch_slot(repositories) as slot:      # one of the machine's, when a repository of it is outside
+                    started = time.monotonic()
+                    ok, steps, seen = run_consumer(operation, view, out, cwd, log, base, extra_ro=[staging], fetched=laid, the_door=the_door,
+                                                   scratch=work / "scratch-fetch", over=over)
+            finally:
+                # The fetch run is over: the door asks nobody from here on, whoever still held a connection to it.
+                the_door.end()
+                sandbox.discard(work / "scratch-fetch")      # the tool's own cache of what it fetched: an offline run gets none of it
+                sandbox.discard(out)
+                sandbox.discard(over)
             said = the_door.summary()
             staged += brought
             taken = len(brought)
-            beyond = [a for a in asked if outside(a["url"])]
             receipt["fetchRun"] = {"exitedZero": ok, "seconds": round(time.monotonic() - started, 1), "slot": slot, "steps": steps, "network": seen, "log": str(log),
                                    "door": {**{k: said[k] for k in ("requests", "paths", "served", "unverifiable", "refused")}, "notFound": len(said["notFound"])},
                                    # Each path asked of each repository: counted, and listed where it left the machine.
-                                   "upstream": {"asked": len(asked), "fetched": sum(a["outcome"] == "fetched" for a in asked),
-                                                "reused": sum(a["outcome"] == "reused" for a in asked), "absent": sum(a["outcome"] == "absent" for a in asked),
-                                                "outside": beyond},
+                                   "upstream": asks(),
                                    "fetched": [*pinned, *brought]}
             fault = next((r for r in said["refused"] if r["outcome"] in ("unauthorized-source", "digest-mismatch")), None)
             if fault:      # not something the task lacks: a source the machine may not ask, or a file that is not what its repository says
@@ -1314,9 +1411,18 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
             receipt["offline"] = {"network": seen, "steps": steps, "round": n, "log": str(log)}
             missed = []
             if spec:
+                rows = []
                 try:
-                    rows = [json.loads(line) for line in (work / f"door-{n}.jsonl").read_text().splitlines() if line.strip()]
-                except (OSError, ValueError):
+                    for line in (work / f"door-{n}.jsonl").read_text(errors="replace").splitlines():
+                        try:
+                            row = json.loads(line)
+                        except ValueError:
+                            continue
+                        # The door writes this file inside the task's sandbox, where the task could write it too: a
+                        # row counts only as a path of a repository, which is all that is then asked upstream.
+                        if isinstance(row, dict) and isinstance(row.get("path"), str) and door.clean(row["path"]) == row["path"]:
+                            rows.append(row)
+                except OSError:
                     rows = []
                 # Each step runs behind a closed door of its own, which decides a path once: a path two steps asked
                 # for is one path here, as it is in the fetch run, whose one door serves every step.
@@ -1343,10 +1449,14 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                 # What the closed door could not serve is known by its path: the repositories are asked for exactly
                 # that. A path none of them has was a question the tool can live with (a module's optional metadata).
                 phase[0] = f"before round {n + 1}"
-                for path in missed:
-                    said = upstream(path)
-                    if said["status"] in ("unauthorized-source", "digest-mismatch", "unverifiable"):
-                        raise Withheld("fetch", said["status"], said["why"], asked=said.get("asked") if said["status"] == "unauthorized-source" else None)
+                before = len(asked)
+                try:
+                    for path in missed:
+                        said = upstream(path)
+                        if said["status"] in ("unauthorized-source", "digest-mismatch", "unverifiable"):
+                            raise Withheld("fetch", said["status"], said["why"], asked=said.get("asked") if said["status"] == "unauthorized-source" else None)
+                finally:
+                    entry["upstream"] = asks(before)      # what this round's misses were asked of the repositories, as the fetch run's are counted
                 carried, taken = brought[taken:], len(brought)
                 staged += carried
                 if carried:
@@ -1380,7 +1490,10 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                                                            f"under {under}/ in Maven's layout, and what asks now does not read them there: {said[:300]}")
             if n > limit:
                 raise Withheld("rounds", "round-limit", f"{limit} round(s) were not enough; still missing: {', '.join(entry['missing'] or entry.get('missingFiles') or [])}")
-        # Published in one step, read-only, and only now that the operation ran through without the network.
+        # Published in one step, read-only, and only now that the operation ran through without the network: said
+        # by the last round's own record, and not by the loop above having ended.
+        if not receipt["rounds"] or receipt["rounds"][-1].get("result") != "passed":
+            raise Withheld("rounds", "no-offline-run", "no offline run of the task passed: nothing was shown ready, and nothing is published")
         files = tree(staging)
         named = {f["path"]: f for f in staged}
         manifest = {"key": k, "digest": tree_digest(files),
@@ -1399,13 +1512,19 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
         failed = store.root / "failed" / staging.name      # kept for whoever reads the diagnosis; never a bundle
         failed.parent.mkdir(parents=True, exist_ok=True)
         os.rename(staging, failed)
+    finally:
+        shutil.rmtree(incoming(staging), ignore_errors=True)      # what arrived and was never vouched for
+    asked_upstream = list(asked)
     fetched = [*((receipt.get("fetchRun") or {}).get("fetched") or []), *(f for r in receipt["rounds"] for f in r["fetched"])]
     receipt["starts"] = {"fetchRun": int("fetchRun" in receipt), "offline": len(receipt["rounds"])}      # how often the task's tool was started
     again = [f for f in fetched if f.get("reused")]      # taken from the pool: this runner had fetched and verified them before
     asked = [f for f in fetched if not f.get("reused") and outside(f.get("source") or "file:")]     # what left this machine as requests
     receipt["fetch"] = {"files": len(fetched), "bytes": sum(f["bytes"] for f in fetched), "seconds": round(sum(f["seconds"] for f in fetched), 3),
                         "reused": len(again), "reusedBytes": sum(f["bytes"] for f in again),
-                        "outside": {"files": len(asked), "bytes": sum(f["bytes"] for f in asked)}}
+                        "outside": {"files": len(asked), "bytes": sum(f["bytes"] for f in asked)},
+                        # Every question a door's upstream put to a repository in this resolution, the fetch run's and the
+                        # rounds': the ones answered "not here" are requests too, and are counted where they left the machine.
+                        "doorAsked": {"questions": len(asked_upstream), "outside": sum(1 for a in asked_upstream if outside(a["url"]))}}
     rule = fetch_rule()
     if len(asked) > rule["warnFiles"] or receipt["fetch"]["outside"]["bytes"] > rule["warnBytes"]:
         # Said, and not stopped: the user decides afterwards whether this operation should fetch so much (2026-11-28).

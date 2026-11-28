@@ -759,7 +759,8 @@ def compose_lock(request: dict, request_path: str, view: dict) -> dict:
         if raw is not None:
             document = json.loads(raw)
             entries += document["entries"]
-            said.update(sha256=sha256(raw), matched=document["state"])
+            said.update(sha256=sha256(raw), matched=document["state"],
+                        candidates=[{"coordinates": c["coordinates"], "state": c.get("state"), "matched": c["matched"], "of": c["of"]} for c in document["candidates"]])
         sources.append(said)
     return {"schema": LOCK, "batch": request["batch"], "state": pins["state"],
             "request": {"path": request_path, "sha256": sha256(json.dumps(request, sort_keys=True).encode())},
@@ -953,8 +954,8 @@ def record(request: dict, request_path: str, lock: dict | None, view: dict, judg
                      "operation": f"{readiness.FOLDER}/{item['key']}.json",
                      **({"job": {"id": consumer["id"], "state": consumer.get("state"), "status": (consumer.get("result") or {}).get("status")}} if consumer.get("id") else {})}
             if receipt and receipt.get("state") == "ready":
-                last = (receipt.get("rounds") or [{}])[-1]
-                tests = (last.get("tests") or {}).get("executed")
+                # At the level tests-run, what the offline run that made it ready showed: the tests its reports or its log count.
+                tests = ((receipt.get("offline") or {}).get("evidence") or {}).get("executed")
                 ready.append({**where, "receipt": f"{readiness.FOLDER}/receipts/{item['key']}.json", "starts": receipt.get("starts") or {"offline": len(receipt.get("rounds") or [])},
                               "fetch": receipt.get("fetch"), **({"testsExecuted": tests} if tests is not None else {}),
                               "lock": (receipt.get("lock") or item["operation"]["lock"])["entries"], "bundle": (receipt.get("bundle") or {}).get("digest"),
@@ -992,7 +993,12 @@ def record(request: dict, request_path: str, lock: dict | None, view: dict, judg
         for source in lock.get("from") or []:
             if source["row"].startswith("released-") and source.get("matched") != "matched":
                 withheld.append({"case": source["row"].removeprefix("released-"), "task": "released inputs", "stage": "match", "outcome": source.get("matched") or source.get("state"),
-                                 "why": "no candidate release holds every changed file of the revision" if source.get("matched") else "its job has written nothing yet"})
+                                 "why": ("no candidate release holds every changed main source file of the revision byte for byte: " +
+                                         "; ".join(f"{c['coordinates']} {c['matched']} of {c['of']} ({c['state']})" for c in source.get("candidates") or []) +
+                                         ". Whether the nearest one is used all the same, with the pin's own changed files compiled against it, is a judgment "
+                                         "call to record: it is then evidence about those files on that release's other classes, not a released input")
+                                 if source.get("matched") else "its job has written nothing yet"})
+                may_not.append(f"{source['row'].removeprefix('released-')}: no released input: no candidate release is the revision's changed files.")
     for proposal in request.get("replacements") or []:
         judgments = [*judgments, {"by": request.get("askedBy") or "the request", "what": f"proposes {proposal['standIn']} as the stand-in for {proposal['dead']}, which is gone",
                                   "why": proposal["evidence"], "rely": "may-not",

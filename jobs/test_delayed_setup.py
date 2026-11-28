@@ -392,7 +392,11 @@ class DelayedSetup(unittest.TestCase):
         result = self.staged(consumer)
         self.assertEqual(result["readiness"][0]["door"], {"address": "http://127.0.0.1:18480/", "tools": ["maven"], "state": "closed"})
         step = result["steps"][-1]
-        self.assertEqual((step["status"], step["network"]["enforced"], step["network"]["door"]), ("passed", True, {"state": "closed", "address": "http://127.0.0.1:18480/"}))
+        # The door is shown, as the offline condition is, by a probe in the step's own sandbox, which asked it what it is.
+        seen = step["network"]["door"]
+        self.assertEqual((step["status"], step["network"]["enforced"], seen["state"], seen["address"], seen["enforced"], seen["probe"]["door"], seen["probe"]["interfaces"]),
+                         ("passed", True, "closed", "http://127.0.0.1:18480/", True, "closed", ["lo"]))
+        self.assertNotEqual(seen["probe"]["connect"], "connected")
         self.assertIn("phase=offline door=http://127.0.0.1:18480/ repository-unreachable=yes", "\n".join(step.get("tail") or []))
         self.assertEqual(len(Quiet.seen), 1 + 4 * 2)        # the pinned tool, and each of the four files with its checksum, once
 

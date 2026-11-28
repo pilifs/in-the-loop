@@ -14,6 +14,7 @@ import http.server
 import json
 import os
 import shutil
+import socket
 import sys
 import tempfile
 import threading
@@ -403,7 +404,8 @@ class WhatIsWithheld(NestedBuild):
         self.assertEqual((receipt["state"], receipt["fetch"]["files"], receipt["fetch"]["outside"]["files"]), ("ready", 5, 0), receipt.get("why"))
         asks = {"base": {"path": str(self.base)}, "repositories": ["file:///srv/mirror/", self.url, "https://repo.example.org/maven2/"]}
         self.assertEqual(readiness.not_allowed(asks, []), [{"url": "https://repo.example.org/maven2/", "for": "a repository"}])
-        # A mirror here that sends the fetcher on to another host: followed only where that host is allowed, and it is not.
+        # A mirror here that sends the fetcher on to a host outside the machine is not followed there, allowed or not:
+        # a source outside is asked by its own address, where the request takes its turn and is counted.
         class SendsOn(http.server.BaseHTTPRequestHandler):
             def do_GET(self):
                 self.send_response(302)
@@ -416,10 +418,12 @@ class WhatIsWithheld(NestedBuild):
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
-        with self.assertRaises(readiness.Withheld) as refused:
-            readiness.download(f"http://127.0.0.1:{server.server_address[1]}/g/a/1/a-1.pom", self.dir / "sent-on.pom", [])
-        self.assertEqual((refused.exception.outcome, refused.exception.asked), ("unauthorized-source", "https://repo.example.invalid/maven2/g/a/1/a-1.pom"))
-        self.assertFalse((self.dir / "sent-on.pom").exists())
+        for allow in ([], ["https://repo.example.invalid/"]):
+            with self.assertRaises(readiness.Withheld) as refused:
+                readiness.download(f"http://127.0.0.1:{server.server_address[1]}/g/a/1/a-1.pom", self.dir / "sent-on.pom", allow)
+            self.assertEqual((refused.exception.outcome, refused.exception.asked), ("unauthorized-source", None))
+            self.assertIn("sends on to https://repo.example.invalid/maven2/g/a/1/a-1.pom, outside it", refused.exception.why)
+            self.assertEqual(sorted(p.name for p in self.dir.iterdir() if "sent-on" in p.name), [])      # no file, and no part of one
         # And the other way: an address outside that redirects into this machine is not followed there.
         with self.assertRaises(readiness.Withheld):
             readiness.authorise("http://127.0.0.1:8081/internal", ["https://repo.example.org/"], local_ok=False)
@@ -590,6 +594,106 @@ class AnOperation(unittest.TestCase):
         self.assertTrue(all(later[0] - earlier[1] >= gap - 0.02 for earlier, later in zip(one, one[1:])), one)
         self.assertLess(seen[-1][1] - seen[0][0], 4 * 0.05 + 3 * gap + 0.5)
 
+    def test_every_request_to_outside_takes_its_turn_whichever_file_it_is_for(self):
+        """The control the review of 2026-11-28 found vacuous: a test saw that the queue's file was there, and no
+        more. Here three files are asked of one host, and each waits the rule's distance after the one before."""
+        with tempfile.TemporaryDirectory() as d:
+            root, gap = Path(d), 0.25
+            (root / "repository").mkdir()
+            for name in ("a.pom", "b.pom", "c.pom"):
+                (root / "repository" / name).write_text(name)
+            server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(root / "repository")))
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            self.addCleanup(server.server_close)
+            self.addCleanup(server.shutdown)
+            url = f"http://127.0.0.1:{server.server_address[1]}/"
+            with unittest.mock.patch.dict(os.environ, {"ITL_FETCH_QUEUE": str(root / "queue.lock"), "ITL_FETCH_RULE": json.dumps({"gap": gap, "local": []})}):
+                started = time.monotonic()
+                for name in ("a.pom", "b.pom", "c.pom"):
+                    readiness.download(url + name, root / "got" / name, [url])
+                took = time.monotonic() - started
+                last = json.loads((root / "queue.lock").read_text())["127.0.0.1"]
+            self.assertGreaterEqual(took, 2 * gap - 0.02)
+            self.assertLess(abs(time.time() - last), 5)      # when the host was last asked, for whoever asks it next
+            # A mirror on the machine takes no turn: the same three files at once, and the queue is not touched.
+            with unittest.mock.patch.dict(os.environ, {"ITL_FETCH_QUEUE": str(root / "other.lock"), "ITL_FETCH_RULE": json.dumps({"gap": 5})}):
+                started = time.monotonic()
+                for name in ("a.pom", "b.pom", "c.pom"):
+                    readiness.download(url + name, root / "again" / name, [])
+            self.assertLess(time.monotonic() - started, 2)
+            self.assertFalse((root / "other.lock").exists())
+
+    def test_an_answer_the_client_has_no_name_for_is_a_repository_that_could_not_be_asked_and_leaves_no_part_of_a_file(self):
+        """Review of 2026-11-28: an answer cut short, a status line that is none and an address with a space in it
+        each ended the resolver with a traceback, and the first left a `.part` file where files are published from."""
+        class Broken(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                if "cut-short" in self.path:
+                    self.send_response(200)
+                    self.send_header("Content-Length", "1000")
+                    self.end_headers()
+                    self.wfile.write(b"ten bytes.")
+                else:
+                    self.wfile.write(b"this is no status line at all\r\n\r\n")
+                self.wfile.flush()
+                self.connection.shutdown(socket.SHUT_RDWR)
+
+            def log_message(self, *args):
+                pass
+        with tempfile.TemporaryDirectory() as d:
+            server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Broken)
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            self.addCleanup(server.server_close)
+            self.addCleanup(server.shutdown)
+            url = f"http://127.0.0.1:{server.server_address[1]}/"
+            for name in ("cut-short.jar", "no-status.jar", "a name with a space.jar"):
+                with self.assertRaises(readiness.Withheld) as refused:
+                    readiness.download(url + name, Path(d) / "got" / "file.jar", [])
+                self.assertEqual(refused.exception.outcome, "repository-unavailable", name)
+                self.assertEqual(list((Path(d) / "got").iterdir()), [], name)
+
+    def test_a_file_is_in_staging_only_once_its_repository_has_vouched_for_it(self):
+        """Review of 2026-11-28: a download was moved into staging and checked afterwards, and an open door serves
+        from staging. Here the repository looks, each time it is asked for a checksum, at what staging holds."""
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            staging, seen = root / "staging/k", []
+            (root / "repository/g/a/1").mkdir(parents=True)
+            for name, vouched in (("a-1.jar", b"the bytes"), ("b-1.jar", b"other bytes"), ("c-1.jar", None)):
+                (root / "repository/g/a/1" / name).write_bytes(b"the bytes")
+                if vouched:
+                    (root / "repository/g/a/1" / (name + ".sha1")).write_text(hashlib.sha1(vouched).hexdigest() + "\n")
+
+            class Looks(Quiet):
+                def do_GET(self):
+                    if self.path.endswith(".sha1"):
+                        seen.append(sorted(p.relative_to(staging).as_posix() for p in staging.rglob("*") if p.is_file()))
+                    super().do_GET()
+            server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Looks, directory=str(root / "repository")))
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            self.addCleanup(server.server_close)
+            self.addCleanup(server.shutdown)
+            url = f"http://127.0.0.1:{server.server_address[1]}/g/a/1/"
+            staging.mkdir(parents=True)
+            got = readiness.fetch_file(url + "a-1.jar", staging, "m2/g/a/1/a-1.jar", [])
+            self.assertEqual((got["bytes"], got["verifiedBy"]), (9, "the repository's sha1"))
+            for name, outcome in (("b-1.jar", "digest-mismatch"), ("c-1.jar", "unverifiable")):
+                with self.assertRaises(readiness.Withheld) as refused:
+                    readiness.fetch_file(url + name, staging, f"m2/g/a/1/{name}", [], aside=root / "aside")
+                self.assertEqual(refused.exception.outcome, outcome)
+            # While each checksum was asked for, staging held the verified file and its checksum, and nothing else.
+            self.assertEqual(seen, [[], ["m2/g/a/1/a-1.jar", "m2/g/a/1/a-1.jar.sha1"], ["m2/g/a/1/a-1.jar", "m2/g/a/1/a-1.jar.sha1"]])
+            self.assertEqual(sorted(p.relative_to(staging).as_posix() for p in staging.rglob("*") if p.is_file()), ["m2/g/a/1/a-1.jar", "m2/g/a/1/a-1.jar.sha1"])
+            self.assertEqual([p for p in readiness.incoming(staging).rglob("*") if p.is_file()], [])      # nothing waits there either
+            self.assertEqual((root / "aside/m2/g/a/1/c-1.jar").read_bytes(), b"the bytes")      # for a door to hand to the tool that asked, and never staged
+            # A pinned input the same: in staging only as the bytes the operation pins.
+            pin = {"path": "downloads/a.jar", "url": url + "a-1.jar", "sha256": hashlib.sha256(b"other bytes").hexdigest()}
+            with self.assertRaises(readiness.Withheld):
+                readiness.fetch_pinned(pin, staging, [])
+            self.assertFalse((staging / "downloads/a.jar").exists())
+            self.assertEqual(readiness.fetch_pinned({**pin, "sha256": hashlib.sha256(b"the bytes").hexdigest()}, staging, [])["bytes"], 9)
+            self.assertEqual((staging / "downloads/a.jar").read_bytes(), b"the bytes")
+
     def test_a_repository_that_says_not_now_is_asked_once_more_and_never_a_third_time(self):
         asked = []
 
@@ -629,9 +733,15 @@ class AnOperation(unittest.TestCase):
             readiness.authorise(url, allow)
         for url in ("https://repo.example.org.evil.example/maven2/g/a-1.pom", "https://repo.example.org@evil.example/maven2/a.pom",
                     "https://repo.example.org/maven2-other/a.pom", "https://repo.example.org/maven2/../secret", "http://repo.example.org/maven2/a.pom",
-                    "https://repo.example.org:8443/maven2/a.pom"):
+                    "https://repo.example.org:8443/maven2/a.pom",
+                    # A path that leads out however it is written: as a server reads it, and as one that decodes twice would.
+                    "https://repo.example.org/maven2/%2e%2e/secret", "https://repo.example.org/maven2/%2E%2E/secret",
+                    "https://repo.example.org/maven2/%252e%252e/secret", "https://repo.example.org/maven2/g%5C..%5Csecret",
+                    # And in a folder of this machine too, which needs no permission: a file's path is built from what a tool asked for.
+                    "file:///mirror/g/../../etc/passwd", "file:///mirror/g/%2e%2e/secret", "http://127.0.0.1:8081/g/../admin"):
             with self.assertRaises(readiness.Withheld, msg=url):
                 readiness.authorise(url, allow)
+        readiness.authorise("https://repo.example.org/maven2/jdk-17.0.9%2B9/a.tar.gz", allow)      # an encoded `+` is a name, and stays one
         log = """> Could not find g:a:.
 [ERROR] Failure to find org.x:lib:jar:tests:1.0 in https://repo.example.org/maven2 was cached in the local repository
 [ERROR] Could not find artifact org.x:dist:tar.gz:bin:2.0 in central
