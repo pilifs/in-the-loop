@@ -1,0 +1,273 @@
+{
+  "$schema": "../../../../../schema/result.schema.json",
+  "schema": "verification-result/v1",
+  "id": "20261128-211058-pilot-of-the-whole-s-batch-through-setup",
+  "title": "Pilot of the whole S batch through setup as a tool: three cases from their pins that the sample did not have",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 14m03s, peak 12.4 GiB (estimated 20m00s, 14.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/11/28/20261128-211058-pilot-of-the-whole-s-batch-through-setup.json",
+    "sha256": "feaacd642e9017f6a6402ffa8fa61bfe1404b94f49f51020c74c6e583e779b86",
+    "spec": {
+      "$schema": "../../../../schema/job.schema.json",
+      "schema": "verification-job/v1",
+      "id": "20261128-211058-pilot-of-the-whole-s-batch-through-setup",
+      "title": "Pilot of the whole S batch through setup as a tool: three cases from their pins that the sample did not have",
+      "description": "Before the 47 offline cases of the S batch are set up through the /run-setup steps in one request (gate 4 of the setup-as-a-tool brief, as the user asked on 2026-11-28: the 14-case job 20261128-193627 is a sample), this runs the extended gate on three cases the sample did not have: S36 (three jar projects and eight test classes, and a third run of its job on 2026-11-27), S07 (Gradle 9.9.1, a distribution no pin of the sample named) and S49 (three jar projects, and the batch's one signed pin, here with tasks of its own). From the pins, with empty dependency caches, the door's upstream the folder of every module the retained S cache holds; no outside source allowed. It exercises what the gate gained: the request named for the batch, each case's job held to how its last job of 2026-11-27 ended, the batch totals, a row unread reported as that case's, and a sampler of the memory the gate's processes hold apart from cached files, which is what decides how many builds the whole batch runs at a time under the 24 GiB a job may have.",
+      "kind": "real-world",
+      "capabilities": [
+        "jobs:readiness",
+        "jobs:resolution",
+        "jobs:setup"
+      ],
+      "links": {
+        "paths": [
+          "verification/merged-pr-links/s01-s50/setup-sample/gate.py",
+          "jobs/setup.py",
+          "jobs/door.py"
+        ]
+      },
+      "expected": "exit 0: every check of the gate passed (batch-pilot.json has each case's row and each check): the inputs pinned and S49's signed pin verified, each of the three cases ready after one fetch run and one offline run, nothing asked outside, each case's job ending as its last job of 2026-11-27 did (all three passed then), and the memory sampled",
+      "submitted": {
+        "at": "2026-11-28T21:10:58+00:00",
+        "session": "43b290ac-3fdc-4f32-8f05-45e7bcb78ce2",
+        "run": "single-setup-as-a-tool"
+      },
+      "requires": [
+        "java",
+        "javac",
+        "git",
+        "bwrap"
+      ],
+      "resources": {
+        "cpus": 12.0,
+        "memory": "14G",
+        "duration": "20m",
+        "memoryLimit": "24G",
+        "timeout": "90m",
+        "notes": "Three builds at a time, each one resolution of five to six minutes and one job of three to four: the sample's pilot, with two builds, took nine to ten minutes and peaked at 12.4 GB with cached files counted."
+      },
+      "steps": [
+        {
+          "name": "python3 verification/merged-pr-links/s01-s50/setup-sample/ga",
+          "run": "python3 verification/merged-pr-links/s01-s50/setup-sample/gate.py --pins S36,S07,S49 --released none --first-pass none --name batch-pilot --workers 3 --output verification/merged-pr-links/s01-s50/setup-sample/batch-pilot.json",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/merged-pr-links/s01-s50/setup-sample/batch-pilot.json"
+      ]
+    }
+  },
+  "sourceCommit": "23d244ceee40ca033c0750bdecd7b18385c5c5f7",
+  "startedAt": "2026-11-28T21:11:54+00:00",
+  "finishedAt": "2026-11-28T21:26:06+00:00",
+  "wallSeconds": 852.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3780275,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 12.0,
+    "memoryLimitBytes": 25769803776,
+    "timeoutSeconds": 5400.0
+  },
+  "estimate": {
+    "cpus": 12.0,
+    "memoryBytes": 15032385536,
+    "durationSeconds": 1200.0,
+    "notes": "Three builds at a time, each one resolution of five to six minutes and one job of three to four: the sample's pilot, with two builds, took nine to ten minutes and peaked at 12.4 GB with cached files counted."
+  },
+  "usage": {
+    "peakMemoryBytes": 13287792640,
+    "wallSeconds": 843.6,
+    "cpuSeconds": 4563.6,
+    "memoryOfEstimate": 0.88,
+    "durationOfEstimate": 0.7
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "python3 verification/merged-pr-links/s01-s50/setup-sample/ga",
+      "run": "python3 verification/merged-pr-links/s01-s50/setup-sample/gate.py --pins S36,S07,S49 --released none --first-pass none --name batch-pilot --workers 3 --output verification/merged-pr-links/s01-s50/setup-sample/batch-pilot.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 5400.0,
+      "cancelled": false,
+      "wallSeconds": 843.603,
+      "cpuSeconds": 4563.643,
+      "cpuThrottledSeconds": 259.675,
+      "peakMemoryBytes": 13287792640,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-python3-verification-merged-pr.log",
+        "lines": 18,
+        "bytes": 1627,
+        "sha256": "66c0368a8e77015e7bdabd9e98b88b838af384fc41104b92cf3bd1f4dc3411e8",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "ok    the upstream of the cases from the pins is every module version the S cache holds, each file under the SHA-1 Gradle filed it by",
+        "ok    pins: every input is pinned, and the lock is composed from what the pin job wrote",
+        "ok    every case's job waits, and nothing is fetched before the admission",
+        "ok    one admission writes one resolution job for each case's request",
+        "      admitted 3 resolution job(s)",
+        "ok    pins: the setup record has its five sections, and accounts for every case something was asked for",
+        "ok    pins: no revision's signature fails, and each Gradle distribution a pin's wrapper names is pinned by a digest, with who says it",
+        "ok    S49: the batch's one signed pin verifies with the keys its setup retained, and says by whom",
+        "ok    every case's row was read from its receipt and its jobs' results",
+        "ok    pins: a case came ready, and its job ran its tests on the prepared inputs (the gate exercised something)",
+        "ok    pins: every case is ready, or withheld with a stage and an outcome that names what it lacks",
+        "ok    pins: two starts of the build tool for each pin of a ready case (one fetch run, one offline run)",
+        "ok    nothing was asked of a repository outside the machine, by any case: no file, and no question a door's upstream put",
+        "ok    each ready case's runs were alone: the fetch run's work tree thrown away, both doors shown by a probe, no process or socket of the host's in sight",
+        "ok    no case's job failed for want of an input: a job that failed, failed on the transplant alone",
+        "ok    each ready case's job ends as its last job of 2026-11-27 did: passed, or failed on the transplant alone",
+        "",
+        "15 of 15 checks passed"
+      ],
+      "expectExit": [
+        0
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/merged-pr-links/s01-s50/setup-sample/batch-pilot.json",
+      "change": "added",
+      "bytes": 32335,
+      "sha256": "cfd797f7921efddcec1b9106a1512b67445d68954867f00e3a764356e185d2c5",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-11-28T21:26:31+00:00",
+    "applied": [
+      "verification/merged-pr-links/s01-s50/setup-sample/batch-pilot.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "37c14f70e6e4b419fddc081ef8c99e5f6f3bcdfdf79782340d91282e9ce310a7"
+  },
+  "attempt": {
+    "id": "20261128-211058-pilot-of-the-whole-s-batch-through-setup.001.418527",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261128-211058-pilot-of-the-whole-s-batch-through-setup/001-418527",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 8.9,
+  "declared": [
+    {
+      "path": "verification/merged-pr-links/s01-s50/setup-sample/batch-pilot.json",
+      "required": false,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261128-211058-pilot-of-the-whole-s-batch-through-setup.001.418527"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 56.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 852.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 8.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 843.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 4563.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)"
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261128T212606Z-83565310099728e6",
+      "outputs": "20261128T212606Z-85730912846cdd79",
+      "diff": "20261128T212606Z-87756298a3885809"
+    }
+  }
+}
