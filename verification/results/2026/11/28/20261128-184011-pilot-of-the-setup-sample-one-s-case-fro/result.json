@@ -1,0 +1,292 @@
+{
+  "$schema": "../../../../../schema/result.schema.json",
+  "schema": "verification-result/v1",
+  "id": "20261128-184011-pilot-of-the-setup-sample-one-s-case-fro",
+  "title": "Pilot of the setup sample: one S case from its pins, one from the first pass's state, one from released inputs",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 8m54s, peak 12.1 GiB (estimated 30m00s, 16.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (python3 verification/merged-pr-links/s01-s50/setup-sample/ga) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/11/28/20261128-184011-pilot-of-the-setup-sample-one-s-case-fro.json",
+    "sha256": "c91bef4e8cb6fe8abad4d9b6d29be0320f65236c5cb2d410f45efb6a77b4e551",
+    "spec": {
+      "$schema": "../../../../schema/job.schema.json",
+      "schema": "verification-job/v1",
+      "id": "20261128-184011-pilot-of-the-setup-sample-one-s-case-fro",
+      "title": "Pilot of the setup sample: one S case from its pins, one from the first pass's state, one from released inputs",
+      "description": "A small first run of the acceptance gate of the setup-as-a-tool brief (gate 4), to see the gate's own mechanics on real builds before the sample's numbers are taken. The gate takes a setup request through the steps of the /run-setup skill with jobs/setup.py, in a throwaway repository with this checkout's pipeline: a pin job (the machine's bare mirror of Spring Boot, the signatures of the pins checked with the keys the S setup retained, each Gradle distribution a pin's wrapper names pinned by the publisher's checksum, the JDKs by their trees), the input lock, one readiness operation a case with a door for Gradle, one job a case, and the setup record. Here: S03 from its pins, with empty dependency caches and a folder of every module the retained S cache holds as the door's upstream; S46 from the state the setup's first pass left, as in the control of 2026-11-28; and S16, which has no build, matched against the release sets the machine holds by git blob id. No outside source is allowed and none is asked. It is a pilot: its record is evidence of what the gate does, not the sample.",
+      "kind": "real-world",
+      "capabilities": [
+        "jobs:readiness",
+        "jobs:resolution",
+        "jobs:setup"
+      ],
+      "links": {
+        "paths": [
+          "verification/merged-pr-links/s01-s50/setup-sample/gate.py",
+          "jobs/setup.py",
+          ".claude/skills/run-setup/SKILL.md"
+        ]
+      },
+      "expected": "exit 0: every check of the gate passed (pilot.json lists each case's row and each check with what was seen): the inputs pinned, each case ready after one fetch run and one offline run or withheld with what it lacks named, nothing asked outside, each case's job passed or failed on the transplant alone, the record in its five sections",
+      "submitted": {
+        "at": "2026-11-28T18:40:11+00:00",
+        "session": "43b290ac-3fdc-4f32-8f05-45e7bcb78ce2",
+        "run": "single-setup-as-a-tool"
+      },
+      "requires": [
+        "java",
+        "javac",
+        "git",
+        "bwrap"
+      ],
+      "resources": {
+        "cpus": 12.0,
+        "memory": "16G",
+        "duration": "30m",
+        "timeout": "120m",
+        "notes": "Three workers. By rounds a passing round of one S case took about 125 s and its job about 220 s (the eight-case control). From the pins each start resolves the whole graph through the door into an empty Gradle home, which is slower by an amount this pilot is there to measure."
+      },
+      "steps": [
+        {
+          "name": "python3 verification/merged-pr-links/s01-s50/setup-sample/ga",
+          "run": "python3 verification/merged-pr-links/s01-s50/setup-sample/gate.py --pins S03 --released S16 --first-pass S46 --workers 3 --output verification/merged-pr-links/s01-s50/setup-sample/pilot.json",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/merged-pr-links/s01-s50/setup-sample/pilot.json"
+      ]
+    }
+  },
+  "sourceCommit": "3da04e5b437b5e9a0b79859572f98b8fd7f9c15c",
+  "startedAt": "2026-11-28T18:41:30+00:00",
+  "finishedAt": "2026-11-28T18:50:33+00:00",
+  "wallSeconds": 543.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2830984,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 12.0,
+    "memoryLimitBytes": 25769803776,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 12.0,
+    "memoryBytes": 17179869184,
+    "durationSeconds": 1800.0,
+    "notes": "Three workers. By rounds a passing round of one S case took about 125 s and its job about 220 s (the eight-case control). From the pins each start resolves the whole graph through the door into an empty Gradle home, which is slower by an amount this pilot is there to measure."
+  },
+  "usage": {
+    "peakMemoryBytes": 12961288192,
+    "wallSeconds": 534.3,
+    "cpuSeconds": 2701.3,
+    "memoryOfEstimate": 0.75,
+    "durationOfEstimate": 0.3
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "python3 verification/merged-pr-links/s01-s50/setup-sample/ga",
+      "run": "python3 verification/merged-pr-links/s01-s50/setup-sample/gate.py --pins S03 --released S16 --first-pass S46 --workers 3 --output verification/merged-pr-links/s01-s50/setup-sample/pilot.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 534.275,
+      "cpuSeconds": 2701.327,
+      "cpuThrottledSeconds": 12.794,
+      "peakMemoryBytes": 12961288192,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-python3-verification-merged-pr.log",
+        "lines": 23,
+        "bytes": 2476,
+        "sha256": "ad57d5388e9487fee79b1c4fcff8f3e6e61ccbbf2b2652b9c969c206cd2dd692",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "ok    the upstream of the cases from the pins is every module version the S cache holds, each file under the SHA-1 Gradle filed it by",
+        "ok    the upstream of the cases from the first pass's state is the second pass's modules",
+        "ok    pins: every input is pinned, and the lock is composed from what the pin job wrote",
+        "ok    first-pass: every input is pinned, and the lock is composed from what the pin job wrote",
+        "ok    every case's job waits, and nothing is fetched before the admission",
+        "ok    one admission writes one resolution job for each case's request",
+        "      admitted 2 resolution job(s)",
+        "ok    pins: the setup record has its five sections, and accounts for every case",
+        "ok    pins: no revision's signature fails, and each Gradle distribution a pin's wrapper names is pinned by a digest, with who says it",
+        "ok    S16: set up from released inputs, by blob id, or withheld with the files that differ; never as a build",
+        "ok    first-pass: the setup record has its five sections, and accounts for every case",
+        "ok    first-pass: no revision's signature fails, and each Gradle distribution a pin's wrapper names is pinned by a digest, with who says it",
+        "FAIL  pins: a case came ready, and its job ran its tests on the prepared inputs (the gate exercised something): [{\"case\": \"S03\", \"state\": \"ready\", \"testsExecuted\": null, \"job\": \"passed\"}]",
+        "ok    pins: every case is ready, or withheld with a stage and an outcome that names what it lacks",
+        "ok    pins: two starts of the build tool for each pin of a ready case (one fetch run, one offline run)",
+        "FAIL  first-pass: a case came ready, and its job ran its tests on the prepared inputs (the gate exercised something): [{\"case\": \"S46\", \"state\": \"ready\", \"testsExecuted\": null, \"job\": \"failed on the transplant alone\"}]",
+        "ok    first-pass: every case is ready, or withheld with a stage and an outcome that names what it lacks",
+        "ok    first-pass: two starts of the build tool for each pin of a ready case (one fetch run, one offline run)",
+        "ok    nothing was asked of a repository outside the machine, by any case",
+        "ok    no case's job failed for want of an input: a job that failed, failed on the transplant alone",
+        "ok    from the first pass's state, every case that came ready by rounds comes ready through the door",
+        "",
+        "18 of 20 checks passed; failed: pins: a case came ready, and its job ran its tests on the prepared inputs (the gate exercised something); first-pass: a case came ready, and its job ran its tests on the prepared inputs (the gate exercised something)"
+      ],
+      "expectExit": [
+        0
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/merged-pr-links/s01-s50/setup-sample/pilot.json",
+      "change": "added",
+      "bytes": 34163,
+      "sha256": "8a90886f62ec237b08b377954e036c1b302e81c7548419d7a242e0bf59e5a1a4",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-11-28T18:50:55+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/merged-pr-links/s01-s50/setup-sample/pilot.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "ee1827d1f890853e5c9ba04df8efcad86280c00b67275cf0d3d5e0d111e1437b"
+  },
+  "attempt": {
+    "id": "20261128-184011-pilot-of-the-setup-sample-one-s-case-fro.001.ee64ad",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261128-184011-pilot-of-the-setup-sample-one-s-case-fro/001-ee64ad",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 8.9,
+  "declared": [
+    {
+      "path": "verification/merged-pr-links/s01-s50/setup-sample/pilot.json",
+      "required": false,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261128-184011-pilot-of-the-setup-sample-one-s-case-fro.001.ee64ad"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "python3 verification/merged-pr-links/s01-s50/setup-sample/ga",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 79.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 543.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 8.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 534.3,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 2701.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)"
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261128T185033Z-96637653d1dcfb39",
+      "outputs": "20261128T185033Z-988254e7b92139b6",
+      "diff": "20261128T185034Z-007772aab94ea8ef",
+      "workdir": "20261128T185037Z-9765710810f8cbf7"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261128-184011-pilot-of-the-setup-sample-one-s-case-fro/001-ee64ad/work"
+}
