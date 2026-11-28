@@ -12,9 +12,10 @@ prepared. Read the README's section before you start, if you have not this sessi
 those is a job's step (VF-072). You don't start a session, a run or a model call: this skill submits jobs and
 nothing else, so a run's agent may use it. You don't allow a source or approve a stand-in for a repository that is
 gone: those are a person's (`python3 jobs/pipeline.py sources`), and you propose. You don't look a signing key up
-anywhere: the keys are the ones a batch's setup retained. You don't edit the input lock or the setup record by
-hand: both are written by commands, from what jobs wrote. You don't call a released-input setup a build of the
-revision.
+anywhere: the keys are the ones a batch's setup retained. You don't edit the input lock, the pin job's output or
+the setup record by hand: each is written by a command or a job, and a lock that is not what the jobs' outputs
+give is refused by whatever reads it. You don't run a job's own step yourself (`setup.py pin --run`, `released
+--run`): it refuses outside a job. You don't call a released-input setup a build of the revision.
 
 1. **Write the request.** One file, committed beside the batch (`verification/setups/BATCH/request.json` unless
    its `folder` says otherwise), in the form the top of `jobs/setup.py` describes:
@@ -24,7 +25,10 @@ revision.
    - **the tasks:** each a task to make ready (`steps`: the Gradle or Maven task, or the command, as it will be
      run), with the readiness `level` it needs. Two matter here: `builds`, and `tests-run`, which needs evidence
      that tests ran (`tests`: the reports to count, and the fewest that must have executed);
-   - **optionally** a JDK and a build tool (`tools`, and the case's `jdk` and `tool`), each pinned by the pin job;
+   - **optionally** a JDK and a build tool (`tools`, and the case's `jdk` and `tool`), each pinned by the pin job.
+     A distribution says how a task gets it: `as`, a place in the task's view, or `tree`, the folder it was
+     unpacked to (with `path`, the archive, where the machine holds it, so that the two are compared). Name the
+     distribution of a revision's Gradle wrapper as a tool (`wrapperOf`), or the record says nothing pins it;
    - **for a batch,** one case a row: the same fields, in the same file;
    - **where to resolve from** (`resolveFrom`): the repositories to ask, in order, mirrors on this machine first.
      This alone decides whether anything is asked outside the machine. A mirror here needs no permission; an
@@ -32,7 +36,10 @@ revision.
    - **what every operation of the batch shares** (`operation`): the base its inputs are laid over, the view, and
      the door its build tools resolve at (`{"tools": ["gradle"]}`, `["maven"]` or both).
 
-   `python3 jobs/setup.py check REQUEST` says what is wrong with it, or what it will write.
+   Every key a request may carry is in the table at the top of `jobs/setup.py`. `python3 jobs/setup.py check
+   REQUEST` says what is wrong with it, or what it will write. A task's `outputs` are paths inside its own output
+   folder (`$ITL_READINESS_OUT`), and a task writes nowhere else that lasts: what a step leaves in the work tree
+   of a fetch run is thrown away.
 
 2. **Pin.** `python3 jobs/setup.py pin REQUEST` writes the pin job's manifest. Submit it (`python3
    jobs/pipeline.py submit --manifest FILE`) and commit the request, the manifest, the jobs and the batch's map
@@ -42,8 +49,12 @@ revision.
    its result is recorded, and you commit it.
    - A pin that is **blocked** says why, in the lock's `problems`: a revision the mirror lacks, a signature that
      fails to verify, a tool nothing pins, digests that disagree. Put right what is yours (a wrong commit id, a
-     digest to add from the publisher's own page) and pin again. A signature that fails is never put right by
-     leaving it out: report it.
+     digest to add from the publisher's own page) and **pin again**: `setup.py pin REQUEST` writes the manifest
+     again, and submitting it writes another job, because the request's inputs are part of the job's work. Until
+     that job has run, `lock`, `tasks` and `record` say that the inputs have changed. A signature that fails is
+     never put right by leaving it out: report it.
+   - The same holds whenever you change what is pinned (a revision, a tool, a tag, the keys, a released
+     candidate): pin again, then compose the lock again. Adding a task changes nothing that is pinned.
    - A signature that is **missing**, or whose **key is not among the batch's keys**, does not block: the lock
      records it, and the record says the revision is pinned by its id alone.
 
@@ -59,10 +70,18 @@ revision.
      `tests-not-shown`, ...). It is a result: record it. Fill it only from a source the request may name.
 
 4. **Where a pin's build cannot be configured,** you may decide to set the case up from released inputs. Give
-   the case a `released` with the candidate releases (each with its sources artifact), run step 2 again (it adds
-   one job, which matches the case's changed files against each candidate by git blob id), and compose the lock
-   again. A release that matches is a released input, with that evidence; the record then says which claims it
-   can support and that it is not a build of the revision.
+   the case a `released` with the candidate releases (each with its sources artifact and its JAR: the JAR is the
+   input, and a release with none on this machine is no released input), run step 2 again (it adds one job, which
+   matches the case's changed files against each candidate by git blob id), and compose the lock again. A release
+   that matches is a released input, with that evidence; the record then says which claims it can support and
+   that it is not a build of the revision.
+   - The files matched are the revision's own diff. Name them yourself (`released.files`) only where the diff is
+     not what should be matched, and expect the record to say so: how many files the revision changed, and which
+     your list left out.
+   - A JAR whose signature (`.asc` beside it) fails to verify blocks the lock, as a revision's does. Such a
+     release is not used on your judgment: take the candidate out, or report it.
+   - Where no release matches, the case is withheld with how near each candidate came. Using the nearest one all
+     the same is a judgment call to record (step 5), and it is then not a released input.
 
 5. **Record.** Each decision that was yours goes in with its reason: `python3 jobs/setup.py judge REQUEST --by
    WHO --what TEXT --why TEXT [--case C] [--rely may|may-not]`. These are yours to make and to record: which
@@ -71,11 +90,14 @@ revision.
    jobs/setup.py record REQUEST [--into PAGE]` writes the **setup record**, always in the same five sections:
    what was asked; what is ready, at which level, by which receipt; what was withheld, and why; the judgment
    calls, and by whom; what a domain agent may and may not rely on. Commit it. A setup phase's `--into` is its
-   record page, from which `single_run.py notes` puts the section into the brief.
+   record page, from which `single_run.py notes` puts the section into the brief (it takes the record alone: the
+   free-form notes of earlier setups are no longer handed over). A task is in the record as ready only by a
+   receipt that shows it: for its operation, at its level, with an offline run that passed.
 
 6. **Mid-proof.** When your work on a case reaches a task its setup never made ready, say the case, the task and
    what you are missing: `python3 jobs/setup.py add REQUEST --case C --task TASK.json --missing "..." --by
-   "..."`, then steps 3 and 5. A task already ready is the same request and is not asked for again. A job of your
+   "..."`, then steps 3 and 5. A task already ready is the same request and is not asked for again, and a task of
+   a name the case already has is refused unless you say `--replace`. A job of your
    own that needs the task waits for it by naming its operation: `python3 jobs/pipeline.py submit ...
    --needs-readiness OPERATION`. Carry on with other work while it waits.
 

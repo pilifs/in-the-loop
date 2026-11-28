@@ -59,8 +59,9 @@ is feature-loop.sh's `single-agent`, with this run's directory as its conductor.
     single_run.py list                  the runs this checkout knows, and which are under way
     single_run.py setup NAME --brief FILE [--record FILE] [start's options, but the texts]
         start a brief's setup phase as the run NAME: a setup agent (Claude Opus 5.5 at high effort, unless --client,
-        --model or --effort say otherwise) that only fetches, pins, verifies and builds what the brief needs, so that
-        the domain run that follows can start the real work at once. Its two texts are SETUP_TEMPLATE's, with the
+        --model or --effort say otherwise) that only prepares what the brief needs, so that the domain run that
+        follows can start the real work at once. It prepares through jobs (`/run-setup`): it writes a setup request
+        and reads what the jobs found, and fetches, clones and builds nothing inline. Its two texts are SETUP_TEMPLATE's, with the
         brief and the record filled in. The record (--record; by default llm-dlc/loops/BRIEF-setup.md) holds a
         section headed SETUP_RECORD for the domain agent, in five fixed sections, which `jobs/setup.py record`
         writes from the input lock and the receipts. Run again on a setup run that has stopped (to wait on its
@@ -76,8 +77,9 @@ is feature-loop.sh's `single-agent`, with this run's directory as its conductor.
     single_run.py notes NAME [--to FILE ...]
         put a setup run's SETUP_RECORD section into the brief it set up, and into each FILE (another copy of the
         brief, such as the user's original): appended, or in place of the section already there, so that running it
-        again changes nothing. A record that lacks one of its five sections is refused, with which. It prints which
-        files changed; one in the checkout is then committed as usual.
+        again changes nothing. A record that lacks one of its five sections is refused, with which, and so is one
+        that has only the free-form SETUP_NOTES of setups before 2026-11-28. It prints which files changed; one in
+        the checkout is then committed as usual.
 
 The run's directory is llm-dlc/loop-summaries/single-NAME/ (gitignored): watch.json (the run and the watcher's own
 state), first.md and continue.md (the two texts), messages.jsonl (each continue message and when it was set),
@@ -128,7 +130,7 @@ SETUP_RECORD = "## Setup record"        # what a setup run's record holds for th
 # Its five sections, always (jobs/setup.py SECTIONS): the proof work starts from the same place whatever the setup was.
 SETUP_SECTIONS = ("What was asked", "What is ready, at which level, by which receipt", "What was withheld, and why",
                   "The judgment calls, and by whom", "What a domain agent may and may not rely on")
-SETUP_NOTES = "## Setup Agent Notes"    # the free-form section a setup run wrote until 2026-11-28: still read, from an older record
+SETUP_NOTES = "## Setup Agent Notes"    # the free-form section a setup run wrote until 2026-11-28: found in a brief, to be replaced; no longer handed over
 # A generation phase (`generate`): the brief author's texts, its instructions and output format (the user's handoff,
 # 2026-11-25, kept unchanged), and the agent it runs by default. The thread compacts at 600k tokens, the user's
 # choice: a list of twenty pull requests is researched over several cycles.
@@ -939,8 +941,9 @@ def setup_record(brief: str) -> str:
 
 
 def notes_of(text: str) -> str | None:
-    """What a setup's record holds for the domain agent: its SETUP_RECORD section, from its heading to the next
-    heading of the same or a higher level; in a record written before there was one, its SETUP_NOTES section."""
+    """What a page holds for the domain agent: its SETUP_RECORD section, from its heading to the next heading of
+    the same or a higher level; in a page written before there was one, its SETUP_NOTES section (which a brief may
+    still have, and which the record then replaces: `notes` hands over no such section from a setup's record)."""
     for heading in (SETUP_RECORD, SETUP_NOTES):
         m = re.search(rf"^{re.escape(heading)}[ \t]*$.*?(?=^#{{1,2}} |\Z)", text, flags=re.M | re.S)
         if m:
@@ -1054,7 +1057,11 @@ def cmd_notes(run: Run, targets: list[str]) -> int:
     if record is None:
         raise Problem(f"no record at {setup['record']}, in this checkout or in {run.folder}: the setup agent has not written it")
     notes = notes_of(record.read_text())
-    if not notes or notes.strip() in (SETUP_RECORD, SETUP_NOTES):
+    if notes and notes.startswith(SETUP_NOTES):
+        # The free-form section is retired: it had no fixed sections, so anything passed. A setup hands over its record.
+        raise Problem(f"{record} has the free-form `{SETUP_NOTES}` of setups before 2026-11-28 and no `{SETUP_RECORD}`: a setup hands over its "
+                      f"record in five sections, which `python3 jobs/setup.py record REQUEST --into {setup['record']}` writes: continue the setup run")
+    if not notes or notes.strip() == SETUP_RECORD:
         raise Problem(f"{record} has no `{SETUP_RECORD}` section, or an empty one: continue the setup run, whose texts ask for it "
                       f"(`python3 jobs/setup.py record REQUEST --into {setup['record']}` writes it)")
     gaps = record_gaps(notes)
@@ -1108,7 +1115,7 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
         return p
 
     s = named("start", "start the run, or continue one that has stopped")
-    u = named("setup", "start a brief's setup phase: a setup agent that only fetches, pins, verifies and builds")
+    u = named("setup", "start a brief's setup phase: a setup agent that only prepares what the brief needs, through jobs (/run-setup)")
     u.add_argument("--record", help="the setup's record, in the checkout (default llm-dlc/loops/BRIEF-setup.md)")
     g = named("generate", "start a brief's generation phase: a brief author that writes a brief from pull requests")
     g.add_argument("--input", help="the list of pull requests (a file of URLs)")

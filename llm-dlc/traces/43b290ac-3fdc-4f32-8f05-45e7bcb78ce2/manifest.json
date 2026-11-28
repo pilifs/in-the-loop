@@ -12,29 +12,29 @@
     "claude-fable-5-2"
   ],
   "started": "2026-11-27T15:13:41.381Z",
-  "ended": "2026-11-28T19:36:36.005Z",
-  "duration_seconds": 102175,
+  "ended": "2026-11-28T20:35:10.417Z",
+  "duration_seconds": 105689,
   "stats": {
-    "turns": 52,
-    "api_calls": 1674,
-    "tool_calls": 1772,
-    "tool_errors": 28,
-    "compactions": 11,
-    "peak_context_tokens": 567323,
+    "turns": 53,
+    "api_calls": 1778,
+    "tool_calls": 1878,
+    "tool_errors": 30,
+    "compactions": 12,
+    "peak_context_tokens": 569728,
     "usage": {
-      "input_tokens": 3386,
-      "output_tokens": 2857115,
-      "cache_read_input_tokens": 524844986,
-      "cache_creation_input_tokens": 5876833
+      "input_tokens": 3594,
+      "output_tokens": 3020288,
+      "cache_read_input_tokens": 553909959,
+      "cache_creation_input_tokens": 6312584
     }
   },
   "tools": {
-    "Bash": 1547,
-    "Read": 114,
-    "Write": 60,
+    "Bash": 1636,
+    "Read": 129,
+    "Write": 61,
     "Edit": 26,
     "AskUserQuestion": 7,
-    "Agent": 4,
+    "Agent": 5,
     "ToolSearch": 3,
     "mcp__chrome-devtools__take_screenshot": 3,
     "mcp__chrome-devtools__evaluate_script": 2,
@@ -96,6 +96,7 @@
     "~/.cache/in-the-loop/tmp/orch/bin/bw_try.py",
     "~/.cache/in-the-loop/tmp/orch/bin/mutate.py",
     "~/.cache/in-the-loop/tmp/orch/bin/mutate2.py",
+    "~/.cache/in-the-loop/tmp/orch/bin/sample_table.py",
     "~/.cache/in-the-loop/tmp/orch/gjp/new_tests_graph.txt",
     "~/.cache/in-the-loop/tmp/orch/gjp/new_tests_unit.txt",
     "~/.cache/in-the-loop/tmp/orch/gjp/readiness_patch3.py",
@@ -267,24 +268,38 @@
     {
       "index": 11,
       "started": "2026-11-28T18:52:38.523Z",
-      "ended": "2026-11-28T19:36:36.005Z",
+      "ended": "2026-11-28T20:10:14.360Z",
       "turns": 1,
-      "api_calls": 139,
+      "api_calls": 166,
       "usage": {
-        "input_tokens": 278,
-        "output_tokens": 185124,
-        "cache_read_input_tokens": 40249027,
-        "cache_creation_input_tokens": 414148
+        "input_tokens": 332,
+        "output_tokens": 247302,
+        "cache_read_input_tokens": 53252080,
+        "cache_creation_input_tokens": 554561
       },
-      "peak_context_tokens": 429315
+      "peak_context_tokens": 569728
+    },
+    {
+      "index": 12,
+      "started": "2026-11-28T20:12:50.672Z",
+      "ended": "2026-11-28T20:35:10.417Z",
+      "turns": 1,
+      "api_calls": 77,
+      "usage": {
+        "input_tokens": 154,
+        "output_tokens": 100995,
+        "cache_read_input_tokens": 16061920,
+        "cache_creation_input_tokens": 295338
+      },
+      "peak_context_tokens": 310505
     }
   ],
   "log": {
-    "sha256": "a5cfc2c9f7ff7ac5991f5ec3e2c4b90e393656acf015f43b5a4249b5abc41ae9",
-    "bytes": 46427392,
-    "lines": 17561,
-    "gzip_bytes": 8269298,
-    "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/a5cfc2c9f7ff7ac5991f5ec3e2c4b90e393656acf015f43b5a4249b5abc41ae9.jsonl.gz"
+    "sha256": "8b946e45ef94270b8c5125db5cb0d87cd4d31986815c6860732c18d8d3da5038",
+    "bytes": 50002842,
+    "lines": 18701,
+    "gzip_bytes": 8911603,
+    "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/8b946e45ef94270b8c5125db5cb0d87cd4d31986815c6860732c18d8d3da5038.jsonl.gz"
   },
   "subagents": [
     {
@@ -393,6 +408,33 @@
         "lines": 293,
         "gzip_bytes": 453199,
         "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/125132436dbe6435191b7a4774136d8bd93107aa5ca5e023c1c6420c8c293940.jsonl.gz"
+      }
+    },
+    {
+      "agent": "agent-acb7765292dc1811e",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 49,
+        "tool_calls": 60,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 267399,
+        "usage": {
+          "input_tokens": 98,
+          "output_tokens": 91479,
+          "cache_read_input_tokens": 8956808,
+          "cache_creation_input_tokens": 267397
+        }
+      },
+      "log": {
+        "sha256": "9d14bcefa75be5b3b62fd7a88cd2622073330c1dc3f05e5c699a3e965b579d0e",
+        "bytes": 1333381,
+        "lines": 290,
+        "gzip_bytes": 291772,
+        "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/9d14bcefa75be5b3b62fd7a88cd2622073330c1dc3f05e5c699a3e965b579d0e.jsonl.gz"
       }
     }
   ],
@@ -876,6 +918,14 @@
       "summary": "Queue the acceptance sample, and say what of setup is not built (verification pending)",
       "body": "The sample of gate 4 is queued as job 20261128-193627-the-acceptance-sample-of-setup-as-a-tool: five S cases from their pins with empty dependency caches, S16 from released inputs, S49's pins for the batch's one signature, and the eight cases measured by rounds from the first pass's state, all from this machine's own mirrors. Three workers and not four: four builds at a time peaked at 22.6 GB in the control, against the 24 GiB a job may have on this runner.\n\nBefore it, what the review's fixes reach was run again on real builds at the commit that holds them: the Gradle gate passed with 24 of 24 checks, and the pilot with 22 of 22 (S03 from its pins ready after one fetch run and one offline run with 92 tests executed, S46 ready as by rounds, S16 withheld; each run's work tree thrown away, both doors shown by a probe). S48's gate was still running.\n\nThe results page gains what of setup is not built and what is left for a cleanup brief, ARCHITECTURE.md a row for setup under what is not built yet, CLAUDE.md what a sandboxed step is alone in, and verification/README.md what the memory figure covers where a runner has no cgroup: a process still running when a step ends is ended with the step's process namespace and is not in it. Verified: the architecture page's link test.",
       "log_sha256": "a5cfc2c9f7ff7ac5991f5ec3e2c4b90e393656acf015f43b5a4249b5abc41ae9"
+    },
+    {
+      "change_id": "usqmtylyolmqwvumtnymuklzvzwwwpsz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix what a fresh reader found in the setup tool, with a control for each (verification pending)",
+      "body": "The first of the two readers of the review at the end read jobs/setup.py, the /run-setup skill, the lock's schema and the tests, with a scratch copy to experiment on. It found thirteen things, a list of tests that guarded nothing, and places where a page disagreed with the code. Each is fixed here, or listed as a limit in jobs/README.md and the results page.\n\nWhat changed in the tool. Pinning again now does something: the pin job's step names the digest of what the request asks to have pinned, so a request whose inputs changed gets another job, and lock, tasks and record refuse the pins of a request as it was. A released input says no more than was matched: the evidence says how the files were chosen (the revision's diff, or the request's own list with how many changed files it leaves out), a file the revision deleted is matched, a release with no JAR here is none, and a file is looked for at its own path and never by its bare name. A JAR whose signature fails blocks the lock, and so does any OpenPGP signature the verifier can give no verdict on. The record takes a task as ready only by a receipt that shows it (its operation, its level, an offline run that passed, the bundle), read from the resolution job's own output first. A job's output is read against the digest its result recorded, and a lock on file that is not what the outputs compose is refused. An operation is held to the lock entries it names: a clashing pin in the request is refused, a file given in no form is refused, and an unpacked tree is compared with its archive where the machine holds one, or said not to have been. A pull request of another repository, a folder outside the setup's own, an address git takes for a command, malformed digests, empty steps and outputs that climb out are all refused by check. The online clone no longer follows a redirect. A --run form refuses outside a job, and what the machine may fetch from is read from the runner's settings. Free text is one line of its section, add refuses a second task of one name without --replace, and single_run.py notes no longer hands over the free-form notes of earlier setups.\n\nHow it was verified. jobs/test_setup.py has 25 tests (15 before), jobs/test_delayed_setup.py tests each half of the person's check and the person's own commands as they run, and names a gone repository that can be seen not being asked. Each new control was rerun with its guard taken out on a scratch copy: 56 guards, 59 of 59 runs pass as they are and fail without the guard. The tests the change selects pass (16 of 16 Python files). The acceptance sample's requests were checked against the new validation without running anything, and the pilot of the sample is queued again on this commit to see the fixed tool on real builds: job 20261128-203458-pilot-of-the-setup-sample-one-s-case-fro. The sample's own job (20261128-193627) ran on the commit before these fixes and is still running.",
+      "log_sha256": "8b946e45ef94270b8c5125db5cb0d87cd4d31986815c6860732c18d8d3da5038"
     }
   ],
   "logs": {
@@ -1107,6 +1157,12 @@
       "gzip_bytes": 303020,
       "url": "https://terminalvalue.net/raw-traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/87055e7cc0abe270b09bcf7cf705929e21cc61b9dabc202a95b39d31fa590a0f.jsonl.gz"
     },
+    "8b946e45ef94270b8c5125db5cb0d87cd4d31986815c6860732c18d8d3da5038": {
+      "bytes": 50002842,
+      "lines": 18701,
+      "gzip_bytes": 8911603,
+      "url": null
+    },
     "901c3b86ab54ebd178adb24a82c65e3b15f593c7213688259c8f6c07ec435b8b": {
       "bytes": 28628548,
       "lines": 10367,
@@ -1129,6 +1185,12 @@
       "bytes": 25712106,
       "lines": 9313,
       "gzip_bytes": 4732405,
+      "url": null
+    },
+    "9d14bcefa75be5b3b62fd7a88cd2622073330c1dc3f05e5c699a3e965b579d0e": {
+      "bytes": 1333381,
+      "lines": 290,
+      "gzip_bytes": 291772,
       "url": null
     },
     "a0c4cdf0f085522aec18c382e7977554715d55d8561bdcdd1aeb189d8d75e1b1": {

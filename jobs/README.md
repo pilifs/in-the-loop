@@ -402,41 +402,65 @@ python3 jobs/setup.py add REQUEST --case C --task FILE --missing TEXT --by WHO  
 ```
 
 **The request** (`itl-setup-request/v1`) is one committed file, in `verification/setups/BATCH/` unless its
-`folder` names the batch's own:
+`folder` names the batch's own (a folder under `verification/`, and none of the pipeline's). The table says what
+a request is for; every key it may carry is listed at the top of [`setup.py`](setup.py), and `setup.py check`
+says everything that is wrong with one before anything is written:
 
 | It says | With | |
 |---|---|---|
-| the repositories | `sources`: each a `name`, the bare `mirror` of it this machine keeps (`~/.cache/in-the-loop/git-mirrors/NAME.git`), and the `url` it is cloned from | The mirror is taken as it is. A source with no mirror here, or a mirror that lacks a revision, is the online path: `git clone --mirror` once, or a fetch of the commit, from `url`, which is an outside source like any other and must be one the machine allows |
-| the cases | `cases`: each a `case`, its `source`, its `revisions` (every side a full commit id) or the `pullRequest` that names them, and its `tasks` | A pull request names its revisions only on its host: without `revisions`, the pin takes `refs/pull/N/head` where the mirror has it, and is blocked where it has not |
+| the repositories | `sources`: each a `name`, the bare `mirror` of it this machine keeps (`~/.cache/in-the-loop/git-mirrors/NAME.git`), the `url` it is cloned from (`https://`, `ssh://`, `file://` or a whole path), and the `tags` to pin | The mirror is taken as it is. A source with no mirror here, or a mirror that lacks a revision, is the online path: `git clone --mirror` once, or a fetch of the commit, from `url`, which is an outside source like any other and must be one the machine allows. Git asks that address alone: a host that answers with a redirect is not followed |
+| the cases | `cases`: each a `case`, its `source`, its `revisions` (every side a full commit id) or the `pullRequest` that names them, and its `tasks` | A pull request names its revisions only on its host: without `revisions`, the pin takes `refs/pull/N/head` where the mirror has it, and is blocked where it has not. A link to another repository than the case's source is refused: its number is something else in this mirror |
 | what to make ready | a task's `name`, `steps` (as they will be run), `outputs`, and the readiness `level` it needs | The levels are the resolver's. `builds` and `tests-run` matter here; at `tests-run` the task says how its tests are counted (`tests`), and a run that shows none is withheld as `tests-not-shown` |
-| the toolchain | `tools`: a `jdk` or another `tree` by its `path`; a `gradle-distribution`, a `maven-distribution` or a `file` by its `url` (or as the distribution `wrapperOf` a revision), with `as`, where a task finds it in its view. A case names the ones it uses (`jdk`, `tool`, `tools`) | Each is pinned by the pin job, and reaches an operation by the lock's digest |
+| the toolchain | `tools`: a `jdk` or another `tree` by its `path`; a `gradle-distribution`, a `maven-distribution` or a `file` by its `url` (or as the distribution `wrapperOf` a revision), with its digest (`sha256`, `sha512`) or the publisher's checksum the machine kept (`checksumFile`), the archive where the machine holds it (`path`), and how a task gets it: `as`, a place in its view, or `tree`, the folder it was unpacked to. A case names the ones it uses (`jdk`, `tool`, `tools`) | Each is pinned by the pin job, and reaches an operation by the lock's digest. A file a task would be given in no form (neither `as` nor `tree`) is refused when its operation is written |
 | where to resolve from | `resolveFrom`: the repositories a resolution asks, in order, mirrors on this machine first | The one thing that decides whether anything is asked outside the machine. There is no mode and no setting: a mirror here needs no permission, and an outside source must be one the machine allows |
 | what every operation shares | `operation`: the `base`, the `view`, the `door`, `resources`, anything else of an operation; a case and a task may each say more | See [Setup a running case asks for](#setup-a-running-case-asks-for) |
 | whose keys | `keys`: the folder of public keys a batch's setup retained (OpenPGP keys, and an `allowed_signers` file for SSH signatures) | No key is looked up anywhere else, and adding one is the user's |
-| a release to fall back to | a case's `released`: the candidate releases, each with its `sources` artifact and its `jar` | For a pin whose build cannot be configured: the agent's decision |
+| a release to fall back to | a case's `released`: the candidate releases, each with its `sources` artifact and its `jar`; the side whose files are matched (`revision`, the fix unless said) and the side its diff is taken against (`against`, the parent); and, only where the diff is not what should be matched, the `files` themselves | For a pin whose build cannot be configured: the agent's decision |
 | a repository that is gone | `replacements`: each a `dead` URL, a `standIn` and the `evidence` | A proposal, repeated in the record: only a person adds one (`pipeline.py sources replace`) |
 
 **The pin job** checks every input and writes what it found (`FOLDER/pins.json`); `setup.py lock` composes the
 **input lock** from that, wherever the job's result is recorded (a run's jobs are collected on the watcher's
-line). The lock (`itl-input-lock/v1`, [`schema/input-lock.schema.json`](schema/input-lock.schema.json)) generalises
-the `release-inputs.json` files of the batches O to R. Its entries:
+line). The job's step (`setup.py pin REQUEST --run`, and `released --run`) is a job's alone: asked for where the
+runner names no job, it does nothing, so a session cannot do the pin's work inline by it. What the machine may
+fetch from is read from the runner's settings, never from a variable of the step's environment.
+
+**Pinning again.** The step names the digest of what the request asks to have pinned (its sources, keys and
+tools, and each case's revisions and released candidates). A request that changes in one of them is other work:
+`setup.py pin` then writes another job, which supersedes the first, and until that job has run, `lock`, `tasks`
+and `record` say that the request's inputs have changed and that it is to be pinned again. A request that only
+gained a task is the same pin. A job whose request was edited after the job was written pins nothing and says so.
+
+**The lock** (`itl-input-lock/v1`, [`schema/input-lock.schema.json`](schema/input-lock.schema.json)) generalises
+the `release-inputs.json` files of the batches O to R. It is what those jobs' outputs give, and nothing else:
+each output is held to the digest its job's own result recorded for it, wherever it is read, and `tasks` and
+`record` refuse a lock on file that is not the one the outputs compose now. So it is composed again, never
+edited. Its entries:
 - **a revision,** by its commit id, checked to be in the mirror, with its tree and the state of its signature.
   A signature is checked with `gpgv` (OpenPGP) or `ssh-keygen -Y verify` (SSH) against the batch's keys alone,
-  with no agent and no key server. `verified` says by whom. `failed` (the signature is not this content's)
-  **blocks the pin**. `missing` is recorded and does not block. `not-checked` (its key is not among the batch's
+  with no agent and no key server. `verified` says by whom. `failed` **blocks the pin**: the signature is not
+  this content's, or it is there and the verifier could give no verdict on it (cut short, not a signature, an
+  algorithm it lacks). `missing` is recorded and does not block. `not-checked` (its key is not among the batch's
   keys) is recorded with the key's id and does not block. Tags a source lists are checked the same way, and so is
-  the `.asc` beside a released JAR;
+  the `.asc` beside a released JAR. A revision also says what its own Gradle wrapper would download and which
+  tool of the lock pins that file (`wrapper`); where none does, the record says that a task which lets the
+  wrapper run takes whatever it is given;
 - **a tool distribution,** by its digest, with who says it (`pinnedBy`): the build's own wrapper properties
   (`distributionSha256Sum`), the request, the publisher's checksum the machine kept (`checksumFile`) or asked for
   (`URL.sha256`, under the fetcher's rule), or, where nothing else speaks, the file the machine holds, which the
   record then says. Digests that disagree block the pin, and so does a distribution nothing pins. **A wrapper
   whose distribution the build does not pin is pinned here** (`wrapperOf`), and with `as` it reaches the task as
-  a pinned input, so it no longer ends `undiagnosed` (review finding B7);
+  a pinned input, so it no longer ends `undiagnosed` (review finding B7). A distribution a task reads unpacked
+  (`tree`) is that distribution only when the pinned archive unpacks to it: where the machine holds the archive
+  (`path`) the pin job unpacks it and compares the two trees, and a tree that differs blocks the pin; where it
+  holds none, the entry says the tree was not compared, and so does the record;
 - **a JDK or another folder,** by the digest of its tree;
 - **a released input,** with its coordinates, its digests and the evidence that matched it.
 
 A lock is `pinned` or `blocked`, with what blocks it under `problems`, and no operation is written from a
-blocked one.
+blocked one. An operation is held to the entries it names: a request that pins the same path itself by another
+digest (`operation.pinned`) is refused. What ties a task to its revisions is their commit ids, which the lock
+checked to be in the mirror: the mirror itself is declared and not held to a digest, since it gains refs, and a
+task that checks out anything but the ids the operation names is outside what the lock says.
 
 **The tasks.** `setup.py tasks` writes one readiness operation a task, from the request and the lock: the
 operation `reads` each JDK and tool tree against the lock's digest, carries each distribution under `pinned` with
@@ -447,11 +471,18 @@ keeps the queue admits one resolution job for each operation, as for any request
 
 **Released inputs** are for a pin whose build cannot be configured from any source the machine may use. A
 released-input job compares the git blob id of each changed main source file at the case's revision with the same
-file in each candidate release's sources artifact. A release that holds them all is a released input. It is
-recorded as that, and never as a build of the revision: the record says it supports claims about the released
-classes whose sources are the revision's changed files, and nothing about the revision's build, its other modules
-or its tests. A candidate may be a release's several modules (`sources` as a list), and each file is then matched
-in whichever holds it. Where no release holds them all, the job fails, the case is withheld, and the record says
+file in each candidate release's sources artifact, at its own path in the artifact and never by its bare name. A
+release that holds them all, no longer holds a file the revision deleted, and has a JAR on this machine to pin by
+its digest is a released input: the JAR is the input, so a release whose sources match and whose JAR is not here
+is none (`no-jar`). It is recorded as that, and never as a build of the revision: the record says it supports
+claims about the released classes whose sources are the revision's changed files, and nothing about the
+revision's build, its other modules or its tests. The evidence says how the files were chosen (`chosen`): by the
+revision's own diff, or by the request's own list, and then how many main source files the revision changed and
+which of them the list leaves out, which the record repeats under what may not be relied on. A candidate may be a
+release's several modules (`sources` as a list), and each file is then matched in whichever holds it. A JAR's
+signature (`.asc` beside it) is checked as a revision's is: one that fails blocks the lock
+(`signature-failed`), and such a release is not used on anyone's judgment. Where no release holds the files, the
+job fails, the case is withheld, and the record says
 how near each candidate came (S16 of the Spring Boot batch: 3 of 11 files in the release after its landing).
 Using the nearest release all the same, with the pin's own changed files compiled against it, is the agent's
 judgment call, recorded as that: it is then evidence about those files beside that release's other classes, and
@@ -462,13 +493,18 @@ notes. It has five sections, always, so that the proof work starts from the same
 ready, at which level, by which receipt; what was withheld, and why; the judgment calls, and by whom; what a
 domain agent may and may not rely on. `setup.py record` writes it whole from the request, the lock, the queue's
 view and the receipts, so it is written again rather than edited, and `single_run.py notes` refuses one that
-lacks a section. What stays the agent's is in its fourth section, each call with its reason (`setup.py judge`):
+lacks a section (and a page that has only the free-form notes of earlier setups). A task is ready by a receipt
+that shows it: its resolution job's own output where the queue has one, for this operation, at the level asked,
+with an offline run that passed and the bundle it ran on. A file that only says `ready` is withheld as
+`not-a-receipt`. Free text (a judgment, who asked, for want of what) is kept as one line, so that none of it
+reads as a heading of the page. What stays the agent's is in its fourth section, each call with its reason (`setup.py judge`):
 which build configuration to try, whether to fall back to released inputs and on what evidence, whether a
 receipt's level is enough for the claims, and when to stop and report.
 
 **Mid-proof,** a domain agent says the case, the task and what it is missing (`setup.py add`), and writes the
 tasks again. A task that is ready is the same request and nothing of it is asked again; the new one is one more
-operation, one more job that waits, and one resolution. A job of the agent's own waits for it with
+operation, one more job that waits, and one resolution. A task of a name the case already has is refused unless
+`--replace` says it takes the other's place. A job of the agent's own waits for it with
 `--needs-readiness OPERATION`. Who asked, and for want of what, is in the record and is not part of the request's
 identity.
 
@@ -476,8 +512,15 @@ identity.
 readiness: a receipt does. It allows no source and approves no stand-in. It does not resolve a pull request on
 its host. It verifies no signature of a Maven artifact fetched through the door: the door verifies by the
 repository's checksum, and a `.asc` is checked only for a released input that names its JAR. A tool tree the
-machine holds unpacked is pinned by its tree's digest, which is not the distribution's unless the archive is held
-too.
+machine holds unpacked is pinned by its tree's digest, which is the distribution's only where the archive is held
+too and was compared.
+
+**What holds by a check, and not by a lock.** `sources allow` and `sources replace` ask whether a person is at a
+terminal (`person_at_terminal`: a terminal on both ends, and none of the marks a session puts on the commands it
+runs). That stops an agent's slip and not an agent that means to pass: a process that gives itself a terminal and
+drops the marks is taken for a person. The same is true of a job's step run by hand with a job's name set. What
+makes either visible is that grants are kept in a file with who and when, and that a lock is composed only from
+outputs a job's result recorded.
 
 ## A batch from a manifest
 

@@ -276,7 +276,120 @@ commit that holds them (`wkmtyptxlqrv`):
 |---|---|
 | `20261128-192124-a-real-gradle-build-resolves-behind-a-re` (gate 1 on a real Gradle build) | passed, 24 of 24 checks |
 | `20261128-192125-pilot-of-the-setup-sample-one-s-case-fro` (the pilot again) | passed, 22 of 22 checks. S03 from its pins: ready after one fetch run (186.0 s) and one offline run (177.5 s), 92 tests executed in the offline run, its job passed. S46 from the first pass's state: ready after one of each (140.1 s and 138.1 s), its job failed on the transplant alone, as on 2026-11-27. S16 withheld. Each run's work tree thrown away, both doors shown by a probe, two processes and no socket of the host's in sight; 923 questions put upstream for S03 and 6 for S46, none outside the machine |
-| `20261128-192124-s48-with-no-copy-in-its-reads-a-maven-pl` (gate 2, S48) | running when this was written |
+| `20261128-192124-s48-with-no-copy-in-its-reads-a-maven-pl` (gate 2, S48) | passed, 28 of 28 checks: the door was asked 10,932 times for 2,008 paths, served 1,725 from the base and 241 from the stand-in, none unverified, and 42 no repository had; upstream was asked 326 questions, each absent path once |
+
+## The review at the end
+
+One review by fresh readers, once, at the end, as the brief asks and as the user chose ("once, at the end").
+Two readers, each with no part in the work and none of this page's conclusions: the first on the setup tool,
+while the acceptance sample ran; the second on the whole line, after the sample's numbers were written.
+
+### The first reader: the setup tool
+
+It was given the brief, [`jobs/setup.py`](../../jobs/setup.py), the skill, the lock's schema and the tests, and a
+scratch copy to experiment on. It came back with thirteen findings, most of them shown by an experiment it ran
+(three scripts on the scratch copy, one of them through the pipeline in a throwaway repository), a list of
+tests that guarded nothing, found by a mutation pass of its own, and the places where a page said something
+the code did not do. The sample's own job ran on the code as it was before these fixes (commit
+`znqlznvkzrnr`): what of its numbers they could change is said under *Gate 4*.
+
+| # | What the reader found | What was done | Left as a limit |
+|---|---|---|---|
+| 1 | **"Pin again" did nothing.** The pin job's id came from the request's path and date, so a request put right was "already there with the same work", and the lock went on being composed from the first job's output. | The job's step names the digest of what the request asks to have pinned. A request whose inputs changed is other work and gets another job, which supersedes the first; `lock`, `tasks` and `record` refuse the pins of a request as it was, and say to pin again. One more task is the same pin. A job whose request was edited after it was written pins nothing. | none |
+| 2 | **A released input could say more than was matched.** The request's own list of files replaced the revision's diff with no mark in the evidence, so one file of eleven read as "the revision's changed files". A file the revision deleted was not looked at. A release with no JAR on the machine was a released input all the same. A file was found by its bare name, which another package's file may have. | The evidence says how the files were chosen, how many main source files the revision changed and which a list leaves out, and the record repeats it under what may not be relied on. A deleted file matches only where the release no longer has it. No JAR here is `no-jar`, and a request names one for each candidate. A file is matched at its own path in the artifact. A revision that changed no main source file has no released input. | a request may still name the files; it is then said, each time |
+| 3 | **The record took any file at a receipt's place that said `ready`,** another operation's receipt included, and read it from the working copy before anything else. | A receipt shows its operation ready or the task is withheld as `not-a-receipt`: its key, its level, an offline run that passed, the bundle. It is read from the resolution job's own output first, held to the digest the job's result recorded. | a store on the machine is still read where the queue knows no resolution job for the request |
+| 4 | **The lock, and the pin job's output, were trusted as the working copy had them.** Either could be edited between the job and the next command, and a lock edited to say `pinned` gave tasks. | An output is read against the digest its job's result recorded for it, wherever it lies. `tasks` and `record` compose the lock again and refuse one on file that differs. | none |
+| 5 | **An OpenPGP signature that could not be read did not block.** A `.asc` that is no signature, or one cut short, gave no verdict and was recorded as not checked. | A signature that is there and gets no verdict has failed, and blocks. Only a key that is not held is `not-checked`. | none |
+| 6 | **An operation named lock entries it was not held to.** A request that pinned the same path itself by another digest ran on that; a distribution with neither a place in the view nor a tree was named as used and reached no task; a tree read unpacked was held to its own digest and called the distribution. | The clash is refused, and so is a file given in no form. Where the machine holds the archive the pin job unpacks it and compares the trees, and a difference blocks; where it holds none, the lock and the record say the tree was not compared. | a task is tied to its revisions by their commit ids: the mirror is declared and not held to a digest, since it gains refs |
+| 7 | **A pull request link of another repository** gave that number's ref in this mirror, which is something else. | A link that is not of the case's source is refused before anything is written. | a source with no `url` cannot be compared |
+| 8 | **The pin job's online clone followed a redirect** to a host nobody had authorised. | Git asks the authorised address alone (`http.followRedirects=false`). | none |
+| 9 | **What only a job does, and what only a person does, held by convention.** `setup.py pin --run` from a session's shell did the pin's work inline, with sources named by a variable the caller set. The check for a person had no test of either half. | A `--run` form refuses where the runner names no job. What the machine may fetch from is read from its settings. The person's check has a test of each half, and the person's own commands are tested as they run. | both are checks against a slip and not locks: a process that names a job, or gives itself a terminal and drops the session's marks, passes. Said in [`jobs/README.md`](../../jobs/README.md#setup-as-a-tool) |
+| 10 | **A request could name what the tool then mishandled:** a folder outside the setup's own (the pipeline's results among them), an address git takes for a command, a digest of the wrong length, a checksum file that is some other file, a step with nothing to run, a test count of zero, an output that climbs out of the task's folder. | Each is said by `check` before anything is written, and a checksum that is no digest pins nothing. | none |
+| 11 | **B7 was fixed only for a request that asked.** A revision whose wrapper the build does not pin went unremarked unless the request named the distribution as a tool. | Every revision says what its wrapper would download and which tool of the lock pins it; where none does, the record says that a task which lets the wrapper run takes whatever it is given. | it is said, and not refused: a task need not use the wrapper |
+| 12 | **Free text could rewrite the record.** A judgment or a mid-proof ask with a heading in it became a section of the page, and `add` with a name the case had put the new task over the old one silently. | Free text is one line of its section. A second task of a name is refused unless `--replace` says so. | none |
+| 13 | **`single_run.py notes` still handed over the free-form notes of earlier setups,** so a setup that wrote no record passed. | It takes the record alone, and says what writes it. | none |
+
+**The tests it found guarding nothing,** each now a control that fails without its guard: a task with no receipt
+is not ready; `lock`, `record`, `add` and `judge` fetch nothing (the test looked only before the pin job); a JAR
+whose signature fails; a tag whose signature fails; a release with no file to match; each half of the person's
+check; the person's own path through `sources replace` (the test called the function under it); and "the gone
+repository is never asked", which named a host that could not have been seen being asked, and now names one
+that can.
+
+**Where a page disagreed with the code:** `single_run.py` said the setup agent "fetches, pins, verifies and
+builds"; the README did not say a candidate needs its JAR; the request's keys were in no one place (they are
+now listed at the top of `jobs/setup.py`); the schema's states of a signature did not say which block. Each
+is put right.
+
+**The controls, with their guards taken out,** as before: 56 guards, each control passing as it is and failing
+without its guard (59 of 59 runs).
+
+| The guard | In | The control | Without the guard |
+|---|---|---|---|
+| the pin job's work names the digest of the request's inputs (finding 1) | `jobs/setup.py` | `test_a_request_whose_inputs_changed_is_pinned_by_another_job_and_one_tha` | passed, then failed |
+| the pin job's work names the digest of the request's inputs (finding 1) | `jobs/setup.py` | `test_a_pin_that_is_blocked_fails_its_job_and_the_lock_and_the_record_say` | passed, then failed |
+| a lock is not composed from the pins of a request as it was (finding 1) | `jobs/setup.py` | `test_a_pin_that_is_blocked_fails_its_job_and_the_lock_and_the_record_say` | passed, then failed |
+| a job pins the inputs it was written for, and no others (finding 1) | `jobs/setup.py` | `test_a_run_form_is_a_jobs_step_for_the_inputs_it_was_written_for_and_a_s` | passed, then failed |
+| a release with no JAR here is no released input (finding 2) | `jobs/setup.py` | `test_a_release_whose_sources_hold_the_changed_files_byte_for_byte_is_a_r` | passed, then failed |
+| a request names a JAR for each candidate (finding 2) | `jobs/setup.py` | `test_what_a_request_names_is_held_to_its_shape_a_folder_a_digest_a_path_` | passed, then failed |
+| a request names a JAR for each candidate (finding 2) | `jobs/setup.py` | `test_a_release_whose_sources_hold_the_changed_files_byte_for_byte_is_a_r` | passed, then failed |
+| a file the revision deleted matches only where the release no longer has it (finding 2) | `jobs/setup.py` | `test_a_release_whose_sources_hold_the_changed_files_byte_for_byte_is_a_r` | passed, then failed |
+| a file the revision deleted is one of the files matched (finding 2) | `jobs/setup.py` | `test_a_release_whose_sources_hold_the_changed_files_byte_for_byte_is_a_r` | passed, then failed |
+| every file must match, not one (finding 2) | `jobs/setup.py` | `test_a_release_whose_sources_hold_the_changed_files_byte_for_byte_is_a_r` | passed, then failed |
+| a revision that changed no main source file has no released input (finding 2) | `jobs/setup.py` | `test_a_release_whose_sources_hold_the_changed_files_byte_for_byte_is_a_r` | passed, then failed |
+| the evidence says which changed files a request's own list leaves out (finding 2) | `jobs/setup.py` | `test_a_release_whose_sources_hold_the_changed_files_byte_for_byte_is_a_r` | passed, then failed |
+| the record says when the files were the request's choice (finding 2) | `jobs/setup.py` | `test_a_release_whose_sources_hold_the_changed_files_byte_for_byte_is_a_r` | passed, then failed |
+| the record says when no signature of a JAR was verified (finding 2) | `jobs/setup.py` | `test_a_release_whose_sources_hold_the_changed_files_byte_for_byte_is_a_r` | passed, then failed |
+| a file is looked for at its own path, never by its bare name (finding 2) | `jobs/setup.py` | `test_a_file_of_a_release_is_looked_for_at_its_own_path_and_never_by_its_` | passed, then failed |
+| a JAR whose signature fails is not a released input (finding 2) | `jobs/setup.py` | `test_a_signature_that_is_there_and_cannot_be_read_blocks_as_one_that_fai` | passed, then failed |
+| a job that found a signature failing hands over no entry (finding 2) | `jobs/setup.py` | `test_a_signature_that_is_there_and_cannot_be_read_blocks_as_one_that_fai` | passed, then failed |
+| a released candidate whose signature fails blocks the lock (finding 2) | `jobs/setup.py` | `test_a_signature_that_is_there_and_cannot_be_read_blocks_as_one_that_fai` | passed, then failed |
+| a receipt is this operation's (finding 3) | `jobs/setup.py` | `test_the_record_has_its_five_sections_whatever_happened_and_a_page_takes` | passed, then failed |
+| a receipt is at the level asked (finding 3) | `jobs/setup.py` | `test_the_record_has_its_five_sections_whatever_happened_and_a_page_takes` | passed, then failed |
+| a receipt records an offline run that passed (finding 3) | `jobs/setup.py` | `test_the_record_has_its_five_sections_whatever_happened_and_a_page_takes` | passed, then failed |
+| a receipt names its bundle (finding 3) | `jobs/setup.py` | `test_the_record_has_its_five_sections_whatever_happened_and_a_page_takes` | passed, then failed |
+| a file that says ready is held to what a receipt shows (finding 3) | `jobs/setup.py` | `test_the_record_has_its_five_sections_whatever_happened_and_a_page_takes` | passed, then failed |
+| a job's output is held to the digest its result recorded (finding 4) | `jobs/setup.py` | `test_one_request_is_a_pin_job_a_lock_a_task_made_ready_and_a_record_and_` | passed, then failed |
+| a lock on file is the one the outputs compose now (finding 4) | `jobs/setup.py` | `test_one_request_is_a_pin_job_a_lock_a_task_made_ready_and_a_record_and_` | passed, then failed |
+| a signature gpgv gives no verdict on fails (finding 5) | `jobs/setup.py` | `test_a_signature_that_is_there_and_cannot_be_read_blocks_as_one_that_fai` | passed, then failed |
+| a tag whose signature fails blocks the pin (finding 5) | `jobs/setup.py` | `test_a_signature_that_is_there_and_cannot_be_read_blocks_as_one_that_fai` | passed, then failed |
+| a file a task is given in no form is not an input (finding 6) | `jobs/setup.py` | `test_an_operation_is_held_to_the_lock_entries_it_names` | passed, then failed |
+| the request does not pin the lock's path by another digest (finding 6) | `jobs/setup.py` | `test_an_operation_is_held_to_the_lock_entries_it_names` | passed, then failed |
+| a tree that is not what the pinned archive unpacks to blocks the pin (finding 6) | `jobs/setup.py` | `test_an_unpacked_tree_is_the_distribution_only_when_the_pinned_archive_u` | passed, then failed |
+| a tree nobody compared is said not to have been (finding 6) | `jobs/setup.py` | `test_an_unpacked_tree_is_the_distribution_only_when_the_pinned_archive_u` | passed, then failed |
+| an archive that holds links is not unpacked (finding 6) | `jobs/setup.py` | `test_an_unpacked_tree_is_the_distribution_only_when_the_pinned_archive_u` | passed, then failed |
+| a pull request is of its source's own repository (finding 7) | `jobs/setup.py` | `test_what_a_request_names_is_held_to_its_shape_a_folder_a_digest_a_path_` | passed, then failed |
+| a git host's redirect is not followed (finding 8) | `jobs/setup.py` | `test_a_git_host_that_answers_with_a_redirect_is_not_followed_to_an_addre` | passed, then failed |
+| the folder is the setup's own (finding 10) | `jobs/setup.py` | `test_what_a_request_names_is_held_to_its_shape_a_folder_a_digest_a_path_` | passed, then failed |
+| the folder is none of the pipeline's (finding 10) | `jobs/setup.py` | `test_what_a_request_names_is_held_to_its_shape_a_folder_a_digest_a_path_` | passed, then failed |
+| a source's url is an address git takes for one (finding 10) | `jobs/setup.py` | `test_what_a_request_names_is_held_to_its_shape_a_folder_a_digest_a_path_` | passed, then failed |
+| a digest has its length (finding 10) | `jobs/setup.py` | `test_what_a_request_names_is_held_to_its_shape_a_folder_a_digest_a_path_` | passed, then failed |
+| a tool's paths are whole paths (finding 10) | `jobs/setup.py` | `test_what_a_request_names_is_held_to_its_shape_a_folder_a_digest_a_path_` | passed, then failed |
+| wrapperOf names a source and a commit (finding 10) | `jobs/setup.py` | `test_what_a_request_names_is_held_to_its_shape_a_folder_a_digest_a_path_` | passed, then failed |
+| a step says what it runs (finding 10) | `jobs/setup.py` | `test_what_a_request_names_is_held_to_its_shape_a_folder_a_digest_a_path_` | passed, then failed |
+| tests-run counts at least one test (finding 10) | `jobs/setup.py` | `test_what_a_request_names_is_held_to_its_shape_a_folder_a_digest_a_path_` | passed, then failed |
+| a task's outputs stay inside its folder (finding 10) | `jobs/setup.py` | `test_what_a_request_names_is_held_to_its_shape_a_folder_a_digest_a_path_` | passed, then failed |
+| released.files are paths of the repository (finding 10) | `jobs/setup.py` | `test_what_a_request_names_is_held_to_its_shape_a_folder_a_digest_a_path_` | passed, then failed |
+| a kept checksum is a digest (finding 10) | `jobs/setup.py` | `test_what_blocks_a_pin_a_revision_the_mirror_lacks_a_file_that_is_not_it` | passed, then failed |
+| an answer at a checksum's address is a digest (finding 10) | `jobs/setup.py` | `test_what_blocks_a_pin_a_revision_the_mirror_lacks_a_file_that_is_not_it` | passed, then failed |
+| a --run form is a job's step (finding 9) | `jobs/setup.py` | `test_a_run_form_is_a_jobs_step_for_the_inputs_it_was_written_for_and_a_s` | passed, then failed |
+| a --run form is a job's step (finding 9) | `jobs/setup.py` | `test_one_request_is_a_pin_job_a_lock_a_task_made_ready_and_a_record_and_` | passed, then failed |
+| what the machine may fetch from is its settings' to say (finding 9) | `jobs/setup.py` | `test_what_the_machine_may_fetch_from_is_read_from_the_runners_settings_a` | passed, then failed |
+| a person is at a terminal (finding 9) | `jobs/pipeline.py` | `test_a_person_is_at_a_terminal_and_an_agents_shell_is_told_from_one_by_e` | passed, then failed |
+| a session's marks are not a person's (finding 9) | `jobs/pipeline.py` | `test_a_person_is_at_a_terminal_and_an_agents_shell_is_told_from_one_by_e` | passed, then failed |
+| a repository does not stand in for itself (the person's command) (finding 9) | `jobs/pipeline.py` | `test_a_repository_that_is_gone_is_asked_for_at_the_stand_in_a_person_app` | passed, then failed |
+| a stand-in is a URL that can be a source (the person's command) (finding 9) | `jobs/pipeline.py` | `test_a_repository_that_is_gone_is_asked_for_at_the_stand_in_a_person_app` | passed, then failed |
+| what cannot be a source is refused to a person too (finding 9) | `jobs/pipeline.py` | `test_a_request_for_a_source_the_machine_has_not_allowed_waits_for_a_pers` | passed, then failed |
+| a wrapper nothing pins is said in the record (finding 11) | `jobs/setup.py` | `test_revisions_in_the_mirror_a_tree_by_its_digest_and_a_wrappers_distrib` | passed, then failed |
+| free text is one line of its section (finding 12) | `jobs/setup.py` | `test_free_text_stays_one_line_of_its_section_and_a_task_nobody_resolved_` | passed, then failed |
+| a task of a name the case has is not put over the other unasked (finding 12) | `jobs/setup.py` | `test_one_request_is_a_pin_job_a_lock_a_task_made_ready_and_a_record_and_` | passed, then failed |
+| a task is one object (finding 12) | `jobs/setup.py` | `test_one_request_is_a_pin_job_a_lock_a_task_made_ready_and_a_record_and_` | passed, then failed |
+| the free-form notes of earlier setups are not handed over (finding 13) | `llm-dlc/tools/single_run.py` | `test_a_setup_phase_runs_the_templates_texts_on_opus_and_puts_its_notes_i` | passed, then failed |
+
+**What the fixes did to the lock.** `request.sha256` (the whole request's digest, which changed with every task
+added) is now `request.inputs`; a released input's evidence has `chosen`; a revision has `wrapper`; an unpacked
+tree says whether it was compared. The schema follows. A lock composed before this commit is refused by `tasks`
+with what to do: compose it again.
 
 ## What of setup is not built
 

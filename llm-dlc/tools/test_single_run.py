@@ -624,6 +624,12 @@ class SingleRunTest(unittest.TestCase):
         status, _, err = self.tool("notes", "prep", ok=False)
         self.assertIn("has not written it", err)
         record = self.root / "llm-dlc/loops/brief-setup.md"
+        # The free-form notes of setups before 2026-11-28 are not a record: with those alone, nothing is handed over.
+        record.write_text("# Setup\n\nDetail.\n\n## Setup Agent Notes\n\n- Everything is ready, trust me.\n")
+        status, _, err = self.tool("notes", "prep", ok=False)
+        self.assertEqual(status, 1)
+        self.assertIn("has the free-form `## Setup Agent Notes` of setups before 2026-11-28 and no `## Setup record`", err)
+        self.assertEqual((self.root / "notes/brief.md").read_text(), "# The made-up thing\n\nIt should work.\n")
         whole = "## Setup record\n\n" + "\n\n".join(f"### {title}\n\n- Everything is cached." for title in single_run.SETUP_SECTIONS)
         record.write_text("# Setup\n\nDetail.\n\n" + whole.replace("### What was withheld, and why\n\n- Everything is cached.\n\n", "") + "\n")
         status, _, err = self.tool("notes", "prep", ok=False)
