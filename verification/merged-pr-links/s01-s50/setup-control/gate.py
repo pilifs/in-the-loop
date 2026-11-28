@@ -73,9 +73,17 @@ def mirror(cache: Path, dest: Path, everything: bool = False) -> dict:
                 made["misfiled"].append(str(path.relative_to(files)))
                 continue
             link = folder / path.name
-            if not link.is_symlink():
+            try:
                 link.symlink_to(path)
-            (folder / (path.name + ".sha1")).write_text(sha1 + "\n")
+            except FileExistsError:
+                pass                       # laid already: by an earlier run, or by a gate at work beside this one
+            beside = folder / (path.name + ".sha1")
+            if not beside.is_file() or beside.read_text() != sha1 + "\n":
+                # Whole or not there: another gate may be reading this folder as its repository now, and a
+                # checksum caught half written is a digest mismatch (two gates built it at once on 2026-11-28).
+                half = folder / f".{path.name}.sha1.{os.getpid()}"
+                half.write_text(sha1 + "\n")
+                os.replace(half, beside)
             made["files"] += 1
             made["bytes"] += path.stat().st_size
     return made
