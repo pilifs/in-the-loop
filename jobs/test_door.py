@@ -72,6 +72,8 @@ def unreachable(address):
 
 
 mode = sys.argv[1]
+if os.environ.get("FIXTURE_LINGER") and os.environ.get("ITL_READINESS_PHASE") == "fetch":
+    __import__("time").sleep(float(os.environ["FIXTURE_LINGER"]))      # a fetch run that takes a while
 if cache.exists():
     sys.exit(print("this tool's cache outlived a start: its home is not empty") or 10)
 if not unreachable(("127.0.0.1", int(os.environ["REPOSITORY_PORT"]))) or not unreachable(("1.1.1.1", 443)):
@@ -306,6 +308,33 @@ class BehindADoor(fixture.NestedBuild):
         self.assertEqual(sorted(a["url"] for a in listed), sorted(self.url + p[3:] for p in NESTED))
         self.assertTrue(all(a["outcome"] == "fetched" and a["bytes"] > 0 and "seconds" in a for a in listed))
         self.assertTrue((self.dir / "fetch-queue.lock").exists())
+
+    def test_fetch_slots_are_how_many_fetch_runs_that_may_ask_outside_go_on_at_once(self):
+        """Review finding B13: a slot was a whole job in one runner's scheduler. It is a fetch run, for the machine."""
+        import threading
+        import time
+
+        def two_at_once(slots):
+            store = readiness.Store(self.dir / f"store-{slots}")
+            receipts = {}
+
+            def one(name):
+                operation = self.operation(door={}, task=self.task(FIXTURE_LINGER=1.5), consumer=name)
+                operation["describes"] = {**operation["describes"], "module": name}       # two requests, not one asked twice
+                receipts[name] = readiness.resolve(operation, store, self.cwd, self.dir / f"work-{slots}-{name}", [self.url], by={"job": name})
+            with self.as_outside(slots=slots):
+                threads = [threading.Thread(target=one, args=(name,)) for name in ("first", "second")]
+                for t in threads:
+                    t.start()
+                    time.sleep(0.3)
+                for t in threads:
+                    t.join()
+            self.assertEqual({r["state"] for r in receipts.values()}, {"ready"}, [r.get("why") for r in receipts.values()])
+            return sorted((r["fetchRun"]["slot"]["slot"], r["fetchRun"]["slot"]["of"], r["fetchRun"]["slot"]["waitedSeconds"] >= 1) for r in receipts.values())
+        self.assertEqual(two_at_once(1), [(1, 1, False), (1, 1, True)])       # the second waited for the first one's fetch run to end
+        self.assertEqual(two_at_once(2), [(1, 2, False), (2, 2, False)])      # side by side
+        # A fetch run whose every source is on the machine takes none.
+        self.assertIsNone(self.resolve(self.operation(door={}, task=self.task()))["fetchRun"]["slot"])
 
     def test_what_the_base_holds_is_served_as_it_is_and_only_the_rest_is_fetched_and_staged(self):
         pom = (self.repository / "g/stage-one/1.0/stage-one-1.0.pom").read_bytes()

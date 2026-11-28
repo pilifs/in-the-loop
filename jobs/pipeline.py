@@ -137,9 +137,11 @@ DEFAULTS = {
         "log_max_bytes": "2M",        # longer logs are kept in full locally and as head and tail in the result
         "poll_seconds": 30,
         "link": [],                   # paths outside git linked into every export (none by default)
-        # Fetching. A job whose step is declared `network: fetch` (a resolution job) runs only where the runner
-        # names the sources it may fetch from, and at most fetch_slots downloads' worth of such jobs run at once
-        # (a job counts its resources.fetch, 1 by default): fetch-bound work is admitted apart from CPU and memory.
+        # Fetching. A job whose step is declared `network: fetch` is a resolution job, whose fetcher asks only a
+        # mirror on the machine and the outside sources named here. fetch_slots is how many fetch runs that may ask
+        # a repository outside the machine go on at once, on the whole machine: the resolver takes one for as long
+        # as such a run lasts (jobs/readiness.py, fetch_slot), whichever runner, checkout or store it works for.
+        # The scheduler does not count them: a resolution job spends most of its life offline.
         "fetch_allow": [],            # URL prefixes; empty: this runner fetches nothing
         "fetch_slots": 10,
         # How a resolution asks a repository outside the machine (jobs/readiness.py, FETCH_RULE): every request waits
@@ -156,6 +158,7 @@ DEFAULTS = {
 }
 
 STATUS_ORDER = ["error", "out-of-memory", "timeout", "failed", "cancelled", "passed"]
+STOPPED = "the runner was stopped"      # why a step was not started: its job is cancelled, and runs again
 
 MAX_SIGNALS = 100   # the verdict lines a step's record carries; every one is counted
 
@@ -765,12 +768,9 @@ def offline():
     return _OFFLINE[0]
 
 
-def fetch_slots_of(job) -> int:
-    """How many fetch slots a job holds while it runs: its resources.fetch (1 by default) when a step of it
-    fetches, else none."""
-    if not any(step_network(job, s) == "fetch" for s in job.get("steps") or []):
-        return 0
-    return int((job.get("resources") or {}).get("fetch") or 1)
+def fetches(job) -> bool:
+    """Whether a step of the job is declared to fetch (a resolution job's)."""
+    return any(step_network(job, s) == "fetch" for s in job.get("steps") or [])
 
 
 def plan(job, config):
@@ -791,20 +791,17 @@ def plan(job, config):
         reasons.append(f"needs {fmt_bytes(limit)}, more than the runner's whole budget of {fmt_bytes(runner['memory'])}")
     if cpus > runner["cpus"]:
         reasons.append(f"needs {cpus:g} CPUs, and the runner has {runner['cpus']:g}")
-    fetch = fetch_slots_of(job)
     # A resolution job's fetcher authorises each address itself, and a mirror on this machine needs no permission
     # (jobs/readiness.py, authorise): it can run where no outside source is allowed. Any other job with a fetch step
     # has the host's network, and runs only where the machine allows fetching at all.
-    if fetch and not runner["fetch_allow"] and workload_name(job) != "resolution":
+    if fetches(job) and not runner["fetch_allow"] and workload_name(job) != "resolution":
         reasons.append("a step of it fetches, and this runner is authorised to fetch from nowhere (its fetch_allow is empty)")
-    if fetch > runner["fetch_slots"]:
-        reasons.append(f"it fetches {fetch} at once, and this runner has {runner['fetch_slots']} fetch slot(s)")
     if workload_of(job) is None:
         reasons.append(f"its workload {workload_name(job)!r} has no adapter in this checkout (jobs/workloads/{workload_name(job)}.py)")
     if any(step_network(job, s) == "none" for s in job.get("steps") or []) and not offline()["enforced"]:
         reasons.append(f"a step of it is to run with no network, and this machine cannot take the network away ({offline().get('why')})")
     return {"cpus": cpus, "memoryEstimate": estimate, "memoryLimit": limit, "durationEstimate": duration,
-            "timeout": timeout, "fetch": fetch, "cannotRun": reasons}
+            "timeout": timeout, "cannotRun": reasons}
 
 
 def mem_available():
@@ -1242,14 +1239,11 @@ class Runner:
             self.said = document
             write_json(self.state / "scheduling.json", {"schema": "itl-job-scheduling/v1", "at": iso(now()), **document})
 
-    def fits(self, cpus, memory, fetch=0):
+    def fits(self, cpus, memory):
         used_cpus = sum(r["cpus"] for r in self.running.values())
         used_memory = sum(r["memory"] for r in self.running.values())
         if len(self.running) >= self.runner["workers"]:
             return "all workers busy"
-        used_fetch = sum(r["plan"].get("fetch", 0) for r in self.running.values())
-        if fetch and used_fetch + fetch > self.runner["fetch_slots"]:
-            return f"{used_fetch} of {self.runner['fetch_slots']} fetch slot(s) in use"
         if used_cpus + cpus > self.runner["cpus"] + 1e-9:
             return f"{used_cpus:g} of {self.runner['cpus']:g} CPUs in use"
         if used_memory + memory > self.runner["memory"]:
@@ -1383,8 +1377,8 @@ class Runner:
                 self.run_steps(job, work, run_dir, result, entry)
                 self.collect_outputs(job, work, source, run_dir, result)
         except Exception as e:  # anything the pipeline itself got wrong is an error, never a verdict
-            result["status"] = "error"
-            result["attention"].append(f"the pipeline failed: {type(e).__name__}: {e}")
+            result["status"], said = self.raised(e)
+            result["attention"].append(said)
         if entry.get("memoryStop"):
             self.memory_stopped(job_id, result, entry["memoryStop"])
         finished = now()
@@ -1438,6 +1432,15 @@ class Runner:
             self.finished.append(job_id)
         self.release(job_id)
         print(f"{job_id}: {result['summary']}", flush=True)
+
+    def raised(self, e) -> tuple[str, str]:
+        """What a job is when the pipeline failed around its preparation or its steps: an error, unless the runner
+        was being stopped. Then whatever was raised is the stop's doing as far as anyone can tell (an export or a
+        build of its own cut short), the job was not finished, and it is cancelled so that it runs again. Recorded
+        as an error it would never run again, and everything that needs it would be blocked."""
+        if self.stopping:
+            return "cancelled", f"{STOPPED} while the pipeline prepared or ran the job ({type(e).__name__}: {e}): it runs again"
+        return "error", f"the pipeline failed: {type(e).__name__}: {e}"
 
     def prepare(self, job, source, work, result, entry):
         work.mkdir(parents=True)  # the attempt's own: nothing was here
@@ -1560,7 +1563,7 @@ class Runner:
             log = run_dir / "logs" / f"{i}-{slug(name, 30)}.log"
             if (failed and job.get("stopOnFailure", True)) or self.stopping or entry.get("memoryStop"):
                 why = ("the runner stopped the job for the machine's memory" if entry.get("memoryStop") else
-                       "an earlier step failed" if failed else "the runner was stopped")
+                       "an earlier step failed" if failed and job.get("stopOnFailure", True) else STOPPED)
                 result["steps"].append({"index": i, "name": name, "run": spec["run"], "cwd": spec.get("cwd", "."),
                                         "status": "skipped", "why": why})
                 continue
@@ -1697,7 +1700,13 @@ class Runner:
         steps = [s for s in result["steps"] if s.get("index", 0) > 0]
         if result["status"] is None:
             statuses = [s["status"] for s in steps if s["status"] != "skipped"]
-            result["status"] = min(statuses or ["error"], key=STATUS_ORDER.index)
+            if any(s["status"] == "skipped" and s.get("why") == STOPPED for s in steps):
+                # The runner was stopped before the job had run every step: before its first, or between two. What
+                # ran is not the job's result (one step that passed is not a passed job, and no step is no error):
+                # it is cancelled, and runs again.
+                result["status"] = "cancelled"
+            else:
+                result["status"] = min(statuses or ["error"], key=STATUS_ORDER.index)
         if "declared" not in result and job_outputs(job):   # it never got to its steps: nor to any output
             result["declared"] = [{**o, "state": "never-reached", "files": {}, "producer": None} for o in job_outputs(job)]
         # What it delivered is a question of its own. A job whose every process went as expected and which did
@@ -2340,7 +2349,7 @@ def cmd_run(args):
                 continue   # it holds nobody up: the jobs after it are looked at
             with runner.lock:
                 memory = runner.reservation(job, job_plan, source)
-                why = runner.fits(job_plan["cpus"], memory, job_plan["fetch"])
+                why = runner.fits(job_plan["cpus"], memory)
                 if why and not runner.running and not args.watch:
                     # Nothing of ours holds the room it waits for: only the rest of the machine does.
                     if job_id not in told:
@@ -3338,7 +3347,9 @@ def cmd_collect(args):
         write_json(config["runner"]["state_dir"] / "last-collect.json",
                    {"at": report["at"], "collected": [row["id"] for row in report["collected"]], "hooks": report["hooks"]})
     try:  # earlier failures' kept work directories whose originals have since been read back from the store
-        pruned = prune_workdirs(config["runner"]["state_dir"])
+        # Not where the runner is told to keep every one (keep_workdirs = "always"): that is said for a reason, and
+        # a collect is not the one to undo it. `pipeline.py prune` is a person's own word, and still removes them.
+        pruned = [] if config["runner"]["keep_workdirs"] == "always" else prune_workdirs(config["runner"]["state_dir"])
     except Exception as e:  # never fails a collect
         pruned = []
         print(f"(kept work directories not pruned: {e})", file=sys.stderr)

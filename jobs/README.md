@@ -142,7 +142,7 @@ resolution; another toolchain or profile is another key.
 under `readiness`, `unanswered` while no receipt is ready or withheld and no job is on its way. The watcher
 admits a **resolution job** for it by committing what `python3 jobs/pipeline.py resolve` writes
 ([`queue_keeping.py`](../llm-dlc/tools/queue_keeping.py) does it at each look), and that job runs through the same
-scheduler as any other, within the runner's fetch slots. Its fetcher asks only the outside sources the runner's
+scheduler as any other. Its fetcher asks only the outside sources the runner's
 settings allow (`fetch_allow`), and a mirror on the machine itself with no permission (below). Only a
 resolution job's steps are told those sources.
 
@@ -285,7 +285,10 @@ that needs one of them fails in both runs alike.
 (`[runner] fetch_allow = ["https://repo.maven.apache.org/maven2/"]` in the machine's `pipeline.toml`): which
 outside sources a machine fetches from is its owner's to say. With none, a job with a fetch step of its own is
 `unschedulable` and says so, and a resolution job still runs: its fetcher authorises each address itself.
-`fetch_slots` (ten) is how many fetching jobs run at once.
+`fetch_slots` (ten) is how many fetch runs that may ask a repository outside the machine go on at once, on the
+whole machine: the resolver takes one for as long as such a run lasts, whichever runner or checkout it works
+for, and the receipt says which and how long it waited (`fetchRun.slot`). A fetch run whose every source is on
+the machine takes none, and the scheduler does not count them: a resolution job spends most of its life offline.
 
 **A mirror on the machine itself needs no permission** (the user, 2026-11-28): a folder (`file://`) or a
 repository on the machine's loopback (`fetch_local`) is read by any operation that names it. The allow list is

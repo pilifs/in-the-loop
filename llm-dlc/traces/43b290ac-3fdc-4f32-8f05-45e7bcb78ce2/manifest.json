@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-11-27T15:13:41.381Z",
-  "ended": "2026-11-28T17:30:29.940Z",
-  "duration_seconds": 94609,
+  "ended": "2026-11-28T17:45:34.333Z",
+  "duration_seconds": 95513,
   "stats": {
     "turns": 50,
-    "api_calls": 1320,
-    "tool_calls": 1411,
+    "api_calls": 1346,
+    "tool_calls": 1438,
     "tool_errors": 19,
     "compactions": 9,
     "peak_context_tokens": 567323,
     "usage": {
-      "input_tokens": 2678,
-      "output_tokens": 2306867,
-      "cache_read_input_tokens": 412605834,
-      "cache_creation_input_tokens": 4828304
+      "input_tokens": 2730,
+      "output_tokens": 2361713,
+      "cache_read_input_tokens": 425871934,
+      "cache_creation_input_tokens": 4901165
     }
   },
   "tools": {
-    "Bash": 1205,
+    "Bash": 1230,
     "Read": 108,
-    "Write": 48,
+    "Write": 50,
     "Edit": 26,
     "AskUserQuestion": 7,
     "Agent": 3,
@@ -79,6 +79,8 @@
     "llm-dlc/tools/test_single_run.py",
     "verification/findings.md",
     "verification/merged-pr-links/s01-s50/door-gradle-module/compile.sh",
+    "verification/merged-pr-links/s01-s50/door-gradle-module/gate.py",
+    "verification/merged-pr-links/s01-s50/door-maven-war/gate.py",
     "verification/merged-pr-links/s01-s50/maven-war/readiness_gate.py",
     "verification/merged-pr-links/s01-s50/setup-control/case_task.sh",
     "verification/merged-pr-links/s01-s50/setup-control/gate.py",
@@ -227,24 +229,24 @@
     {
       "index": 9,
       "started": "2026-11-28T15:42:09.658Z",
-      "ended": "2026-11-28T17:30:29.940Z",
+      "ended": "2026-11-28T17:45:34.333Z",
       "turns": 4,
-      "api_calls": 69,
+      "api_calls": 95,
       "usage": {
-        "input_tokens": 142,
-        "output_tokens": 195804,
-        "cache_read_input_tokens": 20718157,
-        "cache_creation_input_tokens": 469372
+        "input_tokens": 194,
+        "output_tokens": 250650,
+        "cache_read_input_tokens": 33984257,
+        "cache_creation_input_tokens": 542233
       },
-      "peak_context_tokens": 481279
+      "peak_context_tokens": 554140
     }
   ],
   "log": {
-    "sha256": "940c3760c288a68641ee4c77a0c97e6011349a8ed41f790ee2bd392753b0d496",
-    "bytes": 37548098,
-    "lines": 13864,
-    "gzip_bytes": 6813741,
-    "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/940c3760c288a68641ee4c77a0c97e6011349a8ed41f790ee2bd392753b0d496.jsonl.gz"
+    "sha256": "d75fc3e03510dd9aa335726189478da4eba900474b181147764f58cf83944621",
+    "bytes": 38109284,
+    "lines": 14138,
+    "gzip_bytes": 6880237,
+    "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/d75fc3e03510dd9aa335726189478da4eba900474b181147764f58cf83944621.jsonl.gz"
   },
   "subagents": [
     {
@@ -739,20 +741,28 @@
       "log_sha256": "b03da5363eed4bd1ea0c3117f07b41448f237f7a755910e7cf5f92eea60787cf"
     },
     {
-      "change_id": "tmxqvpltkmpomzqtmnzznnnpnmxqwqzy",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "940c3760c288a68641ee4c77a0c97e6011349a8ed41f790ee2bd392753b0d496"
-    },
-    {
       "change_id": "xklmpowmnkrplkplskqppprskkkrwwwm",
       "commit_id": null,
       "immutable": false,
       "summary": "Give a resolution a fetch run behind a repository door, and prove readiness behind the same door closed",
       "body": "The brief (llm-dlc/loops/in-the-loop-setup-as-a-tool-brief.md, part B, gate 1): a resolution found what a task lacks by running it offline, one start of the build tool for every level of its dependency graph (eleven for one S case), and could not finish where the tool names one artifact a failure (a Maven plugin's closure). An operation may now have a door. Its task then runs once in the same clean sandbox with a repository door on loopback as the one thing that answers (jobs/door.py): the tool asks as it would online, and the door answers from what the base holds (door.held: a Maven-layout folder or a Gradle cache's file store, served as it is), from what is staged, and from the operation's repositories under the fetcher's own rules (a mirror on the machine with no permission, outside only allowed sources, every redirect checked, the machine's one queue), each file against its repository's checksum, pooled and staged. The listening socket is made inside the task's network namespace and handed out, so the task reaches the door and nothing else; a probe inside shows it.\n\nA departure from the brief's wording, for a reason found while building: the offline run that proves readiness does not read laid files by another route, it runs behind the same door, closed (no upstream, inside the task's namespace, answering from the base and what is staged). The brief proposed laying part of the bundle in the task's home for Maven. Spring Boot's own Maven (embedded 3.6.3) has no file transport, a Maven local repository names its metadata by repository id, and an offline Gradle keys what it has by the repository that supplied it: three ways for a build that resolved online to fail offline on the same files. Behind a closed door the tool asks what it asked in the fetch run and is answered from what was staged, so the proof replays the fetch run. Only that run decides readiness, as before. What a closed door could not serve is known by its path, and the repositories are asked for exactly that before the next round; when that brings nothing the log is read as without a door. A job that runs on the bundle gets the same closed door in each step (jobs/pipeline.py).\n\ndoor.tools says how the tool is pointed there: maven lays a settings.xml in the run's otherwise empty home with the door as the mirror of everything (so a Maven that another build starts reads it too); gradle makes the view's init script send every repository of the build, its settings and its plugin management to the door, ahead of the settings script, with no --offline. A source the machine may not ask is refused at the door and the resolution withheld as unauthorized-source with the address; a file that is not what its repository says is not served (digest-mismatch); a file with no checksum reaches the tool in the fetch run, is marked unverifiable and is never staged. A file a repository may change (an index of versions, a snapshot's file) is never pooled. A repository that is gone is asked for at its stand-in, where the machine has one (ITL_FETCH_REPLACE; the person's command for it comes with /run-setup). The receipt has the fetch run, each round's door, the phase that brought each file, how often the tool was started, and every path asked of an outside repository.\n\nVerified: jobs/test_door.py, 14 tests on stand-in tools in real sandboxes. The made-up nested build is ready after two starts where rounds take three; a tool that names one artifact a failure, with a closure of twenty, after two where rounds take twenty-one. Controls, each with nothing published: an outside source that is not allowed (refused, named, the repository never asked), a file whose checksum does not match, a tool that cannot reach the repository's own address from inside (it checks, in both runs), a fetch run that brings nothing after which the rounds go on, a file nothing vouches for, and a mirror that redirects the door to a host that is not allowed (review finding R7, for the door). Also: what the base holds is served and not fetched, outside requests are counted, listed and take their turn, Maven's settings are in the home in both runs. jobs/test_delayed_setup.py has one new test through the pipeline in a throwaway repository: a resolution job with a fetch run, and a consumer job whose step passes behind the closed door with no network. The 29 tests of jobs/test_readiness.py pass unchanged, and the tests the change selects, 38 of 38 Python test files. No real Gradle or Maven has run behind the door yet: that is the next commit's gate.",
       "log_sha256": "940c3760c288a68641ee4c77a0c97e6011349a8ed41f790ee2bd392753b0d496"
+    },
+    {
+      "change_id": "wqtuwoznuqqvmsrquxwssusvqwoqtznv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "d75fc3e03510dd9aa335726189478da4eba900474b181147764f58cf83944621"
+    },
+    {
+      "change_id": "yrvulqtzmqktqwqzxpxrswyxlwusklpm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix three review findings on the runner: a stopped runner's job is cancelled, kept work folders outlive a collect, and a fetch slot is a fetch run",
+      "body": "The review of 2026-11-28 left these open, and the brief for setup as a tool takes them with its first gate. Each has a test that fails before its fix.\n\nC9: a runner stopped between two steps left a job with one passed step and one never started, recorded as passed or failed; one stopped before the first step, or while the pipeline prepared the job, left an error. None of those runs again, and whatever needs the job is blocked. Now a job with a step that was not started because the runner was stopped is cancelled, whatever its other steps did, and so is one around which the pipeline raised while it was being stopped. A job that stopped itself at a failed step is still failed. Tests: verification/test_pipeline.py, on the runner's own finish and on what it makes of an exception.\n\nC14: keep_workdirs = always kept each work folder until the next collect, whose own prune removed it once its original was verified in the store. A collect no longer prunes where the runner is told to keep every one; a person's own prune still does. Test: verification/test_capture.py, with a sealed and verified original, beside the setting under which a collect does prune.\n\nB13: a fetch slot was a whole job in one runner's scheduler, so ten was out of reach with fewer workers, the schema said otherwise, and no test named fetch_slots. A slot is now a fetch run that may ask a repository outside the machine: the resolver takes one of the machine's slots for as long as such a run lasts, whichever runner or checkout it works for (readiness.fetch_slot, lock files beside the machine's fetch queue), and the receipt says which and how long it waited. A fetch run whose every source is on the machine takes none. The scheduler no longer counts a resolution job, which spends most of its life offline, and the requests of every fetch run still go one at a time. Tests: jobs/test_door.py (two fetch runs at once with one slot and with two; a local run takes none) and jobs/test_delayed_setup.py (the runner's setting reaches the resolver).\n\nVerified: the tests the change selects, 37 of 38 Python test files; the one that failed is the inventory of scripts under verification/, which names three gate scripts that are not in this commit and get their rows with the next. The results page of the jobs line marks B13, C9 and C14 fixed and R7's door test done.",
+      "log_sha256": "d75fc3e03510dd9aa335726189478da4eba900474b181147764f58cf83944621"
     }
   ],
   "logs": {
@@ -1024,6 +1034,12 @@
       "bytes": 24791079,
       "lines": 8790,
       "gzip_bytes": 4625738,
+      "url": null
+    },
+    "d75fc3e03510dd9aa335726189478da4eba900474b181147764f58cf83944621": {
+      "bytes": 38109284,
+      "lines": 14138,
+      "gzip_bytes": 6880237,
       "url": null
     },
     "e3a36ba00fd9f2f024cea7aab4e5c6ad1a685d2f5891b9ea83bd42f93ec1b130": {

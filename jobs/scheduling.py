@@ -12,7 +12,7 @@ A job that is in the queue and has not started is in one of these states, each w
     runs and no attempt is consumed. It stays blocked until the prerequisite is superseded by a job that passes.
   - `waiting`: a prerequisite has not finished, or a readiness receipt it needs is not there yet.
   - `deferred`: it could run, and the runner is holding it back for now: no room, a priority under the runner's
-    minimum, every fetch slot taken. Only a runner at work says this.
+    minimum. Only a runner at work says this.
   - `queued`: nothing stands in its way.
 
 A prerequisite on a job is satisfied by a passed result of that job or of any job that supersedes it, so a

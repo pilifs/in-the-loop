@@ -344,6 +344,8 @@ class DelayedSetup(unittest.TestCase):
         # One start behind the open door and one behind the closed one made it ready; what left the machine was counted.
         receipt = self.store.receipt(key)
         self.assertEqual((receipt["starts"], receipt["fetch"]["files"], receipt["fetch"]["outside"]["files"]), ({"fetchRun": 1, "offline": 1}, 5, 5))
+        # The repository counts as outside here: the fetch run took one of the machine's fetch slots, as many as the runner's settings say.
+        self.assertEqual((receipt["fetchRun"]["slot"]["slot"], receipt["fetchRun"]["slot"]["of"]), (1, 10))
         # The job's step: no network, an empty home with Maven's settings for the door, and the door closed beside it,
         # answering from the bundle. The repository was asked nothing after the resolution.
         result = self.staged(consumer)

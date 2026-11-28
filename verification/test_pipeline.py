@@ -1085,6 +1085,37 @@ class MemoryOrderTest(unittest.TestCase):
         self.assertIn("2 times now. Regroup: resubmit it with a higher --memory", " ".join(second["attention"]))
         self.assertNotIn("started at", repo.pipeline("run", "--rev", "HEAD", env=self.env).stdout, "it is done")
 
+    def test_a_job_a_stopped_runner_did_not_finish_is_cancelled_wherever_it_was(self):
+        """Review finding C9. A runner stopped between two steps left a job of one passed step and one never
+        started, recorded as passed or failed; one stopped before the first step, or while the pipeline prepared
+        the job, left an error. None of them runs again, and whatever needs the job is blocked."""
+        def finished(*steps):
+            rows = [{"index": i, "name": f"step {i}", "status": status, "exitCode": 0 if status == "passed" else 1 if status == "failed" else None,
+                     "signal": None, "expectExit": [0], "signalCounts": {}, "signals": [],
+                     **({"why": why} if why else {"wallSeconds": 1.0, "cpuSeconds": 0.5, "peakMemoryBytes": 1 << 20})}
+                    for i, (status, why) in enumerate(steps, 1)]
+            result = {"status": None, "attention": [], "steps": rows, "outputs": [],
+                      "limits": {"cpus": 1, "memoryLimitBytes": 1 << 30, "timeoutSeconds": 600}, "runner": {}}
+            pipeline.Runner.finish(None, {}, result, {"memoryEstimate": 1 << 30, "durationEstimate": 60})
+            return result["status"]
+        stopped = ("skipped", pipeline.STOPPED)
+        self.assertEqual(finished(("passed", None), stopped), "cancelled")                    # between two steps
+        self.assertEqual(finished(stopped, stopped), "cancelled")                             # before the first
+        self.assertEqual(finished(("failed", None), stopped), "cancelled")                    # a job that goes on after a failure, and was stopped
+        # A job that stopped itself at a failed step is failed, stopped runner or not; and one that ran every step is what its steps say.
+        self.assertEqual(finished(("failed", None), ("skipped", "an earlier step failed")), "failed")
+        self.assertEqual(finished(("passed", None), ("passed", None)), "passed")
+        # While the pipeline prepares the job (an export, a build of its own), a stop looks like anything: it is the stop's.
+        runner = pipeline.Runner.__new__(pipeline.Runner)
+        runner.stopping = True
+        status, said = runner.raised(RuntimeError("git archive: signal 15"))
+        self.assertEqual(status, "cancelled")
+        self.assertIn("the runner was stopped while the pipeline prepared or ran the job (RuntimeError: git archive: signal 15): it runs again", said)
+        runner.stopping = False
+        self.assertEqual(runner.raised(RuntimeError("no space left on device")), ("error", "the pipeline failed: RuntimeError: no space left on device"))
+        # And a cancelled job is one the queue takes again (jobs/scheduling.py).
+        self.assertEqual(pipeline.scheduling.Known({"j": {}}, {"j": "cancelled"}).outcome("j")["state"], "pending")
+
     def test_a_kill_at_the_machines_end_is_told_apart_from_one_at_the_jobs_own_limit(self):
         def attention(limit_ooms):
             step = {"index": 1, "name": "prove", "status": "out-of-memory", "exitCode": None, "signal": "SIGKILL",

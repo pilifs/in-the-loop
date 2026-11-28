@@ -582,9 +582,10 @@ class _EveryHop(HTTPRedirectHandler):
 # it is made for: a new one begins as the one before it ends, so that the number of files a build needs decides
 # how long fetching takes and never how many connections are open. `gap`: seconds between two requests to one
 # host. `warnFiles`, `warnBytes`: above either, a resolution says so and goes on. `local`: the hosts that are this
-# machine itself, which take no turn and are not counted. The runner's settings replace them (ITL_FETCH_RULE, from
-# fetch_gap, fetch_warn_files, fetch_warn_bytes and fetch_local).
-FETCH_RULE = {"gap": 0.2, "warnFiles": 1000, "warnBytes": 2 ** 30, "local": ["127.0.0.1", "localhost", "::1"]}
+# machine itself, which take no turn and are not counted. `slots`: how many fetch runs that may ask outside go on
+# at once on the machine (`fetch_slot`). The runner's settings replace them (ITL_FETCH_RULE, from fetch_gap,
+# fetch_warn_files, fetch_warn_bytes, fetch_local and fetch_slots).
+FETCH_RULE = {"gap": 0.2, "warnFiles": 1000, "warnBytes": 2 ** 30, "local": ["127.0.0.1", "localhost", "::1"], "slots": 10}
 
 
 def fetch_rule() -> dict:
@@ -635,6 +636,33 @@ def turn(url: str):
             held.truncate()
             held.write(json.dumps(last))
             held.flush()
+
+
+@contextlib.contextmanager
+def fetch_slot(sources: list[str]):
+    """One of the machine's fetch slots, for as long as a fetch run lasts that may ask a repository outside the
+    machine: at most `slots` such runs go on at once, whichever job, runner, checkout or store each is for. Their
+    requests still go one at a time (`turn`); what a slot bounds is how many build tools wait on that queue at
+    once. A run whose every source is on the machine takes none. Yields which slot it has and how long it waited."""
+    if not any(outside(url) for url in sources):
+        yield None
+        return
+    slots, folder, started = max(1, int(fetch_rule()["slots"])), fetch_queue().parent, time.monotonic()
+    folder.mkdir(parents=True, exist_ok=True)
+    while True:
+        for n in range(slots):
+            held = open(folder / f"fetch-slot-{n + 1}.lock", "a+")
+            try:
+                fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError:
+                held.close()
+                continue
+            try:
+                yield {"slot": n + 1, "of": slots, "waitedSeconds": round(time.monotonic() - started, 1)}
+            finally:
+                held.close()
+            return
+        time.sleep(0.5)
 
 
 def _retry_after(headers) -> float:
@@ -1226,16 +1254,17 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
             out.mkdir(exist_ok=True)
             the_door = door.Door(staged=[staging / under], held=door_config(view, operation, staging / under)["held"], upstream=upstream,
                                  log=work / "door-fetch.jsonl")
-            started = time.monotonic()
-            ok, steps, seen = run_consumer(operation, view, out, cwd, log, base, extra_ro=[staging], fetched=laid, the_door=the_door,
-                                           scratch=work / "scratch-fetch")
+            with fetch_slot(repositories) as slot:      # one of the machine's, when a repository of it is outside
+                started = time.monotonic()
+                ok, steps, seen = run_consumer(operation, view, out, cwd, log, base, extra_ro=[staging], fetched=laid, the_door=the_door,
+                                               scratch=work / "scratch-fetch")
             shutil.rmtree(work / "scratch-fetch", ignore_errors=True)      # the tool's own cache of what it fetched: an offline run gets none of it
             shutil.rmtree(out, ignore_errors=True)
             said = the_door.summary()
             staged += brought
             taken = len(brought)
             beyond = [a for a in asked if outside(a["url"])]
-            receipt["fetchRun"] = {"exitedZero": ok, "seconds": round(time.monotonic() - started, 1), "steps": steps, "network": seen, "log": str(log),
+            receipt["fetchRun"] = {"exitedZero": ok, "seconds": round(time.monotonic() - started, 1), "slot": slot, "steps": steps, "network": seen, "log": str(log),
                                    "door": {**{k: said[k] for k in ("requests", "paths", "served", "unverifiable", "refused")}, "notFound": len(said["notFound"])},
                                    # Each path asked of each repository: counted, and listed where it left the machine.
                                    "upstream": {"asked": len(asked), "fetched": sum(a["outcome"] == "fetched" for a in asked),
