@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "open",
+  "status": "ended",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-11-28T23:35:05.567Z",
-  "duration_seconds": 1145259,
+  "ended": "2026-11-29T00:05:19.440Z",
+  "duration_seconds": 1147073,
   "stats": {
-    "turns": 1946,
-    "api_calls": 8162,
-    "tool_calls": 7106,
+    "turns": 1947,
+    "api_calls": 8167,
+    "tool_calls": 7110,
     "tool_errors": 75,
     "compactions": 19,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 20374,
-      "output_tokens": 3251882,
-      "cache_read_input_tokens": 2562919129,
-      "cache_creation_input_tokens": 10764232
+      "input_tokens": 20384,
+      "output_tokens": 3253483,
+      "cache_read_input_tokens": 2564473639,
+      "cache_creation_input_tokens": 10768017
     }
   },
   "tools": {
-    "Bash": 6806,
-    "SendMessage": 140,
+    "Bash": 6809,
+    "SendMessage": 141,
     "Edit": 42,
     "ToolSearch": 28,
     "Write": 24,
@@ -352,24 +352,24 @@
     {
       "index": 19,
       "started": "2026-11-27T20:35:39.144Z",
-      "ended": "2026-11-28T23:35:05.567Z",
-      "turns": 75,
-      "api_calls": 356,
+      "ended": "2026-11-29T00:05:19.440Z",
+      "turns": 76,
+      "api_calls": 361,
       "usage": {
-        "input_tokens": 900,
-        "output_tokens": 98819,
-        "cache_read_input_tokens": 68905116,
-        "cache_creation_input_tokens": 575098
+        "input_tokens": 910,
+        "output_tokens": 100420,
+        "cache_read_input_tokens": 70459626,
+        "cache_creation_input_tokens": 578883
       },
-      "peak_context_tokens": 308930
+      "peak_context_tokens": 312713
     }
   ],
   "log": {
-    "sha256": "7be22319f75f1e9f624c986cfcc22d6625eb4932a0ddf541ca59571df7a9b7ec",
-    "bytes": 122197505,
-    "lines": 71915,
-    "gzip_bytes": 18750303,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/7be22319f75f1e9f624c986cfcc22d6625eb4932a0ddf541ca59571df7a9b7ec.jsonl.gz"
+    "sha256": "964fdff52fe94877bdc7a79fb076d9496142869387f6abb8c228af538a393c55",
+    "bytes": 122254591,
+    "lines": 71965,
+    "gzip_bytes": 18757836,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/964fdff52fe94877bdc7a79fb076d9496142869387f6abb8c228af538a393c55.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -18462,20 +18462,28 @@
       "log_sha256": "8109e69e021e7828cc1865bccfa270f766fe7f0f942f9f9310e395ad02735d9c"
     },
     {
-      "change_id": "vppnrwwurxkoqsxourryskylzwmyxqvy",
+      "change_id": "rlrpvrqnkmnrtoxnxtzuosnuoptzquqw",
+      "commit_id": "6664c6f3f48591de5b066bf8cfb8d9750f149c51",
+      "immutable": true,
+      "summary": "Queue a brief to be generated from 10 pull requests: spring-boot-merged-pr-links-t01-t10",
+      "body": "The list of pull requests ~/code/scripts/analysis/spring-boot-merged-pr-links-t01-t10.md is copied unchanged to llm-dlc/loops/spring-boot-merged-pr-links-t01-t10.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "7be22319f75f1e9f624c986cfcc22d6625eb4932a0ddf541ca59571df7a9b7ec"
+    },
+    {
+      "change_id": "lnxqruxxwzwtxlvkrlmyzoysszyonvrw",
       "commit_id": null,
       "immutable": false,
       "summary": null,
       "body": "",
-      "log_sha256": "7be22319f75f1e9f624c986cfcc22d6625eb4932a0ddf541ca59571df7a9b7ec"
+      "log_sha256": "964fdff52fe94877bdc7a79fb076d9496142869387f6abb8c228af538a393c55"
     },
     {
-      "change_id": "rlrpvrqnkmnrtoxnxtzuosnuoptzquqw",
+      "change_id": "orqyymrmrzuusruorlpuwkywqwtszwll",
       "commit_id": null,
       "immutable": false,
-      "summary": "Queue a brief to be generated from 10 pull requests: spring-boot-merged-pr-links-t01-t10",
-      "body": "The list of pull requests ~/code/scripts/analysis/spring-boot-merged-pr-links-t01-t10.md is copied unchanged to llm-dlc/loops/spring-boot-merged-pr-links-t01-t10.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
-      "log_sha256": "7be22319f75f1e9f624c986cfcc22d6625eb4932a0ddf541ca59571df7a9b7ec"
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261128-213300-the-s-batch-set-up-as-a-tool-its-47-offl: failed: 1 failed step(s) in 2h41m, peak 24.0 GiB (estimated 1h50m, 20.0 GiB); 1 output file(s) changed Collected by the watcher of the setup-as-a-tool run, which keeps the queue while the run is under way.",
+      "log_sha256": "964fdff52fe94877bdc7a79fb076d9496142869387f6abb8c228af538a393c55"
     }
   ],
   "logs": {
@@ -22570,6 +22578,12 @@
       "lines": 22810,
       "gzip_bytes": 7988621,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/96234dd019104475e0d2e9890dc224c7b4341a8726c478ca84d00b2a4c31eabd.jsonl.gz"
+    },
+    "964fdff52fe94877bdc7a79fb076d9496142869387f6abb8c228af538a393c55": {
+      "bytes": 122254591,
+      "lines": 71965,
+      "gzip_bytes": 18757836,
+      "url": null
     },
     "97937526fac95803654d4d3e3f7cdaec2fac16cfae6f8ffa98b018e7fb7af9ba": {
       "bytes": 55924725,

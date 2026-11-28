@@ -3,6 +3,42 @@
   "shard": "2026/11/28",
   "results": [
     {
+      "id": "20261128-213300-the-s-batch-set-up-as-a-tool-its-47-offl",
+      "title": "The S batch set up as a tool: its 47 offline cases from their pins in one request, and S16 from released inputs",
+      "status": "failed",
+      "summary": "failed: 1 failed step(s) in 2h41m, peak 24.0 GiB (estimated 1h50m, 20.0 GiB); 1 output file(s) changed",
+      "attention": [
+        "step 1 (python3 verification/merged-pr-links/s01-s50/setup-sample/ga) exited 1, expected 0",
+        "step 1 (python3 verification/merged-pr-links/s01-s50/setup-sample/ga) was held back 2h04m by its 16-CPU quota in 2h41m: it would run faster with more CPUs (a JVM needs 2)"
+      ],
+      "capabilities": [
+        "jobs:readiness",
+        "jobs:resolution",
+        "jobs:setup"
+      ],
+      "links": {
+        "paths": [
+          "verification/merged-pr-links/s01-s50/setup-sample/gate.py",
+          "verification/merged-pr-links/s01-s50/setup-control/gate.py",
+          "jobs/setup.py",
+          "jobs/door.py",
+          ".claude/skills/run-setup/SKILL.md"
+        ]
+      },
+      "sourceCommit": "0827fb71cdea9c1d39d34c434dd3c4e95f958766",
+      "finishedAt": "2026-11-29T00:15:51+00:00",
+      "wallSeconds": 9678.9,
+      "peakMemoryBytes": 25770086400,
+      "estimate": {
+        "cpus": 16.0,
+        "memoryBytes": 21474836480,
+        "durationSeconds": 6600.0,
+        "notes": "Four builds at a time. The pilot (three at a time) held 9.4 GB in its processes at its sampled peak, about 3.1 GB a build, and 13.2 GB with cached files; four at a time ran under this limit in the eight-case control. A case is one resolution of five to six minutes and one job of three to four, so 47 cases at four at a time are about an hour and three quarters."
+      },
+      "host": "vm-1",
+      "result": "2026/11/28/20261128-213300-the-s-batch-set-up-as-a-tool-its-47-offl/result.json"
+    },
+    {
       "id": "20261128-211058-pilot-of-the-whole-s-batch-through-setup",
       "title": "Pilot of the whole S batch through setup as a tool: three cases from their pins that the sample did not have",
       "status": "passed",
