@@ -38,7 +38,7 @@ been the run's agent, with the user:
 | How a build's fetches are paced | The user's decision: a rule of its own, beside the one for an agent's web requests. Every request to a repository outside the machine waits its turn in one queue for the machine, 0.2 s after the last one to that host; a 429 or 503 is asked once more; a resolution that asks outside for more than 1,000 files or 1 GiB warns and is not stopped (`xmqnsyunxpxv`, and [`operating-notes.md`](../operating-notes.md#fetches-of-a-builds-inputs-go-through-one-queue)) |
 | A mirror on the machine itself | The user's decision: it needs no permission and no setting, since the allow list is about what the machine asks of others. A folder or a repository on loopback is read by any operation that names it, and a redirect is followed neither from outside into the machine nor from a local mirror to a host that is not allowed (`qlsvxyusmpkr`) |
 | A switch that turns outside fetching off | Not built, at the user's decision; the question is kept as [VF-083](../../verification/findings.md) |
-| What is left | A brief of its own: [`in-the-loop-setup-as-a-tool-brief.md`](in-the-loop-setup-as-a-tool-brief.md), revised with the user on 2026-11-28 for them to queue. It supersedes the first draft, [`in-the-loop-build-driven-fetch-brief.md`](in-the-loop-build-driven-fetch-brief.md) |
+| What is left | Taken up by a brief of its own, [`in-the-loop-setup-as-a-tool-brief.md`](in-the-loop-setup-as-a-tool-brief.md), which ran on 2026-11-28: [its results](in-the-loop-setup-as-a-tool-brief-results.md). The fetch phase the build tool drives is built (a repository door), S48 no longer needs the declared folder, setup is a tool (`/run-setup`), and a sample of fourteen S cases came ready in two starts of the build tool each. What that run left is in its own page. The brief superseded the first draft, [`in-the-loop-build-driven-fetch-brief.md`](in-the-loop-build-driven-fetch-brief.md) |
 
 Read *The review of 2026-11-28* below before relying on a part of this line: it lists what is known to be wrong
 in it.
@@ -86,9 +86,9 @@ in it.
 
 ## What is left, in the order planned
 
-Since the landing, what is left is the subject of a brief of its own,
-[`in-the-loop-setup-as-a-tool-brief.md`](in-the-loop-setup-as-a-tool-brief.md) (revised with the user on
-2026-11-28, for them to queue; it supersedes the first draft,
+Since the landing, what was left became the subject of a brief of its own,
+[`in-the-loop-setup-as-a-tool-brief.md`](in-the-loop-setup-as-a-tool-brief.md), which ran on 2026-11-28
+([its results](in-the-loop-setup-as-a-tool-brief-results.md) say what of the list below is done; it supersedes the first draft,
 [`in-the-loop-build-driven-fetch-brief.md`](in-the-loop-build-driven-fetch-brief.md)). In short, and in order:
 
 1. **A fetch phase the build tool drives**, for graphs that rounds discover too slowly (S11: ten failed rounds
@@ -97,13 +97,20 @@ Since the landing, what is left is the subject of a brief of its own,
    reachable only through a proxy that admits the sources the machine allows, into a staging cache that is then
    verified and published as the bundle, and proved by the same offline run as now. It also closes the open half
    of the fetch restriction (a firewall, and not only the fetcher's own rule).
+   **Built on 2026-11-28** as a repository door on loopback, the one thing that answers a task with no other
+   network: S48's closure came through it in one fetch run (28 of 28 checks), from a local copy that stands for
+   Maven Central.
 2. **Setup as a tool**: a `/run-setup` skill backed by jobs, which writes a verified input lock, a readiness
    receipt for each pin and task, and a setup record in fixed sections, for the queue's setup phase and for an
-   agent in the middle of its proof work.
+   agent in the middle of its proof work. **Built on 2026-11-28** (`jobs/setup.py`); no setup phase with an
+   agent has run on it yet.
 3. **A representative sample of the S batch** set up that way from mirrors on this machine (six cases from
    their pins, and the eight measured cases again from the first pass's state). The control on all 47 offline
    cases is a later run's (the user's decisions, 2026-11-28): by rounds it is about five hours at four jobs at
-   a time, and its memory estimate has to rise (four jobs peaked at 21 GiB).
+   a time, and its memory estimate has to rise (four jobs peaked at 21 GiB). **Run on 2026-11-28:** thirteen of
+   the fourteen case setups ready after one fetch run and one offline run each, the fourteenth (released
+   inputs) withheld with what it lacks, nothing asked outside the machine; the eight measured cases took 16
+   starts of the build tool where rounds took 60.
 4. **The review's findings on that path**: closed in the setup-as-a-tool run (2026-11-28), each with a test that
    fails before its fix: C6's last part, C9, C14, B13, the open parts of B7, C8 and R7 (the door has its own
    redirect test), and R8 as far as a door changes it. The flaky test of `verification/test_pipeline.py` did not

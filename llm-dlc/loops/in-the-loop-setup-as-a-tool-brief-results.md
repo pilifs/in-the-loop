@@ -14,7 +14,7 @@ the skill is [`/run-setup`](../../.claude/skills/run-setup/SKILL.md).
 | 2. S48 without the copy in its `reads` | done, **with the closure served from a local copy that stands for Maven Central** | The gate `door-maven-war` (`lotvtryuxoll`, `pkstkvysqykm`): **28 of 28** checks (job `20261128-180048-s48-with-no-copy-in-its-reads-a-maven-pl`). The Maven plugin's closure came through the door in one fetch run, which rounds cannot do; no declared folder, no copy step. Removing the qualification is the follow-up run's first case |
 | 3. `/run-setup` and its tools | done | [`jobs/setup.py`](../../jobs/setup.py), the skill, the input lock and its schema, the setup record read by `single_run.py notes`, the setup template and the `/orchestrate-run` setup page rewritten around the skill, C6's last part, the stand-in command for a repository that is gone, and Codex parity (`kqpsoykvnwsl`, `tmnmorysnumz`). Its test takes one request through the pipeline in a throwaway repository, with a mid-proof ask for the same case |
 | Before gate 4: the cheaper checks | done | Every control of gates 1 to 3 rerun with its guard taken out: 25 mutations, each control fails without what it guards. One fresh reader on the door's verification and the offline proof: ten findings and five controls that guarded nothing, each fixed with a test, and those 35 controls rerun without their guards. See *Before gate 4* |
-| 4. The acceptance sample | **in progress** | The gate [`setup-sample`](../../verification/merged-pr-links/s01-s50/setup-sample/gate.py) (`soxrtsnxvvts`) and its pilot, which showed the cases going as intended and one fault of the record. The pilot is run again on the fixed sandbox, with the two door gates, before the sample's own job is queued. See *Gate 4* |
+| 4. The acceptance sample | done | The gate [`setup-sample`](../../verification/merged-pr-links/s01-s50/setup-sample/gate.py) (`soxrtsnxvvts`): **22 of 22** checks (job `20261128-193627-the-acceptance-sample-of-setup-as-a-tool`, 58 minutes). Fourteen case setups of the S batch through `jobs/setup.py`, from this machine's own mirrors: **thirteen ready after one fetch run and one offline run each,** S16 withheld with the files that differ, nothing asked outside the machine. No case's job failed for want of an input: nine passed and four failed on the transplant alone. The eight cases measured by rounds: **16 starts of the build tool where rounds took 60,** and 2,602 s in it where rounds took 6,861 s. See *Gate 4* |
 | 5. Adopt | **in progress** | `jobs/README.md`, `ARCHITECTURE.md`, `CLAUDE.md`, the skills and the operating notes moved with each change; VF-070, VF-072 and VF-076 updated; the review at the end; the [brief for the follow-up run](in-the-loop-door-online-follow-up-brief.md) |
 
 **Tests.** Each commit ran the tests its change selects (37 of 37 files and 35 of 35 for the two larger ones). The
@@ -269,7 +269,105 @@ from the first pass's state was ready as it was by rounds; S16 was withheld, wit
 
 ## Gate 4: the acceptance sample
 
-Queued: job `20261128-193627-the-acceptance-sample-of-setup-as-a-tool`. Before it, three jobs ran again what the review's fixes reach on real builds, at the
+**Fourteen case setups through `jobs/setup.py`, from what this machine holds: thirteen ready after one fetch run
+and one offline run each, one withheld with what it lacks, and nothing asked of a repository outside the
+machine.** Job `20261128-193627-the-acceptance-sample-of-setup-as-a-tool` passed, with 22 of 22 checks, in
+3,483 s of the runner (58 minutes; the brief sized the gate at an hour and a half). Its record is
+[`setup-sample/sample.json`](../../verification/merged-pr-links/s01-s50/setup-sample/sample.json), collected on
+the watcher's line (commit `fbd7436e570b`).
+
+The gate ([`setup-sample/gate.py`](../../verification/merged-pr-links/s01-s50/setup-sample/gate.py)) takes two
+setup requests through the skill's steps in a throwaway repository with a runner of its own: `check`, `pin`,
+the pin job, `lock`, `tasks`, one admission, the resolution jobs, each case's own job, `record`. It plays the
+watcher's one part (the admission) and the agent's (the commands). What it reuses from 2026-11-27 is the task
+table and the batch's init scripts, which were that setup agent's judgment calls: the gate replays the recipe,
+not the judgment.
+
+- **From the pins** (S11, S01, S46, S03, S15; S16 from released inputs; S49's pins for its signature): empty
+  dependency caches, and as the door's upstream a mirror in Maven's layout of everything the retained S cache
+  holds (4,157 module versions, 8,120 files, 3,081,687,696 bytes), each file under the SHA-1 Gradle had filed
+  it by.
+- **From the first pass's state** (S01, S02, S08, S11, S15, S25, S42, S46): the cache as the setup's first pass
+  left it on 2026-11-27, and the second pass's modules as the door's upstream. These are the eight cases
+  measured by rounds on 2026-11-28, so this is the like-for-like.
+
+| Case | From | Ready at | Starts of the build tool | Fetch run, offline run | Resolution job | The door was asked for (paths): from the base, fetched, not there | Fetched: files, bytes, of them from the pool | Tests in the offline run | Its job on the prepared inputs | Its jobs on 2026-11-27 | By rounds on 2026-11-28 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| S11 | its pins | `tests-run` | 1 + 1 | 148 s, 142 s | 292 s | 946: 0, 940, 6 | 940, 325,511,835, 593 | 41 | failed on the transplant alone, 194 s | first: failed (step 1, 2, 3 of 4), 234 s; rerun: failed (step 3 of 4), 379 s | not measured from its pins |
+| S01 | its pins | `tests-run` | 1 + 1 | 157 s, 153 s | 312 s | 979: 0, 939, 40 | 939, 318,777,235, 699 | 41 | passed, 189 s | first: failed (step 1, 2, 3 of 4), 332 s; rerun: passed, 358 s | not measured from its pins |
+| S46 | its pins | `tests-run` | 1 + 1 | 122 s, 125 s | 249 s | 540: 0, 534, 6 | 534, 165,441,906, 181 | 17 | failed on the transplant alone, 155 s | first: failed (step 3 of 4), 333 s | not measured from its pins |
+| S03 | its pins | `tests-run` | 1 + 1 | 160 s, 154 s | 316 s | 923: 0, 917, 6 | 917, 303,795,897, 587 | 92 | passed, 217 s | first: failed (step 1, 2, 3 of 4), 333 s; rerun: passed, 392 s | not measured from its pins |
+| S15 | its pins | `tests-run` | 1 + 1 | 187 s, 178 s | 367 s | 1,309: 0, 1,303, 6 | 1,303, 489,856,357, 83 | 59 | passed, 216 s | first: failed (step 1, 2, 3 of 4), 216 s; rerun: passed, 413 s | not measured from its pins |
+| S01 | the first pass | `tests-run` | 1 + 1 | 162 s, 160 s | 325 s | 979: 893, 46, 40 | 46, 9,759,388, 46 | 41 | passed, 206 s | first: failed (step 1, 2, 3 of 4), 332 s; rerun: passed, 358 s | 6 rounds, 715 s offline; ready, and its job passed |
+| S02 | the first pass | `tests-run` | 1 + 1 | 177 s, 178 s | 358 s | 933: 871, 56, 6 | 56, 12,693,155, 46 | 320 | passed, 234 s | first: failed (step 1, 2, 3 of 4), 332 s; rerun: passed, 401 s | 6 rounds, 714 s offline; ready, and its job passed |
+| S08 | the first pass | `tests-run` | 1 + 1 | 155 s, 153 s | 310 s | 930: 874, 50, 6 | 50, 11,078,791, 46 | 43 | passed, 199 s | first: failed (step 1, 2, 3 of 4), 337 s; rerun: passed, 375 s | 6 rounds, 704 s offline; ready, and its job passed |
+| S11 | the first pass | `tests-run` | 1 + 1 | 156 s, 155 s | 313 s | 946: 810, 130, 6 | 130, 44,231,711, 46 | 41 | failed on the transplant alone, 207 s | first: failed (step 1, 2, 3 of 4), 234 s; rerun: failed (step 3 of 4), 379 s | 11 rounds, 1165 s offline; ready, and its job failed on the transplant alone |
+| S15 | the first pass | `tests-run` | 1 + 1 | 193 s, 187 s | 382 s | 1,309: 1,113, 190, 6 | 190, 38,344,134, 39 | 59 | passed, 237 s | first: failed (step 1, 2, 3 of 4), 216 s; rerun: passed, 413 s | 11 rounds, 1275 s offline; ready, and its job passed |
+| S25 | the first pass | `tests-run` | 1 + 1 | 201 s, 195 s | 398 s | 1,487: 1,206, 206, 75 | 206, 34,712,817, 119 | 114 | passed, 257 s | first: failed (step 1, 2, 3 of 4), 324 s; rerun: passed, 454 s | 13 rounds, 1599 s offline; ready, and its job passed |
+| S42 | the first pass | `tests-run` | 1 + 1 | 144 s, 138 s | 284 s | 770: 676, 56, 38 | 56, 12,846,013, 0 | 70 | passed, 171 s | first: failed (step 1 of 4), 361 s; rerun: passed, 317 s | 6 rounds, 565 s offline; ready, and its job passed |
+| S46 | the first pass | `tests-run` | 1 + 1 | 126 s, 122 s | 249 s | 540: 534, 0, 6 | 0, 0, 0 | 17 | failed on the transplant alone, 161 s | first: failed (step 3 of 4), 333 s | 1 rounds, 123 s offline; ready, and its job failed on the transplant alone |
+
+**S16, from released inputs: withheld,** as the pilot found. Of the 11 main source files its landing changed,
+the release after it (`2.0.0.M3`, four modules) holds 3 byte for byte and the one before (`2.0.0.M2`) none. The
+record names the 8 that differ, and says that using M3 all the same is a judgment call and then not a released
+input. The next milestone is not on this machine: it is the follow-up run's second case.
+
+**What the pin jobs found.** Both locks are `pinned` (24 and 26 entries; the pin jobs were settled in 8.1 s).
+Of the 30 revisions, one is signed: S49's fix, whose SSH signature verifies against the batch's allowed signers
+and says by whom. The other 29 are `missing`, which the record says under what may not be relied on. No
+signature fails. Each of the five Gradle distributions the pins' wrappers name (9.5.0 to 9.9.2) is one the build
+does not pin, and is pinned in the lock by the publisher's checksum the machine kept (B7's open part).
+
+**The comparison.**
+
+| | By rounds, 2026-11-28 | Through the door, this sample |
+|---|---|---|
+| The eight from the first pass's state: starts of the build tool | 60 rounds (6 at the median) | 16: one fetch run and one offline run each |
+| Offline runs that failed | 5,858.7 s | none |
+| Time in the build tool | 6,860.6 s (1,001.9 s of it in the rounds that passed) | 2,602.1 s (1,314.3 s in fetch runs, 1,287.8 s in offline runs) |
+| Ready | 8 of 8 | 8 of 8 |
+| Their jobs on the prepared inputs | 6 passed, 2 failed on the transplant alone | the same 6 and the same 2 |
+
+The five built from their pins have no measurement by rounds from empty caches. Beside 2026-11-27: every one
+of the five failed its first job then, four of them in the steps that build (41 of the batch's 49 first jobs
+failed for setup reasons that day, 38 on offline misses) and S46 on its transplant alone; four were run again,
+of which S01, S03 and S15 passed and S11 failed on its transplant. Here each
+case's first job on the prepared inputs is already that end state: S01, S03 and S15 passed, and S11 and S46
+failed on the transplant alone, which is a finding about the transplant and stays one. What the setup agent
+itself spent on these cases on 2026-11-27 is not recorded case by case, so the jobs' seconds in the table are
+the comparison its record allows.
+
+**The aims.**
+- **No consumer job fails for a setup reason it could have been given offline:** of 13 jobs, 9 passed and 4
+  failed on the transplant alone (S11 and S46, in both parts). On 2026-11-27, 41 of 49 first jobs failed for
+  setup reasons.
+- **Two starts of the build tool for each pin, where rounds took six at the median:** one fetch run and one
+  offline run for every one of the 13, with no further round.
+- **No inline build by the setup agent:** every clone, fetch, build and test was a job's step, and before the
+  admission every case's job waited and nothing had been fetched. No agent ran, though: the gate ran the
+  commands. A setup phase with an agent on the skill is not shown (see *What of setup is not built*).
+
+**What else the record says.**
+- **Nothing left the machine:** 0 files from outside, and of the 5,614 questions a door's upstream put to a
+  repository, 0 outside. The doors were asked 27,140 times for 12,591 paths in all.
+- **Reuse.** From the pins, 4,633 files (1,603,383,230 bytes) came through the door, 2,143 of them from the
+  pool: fetched and verified by an earlier resolution of the same run, and not asked for again. From the
+  first pass's state the base served most of what was asked (S01: 893 of 979 paths) and 734 files were
+  fetched, 342 from the pool. S46 from the first pass's state fetched nothing at all.
+- **Tests.** 955 tests executed in the thirteen offline runs, each counted from the reports the run wrote; a
+  task at `tests-run` that showed none would have been withheld.
+- **Each run was alone:** the fetch run's work tree was read as it is and what the run wrote went to a folder
+  that was thrown away; both doors were shown by a probe from inside the sandbox; two processes and no socket
+  of the host's were in sight.
+- **Wall time.** A resolution job took 249 to 398 s (312 s at the median from the pins, 319 s from the first
+  pass's state), and a case's own job 155 to 257 s. Three ran at a time, so a resolution waited up to 1,904 s
+  for its turn: the 58 minutes are the queue's, on 12 CPUs.
+- **Memory.** The gate ran three jobs at a time, not the four the brief planned. It budgets 7 GiB a job and
+  2 GiB for itself, which for four is more than the 24 GiB this runner allows one job, so the first submission
+  was not valid and the second asked for three. The gate's own group reached its 24 GiB limit (it counts the
+  file cache of every build under it) and nothing was stopped.
+
+**What ran before it, and after.** Before the sample, three jobs ran again what the first review's fixes reach on real builds, at the
 commit that holds them (`wkmtyptxlqrv`):
 
 | Job | Seen |
@@ -277,6 +375,18 @@ commit that holds them (`wkmtyptxlqrv`):
 | `20261128-192124-a-real-gradle-build-resolves-behind-a-re` (gate 1 on a real Gradle build) | passed, 24 of 24 checks |
 | `20261128-192125-pilot-of-the-setup-sample-one-s-case-fro` (the pilot again) | passed, 22 of 22 checks. S03 from its pins: ready after one fetch run (186.0 s) and one offline run (177.5 s), 92 tests executed in the offline run, its job passed. S46 from the first pass's state: ready after one of each (140.1 s and 138.1 s), its job failed on the transplant alone, as on 2026-11-27. S16 withheld. Each run's work tree thrown away, both doors shown by a probe, two processes and no socket of the host's in sight; 923 questions put upstream for S03 and 6 for S46, none outside the machine |
 | `20261128-192124-s48-with-no-copy-in-its-reads-a-maven-pl` (gate 2, S48) | passed, 28 of 28 checks: the door was asked 10,932 times for 2,008 paths, served 1,725 from the base and 241 from the stand-in, none unverified, and 42 no repository had; upstream was asked 326 questions, each absent path once |
+
+The sample itself ran on `znqlznvkzrnr`. The door, the resolver and the sandbox have not changed since. The
+setup tool has: the first reader of the review at the end found thirteen things in it, fixed in `usqmtylyolmq`
+(see *The review at the end*). None of them changes a number above: they change what the lock and the record
+say (a wrapper's distribution, a tree that was not compared with its archive, how a released input's files
+were chosen) and what the tool refuses. The pilot was queued again on the fixed tool, to see it on real
+builds: job `20261128-203458-pilot-of-the-setup-sample-one-s-case-fro` passed, with 22 of 22 checks, in 540 s.
+S03 from its pins was ready after one fetch run (158.1 s) and one offline run (149.8 s), 917 files through the
+door, 92 tests, and its job passed; S46 from the first pass's state was ready after one of each (120.5 s and
+119.8 s) and its job failed on the transplant alone; S16 was withheld with the same 3 of 11 and 0 of 11. Its
+pin jobs have other ids than the earlier pilot's, as the first finding's fix intends: the request's inputs are
+part of the job's work.
 
 ## The review at the end
 
