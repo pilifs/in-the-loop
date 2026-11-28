@@ -3,6 +3,43 @@
   "shard": "2026/11/28",
   "results": [
     {
+      "id": "20261128-192124-s48-with-no-copy-in-its-reads-a-maven-pl",
+      "title": "S48 with no copy in its reads: a Maven plugin's closure comes through a readiness door in one fetch run",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 24m26s, peak 6.3 GiB (estimated 40m00s, 10.0 GiB); 1 output file(s) changed",
+      "attention": [
+        "step 1 (python3 verification/merged-pr-links/s01-s50/door-maven-war/) was held back 14m47s by its 4-CPU quota in 24m26s: it would run faster with more CPUs (a JVM needs 2)",
+        "1 output(s) changed in the working copy since the job's commit and were not applied (kept under outputs/): rerun the job on the newer commit"
+      ],
+      "capabilities": [
+        "jobs:readiness",
+        "jobs:resolution"
+      ],
+      "links": {
+        "examples": [
+          "635"
+        ],
+        "paths": [
+          "verification/merged-pr-links/s01-s50/door-maven-war/gate.py",
+          "verification/merged-pr-links/s01-s50/maven-war/replay.py",
+          "jobs/door.py",
+          "jobs/readiness.py"
+        ]
+      },
+      "sourceCommit": "fd3cbb840298ce1e9ba5093a0293afa4059af1f1",
+      "finishedAt": "2026-11-28T19:47:17+00:00",
+      "wallSeconds": 1466.9,
+      "peakMemoryBytes": 6727196672,
+      "estimate": {
+        "cpus": 4.0,
+        "memoryBytes": 10737418240,
+        "durationSeconds": 2400.0,
+        "notes": "The gate by rounds with the copy (20261128-134250) took 12m44s and 5.2 GiB: two rounds of 61 s and 262 s and a consumer. Here: a fetch run, an offline run and a consumer of about 262 s each, and three controls, two of which start the build."
+      },
+      "host": "vm-1",
+      "result": "2026/11/28/20261128-192124-s48-with-no-copy-in-its-reads-a-maven-pl/result.json"
+    },
+    {
       "id": "20261128-192125-pilot-of-the-setup-sample-one-s-case-fro",
       "title": "Pilot of the setup sample: one S case from its pins, one from the first pass's state, one from released inputs",
       "status": "passed",
