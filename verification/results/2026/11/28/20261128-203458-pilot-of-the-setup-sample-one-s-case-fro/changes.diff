@@ -1,0 +1,1130 @@
+--- /dev/null
++++ b/verification/merged-pr-links/s01-s50/setup-sample/pilot.json
+@@ -0,0 +1,1127 @@
++{
++  "schema": "itl-s-setup-sample/v1",
++  "startedAt": "2026-11-28T20:37:20+00:00",
++  "work": "/home/filip/.cache/in-the-loop/readiness-gates/20261128T203720Z-setup-sample",
++  "asked": {
++    "pins": [
++      "S03"
++    ],
++    "released": [
++      "S16"
++    ],
++    "firstPass": [
++      "S46"
++    ]
++  },
++  "settings": {
++    "workers": 3,
++    "cpus": 12.0,
++    "memory": "23G",
++    "fetch_allow": []
++  },
++  "reusedFrom20261127": [
++    "scripts/cases.tsv (each case's jar projects and landed test classes)",
++    "scripts/*.init.gradle (the batch's init scripts)"
++  ],
++  "byRounds": {
++    "record": "verification/results/2026/11/28/20261128-023835-replay-eight-of-the-s-batch-s-first-setu/outputs/verification/merged-pr-links/s01-s50/setup-control/control.json",
++    "summary": {
++      "cases": 8,
++      "outcomes": {
++        "ready, and its job passed": 6,
++        "ready, and its job failed on the transplant alone": 2
++      },
++      "history": {
++        "first": {
++          "passed": 0,
++          "failed": 8
++        },
++        "rerun": {
++          "passed": 6,
++          "failed": 1
++        },
++        "third": {
++          "passed": 0,
++          "failed": 0
++        }
++      },
++      "consumerJobsThatFailedForWantOfAnInput": 0,
++      "rounds": {
++        "ofReady": [
++          1,
++          6,
++          6,
++          6,
++          6,
++          11,
++          11,
++          13
++        ],
++        "median": 6.0,
++        "max": 13,
++        "all": 60
++      },
++      "offlineSeconds": {
++        "roundsThatFailed": 5858.7,
++        "roundsThatPassed": 1001.9,
++        "consumerJobs": 1772.0
++      },
++      "fetch": {
++        "files": 676,
++        "bytes": 162388110,
++        "seconds": 4.8,
++        "reusedFiles": 296,
++        "reusedBytes": 57487195
++      },
++      "elapsedSeconds": 3088.8,
++      "firstResultSeconds": 1645.6,
++      "view": {
++        "unit": "jobs",
++        "of": 16,
++        "byState": {
++          "finished": 16
++        },
++        "drillDown": "jobs[].state; `view --state STATE` lists the rows"
++      }
++    }
++  },
++  "fullMirror": {
++    "modules": 4157,
++    "files": 8120,
++    "bytes": 3081687696,
++    "misfiled": []
++  },
++  "lateMirror": {
++    "modules": 1398,
++    "files": 2879,
++    "bytes": 902749917,
++    "misfiled": []
++  },
++  "pinSeconds": 4.9,
++  "elapsedSeconds": 521.5,
++  "parts": {
++    "pins": {
++      "batch": "s-sample-pins",
++      "request": "verification/setups/s-sample-pins/request.json",
++      "check": {
++        "batch": "s-sample-pins",
++        "folder": "verification/setups/s-sample-pins",
++        "cases": 3,
++        "tasks": [
++          "S03-landed-tests (tests-run)"
++        ],
++        "released": [
++          "S16"
++        ],
++        "resolveFrom": [
++          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/"
++        ],
++        "tools": [
++          "jdk-8.0.512.0+9-tem",
++          "jdk-11.0.33.0+10-tem",
++          "jdk-17.0.21.0+9-tem",
++          "jdk-21.0.13.0+9-tem",
++          "jdk-25.0.5.0+8-tem",
++          "gradle-9.5.0"
++        ],
++        "writes": [
++          "verification/setups/s-sample-pins/pin.manifest.json",
++          "verification/setups/s-sample-pins/pins.json (the pin job)",
++          "verification/setups/s-sample-pins/input-lock.json",
++          "verification/setups/s-sample-pins/tasks.manifest.json",
++          "verification/readiness/KEY.json (an operation a task)",
++          "verification/setups/s-sample-pins/setup-record.json",
++          "verification/setups/s-sample-pins/setup-record.md"
++        ]
++      },
++      "pinJobs": [
++        {
++          "row": "pin",
++          "job": "20261128-190000-s-sample-pins-pin-pin-45f80a7f",
++          "state": "finished",
++          "status": "passed"
++        },
++        {
++          "row": "released-S16",
++          "job": "20261128-190000-s-sample-pins-pin-released-s16-85a54771",
++          "state": "finished",
++          "status": "failed"
++        }
++      ],
++      "lock": {
++        "state": "pinned",
++        "entries": 13,
++        "signatures": {
++          "missing": 5,
++          "verified": 1
++        },
++        "gradle": [
++          {
++            "id": "tool:gradle-9.5.0",
++            "kind": "gradle-distribution",
++            "pinnedBy": [
++              "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.5.0-bin.zip.sha256"
++            ],
++            "sha256": "553c78f50dafcd54d65b9a444649057857469edf836431389695608536d6b746",
++            "buildPins": false
++          }
++        ],
++        "released": [],
++        "signed": {
++          "case": "S49",
++          "signatures": {
++            "fix": {
++              "state": "verified",
++              "kind": "ssh",
++              "key": "SHA256:fkadyCND612Zf0knDkZ/CX1/PIyMWDw/ASqDRfn/drk",
++              "signer": "setup-label-mhalbritter",
++              "by": "ssh-keygen -Y verify with allowed_signers of the batch's keys"
++            },
++            "parent": {
++              "state": "missing"
++            }
++          }
++        }
++      },
++      "record": {
++        "ready": 1,
++        "withheld": [
++          {
++            "case": "S16",
++            "task": "released inputs",
++            "stage": "match",
++            "outcome": "no-match",
++            "why": "no candidate release holds every changed main source file of the revision byte for byte, with a JAR to pin: org.springframework.boot:spring-boot,spring-boot-autoconfigure,spring-boot-test,spring-boot-test-autoconfigure:2.0.0.M3 3 of 11 (partial); org.springframework.boot:spring-boot,spring-boot-autoconfigure,spring-boot-test,spring-boot-test-autoconfigure:2.0.0.M2 0 of 11 (no-match). Whether the nearest one is used all the same, with the pin's own changed files compiled against it, is a judgment call to record: it is then evidence about those files on that release's other classes, not a released input"
++          }
++        ],
++        "judgments": 1,
++        "mayRelyOn": 3,
++        "mayNotRelyOn": 9
++      }
++    },
++    "first-pass": {
++      "batch": "s-sample-first-pass",
++      "request": "verification/setups/s-sample-first-pass/request.json",
++      "check": {
++        "batch": "s-sample-first-pass",
++        "folder": "verification/setups/s-sample-first-pass",
++        "cases": 1,
++        "tasks": [
++          "S46-landed-tests (tests-run)"
++        ],
++        "released": [],
++        "resolveFrom": [
++          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-setup-mirror/"
++        ],
++        "tools": [
++          "jdk-8.0.512.0+9-tem",
++          "jdk-11.0.33.0+10-tem",
++          "jdk-17.0.21.0+9-tem",
++          "jdk-21.0.13.0+9-tem",
++          "jdk-25.0.5.0+8-tem",
++          "gradle-9.7.0"
++        ],
++        "writes": [
++          "verification/setups/s-sample-first-pass/pin.manifest.json",
++          "verification/setups/s-sample-first-pass/pins.json (the pin job)",
++          "verification/setups/s-sample-first-pass/input-lock.json",
++          "verification/setups/s-sample-first-pass/tasks.manifest.json",
++          "verification/readiness/KEY.json (an operation a task)",
++          "verification/setups/s-sample-first-pass/setup-record.json",
++          "verification/setups/s-sample-first-pass/setup-record.md"
++        ]
++      },
++      "pinJobs": [
++        {
++          "row": "pin",
++          "job": "20261128-190000-s-sample-first-pass-pin-77e62150",
++          "state": "finished",
++          "status": "passed"
++        }
++      ],
++      "lock": {
++        "state": "pinned",
++        "entries": 9,
++        "signatures": {
++          "missing": 2
++        },
++        "gradle": [
++          {
++            "id": "tool:gradle-9.7.0",
++            "kind": "gradle-distribution",
++            "pinnedBy": [
++              "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.7.0-bin.zip.sha256"
++            ],
++            "sha256": "84fbba45c7f4c64abc77460e1c00f541e9f960e3c7ed2538f1ede19eacd873ae",
++            "buildPins": false
++          }
++        ],
++        "released": []
++      },
++      "record": {
++        "ready": 1,
++        "withheld": [],
++        "judgments": 1,
++        "mayRelyOn": 2,
++        "mayNotRelyOn": 3
++      }
++    }
++  },
++  "rows": [
++    {
++      "case": "S03",
++      "part": "pins",
++      "level": "tests-run",
++      "state": "ready",
++      "then": {
++        "first": {
++          "job": "20261127-091101-setup-build-spring-boot-50773-s03-at-bot",
++          "status": "failed",
++          "steps": [
++            "failed",
++            "failed",
++            "failed",
++            "passed"
++          ],
++          "seconds": 333.1
++        },
++        "rerun": {
++          "job": "20261127-110819-setup-build-spring-boot-50773-s03-at-bot",
++          "status": "passed",
++          "steps": [
++            "passed",
++            "passed",
++            "passed",
++            "passed"
++          ],
++          "seconds": 391.9
++        }
++      },
++      "byRounds": null,
++      "key": "fe651fd9c82eab6ec69949860ae543a38d842a58da324f720f9ebab7c6560d06",
++      "stage": null,
++      "outcome": "ready",
++      "why": null,
++      "starts": {
++        "fetchRun": 1,
++        "offline": 1
++      },
++      "toolStarts": {
++        "perStart": 2,
++        "fetchRun": 2,
++        "offline": 2,
++        "perPin": 2
++      },
++      "seconds": {
++        "fetchRun": 158.1,
++        "offline": [
++          149.8
++        ]
++      },
++      "fetch": {
++        "files": 917,
++        "bytes": 303795897,
++        "seconds": 9.811,
++        "reused": 0,
++        "reusedBytes": 0,
++        "outside": {
++          "files": 0,
++          "bytes": 0
++        },
++        "doorAsked": {
++          "questions": 923,
++          "outside": 0
++        }
++      },
++      "door": {
++        "requests": 924,
++        "paths": 923,
++        "served": {
++          "held": 0,
++          "staged": 0,
++          "upstream": 917,
++          "unverified": 0
++        },
++        "unverifiable": [],
++        "refused": [],
++        "notFound": 6
++      },
++      "upstream": {
++        "asked": 923,
++        "fetched": 917,
++        "reused": 0,
++        "absent": 6
++      },
++      "outside": [],
++      "offlineDoor": [
++        {
++          "paths": 923,
++          "held": 0,
++          "staged": 917,
++          "notFound": 6
++        }
++      ],
++      "testsExecuted": 92,
++      "lockEntries": [
++        "revision:spring-boot@f71e7977614682ced49221321a38bb5cb18bc938",
++        "revision:spring-boot@fe554ff822bf48ee9b04fbc511f54332aa2ca10b",
++        "tool:gradle-9.5.0",
++        "tool:jdk-11.0.33.0+10-tem",
++        "tool:jdk-17.0.21.0+9-tem",
++        "tool:jdk-21.0.13.0+9-tem",
++        "tool:jdk-25.0.5.0+8-tem",
++        "tool:jdk-8.0.512.0+9-tem"
++      ],
++      "warnings": [],
++      "shown": {
++        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away",
++        "openDoor": true,
++        "closedDoor": true,
++        "processes": 2,
++        "sockets": []
++      },
++      "doorAsked": {
++        "questions": 923,
++        "outside": 0
++      },
++      "roundsAsked": [],
++      "resolution": {
++        "job": "20261128-203735-resolve-fe651fd9c82e-build-s03-s-jar-pro",
++        "status": "passed",
++        "usage": {
++          "peakMemoryBytes": 1243521024,
++          "wallSeconds": 309.8,
++          "cpuSeconds": 13.6,
++          "memoryOfEstimate": 0.17,
++          "durationOfEstimate": 0.11
++        },
++        "timing": {
++          "queueWait": {
++            "seconds": 0.0,
++            "state": "measured"
++          },
++          "elapsed": {
++            "seconds": 310.0,
++            "state": "measured"
++          }
++        }
++      },
++      "job": {
++        "id": "20261128-190000-s-sample-pins-s03-landed-tests-0036410a",
++        "status": "passed",
++        "steps": [
++          {
++            "name": "fix",
++            "status": "passed",
++            "exitCode": 0,
++            "seconds": 101.085,
++            "tests": 47
++          },
++          {
++            "name": "parent",
++            "status": "passed",
++            "exitCode": 0,
++            "seconds": 47.642,
++            "tests": null
++          },
++          {
++            "name": "transplant",
++            "status": "passed",
++            "exitCode": 0,
++            "seconds": 47.838,
++            "tests": null
++          }
++        ],
++        "seconds": 196.565,
++        "failedOn": [],
++        "outcome": "passed"
++      }
++    },
++    {
++      "case": "S16",
++      "part": "pins",
++      "level": "released-input",
++      "state": "withheld",
++      "released": [
++        {
++          "coordinates": "org.springframework.boot:spring-boot,spring-boot-autoconfigure,spring-boot-test,spring-boot-test-autoconfigure:2.0.0.M3",
++          "state": "partial",
++          "matched": 3,
++          "of": 11,
++          "differs": [
++            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/http/codec/CodecsAutoConfiguration.java",
++            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/web/reactive/WebFluxAutoConfiguration.java",
++            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/web/reactive/function/client/WebClientAutoConfiguration.java",
++            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/web/reactive/function/client/WebClientCodecCustomizer.java",
++            "spring-boot-test-autoconfigure/src/main/java/org/springframework/boot/test/autoconfigure/web/reactive/WebTestClientAutoConfiguration.java",
++            "spring-boot-test/src/main/java/org/springframework/boot/test/web/reactive/WebTestClientContextCustomizer.java",
++            "spring-boot/src/main/java/org/springframework/boot/web/codec/CodecCustomizer.java",
++            "spring-boot/src/main/java/org/springframework/boot/web/reactive/function/client/WebClientCustomizer.java"
++          ]
++        },
++        {
++          "coordinates": "org.springframework.boot:spring-boot,spring-boot-autoconfigure,spring-boot-test,spring-boot-test-autoconfigure:2.0.0.M2",
++          "state": "no-match",
++          "matched": 0,
++          "of": 11,
++          "differs": [
++            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/http/codec/CodecsAutoConfiguration.java",
++            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/http/codec/package-info.java",
++            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/web/reactive/WebFluxAutoConfiguration.java",
++            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/web/reactive/function/client/WebClientAutoConfiguration.java",
++            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/web/reactive/function/client/WebClientCodecCustomizer.java",
++            "spring-boot-autoconfigure/src/main/resources/META-INF/spring.factories",
++            "spring-boot-test-autoconfigure/src/main/java/org/springframework/boot/test/autoconfigure/web/reactive/WebTestClientAutoConfiguration.java",
++            "spring-boot-test-autoconfigure/src/main/resources/META-INF/spring.factories",
++            "spring-boot-test/src/main/java/org/springframework/boot/test/web/reactive/WebTestClientContextCustomizer.java",
++            "spring-boot/src/main/java/org/springframework/boot/web/codec/CodecCustomizer.java",
++            "spring-boot/src/main/java/org/springframework/boot/web/reactive/function/client/WebClientCustomizer.java"
++          ]
++        }
++      ],
++      "job": {
++        "id": "20261128-190000-s-sample-pins-pin-released-s16-85a54771",
++        "status": "failed"
++      },
++      "then": {}
++    },
++    {
++      "case": "S46",
++      "part": "first-pass",
++      "level": "tests-run",
++      "state": "ready",
++      "then": {
++        "first": {
++          "job": "20261127-091105-setup-build-spring-boot-51653-s46-at-bot",
++          "status": "failed",
++          "steps": [
++            "passed",
++            "passed",
++            "failed",
++            "passed"
++          ],
++          "seconds": 332.6
++        }
++      },
++      "byRounds": {
++        "rounds": 1,
++        "state": "ready",
++        "offlineSecondsThatFailed": 0,
++        "offlineSecondsThatPassed": 122.9,
++        "fetch": {
++          "files": 0,
++          "bytes": 0,
++          "seconds": 0,
++          "reused": 0,
++          "reusedBytes": 0
++        },
++        "job": "failed",
++        "outcome": "ready, and its job failed on the transplant alone"
++      },
++      "key": "81ad9e72f66f79368208355804829335e7c2f5d79c057187985ab4a8b58d8116",
++      "stage": null,
++      "outcome": "ready",
++      "why": null,
++      "starts": {
++        "fetchRun": 1,
++        "offline": 1
++      },
++      "toolStarts": {
++        "perStart": 2,
++        "fetchRun": 2,
++        "offline": 2,
++        "perPin": 2
++      },
++      "seconds": {
++        "fetchRun": 120.5,
++        "offline": [
++          119.8
++        ]
++      },
++      "fetch": {
++        "files": 0,
++        "bytes": 0,
++        "seconds": 0,
++        "reused": 0,
++        "reusedBytes": 0,
++        "outside": {
++          "files": 0,
++          "bytes": 0
++        },
++        "doorAsked": {
++          "questions": 6,
++          "outside": 0
++        }
++      },
++      "door": {
++        "requests": 1609,
++        "paths": 540,
++        "served": {
++          "held": 534,
++          "staged": 0,
++          "upstream": 0,
++          "unverified": 0
++        },
++        "unverifiable": [],
++        "refused": [],
++        "notFound": 6
++      },
++      "upstream": {
++        "asked": 6,
++        "fetched": 0,
++        "reused": 0,
++        "absent": 6
++      },
++      "outside": [],
++      "offlineDoor": [
++        {
++          "paths": 540,
++          "held": 534,
++          "staged": 0,
++          "notFound": 6
++        }
++      ],
++      "testsExecuted": 17,
++      "lockEntries": [
++        "revision:spring-boot@59379ae449f15a6d17a333f5505941f4165ab3b2",
++        "revision:spring-boot@c966eca3e7467c2524df980aa52bac517b59a40b",
++        "tool:gradle-9.7.0",
++        "tool:jdk-11.0.33.0+10-tem",
++        "tool:jdk-17.0.21.0+9-tem",
++        "tool:jdk-21.0.13.0+9-tem",
++        "tool:jdk-25.0.5.0+8-tem",
++        "tool:jdk-8.0.512.0+9-tem"
++      ],
++      "warnings": [],
++      "shown": {
++        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away",
++        "openDoor": true,
++        "closedDoor": true,
++        "processes": 2,
++        "sockets": []
++      },
++      "doorAsked": {
++        "questions": 6,
++        "outside": 0
++      },
++      "roundsAsked": [],
++      "resolution": {
++        "job": "20261128-203735-resolve-81ad9e72f66f-build-s46-s-jar-pro",
++        "status": "passed",
++        "usage": {
++          "peakMemoryBytes": 58437632,
++          "wallSeconds": 242.0,
++          "cpuSeconds": 4.0,
++          "memoryOfEstimate": 0.01,
++          "durationOfEstimate": 0.09
++        },
++        "timing": {
++          "queueWait": {
++            "seconds": 0.0,
++            "state": "measured"
++          },
++          "elapsed": {
++            "seconds": 242.0,
++            "state": "measured"
++          }
++        }
++      },
++      "job": {
++        "id": "20261128-190000-s-sample-first-pass-s46-landed-tests-2903cd9a",
++        "status": "failed",
++        "steps": [
++          {
++            "name": "fix",
++            "status": "passed",
++            "exitCode": 0,
++            "seconds": 87.671,
++            "tests": 9
++          },
++          {
++            "name": "parent",
++            "status": "passed",
++            "exitCode": 0,
++            "seconds": 34.226,
++            "tests": null
++          },
++          {
++            "name": "transplant",
++            "status": "failed",
++            "exitCode": 1,
++            "seconds": 34.027,
++            "tests": null
++          }
++        ],
++        "seconds": 155.924,
++        "failedOn": [
++          "transplant"
++        ],
++        "outcome": "failed on the transplant alone"
++      }
++    }
++  ],
++  "comparison": {
++    "cases": 1,
++    "byRounds": {
++      "rounds": 1,
++      "medianRounds": 1,
++      "offlineSecondsThatFailed": 0,
++      "offlineSecondsThatPassed": 122.9
++    },
++    "throughTheDoor": {
++      "fetchRuns": 1,
++      "offlineRuns": 1,
++      "fetchRunSeconds": 120.5,
++      "offlineSecondsThatPassed": 119.8,
++      "offlineSecondsThatFailed": 0
++    }
++  },
++  "summary": {
++    "cases": 3,
++    "ready": 2,
++    "withheld": [
++      "S16 (pins)"
++    ],
++    "jobs": {
++      "failed on the transplant alone": 1,
++      "passed": 1
++    },
++    "filesFetched": 917,
++    "filesReused": 0,
++    "outsideFiles": 0
++  },
++  "finishedAt": "2026-11-28T20:46:11+00:00",
++  "checks": [
++    {
++      "check": "the upstream of the cases from the pins is every module version the S cache holds, each file under the SHA-1 Gradle filed it by",
++      "passed": true,
++      "detail": {
++        "modules": 4157,
++        "files": 8120,
++        "bytes": 3081687696,
++        "misfiled": []
++      }
++    },
++    {
++      "check": "the upstream of the cases from the first pass's state is the second pass's modules",
++      "passed": true,
++      "detail": {
++        "modules": 1398,
++        "files": 2879,
++        "bytes": 902749917,
++        "misfiled": [],
++        "descriptorsLeftOut": 1392
++      }
++    },
++    {
++      "check": "pins: every input is pinned, and the lock is composed from what the pin job wrote",
++      "passed": true,
++      "detail": {
++        "lock": "verification/setups/s-sample-pins/input-lock.json",
++        "state": "pinned",
++        "entries": 13,
++        "problems": [],
++        "from": [
++          {
++            "row": "pin",
++            "job": "20261128-190000-s-sample-pins-pin-pin-45f80a7f",
++            "status": "passed",
++            "sha256": "50e6c440f29620708a21eebf34ecb38dbff00d3167520593d1694f3457559f66"
++          },
++          {
++            "row": "released-S16",
++            "job": "20261128-190000-s-sample-pins-pin-released-s16-85a54771",
++            "status": "failed",
++            "sha256": "320a65db883ba0087e48279806853a4afc260f5100bae4095cf1fc81b92164c3",
++            "matched": "no-match",
++            "chosen": {
++              "by": "the revision's own diff against parent (89af4a65cf1fa99df62a9fbcbe3c10ab9ab7c738)"
++            },
++            "candidates": [
++              {
++                "coordinates": "org.springframework.boot:spring-boot,spring-boot-autoconfigure,spring-boot-test,spring-boot-test-autoconfigure:2.0.0.M3",
++                "state": "partial",
++                "matched": 3,
++                "of": 11
++              },
++              {
++                "coordinates": "org.springframework.boot:spring-boot,spring-boot-autoconfigure,spring-boot-test,spring-boot-test-autoconfigure:2.0.0.M2",
++                "state": "no-match",
++                "matched": 0,
++                "of": 11
++              }
++            ]
++          }
++        ],
++        "next": [
++          "python3 jobs/setup.py tasks verification/setups/s-sample-pins/request.json"
++        ],
++        "jobs": [
++          {
++            "row": "pin",
++            "job": "20261128-190000-s-sample-pins-pin-pin-45f80a7f",
++            "state": "finished",
++            "status": "passed"
++          },
++          {
++            "row": "released-S16",
++            "job": "20261128-190000-s-sample-pins-pin-released-s16-85a54771",
++            "state": "finished",
++            "status": "failed"
++          }
++        ]
++      }
++    },
++    {
++      "check": "first-pass: every input is pinned, and the lock is composed from what the pin job wrote",
++      "passed": true,
++      "detail": {
++        "lock": "verification/setups/s-sample-first-pass/input-lock.json",
++        "state": "pinned",
++        "entries": 9,
++        "problems": [],
++        "from": [
++          {
++            "row": "pin",
++            "job": "20261128-190000-s-sample-first-pass-pin-77e62150",
++            "status": "passed",
++            "sha256": "2e88d7e5618fd8f168c0eb7bd6763f824f550ffa4a911d8184ad2df92a52161b"
++          }
++        ],
++        "next": [
++          "python3 jobs/setup.py tasks verification/setups/s-sample-first-pass/request.json"
++        ],
++        "jobs": [
++          {
++            "row": "pin",
++            "job": "20261128-190000-s-sample-first-pass-pin-77e62150",
++            "state": "finished",
++            "status": "passed"
++          }
++        ]
++      }
++    },
++    {
++      "check": "every case's job waits, and nothing is fetched before the admission",
++      "passed": true,
++      "detail": [
++        "waiting"
++      ]
++    },
++    {
++      "check": "one admission writes one resolution job for each case's request",
++      "passed": true,
++      "detail": {
++        "written": 2,
++        "wanted": 2,
++        "skipped": []
++      }
++    },
++    {
++      "check": "pins: the setup record has its five sections, and accounts for every case something was asked for",
++      "passed": true,
++      "detail": {
++        "sections": [
++          "What was asked",
++          "What is ready, at which level, by which receipt",
++          "What was withheld, and why",
++          "The judgment calls, and by whom",
++          "What a domain agent may and may not rely on"
++        ],
++        "ready": [
++          "S03"
++        ],
++        "withheld": [
++          "S16"
++        ]
++      }
++    },
++    {
++      "check": "pins: no revision's signature fails, and each Gradle distribution a pin's wrapper names is pinned by a digest, with who says it",
++      "passed": true,
++      "detail": {
++        "signatures": {
++          "missing": 5,
++          "verified": 1
++        },
++        "gradle": [
++          {
++            "id": "tool:gradle-9.5.0",
++            "kind": "gradle-distribution",
++            "pinnedBy": [
++              "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.5.0-bin.zip.sha256"
++            ],
++            "sha256": "553c78f50dafcd54d65b9a444649057857469edf836431389695608536d6b746",
++            "buildPins": false
++          }
++        ]
++      }
++    },
++    {
++      "check": "S49: the batch's one signed pin verifies with the keys its setup retained, and says by whom",
++      "passed": true,
++      "detail": {
++        "fix": {
++          "state": "verified",
++          "kind": "ssh",
++          "key": "SHA256:fkadyCND612Zf0knDkZ/CX1/PIyMWDw/ASqDRfn/drk",
++          "signer": "setup-label-mhalbritter",
++          "by": "ssh-keygen -Y verify with allowed_signers of the batch's keys"
++        },
++        "parent": {
++          "state": "missing"
++        }
++      }
++    },
++    {
++      "check": "S16: set up from released inputs, by blob id, or withheld with the files that differ; never as a build",
++      "passed": true,
++      "detail": [
++        {
++          "coordinates": "org.springframework.boot:spring-boot,spring-boot-autoconfigure,spring-boot-test,spring-boot-test-autoconfigure:2.0.0.M3",
++          "state": "partial",
++          "matched": 3,
++          "of": 11,
++          "differs": [
++            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/http/codec/CodecsAutoConfiguration.java",
++            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/web/reactive/WebFluxAutoConfiguration.java",
++            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/web/reactive/function/client/WebClientAutoConfiguration.java",
++            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/web/reactive/function/client/WebClientCodecCustomizer.java",
++            "spring-boot-test-autoconfigure/src/main/java/org/springframework/boot/test/autoconfigure/web/reactive/WebTestClientAutoConfiguration.java",
++            "spring-boot-test/src/main/java/org/springframework/boot/test/web/reactive/WebTestClientContextCustomizer.java",
++            "spring-boot/src/main/java/org/springframework/boot/web/codec/CodecCustomizer.java",
++            "spring-boot/src/main/java/org/springframework/boot/web/reactive/function/client/WebClientCustomizer.java"
++          ]
++        },
++        {
++          "coordinates": "org.springframework.boot:spring-boot,spring-boot-autoconfigure,spring-boot-test,spring-boot-test-autoconfigure:2.0.0.M2",
++          "state": "no-match",
++          "matched": 0,
++          "of": 11,
++          "differs": [
++            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/http/codec/CodecsAutoConfiguration.java",
++            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/http/codec/package-info.java",
++            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/web/reactive/WebFluxAutoConfiguration.java",
++            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/web/reactive/function/client/WebClientAutoConfiguration.java",
++            "spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/web/reactive/function/client/WebClientCodecCustomizer.java",
++            "spring-boot-autoconfigure/src/main/resources/META-INF/spring.factories",
++            "spring-boot-test-autoconfigure/src/main/java/org/springframework/boot/test/autoconfigure/web/reactive/WebTestClientAutoConfiguration.java",
++            "spring-boot-test-autoconfigure/src/main/resources/META-INF/spring.factories",
++            "spring-boot-test/src/main/java/org/springframework/boot/test/web/reactive/WebTestClientContextCustomizer.java",
++            "spring-boot/src/main/java/org/springframework/boot/web/codec/CodecCustomizer.java",
++            "spring-boot/src/main/java/org/springframework/boot/web/reactive/function/client/WebClientCustomizer.java"
++          ]
++        }
++      ]
++    },
++    {
++      "check": "first-pass: the setup record has its five sections, and accounts for every case something was asked for",
++      "passed": true,
++      "detail": {
++        "sections": [
++          "What was asked",
++          "What is ready, at which level, by which receipt",
++          "What was withheld, and why",
++          "The judgment calls, and by whom",
++          "What a domain agent may and may not rely on"
++        ],
++        "ready": [
++          "S46"
++        ],
++        "withheld": []
++      }
++    },
++    {
++      "check": "first-pass: no revision's signature fails, and each Gradle distribution a pin's wrapper names is pinned by a digest, with who says it",
++      "passed": true,
++      "detail": {
++        "signatures": {
++          "missing": 2
++        },
++        "gradle": [
++          {
++            "id": "tool:gradle-9.7.0",
++            "kind": "gradle-distribution",
++            "pinnedBy": [
++              "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.7.0-bin.zip.sha256"
++            ],
++            "sha256": "84fbba45c7f4c64abc77460e1c00f541e9f960e3c7ed2538f1ede19eacd873ae",
++            "buildPins": false
++          }
++        ]
++      }
++    },
++    {
++      "check": "pins: a case came ready, and its job ran its tests on the prepared inputs (the gate exercised something)",
++      "passed": true,
++      "detail": [
++        {
++          "case": "S03",
++          "state": "ready",
++          "testsExecuted": 92,
++          "job": "passed"
++        }
++      ]
++    },
++    {
++      "check": "pins: every case is ready, or withheld with a stage and an outcome that names what it lacks",
++      "passed": true,
++      "detail": []
++    },
++    {
++      "check": "pins: two starts of the build tool for each pin of a ready case (one fetch run, one offline run)",
++      "passed": true,
++      "detail": [
++        {
++          "case": "S03",
++          "starts": {
++            "fetchRun": 1,
++            "offline": 1
++          }
++        }
++      ]
++    },
++    {
++      "check": "first-pass: a case came ready, and its job ran its tests on the prepared inputs (the gate exercised something)",
++      "passed": true,
++      "detail": [
++        {
++          "case": "S46",
++          "state": "ready",
++          "testsExecuted": 17,
++          "job": "failed on the transplant alone"
++        }
++      ]
++    },
++    {
++      "check": "first-pass: every case is ready, or withheld with a stage and an outcome that names what it lacks",
++      "passed": true,
++      "detail": []
++    },
++    {
++      "check": "first-pass: two starts of the build tool for each pin of a ready case (one fetch run, one offline run)",
++      "passed": true,
++      "detail": [
++        {
++          "case": "S46",
++          "starts": {
++            "fetchRun": 1,
++            "offline": 1
++          }
++        }
++      ]
++    },
++    {
++      "check": "nothing was asked of a repository outside the machine, by any case: no file, and no question a door's upstream put",
++      "passed": true,
++      "detail": [
++        {
++          "case": "S03",
++          "part": "pins",
++          "outside": {
++            "files": 0,
++            "bytes": 0
++          },
++          "doorAsked": {
++            "questions": 923,
++            "outside": 0
++          }
++        },
++        {
++          "case": "S46",
++          "part": "first-pass",
++          "outside": {
++            "files": 0,
++            "bytes": 0
++          },
++          "doorAsked": {
++            "questions": 6,
++            "outside": 0
++          }
++        }
++      ]
++    },
++    {
++      "check": "each ready case's runs were alone: the fetch run's work tree thrown away, both doors shown by a probe, no process or socket of the host's in sight",
++      "passed": true,
++      "detail": [
++        {
++          "case": "S03",
++          "part": "pins",
++          "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away",
++          "openDoor": true,
++          "closedDoor": true,
++          "processes": 2,
++          "sockets": []
++        },
++        {
++          "case": "S46",
++          "part": "first-pass",
++          "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away",
++          "openDoor": true,
++          "closedDoor": true,
++          "processes": 2,
++          "sockets": []
++        }
++      ]
++    },
++    {
++      "check": "no case's job failed for want of an input: a job that failed, failed on the transplant alone",
++      "passed": true,
++      "detail": [
++        {
++          "case": "S03",
++          "part": "pins",
++          "job": "passed"
++        },
++        {
++          "case": "S46",
++          "part": "first-pass",
++          "job": "failed on the transplant alone"
++        }
++      ]
++    },
++    {
++      "check": "from the first pass's state, every case that came ready by rounds comes ready through the door",
++      "passed": true,
++      "detail": [
++        {
++          "case": "S46",
++          "state": "ready",
++          "byRounds": 1
++        }
++      ]
++    }
++  ],
++  "timeline": [
++    {
++      "at": "2026-11-28T20:37:35+00:00",
++      "what": "admitted 2 resolution job(s)"
++    }
++  ],
++  "passed": true,
++  "runnerLog": [
++    "runner: 3 worker(s), 12 CPUs, 23.0 GiB (at most 9.0 GiB a job), isolation none, keeping 0 B of the machine free, jobs at oom_score_adj 1000, state /home/filip/.cache/in-the-loop/readiness-gates/20261128T203720Z-setup-sample/repository/verification/.state",
++    "20261128-190000-s-sample-first-pass-pin-77e62150: started at 71fec41a37d8 (1 CPU, limit 1.5 GiB, timeout 20m00s)",
++    "20261128-190000-s-sample-pins-pin-pin-45f80a7f: started at 93c0a85701c7 (1 CPU, limit 1.5 GiB, timeout 20m00s)",
++    "20261128-190000-s-sample-pins-pin-released-s16-85a54771: waiting: 20261128-190000-s-sample-pins-pin-pin-45f80a7f has not finished",
++    "20261128-190000-s-sample-pins-pin-pin-45f80a7f: passed: 1 passed step(s) in 1.4s, peak 48.8 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed",
++    "20261128-190000-s-sample-first-pass-pin-77e62150: passed: 1 passed step(s) in 1.4s, peak 48.8 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed",
++    "20261128-190000-s-sample-pins-pin-released-s16-85a54771: started at 93c0a85701c7 (1 CPU, limit 1.5 GiB, timeout 20m00s)",
++    "20261128-190000-s-sample-pins-pin-released-s16-85a54771: failed: 1 failed step(s) in 0.4s, peak 48.8 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed",
++    "20261128-190000-s-sample-first-pass-s46-landed-tests-2903cd9a: waiting: readiness 81ad9e72f66f has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)",
++    "20261128-190000-s-sample-pins-s03-landed-tests-0036410a: waiting: readiness fe651fd9c82e has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)",
++    "20261128-203735-resolve-81ad9e72f66f-build-s46-s-jar-pro: started at 9254e6dd7d27 (4 CPU, limit 9.0 GiB, timeout 3h00m)",
++    "20261128-203735-resolve-fe651fd9c82e-build-s03-s-jar-pro: started at 9254e6dd7d27 (4 CPU, limit 9.0 GiB, timeout 3h00m)",
++    "20261128-190000-s-sample-first-pass-s46-landed-tests-2903cd9a: waiting: resolution job 20261128-203735-resolve-81ad9e72f66f-build-s46-s-jar-pro for readiness 81ad9e72f66f has not finished",
++    "20261128-190000-s-sample-pins-s03-landed-tests-0036410a: waiting: resolution job 20261128-203735-resolve-fe651fd9c82e-build-s03-s-jar-pro for readiness fe651fd9c82e has not finished",
++    "20261128-203735-resolve-81ad9e72f66f-build-s46-s-jar-pro: passed: 1 passed step(s) in 4m01s, peak 55.7 MiB (estimated 45m00s, 7.0 GiB); 1 output file(s) changed",
++    "20261128-190000-s-sample-first-pass-s46-landed-tests-2903cd9a: started at 0391815a0f31 (4 CPU, limit 9.0 GiB, timeout 3h00m)",
++    "20261128-203735-resolve-fe651fd9c82e-build-s03-s-jar-pro: passed: 1 passed step(s) in 5m09s, peak 1.2 GiB (estimated 45m00s, 7.0 GiB); 1 output file(s) changed",
++    "20261128-190000-s-sample-pins-s03-landed-tests-0036410a: started at 569ba674aba9 (4 CPU, limit 9.0 GiB, timeout 3h00m)",
++    "20261128-190000-s-sample-first-pass-s46-landed-tests-2903cd9a: failed: 2 passed, 1 failed step(s) in 2m35s, peak 62.9 MiB (estimated 45m00s, 7.0 GiB); 3 output file(s) changed",
++    "20261128-190000-s-sample-pins-s03-landed-tests-0036410a: passed: 3 passed step(s) in 3m16s, peak 62.9 MiB (estimated 45m00s, 7.0 GiB); 3 output file(s) changed",
++    "stopping on SIGTERM: running steps are cancelled, their jobs recorded",
++    "finished 7 job(s): 20261128-190000-s-sample-pins-pin-pin-45f80a7f, 20261128-190000-s-sample-first-pass-pin-77e62150, 20261128-190000-s-sample-pins-pin-released-s16-85a54771, 20261128-203735-resolve-81ad9e72f66f-build-s46-s-jar-pro, 20261128-203735-resolve-fe651fd9c82e-build-s03-s-jar-pro, 20261128-190000-s-sample-first-pass-s46-landed-tests-2903cd9a, 20261128-190000-s-sample-pins-s03-landed-tests-0036410a; collect them with: python3 verification/pipeline.py collect"
++  ]
++}
