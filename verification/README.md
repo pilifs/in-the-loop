@@ -410,7 +410,7 @@ python3 jobs/pipeline.py run --workers 3 --cpus 6 --memory 6G --job-memory-max 4
 - `isolation`: `systemd` runs each step in a transient user scope with `MemoryMax` (no swap, so the cap is exact),
   `OOMPolicy=continue` (so one killed process does not stop the rest) and `CPUQuota`, and reads its peak memory and
   CPU time from the cgroup. Anything a step leaves running, such as a Gradle daemon, is stopped with its scope.
-  `none` enforces timeouts only, and measures the largest process's peak; use it inside a container that is capped
+  `none` enforces timeouts only, and measures the largest process's peak among those the step waited for (a step with no network has a process namespace of its own since 2026-11-28, and a process still running when the step ends, a single-use build daemon say, is ended with it and not in that figure); use it inside a container that is capped
   already. `auto` picks systemd when it works.
 - Inside the cap, the runner sets `JVMCONTRACT_JBMC_MEMORY_MB` to the limit less 512 MB, so that JBMC stops with
   "out of memory" instead of being killed, and `JVMCONTRACT_JAVA_OPTS` to a TLC heap of 60% of the limit (Java's

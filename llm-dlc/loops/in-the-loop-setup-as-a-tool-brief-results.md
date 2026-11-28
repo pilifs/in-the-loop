@@ -269,8 +269,50 @@ from the first pass's state was ready as it was by rounds; S16 was withheld, wit
 
 ## Gate 4: the acceptance sample
 
-Not run yet. The pilot's record is under *Before gate 4*. Three jobs run again what the review's fixes reach on
-real builds, at the commit that holds them: the Gradle gate of gate 1
-(`20261128-192124-a-real-gradle-build-resolves-behind-a-re`), S48's gate of gate 2
-(`20261128-192124-s48-with-no-copy-in-its-reads-a-maven-pl`) and the pilot
-(`20261128-192125-pilot-of-the-setup-sample-one-s-case-fro`). The sample is queued when they have passed.
+Queued: job `20261128-193627-the-acceptance-sample-of-setup-as-a-tool`. Before it, three jobs ran again what the review's fixes reach on real builds, at the
+commit that holds them (`wkmtyptxlqrv`):
+
+| Job | Seen |
+|---|---|
+| `20261128-192124-a-real-gradle-build-resolves-behind-a-re` (gate 1 on a real Gradle build) | passed, 24 of 24 checks |
+| `20261128-192125-pilot-of-the-setup-sample-one-s-case-fro` (the pilot again) | passed, 22 of 22 checks. S03 from its pins: ready after one fetch run (186.0 s) and one offline run (177.5 s), 92 tests executed in the offline run, its job passed. S46 from the first pass's state: ready after one of each (140.1 s and 138.1 s), its job failed on the transplant alone, as on 2026-11-27. S16 withheld. Each run's work tree thrown away, both doors shown by a probe, two processes and no socket of the host's in sight; 923 questions put upstream for S03 and 6 for S46, none outside the machine |
+| `20261128-192124-s48-with-no-copy-in-its-reads-a-maven-pl` (gate 2, S48) | running when this was written |
+
+## What of setup is not built
+
+- **A setup phase in which an agent uses the skill.** The template and the watcher's page are rewritten around
+  `/run-setup`, and their tests pass, but no setup agent has run on them. In the sample the gate played the
+  agent's part, with the task table the setup agent of 2026-11-27 had chosen. The first generated brief that
+  names outside sources is the first real use.
+- **The whole S batch,** or any whole batch, through the tool. The sample is fourteen case setups; the full
+  batch and its wall time beside the five hours of 2026-11-27 are a later run's, by the user's decision.
+- **The door asking a real repository on purpose.** Every gate here resolved from this machine's own mirrors.
+  The online paths are built and tested against loopback: the door's upstream, the pin job's
+  `git clone --mirror`, a released input fetched by its address. Their first deliberate use is the run briefed in
+  [`in-the-loop-door-online-follow-up-brief.md`](in-the-loop-door-online-follow-up-brief.md).
+- **What the door does not serve.** It has adapters for Maven and Gradle and serves Maven's layout: an Ivy
+  repository, a tool's own download of a distribution it was not pinned, and a repository that needs
+  credentials are not served, and a build that needs one fails in both runs alike. A plugin of a Gradle
+  settings script is resolved before the init script runs (R8).
+- **A stand-in for a repository that is gone, in use.** The person's command exists and is tested; none has
+  been approved on this machine, and no case of the sample needed one.
+- **A switch that forbids every outside fetch.** Not built, by the user's decision (VF-083): whether anything
+  is asked outside is decided by the repositories a request names and the sources the machine allows.
+- **A key that is looked up.** A signature is checked with the keys the batch retained and no other. Of the S
+  batch's 100 pins one is signed, so `missing` is the usual state.
+- **A boundary against a task that sets out to cross it.** The sandbox is made for a build that is not trying
+  to get round it; what such a task could still do is listed with the review's findings above and in
+  [`jobs/README.md`](../../jobs/README.md#setup-a-running-case-asks-for).
+
+## Left for a later cleanup brief
+
+From the review of 2026-11-28 of the line this continues
+([its table](in-the-loop-generic-jobs-pipeline-brief-results.md#the-review-of-2026-11-28-what-three-fresh-readers-found)),
+as the brief says: **B2, B3, B4, B5, B9, B10, B11, B12, B14, R10 and R11** (the reporting and schema
+findings), and the open parts of **B6, B16, R5 and R9**. None of them was touched here.
+
+Of the findings the brief did name for this run: C6's last part, C9, C14, B13, B7's open part and C8's open
+part are fixed, each with a test that fails before its fix. R7 has the door's own test, and its other
+direction (an outside source that redirects into the machine) is now tested end to end, which the fresh
+reader found it was not. R8's limits are written down and not removed. The flaky test of
+`verification/test_pipeline.py` did not show in twenty runs.

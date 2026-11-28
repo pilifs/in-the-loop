@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../schema/job.schema.json",
+  "schema": "verification-job/v1",
+  "id": "20261128-193627-the-acceptance-sample-of-setup-as-a-tool",
+  "title": "The acceptance sample of setup as a tool: six S cases from their pins, eight from the first pass's state",
+  "description": "Gate 4 of the setup-as-a-tool brief. The gate takes two setup requests through the steps of the /run-setup skill with jobs/setup.py, in a throwaway repository with this checkout's pipeline: a pin job (the machine's bare mirror of Spring Boot, the signatures of the pins checked with the keys the S setup retained, each Gradle distribution a pin's wrapper names pinned by the publisher's checksum, the JDKs by their trees), the input lock, one readiness operation a case with a door for Gradle, one job a case, and the setup record. From the pins, with empty dependency caches and a folder of every module the retained S cache holds as the door's upstream: S11, S01, S46, S03 and S15, with S49's pins pinned beside them for the batch's one signature, and S16, which has no build, matched against the release sets the machine holds by git blob id. From the state the setup's first pass left on 2026-11-27, with the second pass's modules as upstream: S01, S02, S08, S11, S15, S25, S42 and S46, the eight measured by rounds on 2026-11-28. No outside source is allowed and none is asked: a case the mirrors cannot serve ends withheld, with what it lacks named. Its record has, for each case, the tool starts, the wall time, the files and what was reused, the level, and the job's outcome beside that of 2026-11-27 and by rounds.",
+  "kind": "real-world",
+  "capabilities": [
+    "jobs:readiness",
+    "jobs:resolution",
+    "jobs:setup"
+  ],
+  "links": {
+    "paths": [
+      "verification/merged-pr-links/s01-s50/setup-sample/gate.py",
+      "jobs/setup.py",
+      "jobs/door.py",
+      ".claude/skills/run-setup/SKILL.md"
+    ]
+  },
+  "expected": "exit 0: every check of the gate passed (sample.json lists each case's row and each check with what was seen): the inputs pinned and the one signed pin verified, each case ready after one fetch run and one offline run or withheld with what it lacks named, each run alone in its sandbox, nothing asked outside, each case's job passed or failed on the transplant alone, every case that came ready by rounds ready through the door, the record in its five sections",
+  "submitted": {
+    "at": "2026-11-28T19:36:27+00:00",
+    "session": "43b290ac-3fdc-4f32-8f05-45e7bcb78ce2",
+    "run": "single-setup-as-a-tool"
+  },
+  "requires": [
+    "java",
+    "javac",
+    "git",
+    "bwrap"
+  ],
+  "resources": {
+    "cpus": 12.0,
+    "memory": "16G",
+    "duration": "75m",
+    "memoryLimit": "24G",
+    "timeout": "240m",
+    "notes": "Three workers, where the eight-case control had four: that run peaked at 22.6 GB against the 24 GiB a job may have on this runner, and the pilot, with two builds at a time, at 13 GB. Thirteen builds here, each one resolution of about five to six minutes and one job of about three to four."
+  },
+  "steps": [
+    {
+      "name": "python3 verification/merged-pr-links/s01-s50/setup-sample/ga",
+      "run": "python3 verification/merged-pr-links/s01-s50/setup-sample/gate.py --workers 3 --output verification/merged-pr-links/s01-s50/setup-sample/sample.json",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/merged-pr-links/s01-s50/setup-sample/sample.json"
+  ]
+}

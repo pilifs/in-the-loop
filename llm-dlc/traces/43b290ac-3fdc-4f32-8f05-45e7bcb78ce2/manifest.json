@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-11-27T15:13:41.381Z",
-  "ended": "2026-11-28T19:22:10.636Z",
-  "duration_seconds": 101309,
+  "ended": "2026-11-28T19:36:36.005Z",
+  "duration_seconds": 102175,
   "stats": {
     "turns": 52,
-    "api_calls": 1648,
-    "tool_calls": 1746,
-    "tool_errors": 27,
+    "api_calls": 1674,
+    "tool_calls": 1772,
+    "tool_errors": 28,
     "compactions": 11,
     "peak_context_tokens": 567323,
     "usage": {
-      "input_tokens": 3334,
-      "output_tokens": 2836199,
-      "cache_read_input_tokens": 514132454,
-      "cache_creation_input_tokens": 5844036
+      "input_tokens": 3386,
+      "output_tokens": 2857115,
+      "cache_read_input_tokens": 524844986,
+      "cache_creation_input_tokens": 5876833
     }
   },
   "tools": {
-    "Bash": 1521,
+    "Bash": 1547,
     "Read": 114,
     "Write": 60,
     "Edit": 26,
@@ -267,24 +267,24 @@
     {
       "index": 11,
       "started": "2026-11-28T18:52:38.523Z",
-      "ended": "2026-11-28T19:22:10.636Z",
+      "ended": "2026-11-28T19:36:36.005Z",
       "turns": 1,
-      "api_calls": 113,
+      "api_calls": 139,
       "usage": {
-        "input_tokens": 226,
-        "output_tokens": 164208,
-        "cache_read_input_tokens": 29536495,
-        "cache_creation_input_tokens": 381351
+        "input_tokens": 278,
+        "output_tokens": 185124,
+        "cache_read_input_tokens": 40249027,
+        "cache_creation_input_tokens": 414148
       },
-      "peak_context_tokens": 396518
+      "peak_context_tokens": 429315
     }
   ],
   "log": {
-    "sha256": "6c4d9eb1b6c758ca2e99b3b01d57893a2197f941bedf4e10d5d7c8e9403690bc",
-    "bytes": 46079514,
-    "lines": 17321,
-    "gzip_bytes": 8231058,
-    "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/6c4d9eb1b6c758ca2e99b3b01d57893a2197f941bedf4e10d5d7c8e9403690bc.jsonl.gz"
+    "sha256": "a5cfc2c9f7ff7ac5991f5ec3e2c4b90e393656acf015f43b5a4249b5abc41ae9",
+    "bytes": 46427392,
+    "lines": 17561,
+    "gzip_bytes": 8269298,
+    "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/a5cfc2c9f7ff7ac5991f5ec3e2c4b90e393656acf015f43b5a4249b5abc41ae9.jsonl.gz"
   },
   "subagents": [
     {
@@ -868,6 +868,14 @@
       "summary": "Fix what a fresh reader found in the door and the offline sandbox, with a control for each (verification pending)",
       "body": "A fresh reader, given the brief and the code of the door, the fetcher and the sandbox and none of the run's conclusions, reported ten findings (eight shown by an experiment) and five controls that guarded nothing. Each is fixed here, before the acceptance sample's numbers are taken, with a test that fails without its guard.\n\nWhat changed. A resolution runs one offline round at least and publishes nothing unless its last round's record says it passed (rounds: -1 had published ready with no offline run). The open door ends with the fetch run: it asks nobody afterwards and closes the connections it held. Every sandbox has a process namespace, so what a step starts ends with it, and an empty /run, so no socket file of a host service answers a step that has no network; the probe looks for one. In a fetch run the task's work tree is read as it is and written to a folder that is thrown away (an overlay), and a task writes in its work tree, its output and its scratch folder alone; /var/tmp and /dev/shm are its own. A file arrives beside the staging folder and is moved in once verified. The closed door is told what to serve by a file the task cannot write, and its list of misses is read as paths of a repository and no more: a path with .. in it had been read from outside a folder repository and staged. A redirect is never followed across the machine's edge, in either direction. A path encoded twice is refused. The receipt counts what the rounds asked upstream, a path no repository has is asked for once in a resolution, an unverifiable file is counted apart, and a staged file is said to be staged. An answer the client has no name for is repository-unavailable and leaves no part of a file; a body cut short is said by its declared length. A job whose file names a variable that is the runner's (ITL_FETCH_*, ITL_READINESS_STORE) is not valid. A consumer step's door is shown by a probe in the step's own sandbox.\n\nThe pilot of the acceptance sample (job 20261128-184011-pilot-of-the-setup-sample-one-s-case-fro) failed with 18 of 20 checks, both for one fault of this run's tools: the setup record read the count of executed tests from a field the receipt does not have. It reads offline.evidence now. The cases went as intended: S03 from its pins ready after one fetch run and one offline run with 917 files through the door from the machine's mirror, S46 ready as by rounds, S16 withheld with the files that differ.\n\nVerified: jobs/test_sandbox.py, test_door.py, test_readiness.py, test_delayed_setup.py, test_formats.py, test_setup.py; the tests the change selects; and each of the 35 new controls rerun on a scratch copy with its guard taken out, all failing as they must. Three jobs rerun what the change reaches on real builds: 20261128-192124-a-real-gradle-build-resolves-behind-a-re (gate 1 on a real Gradle build), 20261128-192124-s48-with-no-copy-in-its-reads-a-maven-pl (gate 2, S48) and 20261128-192125-pilot-of-the-setup-sample-one-s-case-fro (the pilot again). The results page lists every finding, what was done and what stays a limit, and the brief for the follow-up run is written (llm-dlc/loops/in-the-loop-door-online-follow-up-brief.md).",
       "log_sha256": "6c4d9eb1b6c758ca2e99b3b01d57893a2197f941bedf4e10d5d7c8e9403690bc"
+    },
+    {
+      "change_id": "znqlznvkzrnrnmvvykmxonskppxkmprt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the acceptance sample, and say what of setup is not built (verification pending)",
+      "body": "The sample of gate 4 is queued as job 20261128-193627-the-acceptance-sample-of-setup-as-a-tool: five S cases from their pins with empty dependency caches, S16 from released inputs, S49's pins for the batch's one signature, and the eight cases measured by rounds from the first pass's state, all from this machine's own mirrors. Three workers and not four: four builds at a time peaked at 22.6 GB in the control, against the 24 GiB a job may have on this runner.\n\nBefore it, what the review's fixes reach was run again on real builds at the commit that holds them: the Gradle gate passed with 24 of 24 checks, and the pilot with 22 of 22 (S03 from its pins ready after one fetch run and one offline run with 92 tests executed, S46 ready as by rounds, S16 withheld; each run's work tree thrown away, both doors shown by a probe). S48's gate was still running.\n\nThe results page gains what of setup is not built and what is left for a cleanup brief, ARCHITECTURE.md a row for setup under what is not built yet, CLAUDE.md what a sandboxed step is alone in, and verification/README.md what the memory figure covers where a runner has no cgroup: a process still running when a step ends is ended with the step's process namespace and is not in it. Verified: the architecture page's link test.",
+      "log_sha256": "a5cfc2c9f7ff7ac5991f5ec3e2c4b90e393656acf015f43b5a4249b5abc41ae9"
     }
   ],
   "logs": {
@@ -1127,6 +1135,12 @@
       "bytes": 39792870,
       "lines": 14765,
       "gzip_bytes": 7208235,
+      "url": null
+    },
+    "a5cfc2c9f7ff7ac5991f5ec3e2c4b90e393656acf015f43b5a4249b5abc41ae9": {
+      "bytes": 46427392,
+      "lines": 17561,
+      "gzip_bytes": 8269298,
       "url": null
     },
     "a9c7f9f0158e4fccffcabb7036499996b6264bca77594c53dc99e20cd633d3e1": {
