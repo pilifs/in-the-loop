@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-11-27T15:13:41.381Z",
-  "ended": "2026-11-28T22:03:46.679Z",
-  "duration_seconds": 111005,
+  "ended": "2026-11-28T23:38:09.425Z",
+  "duration_seconds": 116668,
   "stats": {
-    "turns": 58,
-    "api_calls": 1941,
-    "tool_calls": 2045,
+    "turns": 59,
+    "api_calls": 1959,
+    "tool_calls": 2062,
     "tool_errors": 31,
     "compactions": 13,
     "peak_context_tokens": 569728,
     "usage": {
-      "input_tokens": 3920,
-      "output_tokens": 3241946,
-      "cache_read_input_tokens": 599050324,
-      "cache_creation_input_tokens": 6771819
+      "input_tokens": 3958,
+      "output_tokens": 3266370,
+      "cache_read_input_tokens": 606270928,
+      "cache_creation_input_tokens": 7208021
     }
   },
   "tools": {
-    "Bash": 1791,
+    "Bash": 1808,
     "Read": 136,
     "Write": 61,
     "Edit": 26,
@@ -296,24 +296,24 @@
     {
       "index": 13,
       "started": "2026-11-28T21:02:52.127Z",
-      "ended": "2026-11-28T22:03:46.679Z",
-      "turns": 4,
-      "api_calls": 126,
+      "ended": "2026-11-28T23:38:09.425Z",
+      "turns": 5,
+      "api_calls": 144,
       "usage": {
-        "input_tokens": 252,
-        "output_tokens": 184204,
-        "cache_read_input_tokens": 32429844,
-        "cache_creation_input_tokens": 389425
+        "input_tokens": 290,
+        "output_tokens": 208628,
+        "cache_read_input_tokens": 39650448,
+        "cache_creation_input_tokens": 825627
       },
-      "peak_context_tokens": 401264
+      "peak_context_tokens": 446919
     }
   ],
   "log": {
-    "sha256": "fdd19f36d3e2d7b8a5747ef785bc2add140e01106651f1f3aaba8701f0adc87d",
-    "bytes": 54135019,
-    "lines": 20571,
-    "gzip_bytes": 9561134,
-    "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/fdd19f36d3e2d7b8a5747ef785bc2add140e01106651f1f3aaba8701f0adc87d.jsonl.gz"
+    "sha256": "5761ef2829496a9491c4f445d2793da8ffdfa08d7f65255d855173ccdf0434c6",
+    "bytes": 54446870,
+    "lines": 20739,
+    "gzip_bytes": 9595949,
+    "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/5761ef2829496a9491c4f445d2793da8ffdfa08d7f65255d855173ccdf0434c6.jsonl.gz"
   },
   "subagents": [
     {
@@ -1093,6 +1093,14 @@
       "summary": "Have the setup gate read each transplant's own count of tests",
       "body": "The second reader's last doubt about a job that failed on the transplant alone: an exit of 0 from the transplant's Gradle is not yet proof that the landed tests ran. The gate now reads the count the case's job itself writes (tests-transplant.json, an output of the job) into the row, and such a job counts as failed on the transplant alone only if tests ran. Tried on the results the sample's work folder holds: S11's transplant ran 23 tests and S46's 9, none failing, in both parts, so the landed tests pass on the parent there, as the page said. The whole-batch job, which is running, predates this; its work folder is read the same way once it is in. The change selects no test.",
       "log_sha256": "fdd19f36d3e2d7b8a5747ef785bc2add140e01106651f1f3aaba8701f0adc87d"
+    },
+    {
+      "change_id": "tlnlmuvonmsxsrnttxrnsqwurpywpmws",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Repair two more of the setup gate's own stand-ins, found by the whole batch, and run the three cases they failed again (verification pending)",
+      "body": "The whole-batch run (job 20261128-213300, still running its case jobs) left four of 47 cases withheld at the stage consumer, undiagnosed: each task failed in the fetch run and in the offline run alike and named nothing it lacks. Their logs say why. S23 and S26: a test classpath names a dependency by a range (org.glassfish.jaxb:jaxb-runtime:[2.2,3)), for which Gradle asks the repository's index of versions; the gate's folder of everything the S cache holds had no index, though it holds a version in the range. With everything=True the folder now has, for each artifact, a maven-metadata.xml of the versions laid in it, with its checksum (tried on a made-up cache; the second pass's folder is unchanged). S20: its landed tests are methods the fix added to two abstract test classes, so no source of the parent has them; the gate's task asked for them there, Gradle ran none and succeeded, and the task failed by its own rule. It now counts a class asked for by a method no source of the pin has as not present at that pin (the pattern finds two files at S20's fix and none at its parent, read from the mirror). On 2026-11-27 that step passed with no test.\n\nThe fourth, S19, is a result and not a fault of the gate: its smoke test resolves an OAuth2 issuer at api.login.yahoo.com at test time, so it passed on 2026-11-27 only because that job had the network. It stays withheld and is not run again.\n\nJob 20261128-233800-three-s-cases-the-whole-batch-run-left-w runs S20, S23 and S26 again from their pins with the repaired gate, three builds at a time. The change selects no test.",
+      "log_sha256": "5761ef2829496a9491c4f445d2793da8ffdfa08d7f65255d855173ccdf0434c6"
     }
   ],
   "logs": {
@@ -1244,6 +1252,12 @@
       "bytes": 23722822,
       "lines": 8183,
       "gzip_bytes": 4482605,
+      "url": null
+    },
+    "5761ef2829496a9491c4f445d2793da8ffdfa08d7f65255d855173ccdf0434c6": {
+      "bytes": 54446870,
+      "lines": 20739,
+      "gzip_bytes": 9595949,
       "url": null
     },
     "57de9a009bd048b633a2d089dd5935f04cafaa9ece27ee2bb5dba0f0e4593637": {

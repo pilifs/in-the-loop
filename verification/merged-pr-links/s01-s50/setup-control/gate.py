@@ -29,6 +29,7 @@ import datetime as dt
 import hashlib
 import importlib.util
 import json
+import re
 import os
 import statistics
 import subprocess
@@ -63,11 +64,16 @@ def mirror(cache: Path, dest: Path, everything: bool = False) -> dict:
     A module's metadata may publish a variant's file under another version's folder: Guava's `-android` module
     names its JVM variant's JAR as `../33.6.0-jre/guava-33.6.0-jre.jar`, and Gradle's cache keeps that file with
     the module that named it. A repository has it at the address the metadata gives, so it is laid there as well
-    (`alsoAt`); laid by the cache's folders alone, S36 was withheld for a file this machine holds."""
+    (`alsoAt`); laid by the cache's folders alone, S36 was withheld for a file this machine holds.
+
+    With `everything`, each artifact also gets the index a repository has of its versions (`maven-metadata.xml`,
+    listing the versions laid here), which is what a build asks for when it names a dependency by a range: without
+    one, S23 and S26 failed on `org.glassfish.jaxb:jaxb-runtime:[2.2,3)`, a version of which this machine holds.
+    Gradle's own cache keeps what such a question was answered, in a form only Gradle reads."""
     when = 0.0 if everything else dt.datetime.fromisoformat(AS_OF.replace("Z", "+00:00")).timestamp()
     files = cache / FILES
     late = sorted({p.parents[1] for p in files.glob("*/*/*/*/*") if p.is_file() and p.stat().st_mtime > when})
-    made = {"modules": len(late), "files": 0, "bytes": 0, "misfiled": [], "alsoAt": []}
+    made = {"modules": len(late), "files": 0, "bytes": 0, "misfiled": [], "alsoAt": [], "indexes": 0}
 
     def lay(path: Path, sha1: str, folder: Path) -> None:
         folder.mkdir(parents=True, exist_ok=True)
@@ -106,7 +112,27 @@ def mirror(cache: Path, dest: Path, everything: bool = False) -> dict:
                 if "/" in published and published.rsplit("/", 1)[1] in held and dest in where.parents:
                     lay(*held[published.rsplit("/", 1)[1]], where)
                     made["alsoAt"].append(f"{(where / published.rsplit('/', 1)[1]).relative_to(dest)} (kept by the cache under {group}/{artifact}/{number})")
+    if everything:
+        for artifact in sorted({(dest / version.relative_to(files).parts[0].replace(".", "/") / version.relative_to(files).parts[1]) for version in late}):
+            versions = sorted((v.name for v in artifact.iterdir() if v.is_dir() and any(f.name.endswith((".pom", ".module")) for f in v.iterdir())), key=version_key)
+            if not versions:
+                continue
+            index = ('<?xml version="1.0" encoding="UTF-8"?>\n<metadata>\n'
+                     f"  <groupId>{'.'.join(artifact.parent.relative_to(dest).parts)}</groupId>\n  <artifactId>{artifact.name}</artifactId>\n"
+                     "  <versioning>\n    <versions>\n" + "".join(f"      <version>{v}</version>\n" for v in versions) + "    </versions>\n  </versioning>\n</metadata>\n")
+            for name, text in (("maven-metadata.xml", index), ("maven-metadata.xml.sha1", hashlib.sha1(index.encode()).hexdigest() + "\n")):
+                if not (artifact / name).is_file() or (artifact / name).read_text() != text:
+                    half = artifact / f".{name}.{os.getpid()}"
+                    half.write_text(text)
+                    os.replace(half, artifact / name)
+            made["indexes"] += 1
     return made
+
+
+def version_key(version: str) -> list:
+    """An order for the versions of an index: numbers as numbers, the rest as text (a build reads the list, and
+    ranks the versions itself)."""
+    return [(0, int(part), "") if part.isdigit() else (1, 0, part) for part in re.split(r"[.\-+_]", version)]
 
 
 def unknown_then(cache: Path) -> list[str]:

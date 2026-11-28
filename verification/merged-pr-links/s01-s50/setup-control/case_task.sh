@@ -10,7 +10,7 @@
 #   - it leaves OUT/tests-STEP.json (the counts of each landed class, by its <testsuite name>) and the JUnit
 #     reports under OUT/reports/STEP/, and keeps no jars, classpaths or digests.
 # STEP is fix | parent (exit 0 when Gradle exited 0, every landed class present at that pin ran at least one test
-# and none failed) or transplant (the parent with the landed test files of the fix: exit 0 when its tests fail or
+# and none failed; a class asked for by a method that no source of the pin has counts as not present there) or transplant (the parent with the landed test files of the fix: exit 0 when its tests fail or
 # do not compile, as case_job.sh has it). S10 and S48 need the network at test time and are not run by this.
 #
 # Two things it takes from its environment, each as a setup may give it (jobs/setup.py):
@@ -56,6 +56,13 @@ classfile() { local f; f="$(dir "$1")/src/$2/java/$(echo "$3" | tr . /).java"; t
 tasks="" prev="" results="" classes=""
 for t in $TC; do IFS='|' read -r m ss cl mg <<< "$t"
   test -f "$tree/$(classfile "$m" "$ss" "$cl")" || continue
+  # A landed test may be a method, which the class may inherit (S20: `givenARestartedServer*`, added by the fix to
+  # two abstract test classes). Where no source of this pin has a method of that name, there is no landed test of
+  # the class to run here: asked for all the same, Gradle runs none and says the build succeeded.
+  if test -n "${mg:-}"; then
+    named=$(printf '%s' "$mg" | sed 's/[^A-Za-z0-9_$*]//g; s/\*/[A-Za-z0-9_$]*/g')        # a method's name, with * for any run of its characters
+    grep -rqE --include='*.java' --include='*.kt' "(void|fun)[[:space:]]+\`?$named[[:space:]]*\(" "$tree" || { echo "no method $mg in any source of this pin: $cl has no landed test to run here"; continue; }
+  fi
   test "$m:$ss" = "$prev" || tasks="$tasks :$m:$ss"
   tasks="$tasks --tests $cl${mg:+.$mg}"; prev="$m:$ss"
   results="$results $(dir "$m")/build/test-results/$ss"; classes="$classes $(dir "$m")/build/test-results/$ss|$cl"
