@@ -107,7 +107,7 @@ every module version the retained S cache holds, which has the BOM the base is l
 | What the door was asked | 10,932 requests for 2,008 paths: 1,725 from the base's own cache, 241 fetched, 42 "not there" |
 | What came through the door | 240 files (10,772,864 bytes) of the plugin's closure from the stand-in, each against the `.sha1` beside it; 1 BOM from the folder; and the pinned Maven distribution by the operation's digest. **Everything of the stand-in's 240 is what the door would have asked Central for**; the gate's record lists the paths (`throughTheDoor.fromTheStandIn`) |
 | Outside the machine | nothing asked, nothing unverified, nothing refused |
-| The proof | the offline run passed behind the closed door, and the consumer's job, in an empty home behind a closed door of its own, read the four WARs: its readbacks are the committed ones. This job's record counts 3,763 paths at the closed door (3,437 from the base, 242 staged, 84 not there), which by the numbers counts a checksum file as a path of its own (84 is the 42, twice). The rerun on the door as it is since the first review (job `20261128-192124-…`) counts the same 2,008 paths in both runs: 1,725, 241 and 42 |
+| The proof | the offline run passed behind the closed door, and the consumer's job, in an empty home behind a closed door of its own, read the four WARs: its readbacks are the committed ones. This job's record counts 3,763 at the closed door (3,437 from the base, 242 staged, 84 not there): each of the task's two steps runs behind a closed door of its own, and the resolver of that commit counted a path once for each step that asked for it. Since the first review's fixes (`wkmtyptxlqrv`) it counts a path once, and the rerun (job `20261128-192124-…`) has the same 2,008 paths in both runs: 1,725, 241 and 42 |
 | Controls, each withheld with nothing published | a wrong digest for the pinned distribution (`digest-mismatch`); a plugin POM that is not what its checksum says (`digest-mismatch`); the closure in no source (`absent`) |
 
 **What it shows:** a Maven plugin's closure resolved by one fetch run through the door, with no copy step and no
@@ -371,9 +371,9 @@ compared with the archive it came from, and the sample ran before the lock said 
 | Their jobs on the prepared inputs | 6 passed, 2 failed on the transplant alone | the same 6 and the same 2 |
 
 **The counts compare; the seconds only roughly.** The two jobs did not run under the same conditions: the
-control ran four builds at a time on 16 CPUs and was held back by that quota for 48 m 30 s of its 51 m 32 s,
-and the sample ran three at a time on 12 CPUs, with five more resolutions and thirteen case jobs in the same
-queue. A passing offline run cost more in the sample (1,287.8 s for the eight) than in the control (1,001.9 s).
+control ran three builds at a time under a 16-CPU quota, which held it back for 48 m 30 s of its 51 m 32 s,
+and the sample ran two at a time under a 12-CPU quota, with five more resolutions and thirteen case jobs in
+the same queue (how many ran at a time is under *How many builds ran at a time*). A passing offline run cost more in the sample (1,287.8 s for the eight) than in the control (1,001.9 s).
 So the 60 against 16 holds as it stands, and the 6,861 s against 2,602 s says "a good deal less" and not a
 ratio.
 
@@ -411,11 +411,18 @@ these and is not yet a statement about the 47.
   that was thrown away; both doors were shown by a probe from inside the sandbox; two processes and no socket
   of the host's were in sight.
 - **Wall time.** A resolution job took 249 to 398 s (312 s at the median from the pins, 319 s from the first
-  pass's state), and a case's own job 155 to 257 s. Three ran at a time, so a resolution waited up to 1,904 s
-  for its turn: the 58 minutes are the queue's, on 12 CPUs.
-- **Memory.** The gate ran three jobs at a time, not the four the brief planned. It budgets 7 GiB a job and
-  2 GiB for itself, which for four is more than the 24 GiB this runner allows one job, so the first submission
-  was not valid and the second asked for three. The gate's own group reached its 24 GiB limit (it counts the
+  pass's state), and a case's own job 155 to 257 s. Two ran at a time, so a resolution waited up to 1,904 s
+  for its turn: the 58 minutes are the queue's, under a 12-CPU quota.
+- **How many builds ran at a time: two, and this page said three until the whole batch was watched.** The
+  gate was given three workers, not the four the brief planned (it budgets 7 GiB a job and 2 GiB for itself,
+  which for four is more than the 24 GiB this runner allows one job). But its inner runner sets aside each
+  job's memory *limit*, which is one and a half times its estimate up to the runner's ceiling (9 GiB here), and
+  two of those are what fit in the 23 GiB it was given. Its log shows at most two jobs at work at any time, and
+  the record agrees: 6,797 s of job time in 3,463 s. The same holds for the three pilots, and for the
+  eight-case control by rounds, which was given four workers and ran three at a time (8 GiB set aside for
+  each, of 26; 8,653 s of job time in 3,089 s). So "four at a time" in the brief and on the earlier line's page
+  is that control's setting, and what ran was three.
+- **Memory.** The gate's own group reached its 24 GiB limit (it counts the
   file cache of every build under it) and nothing was stopped; the job's result also has 447 events of memory
   pressure (`memoryHighEvents`), 477 s of CPU held back by its 12-CPU quota, and a peak of 1.5 times its 16 GiB
   estimate. **No build's
@@ -468,12 +475,12 @@ batch's totals, and the memory the gate's processes hold apart from cached files
 many builds run at a time under the 24 GiB a job may have here.
 
 **The pilot** (job `20261128-211058-pilot-of-the-whole-s-batch-through-setup`, three cases the sample did not
-have, three builds at a time, 844 s; record `setup-sample/batch-pilot.json` on the watcher's line, commit
+have, two builds at a time, 844 s; record `setup-sample/batch-pilot.json` on the watcher's line, commit
 `0004024b7e20`). It passed its 15 checks, **and it should not have: S36 was withheld.**
 
 | Case | Runs of its task | Fetch run, offline runs | Fetched: files, bytes, of them from the pool | Tests in the offline run | Its job | Its last job of 2026-11-27 |
 |---|---|---|---|---|---|---|
-| S36 | 1 fetch run, then 2 offline runs that failed | 146 s; 136 s, 90 s | 962, 330,695,274, 138 | none: **withheld** at `fetch`, `absent` | did not run (blocked) | passed, at its third run |
+| S36 | 1 fetch run, then 2 offline runs that failed (the receipt counts 3 rounds: the third ended at its fetch, with no offline run) | 146 s; 136 s, 90 s | 962, 330,695,274, 138 | none: **withheld** at `fetch`, `absent` | did not run (blocked) | passed, at its third run |
 | S07 | 1 + 1 | 168 s; 153 s | 935, 312,392,221, 517 | 51 | passed, 194 s | passed, at its second run |
 | S49 | 1 + 1 | 155 s; 149 s | 874, 298,420,516, 245 | 241 | passed, 199 s | passed, at its second run |
 
@@ -495,12 +502,17 @@ have, three builds at a time, 844 s; record `setup-sample/batch-pilot.json` on t
   reads the step's own line: a job counts as *failed on the transplant alone* only when the transplant's Gradle
   ran through. Read back over the sample's four such jobs, from the results its work folder still holds: each
   says `gradle-exit=0`. The same is read from each case's last job of 2026-11-27 (S11, S12 and S46: exit 0).
-- **Memory.** The gate now samples what its processes hold apart from cached files. Three builds at a time held
-  9.4 GB at the sampled peak, about 3.1 GB a build, and 13.2 GB with cached files. So the whole batch runs four
-  at a time, as the eight-case control did, under the same 24 GiB.
+- **Memory.** The gate now samples what its processes hold apart from cached files. Two builds at a time held
+  9.4 GB at the sampled peak, about 4.7 GB a build, and 13.2 GB with cached files. The pilot's sampler read the
+  processes' own memory alone, every five seconds: it left out what a step writes to its `/tmp`, which is kept
+  in memory, and a shorter peak; the batch's sampler counts the first. **This figure was first read as three
+  builds' (3.1 GB each), and the batch was sized on that reading:** it was given four workers and 5 GiB a
+  build. What saved it is the same rule that misled the reading: the inner runner sets aside each job's 7 GiB
+  limit of the 22 GiB it was given, so the batch runs **three at a time**, which is about 14 GB by the pilot's
+  measure and what the control ran under the same 24 GiB.
 
-**The whole batch is queued** as job `20261128-213300-the-s-batch-set-up-as-a-tool-its-47-offl` (four builds at
-a time, about an hour and three quarters; its record will be `setup-sample/batch.json`). Until it is in, what
+**The whole batch is queued** as job `20261128-213300-the-s-batch-set-up-as-a-tool-its-47-offl` (three builds at
+a time, whatever its description says of four; about three hours; its record will be `setup-sample/batch.json`). Until it is in, what
 is not shown stays as said above.
 
 ## The review at the end
@@ -640,8 +652,8 @@ named test exists, and for seven the fix is where the row says).
 | "Nothing asked outside" covers the resolutions; the pin and released-input jobs are held by a setting | Said under *What else the record says* |
 | The new totals count starts of Gradle where the page counted runs | The totals name both |
 | The memory sampler misses what a step writes to folders kept in memory, misses a peak shorter than five seconds, and is lost if the gate stops early | The first and the last fixed; five-second samples stay a limit, said with the figure |
-| The gate's default wait (three hours) is short for 47 cases at three at a time | The batch job names its own (five hours) and runs four at a time |
-| VF-070 and VF-072 said the 47 "are queued" when no such job existed | True an hour later (`20261128-213300-…`), and both entries now carry its result |
+| The gate's default wait (three hours) is short for 47 cases at three at a time | The batch job names its own (five hours); it was given four workers and runs three builds at a time |
+| VF-070 and VF-072 said the 47 "are queued" when no such job existed | True an hour later (`20261128-213300-…`); both entries are updated with its result once it is in |
 | Gate 2's table gave the rerun's count of paths at the closed door under the first job's heading | Both records' numbers, and where each is |
 | The comparison with rounds reads as like-for-like, and the two jobs ran under different quotas | A paragraph: the counts compare, the seconds only roughly |
 | "Starts of the build tool" counted runs of the task; each run starts Gradle once for each pin | Relabelled here, in VF-070 and on the earlier line's page, with the starts of Gradle beside (32 against 120). Checked: the control's task was the same two independent steps |

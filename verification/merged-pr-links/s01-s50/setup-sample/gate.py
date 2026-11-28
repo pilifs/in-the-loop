@@ -35,6 +35,7 @@ case's job is then held to how its last job of 2026-11-27 ended (passed, or fail
 
   python3 verification/merged-pr-links/s01-s50/setup-sample/gate.py --output FILE [--pins S11,S01,...|all|none] [--released S16|none]
       [--first-pass S01,...|none] [--name sample|batch|...] [--workers N] [--job-memory GIB]
+  python3 verification/merged-pr-links/s01-s50/setup-sample/gate.py --summary RECORD      (runs nothing: sums a record's rows again)
 
 Exit 0 when every check passed; the record (FILE) has each case's row and each check with what was seen.
 """
@@ -336,9 +337,75 @@ def case_row(gate, part: Part, case: str, document: dict, lock: dict, by_rounds:
     return row
 
 
+def at_once(log: Path) -> dict:
+    """How many resolution and case jobs the gate's runner had at work at once, from its own log: the most, and
+    what it was told. `workers` is a ceiling, and what the runner sets aside for a job decides what fits under it."""
+    running, most, told = set(), 0, None
+    try:
+        lines = log.read_text(errors="replace").splitlines()
+    except OSError:
+        return {"most": None, "runner": None}
+    for line in lines:
+        if line.startswith("runner:") and told is None:
+            told = line[:200]
+        found = re.match(r"(\S+): (started at|passed:|failed:|cancelled|error|out-of-memory|timed out)", line)
+        if not found or "-pin-" in found.group(1):
+            continue
+        if found.group(2) == "started at":
+            running.add(found.group(1))
+            most = max(most, len(running))
+        else:
+            running.discard(found.group(1))
+    return {"most": most, "runner": told}
+
+
+def summary_of(rows: list) -> dict:
+    """What a record's rows add up to. A function of the rows alone, so that a record can be summed again by the
+    gate as it is now (`--summary RECORD`): the first record of the whole batch was written by a gate whose summary
+    counted a case with no job nowhere, and a round that ended at its fetch as a run of the task."""
+    built = [r for r in rows if r["level"] == "tests-run"]
+    ready = [r for r in built if r["state"] == "ready"]
+    named = lambda among: [r["case"] + " (" + r["part"] + ")" for r in among]      # noqa: E731
+    total = lambda pick, among=built: round(sum(pick(r) or 0 for r in among), 1)       # noqa: E731
+    count = lambda values: {str(value): values.count(value) for value in sorted(set(values), key=str)}     # noqa: E731
+    outcome = lambda r: (r.get("job") or {}).get("outcome")       # noqa: E731
+    last = lambda r: r.get("thenLast") or then_outcome(r.get("then") or {}) or {}       # noqa: E731  (a record older than `thenLast` has `then`)
+    said = lambda r, where: (((r.get("job") if where == "job" else last(r)) or {}).get("transplant") or {}).get("said")       # noqa: E731
+    # A run is counted by the seconds it took: a round that ended at its fetch, as a withheld case's last does, ran nothing.
+    runs = lambda r: bool((r.get("seconds") or {}).get("fetchRun")) + sum(x is not None for x in (r.get("seconds") or {}).get("offline") or [])       # noqa: E731
+    return {
+        # `cases` and `ready` count every row, a case set up from released inputs among them; `built` counts the cases asked to be built.
+        "cases": len(rows), "ready": sum(r["state"] == "ready" for r in rows), "withheld": named(r for r in rows if r["state"] != "ready"),
+        "built": {"cases": len(built), "ready": len(ready), "withheld": named(r for r in built if r["state"] != "ready")},
+        "jobs": count([outcome(r) or "none" for r in built]),
+        "filesFetched": sum((r.get("fetch") or {}).get("files") or 0 for r in built), "filesReused": sum((r.get("fetch") or {}).get("reused") or 0 for r in built),
+        "outsideFiles": sum(((r.get("fetch") or {}).get("outside") or {}).get("files") or 0 for r in built),
+        "totals": {
+            # A run of the task starts Gradle once for each step, and a case's task has two (its fix and its parent).
+            "runsOfTheTask": int(total(runs)), "startsOfGradle": int(total(lambda r: runs(r) * ((r.get("toolStarts") or {}).get("perStart") or 0))),
+            "fetchRunSeconds": total(lambda r: (r.get("seconds") or {}).get("fetchRun")),
+            "offlineSeconds": total(lambda r: sum(x or 0 for x in (r.get("seconds") or {}).get("offline") or [])),
+            "resolutionJobSeconds": total(lambda r: ((r.get("resolution") or {}).get("usage") or {}).get("wallSeconds")),
+            "caseJobSeconds": total(lambda r: (r.get("job") or {}).get("seconds")),
+            "bytesFetched": int(total(lambda r: (r.get("fetch") or {}).get("bytes"))), "testsExecuted": int(total(lambda r: r.get("testsExecuted"), ready))},
+        # The same cases on 2026-11-27: how each one's first job ended, how its last did, and what its jobs took.
+        "then": {
+            "firstJobs": count([((r.get("then") or {}).get("first") or {}).get("status") or "none" for r in built]),
+            "runsOfTheJob": count([len(r.get("then") or {}) for r in built]),
+            "lastJobs": count([last(r).get("outcome") or "none" for r in built]),
+            "jobSecondsOfEveryRun": total(lambda r: sum(run.get("seconds") or 0 for run in (r.get("then") or {}).values())),
+            "sameOutcomeNow": sum(bool(outcome(r)) and outcome(r) == last(r).get("outcome") for r in built),
+            "otherOutcomeNow": named(r for r in built if outcome(r) and outcome(r) != last(r).get("outcome")),
+            "noJobNow": named(r for r in built if not r.get("job")),
+            # The same end is not yet the same transplant: one that failed by its tests then and does not compile now passes both days.
+            "transplantSaysOtherwiseNow": named(r for r in built if r.get("job") and said(r, "job") and said(r, "thenLast") and said(r, "job") != said(r, "thenLast")),
+            "transplantNotRead": named(r for r in built if r.get("job") and not (said(r, "job") and said(r, "thenLast")))}}
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--output", type=Path, required=True, help="where the gate's record is written")
+    parser.add_argument("--output", type=Path, help="where the gate's record is written")
+    parser.add_argument("--summary", type=Path, help="run nothing: print what the rows of this record add up to, by the gate as it is now")
     parser.add_argument("--pins", default=PINS, help="the cases set up from the pins; all (every case the batch's table marks offline); or none")
     parser.add_argument("--name", default="sample", help="what the requests are named after: sample, or batch for the whole batch")
     parser.add_argument("--released", default=RELEASED, help="the case set up from released inputs, or none")
@@ -350,6 +417,11 @@ def main(argv=None) -> int:
     parser.add_argument("--work", type=Path)
     parser.add_argument("--wait", type=float, default=10800)
     args = parser.parse_args(argv)
+    if args.summary:
+        print(json.dumps(summary_of(json.loads(args.summary.read_text())["rows"]), indent=2))
+        return 0
+    if not args.output:
+        parser.error("--output FILE is where the record goes")
     listed = lambda value: [] if value in ("", "none") else value.split(",")          # noqa: E731
     cache, gates = Path(CACHE).expanduser(), Path.home() / ".cache/in-the-loop/readiness-gates"
     table = {line.split("\t")[0]: line.rstrip("\n").split("\t") for line in (cache / "scripts/cases.tsv").read_text().splitlines() if line.strip()}
@@ -359,7 +431,10 @@ def main(argv=None) -> int:
     work = args.work or gates / (dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ") + f"-setup-{args.name}")
     work.mkdir(parents=True, exist_ok=True)
     full, late = (gates / "s-full-mirror").as_uri() + "/", (gates / "s-setup-mirror").as_uri() + "/"
-    RESOURCES["memory"] = f"{args.job_memory}G"
+    # A runner sets aside a job's limit, which without one named is one and a half times its estimate: the sample
+    # was given three workers so and ran two builds at a time, and the first run of the whole batch four and three.
+    # The limit is named, and equal to the estimate, so that `--workers` is how many builds run at a time.
+    RESOURCES.update(memory=f"{args.job_memory}G", memoryLimit=f"{args.job_memory}G")
     settings = {"isolation": "none", "workers": args.workers, "cpus": 4.0 * args.workers, "memory": f"{args.job_memory * args.workers + 2}G",
                 "job_memory_max": f"{args.job_memory + 2}G",
                 "memory_floor": "0", "keep_workdirs": "never", "poll_seconds": 3, "link": [], "after_collect": [],
@@ -535,34 +610,13 @@ def main(argv=None) -> int:
                                    "offlineSecondsThatPassed": round(sum((r["seconds"]["offline"] or [0])[-1] or 0 for r in first if r["state"] == "ready"), 1),
                                    "offlineSecondsThatFailed": round(sum(sum(x or 0 for x in r["seconds"]["offline"][:-1 if r["state"] == "ready" else None])
                                                                          for r in first if r.get("seconds")), 1)}}
-        record["summary"] = {"cases": len(rows), "ready": sum(r["state"] == "ready" for r in rows), "withheld": [r["case"] + " (" + r["part"] + ")" for r in rows if r["state"] != "ready"],
-                             "jobs": {o: sum((r.get("job") or {}).get("outcome") == o for r in built) for o in sorted({(r.get("job") or {}).get("outcome") or "none" for r in built})},
-                             "filesFetched": sum((r.get("fetch") or {}).get("files") or 0 for r in built), "filesReused": sum((r.get("fetch") or {}).get("reused") or 0 for r in built),
-                             "outsideFiles": sum(((r.get("fetch") or {}).get("outside") or {}).get("files") or 0 for r in built)}
-        total = lambda pick, among=built: round(sum(pick(r) or 0 for r in among), 1)       # noqa: E731
-        count = lambda values: {value: values.count(value) for value in sorted(set(values))}     # noqa: E731
-        record["summary"]["totals"] = {
-            # A run of the task starts Gradle once for each step, and a case's task has two (its fix and its parent).
-            "runsOfTheTask": int(total(lambda r: (r.get("starts") or {}).get("fetchRun")) + total(lambda r: (r.get("starts") or {}).get("offline"))),
-            "startsOfGradle": int(total(lambda r: (r.get("toolStarts") or {}).get("fetchRun")) + total(lambda r: (r.get("toolStarts") or {}).get("offline"))),
-            "fetchRunSeconds": total(lambda r: (r.get("seconds") or {}).get("fetchRun")),
-            "offlineSeconds": total(lambda r: sum(x or 0 for x in (r.get("seconds") or {}).get("offline") or [])),
-            "resolutionJobSeconds": total(lambda r: ((r.get("resolution") or {}).get("usage") or {}).get("wallSeconds")),
-            "caseJobSeconds": total(lambda r: (r.get("job") or {}).get("seconds")),
-            "bytesFetched": int(total(lambda r: (r.get("fetch") or {}).get("bytes"))), "testsExecuted": int(total(lambda r: r.get("testsExecuted"), ready))}
-        # The same cases on 2026-11-27: how each one's first job ended, how its last did, and what its jobs took.
-        record["summary"]["then"] = {
-            "firstJobs": count([((r.get("then") or {}).get("first") or {}).get("status") or "none" for r in built]),
-            "runsOfTheJob": count([len(r.get("then") or {}) for r in built]),
-            "lastJobs": count([(r.get("thenLast") or {}).get("outcome") or "none" for r in built]),
-            "jobSecondsOfEveryRun": total(lambda r: sum(run.get("seconds") or 0 for run in (r.get("then") or {}).values())),
-            "sameOutcomeNow": sum(bool((r.get("job") or {}).get("asThen")) for r in built),
-            "otherOutcomeNow": [r["case"] + " (" + r["part"] + ")" for r in built if r.get("job") and not r["job"].get("asThen")]}
+        record["summary"] = summary_of(rows)
     except Exception as e:  # noqa: BLE001  (the record says what stopped it)
         gate.check("the gate ran to its end", False, f"{type(e).__name__}: {e}"[:1500])
     finally:
         record["memory"] = memory.seen()
         gate.stop_runner()
+        record["atOnce"] = at_once(work / "runner.log")
     return readiness_gate.conclude(gate, record, work, args.output)
 
 

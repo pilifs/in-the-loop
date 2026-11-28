@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-11-27T15:13:41.381Z",
-  "ended": "2026-11-28T21:46:24.925Z",
-  "duration_seconds": 109964,
+  "ended": "2026-11-28T22:01:04.406Z",
+  "duration_seconds": 110843,
   "stats": {
     "turns": 58,
-    "api_calls": 1911,
-    "tool_calls": 2015,
+    "api_calls": 1936,
+    "tool_calls": 2040,
     "tool_errors": 31,
     "compactions": 13,
     "peak_context_tokens": 569728,
     "usage": {
-      "input_tokens": 3860,
-      "output_tokens": 3198292,
-      "cache_read_input_tokens": 588065499,
-      "cache_creation_input_tokens": 6702408
+      "input_tokens": 3910,
+      "output_tokens": 3232876,
+      "cache_read_input_tokens": 597078714,
+      "cache_creation_input_tokens": 6760767
     }
   },
   "tools": {
-    "Bash": 1761,
+    "Bash": 1786,
     "Read": 136,
     "Write": 61,
     "Edit": 26,
@@ -296,24 +296,24 @@
     {
       "index": 13,
       "started": "2026-11-28T21:02:52.127Z",
-      "ended": "2026-11-28T21:46:24.925Z",
+      "ended": "2026-11-28T22:01:04.406Z",
       "turns": 4,
-      "api_calls": 96,
+      "api_calls": 121,
       "usage": {
-        "input_tokens": 192,
-        "output_tokens": 140550,
-        "cache_read_input_tokens": 21445019,
-        "cache_creation_input_tokens": 320014
+        "input_tokens": 242,
+        "output_tokens": 175134,
+        "cache_read_input_tokens": 30458234,
+        "cache_creation_input_tokens": 378373
       },
-      "peak_context_tokens": 331853
+      "peak_context_tokens": 390212
     }
   ],
   "log": {
-    "sha256": "21c5f5e6eb01f09fbd335a1463608c9e93bf6e06bb8d1cbe8beeb534d320bc0d",
-    "bytes": 53516194,
-    "lines": 20266,
-    "gzip_bytes": 9495128,
-    "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/21c5f5e6eb01f09fbd335a1463608c9e93bf6e06bb8d1cbe8beeb534d320bc0d.jsonl.gz"
+    "sha256": "30efd9d441ab64d2cbeee7a8801c484306e42bcc5c27b78fac66bd82988559f9",
+    "bytes": 54040631,
+    "lines": 20522,
+    "gzip_bytes": 9550102,
+    "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/30efd9d441ab64d2cbeee7a8801c484306e42bcc5c27b78fac66bd82988559f9.jsonl.gz"
   },
   "subagents": [
     {
@@ -323,24 +323,24 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 46,
-        "tool_calls": 51,
+        "api_calls": 49,
+        "tool_calls": 54,
         "tool_errors": 2,
         "compactions": 0,
-        "peak_context_tokens": 299240,
+        "peak_context_tokens": 306901,
         "usage": {
-          "input_tokens": 96,
-          "output_tokens": 92091,
-          "cache_read_input_tokens": 8187228,
-          "cache_creation_input_tokens": 612664
+          "input_tokens": 102,
+          "output_tokens": 100540,
+          "cache_read_input_tokens": 9094217,
+          "cache_creation_input_tokens": 620325
         }
       },
       "log": {
-        "sha256": "434c9883fbdffa69d53eba8d790ee71d936e971ec377ae91abf1f86372641b17",
-        "bytes": 1474346,
-        "lines": 291,
-        "gzip_bytes": 340392,
-        "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/434c9883fbdffa69d53eba8d790ee71d936e971ec377ae91abf1f86372641b17.jsonl.gz"
+        "sha256": "84e98087393367e50fd67a8fa99e89c4a4cd803795289c387e8cd0efd451d68d",
+        "bytes": 1520615,
+        "lines": 306,
+        "gzip_bytes": 348026,
+        "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/84e98087393367e50fd67a8fa99e89c4a4cd803795289c387e8cd0efd451d68d.jsonl.gz"
       }
     },
     {
@@ -1069,6 +1069,14 @@
       "summary": "Correct what the second fresh reader found in the pages: mislabeled counts, records cited from the wrong job, what was left out, CLAUDE.md's command for a task behind a door, and the follow-up brief",
       "body": "The second reader of the review at the end checked the results page, the findings and the follow-up brief against the job records and the code. What it traced holds (the sample's table on every column, its totals, the run facts). What it found is corrected here, each checked against the record first: 'starts of the build tool' counted runs of the task, and each run starts Gradle once for each pin, so the pages now say runs and give the starts beside (32 against 120; the control's task was the same two independent steps); the comparison with rounds says that the two jobs ran under different quotas, so the counts compare and the seconds only roughly; gate 2's table gave the rerun's count of paths under the first job's heading, and its seconds were taken under a 4-CPU quota; '30 revisions' was a sum over two locks (22 distinct); the first pilot's 2 of 11 for S16 came from a request that named two of four modules; three reruns' records are under outputs/ and not in the tree; the sample measured no build's own memory; S16's released-input job is a failed job; the Gradle that ran is an unpacked tree nobody compared with its archive; the guard-removal passes and test counts are the agent's own runs with no job behind them.\n\nCLAUDE.md gave a Gradle step's command for an operation without a door only (--offline), which behind a door makes the fetch run bring nothing: it now gives both forms and how a step tells which. The follow-up brief says that its first forecast is not a bound, that a cancelled job runs again when a runner next starts and what keeps it from asking outside again, and that no outside request is sent in the run's first cycle. The results page gains the second reader's section, with what it did not get to.\n\nNo code changed. The tests the change selects pass (21 of 21 files, chosen because CLAUDE.md changed), with the architecture link test and the register check.",
       "log_sha256": "21c5f5e6eb01f09fbd335a1463608c9e93bf6e06bb8d1cbe8beeb534d320bc0d"
+    },
+    {
+      "change_id": "ppwlyzzssuovyrtukryrqypnktyyxyyp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say how many builds really ran at a time, and fix what the reader's second pass found in the gate's summary and the follow-up brief",
+      "body": "Watching the whole-batch job showed an error of this run's own. A gate's inner runner sets aside each job's memory limit, which without one named is one and a half times its estimate up to the runner's ceiling, so workers is only a ceiling: the sample and its pilots were given three workers and ran two builds at a time (their runners' logs show at most two at work, and the sample's record has 6,797 s of job time in 3,463 s), the eight-case control by rounds was given four and ran three, and the whole batch, given four, runs three. The pages said three, four and four. They now say two, three and three, with the evidence; the pilot's memory figure is 4.7 GB a build and not 3.1; and the batch will take about three hours, not an hour and three quarters. The gate names each build's limit equal to its estimate from here on, so that --workers is how many run at a time, and its record says how many were at work at once (atOnce, from the runner's own log).\n\nFrom the second reader's follow-up pass, which found no vacuous check in the gate as it runs and four counts its summary gets wrong: a built case with no job was counted nowhere, a round that ended at its fetch was counted as a run of the task, the cases set against 2026-11-27 left out the ones with no job, and the same end was taken for the same transplant. The summary is now a function of a record's rows (gate.py --summary RECORD runs nothing and sums a record again), tried on the sample's and the pilot's records, so the whole batch's record can be summed by the corrected code. Gate 2's higher count at the closed door is traced, not guessed: the resolver of that commit counted a path once for each of the task's two steps.\n\nThe follow-up brief: no job that asks outside is submitted until the user says so in the continue message, which is theirs alone (a new cycle is the watcher's judgment and is not that word); the stop rule about a file with no checksum is the door's, since a released-input job asks for none; and what to read for case 2, which has no receipt. The change selects no test.",
+      "log_sha256": "30efd9d441ab64d2cbeee7a8801c484306e42bcc5c27b78fac66bd82988559f9"
     }
   ],
   "logs": {
@@ -1156,6 +1164,12 @@
       "gzip_bytes": 5281422,
       "url": null
     },
+    "30efd9d441ab64d2cbeee7a8801c484306e42bcc5c27b78fac66bd82988559f9": {
+      "bytes": 54040631,
+      "lines": 20522,
+      "gzip_bytes": 9550102,
+      "url": null
+    },
     "341640bcb5ac328c29e5875bace6ecaab4003bf3c4492f7672ca0db964e7ba45": {
       "bytes": 29151006,
       "lines": 10652,
@@ -1196,12 +1210,6 @@
       "bytes": 23519374,
       "lines": 8069,
       "gzip_bytes": 4457457,
-      "url": null
-    },
-    "434c9883fbdffa69d53eba8d790ee71d936e971ec377ae91abf1f86372641b17": {
-      "bytes": 1474346,
-      "lines": 291,
-      "gzip_bytes": 340392,
       "url": null
     },
     "48737bfad41756dcf1235c8ab141620e844cb8e7888a8bc7753f1a8bb3ba5f8a": {
@@ -1304,6 +1312,12 @@
       "bytes": 942191,
       "lines": 219,
       "gzip_bytes": 210387,
+      "url": null
+    },
+    "84e98087393367e50fd67a8fa99e89c4a4cd803795289c387e8cd0efd451d68d": {
+      "bytes": 1520615,
+      "lines": 306,
+      "gzip_bytes": 348026,
       "url": null
     },
     "86c2329ef2f407f1709389ded32e0fa0f819c66b4fc7ef33eee814c388760dc5": {

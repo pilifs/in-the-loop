@@ -79,13 +79,13 @@ S16 (Spring Boot PR 9558) can't be built from its pin, and the two releases this
 
 - **Before:** `python3 jobs/pipeline.py sources` says nothing waits for a source; the forecast above is in the run's results page before the first job is admitted.
 - **During:** the resolution job's log; `~/.cache/in-the-loop/fetch-queue.lock`, which holds when each host was last asked; `python3 jobs/pipeline.py view` for the job's state.
-- **After each case:** the receipt beside the forecast, and the job's `attention`.
+- **After each case:** the receipt beside the forecast, and the job's `attention`. Case 2 has no receipt: its record is the released-input job's output (`released-S16.json` beside the request: each file's address, digest and bytes, and each signature's state). That record has no count of requests, so the count to hold against the forecast is the files it names and their signatures. Its requests take their turn in the machine's one queue as the door's do.
 
 **Stop and report, don't adjust,** when:
 - a request goes to a host the forecast doesn't name;
 - the count of outside requests passes twice the forecast;
 - a repository answers 429 or 503 (the fetcher itself stops after the second, as `repository-unavailable`);
-- a file is not what its checksum says, or a file comes with no checksum beside it;
+- at the door (case 1): a file is not what its checksum says, or a file comes with no checksum beside it. Case 2's job asks for no checksum file, as said above, so there the rule is the signature's: a signature that fails stops it;
 - a `warnings` line appears.
 
 ## How to stop it
@@ -96,9 +96,9 @@ S16 (Spring Boot PR 9558) can't be built from its pin, and the two releases this
 
 ## Sequence
 
-1. Write the two requests and the forecast table, commit them, and end the cycle there, naming them: no job that asks outside is submitted in the first cycle, so the user has the forecast before the first request is sent. The run's next cycle is their go-ahead.
-2. Case 1: one resolution job and its consumer. Record the receipt beside the forecast.
-3. Case 2: one released-input job. Record which of the three results it was.
+1. Write the two requests and the forecast table, commit them, and end the cycle there, naming them. **No job that asks outside is submitted until the user has said so in the run's continue message,** which is theirs alone to change (for example: "Go ahead with case 1"). A new cycle is not that word: the watcher starts cycles by its own judgment. A cycle whose continue message has no such line submits nothing that asks outside, reports that the forecast waits for the user, and ends.
+2. Case 1, once the user has said to go ahead: one resolution job and its consumer. Record the receipt beside the forecast.
+3. Case 2, once the user has said to go ahead with it: one released-input job. Record which of the three results it was, and each file it asked for.
 4. Update the setup-as-a-tool results page (gate 2's qualifier, S16's row) and VF-076, and list what the run saw that the forecast did not say.
 
 ## What not to do

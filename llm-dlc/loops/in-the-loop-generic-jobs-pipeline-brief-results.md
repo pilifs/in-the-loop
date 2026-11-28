@@ -636,7 +636,7 @@ transplants, which did not separate the pins then, failed the same way now and n
 not show: the three cases the gate's own state withheld; any case beyond five; a batch admitted by a watcher.
 
 **The second run**, with the first pass's snapshots kept: job `20261128-023835-replay-eight-of-the-s-batch-s-first-setu`,
-eight cases, four jobs at a time, 51m32s, 21.0 GiB at its peak (estimated 16), **11 of 11 checks** (collector's
+eight cases, four jobs at a time (**three, in fact:** corrected on 2026-11-28 by the setup-as-a-tool run. "Four at a time", wherever this page says it of the control's runs, is the gate's `workers` setting; its inner runner sets aside each job's 8 GiB limit of the 26 GiB it was given, and its log shows at most three at work, as do 8,653 s of job time in 3,088.8 s), 51m32s, 21.0 GiB at its peak (estimated 16), **11 of 11 checks** (collector's
 jj change `ytqxsqxkstwl`; the record is the job's output `control.json`). **All eight came ready, each by its one
 request. Six jobs then passed every step offline, two failed on the transplant alone, as they did on 2026-11-27,
 and none failed for want of an input.**
