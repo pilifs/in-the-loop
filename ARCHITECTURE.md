@@ -80,7 +80,7 @@ The domain agent chooses the question, controls and next investigation. Tools do
 
 ### Who may do what
 
-A person authorizes a run. Its agent commits work and submits jobs. The watcher collects results and can checkpoint landed work to `develop`. A checkpoint conveys publication without a test guarantee. Promotion to `main` requires the user’s direction, a passing default run, published logs and verified originals. Archived raw outputs can have access restrictions. [Operating procedure](CLAUDE.md) · [Checkpoints](llm-dlc/specification.md#checkpoints) · [Promotions](llm-dlc/specification.md#promotions) · [Original outputs](llm-dlc/specification.md#original-outputs)
+A person authorizes a run. Its agent commits work and submits jobs. The watcher collects results and can checkpoint landed work to `develop`. A checkpoint conveys publication without a test guarantee. Promotion to `main` requires the user’s direction, a passing default run, published logs and verified originals. Archived raw outputs can have access restrictions. Which outside sources a machine fetches build inputs from is a person’s decision too: only a person allows a source or approves a stand-in for a repository that is gone, an agent proposes, and a mirror on the machine itself needs neither. [Sources and stand-ins](jobs/README.md#setup-a-running-case-asks-for) · [Operating procedure](CLAUDE.md) · [Checkpoints](llm-dlc/specification.md#checkpoints) · [Promotions](llm-dlc/specification.md#promotions) · [Original outputs](llm-dlc/specification.md#original-outputs)
 
 ## Which record answers which question
 

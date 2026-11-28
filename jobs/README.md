@@ -72,7 +72,7 @@ python3 jobs/pipeline.py submit --purpose test --title "Run the parser's tests" 
 | which adapter knows what its steps mean | `--workload NAME` | `generic` when it names none: commands, exit codes, outputs, and requirements looked for on PATH. A job whose adapter this checkout does not have is not started, and `status` says why |
 | the case it belongs to, and what must come first | `--case`, `--needs JOB` | The job starts once that job, or one that supersedes it, has passed. Until then it waits. If the prerequisite ended without passing, the job is blocked: nothing of it runs, no attempt is consumed, and resubmitting the prerequisite releases it with its own file unchanged |
 | what its steps may reach | `--network host\|none\|fetch` | `host` is the machine's network, as every job of the first format has it. `none` is enforced: the step runs in a network namespace with a loopback interface alone ([`sandbox.py`](sandbox.py)), and its record keeps what a probe saw there. A machine that cannot enforce it does not start the job. `fetch` is for a step of a `resolve` job alone |
-| that a step runs tests | `--tests MIN`, `--test-reports GLOB`, `--expect-failing TEST` | The step is held to evidence: at least MIN tests executed, read from the reports or else from the log's summary lines (cargo, unittest, pytest, Maven, Gradle). A step that exited as expected and shows none has not kept its promise (VF-070). With `--expect-failing` and `--expect-exit`, a regression test that fails by assertion on the revision before its fix is a fulfilled job, and a build that broke before any test ran is not. A step with no promise (a compile) is asked for nothing |
+| that a step runs tests | `--tests MIN`, `--test-reports GLOB`, `--expect-failing TEST` | The step is held to evidence: at least MIN tests executed, read from the reports or else from the log's summary lines (cargo, unittest, pytest, Maven, Gradle). A step that exited as expected and shows none has not kept its promise (VF-070). With `--expect-failing` and `--expect-exit`, a regression test that fails by assertion on the revision before its fix is a fulfilled job, and a build that broke before any test ran is not. A step with no promise (a compile) is asked for nothing. **A Gradle step needs `--test-reports`** (`**/build/test-results/**/*.xml`, say): Gradle prints its one summary line, `N tests completed, M failed`, only when a test failed, so a run in which every test passed leaves nothing in the log to count, and so does `pytest -q` without its last line. Only reports written since the step began count, so an earlier step's or a committed report keeps no promise |
 | which outputs it must leave | `--output PATH` (required), `--optional-output PATH` | A required output that is not there leaves the job unfulfilled, whatever its steps exited with |
 | what its steps' time counts as | `--phase resolve\|fetch\|prepare\|build\|test\|proof\|other` | `timing.byPhase` in the result |
 
@@ -324,6 +324,17 @@ that only shows during a resolution (a repository that redirects to another host
 `unauthorized-source`; the receipt keeps the URL (`asked`), it is listed the same way, and after the grant
 `resolve KEY --again` resolves it. An agent never allows a source and never edits either file: it submits the
 job, and tells the user what is asked for.
+
+**A repository that is gone has a stand-in, which a person approves.** A historical build names repositories
+that have moved or closed. An operation names the repository as the build does, and the answer is `python3
+jobs/pipeline.py sources replace DEAD STAND-IN [--reason WHY]`, a person's command like `allow` and kept in the
+same file (`replaced`). A resolution, and the door of its fetch run, then ask the stand-in in the repository's
+place and never after it, since asking the dead one first costs a failed request for every file; the receipt
+says which stood in (`replaced`) and each file's `source` is the address that served it. One repository has one
+stand-in, and a stand-in outside the machine is allowed as a source with it. An agent proposes one with its
+evidence (a setup request's `replacements`) and never adds one. A stand-in that is a mirror on this machine
+needs no entry: the operation names it under `repositories`, which are what a resolution asks, not the
+repositories the build file names.
 
 A view over a large base is cheap: a folder on the way to something laid over or left out is made, and every
 other folder is one link (the S cache of 34 GB is laid in 0.2 s, as 4,700 links). `view.walk` names the folders

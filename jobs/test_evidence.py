@@ -79,6 +79,17 @@ class WhichTestsExecuted(unittest.TestCase):
         record = evidence.tests({}, self.work, self.log)
         self.assertEqual((record["executed"], record["failed"], record["errors"], record["skipped"]), (2, 1, 1, 1))
 
+    def test_a_gradle_run_in_which_every_test_passed_is_counted_by_its_reports_alone(self):
+        """C8: Gradle prints `N tests completed` only when a test failed, so the log of a passing run has nothing to
+        count and the step's promise needs its reports (the README says so)."""
+        self.log.write_text("> Task :core:test\n\nBUILD SUCCESSFUL in 41s\n12 actionable tasks: 12 executed\n")
+        by_log = evidence.tests({}, self.work, self.log)
+        self.assertEqual((by_log["source"], by_log["executed"]), ("none", 0))
+        self.assertIn("the log has no test summary", by_log["unmet"][0])
+        self.report()
+        by_reports = evidence.tests({"reports": ["build/test-results/**/*.xml"]}, self.work, self.log)
+        self.assertEqual((by_reports["source"], by_reports["executed"]), ("junit-xml", 3))
+
     def test_an_expected_failing_assertion_keeps_the_promise_and_a_broken_build_does_not(self):
         """The regression test on the revision before its fix: the step's tool exits with its failure code, as the
         job expects, and what makes that the expected failure is the named test failing in a test."""

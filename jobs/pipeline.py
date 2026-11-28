@@ -378,6 +378,33 @@ def fetch_grants(path=None):
         return []
 
 
+def fetch_replacements(path=None):
+    """The stand-ins a person approved for repositories that are gone, kept in the same file as the grants: each
+    {"dead", "standIn", "at", "reason", "by"}. A resolution asks the stand-in in place of the repository its
+    operation names (readiness.sources_of), never after it."""
+    path = fetch_grants_file() if path is None else path
+    try:
+        return [r for r in json.loads(path.read_text()).get("replaced") or []
+                if isinstance(r, dict) and isinstance(r.get("dead"), str) and isinstance(r.get("standIn"), str)]
+    except (AttributeError, OSError, ValueError, TypeError):
+        return []
+
+
+def write_grants(path, grants, replaced):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    partial = path.with_name(path.name + ".partial")
+    partial.write_text(json.dumps({"schema": "itl-fetch-sources/v1", "allowed": grants, **({"replaced": replaced} if replaced else {})}, indent=2) + "\n")
+    os.replace(partial, path)
+
+
+def replace_source(path, dead, stand_in, reason, at):
+    """Record that a person approved a stand-in for a repository that is gone. The entry for that repository is
+    replaced, not added to: one repository has one stand-in."""
+    entry = {"dead": dead, "standIn": stand_in, "at": iso(at), "reason": reason, "by": "a person, at their own terminal"}
+    write_grants(path, fetch_grants(path), [r for r in fetch_replacements(path) if r["dead"] != dead] + [entry])
+    return entry
+
+
 def source_problem(url):
     """Why a URL cannot be a source a runner fetches from, or None. A source is a folder on a named host (or of
     this machine's files): everything under it may be fetched, and nothing beside it."""
@@ -406,10 +433,7 @@ def grant_source(path, url, reason, at):
     if any(g["url"] == url for g in grants):
         return None
     grant = {"url": url, "at": iso(at), "reason": reason, "by": "a person, at their own terminal"}
-    path.parent.mkdir(parents=True, exist_ok=True)
-    partial = path.with_name(path.name + ".partial")
-    partial.write_text(json.dumps({"schema": "itl-fetch-sources/v1", "allowed": [*grants, grant]}, indent=2) + "\n")
-    os.replace(partial, path)
+    write_grants(path, [*grants, grant], fetch_replacements(path))
     return grant
 
 
@@ -454,6 +478,8 @@ def load_config(args=None):
     # From the settings, and from the grants a person made one by one (`sources allow`), which are the machine's too.
     runner["fetch_allow"] = [str(prefix) for prefix in runner["fetch_allow"]]
     runner["fetch_allow"] += [g["url"] for g in fetch_grants() if g["url"] not in runner["fetch_allow"]]
+    # The stand-ins a person approved for repositories that are gone (`sources replace`): asked in their place.
+    runner["fetch_replace"] = {r["dead"]: r["standIn"] for r in fetch_replacements()}
     runner["readiness_dir"] = Path(os.environ.get("VERIFY_READINESS_DIR") or runner["readiness_dir"]).expanduser()
     state = Path(runner["state_dir"])
     runner["state_dir"] = state if state.is_absolute() else ROOT / state
@@ -2109,7 +2135,7 @@ def sources_not_allowed(config, key, operation):
     """The sources a resolution of this request would fetch from and this runner may not: what its operation names
     (readiness.not_allowed), and what an earlier resolution of it was sent to and refused (a redirect)."""
     allow, local = config["runner"]["fetch_allow"], config["runner"]["fetch_local"]     # the settings' own word for "this machine"
-    lacking = readiness.not_allowed(operation, allow, local) if operation else []
+    lacking = readiness.not_allowed(operation, allow, local, config["runner"].get("fetch_replace") or {}) if operation else []
     receipt = readiness.Store(config["runner"]["readiness_dir"]).receipt(key) or {}
     if receipt.get("outcome") == "unauthorized-source" and receipt.get("asked") and receipt["asked"] not in [a["url"] for a in lacking]:
         try:
@@ -2149,13 +2175,42 @@ def cmd_sources(args):
             print(f"allowed {url}: recorded in {target}. A request that waited for it is admitted at the watcher's next look "
                   "(`python3 jobs/pipeline.py resolve`); one that was withheld for it needs `resolve KEY --again`.")
         return 0
+    if args.action == "replace":
+        if len(args.urls) != 2:
+            sys.exit("sources replace: name the repository that is gone and the one that stands in for it: sources replace DEAD STAND-IN")
+        if not person_at_terminal():
+            print("refused: a person approves a stand-in for a repository, from their own terminal. An agent proposes one, with its "
+                  "evidence (a setup request's `replacements`); ask the person to run this command.", file=sys.stderr)
+            return 1
+        target = fetch_grants_file()
+        if target is None:
+            sys.exit("this machine has no settings file to keep a replacement beside ($VERIFY_MACHINE_CONFIG is empty)")
+        dead, stand_in = (url if url.endswith("/") else url + "/" for url in args.urls)
+        for url in (dead, stand_in):
+            wrong = source_problem(url)
+            if wrong:
+                sys.exit(f"{url} cannot be a source: {wrong}")
+        if dead == stand_in:
+            sys.exit("a repository does not stand in for itself")
+        at = now()
+        replace_source(target, dead, stand_in, args.reason, at)
+        print(f"{stand_in} stands in for {dead}: recorded in {target}. A resolution whose operation names {dead} asks the stand-in in its "
+              "place, and its receipt says which served each file (`replaced`).")
+        # A stand-in is fetched from: outside this machine it is a source like any other, and approving it allows it.
+        try:
+            readiness.authorise(stand_in, config["runner"]["fetch_allow"], local=config["runner"]["fetch_local"])
+        except readiness.Withheld:
+            grant_source(target, stand_in, f"the stand-in for {dead}" + (f": {args.reason}" if args.reason else ""), at)
+            print(f"allowed {stand_in} as a source with it: a stand-in outside this machine is fetched from like any other source")
+        return 0
     if args.urls:
-        sys.exit("sources: to allow a source, `sources allow URL`")
+        sys.exit("sources: to allow a source, `sources allow URL`; to approve a stand-in, `sources replace DEAD STAND-IN`")
     view = view_of(args)
+    replaced = fetch_replacements()
     allowed = [{"url": url, **({"granted": granted[url]} if url in granted else {"from": "the runner's settings (fetch_allow)"})}
                for url in config["runner"]["fetch_allow"]]
     if args.json:
-        print(json.dumps({"schema": "itl-fetch-sources/v1", "allowed": allowed, "asked": view["sources"]["asked"],
+        print(json.dumps({"schema": "itl-fetch-sources/v1", "allowed": allowed, "replaced": replaced, "asked": view["sources"]["asked"],
                           "settings": config["files"], "grants": str(fetch_grants_file()) if fetch_grants_file() else None}, indent=2))
         return 0
     print("outside this machine, its runner may fetch from:" if allowed else
@@ -2165,6 +2220,8 @@ def cmd_sources(args):
             if "granted" in row else row["from"]
         print(f"  {row['url']}  ({said})")
     print("a mirror on this machine itself (a folder, a repository on its loopback) needs no permission")
+    for row in replaced:
+        print(f"in place of {row['dead']} it asks {row['standIn']}  (approved {row.get('at')}" + (f": {row['reason']}" if row.get("reason") else "") + ")")
     if not view["sources"]["asked"]:
         print("no waiting job asks for another source")
         return 0
@@ -2173,7 +2230,8 @@ def cmd_sources(args):
         whose = "; ".join(f"readiness {r['key'][:12]}" + (f" ({r['title']})" if r.get("title") else "") for r in ask["readiness"])
         print(f"  {ask['url']}  {ask['for']} of {whose}, for {', '.join(ask['wantedBy'])}")
     print("To allow one, a person runs, from their own terminal: python3 jobs/pipeline.py sources allow URL [--reason WHY]\n"
-          "(a source is a folder: everything under it may be fetched; for a single file, allow the folder it is in)")
+          "(a source is a folder: everything under it may be fetched; for a single file, allow the folder it is in)\n"
+          "For a repository that is gone: python3 jobs/pipeline.py sources replace DEAD STAND-IN [--reason WHY]")
     return 0
 
 
@@ -3932,10 +3990,11 @@ def main(argv=None):
     p.set_defaults(func=cmd_resolve)
 
     p = sub.add_parser("sources", help="what this machine's runner may fetch from, and what a waiting job asks for beside it; "
-                       "`sources allow URL` is a person's answer, from their own terminal")
-    p.add_argument("action", nargs="?", choices=["allow"], help="allow: record that a person allows a source (a folder URL)")
+                       "`sources allow URL` and `sources replace DEAD STAND-IN` are a person's answers, from their own terminal")
+    p.add_argument("action", nargs="?", choices=["allow", "replace"], help="allow: record that a person allows a source (a folder URL); "
+                   "replace: record that a person approves a stand-in for a repository that is gone (asked in its place)")
     p.add_argument("urls", nargs="*")
-    p.add_argument("--reason", help="with allow: why, kept with the grant")
+    p.add_argument("--reason", help="with allow or replace: why, kept with the grant")
     p.add_argument("--state-dir")
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_sources)

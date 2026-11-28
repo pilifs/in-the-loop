@@ -303,6 +303,47 @@ class DelayedSetup(unittest.TestCase):
             self.assertIn(why, pipeline.source_problem(wrong) or "", wrong)
         self.assertIsNone(pipeline.source_problem("https://repo.example.org/maven2/"))
 
+    @cost("tool")
+    def test_a_repository_that_is_gone_is_asked_for_at_the_stand_in_a_person_approved_and_no_agent_approves_one(self):
+        """A4: the operation names the repository its build names, which is gone. The machine may not fetch from
+        it, so the request waits and names it; a person approves a stand-in, and the resolution asks that in its
+        place: the gone repository is never asked, and the receipt says which stood in."""
+        import pipeline
+        gone = "https://repo.gone.example.invalid/libs-release/"
+        machine = self.dir / "machine/pipeline.local.toml"
+        env = {**self.env, "VERIFY_MACHINE_CONFIG": str(machine)}
+        key = self.operation(repositories=[gone])
+        consumer = self.repo.submit2("Build and read the module", "build", "--case", "T01", "--needs-readiness", "op.json", "--network", "none",
+                                     "--output", "read.txt", "--run", CONSUME, env=env)
+        self.repo.commit("the case, whose build names a repository that is gone")
+        view = json.loads(self.repo.pipeline("view", env=env).stdout)
+        self.assertEqual([(a["url"], a["for"]) for a in view["sources"]["asked"]], [(gone, "a repository")])
+        self.assertEqual(json.loads(self.repo.pipeline("resolve", "--json", env=env).stdout)["written"], [])
+        # An agent's shell cannot approve a stand-in, any more than it can allow a source. Nothing is recorded.
+        refused = self.repo.pipeline("sources", "replace", gone, self.url, env=env, check=False)
+        self.assertEqual(refused.returncode, 1, refused.stdout)
+        self.assertIn("refused: a person approves a stand-in for a repository, from their own terminal", refused.stderr)
+        grants = machine.with_name(pipeline.GRANTS)
+        self.assertEqual((pipeline.fetch_replacements(grants), machine.parent.exists()), ([], False))
+        # The person approves one. It is kept with the grants, which it leaves as they were, and one repository has one stand-in.
+        pipeline.grant_source(grants, "https://repo.example.org/maven2/", "another source", pipeline.now())
+        pipeline.replace_source(grants, gone, "https://first.example.org/", "a first thought", pipeline.now())
+        pipeline.replace_source(grants, gone, self.url, "the project's repository moved", pipeline.now())
+        self.assertEqual([g["url"] for g in pipeline.fetch_grants(grants)], ["https://repo.example.org/maven2/"])
+        listed = json.loads(self.repo.pipeline("sources", "--json", env=env).stdout)
+        self.assertEqual(([(r["dead"], r["standIn"], r["reason"]) for r in listed["replaced"]], listed["asked"]),
+                         ([(gone, self.url, "the project's repository moved")], []))
+        self.assertIn(f"in place of {gone} it asks {self.url}", self.repo.pipeline("sources", env=env).stdout)
+        resolver = json.loads(self.repo.pipeline("resolve", "--json", env=env).stdout)["written"][0]["job"]
+        self.repo.commit("admit the resolution, now that the repository has a stand-in")
+        out = self.repo.pipeline("run", "--rev", "HEAD", env=env).stdout
+        self.assertIn(f"{resolver}: passed", out)
+        self.assertIn(f"{consumer}: passed", out)
+        receipt = self.store.receipt(key)
+        self.assertEqual((receipt["state"], receipt["replaced"]), ("ready", [{"repository": gone, "by": self.url}]))
+        fetched = [f["source"] for r in receipt["rounds"] for f in r["fetched"]]
+        self.assertTrue(fetched and all(source.startswith(self.url) for source in fetched), fetched)
+
     def test_a_bundle_changed_after_its_receipt_is_handed_to_nobody_and_a_runner_that_may_not_fetch_resolves_nothing(self):
         key = self.operation()
         with mock.patch.dict(os.environ, self.env):   # resolved before the case arrived, as an initial setup would have
