@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-11-27T15:13:41.381Z",
-  "ended": "2026-11-28T17:45:34.333Z",
-  "duration_seconds": 95513,
+  "ended": "2026-11-28T17:51:19.803Z",
+  "duration_seconds": 95858,
   "stats": {
-    "turns": 50,
-    "api_calls": 1346,
-    "tool_calls": 1438,
+    "turns": 51,
+    "api_calls": 1354,
+    "tool_calls": 1446,
     "tool_errors": 19,
-    "compactions": 9,
+    "compactions": 10,
     "peak_context_tokens": 567323,
     "usage": {
-      "input_tokens": 2730,
-      "output_tokens": 2361713,
-      "cache_read_input_tokens": 425871934,
-      "cache_creation_input_tokens": 4901165
+      "input_tokens": 2746,
+      "output_tokens": 2369802,
+      "cache_read_input_tokens": 429303334,
+      "cache_creation_input_tokens": 4968162
     }
   },
   "tools": {
-    "Bash": 1230,
+    "Bash": 1238,
     "Read": 108,
     "Write": 50,
     "Edit": 26,
@@ -229,24 +229,38 @@
     {
       "index": 9,
       "started": "2026-11-28T15:42:09.658Z",
-      "ended": "2026-11-28T17:45:34.333Z",
+      "ended": "2026-11-28T17:48:08.812Z",
       "turns": 4,
-      "api_calls": 95,
+      "api_calls": 101,
       "usage": {
-        "input_tokens": 194,
-        "output_tokens": 250650,
-        "cache_read_input_tokens": 33984257,
-        "cache_creation_input_tokens": 542233
+        "input_tokens": 206,
+        "output_tokens": 256915,
+        "cache_read_input_tokens": 37334771,
+        "cache_creation_input_tokens": 551032
       },
-      "peak_context_tokens": 554140
+      "peak_context_tokens": 562939
+    },
+    {
+      "index": 10,
+      "started": "2026-11-28T17:50:54.281Z",
+      "ended": "2026-11-28T17:51:19.803Z",
+      "turns": 1,
+      "api_calls": 2,
+      "usage": {
+        "input_tokens": 4,
+        "output_tokens": 1824,
+        "cache_read_input_tokens": 80886,
+        "cache_creation_input_tokens": 58198
+      },
+      "peak_context_tokens": 70037
     }
   ],
   "log": {
-    "sha256": "d75fc3e03510dd9aa335726189478da4eba900474b181147764f58cf83944621",
-    "bytes": 38109284,
-    "lines": 14138,
-    "gzip_bytes": 6880237,
-    "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/d75fc3e03510dd9aa335726189478da4eba900474b181147764f58cf83944621.jsonl.gz"
+    "sha256": "57de9a009bd048b633a2d089dd5935f04cafaa9ece27ee2bb5dba0f0e4593637",
+    "bytes": 38882172,
+    "lines": 14259,
+    "gzip_bytes": 7090477,
+    "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/57de9a009bd048b633a2d089dd5935f04cafaa9ece27ee2bb5dba0f0e4593637.jsonl.gz"
   },
   "subagents": [
     {
@@ -749,20 +763,20 @@
       "log_sha256": "940c3760c288a68641ee4c77a0c97e6011349a8ed41f790ee2bd392753b0d496"
     },
     {
-      "change_id": "wqtuwoznuqqvmsrquxwssusvqwoqtznv",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "d75fc3e03510dd9aa335726189478da4eba900474b181147764f58cf83944621"
-    },
-    {
       "change_id": "yrvulqtzmqktqwqzxpxrswyxlwusklpm",
       "commit_id": null,
       "immutable": false,
       "summary": "Fix three review findings on the runner: a stopped runner's job is cancelled, kept work folders outlive a collect, and a fetch slot is a fetch run",
       "body": "The review of 2026-11-28 left these open, and the brief for setup as a tool takes them with its first gate. Each has a test that fails before its fix.\n\nC9: a runner stopped between two steps left a job with one passed step and one never started, recorded as passed or failed; one stopped before the first step, or while the pipeline prepared the job, left an error. None of those runs again, and whatever needs the job is blocked. Now a job with a step that was not started because the runner was stopped is cancelled, whatever its other steps did, and so is one around which the pipeline raised while it was being stopped. A job that stopped itself at a failed step is still failed. Tests: verification/test_pipeline.py, on the runner's own finish and on what it makes of an exception.\n\nC14: keep_workdirs = always kept each work folder until the next collect, whose own prune removed it once its original was verified in the store. A collect no longer prunes where the runner is told to keep every one; a person's own prune still does. Test: verification/test_capture.py, with a sealed and verified original, beside the setting under which a collect does prune.\n\nB13: a fetch slot was a whole job in one runner's scheduler, so ten was out of reach with fewer workers, the schema said otherwise, and no test named fetch_slots. A slot is now a fetch run that may ask a repository outside the machine: the resolver takes one of the machine's slots for as long as such a run lasts, whichever runner or checkout it works for (readiness.fetch_slot, lock files beside the machine's fetch queue), and the receipt says which and how long it waited. A fetch run whose every source is on the machine takes none. The scheduler no longer counts a resolution job, which spends most of its life offline, and the requests of every fetch run still go one at a time. Tests: jobs/test_door.py (two fetch runs at once with one slot and with two; a local run takes none) and jobs/test_delayed_setup.py (the runner's setting reaches the resolver).\n\nVerified: the tests the change selects, 37 of 38 Python test files; the one that failed is the inventory of scripts under verification/, which names three gate scripts that are not in this commit and get their rows with the next. The results page of the jobs line marks B13, C9 and C14 fixed and R7's door test done.",
       "log_sha256": "d75fc3e03510dd9aa335726189478da4eba900474b181147764f58cf83944621"
+    },
+    {
+      "change_id": "lotvtryuxollwnmwqxnxtuvsrsmtwtll",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put a real Gradle build and S48's Maven plugin behind the readiness door, as two gates (verification pending)",
+      "body": "Two gates for the repository door of jobs/door.py on real build tools, each one request in a throwaway repository with this checkout's pipeline, with no outside source allowed. door-gradle-module compiles Spring Boot's core module with a library taken out of every cache and no --offline: Gradle asks the door for the whole graph, the base's own cache answers nearly all of it and a folder of this machine (every module the retained S cache holds, built by the setup control's mirror with everything=True) answers for the library; two controls must be withheld (Maven Central as the only repository where nothing outside is allowed, and a repository with nothing). door-maven-war is S48 without the copy of the home's Maven repository under the operation's reads: the operation has a door for Gradle and Maven, the copy is served by the gate as a loopback repository that stands for Maven Central, and the plugin's closure must come through the door in one fetch run; three controls must be withheld (a wrong digest for the pinned Maven distribution, a plugin POM that is not what its checksum says, the closure in no source).\n\nThe shared gate helper keeps the receipt's fetch run, starts, replacements and warnings in its record and takes a control by name; S48's replay runs Gradle with the view's init script and no --offline when there is a door; the setup control's mirror can lay every module. Verified so far: the scripts parse, the inventory of scripts is regenerated and its test passes, and an inline probe on Gradle 9.7.0 showed the init script sending the project's, the buildscript's and the plugin management's repositories to the door. The gates themselves are jobs 20261128-174738-a-real-gradle-build-resolves-behind-a-re and 20261128-174738-s48-with-no-copy-in-its-reads-a-maven-pl; neither has run, and no real build has yet resolved through the door.",
+      "log_sha256": "57de9a009bd048b633a2d089dd5935f04cafaa9ece27ee2bb5dba0f0e4593637"
     }
   ],
   "logs": {
@@ -878,6 +892,12 @@
       "bytes": 23722822,
       "lines": 8183,
       "gzip_bytes": 4482605,
+      "url": null
+    },
+    "57de9a009bd048b633a2d089dd5935f04cafaa9ece27ee2bb5dba0f0e4593637": {
+      "bytes": 38882172,
+      "lines": 14259,
+      "gzip_bytes": 7090477,
       "url": null
     },
     "586115e8439bc3d06d7865cc9b1c56a55456dd8d2c86d6e0d9e8b371f85aaa55": {

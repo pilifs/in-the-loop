@@ -54,11 +54,12 @@ MIRROR = "~/.cache/in-the-loop/git-mirrors/spring-boot.git"     # the worktrees 
 BATCH = "s-setup-control"
 
 
-def mirror(cache: Path, dest: Path) -> dict:
+def mirror(cache: Path, dest: Path, everything: bool = False) -> dict:
     """Every module version of Gradle's cache that has a file written after AS_OF, whole, in Maven's layout: links
     to the cache's files, and beside each its SHA-1, which must be the name Gradle filed it under (Gradle drops
-    leading zeros there). The folder is the control's one authorised source."""
-    when = dt.datetime.fromisoformat(AS_OF.replace("Z", "+00:00")).timestamp()
+    leading zeros there). The folder is the control's one authorised source. `everything`: every module version
+    the cache holds, whenever it arrived (what a setup from the pins alone resolves from)."""
+    when = 0.0 if everything else dt.datetime.fromisoformat(AS_OF.replace("Z", "+00:00")).timestamp()
     files = cache / FILES
     late = sorted({p.parents[1] for p in files.glob("*/*/*/*/*") if p.is_file() and p.stat().st_mtime > when})
     made = {"modules": len(late), "files": 0, "bytes": 0, "misfiled": []}

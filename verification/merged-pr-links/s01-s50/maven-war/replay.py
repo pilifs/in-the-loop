@@ -161,7 +161,13 @@ beforeProject { p ->
         env = {**os.environ,"JAVA_HOME":str(jdks/names[-1]),"GRADLE_USER_HOME":str(work/"gradle"),
                "GRADLE_RO_DEP_CACHE":str(cache/"gradle-home/caches"),"BOOT_S48_RECEIPTS":str(receipts),
                "BOOT_S48_MIRROR":local.as_uri(),"BOOT_S48_MIRROR_PATH":str(local)}
-        cmd = [gradle,"--offline","-I",gradle_init,"--console=plain","--no-daemon","--no-build-cache","--no-scan","--max-workers=3",
+        # Behind a readiness door (jobs/door.py) Gradle is not told to be offline: the view's init script sends
+        # every repository of the build to the door, which answers from the prepared cache and from what a resolution
+        # fetched, and the Maven that the build starts for its plugin reads the door's settings in its home. With no
+        # door, as before: offline, on the caches alone.
+        door = os.environ.get("ITL_READINESS_DOOR")
+        how = ["-I",os.environ["ITL_READINESS_GRADLE_INIT"]] if door else ["--offline"]
+        cmd = [gradle,*how,"-I",gradle_init,"--console=plain","--no-daemon","--no-build-cache","--no-scan","--max-workers=3",
                "-Dorg.gradle.jvmargs=-Xmx2g -XX:ActiveProcessorCount=3","-Pkotlin.compiler.execution.strategy=in-process",
                "-Porg.gradle.java.installations.auto-detect=false","-Porg.gradle.java.installations.auto-download=false",
                "-Porg.gradle.java.installations.paths=" + ",".join(str(jdks/n) for n in names),
@@ -170,7 +176,7 @@ beforeProject { p ->
                ":build-plugin:spring-boot-maven-plugin:intTest","--tests","org.springframework.boot.maven.MavenWarObservation"]
         log = subprocess.run(cmd, cwd=tree,env=env,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=1200)
         if log.returncode:
-            print(log.stdout[-4400:])
+            print(log.stdout[-(16000 if door else 4400):])      # behind a door, far enough back for the lines of the Maven the build started
             for detail in (tree/module/"build/test-results/intTest").glob("*.xml"):
                 import xml.etree.ElementTree as ET
                 for node in ET.parse(detail).iter("failure"):
