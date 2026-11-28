@@ -1506,6 +1506,21 @@ class Runner:
                          "bundleDigest": receipt["bundle"]["digest"], "receiptAt": receipt.get("at"), "level": receipt.get("level"),
                          "reads": reads,
                          "resolvedBy": receipt.get("resolvedBy")})
+            at = readiness.door_of(operation)
+            if at:
+                # The operation's task was proved behind a door, closed: this job's steps get the same one, at the
+                # same address, answering from the view and the bundle's verified files and from nowhere else.
+                config = view.parent / f"{key[:16]}.door.json"
+                under = (operation.get("layout") or {}).get("maven", "m2").strip("/")
+                config.write_text(json.dumps(readiness.door_config(view, operation, bundle / under)) + "\n")
+                doors = entry.setdefault("doors", [])
+                if doors and doors[0]["port"] != at["port"]:
+                    result["status"] = "error"
+                    result["attention"].append(f"readiness {key[:12]} has its door on port {at['port']}, and another this job needs has it on "
+                                               f"{doors[0]['port']}: a step has one door")
+                    return False
+                doors.append({"port": at["port"], "config": str(config), "operation": operation})
+                laid[-1]["door"] = {"address": at["url"], "tools": at["tools"], "state": "closed"}
             # What a step with no network may read and not write: the prepared inputs, the bundle laid over them, and
             # the tools the operation declares its task reads. Such a job's steps see nothing else under the home.
             entry.setdefault("readonly", []).extend([str(Path(operation["base"]["path"]).expanduser()), str(bundle),
@@ -1565,10 +1580,17 @@ class Runner:
                 # A job on prepared inputs (it needs a readiness): an empty home and /tmp of this step's own, its work
                 # to write in, and the view, the base, the bundle and the declared tools to read (jobs/sandbox.py).
                 # The runner's own wrapper runs inside it, and writes the step's counters beside its log.
+                doors = entry.get("doors") or []
                 box, tmp = sandbox.alone(entry["alone"] / "box" / str(i), [work, log.parent],
-                                         [self.wrapper, entry["alone"] / "readiness", *entry.get("readonly", [])])
+                                         [self.wrapper, entry["alone"] / "readiness", *entry.get("readonly", []), *([readiness.HERE] if doors else [])])
                 step_env = {**sandbox.clean(env, Path("/tmp")), **{k: str(v) for k, v in job_env(job).items()}}   # what the job itself sets stays
                 offline["alone"] = {"home": "empty, of this step", "tmp": "empty, of this step"}
+                if doors:
+                    # A closed door beside the step, in its own namespace, and in its home what points the tools at it.
+                    for at in doors:
+                        readiness.furnish(entry["alone"] / "box" / str(i) / "home", at["operation"])
+                    box = box + readiness.door_enter(doors[0]["port"], *(x for at in doors for x in ("--closed", at["config"])))
+                    offline["door"] = {"state": "closed", "address": f"http://127.0.0.1:{doors[0]['port']}/"}
             elif network == "none":
                 box = sandbox.prefix(binds=[("ro", path, path) for path in entry.get("readonly", [])])
             step = Step(f"vjob-{scope_id(job['id'])}-{i}", self.isolation, result["limits"]["cpus"],

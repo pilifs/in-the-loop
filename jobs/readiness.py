@@ -35,6 +35,17 @@ resolution publishes: staging is renamed into the store in one step, and a faile
 A file fetched and verified once is kept in the store's pool by the address it came from. Another resolution that
 needs it takes it from there, verified again, and does not ask the source: its receipt counts it as reused.
 
+An operation with a `door` gets a **fetch run** before its rounds (jobs/door.py). Rounds cost one start of the tool
+for every level of the graph the base lacks, and cannot finish where the tool names one artifact a failure. In the
+fetch run the task's own steps run once in the same clean sandbox, where the one thing that answers is a door on
+loopback: `door.tools` says how the tool is pointed at it (`maven`: a settings.xml in the run's home with a mirror
+of everything; `gradle`: the view's init script sends every repository there), and the door asks the operation's
+repositories under the fetcher's own rules, verifies and stages each file, and serves what the base already holds
+(`door.held`) as it is. Then the rounds, with the same door closed: no upstream, inside the task's namespace,
+answering from the base and what is staged. Only such a run decides readiness, so a fetch run can save starts and
+can never grant anything. What a closed door could not serve is known by its path, and is what the next round
+asks the repositories for.
+
 Standard library only.
 """
 from __future__ import annotations
@@ -59,13 +70,16 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, build_opener
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import door  # noqa: E402
 import evidence  # noqa: E402
 import sandbox  # noqa: E402
 
 OPERATION = "itl-readiness-operation/v1"
 RECEIPT = "itl-readiness-receipt/v1"
 LEVELS = ("configures", "resolves", "builds", "tests-run", "readable")
+DOOR_TOOLS = ("maven", "gradle")                    # the tools jobs/readiness.py can point at a door (`door.tools`)
 FOLDER = "verification/readiness"                   # where a request's operation is committed, by key
 NOT_IDENTITY = ("title", "consumer", "requestedBy", "resources", "rounds")  # who asks and what it may cost to prepare, not what is asked
 # What a build tool says when it lacks a module, as group:artifact:version. Gradle: "Could not find g:a:v.",
@@ -177,9 +191,17 @@ def problems(operation: dict) -> list[str]:
     if not isinstance(reads, list) or not all(whole(r) or with_digest(r) for r in reads):
         found.append("`reads` lists whole paths on the runner that the task reads beside its base (a JDK): each begins with / or ~/, "
                      "alone or as {\"path\", \"sha256\"} with the digest it must have (readiness.py digest PATH prints it)")
+    spec = operation.get("door")
+    held = spec.get("held") or [] if isinstance(spec, dict) else []
+    if spec is not None and not (isinstance(spec, dict) and set(spec) <= {"tools", "held", "port"} and isinstance(spec.get("tools", []), list)
+                                 and set(spec.get("tools", [])) <= set(DOOR_TOOLS) and type(spec.get("port", door.PORT)) is int
+                                 and isinstance(held, list) and all(isinstance(h, dict) and set(h) == {"layout", "path"} and h["layout"] in door.LAYOUTS for h in held)):
+        found.append("`door` is {\"tools\": some of " + ", ".join(DOOR_TOOLS) + "; \"held\": what the base already holds for a repository's paths, each "
+                     "{\"layout\": " + " | ".join(door.LAYOUTS) + ", \"path\": a folder of the base}; \"port\": where it listens in the task's namespace}")
+        held = []
     named = [*(base.get("without") or []), *((as_of or {}).get("under") or [] if isinstance(as_of, dict) else []),
              *((operation.get("view") or {}).get("walk") or []), (operation.get("layout") or {}).get("maven", "m2"),
-             *(pin.get("path") or "" for pin in operation.get("pinned") or [])]
+             *(pin.get("path") or "" for pin in operation.get("pinned") or []), *(h["path"] for h in held)]
     for path in named:
         if not isinstance(path, str) or path.startswith("/") or any(part in ("", ".", "..") for part in path.rstrip("/").split("/")):
             found.append(f"a path is relative to the base and stays inside it: {path!r}")
@@ -471,6 +493,7 @@ class Withheld(Exception):
         super().__init__(why)
         self.stage, self.outcome, self.why = stage, outcome, why
         self.asked = asked        # for `unauthorized-source`: the URL that was asked for and may not be fetched
+        self.kept = None          # for `unverifiable`, when the caller gave a place aside: the file, which is never staged
 
 
 def authorise(url: str, allow: list[str], local_ok: bool = True, local: list | None = None) -> None:
@@ -495,12 +518,32 @@ def authorise(url: str, allow: list[str], local_ok: bool = True, local: list | N
         raise Withheld("fetch", "unauthorized-source", f"{url} is not under a source this runner may fetch from ({', '.join(allow) or 'none'})", asked=url)
 
 
-def asks_of(operation: dict) -> list[dict]:
-    """The sources an operation's own words say a resolution of it fetches from: each repository, and each pinned
-    input that the view will not have (the base lacks it, or it is under a path the operation leaves out)."""
+def replacements() -> dict:
+    """The stand-ins for repositories that are gone, by the address an operation names: what a person approved on
+    this machine (the runner's grants, handed to a resolution as ITL_FETCH_REPLACE). The stand-in is asked in place
+    of the repository, never after it: a repository that is gone costs a failed request for every file."""
+    try:
+        said = json.loads(os.environ.get("ITL_FETCH_REPLACE") or "{}")
+    except ValueError:
+        said = {}
+    return {str(k).rstrip("/") + "/": str(v) for k, v in said.items()} if isinstance(said, dict) else {}
+
+
+def sources_of(operation: dict, replace: dict | None = None) -> list[dict]:
+    """The repositories a resolution of an operation asks, in its order: each as the operation names it, and the
+    address that is asked, which is its stand-in where this machine has one."""
+    replace = replacements() if replace is None else replace
+    return [{"repository": url, "asked": replace.get(str(url).rstrip("/") + "/", url)} for url in operation.get("repositories") or []]
+
+
+def asks_of(operation: dict, replace: dict | None = None) -> list[dict]:
+    """The sources an operation's own words say a resolution of it fetches from: each repository (its stand-in,
+    where the machine has one), and each pinned input that the view will not have (the base lacks it, or it is
+    under a path the operation leaves out)."""
     base = Path((operation.get("base") or {}).get("path") or "/nowhere").expanduser()
     without = [w.strip("/") for w in (operation.get("base") or {}).get("without") or []]
-    out = [{"url": url, "for": "a repository"} for url in operation.get("repositories") or []]
+    out = [{"url": s["asked"], "for": "a repository" if s["asked"] == s["repository"] else f"the stand-in for the repository {s['repository']}"}
+           for s in sources_of(operation, replace)]
     for pin in operation.get("pinned") or []:
         rel = str(pin.get("path") or "").strip("/")
         if pin.get("url") and (not (base / rel).exists() or any(rel == w or rel.startswith(w + "/") for w in without)):
@@ -508,13 +551,13 @@ def asks_of(operation: dict) -> list[dict]:
     return out
 
 
-def not_allowed(operation: dict, allow: list[str], local: list | None = None) -> list[dict]:
+def not_allowed(operation: dict, allow: list[str], local: list | None = None, replace: dict | None = None) -> list[dict]:
     """Of the sources an operation asks for (`asks_of`), those this runner may not fetch from: outside sources
     that no allowed folder covers (a mirror on this machine is never one of them). A resolution of it
     would be withheld as `unauthorized-source` at its first fetch from one: said before it is admitted, it is a
     question for whoever decides what the machine fetches from, and no job is spent on it."""
     out = []
-    for ask in asks_of(operation):
+    for ask in asks_of(operation, replace):
         try:
             authorise(ask["url"], allow, local=local)
         except Withheld:
@@ -636,14 +679,17 @@ def download(url: str, dest: Path, allow: list[str], timeout: float = 120) -> in
     return dest.stat().st_size
 
 
-def fetch_file(url: str, staging: Path, rel: str, allow: list[str], store: Store | None = None) -> dict:
+def fetch_file(url: str, staging: Path, rel: str, allow: list[str], store: Store | None = None, aside: Path | None = None, changing: bool = False) -> dict:
     """A repository's file into staging with the repository's own SHA-1 beside it, and the record of it. Taken from
     the store's pool when this runner fetched it from that address before (its bytes checked against what was
-    recorded then), and kept there once verified."""
+    recorded then), and kept there once verified. `changing`: a file its repository may answer differently
+    tomorrow (an index of versions, a snapshot's file), which is asked for each time and never pooled. `aside`: where
+    a file with no checksum beside it is left, for a door to hand to the tool that asked; it is raised as
+    `unverifiable` all the same, with the place in the exception's `kept`, and is never in staging."""
     authorise(url, allow)
     started = time.monotonic()
     dest = staging / rel
-    kept = store.pooled(url) if store else None
+    kept = store.pooled(url) if store and not changing else None
     if kept:
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(kept[0], dest)
@@ -656,7 +702,12 @@ def fetch_file(url: str, staging: Path, rel: str, allow: list[str], store: Store
             download(url + ".sha1", staging / (rel + ".sha1"), allow)
         except Withheld as e:
             if e.outcome == "absent":      # the file is there and nothing vouches for it: said, not passed over as if it were not there
-                raise Withheld("fetch", "unverifiable", f"{url} is in the repository with no .sha1 beside it: nothing vouches for it") from None
+                unvouched = Withheld("fetch", "unverifiable", f"{url} is in the repository with no .sha1 beside it: nothing vouches for it")
+                if aside is not None:
+                    (aside / rel).parent.mkdir(parents=True, exist_ok=True)
+                    os.replace(dest, aside / rel)
+                    unvouched.kept = aside / rel
+                raise unvouched from None
             raise
         expected = ((staging / (rel + ".sha1")).read_text(errors="replace").split() or [""])[0].lower()
         if digest(dest, "sha1") != expected:
@@ -666,7 +717,7 @@ def fetch_file(url: str, staging: Path, rel: str, allow: list[str], store: Store
         dest.unlink(missing_ok=True)
         (staging / (rel + ".sha1")).unlink(missing_ok=True)
         raise
-    if store:
+    if store and not changing:
         store.pool(url, dest, "the repository's sha1")
     return {"path": rel, "source": url, "bytes": size, "verifiedBy": "the repository's sha1", "seconds": round(time.monotonic() - started, 3)}
 
@@ -757,9 +808,55 @@ def fetch_pinned(pin: dict, staging: Path, allow: list[str], store: Store | None
 # left alone, since such a build may refuse a repository a project adds. A build that declares no plugin
 # repository keeps Gradle's default beside this one. Plugins of the settings script itself are resolved before
 # this runs, and are not served.
-GRADLE_INIT = '''// Laid in every readiness view by jobs/readiness.py. Use: gradle --offline -I "$ITL_READINESS_GRADLE_INIT" ...
+GRADLE_INIT = '''// Laid in every readiness view by jobs/readiness.py.
+// A task with a door (ITL_READINESS_DOOR): gradle -I "$ITL_READINESS_GRADLE_INIT" ..., with no --offline. Every
+// repository of the build, of its settings and of its plugin management is the door, in the fetch run and in the
+// offline run alike, so that the offline run asks for what the fetch run asked and is answered from what was staged.
+// A task without one: gradle --offline -I "$ITL_READINESS_GRADLE_INIT" ..., and what a resolution fetched is a file
+// repository ahead of the build's own.
+def door = System.getenv('ITL_READINESS_DOOR')
 def laid = System.getenv('ITL_READINESS_FETCHED_M2')
-if (laid && new File(laid).isDirectory()) {
+if (door) {
+    def through = { repositories ->
+        repositories.all { repository ->
+            if (repository instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository
+                    && repository.url != null && repository.url.scheme != 'file' && repository.url.toString() != door) {
+                repository.url = new URI(door)
+                if (repository.metaClass.respondsTo(repository, 'setAllowInsecureProtocol')) {
+                    repository.allowInsecureProtocol = true
+                }
+            }
+        }
+    }
+    def atTheDoor = { repositories ->
+        repositories.maven { repository ->
+            repository.name = 'itlReadinessDoor'
+            repository.url = new URI(door)
+            if (repository.metaClass.respondsTo(repository, 'setAllowInsecureProtocol')) {
+                repository.allowInsecureProtocol = true
+            }
+        }
+    }
+    def settingsRepositories = { settings ->
+        // Ahead of the settings script: its own plugins are resolved while it is read, from these.
+        atTheDoor(settings.pluginManagement.repositories)
+        through(settings.pluginManagement.repositories)
+        try {
+            through(settings.dependencyResolutionManagement.repositories)
+        } catch (MissingPropertyException ignored) {
+            // a Gradle from before settings could manage a build's repositories
+        }
+    }
+    if (gradle.metaClass.respondsTo(gradle, 'beforeSettings')) {
+        gradle.beforeSettings { settings -> settingsRepositories(settings) }
+    } else {
+        gradle.settingsEvaluated { settings -> settingsRepositories(settings) }
+    }
+    gradle.allprojects { project ->
+        through(project.buildscript.repositories)
+        through(project.repositories)
+    }
+} else if (laid && new File(laid).isDirectory()) {
     def readiness = { repositories ->
         if (repositories.findByName('itlReadiness') == null) {
             def repository = repositories.maven {
@@ -792,12 +889,113 @@ if (laid && new File(laid).isDirectory()) {
 '''
 
 
+MAVEN_SETTINGS = '''<?xml version="1.0" encoding="UTF-8"?>
+<!-- Laid in the home of a task with a door by jobs/readiness.py: every repository this Maven would ask, and any
+     Maven another build starts with the user's settings, is asked at the door. -->
+<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0">
+  <mirrors>
+    <mirror>
+      <id>itl-readiness-door</id>
+      <name>The readiness door</name>
+      <mirrorOf>*</mirrorOf>
+      <url>{door}</url>
+    </mirror>
+  </mirrors>
+</settings>
+'''
+
+
+def door_of(operation: dict) -> dict | None:
+    """An operation's door as its task finds it: the address in the task's namespace, the tools pointed at it, and
+    what the base holds for a repository's paths. None for an operation without one, which is resolved by rounds alone."""
+    spec = operation.get("door")
+    if not isinstance(spec, dict):
+        return None
+    port = int(spec.get("port") or door.PORT)
+    return {"port": port, "url": f"http://127.0.0.1:{port}/", "tools": list(spec.get("tools") or []), "held": list(spec.get("held") or [])}
+
+
+def home_files(operation: dict) -> dict:
+    """What a task with a door finds in its home, which is otherwise empty, by path: for Maven, the user's settings
+    with the door as the mirror of everything. In the home, and not handed to the tool, because a build may start
+    a Maven of its own that reads nothing else (Spring Boot's Gradle build, for its Maven plugin: S48)."""
+    spec = door_of(operation)
+    return {".m2/settings.xml": MAVEN_SETTINGS.format(door=spec["url"])} if spec and "maven" in spec["tools"] else {}
+
+
+def furnish(home: Path, operation: dict) -> None:
+    for rel, text in home_files(operation).items():
+        (home / rel).parent.mkdir(parents=True, exist_ok=True)
+        (home / rel).write_text(text)
+
+
+def door_config(view: Path, operation: dict, staged: Path, log: Path | None = None) -> dict:
+    """What a closed door serves for an operation: what the view holds, and the verified files under `staged`."""
+    return {"staged": [str(staged)], "held": [{"layout": h["layout"], "path": str(view / h["path"].strip("/"))} for h in door_of(operation)["held"]],
+            "log": str(log) if log else None}
+
+
+def door_enter(port: int, *how: str) -> list[str]:
+    """The command that starts a door in the task's namespace and then runs what follows it."""
+    return [sys.executable, str(HERE / "door.py"), "enter", "--port", str(port), *how, "--"]
+
+
+# What runs behind a door to see that it is the one thing that answers: the door itself, and a public address by number.
+DOOR_PROBE = r"""
+import json, socket, sys, urllib.request
+seen = {"interfaces": sorted(name for _, name in socket.if_nameindex())}
+try:
+    with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(sys.argv[1] + ".itl-door", timeout=20) as answer:
+        seen["door"] = json.loads(answer.read())["door"]
+except Exception as e:
+    seen["door"] = f"no answer: {type(e).__name__}: {e}"
+s = socket.socket()
+s.settimeout(3)
+try:
+    s.connect(("1.1.1.1", 443))
+    seen["connect"] = "connected"
+except OSError as e:
+    seen["connect"] = f"{type(e).__name__}: {e.strerror or e}"
+finally:
+    s.close()
+open(sys.argv[2], "w").write(json.dumps(seen))
+"""
+
+
+def through(the_door: door.Door, box: list[str], port: int, cmd: list[str], timeout: float, **popen) -> int:
+    """A command behind an open door: it runs in the sandbox, where `door.py enter` listens and hands the socket out,
+    and the door answers from here, outside the command's namespace, for as long as the command runs."""
+    ours, theirs = socket.socketpair()
+    serving = None
+    with ours:
+        proc = subprocess.Popen([*box, *door_enter(port, "--fd", str(theirs.fileno())), *cmd], pass_fds=[theirs.fileno()], **popen)
+        theirs.close()
+        try:
+            ours.settimeout(60)
+            try:
+                _, fds, _, _ = socket.recv_fds(ours, 16, 1)
+            except OSError:
+                fds = []
+            if fds:
+                serving = the_door.serve(socket.socket(fileno=fds[0]))
+            return proc.wait(timeout)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait()
+            return 124
+        finally:
+            if serving:
+                serving.shutdown()
+                serving.server_close()
+
+
 def equip(view: Path, operation: dict, files: dict | None = None) -> dict:
     """What a step that runs on a view is told beside the view, as environment: where modules are laid in Maven's
     layout (ITL_READINESS_M2: the base's and the fetched ones, one folder, for a Maven build), the fetched ones
     alone in the same layout (ITL_READINESS_FETCHED_M2, a folder of links made here from `files`, the fetched files
     by their path in the view), and a Gradle init script, written into the view, that lets an offline Gradle
-    build read the fetched ones."""
+    build read the fetched ones. For an operation with a door: its address (ITL_READINESS_DOOR), that it is closed
+    (ITL_READINESS_PHASE=offline; a resolution's fetch run says `fetch`), and where Maven's settings are laid."""
     maven = (operation.get("layout") or {}).get("maven", "m2").strip("/")
     fetched = view / "itl-readiness-fetched"
     fetched.mkdir(exist_ok=True)
@@ -809,13 +1007,19 @@ def equip(view: Path, operation: dict, files: dict | None = None) -> dict:
                 link.symlink_to(source)
     init = view / "itl-readiness.init.gradle"
     init.write_text(GRADLE_INIT)
-    return {"ITL_READINESS_M2": str(view / maven), "ITL_READINESS_FETCHED_M2": str(fetched), "ITL_READINESS_GRADLE_INIT": str(init)}
+    spec = door_of(operation)
+    at_the_door = {"ITL_READINESS_DOOR": spec["url"], "ITL_READINESS_PHASE": "offline",
+                   **({"ITL_READINESS_MAVEN_SETTINGS": str(Path.home() / ".m2/settings.xml")} if "maven" in spec["tools"] else {})} if spec else {}
+    return {"ITL_READINESS_M2": str(view / maven), "ITL_READINESS_FETCHED_M2": str(fetched), "ITL_READINESS_GRADLE_INIT": str(init), **at_the_door}
 
 
-def run_consumer(operation: dict, view: Path, out: Path, cwd: Path, log: Path, base: Path, extra_ro=(), fetched=None) -> tuple[bool, list[dict], dict]:
+def run_consumer(operation: dict, view: Path, out: Path, cwd: Path, log: Path, base: Path, extra_ro=(), fetched=None,
+                 the_door: door.Door | None = None, staged: Path | None = None, door_log: Path | None = None, scratch: Path | None = None) -> tuple[bool, list[dict], dict]:
     """The operation's task with no network and the base read-only: whether every step exited 0, each
     step's record, and what a probe saw in the sandbox it ran in. A step that fails ends the run, unless the
-    task says its steps are `independent` (one a pin): then each runs, and a round learns what every one lacks."""
+    task says its steps are `independent` (one a pin): then each runs, and a round learns what every one lacks.
+    An operation with a door runs behind it: `the_door`, open, for a fetch run; else a closed one over the view and
+    the verified files under `staged`, which writes what it could not serve to `door_log`."""
     seen = sandbox.probe()
     if not seen["enforced"]:
         raise Withheld("consumer", "offline-unenforceable", f"the network cannot be taken away here: {seen.get('why')}")
@@ -823,24 +1027,51 @@ def run_consumer(operation: dict, view: Path, out: Path, cwd: Path, log: Path, b
     gone = [str(p) for p in reads if not p.exists()]
     if gone:
         raise Withheld("base", "absent", f"what the operation says its task reads is not on this runner: {', '.join(gone)}")
-    scratch = out.parent / "scratch"      # the task's own, from round to round: a build's compiled scripts, never its inputs
+    scratch = scratch or out.parent / "scratch"      # the task's own, from round to round: a build's compiled scripts, never its inputs
     scratch.mkdir(exist_ok=True)
+    spec = door_of(operation)
     # Prepared inputs alone: an empty home and an empty /tmp for this run, its own folders to write in, and the
     # base, what is staged and the tools the operation declares (`reads`) to read. Nothing else under the home.
-    box, tmp = sandbox.alone(out.parent / "box" / out.name, [cwd, out.parent], [view, base, *extra_ro, *reads])
+    box, tmp = sandbox.alone(out.parent / "box" / out.name, [cwd, out.parent], [view, base, *extra_ro, *reads, *([HERE] if spec else [])])
     seen["alone"] = {"home": "empty, of this run", "tmp": "empty, of this run", "reads": [str(p) for p in (base, *extra_ro, *reads)]}
     env = {**sandbox.clean(os.environ, Path("/tmp")), **(operation["task"].get("env") or {}),
            (operation.get("view") or {}).get("env", "ITL_READINESS_VIEW"): str(view), "ITL_READINESS_VIEW": str(view),
            "ITL_READINESS_OUT": str(out), "ITL_READINESS_SCRATCH": str(scratch), **equip(view, operation, fetched)}
+    timeout = float(operation["task"].get("timeout") or 3600)
+    behind = None       # how a command is started behind this run's door: (the command, what Popen takes) -> its exit code
+    if spec:
+        furnish(out.parent / "box" / out.name / "home", operation)
+        if the_door is not None:
+            env["ITL_READINESS_PHASE"] = "fetch"
+            behind = lambda cmd, **popen: through(the_door, box, spec["port"], cmd, timeout, **popen)      # noqa: E731
+        else:
+            config = out.parent / f"door-{out.name}.json"
+            config.write_text(json.dumps(door_config(view, operation, staged or view / "nothing-staged", door_log)) + "\n")
+            enter = door_enter(spec["port"], "--closed", str(config))
+            behind = lambda cmd, **popen: subprocess.run([*box, *enter, *cmd], timeout=timeout, **popen).returncode      # noqa: E731
+        # Shown, as the offline condition is: the door answers in the task's sandbox, and nothing else does.
+        said = out.parent / f"door-probe-{out.name}.json"
+        behind([sys.executable, "-c", DOOR_PROBE, spec["url"], str(said)], cwd=cwd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            probe = json.loads(said.read_text())
+        except (OSError, ValueError):
+            probe = {"door": "the probe behind the door said nothing"}
+        state = "open" if the_door is not None else "closed"
+        seen["door"] = {"state": state, "address": spec["url"], "probe": probe,
+                        "enforced": probe.get("door") == state and probe.get("interfaces") in (["lo"], []) and probe.get("connect") != "connected"}
+        if not seen["door"]["enforced"]:
+            shutil.rmtree(out.parent / "box" / out.name, ignore_errors=True)
+            raise Withheld("consumer", "door-unenforceable", f"the task's door could not be shown to be the one thing that answers ({state}): {json.dumps(probe)[:300]}")
     steps, ok = [], True
     with open(log, "a") as sink:
         for step in operation["task"]["steps"]:
             started = time.monotonic()
             sink.write(f"--- {step.get('name') or step['run'][:60]}\n")
             sink.flush()
+            popen = {"cwd": cwd / (operation["task"].get("cwd") or "."), "env": env, "stdout": sink, "stderr": subprocess.STDOUT}
             try:
-                code = subprocess.run([*box, "bash", "-c", step["run"]], cwd=cwd / (operation["task"].get("cwd") or "."),
-                                      env=env, stdout=sink, stderr=subprocess.STDOUT, timeout=float(operation["task"].get("timeout") or 3600)).returncode
+                code = behind(["bash", "-c", step["run"]], **popen) if behind else \
+                    subprocess.run([*box, "bash", "-c", step["run"]], timeout=timeout, **popen).returncode
             except subprocess.TimeoutExpired:
                 code = 124
             steps.append({"name": step.get("name"), "run": step["run"], "exitCode": code, "seconds": round(time.monotonic() - started, 1)})
@@ -912,7 +1143,42 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
     staging.mkdir(parents=True)
     work.mkdir(parents=True, exist_ok=True)
     staged, modules = [], set()
-    repositories, under = operation.get("repositories") or [], (operation.get("layout") or {}).get("maven", "m2").strip("/")
+    sources = sources_of(operation)
+    repositories, under = [s["asked"] for s in sources], (operation.get("layout") or {}).get("maven", "m2").strip("/")
+    if any(s["asked"] != s["repository"] for s in sources):
+        receipt["replaced"] = [{"repository": s["repository"], "by": s["asked"]} for s in sources if s["asked"] != s["repository"]]
+    spec = door_of(operation)
+    asked, brought, phase = [], [], ["the fetch run"]      # what a door's upstream was asked, what that brought, and for whom
+
+    def upstream(path: str) -> dict:
+        """What the operation's repositories have for a path a door was asked for: from the first that has it,
+        against that repository's own checksum, into staging. The answer is in a door's words (jobs/door.py)."""
+        rel, unavailable = f"{under}/{path}", None
+        for repository in repositories:
+            url = repository.rstrip("/") + "/" + path
+            try:
+                got = fetch_file(url, staging, rel, allow, store, aside=work / "unverified", changing=door.mutable(path))
+            except Withheld as e:
+                asked.append({"url": url, "outcome": e.outcome})
+                if e.outcome == "absent":
+                    continue
+                if e.outcome == "repository-unavailable":
+                    unavailable = unavailable or e
+                    continue
+                if e.outcome == "unverifiable" and e.kept:
+                    return {"status": "unverifiable", "file": str(e.kept), "source": url, "why": e.why}
+                return {"status": e.outcome, "why": e.why, "asked": e.asked or url}
+            asked.append({"url": url, "outcome": "reused" if got.get("reused") else "fetched", "bytes": got["bytes"], "seconds": got["seconds"]})
+            brought.append({**got, "phase": phase[0]})
+            return {"status": "served", "file": str(staging / rel), "source": url}
+        return {"status": "repository-unavailable", "why": unavailable.why} if unavailable else {"status": "absent"}
+
+    def lay(view: Path) -> dict:
+        """A view of the base with what is staged so far laid over it: the files by their path in it."""
+        laid = {f["path"]: staging / f["path"] for f in staged}
+        laid.update({rel + ".sha1": staging / (rel + ".sha1") for rel in list(laid) if (staging / (rel + ".sha1")).exists()})   # beside what they vouch for
+        overlay(base, without, laid, view, walk=(operation.get("view") or {}).get("walk") or [])
+        return laid
 
     def module(coordinate: tuple) -> list[dict]:
         """A module, and the parents its POM names (a POM cannot be read without them), as far up as a
@@ -949,8 +1215,39 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
             if ("pinned", pin) not in need and digest(base / pin["path"], kind) != pin[kind].lower():
                 raise Withheld("base", "digest-mismatch", f"{pin['path']} in the base is not the {kind} the operation pins")
         limit = int(operation.get("rounds") or 5)
+        carried, taken = [], 0      # what a closed door's misses brought for the next round, and how much of `brought` is staged
+        if spec:
+            # The fetch run: the task's own steps once, behind an open door. Its pinned inputs first, since the tool
+            # it starts may be one of them. What the task writes here is no result, and neither is its exit.
+            staged += [{**fetch_pinned(pin, staging, allow, store), "phase": "pinned"} for _, pin in need]
+            pinned, need = list(staged), []
+            view, out, log = work / "view-fetch", work / "out-fetch", work / "consumer-fetch.log"
+            laid = lay(view)
+            out.mkdir(exist_ok=True)
+            the_door = door.Door(staged=[staging / under], held=door_config(view, operation, staging / under)["held"], upstream=upstream,
+                                 log=work / "door-fetch.jsonl")
+            started = time.monotonic()
+            ok, steps, seen = run_consumer(operation, view, out, cwd, log, base, extra_ro=[staging], fetched=laid, the_door=the_door,
+                                           scratch=work / "scratch-fetch")
+            shutil.rmtree(work / "scratch-fetch", ignore_errors=True)      # the tool's own cache of what it fetched: an offline run gets none of it
+            shutil.rmtree(out, ignore_errors=True)
+            said = the_door.summary()
+            staged += brought
+            taken = len(brought)
+            beyond = [a for a in asked if outside(a["url"])]
+            receipt["fetchRun"] = {"exitedZero": ok, "seconds": round(time.monotonic() - started, 1), "steps": steps, "network": seen, "log": str(log),
+                                   "door": {**{k: said[k] for k in ("requests", "paths", "served", "unverifiable", "refused")}, "notFound": len(said["notFound"])},
+                                   # Each path asked of each repository: counted, and listed where it left the machine.
+                                   "upstream": {"asked": len(asked), "fetched": sum(a["outcome"] == "fetched" for a in asked),
+                                                "reused": sum(a["outcome"] == "reused" for a in asked), "absent": sum(a["outcome"] == "absent" for a in asked),
+                                                "outside": beyond},
+                                   "fetched": [*pinned, *brought]}
+            fault = next((r for r in said["refused"] if r["outcome"] in ("unauthorized-source", "digest-mismatch")), None)
+            if fault:      # not something the task lacks: a source the machine may not ask, or a file that is not what its repository says
+                raise Withheld("fetch", fault["outcome"], fault["why"], asked=fault["asked"] if fault["outcome"] == "unauthorized-source" else None)
         for n in range(1, limit + 2):
-            entry = {"n": n, "fetched": [], "missing": [], "result": None, "offlineSeconds": None}
+            entry = {"n": n, "fetched": carried, "missing": [], "result": None, "offlineSeconds": None}
+            carried = []
             receipt["rounds"].append(entry)
             nowhere = []
             for kind, item in need:
@@ -962,6 +1259,7 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                         raise
                     nowhere.append(e)      # one line of a log read as a module no source has: the others may be all the task lacks
                     continue
+                got = [{**f, "phase": "pinned" if kind == "pinned" else f"before round {n}"} for f in got]
                 entry["fetched"] += got
                 staged += got
             if nowhere:
@@ -969,14 +1267,22 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                 if not entry["fetched"]:
                     raise nowhere[0]
             view, out, log = work / f"view-{n}", work / f"out-{n}", work / f"consumer-{n}.log"
-            laid = {f["path"]: staging / f["path"] for f in staged}
-            laid.update({rel + ".sha1": staging / (rel + ".sha1") for rel in list(laid) if (staging / (rel + ".sha1")).exists()})   # beside what they vouch for
-            overlay(base, without, laid, view, walk=(operation.get("view") or {}).get("walk") or [])
+            laid = lay(view)
             out.mkdir(exist_ok=True)
             started = time.monotonic()
-            ok, steps, seen = run_consumer(operation, view, out, cwd, log, base, extra_ro=[staging], fetched=laid)
+            ok, steps, seen = run_consumer(operation, view, out, cwd, log, base, extra_ro=[staging], fetched=laid,
+                                           staged=staging / under, door_log=work / f"door-{n}.jsonl" if spec else None)
             entry["offlineSeconds"] = round(time.monotonic() - started, 1)
             receipt["offline"] = {"network": seen, "steps": steps, "round": n, "log": str(log)}
+            missed = []
+            if spec:
+                try:
+                    rows = [json.loads(line) for line in (work / f"door-{n}.jsonl").read_text().splitlines() if line.strip()]
+                except (OSError, ValueError):
+                    rows = []
+                missed = [row["path"] for row in rows if row.get("status") == 404]
+                entry["door"] = {"paths": len(rows), "held": sum(r.get("from") == "held" for r in rows), "staged": sum(r.get("from") == "staged" for r in rows),
+                                 "notFound": len(missed)}
             if ok:
                 rows, wrong = check_outputs(operation, out, cwd)
                 receipt["offline"]["outputs"] = rows
@@ -992,6 +1298,20 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                 entry["result"] = "passed"
                 break
             entry["result"] = "failed"
+            if missed:
+                # What the closed door could not serve is known by its path: the repositories are asked for exactly
+                # that. A path none of them has was a question the tool can live with (a module's optional metadata).
+                phase[0] = f"before round {n + 1}"
+                for path in missed:
+                    said = upstream(path)
+                    if said["status"] in ("unauthorized-source", "digest-mismatch", "unverifiable"):
+                        raise Withheld("fetch", said["status"], said["why"], asked=said.get("asked") if said["status"] == "unauthorized-source" else None)
+                carried, taken = brought[taken:], len(brought)
+                staged += carried
+                if carried:
+                    if n > limit:
+                        raise Withheld("rounds", "round-limit", f"{limit} round(s) were not enough; the door was last asked for {len(missed)} path(s) it did not have")
+                    continue
             text = log.read_text(errors="replace")
             missing, named = missing_coordinates(text), missing_files(text)
             entry["missing"] = [":".join(m) for m in missing]
@@ -1023,7 +1343,7 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
         files = tree(staging)
         named = {f["path"]: f for f in staged}
         manifest = {"key": k, "digest": tree_digest(files),
-                    "files": [{**f, **{x: named[f["path"]][x] for x in ("source", "verifiedBy") if f["path"] in named}} for f in files]}
+                    "files": [{**f, **{x: named[f["path"]][x] for x in ("source", "verifiedBy", "phase") if f["path"] in named and x in named[f["path"]]}} for f in files]}
         (staging / "bundle.json").write_text(json.dumps(manifest, indent=2) + "\n")
         for path in staging.rglob("*"):
             if path.is_file():
@@ -1038,7 +1358,8 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
         failed = store.root / "failed" / staging.name      # kept for whoever reads the diagnosis; never a bundle
         failed.parent.mkdir(parents=True, exist_ok=True)
         os.rename(staging, failed)
-    fetched = [f for r in receipt["rounds"] for f in r["fetched"]]
+    fetched = [*((receipt.get("fetchRun") or {}).get("fetched") or []), *(f for r in receipt["rounds"] for f in r["fetched"])]
+    receipt["starts"] = {"fetchRun": int("fetchRun" in receipt), "offline": len(receipt["rounds"])}      # how often the task's tool was started
     again = [f for f in fetched if f.get("reused")]      # taken from the pool: this runner had fetched and verified them before
     asked = [f for f in fetched if not f.get("reused") and outside(f.get("source") or "file:")]     # what left this machine as requests
     receipt["fetch"] = {"files": len(fetched), "bytes": sum(f["bytes"] for f in fetched), "seconds": round(sum(f["seconds"] for f in fetched), 3),
@@ -1096,7 +1417,7 @@ def main(argv=None) -> int:
         Path(args.receipt).write_text(json.dumps(public, indent=2) + "\n")
     rounds = receipt["rounds"]
     print(f"readiness {receipt['key'][:12]}: {receipt['state']}" + (" (reused: already certified here)" if receipt.get("reused") else "") +
-          (f" after {len(rounds)} round(s), {receipt['fetch']['files']} file(s) fetched" if not receipt.get("reused") else "") +
+          (f" after {'a fetch run and ' if receipt.get('fetchRun') else ''}{len(rounds)} round(s), {receipt['fetch']['files']} file(s) fetched" if not receipt.get("reused") else "") +
           (f"; withheld at the {receipt['stage']} stage ({receipt['outcome']}): {receipt['why']}" if receipt["state"] != "ready" else ""))
     return 0 if receipt["state"] == "ready" else 1
 

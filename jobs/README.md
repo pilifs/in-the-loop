@@ -24,6 +24,7 @@ is read in. What is intended and not built is in [`ARCHITECTURE.md`](../ARCHITEC
 | [`test_view.py`](test_view.py) | the lifecycle view, the typed `wait` and `collect`, and a queue that could not be read, in throwaway repositories |
 | [`test_formats.py`](test_formats.py) | the second format end to end, through `jobs/pipeline.py`, in throwaway repositories: a non-Java job on a PATH with no checker, real tests counted, a missing required output, a refuted claim, a step with no network |
 | [`sandbox.py`](sandbox.py) | runs a command where the network is demonstrably off, and records how that was shown |
+| [`door.py`](door.py) | a repository door: the one address a build tool is given in place of its repositories, open in a resolution's fetch run and closed in the offline run and in a job's steps; [`test_door.py`](test_door.py) tests it and the fetch run on stand-in tools |
 | [`records.py`](records.py) | reads the committed records by id, from a git revision or from a working copy; computes the result indexes from the receipts, for `collect` to write and for the audit to compare |
 | [`audit.py`](audit.py) | the reconciliation: a read-only join of specifications, receipts, indexes and the runner's state |
 | [`test_audit.py`](test_audit.py) | tests both, on a made-up corpus with one fault at a time and on the corpus of the pinned revision |
@@ -170,6 +171,55 @@ A module is fetched as its POM, its Gradle module metadata when the POM names it
 parent POMs its POM names, as far up as a repository has them (no tool reads a POM without them); a file a tool
 names beside those (a classifier's JAR: `Could not find a-1.0-linux.jar (g:a:1.0)`) is fetched by its name.
 
+**A fetch run behind a door** ([`door.py`](door.py)) comes before the rounds when the operation has a `door`.
+Rounds start the tool once for every level of the graph the base lacks (eleven for one S case), and cannot
+finish where the tool names one artifact a failure (a Maven plugin's closure). With a door the tool asks as it
+would online, and the machine decides what it reaches:
+
+- **The door is one address**, `http://127.0.0.1:18480/` in the task's own network namespace (`door.port` names
+  another), where every path is a repository's in Maven's layout. It answers from what the base already holds
+  (`door.held`: a Maven-layout folder of the base, or the file store of its Gradle cache, served as it is and
+  never copied), then from what is staged, then from the operation's `repositories` in their order.
+- **`door.tools` says how the tool is pointed at it.** `maven`: a `settings.xml` in the run's otherwise empty
+  home (`~/.m2/settings.xml`, also `ITL_READINESS_MAVEN_SETTINGS`) with the door as the mirror of everything,
+  which a Maven that another build starts reads too. `gradle`: the view's init script, which with a door sends
+  every repository of the build, of its settings and of its plugin management there; the task runs `gradle -I
+  "$ITL_READINESS_GRADLE_INIT" ...` with **no** `--offline`. A tool of another kind reads `ITL_READINESS_DOOR`.
+- **The fetch run** is the task's own steps, once, in the clean sandbox, with `ITL_READINESS_PHASE=fetch`. The
+  door is **open**: it is asked inside the namespace and answers from the resolver's process outside it (the
+  listening socket is made inside and handed out), so the task reaches the door and nothing else, which a probe
+  inside shows (`fetchRun.network.door`). What the door asks upstream goes by the fetcher's rules: a mirror on
+  the machine with no permission, outside only the allowed sources, every redirect checked, one request at a
+  time for the machine. Each file is verified against its repository's own SHA-1, kept in the pool and staged.
+  The run's own writes, its tool's cache and its exit code are thrown away.
+- **Then the rounds, behind the same door, closed** (`ITL_READINESS_PHASE=offline`): it has no upstream and runs
+  inside the namespace beside the task, answering from the base and what is staged. The task asks for what it
+  asked in the fetch run and is answered from the bundle-to-be, so a build that resolved online resolves here
+  by construction, with no second way of reading files to go wrong. Only this run decides readiness. What the
+  closed door could not serve is known by its path, and the repositories are asked for exactly that before the
+  next round; when that brings nothing, the log is read as without a door.
+- **What does not get through.** A source the machine may not ask is refused at the door (`403` to the tool),
+  and the resolution is withheld as `unauthorized-source` with the address in `asked`, so `pipeline.py sources`
+  shows it. A file that is not what its repository's checksum says is not served (`502`), and the resolution is
+  withheld as `digest-mismatch`. A file with no checksum beside it reaches the tool in the fetch run, is marked
+  `unverifiable`, and is never staged: the offline run then lacks it, and the answer is `unverifiable`.
+- **A file a repository may change** (an index of versions, a snapshot's file: `door.mutable`) is verified and
+  staged like any other, asked for each time and never pooled.
+- **A job that runs on the bundle** gets the same closed door in every step, and the same settings in its home:
+  its result says so (`readiness[].door`, and each step's `network.door`).
+
+The receipt has the fetch run (`fetchRun`: its steps, the probe, what the door served from where, every path
+asked of an outside repository with its bytes and seconds), each round's door (`rounds[].door`), the phase that
+brought each file (`phase`, also in the bundle's manifest), and how often the tool was started (`starts`). On
+the fixtures of [`test_door.py`](test_door.py): the nested build is ready after two starts where rounds take
+three, and a tool that names one artifact a failure, with a closure of twenty, after two where rounds take
+twenty-one.
+
+A repository that is gone has a **stand-in** where a person approved one for the machine: the stand-in is asked
+in its place, never after it, and the receipt says so (`replaced`). A stand-in that is a mirror on the machine
+needs no approval: the operation names it, since the door asks the operation's repositories and never the ones
+the build file names.
+
 **The task runs on prepared inputs alone** ([`sandbox.py`](sandbox.py), `alone`), in a resolution's rounds and
 in every step of a job that needs a readiness (such a job's steps all have no network; `submit` sets it, and a
 job that says otherwise is not valid). Its home directory is an empty folder of that run's own and so is `/tmp`;
@@ -204,6 +254,8 @@ readiness is withheld, with the stage and a named outcome, and nothing is publis
 | `output-mismatch` | outputs | the task ran, and an output is missing or is not what was declared |
 | `tests-not-shown`, `tests-not-as-declared` | level | the task ran through at the level `tests-run`, and nothing shows a test that executed, or tests failed that the operation did not say would |
 | `offline-unenforceable` | consumer | this runner cannot take the network away, so nothing was proved |
+| `unverifiable` | fetch | a repository has the file with no checksum beside it: nothing vouches for it, and it is never staged |
+| `door-unenforceable` | consumer | the task's door could not be shown to be the one thing that answers in its sandbox |
 
 **The handover.** A ready receipt wakes the job that asked. Before its steps, the runner reads the bundle in
 full against the receipt (one that changed since is handed to nobody, and the job is `blocked` until it is
@@ -215,14 +267,19 @@ the case itself was asked. A withheld readiness blocks its consumer with the out
 put right, `python3 jobs/pipeline.py resolve KEY --again` resolves the same request again, and the receipt keeps
 the earlier attempts.
 
-What it does not do: it restricts fetching to the operation's repositories under the runner's `fetch_allow` by
-its own fetcher, not by a firewall around the resolution job, whose step has the host's network. It discovers
-Maven coordinates from the lines Gradle and Maven print for a module they could not find or do not have cached
-for offline mode (`readiness.MISSING`, and `MISSING_FILE` for a file of a module), and nothing else: a task that
-fails offline for another kind of missing input (a Gradle plugin asked for by its id, a wrapper's distribution
-that the operation did not pin) ends `undiagnosed`, which is a legitimate outcome and names the log to read. A
-snapshot is fetched by its plain name, which a repository of releases and a folder have and a snapshot
-repository does not: there it ends `absent`.
+What it does not do: the resolver itself, the process that owns the door and fetches for the rounds, restricts
+fetching to the operation's repositories under the runner's `fetch_allow` by its own rule, not by a firewall
+around the resolution job, whose step has the host's network. The task it runs is behind a boundary in every
+run: no network in a round, the door alone in a fetch run. Without a door it discovers Maven coordinates from
+the lines Gradle and Maven print for a module they could not find or do not have cached for offline mode
+(`readiness.MISSING`, and `MISSING_FILE` for a file of a module), and nothing else: a task that fails offline
+for another kind of missing input (a wrapper's distribution that the operation did not pin) ends `undiagnosed`,
+which is a legitimate outcome and names the log to read, and a snapshot is fetched by its plain name, which a
+repository of releases and a folder have and a snapshot repository does not: there it ends `absent`. Behind a
+door the tool asks by path, so a plugin asked for by its id and a snapshot's dated files are asked for as the
+tool asks. The door has adapters for Maven and Gradle and serves Maven's layout alone: an Ivy repository, a
+tool's own download of a distribution, and a repository that needs credentials are not served, and a build
+that needs one of them fails in both runs alike.
 
 **For the runner's operator.** `fetch_allow` is empty until the machine's settings name sources
 (`[runner] fetch_allow = ["https://repo.maven.apache.org/maven2/"]` in the machine's `pipeline.toml`): which

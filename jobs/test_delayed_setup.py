@@ -32,12 +32,14 @@ os.environ["VERIFY_MACHINE_CONFIG"] = ""
 os.environ.setdefault("ITL_ORIGINALS_OFF", "1")
 import readiness  # noqa: E402
 import sandbox  # noqa: E402
+import test_door  # noqa: E402
 import test_formats  # noqa: E402
 import test_readiness  # noqa: E402
+from test_door import TOOL  # noqa: E402
 from test_formats import Repo  # noqa: E402
 from test_readiness import BUILD, Quiet  # noqa: E402
 
-del test_formats, test_readiness   # their tests are their own: only the helpers are used here
+del test_door, test_formats, test_readiness   # their tests are their own: only the helpers are used here
 
 sys.path.append(str(HERE.parent / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -324,6 +326,32 @@ class DelayedSetup(unittest.TestCase):
         self.assertIn(f"{resolver}: failed", out)
         self.assertEqual((self.store.receipt(key)["stage"], self.store.receipt(key)["outcome"]), ("fetch", "unauthorized-source"))
         self.assertIn(f"{consumer}: blocked: readiness {key[:12]} was withheld at the fetch stage (unauthorized-source)", out)
+
+    def test_a_job_on_an_operation_with_a_door_runs_behind_the_same_door_closed(self):
+        # A tool that resolves at the address it is given (jobs/test_door.py), as the resolution's task and as the job's step.
+        (self.repo.dir / "tool.py").write_text(TOOL)
+        self.publish("g/nested-tool/2.0/nested-tool-2.0.module", b'{"formatVersion": "1.1"}\n')
+        key = self.operation(door={"tools": ["maven"]}, task={"steps": [{"name": "build", "run": "python3 tool.py nested"}], "env": {"FIXTURE_SETTINGS": "1"}})
+        consumer = self.repo.submit2("Build and read the module, behind its door", "build", "--case", "T01", "--needs-readiness", "op.json", "--network", "none",
+                                     "--output", "read.txt", "--run", 'ITL_READINESS_OUT="$PWD" FIXTURE_SETTINGS=1 python3 tool.py nested && mv built.txt read.txt',
+                                     env=self.env)
+        self.repo.commit("the case, whose tool resolves at a door")
+        resolver = json.loads(self.repo.pipeline("resolve", "--json", env=self.env).stdout)["written"][0]["job"]
+        self.repo.commit("admit the resolution")
+        out = self.repo.pipeline("run", "--rev", "HEAD", env=self.env).stdout
+        self.assertIn(f"{resolver}: passed", out)
+        self.assertIn(f"{consumer}: passed", out)
+        # One start behind the open door and one behind the closed one made it ready; what left the machine was counted.
+        receipt = self.store.receipt(key)
+        self.assertEqual((receipt["starts"], receipt["fetch"]["files"], receipt["fetch"]["outside"]["files"]), ({"fetchRun": 1, "offline": 1}, 5, 5))
+        # The job's step: no network, an empty home with Maven's settings for the door, and the door closed beside it,
+        # answering from the bundle. The repository was asked nothing after the resolution.
+        result = self.staged(consumer)
+        self.assertEqual(result["readiness"][0]["door"], {"address": "http://127.0.0.1:18480/", "tools": ["maven"], "state": "closed"})
+        step = result["steps"][-1]
+        self.assertEqual((step["status"], step["network"]["enforced"], step["network"]["door"]), ("passed", True, {"state": "closed", "address": "http://127.0.0.1:18480/"}))
+        self.assertIn("phase=offline door=http://127.0.0.1:18480/ repository-unreachable=yes", "\n".join(step.get("tail") or []))
+        self.assertEqual(len(Quiet.seen), 1 + 4 * 2)        # the pinned tool, and each of the four files with its checksum, once
 
     def test_a_mirror_on_this_machine_is_resolved_from_where_no_outside_source_is_allowed(self):
         # The settings a machine has by default: its loopback is itself, and no outside source is allowed.
