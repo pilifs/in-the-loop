@@ -31,13 +31,13 @@ S48 (Spring Boot PR 51551) builds and reads the WARs of the upstream Maven plugi
 
 | What | Forecast |
 |---|---|
-| Files Central is asked for and has | at most 240, 10,772,864 bytes, each with its `.sha1` (480 requests) |
-| Paths Central is asked for and does not have | at most 43 (the 42 no repository had, and the one BOM that the mirror serves if the mirror is asked second) |
+| Files Central is asked for and has | about 240, 10,772,864 bytes, each with its `.sha1` (480 requests): the files the stand-in served |
+| Paths the stand-in did not have | 43 asked (the 42 no repository had, and the one BOM that the mirror serves if the mirror is asked second). **Central may have some of them:** the stand-in was a copy of a Maven local repository, which holds no `maven-metadata.xml` and nothing the build of 2026-11-28 did not download. Each one Central has is a file more than the forecast, and a version index among them could lead Maven to other versions |
 | The pinned Maven distribution | 1 file, 9,620,438 bytes |
-| Requests to `repo.maven.apache.org` in all | about 525, so about 105 s of waiting at 0.2 s apart |
+| Requests to `repo.maven.apache.org` in all | about 525 if Central answers as the stand-in did, so about 105 s of waiting at 0.2 s apart |
 | Against the ceiling | 241 files and under 21 MB, of 1,000 files and 1 GiB: no warning expected |
 
-With the mirror first the count can only be lower: every file the mirror holds is not asked of Central.
+This is a forecast and not a bound. With the mirror first, every file the mirror holds is not asked of Central, which lowers the count; what Central has and the copy lacked raises it. The stop rule below (twice the forecast) is what holds if it is far off.
 
 **What it shows.**
 - Ready after one fetch run and one offline run, and the consumer's job passes on the bundle with the same readbacks as before.
@@ -90,13 +90,13 @@ S16 (Spring Boot PR 9558) can't be built from its pin, and the two releases this
 
 ## How to stop it
 
-- **This resolution:** stop the runner. A job in flight is cancelled and recorded as such, at most one request is open, and a resolution publishes nothing unless its offline run passed.
+- **This resolution:** stop the runner. A job in flight is cancelled, at most one request is open, and a resolution publishes nothing unless its offline run passed. **A cancelled job is not finished: it runs again when a runner next starts,** and the pipeline has no command that takes a queued job out. So stopping the runner pauses the resolution; what keeps it from asking again is the next line, done before a runner starts. (That a job stopped in its preparation is recorded as cancelled, and not as an error, is the setup-as-a-tool line's fix C9: it holds for the runner once that line has landed in the checkout the runner runs from.)
 - **Every outside request from then on:** the user takes the source out of `fetch_allow` in the machine's `pipeline.toml`. A resolution job is told its sources when it starts, so this holds for the next one, which is then refused as `unauthorized-source` at its first request; the one in flight is stopped by stopping the runner. A mirror on the machine goes on working.
 - **The run:** as any run, by the watcher's `stop`.
 
 ## Sequence
 
-1. Write the two requests and the forecast table, commit them, and stop for the user's look if they asked for one.
+1. Write the two requests and the forecast table, commit them, and end the cycle there, naming them: no job that asks outside is submitted in the first cycle, so the user has the forecast before the first request is sent. The run's next cycle is their go-ahead.
 2. Case 1: one resolution job and its consumer. Record the receipt beside the forecast.
 3. Case 2: one released-input job. Record which of the three results it was.
 4. Update the setup-as-a-tool results page (gate 2's qualifier, S16's row) and VF-076, and list what the run saw that the forecast did not say.
