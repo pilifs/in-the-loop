@@ -28,8 +28,13 @@ gate replays the recipe, not the judgment, and records that as a judgment call o
 
 A case the folder cannot serve ends withheld, with what it lacks named; it is not filled from outside.
 
-  python3 verification/merged-pr-links/s01-s50/setup-sample/gate.py --output FILE [--pins S11,S01,...|none] [--released S16|none]
-      [--first-pass S01,...|none] [--workers N]
+**The whole batch** is the same gate asked for every offline case (`--pins all --first-pass none --name batch`): one
+request for the 47 cases the batch's table marks offline, each from its pins, and S16 from released inputs. The
+sample above is fourteen case setups; it is a sample and says so, and the batch's record is `batch.json`. Each
+case's job is then held to how its last job of 2026-11-27 ended (passed, or failed on the transplant alone).
+
+  python3 verification/merged-pr-links/s01-s50/setup-sample/gate.py --output FILE [--pins S11,S01,...|all|none] [--released S16|none]
+      [--first-pass S01,...|none] [--name sample|batch|...] [--workers N]
 
 Exit 0 when every check passed; the record (FILE) has each case's row and each check with what was seen.
 """
@@ -40,6 +45,7 @@ import json
 import statistics
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -68,6 +74,56 @@ SIGNED = "S49"        # the one case of the batch with a signed pin (its fix, by
 MODULES = ("spring-boot", "spring-boot-autoconfigure", "spring-boot-test", "spring-boot-test-autoconfigure")      # the modules S16's landing changed
 BY_ROUNDS = "verification/results/2026/11/28/20261128-023835-replay-eight-of-the-s-batch-s-first-setu/outputs/verification/merged-pr-links/s01-s50/setup-control/control.json"
 RESOURCES = {"cpus": 4, "memory": "7G", "duration": "45m"}
+TITLES = {"sample": "The acceptance sample of setup as a tool"}       # any other name is a run over the batch
+THEN_STEPS = ("fix", "parent", "transplant", "clean")        # the steps of a case's setup job of 2026-11-27, in their order
+
+
+def then_outcome(then: dict) -> dict | None:
+    """How a case's setup job of 2026-11-27 ended at last: the last of its runs that day, by the steps that did not
+    pass, in the words this gate uses for its own jobs."""
+    for label in ("third", "rerun", "first"):
+        if label in then:
+            last = then[label]
+            named = len(last["steps"]) == len(THEN_STEPS)
+            failed = [THEN_STEPS[i] if named else f"step {i + 1}" for i, status in enumerate(last["steps"]) if status != "passed"]
+            return {"run": label, "runs": len(then), "job": last["job"], "status": last["status"], "failedOn": failed, "seconds": last["seconds"],
+                    "outcome": "passed" if last["status"] == "passed" else
+                    "failed on the transplant alone" if failed == ["transplant"] else f"failed on {', '.join(failed) or 'its outputs'}"}
+    return None
+
+
+class Memory(threading.Thread):
+    """What the gate's own control group holds while it runs, sampled every five seconds: the memory of its
+    processes (`anon`), which is what a job's limit can stop it for, apart from the files the kernel keeps cached
+    for it and gives back when asked. A job's recorded peak counts both, so it says nothing of how many builds fit
+    beside each other; this does."""
+
+    def __init__(self) -> None:
+        super().__init__(daemon=True)
+        self.done, self.samples, self.anon, self.current, self.folder = threading.Event(), 0, 0, 0, None
+        try:
+            group = next(line.split("::", 1)[1].strip() for line in Path("/proc/self/cgroup").read_text().splitlines() if line.startswith("0::"))
+            self.folder = Path("/sys/fs/cgroup") / group.lstrip("/")
+        except (OSError, StopIteration):
+            pass
+
+    def read(self, name: str, key: str | None = None) -> int | None:
+        try:
+            text = (self.folder / name).read_text()
+            return int(next(line.split()[1] for line in text.splitlines() if line.startswith(key + " ")) if key else text.strip())
+        except (OSError, ValueError, StopIteration, TypeError):
+            return None
+
+    def run(self) -> None:
+        while self.folder and not self.done.wait(5):
+            anon, current = self.read("memory.stat", "anon"), self.read("memory.current")
+            if anon is not None:
+                self.samples, self.anon, self.current = self.samples + 1, max(self.anon, anon), max(self.current, current or 0)
+
+    def seen(self) -> dict:
+        self.done.set()
+        return {"group": str(self.folder) if self.folder else None, "samples": self.samples, "everySeconds": 5, "anonPeakBytes": self.anon,
+                "withFileCachePeakBytes": self.current, "limitBytes": self.read("memory.max")}
 
 
 def wrapper_version(mirror: Path, commit: str) -> str | None:
@@ -78,7 +134,7 @@ def wrapper_version(mirror: Path, commit: str) -> str | None:
     return None
 
 
-def request(part: str, cases: list, released: list, table: dict, pins: dict, cache: Path, source: str, unknown: list, pin_only=()) -> dict:
+def request(part: str, cases: list, released: list, table: dict, pins: dict, cache: Path, source: str, unknown: list, pin_only=(), name="sample") -> dict:
     """The setup request of one part, as an agent following the skill's first step would write it."""
     mirror = Path(MIRROR).expanduser()
     from_pins = part == "pins"
@@ -106,7 +162,7 @@ def request(part: str, cases: list, released: list, table: dict, pins: dict, cac
     operation.update(view={"env": "SPRING_BOOT_S_CACHE"}, layout={"maven": "m2"}, rounds=6, resources=RESOURCES,
                      describes={"platform": "linux-x86_64", "start": "the pins: empty dependency caches" if from_pins else "the state the first setup pass left"})
     rows = []
-    folder = f"verification/setups/s-sample-{part}"
+    folder = f"verification/setups/s-{name}-{part}"
     for case in cases:
         fix, parent = pins[case]["fix"], pins[case]["parent"]
         given = f'CASE_MIRROR="$HOME/{MIRROR[2:]}" CASE_FIX={fix} CASE_PARENT={parent} ' if from_pins else ""
@@ -139,8 +195,8 @@ def request(part: str, cases: list, released: list, table: dict, pins: dict, cac
     for case in pin_only:       # nothing is made ready for it: its revisions are pinned, and their signatures checked
         rows.append({"case": case, "source": "spring-boot", "pullRequest": f"{PROJECT}/pull/{pins[case]['pr']}",
                      "revisions": {"fix": pins[case]["fix"], "parent": pins[case]["parent"]}, "tasks": []})
-    return {"schema": "itl-setup-request/v1", "batch": f"s-sample-{part}", "created": "2026-11-28T19:00:00+00:00", "folder": folder,
-            "title": f"The acceptance sample of setup as a tool, {'from the pins' if from_pins else 'from the first pass state'}",
+    return {"schema": "itl-setup-request/v1", "batch": f"s-{name}-{part}", "created": "2026-11-28T19:00:00+00:00", "folder": folder,
+            "title": f"{TITLES.get(name, 'The S batch set up as a tool')}, {'from the pins' if from_pins else 'from the first pass state'}",
             "askedBy": "the acceptance gate of the setup-as-a-tool brief, following the /run-setup skill's steps",
             "sources": [{"name": "spring-boot", "mirror": MIRROR, "url": f"{PROJECT}.git"}], "keys": f"{CACHE}/keys",
             "resolveFrom": [source], "tools": tools, "operation": operation, "cases": rows}
@@ -213,6 +269,7 @@ def case_row(gate, part: Part, case: str, document: dict, lock: dict, by_rounds:
     planned = next((t for t in part.said.get("tasks") or [] if t["row"] == f"{case}-landed-tests"), None)
     row = {"case": case, "part": part.name, "level": "tests-run", "state": "ready" if ready else "withheld" if withheld else "not planned",
            "then": control.first_jobs(case), "byRounds": by_rounds.get(case) if part.name == "first-pass" else None}
+    row["thenLast"] = then_outcome(row["then"])
     if planned is None:
         return row
     receipt = readiness.Store(gate.store).receipt(planned["key"]) or {}
@@ -245,13 +302,15 @@ def case_row(gate, part: Part, case: str, document: dict, lock: dict, by_rounds:
         row["job"] = {"id": job["id"], "status": job["status"], "steps": steps, "seconds": sum(s["seconds"] or 0 for s in steps),
                       "failedOn": failed, "outcome": "passed" if job["status"] == "passed" else
                       "failed on the transplant alone" if failed == ["transplant"] else f"failed on {', '.join(failed) or 'its outputs'}"}
+        row["job"]["asThen"] = bool(row["thenLast"]) and row["job"]["outcome"] == row["thenLast"]["outcome"]
     return row
 
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--output", type=Path, required=True, help="where the gate's record is written")
-    parser.add_argument("--pins", default=PINS, help="the cases set up from the pins, or none")
+    parser.add_argument("--pins", default=PINS, help="the cases set up from the pins; all (every case the batch's table marks offline); or none")
+    parser.add_argument("--name", default="sample", help="what the requests are named after: sample, or batch for the whole batch")
     parser.add_argument("--released", default=RELEASED, help="the case set up from released inputs, or none")
     parser.add_argument("--first-pass", default=FIRST_PASS, help="the cases set up from the first pass's state, or none")
     parser.add_argument("--signed", default=SIGNED, help="a case whose pins are pinned with those of the cases from the pins, for its signature, or none")
@@ -263,7 +322,9 @@ def main(argv=None) -> int:
     cache, gates = Path(CACHE).expanduser(), Path.home() / ".cache/in-the-loop/readiness-gates"
     table = {line.split("\t")[0]: line.rstrip("\n").split("\t") for line in (cache / "scripts/cases.tsv").read_text().splitlines() if line.strip()}
     pins = {row[0]: {"pr": row[1], "parent": row[2], "fix": row[3]} for row in (line.split("\t") for line in (cache / "scripts/pins.tsv").read_text().splitlines() if line.strip())}
-    work = args.work or gates / (dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-setup-sample")
+    offline = [case for case in table if table[case][4] == "offline"]
+    from_pins = offline if args.pins == "all" else listed(args.pins)
+    work = args.work or gates / (dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ") + f"-setup-{args.name}")
     work.mkdir(parents=True, exist_ok=True)
     full, late = (gates / "s-full-mirror").as_uri() + "/", (gates / "s-setup-mirror").as_uri() + "/"
     settings = {"isolation": "none", "workers": args.workers, "cpus": 4.0 * args.workers, "memory": f"{7 * args.workers + 2}G", "job_memory_max": "9G",
@@ -271,9 +332,13 @@ def main(argv=None) -> int:
                 "fetch_allow": []}        # no outside source: both requests resolve from folders of this machine
     gate = readiness_gate.Gate(work, {}, [], {}, settings)
     record = {"schema": "itl-s-setup-sample/v1", "startedAt": readiness_gate.now(), "work": str(work),
-              "asked": {"pins": listed(args.pins), "released": listed(args.released), "firstPass": listed(args.first_pass)},
+              "name": args.name, "asked": {"pins": from_pins, "released": listed(args.released), "firstPass": listed(args.first_pass)},
+              "batch": {"rows": len(table), "offline": len(offline), "online": [case for case in table if case not in offline],
+                        "noRow": [case for case in sorted(pins) if case not in table]},
               "settings": {k: settings[k] for k in ("workers", "cpus", "memory", "fetch_allow")},
               "reusedFrom20261127": ["scripts/cases.tsv (each case's jar projects and landed test classes)", "scripts/*.init.gradle (the batch's init scripts)"]}
+    memory = Memory()
+    memory.start()
     try:
         by_rounds = {}
         try:
@@ -287,17 +352,21 @@ def main(argv=None) -> int:
         except (OSError, ValueError, KeyError) as e:
             record["byRounds"] = {"record": BY_ROUNDS, "unread": f"{type(e).__name__}: {e}"}
         parts = []
-        if listed(args.pins) or listed(args.released):
+        if args.pins == "all":
+            gate.check("every case the batch's table marks offline is asked for, from its pins", len(from_pins) == len(offline) >= 40 and
+                       all(case in pins for case in from_pins), {**record["batch"], "asked": len(from_pins)})
+        if from_pins or listed(args.released):
             record["fullMirror"] = made = control.mirror(cache, gates / "s-full-mirror", everything=True)
             gate.check("the upstream of the cases from the pins is every module version the S cache holds, each file under the SHA-1 Gradle filed it by",
                        made["modules"] > 3000 and not made["misfiled"], {**made, "misfiled": made["misfiled"][:5]})
-            parts.append(("pins", request("pins", listed(args.pins), listed(args.released), table, pins, cache, full, [], listed(args.signed))))
+            parts.append(("pins", request("pins", from_pins, listed(args.released), table, pins, cache, full, [],
+                                          [case for case in listed(args.signed) if case not in from_pins], args.name)))
         if listed(args.first_pass):
             record["lateMirror"] = made = control.mirror(cache, gates / "s-setup-mirror")
             unknown = control.unknown_then(cache)
             gate.check("the upstream of the cases from the first pass's state is the second pass's modules", made["modules"] > 1000 and not made["misfiled"],
                        {**made, "misfiled": made["misfiled"][:5], "descriptorsLeftOut": len(unknown)})
-            parts.append(("first-pass", request("first-pass", listed(args.first_pass), [], table, pins, cache, late, unknown)))
+            parts.append(("first-pass", request("first-pass", listed(args.first_pass), [], table, pins, cache, late, unknown, name=args.name)))
         gate.build_repository([control.REL, "verification/merged-pr-links/s01-s50/maven-war/readiness_gate.py"])
         parts = [Part(gate, name, asked) for name, asked in parts]
         began = time.monotonic()
@@ -323,8 +392,10 @@ def main(argv=None) -> int:
         settled = lambda: all(r["state"] in ("finished", "blocked", "unschedulable", "invalid") for part in with_tasks for r in part.rows())      # noqa: E731
         gate.until(settled, "every case has a result or is blocked with its reason", args.wait)
         record["elapsedSeconds"] = round(time.monotonic() - began, 1)
+        record["memory"] = memory.seen()
         gate.stop_runner()
         record["parts"], rows = {}, []
+        record["rows"] = rows       # filled as it is read: what stops the reading leaves the rows read so far
         for part in going:
             document = part.record()
             lock = json.loads((gate.repo / part.asked["folder"] / "input-lock.json").read_text())
@@ -350,13 +421,16 @@ def main(argv=None) -> int:
                        {"sections": sections, "ready": sorted({r["case"] for r in document["ready"]}), "withheld": sorted({w.get("case") or w.get("what") for w in document["withheld"]})})
             gate.check(f"{part.name}: no revision's signature fails, and each Gradle distribution a pin's wrapper names is pinned by a digest, with who says it",
                        not signatures.get("failed") and bool(tools) and all(t["pinnedBy"] and t["sha256"] for t in tools), {"signatures": signatures, "gradle": tools})
-            for case in [c["case"] for c in part.asked["cases"] if not c.get("tasks") and not c.get("released")]:
+            for case in [c["case"] for c in part.asked["cases"] if c["case"] in listed(args.signed)]:
                 found = {c["as"]: e["signature"] for e in lock["entries"] if e["kind"] == "revision" for c in e["cases"] if c["case"] == case}
                 record["parts"][part.name]["lock"]["signed"] = {"case": case, "signatures": found}
                 gate.check(f"{case}: the batch's one signed pin verifies with the keys its setup retained, and says by whom",
                            any(sig["state"] == "verified" and sig.get("signer") for sig in found.values()), found)
             for case in [c["case"] for c in part.asked["cases"] if c.get("tasks")]:
-                rows.append(case_row(gate, part, case, document, lock, by_rounds))
+                try:
+                    rows.append(case_row(gate, part, case, document, lock, by_rounds))
+                except Exception as e:  # noqa: BLE001  (one case's row unread is that case's, and a check says so)
+                    rows.append({"case": case, "part": part.name, "level": "tests-run", "state": "unread", "error": f"{type(e).__name__}: {e}"[:600]})
             for case in [c["case"] for c in part.asked["cases"] if c.get("released")]:
                 matched = [e for e in lock["entries"] if e["kind"] == "released-input" and e["case"] == case]
                 job = next((j for j in part.said.get("pinJobs") or [] if j["row"] == f"released-{case}"), {})
@@ -373,8 +447,9 @@ def main(argv=None) -> int:
                 gate.check(f"{case}: set up from released inputs, by blob id, or withheld with the files that differ; never as a build",
                            bool(detail) and (bool(matched) or any(c.get("state") in ("partial", "no-match") for c in detail["candidates"])),
                            rows[-1]["released"])
-        record["rows"] = rows
         built = [r for r in rows if r["level"] == "tests-run"]
+        gate.check("every case's row was read from its receipt and its jobs' results", not any(r["state"] == "unread" for r in built),
+                   [{k: r.get(k) for k in ("case", "part", "error")} for r in built if r["state"] == "unread"])
         ready = [r for r in built if r["state"] == "ready"]
         for name in ("pins", "first-pass"):
             mine = [r for r in built if r["part"] == name]
@@ -388,7 +463,8 @@ def main(argv=None) -> int:
                        all(r["state"] == "ready" or (r.get("stage") and r.get("outcome")) for r in mine),
                        [{k: r.get(k) for k in ("case", "state", "stage", "outcome", "why")} for r in mine if r["state"] != "ready"])
             gate.check(f"{name}: two starts of the build tool for each pin of a ready case (one fetch run, one offline run)",
-                       bool(good) and all(r["starts"] == {"fetchRun": 1, "offline": 1} for r in good), [{"case": r["case"], "starts": r.get("starts")} for r in good])
+                       bool(good) and all(r["starts"] == {"fetchRun": 1, "offline": 1} for r in good),
+                   [{"case": r["case"], "starts": r.get("starts")} for r in good if r["starts"] != {"fetchRun": 1, "offline": 1}] or f"{len(good)} of {len(good)}")
         gate.check("nothing was asked of a repository outside the machine, by any case: no file, and no question a door's upstream put",
                    all((r.get("fetch") or {}).get("outside") in ({"files": 0, "bytes": 0}, None) and not r.get("outside")
                        and not (r.get("doorAsked") or {}).get("outside") for r in built),
@@ -400,6 +476,10 @@ def main(argv=None) -> int:
         gate.check("no case's job failed for want of an input: a job that failed, failed on the transplant alone",
                    all((r.get("job") or {}).get("outcome") in ("passed", "failed on the transplant alone") for r in ready),
                    [{"case": r["case"], "part": r["part"], "job": (r.get("job") or {}).get("outcome")} for r in ready])
+        gate.check("each ready case's job ends as its last job of 2026-11-27 did: passed, or failed on the transplant alone",
+                   bool(ready) and all((r.get("job") or {}).get("asThen") for r in ready),
+                   [{"case": r["case"], "part": r["part"], "job": (r.get("job") or {}).get("outcome"), "then": (r.get("thenLast") or {}).get("outcome"),
+                     "thenRun": (r.get("thenLast") or {}).get("run")} for r in ready if not (r.get("job") or {}).get("asThen")] or f"{len(ready)} of {len(ready)}")
         first = [r for r in built if r["part"] == "first-pass"]
         if first:
             was = [r["byRounds"] for r in first if r.get("byRounds")]
@@ -420,6 +500,23 @@ def main(argv=None) -> int:
                              "jobs": {o: sum((r.get("job") or {}).get("outcome") == o for r in built) for o in sorted({(r.get("job") or {}).get("outcome") or "none" for r in built})},
                              "filesFetched": sum((r.get("fetch") or {}).get("files") or 0 for r in built), "filesReused": sum((r.get("fetch") or {}).get("reused") or 0 for r in built),
                              "outsideFiles": sum(((r.get("fetch") or {}).get("outside") or {}).get("files") or 0 for r in built)}
+        total = lambda pick, among=built: round(sum(pick(r) or 0 for r in among), 1)       # noqa: E731
+        count = lambda values: {value: values.count(value) for value in sorted(set(values))}     # noqa: E731
+        record["summary"]["totals"] = {
+            "toolStarts": int(total(lambda r: (r.get("toolStarts") or {}).get("fetchRun")) + total(lambda r: (r.get("toolStarts") or {}).get("offline"))),
+            "fetchRunSeconds": total(lambda r: (r.get("seconds") or {}).get("fetchRun")),
+            "offlineSeconds": total(lambda r: sum(x or 0 for x in (r.get("seconds") or {}).get("offline") or [])),
+            "resolutionJobSeconds": total(lambda r: ((r.get("resolution") or {}).get("usage") or {}).get("wallSeconds")),
+            "caseJobSeconds": total(lambda r: (r.get("job") or {}).get("seconds")),
+            "bytesFetched": int(total(lambda r: (r.get("fetch") or {}).get("bytes"))), "testsExecuted": int(total(lambda r: r.get("testsExecuted"), ready))}
+        # The same cases on 2026-11-27: how each one's first job ended, how its last did, and what its jobs took.
+        record["summary"]["then"] = {
+            "firstJobs": count([((r.get("then") or {}).get("first") or {}).get("status") or "none" for r in built]),
+            "runsOfTheJob": count([len(r.get("then") or {}) for r in built]),
+            "lastJobs": count([(r.get("thenLast") or {}).get("outcome") or "none" for r in built]),
+            "jobSecondsOfEveryRun": total(lambda r: sum(run.get("seconds") or 0 for run in (r.get("then") or {}).values())),
+            "sameOutcomeNow": sum(bool((r.get("job") or {}).get("asThen")) for r in built),
+            "otherOutcomeNow": [r["case"] + " (" + r["part"] + ")" for r in built if r.get("job") and not r["job"].get("asThen")]}
     except Exception as e:  # noqa: BLE001  (the record says what stopped it)
         gate.check("the gate ran to its end", False, f"{type(e).__name__}: {e}"[:1500])
     finally:
