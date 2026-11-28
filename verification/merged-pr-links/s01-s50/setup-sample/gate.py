@@ -91,13 +91,28 @@ def said_of(step: dict | None) -> dict:
     return {"gradleExit": int(exits[-1]) if exits else None, "said": verdicts[-1] if verdicts else None}
 
 
+def transplant_tests(results: Path, job_id: str) -> dict:
+    """What a case's job wrote of its transplant's tests (`tests-transplant.json`, an output of the job): how many
+    ran and how many failed. An exit of 0 says Gradle ran through, and this says the landed tests were among what ran."""
+    for path in sorted((results / job_id / "outputs").rglob("tests-transplant.json")):
+        try:
+            classes = json.loads(path.read_text())["classes"]
+            return {"tests": sum(c["tests"] for c in classes), "failed": sum(c["failures"] + c["errors"] for c in classes)}
+        except (OSError, ValueError, KeyError, TypeError):
+            break
+    return {}
+
+
 def outcome_of(status: str, failed: list, transplant: dict | None) -> str:
     """A job's end in the words both days are compared in. `failed on the transplant alone` is kept for the one
-    thing it should mean: every other step passed, and the transplant's own Gradle ran through (exit 0)."""
+    thing it should mean: every other step passed, the transplant's own Gradle ran through (exit 0), and, where the
+    job's own count of them was read, the landed tests ran."""
     if status == "passed":
         return "passed"
     if failed == ["transplant"]:
-        code = (transplant or {}).get("gradleExit")
+        code, ran = (transplant or {}).get("gradleExit"), (transplant or {}).get("tests")
+        if code == 0 and ran == 0:
+            return "failed on the transplant, none of whose tests ran"
         return "failed on the transplant alone" if code == 0 else f"failed on the transplant, whose build did not run through (gradle-exit {code})"
     return f"failed on {', '.join(failed) or 'its outputs'}"
 
@@ -330,7 +345,8 @@ def case_row(gate, part: Part, case: str, document: dict, lock: dict, by_rounds:
         steps = [{"name": s.get("name"), "status": s.get("status"), "exitCode": s.get("exitCode"), "seconds": s.get("wallSeconds"),
                   "tests": ((s.get("evidence") or [{}])[0] or {}).get("executed")} for s in job["steps"]]
         failed = [s["name"] for s in steps if s["status"] != "passed"]
-        transplant = said_of(next((s for s in job["steps"] if s.get("name") == "transplant"), None))
+        transplant = {**said_of(next((s for s in job["steps"] if s.get("name") == "transplant"), None)),
+                      **transplant_tests(gate.repo / "verification/.state/results", job["id"])}
         row["job"] = {"id": job["id"], "status": job["status"], "steps": steps, "seconds": sum(s["seconds"] or 0 for s in steps),
                       "failedOn": failed, "transplant": transplant, "outcome": outcome_of(job["status"], failed, transplant)}
         row["job"]["asThen"] = bool(row["thenLast"]) and row["job"]["outcome"] == row["thenLast"]["outcome"]

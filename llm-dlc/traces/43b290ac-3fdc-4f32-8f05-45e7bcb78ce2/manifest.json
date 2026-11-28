@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-11-27T15:13:41.381Z",
-  "ended": "2026-11-28T22:02:18.633Z",
-  "duration_seconds": 110917,
+  "ended": "2026-11-28T22:03:46.679Z",
+  "duration_seconds": 111005,
   "stats": {
     "turns": 58,
-    "api_calls": 1937,
-    "tool_calls": 2041,
+    "api_calls": 1941,
+    "tool_calls": 2045,
     "tool_errors": 31,
     "compactions": 13,
     "peak_context_tokens": 569728,
     "usage": {
-      "input_tokens": 3912,
-      "output_tokens": 3235290,
-      "cache_read_input_tokens": 597468924,
-      "cache_creation_input_tokens": 6762253
+      "input_tokens": 3920,
+      "output_tokens": 3241946,
+      "cache_read_input_tokens": 599050324,
+      "cache_creation_input_tokens": 6771819
     }
   },
   "tools": {
-    "Bash": 1787,
+    "Bash": 1791,
     "Read": 136,
     "Write": 61,
     "Edit": 26,
@@ -296,24 +296,24 @@
     {
       "index": 13,
       "started": "2026-11-28T21:02:52.127Z",
-      "ended": "2026-11-28T22:02:18.633Z",
+      "ended": "2026-11-28T22:03:46.679Z",
       "turns": 4,
-      "api_calls": 122,
+      "api_calls": 126,
       "usage": {
-        "input_tokens": 244,
-        "output_tokens": 177548,
-        "cache_read_input_tokens": 30848444,
-        "cache_creation_input_tokens": 379859
+        "input_tokens": 252,
+        "output_tokens": 184204,
+        "cache_read_input_tokens": 32429844,
+        "cache_creation_input_tokens": 389425
       },
-      "peak_context_tokens": 391698
+      "peak_context_tokens": 401264
     }
   ],
   "log": {
-    "sha256": "b637a7a0689a203116ec6fd8fdd00bd403fccc825d79f02a18b61395ff738a99",
-    "bytes": 54062483,
-    "lines": 20535,
-    "gzip_bytes": 9553078,
-    "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/b637a7a0689a203116ec6fd8fdd00bd403fccc825d79f02a18b61395ff738a99.jsonl.gz"
+    "sha256": "fdd19f36d3e2d7b8a5747ef785bc2add140e01106651f1f3aaba8701f0adc87d",
+    "bytes": 54135019,
+    "lines": 20571,
+    "gzip_bytes": 9561134,
+    "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/fdd19f36d3e2d7b8a5747ef785bc2add140e01106651f1f3aaba8701f0adc87d.jsonl.gz"
   },
   "subagents": [
     {
@@ -1085,6 +1085,14 @@
       "summary": "Record the second reader's second pass in the results page",
       "body": "The same fresh reader, sent back for the pages it had not reached and for the gate as changed: what it replayed and found sound, the four counts of the gate's summary it found wrong (fixed in the commit before this one), the two limits of the comparison with 2026-11-27 it named, the two sentences of the follow-up brief it found unsafe, and what neither of its passes covered. A page only.",
       "log_sha256": "b637a7a0689a203116ec6fd8fdd00bd403fccc825d79f02a18b61395ff738a99"
+    },
+    {
+      "change_id": "wtnmvxxzuussskpxootxmowwxyqnwuuk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Have the setup gate read each transplant's own count of tests",
+      "body": "The second reader's last doubt about a job that failed on the transplant alone: an exit of 0 from the transplant's Gradle is not yet proof that the landed tests ran. The gate now reads the count the case's job itself writes (tests-transplant.json, an output of the job) into the row, and such a job counts as failed on the transplant alone only if tests ran. Tried on the results the sample's work folder holds: S11's transplant ran 23 tests and S46's 9, none failing, in both parts, so the landed tests pass on the parent there, as the page said. The whole-batch job, which is running, predates this; its work folder is read the same way once it is in. The change selects no test.",
+      "log_sha256": "fdd19f36d3e2d7b8a5747ef785bc2add140e01106651f1f3aaba8701f0adc87d"
     }
   ],
   "logs": {
@@ -1506,6 +1514,12 @@
       "bytes": 50501468,
       "lines": 18987,
       "gzip_bytes": 8971392,
+      "url": null
+    },
+    "fdd19f36d3e2d7b8a5747ef785bc2add140e01106651f1f3aaba8701f0adc87d": {
+      "bytes": 54135019,
+      "lines": 20571,
+      "gzip_bytes": 9561134,
       "url": null
     }
   },

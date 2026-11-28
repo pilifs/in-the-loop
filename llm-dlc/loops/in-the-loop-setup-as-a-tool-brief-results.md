@@ -501,7 +501,8 @@ have, two builds at a time, 844 s; record `setup-sample/batch-pilot.json` on the
   far (any other exit), and on 2026-11-27 the first jobs of S11 and S12 were of the second kind. The gate now
   reads the step's own line: a job counts as *failed on the transplant alone* only when the transplant's Gradle
   ran through. Read back over the sample's four such jobs, from the results its work folder still holds: each
-  says `gradle-exit=0`. The same is read from each case's last job of 2026-11-27 (S11, S12 and S46: exit 0).
+  says `gradle-exit=0`, and each job's own count of the transplant's tests says they ran and none failed (S11:
+  23 tests, S46: 9, in both parts), which the gate reads too from now on. The same is read from each case's last job of 2026-11-27 (S11, S12 and S46: exit 0).
 - **Memory.** The gate now samples what its processes hold apart from cached files. Two builds at a time held
   9.4 GB at the sampled peak, about 4.7 GB a build, and 13.2 GB with cached files. The pilot's sampler read the
   processes' own memory alone, every five seconds: it left out what a step writes to its `/tmp`, which is kept
