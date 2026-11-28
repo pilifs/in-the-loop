@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-11-27T15:13:41.381Z",
-  "ended": "2026-11-28T20:35:10.417Z",
-  "duration_seconds": 105689,
+  "ended": "2026-11-28T20:36:54.111Z",
+  "duration_seconds": 105793,
   "stats": {
     "turns": 53,
-    "api_calls": 1778,
-    "tool_calls": 1878,
+    "api_calls": 1781,
+    "tool_calls": 1881,
     "tool_errors": 30,
     "compactions": 12,
     "peak_context_tokens": 569728,
     "usage": {
-      "input_tokens": 3594,
-      "output_tokens": 3020288,
-      "cache_read_input_tokens": 553909959,
-      "cache_creation_input_tokens": 6312584
+      "input_tokens": 3600,
+      "output_tokens": 3021472,
+      "cache_read_input_tokens": 554844944,
+      "cache_creation_input_tokens": 6314862
     }
   },
   "tools": {
-    "Bash": 1636,
+    "Bash": 1639,
     "Read": 129,
     "Write": 61,
     "Edit": 26,
@@ -282,24 +282,24 @@
     {
       "index": 12,
       "started": "2026-11-28T20:12:50.672Z",
-      "ended": "2026-11-28T20:35:10.417Z",
+      "ended": "2026-11-28T20:36:54.111Z",
       "turns": 1,
-      "api_calls": 77,
+      "api_calls": 80,
       "usage": {
-        "input_tokens": 154,
-        "output_tokens": 100995,
-        "cache_read_input_tokens": 16061920,
-        "cache_creation_input_tokens": 295338
+        "input_tokens": 160,
+        "output_tokens": 102179,
+        "cache_read_input_tokens": 16996905,
+        "cache_creation_input_tokens": 297616
       },
-      "peak_context_tokens": 310505
+      "peak_context_tokens": 312783
     }
   ],
   "log": {
-    "sha256": "8b946e45ef94270b8c5125db5cb0d87cd4d31986815c6860732c18d8d3da5038",
-    "bytes": 50002842,
-    "lines": 18701,
-    "gzip_bytes": 8911603,
-    "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/8b946e45ef94270b8c5125db5cb0d87cd4d31986815c6860732c18d8d3da5038.jsonl.gz"
+    "sha256": "c1f35e393c11de303bcbd33e7e614ed6a9f85752f976e25e3baa99c5dadcf994",
+    "bytes": 50037304,
+    "lines": 18729,
+    "gzip_bytes": 8914891,
+    "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/c1f35e393c11de303bcbd33e7e614ed6a9f85752f976e25e3baa99c5dadcf994.jsonl.gz"
   },
   "subagents": [
     {
@@ -926,6 +926,14 @@
       "summary": "Fix what a fresh reader found in the setup tool, with a control for each (verification pending)",
       "body": "The first of the two readers of the review at the end read jobs/setup.py, the /run-setup skill, the lock's schema and the tests, with a scratch copy to experiment on. It found thirteen things, a list of tests that guarded nothing, and places where a page disagreed with the code. Each is fixed here, or listed as a limit in jobs/README.md and the results page.\n\nWhat changed in the tool. Pinning again now does something: the pin job's step names the digest of what the request asks to have pinned, so a request whose inputs changed gets another job, and lock, tasks and record refuse the pins of a request as it was. A released input says no more than was matched: the evidence says how the files were chosen (the revision's diff, or the request's own list with how many changed files it leaves out), a file the revision deleted is matched, a release with no JAR here is none, and a file is looked for at its own path and never by its bare name. A JAR whose signature fails blocks the lock, and so does any OpenPGP signature the verifier can give no verdict on. The record takes a task as ready only by a receipt that shows it (its operation, its level, an offline run that passed, the bundle), read from the resolution job's own output first. A job's output is read against the digest its result recorded, and a lock on file that is not what the outputs compose is refused. An operation is held to the lock entries it names: a clashing pin in the request is refused, a file given in no form is refused, and an unpacked tree is compared with its archive where the machine holds one, or said not to have been. A pull request of another repository, a folder outside the setup's own, an address git takes for a command, malformed digests, empty steps and outputs that climb out are all refused by check. The online clone no longer follows a redirect. A --run form refuses outside a job, and what the machine may fetch from is read from the runner's settings. Free text is one line of its section, add refuses a second task of one name without --replace, and single_run.py notes no longer hands over the free-form notes of earlier setups.\n\nHow it was verified. jobs/test_setup.py has 25 tests (15 before), jobs/test_delayed_setup.py tests each half of the person's check and the person's own commands as they run, and names a gone repository that can be seen not being asked. Each new control was rerun with its guard taken out on a scratch copy: 56 guards, 59 of 59 runs pass as they are and fail without the guard. The tests the change selects pass (16 of 16 Python files). The acceptance sample's requests were checked against the new validation without running anything, and the pilot of the sample is queued again on this commit to see the fixed tool on real builds: job 20261128-203458-pilot-of-the-setup-sample-one-s-case-fro. The sample's own job (20261128-193627) ran on the commit before these fixes and is still running.",
       "log_sha256": "8b946e45ef94270b8c5125db5cb0d87cd4d31986815c6860732c18d8d3da5038"
+    },
+    {
+      "change_id": "ukrtwwvzlmvmwxlwkpnzlztpmkoxmyup",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Allow list: agent proposed 8500d094",
+      "body": "agent proposed 1 value(s) with sync.py allow propose; the command committed the proposal itself. A proposal waives nothing until a person approves it.\n\n8500d094  long-token  o4u…Ks (43 chars): The SHA-256 fingerprint of an SSH public key, as ssh-keygen prints it for a commit signature the pin job verified (an input lock's signature entry: state verified, kind ssh). A fingerprint of a public key is public and gives no access.",
+      "log_sha256": "c1f35e393c11de303bcbd33e7e614ed6a9f85752f976e25e3baa99c5dadcf994"
     }
   ],
   "logs": {
@@ -1245,6 +1253,12 @@
       "bytes": 5804633,
       "lines": 1874,
       "gzip_bytes": 1078690,
+      "url": null
+    },
+    "c1f35e393c11de303bcbd33e7e614ed6a9f85752f976e25e3baa99c5dadcf994": {
+      "bytes": 50037304,
+      "lines": 18729,
+      "gzip_bytes": 8914891,
       "url": null
     },
     "c2be2a0b0f7cbd6da36e6642cb3e25c2360fc4e25e3520a0f93e22f352b35b1e": {
