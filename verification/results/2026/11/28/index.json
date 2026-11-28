@@ -3,6 +3,42 @@
   "shard": "2026/11/28",
   "results": [
     {
+      "id": "20261128-174738-s48-with-no-copy-in-its-reads-a-maven-pl",
+      "title": "S48 with no copy in its reads: a Maven plugin's closure comes through a readiness door in one fetch run",
+      "status": "failed",
+      "summary": "failed: 1 failed step(s) in 1.8s, peak 49.4 MiB (estimated 40m00s, 10.0 GiB); 1 output file(s) changed",
+      "attention": [
+        "step 1 (python3 verification/merged-pr-links/s01-s50/door-maven-war/) exited 1, expected 0"
+      ],
+      "capabilities": [
+        "jobs:readiness",
+        "jobs:resolution"
+      ],
+      "links": {
+        "examples": [
+          "635"
+        ],
+        "paths": [
+          "verification/merged-pr-links/s01-s50/door-maven-war/gate.py",
+          "verification/merged-pr-links/s01-s50/maven-war/replay.py",
+          "jobs/door.py",
+          "jobs/readiness.py"
+        ]
+      },
+      "sourceCommit": "87e45adf4e5e81e844833258b68b5b35f7c323be",
+      "finishedAt": "2026-11-28T17:52:13+00:00",
+      "wallSeconds": 1.8,
+      "peakMemoryBytes": 51834880,
+      "estimate": {
+        "cpus": 4.0,
+        "memoryBytes": 10737418240,
+        "durationSeconds": 2400.0,
+        "notes": "The gate by rounds with the copy (20261128-134250) took 12m44s and 5.2 GiB: two rounds of 61 s and 262 s and a consumer. Here: a fetch run, an offline run and a consumer of about 262 s each, and three controls, two of which start the build."
+      },
+      "host": "vm-1",
+      "result": "2026/11/28/20261128-174738-s48-with-no-copy-in-its-reads-a-maven-pl/result.json"
+    },
+    {
       "id": "20261128-134250-replay-s48-s-delayed-setup-as-one-reques",
       "title": "Replay S48's delayed setup as one request through the jobs pipeline",
       "status": "passed",

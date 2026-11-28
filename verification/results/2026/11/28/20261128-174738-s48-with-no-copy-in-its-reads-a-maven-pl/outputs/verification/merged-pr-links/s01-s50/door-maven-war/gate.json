@@ -1,0 +1,153 @@
+{
+  "schema": "itl-s48-door-gate/v1",
+  "startedAt": "2026-11-28T17:52:12+00:00",
+  "work": "/home/filip/.cache/in-the-loop/readiness-gates/20261128T175212Z-door-maven-war",
+  "operation": {
+    "schema": "itl-readiness-operation/v1",
+    "title": "Build and read the upstream Maven plugin's WARs on both pins of Spring Boot S48, behind a door",
+    "consumer": "S48",
+    "describes": {
+      "project": "spring-projects/spring-boot",
+      "pullRequest": 51551,
+      "example": "635",
+      "revisions": {
+        "parent": "d34a479879d348a1758196b7d1c696ea4f8ea8f0",
+        "fix": "69ad59c413ec8dfbd884ba0e712e8ada89513d29"
+      },
+      "module": "build-plugin/spring-boot-maven-plugin",
+      "task": ":build-plugin:spring-boot-maven-plugin:intTest --tests org.springframework.boot.maven.MavenWarObservation",
+      "profiles": [],
+      "wrapper": "gradle 9.7.0, from the base (tools/gradle-9.7.0)",
+      "toolchain": {
+        "java": [
+          "8.0.512.0+9-tem",
+          "11.0.33.0+10-tem",
+          "17.0.21.0+9-tem",
+          "21.0.13.0+9-tem",
+          "25.0.5.0+8-tem"
+        ],
+        "maven": "3.9.13"
+      },
+      "platform": "linux-x86_64",
+      "configuration": "replay.py of ../maven-war behind a readiness door: Gradle with no --offline and the view's init script, which sends every repository of the build to the door; the Maven the build starts for its plugin reads the door's settings in its home; the harness's own settings.xml pointed at a file mirror of the retained caches, as before"
+    },
+    "level": "readable",
+    "base": {
+      "path": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50",
+      "without": [
+        "m2/org/apache/activemq/activemq-bom/6.1.8",
+        "gradle-home/caches/modules-2/files-2.1/org.apache.activemq/activemq-bom/6.1.8",
+        "gradle-home/caches/modules-2/metadata-2.107/descriptors/org.apache.activemq/activemq-bom/6.1.8",
+        "downloads/apache-maven-3.9.13-bin.tar.gz",
+        "tmp/"
+      ],
+      "why": "A state made insufficient for this gate, not one the cache is known to have been in: the Maven 3.9.13 distribution and the ActiveMQ BOM 6.1.8 are left out wherever they are recorded, as in ../maven-war, so that the task has to ask for them. The Maven local repository in the home, which the Spring Boot build's own Maven reads (maven-plugin-plugin 3.6.1 and what it needs), is no part of the base and is not read: the task's home is empty, and that Maven asks the door."
+    },
+    "view": {
+      "env": "SPRING_BOOT_S_CACHE",
+      "walk": [
+        "m2"
+      ]
+    },
+    "reads": [
+      "~/.sdkman/candidates/java",
+      "~/.cache/in-the-loop/git-mirrors/spring-boot.git"
+    ],
+    "layout": {
+      "maven": "m2"
+    },
+    "repositories": [
+      "http://127.0.0.1:36499/",
+      "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/"
+    ],
+    "pinned": [
+      {
+        "path": "downloads/apache-maven-3.9.13-bin.tar.gz",
+        "url": "http://127.0.0.1:36499/org/apache/maven/apache-maven/3.9.13/apache-maven-3.9.13-bin.tar.gz",
+        "sha512": "d9ccd44ba2991586e359c29eb86780ae8ff4ec1b88b0b8af3af074803472690cf2017782a9c4401343c62cbcd056231db9612e1e551cbd9747c21746d732c015"
+      }
+    ],
+    "task": {
+      "timeout": 2400,
+      "steps": [
+        {
+          "name": "parent",
+          "run": "mkdir -p \"$ITL_READINESS_OUT/tmp\" && TMPDIR=\"$ITL_READINESS_OUT/tmp\" python3 verification/merged-pr-links/s01-s50/maven-war/replay.py parent --output \"$ITL_READINESS_OUT/parent.json\""
+        },
+        {
+          "name": "fix",
+          "run": "mkdir -p \"$ITL_READINESS_OUT/tmp\" && TMPDIR=\"$ITL_READINESS_OUT/tmp\" python3 verification/merged-pr-links/s01-s50/maven-war/replay.py fix --output \"$ITL_READINESS_OUT/fix.json\""
+        }
+      ]
+    },
+    "outputs": [
+      {
+        "path": "parent.json",
+        "equalsJson": "verification/merged-pr-links/s01-s50/maven-war/parent.json"
+      },
+      {
+        "path": "fix.json",
+        "equalsJson": "verification/merged-pr-links/s01-s50/maven-war/fix.json"
+      }
+    ],
+    "requires": [
+      "java",
+      "javac",
+      "git"
+    ],
+    "resources": {
+      "cpus": 3,
+      "memory": "6G",
+      "duration": "20m"
+    },
+    "rounds": 3,
+    "door": {
+      "tools": [
+        "gradle",
+        "maven"
+      ],
+      "held": [
+        {
+          "layout": "gradle-files",
+          "path": "gradle-home/caches/modules-2/files-2.1"
+        }
+      ]
+    }
+  },
+  "standIn": {
+    "address": "http://127.0.0.1:36499/",
+    "of": "https://repo.maven.apache.org/maven2/",
+    "folder": "~/.cache/in-the-loop/readiness-gates/s48-home-m2/repository",
+    "notServed": [
+      "_remote.repositories",
+      ".lastUpdated",
+      "resolver-status.properties"
+    ],
+    "distribution": "/home/filip/.cache/in-the-loop/spring-boot-pr-links-s01-s50/downloads/apache-maven-3.9.13-bin.tar.gz",
+    "treeSha256": "6780dd401edaf77a2972790ce5c8bf8ae94b865467b6046c5e81d19a5b018b38",
+    "files": 770,
+    "bytes": 13147789,
+    "artifacts": 282,
+    "indexesOfVersions": []
+  },
+  "finishedAt": "2026-11-28T17:52:13+00:00",
+  "checks": [
+    {
+      "check": "the stand-in for Maven Central is the copy the earlier gate recorded, read in full against its digest before it is served",
+      "passed": true,
+      "detail": {
+        "treeSha256": "6780dd401edaf77a2972790ce5c8bf8ae94b865467b6046c5e81d19a5b018b38",
+        "files": 770,
+        "artifacts": 282,
+        "indexes": []
+      }
+    },
+    {
+      "check": "the gate ran to its end",
+      "passed": false,
+      "detail": "FileExistsError: [Errno 17] File exists: '/home/filip/.cache/in-the-loop/spring-boot-pr-links-s01-s50/gradle-home/caches/modules-2/files-2.1/at.yawk.lz4/lz4-java/1.10.2/9dbf664b39ea1e54835879170f178b96eb58d622/lz4-java-1.10.2.pom' -> '/home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/at/yawk/lz4/lz4-java/1.10.2/lz4-java-1.10.2.pom'"
+    }
+  ],
+  "timeline": [],
+  "passed": false
+}
