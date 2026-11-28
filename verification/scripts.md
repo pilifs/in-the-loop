@@ -17,7 +17,7 @@ A brief, a results page or a finding that names a script is a *record*: it shows
 
 | Script | Owner | Committed jobs that run it | Tests | Other callers |
 |---|---|---|---|---|
-| `pipeline.py` | the pipeline | none | `test_workflow.py`, `test_build.py`, `test_batch.py` | `examples/tools/accept.py`; `examples/tools/build.py`; `examples/tools/targets/workflow_handoff.py`; 23 page(s), such as `ARCHITECTURE.md`; 35 run record(s), such as `llm-dlc/loops/application-core.md` |
+| `pipeline.py` | the pipeline | none | `test_workflow.py`, `test_build.py`, `test_batch.py` | `examples/tools/accept.py`; `examples/tools/build.py`; `examples/tools/targets/workflow_handoff.py`; 23 page(s), such as `ARCHITECTURE.md`; 34 run record(s), such as `llm-dlc/loops/application-core.md` |
 
 ## Test (4)
 
@@ -102,7 +102,7 @@ A brief, a results page or a finding that names a script is a *record*: it shows
 | `merged-pr-links/s01-s50/collect.py` | merged-pr-links | 1, the last `20261127-143936-recheck-spring-boot-services-deployments` (passed) | none | none |
 | `merged-pr-links/s01-s50/door-gradle-module/compile.sh` | merged-pr-links | none | none | `verification/merged-pr-links/s01-s50/door-gradle-module/gate.py` |
 | `merged-pr-links/s01-s50/door-gradle-module/gate.py` | merged-pr-links | 1, the last `20261128-174738-a-real-gradle-build-resolves-behind-a-re` (not collected) | none | `verification/merged-pr-links/s01-s50/door-gradle-module/compile.sh` |
-| `merged-pr-links/s01-s50/door-maven-war/gate.py` | merged-pr-links | 1, the last `20261128-174738-s48-with-no-copy-in-its-reads-a-maven-pl` (not collected) | none | none |
+| `merged-pr-links/s01-s50/door-maven-war/gate.py` | merged-pr-links | 2, the last `20261128-180048-s48-with-no-copy-in-its-reads-a-maven-pl` (not collected) | none | none |
 | `merged-pr-links/s01-s50/external_results.py` | merged-pr-links | none | none | `verification/merged-pr-links/s01-s50/audit.py` |
 | `merged-pr-links/s01-s50/repaired_guards.py` | merged-pr-links | 1, the last `20261127-143936-recheck-spring-boot-services-deployments` (passed) | none | none |
 | `merged-pr-links/s01-s50/setup-control/case_task.sh` | merged-pr-links | none | none | `verification/merged-pr-links/s01-s50/setup-control/gate.py` |

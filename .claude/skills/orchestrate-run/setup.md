@@ -3,11 +3,13 @@
 A page of the [`orchestrate-run`](SKILL.md) skill: read it in full before you start or judge a setup run, and again
 after a compaction. What [`SKILL.md`](SKILL.md) says of every run holds here too.
 
-With `--setup`, or when the user asks for setup to be done first, a **setup agent** does the brief's mechanical
-setup before the run you were asked for (the domain run) starts. It fetches the sources at the pinned revisions,
-the dependencies of both sides of every pair, the build tools and JDKs. It verifies hashes and signatures, builds
-the original artifacts, checks that the original regressions behave as the brief says, and writes all of it down.
-The domain agent then starts the real work at once.
+With `--setup`, or when the user asks for setup to be done first, a **setup agent** prepares what the brief needs
+before the run you were asked for (the domain run) starts. Since 2026-11-28 it does so through the
+[`/run-setup`](../run-setup/SKILL.md) skill, and does none of it in its own session: it writes one request (every
+case with its pinned revisions, each task with the level it must be ready at, the tools, where to resolve from),
+and the skill's jobs pin the inputs into an input lock, fetch and verify what each task's build asks for, and prove
+each task with no network. The agent makes the judgment calls and records them. What comes out is the lock, a
+readiness receipt for every task, and a setup record in five fixed sections, from which the domain agent starts.
 
 The first setup phase was on 2026-11-22. Claude Opus 5.5 set up the Spring and Java data brief in two cycles, and
 Codex Astra then scaffolded and scored the whole brief in its first cycle without fetching anything. Use one for a
@@ -23,25 +25,38 @@ python3 llm-dlc/tools/single_run.py setup NAME-setup --brief FILE [--workspace W
   any other file is.
 - **The agent is Claude Opus 5.5 at high effort** unless `--client`, `--model` or `--effort` say otherwise. Give it
   the workspace the domain run will use, so that what it commits is there.
-- **Watch it as any run, with one more judgment: that it keeps to its role.** It writes one record
-  (`llm-dlc/loops/BRIEF-setup.md` by default, or `--record`) and commits nothing else of its own but the jobs it
-  queues. If a commit of it touches `lib/`, `examples/`, claims, sidecars or adapters, or a third cycle starts
-  without setup being complete, answer `stop`: it has drifted into the domain work, which the domain agent does.
-- **When only its jobs are left,** it says so and names them. Answer `stop` with that as the reason, run
-  `single_run.py jobs NAME-setup` as a background task, and when it returns, `single_run.py setup NAME-setup`
-  (or `start`) continues it to record their results.
-- **Something refused** (the classifier, a permission) is recorded by the agent and not worked round. A public
-  repository that has gone away is different: it may take the same coordinates from Maven Central or the Gradle
-  Plugin Portal with their checksums verified, without changing the upstream build files, and records the
-  substitution. An artifact that is nowhere else stays a gap, for the user or the domain agent.
+- **Watch it as any run, with two more judgments.**
+  - **It keeps to its role.** It commits its request, the manifests and jobs the skill writes, the lock, the
+    record (`llm-dlc/loops/BRIEF-setup.md` by default, or `--record`) and nothing else of its own. If a commit of
+    it touches `lib/`, `jobs/`, `examples/`, claims, sidecars or adapters, or a third cycle starts without setup
+    being complete, answer `stop`: it has drifted into the domain work, which the domain agent does.
+  - **It builds nothing inline.** A setup agent's cycle that ran `git clone`, a download, Gradle, Maven or a test
+    in its own shell did the recipe itself (VF-072 item 6). Answer `stop`, say so in the reason, and start it
+    again: the request it wrote is the place for that work.
+- **Its jobs are yours to keep moving,** as any run's are. The pin job comes first; then one job a task, each
+  waiting for a readiness you admit (`python3 jobs/pipeline.py resolve`, at each look, as
+  [`/run-verification`](../run-verification/SKILL.md) says). When only its jobs are left it says so and names the
+  batch. Answer `stop` with that as the reason, run `single_run.py jobs NAME-setup` as a background task, and
+  when it returns, `single_run.py setup NAME-setup` (or `start`) continues it to read their results.
+- **What waits for the user** is the user's: a task that asks for a source this machine does not allow
+  (`python3 jobs/pipeline.py sources` lists it), a stand-in the agent proposes for a repository that is gone, a
+  signature that fails to verify. Relay it with the command that is theirs to run, and don't answer it yourself.
+  Something refused (the classifier, a permission) is recorded by the agent and not worked round. A readiness
+  that is withheld for want of an input no allowed source has stays withheld: it is a result, in the record.
 - **When it says setup is complete,** answer `stop`. Then:
   - land it if it had a workspace;
-  - read the `## Setup Agent Notes` section its record ends with, and send it back with `start` if anything the
-    domain agent needs is missing;
-  - run `single_run.py notes NAME-setup`, which puts the section into the brief. Add `--to FILE` for each other
-    copy the domain agent reads, such as the user's original when the prompt names that one;
+  - read the `## Setup record` section of its record. It is written by `python3 jobs/setup.py record`, in five
+    sections: what was asked; what is ready, at which level, by which receipt; what was withheld, and why; the
+    judgment calls, and by whom; what a domain agent may and may not rely on. Send the agent back with `start` if
+    a task the brief needs is neither ready nor accounted for, or a judgment call has no reason;
+  - run `single_run.py notes NAME-setup`, which puts the section into the brief, and refuses a record that lacks
+    one of the five. Add `--to FILE` for each other copy the domain agent reads, such as the user's original when
+    the prompt names that one;
   - commit the copy in the checkout;
   - start the domain run with the user's texts, as step 1 of [`SKILL.md`](SKILL.md#1-start-it) says, in the same
     workspace.
 
-  Tell the user in a few lines what was set up, what was verified and what could not be done.
+  Tell the user in a few lines what is ready and at which level, what was withheld, and what waits for them.
+- **Mid-proof, the domain agent uses the same skill.** A case that reaches a task its setup never made ready is a
+  request the agent adds (`python3 jobs/setup.py add`), a job of its own that waits, and a resolution you admit:
+  nothing of the run stops for it, and no failed job is spent finding out what is missing.

@@ -1,0 +1,1236 @@
+#!/usr/bin/env python3
+"""Setup as a tool: the command behind `/run-setup` (.claude/skills/run-setup/SKILL.md).
+
+A setup used to be a session's own work: an agent cloned, fetched, verified and built inline, and wrote what it
+had done as free prose (VF-070, VF-072 item 6). Here a setup is a **request**, a few **jobs**, and three records
+that always have the same shape: the **input lock** (what was pinned, by which digest, with which signature), a
+readiness **receipt** for every task (jobs/readiness.py), and the **setup record** in fixed sections. This file
+writes the jobs' manifests and the records. It fetches nothing, clones nothing and builds nothing when a session
+runs it: only the `--run` forms do work, and those are the steps of jobs.
+
+    python3 jobs/setup.py check REQUEST                what the request asks for, and what is wrong with it
+    python3 jobs/setup.py pin REQUEST                  write the manifest of the pin job (and of each released-input job)
+    python3 jobs/setup.py lock REQUEST                 compose the input lock from what those jobs wrote
+    python3 jobs/setup.py tasks REQUEST                from the lock: a readiness operation a task, and their manifest
+    python3 jobs/setup.py add REQUEST --case C --task FILE --missing TEXT --by WHO     one more task, asked mid-proof
+    python3 jobs/setup.py judge REQUEST --by WHO --what TEXT --why TEXT                record a judgment call
+    python3 jobs/setup.py record REQUEST [--into FILE] the setup record, from the lock and the receipts
+
+    python3 jobs/setup.py pin REQUEST --run --out FILE                the pin job's step
+    python3 jobs/setup.py released REQUEST --case C --run --out FILE  a released-input job's step
+
+Each manifest is submitted with `python3 jobs/pipeline.py submit --manifest FILE` and waited for with `wait
+--batch NAME` (jobs/batch.py): the same ids however often it is written, so a second caller adds nothing.
+
+A **request** (`itl-setup-request/v1`) says, once, what both callers say (a queue's setup phase for a batch, a
+domain agent for one case mid-proof): the `sources` (a repository and the bare mirror of it this machine keeps),
+the `cases` (each with its revisions, or the pull request that names them, and the `tasks` to make ready, each
+with the readiness `level` it needs), the `tools` (a JDK, a build tool's distribution), `resolveFrom` (the
+repositories a resolution asks, in order, mirrors on this machine first: the one thing that decides whether
+anything is asked outside), the `keys` a batch's setup retained, and under `operation` what every readiness
+operation of the batch shares (its base, its view, its door).
+
+The **pin job** checks every input and writes what it found. A revision must be in the mirror, by its commit id.
+A signature that fails to verify blocks the pin; one that is missing is recorded; one whose key is not among the
+batch's keys is recorded as not checked, with the key's id, and no key is looked up anywhere. A tool distribution
+is pinned by its digest: the build's own (a Gradle wrapper's `distributionSha256Sum`), the request's, the
+publisher's checksum the machine kept, or the file it holds; where a wrapper names a distribution the build does
+not pin, it is pinned here and handed to the task as a pinned input. A JDK or another folder is pinned by the
+digest of its tree. The **lock** (`itl-input-lock/v1`) is those entries and the released inputs, and an
+operation names the entries it uses (`lock`), so its receipt does.
+
+A **released-input job** is for a pin whose build cannot be configured: it compares the git blob ids of the
+case's changed files with the same files in each candidate release's sources artifact, and records the match
+with its evidence. That is a released-input setup, not a build of the revision, and the record says which claims
+it can support.
+
+The **setup record** (`itl-setup-record/v1`, and the section `## Setup record` of a page) has five sections,
+always: what was asked; what is ready, at which level, by which receipt; what was withheld, and why; the judgment
+calls, and by whom; what a domain agent may and may not rely on. `llm-dlc/tools/single_run.py notes` reads them.
+
+Standard library only.
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+import binascii
+import datetime as dt
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import batch  # noqa: E402
+import readiness  # noqa: E402
+
+REQUEST = "itl-setup-request/v1"
+PINS = "itl-input-pins/v1"
+RELEASED = "itl-released-input/v1"
+LOCK = "itl-input-lock/v1"
+RECORD = "itl-setup-record/v1"
+FOLDER = "verification/setups"                 # a batch's request, lock and record, when the request names no folder
+HEADING = "## Setup record"
+SECTIONS = (("asked", "What was asked"),
+            ("ready", "What is ready, at which level, by which receipt"),
+            ("withheld", "What was withheld, and why"),
+            ("judgments", "The judgment calls, and by whom"),
+            ("rely", "What a domain agent may and may not rely on"))
+FILES = ("gradle-distribution", "maven-distribution", "file")     # tools that are one file, pinned by its digest
+TREES = ("jdk", "tree")                                           # tools that are a folder, pinned by its tree's digest
+SHA = re.compile(r"[0-9a-f]{40}")
+ROOT = Path(os.environ.get("VERIFY_REPO") or HERE.parent)
+
+
+class Problem(Exception):
+    """A request, a lock or a command that cannot be used as it is."""
+
+
+def now() -> str:
+    return dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
+
+
+def sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def write_json(path: Path, document) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    half = path.with_name(path.name + ".partial")
+    half.write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n")
+    os.replace(half, path)
+
+
+# ---------------------------------------------------------------------------------------------------- the request
+
+def load(path) -> dict:
+    try:
+        request = json.loads(Path(path).read_text())
+    except (OSError, ValueError) as e:
+        raise Problem(f"{path}: not a setup request: {e}")
+    wrong = problems(request)
+    if wrong:
+        raise Problem(f"{path}: not a setup request:\n  " + "\n  ".join(wrong))
+    return request
+
+
+def problems(request) -> list[str]:
+    if not isinstance(request, dict) or request.get("schema") != REQUEST:
+        return [f"schema is not {REQUEST!r}"]
+    found = []
+    if not isinstance(request.get("batch"), str) or not batch.NAME.match(request["batch"]) or len(request["batch"]) > 50:
+        found.append("`batch` names the setup: lower-case letters, digits and hyphens, 50 at most")
+    try:
+        if dt.datetime.fromisoformat(str(request.get("created")).replace("Z", "+00:00")).tzinfo is None:
+            raise ValueError
+    except ValueError:
+        found.append("`created` is when the setup was asked for, with its zone (2026-11-28T19:00:00+00:00): its jobs' ids come from it")
+    folder = request.get("folder", "")
+    if not isinstance(folder, str) or folder.startswith(("/", "~")) or ".." in folder.split("/"):
+        found.append("`folder` is a path in the repository, beside the batch")
+    sources = request.get("sources")
+    names = [s.get("name") for s in sources] if isinstance(sources, list) and all(isinstance(s, dict) for s in sources) else None
+    if not names or not all(isinstance(n, str) and re.fullmatch(r"[A-Za-z0-9._-]+", n) for n in names) or len(set(names)) != len(names):
+        found.append("`sources` lists each repository once: {\"name\", \"mirror\": the bare mirror this machine keeps, \"url\": where it is cloned from}")
+        names = []
+    for source in sources if names else []:
+        if not isinstance(source.get("mirror"), str) or not source["mirror"].startswith(("/", "~/")):
+            found.append(f"source {source['name']}: `mirror` is a whole path on the runner (~/.cache/in-the-loop/git-mirrors/NAME.git)")
+    resolve_from = request.get("resolveFrom", [])
+    if not isinstance(resolve_from, list) or not all(isinstance(u, str) and re.match(r"(https?|file)://", u) for u in resolve_from):
+        found.append("`resolveFrom` lists the repositories a resolution asks, in order, each a URL (file://, http:// or https://)")
+    tools = request.get("tools", [])
+    ids = []
+    for tool in tools if isinstance(tools, list) else [None]:
+        if not isinstance(tool, dict) or not isinstance(tool.get("id"), str) or tool.get("kind") not in FILES + TREES:
+            found.append(f"a tool is {{\"id\", \"kind\": one of {', '.join(FILES + TREES)}, ...}}: {json.dumps(tool)[:100]}")
+            continue
+        ids.append(tool["id"])
+        if tool["kind"] in TREES and not str(tool.get("path") or "").startswith(("/", "~/")):
+            found.append(f"tool {tool['id']}: a {tool['kind']} is a folder on the runner, named by `path`")
+        if tool["kind"] in FILES and not (tool.get("url") or tool.get("wrapperOf")):
+            found.append(f"tool {tool['id']}: a {tool['kind']} has a `url`, or is the distribution of the wrapper of a revision (`wrapperOf`)")
+        if tool.get("as") is not None and (not isinstance(tool["as"], str) or tool["as"].startswith("/") or ".." in tool["as"].split("/")):
+            found.append(f"tool {tool['id']}: `as` is where a task finds the file, relative to its view")
+    if len(set(ids)) != len(ids):
+        found.append("two tools have one id")
+    cases = request.get("cases")
+    if not isinstance(cases, list) or not cases:
+        return found + ["`cases` lists at least one case"]
+    seen = set()
+    for case in cases:
+        name = case.get("case") if isinstance(case, dict) else None
+        if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9._-]+", name) or name in seen:
+            found.append(f"a case has a `case` of its own (letters, digits, dots, hyphens): {json.dumps(case)[:80]}")
+            continue
+        seen.add(name)
+        if case.get("source") not in names:
+            found.append(f"case {name}: `source` is one of the request's sources ({', '.join(names) or 'none'})")
+        revisions = case.get("revisions")
+        if revisions is None and not case.get("pullRequest"):
+            found.append(f"case {name}: its `revisions` (each a full commit id), or the `pullRequest` that names them")
+        elif revisions is not None and not (isinstance(revisions, dict) and revisions and all(isinstance(v, str) and SHA.fullmatch(v) for v in revisions.values())):
+            found.append(f"case {name}: `revisions` gives each side its full commit id ({{\"fix\": ..., \"parent\": ...}})")
+        for tool in tools_of(case, {}):
+            if tool not in ids:
+                found.append(f"case {name}: it names the tool {tool!r}, which the request does not have")
+        tasks, task_names = case.get("tasks", []), set()
+        for task in tasks if isinstance(tasks, list) else [None]:
+            task_name = task.get("name") if isinstance(task, dict) else None
+            if not isinstance(task_name, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", task_name) or task_name in task_names:
+                found.append(f"case {name}: a task has a `name` of its own (lower-case letters, digits, hyphens): {json.dumps(task)[:80]}")
+                continue
+            task_names.add(task_name)
+            if task.get("level") not in readiness.LEVELS:
+                found.append(f"case {name}, task {task_name}: `level` is one of {', '.join(readiness.LEVELS)}")
+            if not isinstance(task.get("steps"), list) or not task["steps"] or not all(isinstance(s, dict) and s.get("run") for s in task["steps"]):
+                found.append(f"case {name}, task {task_name}: `steps` are the task itself, each with what it runs")
+            if task.get("level") == "tests-run" and not isinstance(task.get("tests"), dict):
+                found.append(f"case {name}, task {task_name}: at the level tests-run a task says how its tests are counted (`tests`: reports, min)")
+        released = case.get("released")
+        if released is not None and not (isinstance(released, dict) and isinstance(released.get("candidates"), list) and released["candidates"]
+                                         and all(isinstance(c, dict) and c.get("coordinates") and c.get("sources") for c in released["candidates"])):
+            found.append(f"case {name}: `released` names the candidate releases, each {{\"coordinates\", \"sources\": its sources artifact (or the sources "
+                         "artifacts of the release's modules), \"jar\"}}")
+    for proposal in request.get("replacements") or []:
+        if not (isinstance(proposal, dict) and proposal.get("dead") and proposal.get("standIn") and proposal.get("evidence")):
+            found.append("a proposed replacement is {\"dead\": the repository that is gone, \"standIn\", \"evidence\"}: a person adds it, with `pipeline.py sources replace`")
+    return found
+
+
+def folder_of(request: dict) -> str:
+    return (request.get("folder") or f"{FOLDER}/{request['batch']}").rstrip("/")
+
+
+def tools_of(case: dict, task: dict) -> list[str]:
+    named = [case.get("jdk"), case.get("tool"), *(case.get("tools") or []), *(task.get("tools") or [])]
+    return list(dict.fromkeys(t for t in named if isinstance(t, str)))
+
+
+def source_of(request: dict, name: str) -> dict:
+    return next(s for s in request["sources"] if s["name"] == name)
+
+
+def pull_number(link) -> str | None:
+    m = re.search(r"/pull/(\d+)", str(link or ""))
+    return m.group(1) if m else None
+
+
+# ------------------------------------------------------------------------------------------------------ signatures
+
+def dearmor(text: str) -> bytes | None:
+    """The bytes of an ASCII-armoured OpenPGP block, or None when the text is not one."""
+    m = re.search(r"-----BEGIN PGP [A-Z ]+-----\r?\n(.*?)-----END PGP [A-Z ]+-----", text, re.S)
+    if not m:
+        return None
+    body = m.group(1).split("\n\n", 1)[-1] if "\n\n" in m.group(1) or "\r\n\r\n" in m.group(1) else m.group(1)
+    body = body.replace("\r", "")
+    lines = [line for line in body.split("\n") if line and not line.startswith("=") and ":" not in line]
+    try:
+        return base64.b64decode("".join(lines), validate=True)
+    except (binascii.Error, ValueError):
+        return None
+
+
+def keyring(keys: Path | None, scratch: Path) -> Path | None:
+    """One keyring file of every OpenPGP public key the batch's setup retained (`*.gpg`, `*.asc`, `*.pgp`, `*.key`
+    in its keys folder), for gpgv: a verifier that reads a keyring and nothing else, starts no agent and asks no
+    key server."""
+    if keys is None or not keys.is_dir():
+        return None
+    data = b""
+    for path in sorted(keys.iterdir()):
+        if path.suffix in (".gpg", ".asc", ".pgp", ".key") and path.is_file():
+            raw = path.read_bytes()
+            data += (dearmor(raw.decode("utf-8", "replace")) or b"") if raw.lstrip().startswith(b"-----BEGIN PGP") else raw
+    if not data:
+        return None
+    ring = scratch / "keys.gpg"
+    ring.write_bytes(data)
+    return ring
+
+
+def verify(payload: bytes, signature: bytes, keys: Path | None, scratch: Path, namespace: str = "git") -> dict:
+    """Whether a detached signature is good, by the keys the batch's setup retained and no others. One of four
+    states: `verified`; `failed` (the signature is not this content's, which blocks a pin); `not-checked` (its key
+    is not among the keys, or the machine has no verifier: recorded with the key's id, and nothing is looked up);
+    and, by the caller, `missing`."""
+    scratch.mkdir(parents=True, exist_ok=True)
+    sig, data = scratch / "signature", scratch / "payload"
+    sig.write_bytes(signature)
+    data.write_bytes(payload)
+    if b"-----BEGIN SSH SIGNATURE-----" in signature:
+        tool = shutil.which("ssh-keygen")
+        allowed = keys / "allowed_signers" if keys is not None else None
+        if not tool:
+            return {"state": "not-checked", "kind": "ssh", "why": "ssh-keygen is not on this machine"}
+        own = subprocess.run([tool, "-Y", "check-novalidate", "-n", namespace, "-s", str(sig)], input=payload, capture_output=True)
+        if own.returncode != 0:
+            return {"state": "failed", "kind": "ssh", "why": "the signature is not this content's by its own key: " + own.stderr.decode(errors="replace").strip()[:200]}
+        key = re.search(r"(SHA256:\S+)", own.stdout.decode(errors="replace") + own.stderr.decode(errors="replace"))
+        said = {"kind": "ssh", **({"key": key.group(1)} if key else {})}
+        if allowed is None or not allowed.is_file():
+            return {"state": "not-checked", **said, "why": "the batch keeps no allowed_signers file: the signature is good by its own key, and whose key that is was not checked"}
+        who = subprocess.run([tool, "-Y", "find-principals", "-s", str(sig), "-f", str(allowed)], capture_output=True, text=True)
+        principal = who.stdout.strip().splitlines()[0] if who.returncode == 0 and who.stdout.strip() else None
+        if principal is None:
+            return {"state": "not-checked", **said, "why": "its key is not among the batch's allowed signers"}
+        good = subprocess.run([tool, "-Y", "verify", "-f", str(allowed), "-I", principal, "-n", namespace, "-s", str(sig)], input=payload, capture_output=True)
+        if good.returncode != 0:
+            return {"state": "failed", **said, "signer": principal, "why": good.stderr.decode(errors="replace").strip()[:200]}
+        return {"state": "verified", **said, "signer": principal, "by": f"ssh-keygen -Y verify with {allowed.name} of the batch's keys"}
+    tool, ring = shutil.which("gpgv"), keyring(keys, scratch)
+    if not tool:
+        return {"state": "not-checked", "kind": "openpgp", "why": "gpgv is not on this machine"}
+    if ring is None:
+        ring = scratch / "keys.gpg"
+        ring.write_bytes(b"")
+    home = scratch / "gnupg"
+    home.mkdir(mode=0o700, exist_ok=True)
+    ran = subprocess.run([tool, "--homedir", str(home), "--keyring", str(ring), "--status-fd", "1", str(sig), str(data)], capture_output=True)
+    status = [line.split()[1:] for line in ran.stdout.decode(errors="replace").splitlines() if line.startswith("[GNUPG:] ")]
+    first = lambda name: next((s for s in status if s and s[0] == name), None)           # noqa: E731
+    key = next((s[1] for s in status if s and s[0] in ("GOODSIG", "BADSIG", "ERRSIG", "NO_PUBKEY", "EXPKEYSIG", "REVKEYSIG", "EXPSIG") and len(s) > 1), None)
+    said = {"kind": "openpgp", **({"key": key} if key else {})}
+    if first("BADSIG"):
+        return {"state": "failed", **said, "why": "the signature is not this content's (BADSIG)"}
+    if first("GOODSIG") and ran.returncode == 0:
+        valid = first("VALIDSIG")
+        return {"state": "verified", **said, **({"fingerprint": valid[1]} if valid and len(valid) > 1 else {}),
+                "signer": " ".join(first("GOODSIG")[2:]), "by": "gpgv with the batch's keys"}
+    for name, why in (("EXPKEYSIG", "its key has expired"), ("REVKEYSIG", "its key was revoked"), ("EXPSIG", "the signature has expired")):
+        if first(name):
+            return {"state": "not-checked", **said, "why": f"the signature is this content's and {why}: whether it counts is a person's to say"}
+    if first("NO_PUBKEY") or first("ERRSIG"):
+        return {"state": "not-checked", **said, "why": "its key is not among the batch's keys, and no key is looked up outside"}
+    return {"state": "not-checked", **said, "why": "gpgv gave no verdict: " + ran.stderr.decode(errors="replace").strip()[:200]}
+
+
+def signed_object(raw: bytes, kind: str) -> tuple[bytes, bytes | None]:
+    """A commit's or a tag's content as it was signed, and its signature (None when it has none). A commit keeps
+    its signature in a `gpgsig` header, whose lines after the first begin with a space; a tag ends with it."""
+    if kind == "tag":
+        for marker in (b"-----BEGIN PGP SIGNATURE-----", b"-----BEGIN SSH SIGNATURE-----"):
+            at = raw.find(marker)
+            if at >= 0:
+                return raw[:at], raw[at:]
+        return raw, None
+    head, _, body = raw.partition(b"\n\n")
+    kept, signature, inside = [], [], False
+    for line in head.split(b"\n"):
+        if line.startswith(b"gpgsig "):
+            inside = True
+            signature.append(line[len(b"gpgsig "):])
+        elif inside and line.startswith(b" "):
+            signature.append(line[1:])
+        else:
+            inside = False
+            kept.append(line)
+    if not signature:
+        return raw, None
+    return b"\n".join(kept) + b"\n\n" + body, b"\n".join(signature) + b"\n"
+
+
+# ------------------------------------------------------------------------------------------------------- the pin job
+
+def git(mirror: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", "-C", str(mirror), *args], capture_output=True, check=check)
+
+
+def machine_sources() -> tuple[list, list]:
+    """What this machine's runner may fetch from, as a resolution job is told (the runner's settings and a person's
+    grants), and what counts as the machine itself. A pin job's online path asks under the same rule."""
+    try:
+        said = json.loads(os.environ["ITL_FETCH_ALLOW"])
+        rule = readiness.fetch_rule()
+        return [str(u) for u in said], list(rule["local"])
+    except (KeyError, ValueError):
+        pass
+    import pipeline          # the runner's own reading of its settings
+    runner = pipeline.load_config()["runner"]
+    return list(runner["fetch_allow"]), list(runner["fetch_local"])
+
+
+def obtain(source: dict, commits: list[str], problems_: list[str], allow, local) -> dict:
+    """The bare mirror of one source, holding every commit asked for. The machine's own mirror is taken as it is.
+    The online path is for a mirror the machine does not have yet, or one that lacks a commit: `git clone --mirror`
+    once, or a fetch of the commit, from the source's `url`, which is an outside source like any other and must be
+    one this machine allows (a repository on its loopback or a folder needs no permission)."""
+    mirror = Path(source["mirror"]).expanduser()
+    entry = {"id": f"source:{source['name']}", "kind": "git-mirror", "name": source["name"], "mirror": source["mirror"],
+             **({"url": source["url"]} if source.get("url") else {}), "how": "held"}
+
+    def allowed() -> bool:
+        if not source.get("url"):
+            problems_.append(f"source {source['name']}: the mirror {source['mirror']} lacks what is asked for, and the request names no `url` to take it from")
+            return False
+        try:
+            readiness.authorise(source["url"] if "://" in source["url"] else Path(source["url"]).expanduser().as_uri(), allow, local=local)
+        except readiness.Withheld as e:
+            entry["asked"] = source["url"]
+            problems_.append(f"source {source['name']}: {source['url']} is not a source this machine may fetch from ({e.outcome}): "
+                             "allowing one is the user's (`python3 jobs/pipeline.py sources allow URL`)")
+            return False
+        return True
+
+    quiet = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+    if not (mirror / "HEAD").is_file():
+        if not allowed():
+            return entry
+        mirror.parent.mkdir(parents=True, exist_ok=True)
+        ran = subprocess.run(["git", "clone", "--quiet", "--mirror", source["url"], str(mirror)], capture_output=True, env=quiet)
+        if ran.returncode != 0:
+            problems_.append(f"source {source['name']}: git clone --mirror {source['url']} failed: {ran.stderr.decode(errors='replace').strip()[:300]}")
+            return entry
+        entry["how"] = "cloned"
+    lacking = [c for c in commits if git(mirror, "cat-file", "-e", f"{c}^{{commit}}", check=False).returncode != 0]
+    if lacking and allowed():
+        ran = subprocess.run(["git", "-C", str(mirror), "fetch", "--quiet", source["url"], *lacking], capture_output=True, env=quiet)
+        entry["how"] = "fetched" if ran.returncode == 0 and entry["how"] == "held" else entry["how"]
+    return entry
+
+
+def wrapper_of(mirror: Path, commit: str) -> dict | None:
+    """What a revision's Gradle wrapper downloads, and whether the build pins it (`distributionSha256Sum`)."""
+    shown = git(mirror, "show", f"{commit}:gradle/wrapper/gradle-wrapper.properties", check=False)
+    if shown.returncode != 0:
+        return None
+    said = dict(line.split("=", 1) for line in shown.stdout.decode(errors="replace").splitlines() if "=" in line and not line.lstrip().startswith("#"))
+    url = (said.get("distributionUrl") or "").strip().replace("\\:", ":")
+    return {"url": url, **({"sha256": said["distributionSha256Sum"].strip().lower()} if said.get("distributionSha256Sum") else {})} if url else None
+
+
+def pin_tool(tool: dict, request: dict, scratch: Path, problems_: list[str], allow, local) -> dict:
+    entry = {"id": f"tool:{tool['id']}", "kind": tool["kind"], **({"version": tool["version"]} if tool.get("version") else {})}
+    if tool["kind"] in TREES:
+        path = Path(tool["path"]).expanduser()
+        entry["path"] = tool["path"]
+        if not path.is_dir():
+            problems_.append(f"tool {tool['id']}: {tool['path']} is not a folder on this machine")
+            return entry
+        digest, files, size = readiness.read_digest(path)
+        entry["tree"] = {"sha256": digest, "files": files, "bytes": size}
+        if tool["kind"] == "jdk" and (path / "release").is_file():
+            release = dict(re.findall(r'^([A-Z_]+)="?([^"\n]*)"?$', (path / "release").read_text(errors="replace"), re.M))
+            entry["release"] = {k: release[k] for k in ("JAVA_VERSION", "IMPLEMENTOR", "JAVA_RUNTIME_VERSION") if k in release}
+        return entry
+    url, said = tool.get("url"), []                    # said: every digest known for it, each with who says so
+    if tool.get("wrapperOf"):
+        of = tool["wrapperOf"]
+        wrapper = wrapper_of(Path(source_of(request, of["source"])["mirror"]).expanduser(), of["revision"])
+        if wrapper is None:
+            problems_.append(f"tool {tool['id']}: revision {of['revision']} of {of['source']} has no gradle/wrapper/gradle-wrapper.properties")
+            return entry
+        url = url or wrapper["url"]
+        entry["wrapperOf"] = {**of, "distributionUrl": wrapper["url"], "buildPins": "sha256" in wrapper}
+        if "sha256" in wrapper:
+            said.append((wrapper["sha256"], "the build's own wrapper properties (distributionSha256Sum)"))
+    entry["url"] = url
+    kind = "sha512" if tool.get("sha512") else "sha256"
+    if tool.get(kind):
+        said.append((str(tool[kind]).lower(), "the request"))
+    if tool.get("checksumFile"):
+        try:
+            said.append((Path(tool["checksumFile"]).expanduser().read_text().split()[0].lower(), f"the publisher's checksum, kept at {tool['checksumFile']}"))
+        except (OSError, IndexError):
+            problems_.append(f"tool {tool['id']}: no checksum can be read at {tool['checksumFile']}")
+    held = Path(tool["path"]).expanduser() if tool.get("path") else None
+    if held is not None and held.is_file():
+        entry["held"] = {"path": tool["path"], kind: readiness.digest(held, kind), "bytes": held.stat().st_size}
+    if not said and kind == "sha256" and url:
+        # The publisher's own checksum beside the file: asked under the fetcher's rule, like any other request.
+        try:
+            readiness.download(url + ".sha256", scratch / "publisher.sha256", allow)
+            said.append(((scratch / "publisher.sha256").read_text().split()[0].lower(), f"the publisher's checksum at {url}.sha256"))
+        except (readiness.Withheld, OSError, IndexError) as e:
+            entry["checksumAsked"] = {"url": url + ".sha256", "outcome": getattr(e, "outcome", type(e).__name__)}
+    if not said and "held" in entry:
+        said.append((entry["held"][kind], "the file this machine holds, and nothing beside it"))
+    if not said:
+        problems_.append(f"tool {tool['id']}: nothing pins {url}: the build does not, the request names no digest, and no checksum of it is held or could be asked for")
+        return entry
+    if len({digest for digest, _ in said}) > 1:
+        problems_.append(f"tool {tool['id']}: its digests disagree: " + "; ".join(f"{digest} by {who}" for digest, who in said))
+        return entry
+    entry[kind], entry["pinnedBy"] = said[0][0], [who for _, who in said]
+    if "held" in entry and entry["held"][kind] != entry[kind]:
+        problems_.append(f"tool {tool['id']}: the file at {tool['path']} is not the {kind} it is pinned by")
+    if tool.get("as"):
+        entry["as"] = tool["as"]
+    if tool.get("tree"):
+        tree = Path(tool["tree"]).expanduser()
+        if tree.is_dir():
+            digest, files, size = readiness.read_digest(tree)
+            entry["unpacked"] = {"path": tool["tree"], "sha256": digest, "files": files, "bytes": size,
+                                 "note": "the tree as this machine holds it: not checked against the distribution's digest unless the archive is held too"}
+        else:
+            problems_.append(f"tool {tool['id']}: {tool['tree']} is not a folder on this machine")
+    return entry
+
+
+def pin(request: dict, scratch: Path, allow=None, local=None) -> dict:
+    """Check and pin every input of a request: the pin job's work. `state` is `blocked` when anything stands in
+    the way (a revision the mirror lacks, a signature that fails, a tool nothing pins), each said under `problems`."""
+    if allow is None:
+        allow, local = machine_sources()
+    keys = Path(request["keys"]).expanduser() if request.get("keys") else None
+    found: list[str] = []
+    entries: list[dict] = []
+    wanted: dict[str, dict] = {}                       # source -> commit -> [{"case", "as"}]
+    for case in request["cases"]:
+        for side, commit in (case.get("revisions") or {}).items():
+            wanted.setdefault(case["source"], {}).setdefault(commit, []).append({"case": case["case"], "as": side})
+    for tool in request.get("tools") or []:
+        of = tool.get("wrapperOf")
+        if of:
+            wanted.setdefault(of["source"], {}).setdefault(of["revision"], [])
+    for source in request["sources"]:
+        commits = wanted.get(source["name"], {})
+        entries.append(obtain(source, list(commits), found, allow, local))
+        mirror = Path(source["mirror"]).expanduser()
+        if not (mirror / "HEAD").is_file():
+            continue
+        # A case that gives a pull request and no revisions: the mirror's own refs of it, where it has them.
+        for case in (c for c in request["cases"] if c["source"] == source["name"] and not c.get("revisions")):
+            number = pull_number(case.get("pullRequest"))
+            head = git(mirror, "rev-parse", "--verify", "--quiet", f"refs/pull/{number}/head^{{commit}}", check=False) if number else None
+            if head is None or head.returncode != 0:
+                found.append(f"case {case['case']}: the mirror has no ref of {case.get('pullRequest')}, which names its revisions only on its host: name them in the request")
+                continue
+            commits.setdefault(head.stdout.decode().strip(), []).append({"case": case["case"], "as": "head", "from": f"refs/pull/{number}/head"})
+        for commit, cases in commits.items():
+            entry = {"id": f"revision:{source['name']}@{commit}", "kind": "revision", "source": source["name"], "commit": commit, "cases": cases}
+            entries.append(entry)
+            if git(mirror, "cat-file", "-e", f"{commit}^{{commit}}", check=False).returncode != 0:
+                entry["inMirror"] = False
+                found.append(f"revision {commit} of {source['name']} ({', '.join(c['case'] + ' ' + c['as'] for c in cases) or 'a wrapper'}) is not in the mirror {source['mirror']}")
+                continue
+            entry["inMirror"] = True
+            entry["tree"] = git(mirror, "rev-parse", f"{commit}^{{tree}}").stdout.decode().strip()
+            payload, signature = signed_object(git(mirror, "cat-file", "commit", commit).stdout, "commit")
+            entry["signature"] = {"state": "missing"} if signature is None else verify(payload, signature, keys, scratch / "sig" / commit[:12])
+            if entry["signature"]["state"] == "failed":
+                found.append(f"revision {commit} of {source['name']}: its signature does not verify ({entry['signature'].get('why')})")
+        for tag in source.get("tags") or []:
+            entry = {"id": f"tag:{source['name']}@{tag}", "kind": "tag", "source": source["name"], "tag": tag}
+            entries.append(entry)
+            kind = git(mirror, "cat-file", "-t", f"refs/tags/{tag}", check=False)
+            if kind.returncode != 0:
+                entry["inMirror"] = False
+                found.append(f"tag {tag} of {source['name']} is not in the mirror {source['mirror']}")
+                continue
+            entry["inMirror"] = True
+            entry["commit"] = git(mirror, "rev-parse", f"refs/tags/{tag}^{{commit}}").stdout.decode().strip()
+            if kind.stdout.decode().strip() != "tag":
+                entry["signature"] = {"state": "missing", "why": "a lightweight tag: it has no object to sign"}
+                continue
+            payload, signature = signed_object(git(mirror, "cat-file", "tag", f"refs/tags/{tag}").stdout, "tag")
+            entry["signature"] = {"state": "missing"} if signature is None else verify(payload, signature, keys, scratch / "sig" / ("tag-" + re.sub(r"\W", "_", tag)))
+            if entry["signature"]["state"] == "failed":
+                found.append(f"tag {tag} of {source['name']}: its signature does not verify ({entry['signature'].get('why')})")
+    for tool in request.get("tools") or []:
+        entries.append(pin_tool(tool, request, scratch, found, allow, local))
+    return {"schema": PINS, "batch": request["batch"], "state": "blocked" if found else "pinned", "pinnedAt": now(),
+            **({"job": os.environ["ITL_JOB_ID"]} if os.environ.get("ITL_JOB_ID") else {}),
+            "keys": request.get("keys"), "entries": entries, "problems": found}
+
+
+# ------------------------------------------------------------------------------------------------- released inputs
+
+def blob_id(data: bytes) -> str:
+    """The id git gives a file's content: what makes a source file in a release's sources artifact the pin's own."""
+    return hashlib.sha1(b"blob %d\x00" % len(data) + data).hexdigest()
+
+
+def local_file(named: str, scratch: Path, allow, local) -> Path:
+    """A candidate's artifact: a file on this machine, or one fetched under the fetcher's rule into the job's scratch."""
+    if "://" not in named:
+        return Path(named).expanduser()
+    dest = scratch / hashlib.sha256(named.encode()).hexdigest()[:16] / named.rsplit("/", 1)[-1]
+    if not dest.is_file():
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        readiness.download(named, dest, allow)
+    return dest
+
+
+def released(request: dict, case_name: str, scratch: Path, allow=None, local=None) -> dict:
+    """Match a case's changed files against candidate releases, by git blob id: a released-input job's work. A
+    release whose sources artifact holds every changed file byte for byte is a released input, with that evidence.
+    It is what a case is set up from when its pin's build cannot be configured, and it is not a build of the pin."""
+    if allow is None:
+        allow, local = machine_sources()
+    case = next((c for c in request["cases"] if c["case"] == case_name), None)
+    if case is None or not case.get("released"):
+        raise Problem(f"case {case_name!r} has no `released` in the request")
+    spec, revisions = case["released"], case.get("revisions") or {}
+    side = spec.get("revision") or ("fix" if "fix" in revisions else next(iter(revisions), None))
+    if side not in revisions:
+        raise Problem(f"case {case_name}: `released.revision` names the side whose files are matched; it has {', '.join(revisions) or 'no revisions'}")
+    commit, mirror = revisions[side], Path(source_of(request, case["source"])["mirror"]).expanduser()
+    files = spec.get("files")
+    if not files:
+        against = revisions.get(spec.get("against") or "parent")
+        if against is None:
+            raise Problem(f"case {case_name}: name the changed `files`, or the side to compare with (`against`)")
+        changed = git(mirror, "diff", "--name-only", against, commit).stdout.decode().splitlines()
+        files = [f for f in changed if "/src/main/" in f"/{f}"]        # a release's sources artifact holds main sources, not tests
+    rows = []
+    for path in files:
+        blob = git(mirror, "rev-parse", "--verify", "--quiet", f"{commit}:{path}", check=False)
+        rows.append({"path": path, **({"blob": blob.stdout.decode().strip()} if blob.returncode == 0 else {"absentAtRevision": True})})
+    present = [r for r in rows if "blob" in r]
+    keys = Path(request["keys"]).expanduser() if request.get("keys") else None
+    candidates, entries = [], []
+    several = lambda value: [value] if isinstance(value, str) else list(value or [])        # noqa: E731  (one artifact, or the artifacts of one release)
+    for n, candidate in enumerate(spec["candidates"]):
+        said = {"coordinates": candidate["coordinates"], "files": [], "matched": 0, "of": len(present), "sources": []}
+        candidates.append(said)
+        archives = []
+        try:
+            for named in several(candidate["sources"]):
+                sources = local_file(named, scratch, allow, local)
+                archives.append((named, zipfile.ZipFile(sources)))
+                said["sources"].append({"path": named, "sha256": readiness.digest(sources), "bytes": sources.stat().st_size})
+        except (OSError, zipfile.BadZipFile, readiness.Withheld) as e:
+            said.update(state="unreadable", why=f"its sources artifact could not be read: {type(e).__name__}: {e}"[:300])
+            continue
+        for row in present:
+            parts = row["path"].split("/")
+            found = {"path": row["path"], "blob": row["blob"], "matches": False}
+            # In each artifact of the release, the entry with the longest path the file ends with; the file is the
+            # release's when one of them is the same blob.
+            for named, archive in archives:
+                names = set(archive.namelist())
+                entry = next(("/".join(parts[i:]) for i in range(len(parts)) if "/".join(parts[i:]) in names), None)
+                if entry is None:
+                    continue
+                blob = blob_id(archive.read(entry))
+                if blob == row["blob"] or "entry" not in found:
+                    found.update(entry=entry, entryBlob=blob, artifact=named, matches=blob == row["blob"])
+                if found["matches"]:
+                    break
+            said["files"].append(found)
+            said["matched"] += found["matches"]
+        said["state"] = "matched" if present and said["matched"] == len(present) else "partial" if said["matched"] else "no-match"
+        said["jars"] = []
+        for named in several(candidate.get("jar")):
+            jar = local_file(named, scratch, allow, local)
+            if not jar.is_file():
+                continue
+            asc = Path(str(jar) + ".asc")
+            signature = verify(jar.read_bytes(), asc.read_bytes(), keys, scratch / "sig" / f"released-{n}-{len(said['jars'])}") if asc.is_file() else {"state": "missing"}
+            said["jars"].append({"path": named, "sha256": readiness.digest(jar), "bytes": jar.stat().st_size, "signature": signature})
+            if signature["state"] == "failed":
+                said["state"] = "signature-failed"
+        if said["state"] == "matched":
+            entries.append({"id": f"released:{case_name}:{candidate['coordinates']}", "kind": "released-input", "case": case_name,
+                            "coordinates": candidate["coordinates"], "jars": said["jars"], "sources": said["sources"],
+                            "evidence": {"revision": {"as": side, "commit": commit}, "matched": said["matched"], "of": said["of"],
+                                         "files": [{k: f[k] for k in ("path", "blob", "entry", "artifact")} for f in said["files"]],
+                                         "how": "the git blob id of each changed main source file at the revision equals that of the same file in a sources artifact of the release"},
+                            "supports": "claims about the behaviour of the released classes whose sources are the revision's changed files, byte for byte",
+                            "doesNotSupport": "a build of the revision: its other modules, its build and its tests were not built or run from this input"})
+    return {"schema": RELEASED, "batch": request["batch"], "case": case_name, "revision": {"as": side, "commit": commit},
+            "state": "matched" if entries else "no-match", "matchedAt": now(), **({"job": os.environ["ITL_JOB_ID"]} if os.environ.get("ITL_JOB_ID") else {}),
+            "files": rows, "candidates": candidates, "entries": entries}
+
+
+# ------------------------------------------------------------------------------------------- manifests and the lock
+
+def rel(path) -> str:
+    """A path as a job's step names it: relative to the repository when it is inside it."""
+    path = Path(path).resolve()
+    return path.relative_to(ROOT.resolve()).as_posix() if path.is_relative_to(ROOT.resolve()) else str(path)
+
+
+def pin_manifest(request: dict, request_path: str) -> dict:
+    """The manifest of a setup's first jobs (jobs/batch.py): the pin job, and a released-input job for each case
+    that names candidate releases. They read mirrors and files this machine holds, with no network, unless a
+    source has no mirror here yet: that pin job's step is a fetch, under the runner's rule."""
+    folder, name = folder_of(request), request["batch"]
+    online = request.get("pinNetwork") == "fetch" or any(not (Path(s["mirror"]).expanduser() / "HEAD").is_file() for s in request["sources"])
+    rows = [{"row": "pin", "override": {
+        "title": f"Pin the inputs of the setup {name}",
+        "description": f"The pin job of the setup request {request_path} (jobs/setup.py). It checks that every revision the request names is in "
+                       "this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained "
+                       "(one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool "
+                       "distribution and JDK by its digest. It writes what it found; the input lock is composed from that. "
+                       + ("A source has no mirror on this machine, so its step may clone one from a source the machine allows." if online
+                          else "It reads what this machine holds and has no network."),
+        "environment": {"network": "fetch" if online else "none"},
+        "steps": [{"name": "pin", "phase": "fetch" if online else "prepare", "run": f"python3 jobs/setup.py pin {request_path} --run --out {folder}/pins.json"}],
+        "outputs": [f"{folder}/pins.json"], "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)"}}]
+    for case in request["cases"]:
+        if case.get("released"):
+            rows.append({"row": f"released-{case['case']}", "override": {
+                "title": f"Match released inputs for {case['case']} of the setup {name}", "case": case["case"],
+                "description": f"A released-input job of the setup request {request_path} (jobs/setup.py), for a case whose pin's build cannot be "
+                               "configured: it compares the git blob id of each changed main source file at the case's revision with the same file "
+                               "in each candidate release's sources artifact, and records a release that holds them all as a released input, with "
+                               "that evidence. A released-input setup is not a build of the revision.",
+                "needs": [{"row": "pin"}], "environment": {"network": "none" if all("://" not in json.dumps(c.get(k) or "") for c in case["released"]["candidates"]
+                                                                                   for k in ("sources", "jar")) else "fetch"},
+                "steps": [{"name": "match", "phase": "prepare",
+                           "run": f"python3 jobs/setup.py released {request_path} --case {case['case']} --run --out {folder}/released-{case['case']}.json"}],
+                "outputs": [f"{folder}/released-{case['case']}.json"],
+                "expected": "a candidate release whose sources artifact holds every changed file of the revision, by git blob id"}})
+    return {"schema": batch.MANIFEST_SCHEMA, "batch": f"{name}-pin", "title": f"Pin the inputs of the setup {name}", "created": request["created"],
+            "submitted": {"by": request.get("askedBy") or "a setup request"},
+            "template": {"purpose": "resolve", "labels": {"setup": [name]}, "requires": ["git"],
+                         "resources": request.get("pinResources") or {"cpus": 1, "memory": "1G", "duration": "5m"}},
+            "rows": rows}
+
+
+def pipeline(*args: str) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, str(ROOT / "jobs/pipeline.py"), *args], cwd=ROOT, capture_output=True, text=True,
+                          env={**os.environ, "VERIFY_REPO": str(ROOT)})
+
+
+def queue_view() -> dict:
+    ran = pipeline("view")
+    try:
+        return json.loads(ran.stdout)
+    except ValueError:
+        raise Problem(f"the queue could not be read (python3 jobs/pipeline.py view): {ran.stderr.strip()[:300]}")
+
+
+def shown(commit: str, path: str) -> bytes | None:
+    ran = subprocess.run(["git", "-C", str(ROOT), "show", f"{commit}:{path}"], capture_output=True)
+    return ran.stdout if ran.returncode == 0 else None
+
+
+def output_of(job: dict | None, path: str) -> tuple[bytes | None, str | None]:
+    """A file a job wrote, and its result's status, wherever the result is recorded: in this working copy, or in a
+    commit this working copy is not on (a run's jobs are collected on the watcher's line). A job that passed has its
+    outputs applied at their paths; one that did not keeps them under its result's `outputs/`."""
+    result = (job or {}).get("result") or {}
+    folders = [f"verification/results/{job['id']}", f"verification/results/{job['id'][:4]}/{job['id'][4:6]}/{job['id'][6:8]}/{job['id']}"] if job else []
+    if result.get("where") == "other-head":
+        status = next((json.loads(raw).get("status") for raw in (shown(result["commit"], f"{f}/result.json") for f in folders) if raw), None)
+        data = next((raw for raw in (shown(result["commit"], p) for p in (*(f"{f}/outputs/{path}" for f in folders), path)) if raw is not None), None)
+        return data, status
+    if not result:
+        return None, None
+    # Finished and not collected yet: in the state of the workspace whose runner ran it, this one or another on the machine.
+    staged = Path(result["root"] if result.get("where") == "staged-elsewhere" else ROOT) / "verification/.state/results" / job["id"] / "outputs" / path
+    kept = [ROOT / f / "outputs" / path for f in ([result["path"]] if result.get("path") else folders)]
+    applied = [ROOT / path] if result.get("where") == "collected" and result.get("status") == "passed" else []
+    for candidate in (staged, *kept, *applied):
+        if candidate.is_file():
+            return candidate.read_bytes(), result.get("status")
+    return None, result.get("status")
+
+
+def batch_rows(name: str, view: dict) -> dict:
+    """Each row of a batch with its job as the queue's view has it, or {} when the batch was never submitted here."""
+    document = batch.read_map(ROOT, name)
+    if document is None:
+        return {}
+    jobs = {job["id"]: job for job in view["jobs"]}
+    return {row: jobs.get(entry["current"]) or {"id": entry["current"], "state": "missing"} for row, entry in document["rows"].items()}
+
+
+def compose_lock(request: dict, request_path: str, view: dict) -> dict:
+    """The input lock: what the pin job wrote, and the released inputs of the jobs that matched one. A pure function
+    of those outputs, so that any workspace composes the same file."""
+    folder, rows = folder_of(request), batch_rows(f"{request['batch']}-pin", view)
+    if not rows:
+        raise Problem(f"the batch {request['batch']}-pin has no map here: write its manifest (`setup.py pin`) and submit it first")
+    raw, status = output_of(rows.get("pin"), f"{folder}/pins.json")
+    if raw is None:
+        job = rows.get("pin") or {}
+        raise Problem(f"the pin job {job.get('id')} has written no {folder}/pins.json yet (it is {job.get('state')}"
+                      + (f": {job['why']}" if job.get("why") else "") + "): wait for it (`pipeline.py wait --batch " + request["batch"] + "-pin`)")
+    pins = json.loads(raw)
+    entries, problems_, sources = list(pins["entries"]), list(pins.get("problems") or []), [{"row": "pin", "job": rows["pin"]["id"], "status": status, "sha256": sha256(raw)}]
+    for row, job in sorted(rows.items()):
+        if not row.startswith("released-"):
+            continue
+        raw, status = output_of(job, f"{folder}/{row}.json")
+        said = {"row": row, "job": job["id"], "status": status, "state": job.get("state")}
+        if raw is not None:
+            document = json.loads(raw)
+            entries += document["entries"]
+            said.update(sha256=sha256(raw), matched=document["state"])
+        sources.append(said)
+    return {"schema": LOCK, "batch": request["batch"], "state": pins["state"],
+            "request": {"path": request_path, "sha256": sha256(json.dumps(request, sort_keys=True).encode())},
+            "pinnedAt": pins.get("pinnedAt"), "from": sources, "keys": pins.get("keys"), "entries": entries, "problems": problems_}
+
+
+def lock_problems(lock) -> list[str]:
+    """What is wrong with a lock: what every reader of one relies on, and, where jsonschema is installed, everything
+    its schema says (jobs/schema/input-lock.schema.json)."""
+    if not isinstance(lock, dict) or lock.get("schema") != LOCK:
+        return [f"schema is not {LOCK!r}"]
+    found = []
+    if lock.get("state") not in ("pinned", "blocked") or not isinstance(lock.get("problems"), list):
+        found.append("`state` is pinned or blocked, and `problems` lists what blocks it")
+    entries = lock.get("entries")
+    if not isinstance(entries, list) or not all(isinstance(e, dict) and isinstance(e.get("id"), str) and isinstance(e.get("kind"), str) for e in entries):
+        return found + ["`entries` lists what was pinned, each with an `id` and a `kind`"]
+    ids = [e["id"] for e in entries]
+    found += [f"two entries have the id {i}" for i in sorted({i for i in ids if ids.count(i) > 1})]
+    if lock.get("state") == "pinned" and lock.get("problems"):
+        found.append("a lock with problems is not pinned")
+    try:
+        import jsonschema
+        schema = json.loads((HERE / "schema/input-lock.schema.json").read_text())
+        for error in jsonschema.Draft202012Validator(schema).iter_errors(lock):
+            found.append("/".join(str(part) for part in error.absolute_path) + ": " + error.message[:200])
+    except ImportError:
+        pass
+    return found
+
+
+def read_lock(request: dict) -> dict:
+    path = ROOT / folder_of(request) / "input-lock.json"
+    try:
+        lock = json.loads(path.read_text())
+    except (OSError, ValueError):
+        raise Problem(f"no input lock at {rel(path)}: compose it from the pin job's output first (`setup.py lock`)")
+    if lock.get("state") != "pinned":
+        raise Problem(f"the input lock {rel(path)} is {lock.get('state')}: " + "; ".join(lock.get("problems") or ["no reason given"]))
+    return lock
+
+
+# -------------------------------------------------------------------------------------- operations and their jobs
+
+def operation_of(request: dict, case: dict, task: dict, lock: dict) -> dict:
+    """The readiness operation of one task of one case (jobs/readiness.py): what every operation of the batch
+    shares (`operation` of the request, of the case, of the task, the later over the earlier), the task itself,
+    and from the lock what it reads and what is pinned for it, by the digests the pin job found."""
+    by_id = {e["id"]: e for e in lock["entries"]}
+    shared = {**(request.get("operation") or {}), **(case.get("operation") or {}), **(task.get("operation") or {})}
+    source = source_of(request, case["source"])
+    revisions = case.get("revisions") or {c["as"]: e["commit"] for e in lock["entries"] if e["kind"] == "revision"
+                                          for c in e["cases"] if c["case"] == case["case"]}
+    used = [f"revision:{case['source']}@{commit}" for commit in revisions.values()]
+    reads = [r for r in shared.get("reads") or []]
+    pinned = [p for p in shared.get("pinned") or []]
+
+    def read(path: str, digest: str | None) -> None:
+        for n, r in enumerate(reads):
+            if (r if isinstance(r, str) else r.get("path")) == path:
+                reads[n] = {"path": path, "sha256": digest} if digest else r
+                return
+        reads.append({"path": path, "sha256": digest} if digest else path)
+
+    read(source["mirror"], None)        # a mirror gains refs, so it is declared and not held to a digest: the revisions are, by their ids
+    for tool in tools_of(case, task):
+        entry = by_id.get(f"tool:{tool}")
+        if entry is None:
+            raise Problem(f"case {case['case']}: the lock has no entry tool:{tool}: pin again after adding it to the request")
+        used.append(entry["id"])
+        if entry["kind"] in TREES:
+            read(entry["path"], entry["tree"]["sha256"])
+        elif entry.get("unpacked"):
+            read(entry["unpacked"]["path"], entry["unpacked"]["sha256"])
+        if entry["kind"] in FILES and entry.get("as"):
+            kind = "sha512" if entry.get("sha512") else "sha256"
+            if not any(p.get("path") == entry["as"] for p in pinned):
+                pinned.append({"path": entry["as"], "url": entry["url"], kind: entry[kind]})
+    missing = [i for i in used if i not in by_id or by_id[i].get("inMirror") is False]
+    if missing:
+        raise Problem(f"case {case['case']}: the lock does not hold {', '.join(missing)}: pin again")
+    describes = {"batch": request["batch"], "case": case["case"], "project": source.get("url") or source["name"],
+                 **({"pullRequest": case["pullRequest"]} if case.get("pullRequest") else {}), "revisions": revisions, "task": task["name"],
+                 **({"jdk": case["jdk"]} if case.get("jdk") else {}), **({"tool": case["tool"]} if case.get("tool") else {}),
+                 **(shared.get("describes") or {}), **(task.get("describes") or {})}
+    operation = {**{k: v for k, v in shared.items() if k not in ("describes", "reads", "pinned")},
+                 "schema": readiness.OPERATION, "title": task.get("title") or f"{case['case']}: {task['name']} ({task['level']})",
+                 "consumer": case["case"], "describes": describes, "level": task["level"],
+                 "repositories": shared.get("repositories") or list(request.get("resolveFrom") or []),
+                 "reads": reads, **({"pinned": pinned} if pinned else {}),
+                 "lock": {"file": f"{folder_of(request)}/input-lock.json", "entries": sorted(used)},
+                 "task": {"steps": task["steps"], **{k: task[k] for k in ("timeout", "tests", "independent") if task.get(k)}},
+                 "outputs": task.get("outputs") or [],
+                 **({"resources": task["resources"]} if task.get("resources") else {})}
+    asked = {k: task[k] for k in ("missing", "askedBy") if task.get(k)}
+    if asked:
+        operation["requestedBy"] = asked                      # who asked mid-proof and for want of what: not part of what is asked
+    wrong = readiness.problems(operation)
+    if wrong:
+        raise Problem(f"case {case['case']}, task {task['name']}: its operation is not one:\n  " + "\n  ".join(wrong))
+    return operation
+
+
+def planned(request: dict, lock: dict) -> list[dict]:
+    """Every task of every case, with its operation and that operation's key."""
+    out = []
+    for case in request["cases"]:
+        for task in case.get("tasks") or []:
+            operation = operation_of(request, case, task, lock)
+            out.append({"case": case["case"], "task": task["name"], "row": f"{case['case']}-{task['name']}", "level": task["level"],
+                        "operation": operation, "key": readiness.key(operation), "spec": task})
+    return out
+
+
+def tasks_manifest(request: dict, request_path: str, plan: list[dict]) -> dict:
+    """One job a task: it needs the task's readiness, so it waits until a resolution job has made the operation
+    ready, and then runs the task's own steps on the prepared inputs with no network. It is the case's first job on
+    what was set up, and at the level `tests-run` it is held to evidence of tests that ran."""
+    folder, rows = folder_of(request), []
+    for item in plan:
+        task, operation = item["spec"], item["operation"]
+        out = f"{folder}/out/{item['case']}/{item['task']}"
+        consumer = task.get("consumer") or {}
+        promise = {"promises": {"tests": task["tests"]}} if item["level"] == "tests-run" and task.get("tests") else {}
+        steps = consumer.get("steps") or [{"name": s.get("name") or f"step-{n}", "run": f'mkdir -p {out} && export ITL_READINESS_OUT="$PWD/{out}" && {s["run"]}',
+                                           "phase": "test" if promise else "build", **promise} for n, s in enumerate(task["steps"], 1)]
+        rows.append({"row": item["row"], "override": {
+            "title": f"{item['case']}: {item['task']} on the prepared inputs", "case": item["case"],
+            "description": f"A task of the setup {request['batch']} (request {request_path}), run on what was set up for it: it needs the readiness "
+                           f"operation {readiness.FOLDER}/{item['key']}.json at the level {item['level']}, waits until a resolution job has made that "
+                           "ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then "
+                           "runs the task's own steps with no network on the base and the bundle the receipt names.",
+            "purpose": "test" if item["level"] == "tests-run" else "build",
+            "needs": [{"readiness": item["key"]}], "environment": {"network": "none"}, "steps": steps,
+            "outputs": consumer.get("outputs") or [f"{out}/{o['path'] if isinstance(o, dict) else o}" for o in operation.get("outputs") or []],
+            "resources": consumer.get("resources") or task.get("resources") or operation.get("resources") or {"cpus": 2, "memory": "2G", "duration": "20m"},
+            "requires": list(operation.get("requires") or []),
+            "expected": f"the task runs through with no network on the prepared inputs, at the level {item['level']}"}})
+    return {"schema": batch.MANIFEST_SCHEMA, "batch": request["batch"], "title": request.get("title") or f"The tasks of the setup {request['batch']}",
+            "created": request["created"], "submitted": {"by": request.get("askedBy") or "a setup request"},
+            "template": {"labels": {"setup": [request["batch"]]}}, "rows": rows}
+
+
+# ---------------------------------------------------------------------------------------------------- the record
+
+def receipt_of(key: str, entry: dict | None, view: dict) -> dict | None:
+    """A request's receipt: in this working copy, else as its resolution job wrote it wherever that is recorded,
+    else in this machine's store."""
+    here = ROOT / readiness.FOLDER / "receipts" / f"{key}.json"
+    try:
+        return json.loads(here.read_text())
+    except (OSError, ValueError):
+        pass
+    jobs = {job["id"]: job for job in view["jobs"]}
+    for resolver in reversed((entry or {}).get("resolvers") or []):
+        raw, _ = output_of(jobs.get(resolver), f"{readiness.FOLDER}/receipts/{key}.json")
+        if raw is not None:
+            return json.loads(raw)
+    try:
+        import pipeline as runner
+        return readiness.Store(os.environ.get("ITL_READINESS_STORE") or runner.load_config()["runner"]["readiness_dir"]).receipt(key)
+    except Exception:  # noqa: BLE001  (a machine with no store has no receipt there)
+        return None
+
+
+def record(request: dict, request_path: str, lock: dict | None, view: dict, judgments: list[dict]) -> dict:
+    """The setup record: the five sections, from the request, the lock, the queue's view and the receipts."""
+    folder = folder_of(request)
+    asked, ready, withheld, may, may_not = [], [], [], [], []
+    for case in request["cases"]:
+        for task in case.get("tasks") or []:
+            asked.append({"case": case["case"], "source": case["source"], **({"pullRequest": case["pullRequest"]} if case.get("pullRequest") else {}),
+                          "revisions": case.get("revisions") or {}, "task": task["name"], "level": task["level"],
+                          **{k: task[k] for k in ("missing", "askedBy") if task.get(k)}})
+        if case.get("released"):
+            asked.append({"case": case["case"], "source": case["source"], "revisions": case.get("revisions") or {}, "task": "released inputs",
+                          "candidates": [c["coordinates"] for c in case["released"]["candidates"]]})
+    if lock is None or lock.get("state") != "pinned":
+        withheld.append({"what": "the pin", "why": "; ".join((lock or {}).get("problems") or ["no input lock has been composed: the pin job has not finished"])})
+        may_not.append("Nothing of this setup: its inputs are not pinned.")
+    else:
+        requests = {r["key"]: r for r in view.get("readiness") or []}
+        consumers = batch_rows(request["batch"], view)
+        for item in planned(request, lock):
+            entry = requests.get(item["key"])
+            receipt = receipt_of(item["key"], entry, view)
+            consumer = consumers.get(item["row"]) or {}
+            where = {"case": item["case"], "task": item["task"], "level": item["level"], "key": item["key"],
+                     "operation": f"{readiness.FOLDER}/{item['key']}.json",
+                     **({"job": {"id": consumer["id"], "state": consumer.get("state"), "status": (consumer.get("result") or {}).get("status")}} if consumer.get("id") else {})}
+            if receipt and receipt.get("state") == "ready":
+                last = (receipt.get("rounds") or [{}])[-1]
+                tests = (last.get("tests") or {}).get("executed")
+                ready.append({**where, "receipt": f"{readiness.FOLDER}/receipts/{item['key']}.json", "starts": receipt.get("starts") or {"offline": len(receipt.get("rounds") or [])},
+                              "fetch": receipt.get("fetch"), **({"testsExecuted": tests} if tests is not None else {}),
+                              "lock": (receipt.get("lock") or item["operation"]["lock"])["entries"], "bundle": (receipt.get("bundle") or {}).get("digest"),
+                              **({"replaced": receipt["replaced"]} if receipt.get("replaced") else {}), **({"warnings": receipt["warnings"]} if receipt.get("warnings") else {})})
+                may.append(f"{item['case']} {item['task']}: ready at `{item['level']}` by receipt `{item['key'][:12]}`: the task ran through with no network on the base "
+                           "and the bundle the receipt names" + (f", and {tests} test(s) executed" if tests is not None else "") + ".")
+                for warning in receipt.get("warnings") or []:
+                    may_not.append(f"{item['case']} {item['task']}: {warning}")
+            elif receipt:
+                withheld.append({**where, "stage": receipt.get("stage"), "outcome": receipt.get("outcome"), "why": receipt.get("why"),
+                                 **({"asked": receipt["asked"]} if receipt.get("asked") else {})})
+                may_not.append(f"{item['case']} {item['task']}: no readiness at `{item['level']}` (withheld at the {receipt.get('stage')} stage, {receipt.get('outcome')}).")
+            else:
+                state = (entry or {}).get("state") or ("not asked for yet: its job is not submitted" if not consumer.get("id") else "not resolved yet")
+                withheld.append({**where, "stage": None, "outcome": None, "why": f"{state}" + (f": {entry['why']}" if (entry or {}).get("why") else "")})
+                may_not.append(f"{item['case']} {item['task']}: no readiness yet ({state}).")
+        for entry in lock["entries"]:
+            if entry["kind"] == "released-input":
+                ready.append({"case": entry["case"], "task": "released inputs", "level": "released-input", "lockEntry": entry["id"],
+                              "coordinates": entry["coordinates"], "evidence": {k: entry["evidence"][k] for k in ("revision", "matched", "of")}})
+                may.append(f"{entry['case']}: the release `{entry['coordinates']}` as a released input: {entry['evidence']['matched']} of {entry['evidence']['of']} "
+                           f"changed main source file(s) of the revision are in its sources artifact byte for byte. It supports {entry['supports']}.")
+                may_not.append(f"{entry['case']}: its released-input setup is not {entry['doesNotSupport']}.")
+            elif entry["kind"] in ("revision", "tag"):
+                state = (entry.get("signature") or {}).get("state")
+                what = f"revision `{entry['commit']}`" if entry["kind"] == "revision" else f"tag `{entry['tag']}`"
+                if state == "verified":
+                    may.append(f"{what} of {entry['source']}: in the mirror, and its signature verifies ({entry['signature'].get('signer') or entry['signature'].get('key')}).")
+                elif state in ("missing", "not-checked"):
+                    may_not.append(f"{what} of {entry['source']} is pinned by its id alone: its signature is " +
+                                   ("missing." if state == "missing" else f"not checked ({entry['signature'].get('why')}" +
+                                    (f"; key `{entry['signature']['key']}`" if entry["signature"].get("key") else "") + ")."))
+            elif entry["kind"] in FILES and entry.get("pinnedBy") == ["the file this machine holds, and nothing beside it"]:
+                may_not.append(f"`{entry['id']}` is pinned by the digest of the file this machine holds: no publisher's checksum and no build confirms it.")
+        for source in lock.get("from") or []:
+            if source["row"].startswith("released-") and source.get("matched") != "matched":
+                withheld.append({"case": source["row"].removeprefix("released-"), "task": "released inputs", "stage": "match", "outcome": source.get("matched") or source.get("state"),
+                                 "why": "no candidate release holds every changed file of the revision" if source.get("matched") else "its job has written nothing yet"})
+    for proposal in request.get("replacements") or []:
+        judgments = [*judgments, {"by": request.get("askedBy") or "the request", "what": f"proposes {proposal['standIn']} as the stand-in for {proposal['dead']}, which is gone",
+                                  "why": proposal["evidence"], "rely": "may-not",
+                                  "note": "a proposal: only a person adds it (`python3 jobs/pipeline.py sources replace DEAD STAND-IN`)"}]
+    for call in judgments:
+        if call.get("rely") in ("may", "may-not"):
+            (may if call["rely"] == "may" else may_not).append(f"{(call['case'] + ': ') if call.get('case') else ''}{call['what']} ({call['by']}: {call['why']})")
+    return {"schema": RECORD, "batch": request["batch"], "request": request_path, "folder": folder, "askedBy": request.get("askedBy"),
+            "lock": {"path": f"{folder}/input-lock.json", "state": (lock or {}).get("state"), "entries": len((lock or {}).get("entries") or [])},
+            "resolveFrom": request.get("resolveFrom") or [],
+            "asked": asked, "ready": ready, "withheld": withheld, "judgments": judgments, "rely": {"may": may, "mayNot": may_not}}
+
+
+def render(document: dict) -> str:
+    """The record as a page's section: `## Setup record` and its five headings, each with something under it."""
+    def lines(rows: list[str]) -> str:
+        return "\n".join(f"- {row}" for row in rows) if rows else "Nothing."
+
+    revisions = lambda r: ", ".join(f"{side} `{commit}`" for side, commit in (r.get("revisions") or {}).items())          # noqa: E731
+    asked = [f"{r['case']}: {r['task']}" + (f" at `{r['level']}`" if r.get("level") else "") + (f" ({revisions(r)})" if r.get("revisions") else "")
+             + (f", {r['pullRequest']}" if r.get("pullRequest") else "") + (f". Asked by {r['askedBy']}" if r.get("askedBy") else "")
+             + (f", for want of: {r['missing']}" if r.get("missing") else "") for r in document["asked"]]
+    asked.append("Resolved from, in order: " + (", ".join(f"`{u}`" for u in document["resolveFrom"]) or "nothing: the base alone") + ".")
+    asked.append(f"The request is `{document['request']}`" + (f", asked by {document['askedBy']}" if document.get("askedBy") else "") +
+                 f"; the input lock is `{document['lock']['path']}` ({document['lock']['state'] or 'not composed'}, {document['lock']['entries']} entries).")
+    ready = []
+    for r in document["ready"]:
+        if r["level"] == "released-input":
+            ready.append(f"{r['case']}: released input `{r['coordinates']}` ({r['evidence']['matched']} of {r['evidence']['of']} changed files matched by blob id; lock entry `{r['lockEntry']}`).")
+            continue
+        starts = r.get("starts") or {}
+        ready.append(f"{r['case']}: {r['task']} at `{r['level']}`, by receipt `{r['receipt']}`"
+                     + (f" ({starts.get('fetchRun', 0)} fetch run and {starts.get('offline', 0)} offline run(s)" +
+                        (f", {r['testsExecuted']} test(s) executed" if "testsExecuted" in r else "") + ")")
+                     + f". Lock entries: {', '.join(f'`{e}`' for e in r['lock'])}."
+                     + (f" Job `{r['job']['id']}`: {r['job']['status'] or r['job']['state']}." if r.get("job") else ""))
+    withheld = [(f"{r['case']}: {r['task']}" + (f" at `{r['level']}`" if r.get("level") else "") if r.get("case") else r["what"])
+                + (f": withheld at the {r['stage']} stage ({r['outcome']})" if r.get("stage") else "") + f": {r['why']}"
+                + (f" Asked: `{r['asked']}`." if r.get("asked") else "") for r in document["withheld"]]
+    calls = [f"{(c['case'] + ': ') if c.get('case') else ''}{c['what']} By {c['by']}: {c['why']}" + (f" ({c['note']})" if c.get("note") else "") for c in document["judgments"]]
+    rely = "**May rely on:**\n\n" + lines(document["rely"]["may"]) + "\n\n**May not rely on:**\n\n" + lines(document["rely"]["mayNot"])
+    bodies = {"asked": lines(asked), "ready": lines(ready), "withheld": lines(withheld), "judgments": lines(calls), "rely": rely}
+    return HEADING + "\n\n" + f"Written by `jobs/setup.py record` from `{document['request']}`, its input lock and its receipts: write it again rather than edit it.\n\n" + \
+        "\n\n".join(f"### {title}\n\n{bodies[name]}" for name, title in SECTIONS) + "\n"
+
+
+def sections(text: str) -> dict | None:
+    """The five sections of a page's setup record, by name, or None when the page has no such record. A section
+    that is not there is absent from the answer: a reader says which."""
+    m = re.search(rf"^{re.escape(HEADING)}[ \t]*$(.*?)(?=^#{{1,2}} |\Z)", text, flags=re.M | re.S)
+    if not m:
+        return None
+    found = {}
+    for name, title in SECTIONS:
+        body = re.search(rf"^### {re.escape(title)}[ \t]*$(.*?)(?=^#{{1,3}} |\Z)", m.group(1), flags=re.M | re.S)
+        if body and body.group(1).strip():
+            found[name] = body.group(1).strip()
+    return found
+
+
+def into_page(text: str, section: str) -> str:
+    m = re.search(rf"^{re.escape(HEADING)}[ \t]*$.*?(?=^#{{1,2}} |\Z)", text, flags=re.M | re.S)
+    return text.replace(m.group(0), section + ("\n" if m.end() < len(text) else ""), 1) if m else text.rstrip() + "\n\n" + section
+
+
+# ----------------------------------------------------------------------------------------------------- commands
+
+def cmd_check(args) -> int:
+    request = load(args.request)
+    folder = folder_of(request)
+    print(json.dumps({"batch": request["batch"], "folder": folder, "cases": len(request["cases"]),
+                      "tasks": [f"{c['case']}-{t['name']} ({t['level']})" for c in request["cases"] for t in c.get("tasks") or []],
+                      "released": [c["case"] for c in request["cases"] if c.get("released")],
+                      "resolveFrom": request.get("resolveFrom") or [], "tools": [t["id"] for t in request.get("tools") or []],
+                      "writes": [f"{folder}/pin.manifest.json", f"{folder}/pins.json (the pin job)", f"{folder}/input-lock.json",
+                                 f"{folder}/tasks.manifest.json", f"{readiness.FOLDER}/KEY.json (an operation a task)", f"{folder}/setup-record.json",
+                                 f"{folder}/setup-record.md"]}, indent=1))
+    return 0
+
+
+def cmd_pin(args) -> int:
+    request = load(args.request)
+    if args.run:
+        if not args.out:
+            raise Problem("pin --run: name where the pins are written (--out)")
+        with tempfile.TemporaryDirectory(prefix="setup-pin-") as scratch:
+            document = pin(request, Path(scratch))
+        write_json(Path(args.out), document)
+        print(f"{document['state']}: {len(document['entries'])} entries" + "".join(f"\n  blocked: {p}" for p in document["problems"]))
+        return 0 if document["state"] == "pinned" else 1
+    target = ROOT / folder_of(request) / "pin.manifest.json"
+    write_json(target, pin_manifest(request, rel(args.request)))
+    print(json.dumps({"manifest": rel(target), "batch": f"{request['batch']}-pin",
+                      "next": [f"python3 jobs/pipeline.py submit --manifest {rel(target)}", "commit the request, the manifest, the jobs and the batch's map, "
+                               "with (verification pending)", f"python3 jobs/pipeline.py wait --batch {request['batch']}-pin   (as a background task)",
+                               f"python3 jobs/setup.py lock {rel(args.request)}"]}, indent=1))
+    return 0
+
+
+def cmd_released(args) -> int:
+    request = load(args.request)
+    if not args.run or not args.out or not args.case:
+        raise Problem("released: the step of a released-input job: --case C --run --out FILE (`setup.py pin` writes the job)")
+    with tempfile.TemporaryDirectory(prefix="setup-released-") as scratch:
+        document = released(request, args.case, Path(scratch))
+    write_json(Path(args.out), document)
+    print(f"{document['state']}: " + "; ".join(f"{c['coordinates']} {c.get('state')} ({c['matched']} of {c['of']})" for c in document["candidates"]))
+    return 0 if document["state"] == "matched" else 1
+
+
+def cmd_lock(args) -> int:
+    request = load(args.request)
+    lock = compose_lock(request, rel(args.request), queue_view())
+    wrong = lock_problems(lock)
+    if wrong:
+        raise Problem("the lock composed from the jobs' outputs is not one, and is not written:\n  " + "\n  ".join(wrong))
+    target = ROOT / folder_of(request) / "input-lock.json"
+    write_json(target, lock)
+    print(json.dumps({"lock": rel(target), "state": lock["state"], "entries": len(lock["entries"]), "problems": lock["problems"],
+                      "from": lock["from"], "next": [f"python3 jobs/setup.py tasks {rel(args.request)}"] if lock["state"] == "pinned" else
+                      ["the pin is blocked: put right what `problems` names, and submit the pin's manifest again"]}, indent=1))
+    return 0 if lock["state"] == "pinned" else 1
+
+
+def cmd_tasks(args) -> int:
+    request = load(args.request)
+    plan = planned(request, read_lock(request))
+    if not plan:
+        raise Problem("the request names no task to make ready")
+    for item in plan:
+        target = ROOT / readiness.FOLDER / f"{item['key']}.json"
+        if not target.exists():                       # the same key is the same request: the first file stays
+            write_json(target, item["operation"])
+    target = ROOT / folder_of(request) / "tasks.manifest.json"
+    write_json(target, tasks_manifest(request, rel(args.request), plan))
+    print(json.dumps({"manifest": rel(target), "batch": request["batch"],
+                      "tasks": [{"row": i["row"], "level": i["level"], "key": i["key"], "operation": f"{readiness.FOLDER}/{i['key']}.json"} for i in plan],
+                      "next": [f"python3 jobs/pipeline.py submit --manifest {rel(target)}", f"commit {readiness.FOLDER}, the manifest, the jobs and the batch's map, "
+                               "with (verification pending): whoever keeps the queue admits a resolution job for each operation",
+                               f"python3 jobs/pipeline.py wait --batch {request['batch']}   (as a background task)", f"python3 jobs/setup.py record {rel(args.request)}",
+                               "a job of your own that needs one of these: python3 jobs/pipeline.py submit ... --needs-readiness OPERATION"]}, indent=1))
+    return 0
+
+
+def cmd_add(args) -> int:
+    """One more task for a case, asked mid-proof: the case, the task, and what the agent is missing."""
+    path = Path(args.request)
+    request = load(path)
+    case = next((c for c in request["cases"] if c["case"] == args.case), None)
+    if case is None:
+        raise Problem(f"the request has no case {args.case!r}: its cases are {', '.join(c['case'] for c in request['cases'])}")
+    try:
+        task = json.loads(Path(args.task).read_text() if not args.task.lstrip().startswith("{") else args.task)
+    except (OSError, ValueError) as e:
+        raise Problem(f"--task: not a task: {e}")
+    task = {**task, "missing": args.missing, "askedBy": args.by}
+    changed = {**request, "cases": [{**c, "tasks": [t for t in c.get("tasks") or [] if t.get("name") != task.get("name")] + [task]} if c is case else c
+                                    for c in request["cases"]]}
+    wrong = problems(changed)
+    if wrong:
+        raise Problem("with that task the request is not one:\n  " + "\n  ".join(wrong))
+    write_json(path, changed)
+    print(json.dumps({"request": rel(path), "case": args.case, "task": task["name"], "next": [f"python3 jobs/setup.py tasks {rel(path)}"]}, indent=1))
+    return 0
+
+
+def read_judgments(request: dict) -> list[dict]:
+    try:
+        return list(json.loads((ROOT / folder_of(request) / "judgments.json").read_text()))
+    except (OSError, ValueError):
+        return []
+
+
+def cmd_judge(args) -> int:
+    request = load(args.request)
+    target = ROOT / folder_of(request) / "judgments.json"
+    call = {"by": args.by, "what": args.what, "why": args.why, **({"case": args.case} if args.case else {}), **({"rely": args.rely} if args.rely else {}), "at": now()}
+    write_json(target, [*read_judgments(request), call])
+    print(json.dumps({"judgments": rel(target), "recorded": call}, indent=1))
+    return 0
+
+
+def cmd_record(args) -> int:
+    request = load(args.request)
+    try:
+        lock = json.loads((ROOT / folder_of(request) / "input-lock.json").read_text())
+    except (OSError, ValueError):
+        lock = None
+    document = record(request, rel(args.request), lock, queue_view(), read_judgments(request))
+    folder = ROOT / folder_of(request)
+    write_json(folder / "setup-record.json", document)
+    section = render(document)
+    (folder / "setup-record.md").write_text(f"# Setup record of {request['batch']}\n\n{section}")
+    wrote = [rel(folder / "setup-record.json"), rel(folder / "setup-record.md")]
+    if args.into:
+        page = Path(args.into)
+        page.write_text(into_page(page.read_text() if page.is_file() else f"# Setup of {request['batch']}\n", section))
+        wrote.append(rel(page))
+    print(json.dumps({"record": wrote, "asked": len(document["asked"]), "ready": len(document["ready"]), "withheld": len(document["withheld"]),
+                      "judgments": len(document["judgments"])}, indent=1))
+    return 0
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    sub = parser.add_subparsers(dest="command", required=True)
+    for name, func, about in (("check", cmd_check, "what the request asks for, and what is wrong with it"),
+                              ("pin", cmd_pin, "write the manifest of the pin job; with --run, the pin job's own step"),
+                              ("released", cmd_released, "a released-input job's step"),
+                              ("lock", cmd_lock, "compose the input lock from what the pin job and the released-input jobs wrote"),
+                              ("tasks", cmd_tasks, "from the lock: a readiness operation a task, and the manifest of their jobs"),
+                              ("add", cmd_add, "one more task for a case, asked mid-proof"),
+                              ("judge", cmd_judge, "record a judgment call, for the setup record"),
+                              ("record", cmd_record, "write the setup record from the lock and the receipts")):
+        p = sub.add_parser(name, help=about)
+        p.add_argument("request", help="the setup request (itl-setup-request/v1)")
+        p.set_defaults(func=func)
+        if name in ("pin", "released"):
+            p.add_argument("--run", action="store_true", help="do the job's work: only a job's step says this")
+            p.add_argument("--out", help="with --run: where the result is written")
+        if name in ("released", "add", "judge"):
+            p.add_argument("--case", required=name == "add")
+        if name == "add":
+            p.add_argument("--task", required=True, help="the task, as a file or as JSON: {\"name\", \"level\", \"steps\", \"outputs\", ...}")
+            p.add_argument("--missing", required=True, help="what the agent is missing: what its work stopped for")
+            p.add_argument("--by", required=True, help="who asks (a domain agent, of which run)")
+        if name == "judge":
+            p.add_argument("--by", required=True, help="who made the call")
+            p.add_argument("--what", required=True)
+            p.add_argument("--why", required=True)
+            p.add_argument("--rely", choices=["may", "may-not"], help="whether a domain agent may rely on what it decides")
+        if name == "record":
+            p.add_argument("--into", help="a page whose `## Setup record` section is written (or replaced) as well")
+    args = parser.parse_args(argv)
+    try:
+        return args.func(args)
+    except Problem as e:
+        print(str(e), file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

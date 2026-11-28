@@ -17,7 +17,8 @@ task, profiles, wrapper, toolchain, platform, configuration: anything that makes
 must leave evidence of tests that executed, by `task.tests`), the `base` it is laid over (prepared inputs on the
 runner, with `without`, and `asOf` for everything written after a time, to reconstruct an earlier state of them), where the consumer finds
 the result (`view.env`; `view.walk` names folders a tool walks, laid file by file), the `repositories` a discovered Maven coordinate may come from, the `pinned` inputs it
-declares with their digests (a tool distribution), the `task` (the original task's steps, as the consumer will
+declares with their digests (a tool distribution), the `lock` it was written from (the input lock of a setup and
+the entries of it this operation uses, jobs/setup.py: the receipt repeats it), the `task` (the original task's steps, as the consumer will
 run them), and the `outputs` those must leave. Its key is the digest of all of that but the title and who asked
 (`consumer`, `requestedBy`) and the estimate for the resolution job (`resources`): two cases that need the same
 thing share one resolution, and another toolchain or profile is another key.
@@ -191,6 +192,10 @@ def problems(operation: dict) -> list[str]:
     if not isinstance(reads, list) or not all(whole(r) or with_digest(r) for r in reads):
         found.append("`reads` lists whole paths on the runner that the task reads beside its base (a JDK): each begins with / or ~/, "
                      "alone or as {\"path\", \"sha256\"} with the digest it must have (readiness.py digest PATH prints it)")
+    lock = operation.get("lock")
+    if lock is not None and not (isinstance(lock, dict) and isinstance(lock.get("file"), str) and isinstance(lock.get("entries"), list)
+                                 and all(isinstance(e, str) and e for e in lock["entries"])):
+        found.append("`lock` names the input lock the operation's inputs were pinned in and the entries of it that it uses: {\"file\", \"entries\": [ids]}")
     spec = operation.get("door")
     held = spec.get("held") or [] if isinstance(spec, dict) else []
     if spec is not None and not (isinstance(spec, dict) and set(spec) <= {"tools", "held", "port"} and isinstance(spec.get("tools", []), list)
@@ -1165,6 +1170,10 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                "reads": [], "resolvedBy": {**(by or {}), "host": socket.gethostname()}, "startedAt": now(), "at": None,
                "attempts": [*((earlier or {}).get("attempts") or []),
                             *([{k2: earlier.get(k2) for k2 in ("state", "stage", "outcome", "at", "resolvedBy")}] if earlier else [])]}
+    if operation.get("lock"):
+        # The entries of the input lock the operation's inputs were pinned in (jobs/setup.py): its `reads` and its
+        # `pinned` carry their digests, which are checked here; the receipt names the entries.
+        receipt["lock"] = operation["lock"]
     if earlier and earlier.get("state") == "ready" and not store.verify(k):
         return {**earlier, "reused": True}       # already certified, and its bundle is what it was: nothing to do
     staging = store.root / "staging" / f"{k[:16]}-{secrets.token_hex(4)}"
@@ -1309,6 +1318,9 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                     rows = [json.loads(line) for line in (work / f"door-{n}.jsonl").read_text().splitlines() if line.strip()]
                 except (OSError, ValueError):
                     rows = []
+                # Each step runs behind a closed door of its own, which decides a path once: a path two steps asked
+                # for is one path here, as it is in the fetch run, whose one door serves every step.
+                rows = list({row["path"]: row for row in rows}.values())
                 missed = [row["path"] for row in rows if row.get("status") == 404]
                 entry["door"] = {"paths": len(rows), "held": sum(r.get("from") == "held" for r in rows), "staged": sum(r.get("from") == "staged" for r in rows),
                                  "notFound": len(missed)}

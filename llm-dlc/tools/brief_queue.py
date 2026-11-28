@@ -628,9 +628,9 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
         source = str(Path(entry["source"]).expanduser())
         out = run_tool(root, "notes", run, "--to", source)
         log(root, "notes", entry["name"], changed=out.get("changed", []))
-        commit(root, [entry["copy"], LOG], f"Put the setup notes of {entry['name']} into its brief",
-               f"The setup run {run} ended its record with a 'Setup Agent Notes' section, and brief_queue.py put it into "
-               f"{entry['copy']} and {entry['source']}, for the domain agent.")
+        commit(root, [entry["copy"], LOG], f"Put the setup record of {entry['name']} into its brief",
+               f"The setup run {run} left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed "
+               f"sections), and brief_queue.py put it into {entry['copy']} and {entry['source']}, for the domain agent.")
         return None
     if name == "checkpoint":
         entry["checkpoint"] = checkpoint(root)["checkpoint"]

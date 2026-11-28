@@ -320,12 +320,15 @@ in files (`llm-dlc/loop-summaries/single-NAME/`), so another session can take a 
   and `start NAME` on a run that has ended continues its session, the first cycle taking the continue message as
   it stands (or a new `--prompt` of the user's). `cycles NAME +N` changes the count, as typed in a loop's terminal.
 - **A setup phase** (`--setup`; `single_run.py setup NAME --brief FILE`). Before a brief's domain run, a setup agent
-  (Claude Opus 5.5 at high effort) does only the mechanical setup. It fetches the pinned sources, both sides'
-  dependencies, the build tools and JDKs into `~/.cache/in-the-loop/`, verifies hashes and signatures, builds the
-  original artifacts, and checks the original regressions. Its texts are
+  (Claude Opus 5.5 at high effort) does only the setup, through the `/run-setup` skill
+  ([`jobs/README.md`](../jobs/README.md#setup-as-a-tool)): it writes one request for what the brief needs (the
+  pinned sources, each task with the level it must be ready at, the build tools and JDKs, where to resolve from),
+  and the skill's jobs pin, fetch, verify and build it. The agent fetches and builds nothing in its own session;
+  it makes and records the judgment calls. Its texts are
   [`loops/setup-agent-template.md`](loops/setup-agent-template.md)'s, with the brief and the record filled in.
-  Its record ends with a `## Setup Agent Notes` section for the domain agent, which `single_run.py notes NAME`
-  puts into the brief (and with `--to FILE`, into another copy of it), in place of a section already there.
+  Its record holds a `## Setup record` section for the domain agent, in five fixed sections, written by
+  `jobs/setup.py record`; `single_run.py notes NAME` puts it into the brief (and with `--to FILE`, into another
+  copy of it), in place of a section already there, and refuses a record that lacks one of the five.
   The watcher stops it if it drifts into claims, examples or library code. The first one (2026-11-22, the Spring and
   Java data brief) took two cycles, and the domain agent then scored the whole brief in its first cycle without
   fetching anything.

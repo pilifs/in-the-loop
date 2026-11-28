@@ -8,8 +8,10 @@ watcher keeps the queue itself, at each look of `wait` (single_run.py wait, coll
     working copy;
   - `start_runner` starts the runner (pipeline.py run, no model) when jobs this machine can run wait and none is at
     work, and announces a job that came while one was;
-  - `tend` does both, and returns only what the watcher has to hear of: results that came back, with the ones to
-    triage, or a runner it started.
+  - `admit` admits a resolution job for each readiness request nothing answers, by a commit; a request only the
+    user can answer (a source to allow) is relayed once, and holds nothing else back;
+  - `tend` does all three, and returns only what the watcher has to hear of: results that came back, with the
+    ones to triage, a request it admitted or relayed, or a runner it started.
 
 Until 2026-11-27 this was part of the controllers of two retired workflows, and a verification loop (a Sonnet
 session for each run of the queue) could keep the queue in the watcher's place (llm-dlc/retired.md).
@@ -208,4 +210,17 @@ def tend(run: Run) -> dict | None:
         admitted = admit(run, status)
     except Problem as e:
         return {"kind": "attention", "what": f"a readiness request could not be admitted: {e}", "note": "read why and tell the user"}
+    if admitted and admitted["kind"] == "attention":
+        # A request nobody here can answer (a source the user has to allow) is said once, and is no reason to leave
+        # the rest of the queue waiting: the runner is started for the other jobs all the same. Until 2026-11-28 the
+        # relay came back at every look and nothing behind it started (review finding C6).
+        # Not for the jobs that wait on that answer alone: a runner can do nothing for them, and would be started again at every look.
+        held = {job for request in status.get("readiness") or [] if request.get("unanswered") for job in request.get("wantedBy") or []}
+        started = start_runner(run, status) if [job for job in in_state(status, *CAN_START) if job not in held] else None
+        if run.read().get("unansweredSaid") == admitted["what"]:
+            return started
+        run.update(unansweredSaid=admitted["what"])
+        return {**admitted, **({"started": started, "note": f"{admitted['note']}. Meanwhile: {started['note']}"} if started else {})}
+    if run.read().get("unansweredSaid"):
+        run.update(unansweredSaid=None)       # answered, admitted or withdrawn: a later one that waits is said again
     return admitted or start_runner(run, status)

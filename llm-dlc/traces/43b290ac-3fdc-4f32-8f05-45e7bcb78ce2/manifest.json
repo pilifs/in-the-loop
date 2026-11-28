@@ -12,29 +12,29 @@
     "claude-fable-5-2"
   ],
   "started": "2026-11-27T15:13:41.381Z",
-  "ended": "2026-11-28T18:16:26.978Z",
-  "duration_seconds": 97366,
+  "ended": "2026-11-28T18:32:14.413Z",
+  "duration_seconds": 98313,
   "stats": {
     "turns": 51,
-    "api_calls": 1439,
-    "tool_calls": 1533,
-    "tool_errors": 19,
+    "api_calls": 1487,
+    "tool_calls": 1581,
+    "tool_errors": 20,
     "compactions": 10,
     "peak_context_tokens": 567323,
     "usage": {
-      "input_tokens": 2916,
-      "output_tokens": 2508176,
-      "cache_read_input_tokens": 443685472,
-      "cache_creation_input_tokens": 5203159
+      "input_tokens": 3012,
+      "output_tokens": 2576322,
+      "cache_read_input_tokens": 461074965,
+      "cache_creation_input_tokens": 5319511
     }
   },
   "tools": {
-    "Bash": 1323,
+    "Bash": 1368,
     "Read": 108,
-    "Write": 52,
+    "Write": 54,
     "Edit": 26,
     "AskUserQuestion": 7,
-    "Agent": 3,
+    "Agent": 4,
     "ToolSearch": 3,
     "mcp__chrome-devtools__take_screenshot": 3,
     "mcp__chrome-devtools__evaluate_script": 2,
@@ -46,6 +46,7 @@
     "mcp__chrome-devtools__new_page": 1
   },
   "files_touched": [
+    ".claude/skills/orchestrate-run/setup.md",
     "ARCHITECTURE.md",
     "README.md",
     "examples/tools/observe.py",
@@ -71,6 +72,7 @@
     "jobs/test_workloads.py",
     "llm-dlc/loops/brief-generation-template.md",
     "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md",
+    "llm-dlc/loops/setup-agent-template.md",
     "llm-dlc/retired.md",
     "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/feature-loop.sh",
@@ -245,26 +247,53 @@
     {
       "index": 10,
       "started": "2026-11-28T17:50:54.281Z",
-      "ended": "2026-11-28T18:16:26.978Z",
+      "ended": "2026-11-28T18:32:14.413Z",
       "turns": 1,
-      "api_calls": 87,
+      "api_calls": 135,
       "usage": {
-        "input_tokens": 174,
-        "output_tokens": 140198,
-        "cache_read_input_tokens": 14463024,
-        "cache_creation_input_tokens": 293195
+        "input_tokens": 270,
+        "output_tokens": 208344,
+        "cache_read_input_tokens": 31852517,
+        "cache_creation_input_tokens": 409547
       },
-      "peak_context_tokens": 305034
+      "peak_context_tokens": 421386
     }
   ],
   "log": {
-    "sha256": "2b6e9fe83f00de6d736aada3cbb22e6467eee02c1cec83c72095c15a17d06050",
-    "bytes": 40749821,
-    "lines": 15110,
-    "gzip_bytes": 7387622,
-    "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/2b6e9fe83f00de6d736aada3cbb22e6467eee02c1cec83c72095c15a17d06050.jsonl.gz"
+    "sha256": "3cd2e08fd2aebb995c2519413a347274e99eb386f67cac37541a30b78e9240ac",
+    "bytes": 41744110,
+    "lines": 15587,
+    "gzip_bytes": 7509841,
+    "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/3cd2e08fd2aebb995c2519413a347274e99eb386f67cac37541a30b78e9240ac.jsonl.gz"
   },
   "subagents": [
+    {
+      "agent": "agent-a08c1164a6aba58b0",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 11,
+        "tool_calls": 15,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 135351,
+        "usage": {
+          "input_tokens": 22,
+          "output_tokens": 27702,
+          "cache_read_input_tokens": 798595,
+          "cache_creation_input_tokens": 135349
+        }
+      },
+      "log": {
+        "sha256": "9b795ffd41b7145486cc5928756ccc88300a7662000aec5fa31d079c1a284498",
+        "bytes": 594565,
+        "lines": 81,
+        "gzip_bytes": 166485,
+        "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/9b795ffd41b7145486cc5928756ccc88300a7662000aec5fa31d079c1a284498.jsonl.gz"
+      }
+    },
     {
       "agent": "agent-a27834465a57dde85",
       "models": [
@@ -789,20 +818,20 @@
       "log_sha256": "a0c4cdf0f085522aec18c382e7977554715d55d8561bdcdd1aeb189d8d75e1b1"
     },
     {
-      "change_id": "wuwrnqqvtyntpxqvrvuwkpwynxtzqwvp",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "2b6e9fe83f00de6d736aada3cbb22e6467eee02c1cec83c72095c15a17d06050"
-    },
-    {
       "change_id": "kqpsoykvnwslvwwunkqllurzrzqzvqso",
       "commit_id": null,
       "immutable": false,
       "summary": "Let a person approve a stand-in for a repository that is gone, and say that a Gradle step needs its test reports",
       "body": "A historical build names repositories that have moved or closed. `python3 jobs/pipeline.py sources replace DEAD STAND-IN [--reason WHY]` records a stand-in for one, in the same file as the sources a person allowed (fetch-sources.json, under `replaced`) and under the same rule: it is refused from an agent's session, one repository has one stand-in, and a stand-in outside the machine is allowed as a source with it. The runner's settings carry the stand-ins, a resolution job is handed them (ITL_FETCH_REPLACE, which the resolver and the door already read), and a request whose only obstacle was the dead repository is then admitted. `sources` lists them. A stand-in that is a mirror on this machine needs no entry, since an operation names it under its repositories.\n\nThe README of the jobs now says what review finding C8 left open: Gradle prints its test summary line only when a test failed, so a Gradle step's promise of tests needs --test-reports, and a unit test pins that reading of a passing run's log. ARCHITECTURE.md says who decides what a machine fetches from.\n\nVerified: a new test in jobs/test_delayed_setup.py takes a request whose operation names a repository that is gone from waiting (the source is listed as asked for, no resolution admitted, the agent's own attempt to approve refused with nothing recorded) to ready through the stand-in, with the receipt naming which stood in and every file's source the stand-in's; the tests the change selects passed, 37 of 37 files.",
       "log_sha256": "2b6e9fe83f00de6d736aada3cbb22e6467eee02c1cec83c72095c15a17d06050"
+    },
+    {
+      "change_id": "tmnmorysnumzoxmlnttlmylnrlzuroxw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Make setup a tool: a /run-setup skill, a pin job with an input lock, and a setup record in five sections",
+      "body": "A setup was a session's own work: a setup agent cloned, fetched and built in its shell and wrote free notes (VF-070, VF-072 item 6). It is now a request, a few jobs and three records. jobs/setup.py, the command behind the new /run-setup skill, writes the manifests of a pin job and of one job a task, composes the input lock from what the pin job found, writes one readiness operation a task from the lock, and writes the setup record from the lock and the receipts, always in the same five sections (what was asked; what is ready, at which level, by which receipt; what was withheld and why; the judgment calls and by whom; what a domain agent may and may not rely on). It fetches, clones and builds nothing when a session runs it, and starts no session or run, so a working agent may use it in Claude Code and in Codex (the skill's agents/openai.yaml says so, and the parity check of agent_client.py passes with it listed). A domain agent mid-proof adds a task to the same request, with what it is missing; a task already ready is the same request and is not asked for again.\n\nThe pin job checks that each revision is in the machine's mirror by its commit id (a mirror the machine lacks is cloned from a source it allows, under the fetcher's rule), verifies signatures of commits, tags and released JARs with gpgv or ssh-keygen against the keys a batch's setup retained and no others (one that fails blocks the pin; a missing one and one whose key is not held are recorded), and pins each tool distribution by its digest, with who says it. A wrapper whose distribution the build does not pin is pinned there and reaches the task as a pinned input, which closes the open part of review finding B7. A JDK or other folder is pinned by its tree's digest, which the operation's reads then carry. The lock has a schema (jobs/schema/input-lock.schema.json); an operation names the lock entries it uses and its receipt repeats them. A released-input job matches a case's changed main source files against the sources artifacts of a candidate release by git blob id, and the record says such a setup is not a build of the revision.\n\nsingle_run.py notes now reads the record's section and refuses one that lacks any of its five sections (the older free-form notes are still read from an older record); the setup agent's template and the /orchestrate-run setup page are rewritten around the skill: one request for the batch, no inline fetch or build, judgment calls recorded with their reason. Review finding C6's last part is fixed in the queue keeper: a request only the user can answer (a source to allow) was relayed at every look and kept the runner from being started for every other job; it is now said once, the other jobs get their runner, and none is started for the jobs that wait on that answer alone. A closed door's paths are counted once across a task's steps, as the fetch run's are (S48's record said 3,763 for the 2,008 paths of both steps).\n\nVerified: jobs/test_setup.py (15 tests: the request and its problems, an operation written from a lock, the lock against its schema, the record's sections, pins and both kinds of signature on a made-up git repository including a commit changed after it was signed, a mirror cloned from a repository on loopback and refused from a source not allowed, released inputs across two modules, and one request through the pipeline in a throwaway repository from pin job to record with a mid-proof ask for the same case, during which no command but the jobs fetched anything); new tests of the notes step and of the keeper that fail before their fixes; the tests the change selects, 35 of 35 files, and after two late edits the setup, door, delayed-setup, readiness and brief-queue tests again. The flaky test of verification/test_pipeline.py did not show: twenty runs of the file on a snapshot of this line, 53 tests each, all passed, while two gate jobs and other tests ran beside them. Both door gates of the two commits before passed on the watcher's line: the Gradle one 24 of 24 checks, S48 with no copy in its reads 28 of 28.",
+      "log_sha256": "3cd2e08fd2aebb995c2519413a347274e99eb386f67cac37541a30b78e9240ac"
     }
   ],
   "logs": {
@@ -888,6 +917,12 @@
       "bytes": 22709281,
       "lines": 7613,
       "gzip_bytes": 4364399,
+      "url": null
+    },
+    "3cd2e08fd2aebb995c2519413a347274e99eb386f67cac37541a30b78e9240ac": {
+      "bytes": 41744110,
+      "lines": 15587,
+      "gzip_bytes": 7509841,
       "url": null
     },
     "3d8f2fe83a520c64703935c98e2b214597e66b2e91c071e18b44b7868977e4dd": {
@@ -1032,6 +1067,12 @@
       "bytes": 25712106,
       "lines": 9313,
       "gzip_bytes": 4732405,
+      "url": null
+    },
+    "9b795ffd41b7145486cc5928756ccc88300a7662000aec5fa31d079c1a284498": {
+      "bytes": 594565,
+      "lines": 81,
+      "gzip_bytes": 166485,
       "url": null
     },
     "a0c4cdf0f085522aec18c382e7977554715d55d8561bdcdd1aeb189d8d75e1b1": {

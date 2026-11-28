@@ -200,6 +200,39 @@ class KeepingTheQueue(test_landing.Fixture):
         self.assertIn("never add one to the settings yourself", thing["note"])
         self.assertEqual((self.head("description"), list((self.root / "verification").glob("jobs/*resolve*"))), (before, []))   # nothing written, nothing committed
 
+    def test_a_request_that_waits_for_the_user_is_said_once_and_the_other_jobs_get_their_runner_all_the_same(self):
+        """C6, its last part: `resolve` skips a request that asks for a source the machine has not allowed. That is
+        the user's to answer, perhaps hours later, and until then the keeper returned the same relay at every look
+        and never went on to start the runner: every other job in the queue waited with it."""
+        key, source = "ef" * 32, "https://repo.example.org/maven2/"
+        (self.state / "requests").write_text(json.dumps([{"key": key, "unanswered": True, "resolvers": [], "wantedBy": [self.JOB],
+                                                          "sourcesNotAllowed": [source]}]))
+        self.waiting(f"{self.JOB} waiting", f"{self.OTHER} queued")
+        thing = queue_keeping.tend(self.run)
+        self.assertEqual(thing["kind"], "attention", thing)
+        self.assertIn(self.OTHER, thing["started"]["jobs"])        # the job that can run has a runner, whatever waits beside it
+        self.assertIn("tell the user which source", thing["note"])
+        self.assertIn("started the runner", thing["note"])
+        end = time.time() + 20
+        while not (self.state / "ran").exists():
+            self.assertLess(time.time(), end, "the runner was not started for the job that could run")
+            time.sleep(0.1)
+        self.run.update(runner={"pid": os.getpid()})     # a runner still at work
+        self.assertIsNone(queue_keeping.tend(self.run))  # the relay was said: not again at every look
+        # Once the request is answered (allowed, admitted, or withdrawn), a later one that waits is said again.
+        (self.state / "requests").write_text("[]")
+        self.assertIsNone(queue_keeping.tend(self.run))
+        (self.state / "requests").write_text(json.dumps([{"key": key, "unanswered": True, "resolvers": [], "wantedBy": [self.JOB],
+                                                          "sourcesNotAllowed": [source]}]))
+        # And where the job that waits for the user is all there is, no runner is started for it: it could do nothing.
+        self.waiting(f"{self.JOB} waiting")
+        self.run.update(runner={"pid": None})
+        (self.state / "ran").unlink()
+        thing = queue_keeping.tend(self.run)
+        self.assertEqual((thing["kind"], "started" in thing), ("attention", False), thing)
+        self.assertIsNone(queue_keeping.tend(self.run))
+        self.assertFalse((self.state / "ran").exists())
+
     @cost("tool")
     def test_results_an_earlier_collect_wrote_and_nobody_committed_are_committed_and_triaged_at_the_next_look(self):
         # As a collect leaves them when its keeper is stopped before the commit: in the working copy, and staged nowhere.
