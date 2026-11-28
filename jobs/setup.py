@@ -897,7 +897,9 @@ def tasks_manifest(request: dict, request_path: str, plan: list[dict]) -> dict:
             "outputs": consumer.get("outputs") or [f"{out}/{o['path'] if isinstance(o, dict) else o}" for o in operation.get("outputs") or []],
             "resources": consumer.get("resources") or task.get("resources") or operation.get("resources") or {"cpus": 2, "memory": "2G", "duration": "20m"},
             "requires": list(operation.get("requires") or []),
-            "expected": f"the task runs through with no network on the prepared inputs, at the level {item['level']}"}})
+            # A case's own job may have steps that are expected to go on after one failed (a transplant after the two pins).
+            **({"stopOnFailure": consumer["stopOnFailure"]} if "stopOnFailure" in consumer else {}),
+            "expected": consumer.get("expected") or f"the task runs through with no network on the prepared inputs, at the level {item['level']}"}})
     return {"schema": batch.MANIFEST_SCHEMA, "batch": request["batch"], "title": request.get("title") or f"The tasks of the setup {request['batch']}",
             "created": request["created"], "submitted": {"by": request.get("askedBy") or "a setup request"},
             "template": {"labels": {"setup": [request["batch"]]}}, "rows": rows}

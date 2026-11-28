@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-11-27T15:13:41.381Z",
-  "ended": "2026-11-28T18:32:14.413Z",
-  "duration_seconds": 98313,
+  "ended": "2026-11-28T18:40:51.483Z",
+  "duration_seconds": 98830,
   "stats": {
     "turns": 51,
-    "api_calls": 1487,
-    "tool_calls": 1581,
-    "tool_errors": 20,
+    "api_calls": 1506,
+    "tool_calls": 1600,
+    "tool_errors": 22,
     "compactions": 10,
     "peak_context_tokens": 567323,
     "usage": {
-      "input_tokens": 3012,
-      "output_tokens": 2576322,
-      "cache_read_input_tokens": 461074965,
-      "cache_creation_input_tokens": 5319511
+      "input_tokens": 3050,
+      "output_tokens": 2624683,
+      "cache_read_input_tokens": 469588227,
+      "cache_creation_input_tokens": 5382310
     }
   },
   "tools": {
-    "Bash": 1368,
+    "Bash": 1385,
     "Read": 108,
-    "Write": 54,
+    "Write": 56,
     "Edit": 26,
     "AskUserQuestion": 7,
     "Agent": 4,
@@ -88,8 +88,10 @@
     "verification/merged-pr-links/s01-s50/maven-war/readiness_gate.py",
     "verification/merged-pr-links/s01-s50/setup-control/case_task.sh",
     "verification/merged-pr-links/s01-s50/setup-control/gate.py",
+    "verification/merged-pr-links/s01-s50/setup-sample/gate.py",
     "~/.cache/in-the-loop/tmp/orch/advisor-note.md",
     "~/.cache/in-the-loop/tmp/orch/advisor-verify.md",
+    "~/.cache/in-the-loop/tmp/orch/bin/mutate.py",
     "~/.cache/in-the-loop/tmp/orch/gjp/new_tests_graph.txt",
     "~/.cache/in-the-loop/tmp/orch/gjp/new_tests_unit.txt",
     "~/.cache/in-the-loop/tmp/orch/gjp/readiness_patch3.py",
@@ -247,24 +249,24 @@
     {
       "index": 10,
       "started": "2026-11-28T17:50:54.281Z",
-      "ended": "2026-11-28T18:32:14.413Z",
+      "ended": "2026-11-28T18:40:51.483Z",
       "turns": 1,
-      "api_calls": 135,
+      "api_calls": 154,
       "usage": {
-        "input_tokens": 270,
-        "output_tokens": 208344,
-        "cache_read_input_tokens": 31852517,
-        "cache_creation_input_tokens": 409547
+        "input_tokens": 308,
+        "output_tokens": 256705,
+        "cache_read_input_tokens": 40365779,
+        "cache_creation_input_tokens": 472346
       },
-      "peak_context_tokens": 421386
+      "peak_context_tokens": 484185
     }
   ],
   "log": {
-    "sha256": "3cd2e08fd2aebb995c2519413a347274e99eb386f67cac37541a30b78e9240ac",
-    "bytes": 41744110,
-    "lines": 15587,
-    "gzip_bytes": 7509841,
-    "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/3cd2e08fd2aebb995c2519413a347274e99eb386f67cac37541a30b78e9240ac.jsonl.gz"
+    "sha256": "3d1848722d1bc6389b0d57f2f191c95a2c54910701df3fa19247bf41d287fdd5",
+    "bytes": 42214123,
+    "lines": 15799,
+    "gzip_bytes": 7584307,
+    "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/3d1848722d1bc6389b0d57f2f191c95a2c54910701df3fa19247bf41d287fdd5.jsonl.gz"
   },
   "subagents": [
     {
@@ -274,24 +276,24 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 11,
-        "tool_calls": 15,
+        "api_calls": 26,
+        "tool_calls": 31,
         "tool_errors": 0,
         "compactions": 0,
-        "peak_context_tokens": 135351,
+        "peak_context_tokens": 184915,
         "usage": {
-          "input_tokens": 22,
-          "output_tokens": 27702,
-          "cache_read_input_tokens": 798595,
-          "cache_creation_input_tokens": 135349
+          "input_tokens": 52,
+          "output_tokens": 59015,
+          "cache_read_input_tokens": 3187352,
+          "cache_creation_input_tokens": 184913
         }
       },
       "log": {
-        "sha256": "9b795ffd41b7145486cc5928756ccc88300a7662000aec5fa31d079c1a284498",
-        "bytes": 594565,
-        "lines": 81,
-        "gzip_bytes": 166485,
-        "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/9b795ffd41b7145486cc5928756ccc88300a7662000aec5fa31d079c1a284498.jsonl.gz"
+        "sha256": "2ccee91d0231c9301d4b1c15ca5c0f9ee701c628b49d2cc8fbaa7a1bb958189b",
+        "bytes": 814272,
+        "lines": 169,
+        "gzip_bytes": 195241,
+        "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/2ccee91d0231c9301d4b1c15ca5c0f9ee701c628b49d2cc8fbaa7a1bb958189b.jsonl.gz"
       }
     },
     {
@@ -832,6 +834,14 @@
       "summary": "Make setup a tool: a /run-setup skill, a pin job with an input lock, and a setup record in five sections",
       "body": "A setup was a session's own work: a setup agent cloned, fetched and built in its shell and wrote free notes (VF-070, VF-072 item 6). It is now a request, a few jobs and three records. jobs/setup.py, the command behind the new /run-setup skill, writes the manifests of a pin job and of one job a task, composes the input lock from what the pin job found, writes one readiness operation a task from the lock, and writes the setup record from the lock and the receipts, always in the same five sections (what was asked; what is ready, at which level, by which receipt; what was withheld and why; the judgment calls and by whom; what a domain agent may and may not rely on). It fetches, clones and builds nothing when a session runs it, and starts no session or run, so a working agent may use it in Claude Code and in Codex (the skill's agents/openai.yaml says so, and the parity check of agent_client.py passes with it listed). A domain agent mid-proof adds a task to the same request, with what it is missing; a task already ready is the same request and is not asked for again.\n\nThe pin job checks that each revision is in the machine's mirror by its commit id (a mirror the machine lacks is cloned from a source it allows, under the fetcher's rule), verifies signatures of commits, tags and released JARs with gpgv or ssh-keygen against the keys a batch's setup retained and no others (one that fails blocks the pin; a missing one and one whose key is not held are recorded), and pins each tool distribution by its digest, with who says it. A wrapper whose distribution the build does not pin is pinned there and reaches the task as a pinned input, which closes the open part of review finding B7. A JDK or other folder is pinned by its tree's digest, which the operation's reads then carry. The lock has a schema (jobs/schema/input-lock.schema.json); an operation names the lock entries it uses and its receipt repeats them. A released-input job matches a case's changed main source files against the sources artifacts of a candidate release by git blob id, and the record says such a setup is not a build of the revision.\n\nsingle_run.py notes now reads the record's section and refuses one that lacks any of its five sections (the older free-form notes are still read from an older record); the setup agent's template and the /orchestrate-run setup page are rewritten around the skill: one request for the batch, no inline fetch or build, judgment calls recorded with their reason. Review finding C6's last part is fixed in the queue keeper: a request only the user can answer (a source to allow) was relayed at every look and kept the runner from being started for every other job; it is now said once, the other jobs get their runner, and none is started for the jobs that wait on that answer alone. A closed door's paths are counted once across a task's steps, as the fetch run's are (S48's record said 3,763 for the 2,008 paths of both steps).\n\nVerified: jobs/test_setup.py (15 tests: the request and its problems, an operation written from a lock, the lock against its schema, the record's sections, pins and both kinds of signature on a made-up git repository including a commit changed after it was signed, a mirror cloned from a repository on loopback and refused from a source not allowed, released inputs across two modules, and one request through the pipeline in a throwaway repository from pin job to record with a mid-proof ask for the same case, during which no command but the jobs fetched anything); new tests of the notes step and of the keeper that fail before their fixes; the tests the change selects, 35 of 35 files, and after two late edits the setup, door, delayed-setup, readiness and brief-queue tests again. The flaky test of verification/test_pipeline.py did not show: twenty runs of the file on a snapshot of this line, 53 tests each, all passed, while two gate jobs and other tests ran beside them. Both door gates of the two commits before passed on the watcher's line: the Gradle one 24 of 24 checks, S48 with no copy in its reads 28 of 28.",
       "log_sha256": "3cd2e08fd2aebb995c2519413a347274e99eb386f67cac37541a30b78e9240ac"
+    },
+    {
+      "change_id": "soxrtsnxvvtswwvsutyvwtrovvropzqu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add the acceptance sample's gate, which takes S cases through jobs/setup.py, and pilot it (verification pending)",
+      "body": "The gate of the setup-as-a-tool brief's fourth gate: verification/merged-pr-links/s01-s50/setup-sample/gate.py writes a setup request as the /run-setup skill's first step describes, and takes it through the skill's steps with jobs/setup.py in a throwaway repository with this checkout's pipeline, playing the watcher's one part (admitting the resolutions). Two requests, both resolving from folders of this machine and nothing else: cases from their pins, with empty dependency caches (the S cache laid without everything but its scripts and its unpacked Gradle distributions, each pin's tree taken from the bare mirror by its commit id) and one case from released inputs; and cases from the state the setup's first pass left, with the base's own cache behind the door, as in the control of 2026-11-28. Each case's row has its starts, their seconds, what was fetched and reused, its job's outcome, and the same case on 2026-11-27 and by rounds. The task table and the init scripts of 2026-11-27 are reused and recorded as that setup agent's judgment.\n\nThe S case task (setup-control/case_task.sh) now takes a door (no --offline, the view's init script) and the pins themselves (the tree from the mirror by commit id, the landed files from the mirror's own diff, which for S11 is the retained list), and reads the base's Gradle cache only where the base has one; without either it runs as before. jobs/setup.py lets a case's own job go on after a failed step (the transplant after the two pins). Spring Boot's wrapper properties pin no distribution digest at these pins, so the sample exercises the pin job's own pinning of it.\n\nVerified so far: both requests are valid by setup.py's own check, built inline from the cache's tables; the setup tests pass (15). Before this, every control of gates 1 to 3 was rerun with its guard taken out, on a scratch copy: 25 mutations, and each control fails without what it guards (two were first aimed at the host's own probe, which made the suite skip and look like a pass; aimed at the resolver's runs they fail too). The gate itself has not run: job 20261128-184011-pilot-of-the-setup-sample-one-s-case-fro is a pilot of three cases (S03 from its pins, S46 from the first pass's state, S16 from released inputs), to see its mechanics before the sample's numbers are taken.",
+      "log_sha256": "3d1848722d1bc6389b0d57f2f191c95a2c54910701df3fa19247bf41d287fdd5"
     }
   ],
   "logs": {
@@ -895,6 +905,12 @@
       "gzip_bytes": 7387622,
       "url": null
     },
+    "2ccee91d0231c9301d4b1c15ca5c0f9ee701c628b49d2cc8fbaa7a1bb958189b": {
+      "bytes": 814272,
+      "lines": 169,
+      "gzip_bytes": 195241,
+      "url": null
+    },
     "2e5f5f0d1fcf1ef8118132313d72bea99090578ca78c58b9fb14fded45982010": {
       "bytes": 15920935,
       "lines": 5043,
@@ -923,6 +939,12 @@
       "bytes": 41744110,
       "lines": 15587,
       "gzip_bytes": 7509841,
+      "url": null
+    },
+    "3d1848722d1bc6389b0d57f2f191c95a2c54910701df3fa19247bf41d287fdd5": {
+      "bytes": 42214123,
+      "lines": 15799,
+      "gzip_bytes": 7584307,
       "url": null
     },
     "3d8f2fe83a520c64703935c98e2b214597e66b2e91c071e18b44b7868977e4dd": {
@@ -1067,12 +1089,6 @@
       "bytes": 25712106,
       "lines": 9313,
       "gzip_bytes": 4732405,
-      "url": null
-    },
-    "9b795ffd41b7145486cc5928756ccc88300a7662000aec5fa31d079c1a284498": {
-      "bytes": 594565,
-      "lines": 81,
-      "gzip_bytes": 166485,
       "url": null
     },
     "a0c4cdf0f085522aec18c382e7977554715d55d8561bdcdd1aeb189d8d75e1b1": {
