@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The acceptance sample of setup as a tool: Spring Boot S cases set up through `jobs/setup.py`, from the pins and
-from the state the first setup pass left.
+"""Setup as a tool on the S batch: Spring Boot S cases set up through `jobs/setup.py`, from the pins and from the
+state the first setup pass left. A sample of fourteen case setups by default, and the whole batch when asked.
 
 The S batch's setup of 2026-11-27 was a session's work: 98 dry runs, 41 of 49 first jobs failed for setup reasons,
 and the eight cases measured since took 60 rounds by the resolver alone, 5,858.7 s of them in rounds that failed
@@ -74,7 +74,7 @@ SIGNED = "S49"        # the one case of the batch with a signed pin (its fix, by
 MODULES = ("spring-boot", "spring-boot-autoconfigure", "spring-boot-test", "spring-boot-test-autoconfigure")      # the modules S16's landing changed
 BY_ROUNDS = "verification/results/2026/11/28/20261128-023835-replay-eight-of-the-s-batch-s-first-setu/outputs/verification/merged-pr-links/s01-s50/setup-control/control.json"
 RESOURCES = {"cpus": 4, "memory": "7G", "duration": "45m"}
-TITLES = {"sample": "The acceptance sample of setup as a tool"}       # any other name is a run over the batch
+TITLES = {"sample": "A sample of the S batch set up as a tool"}       # any other name is a run over the batch
 THEN_STEPS = ("fix", "parent", "transplant", "clean")        # the steps of a case's setup job of 2026-11-27, in their order
 
 

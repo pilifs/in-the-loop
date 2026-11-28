@@ -12,33 +12,33 @@
     "claude-fable-5-2"
   ],
   "started": "2026-11-27T15:13:41.381Z",
-  "ended": "2026-11-28T21:11:13.963Z",
-  "duration_seconds": 107853,
+  "ended": "2026-11-28T21:13:43.352Z",
+  "duration_seconds": 108002,
   "stats": {
     "turns": 58,
-    "api_calls": 1835,
-    "tool_calls": 1935,
+    "api_calls": 1847,
+    "tool_calls": 1951,
     "tool_errors": 30,
     "compactions": 13,
     "peak_context_tokens": 569728,
     "usage": {
-      "input_tokens": 3708,
-      "output_tokens": 3102736,
-      "cache_read_input_tokens": 568906655,
-      "cache_creation_input_tokens": 6528726
+      "input_tokens": 3732,
+      "output_tokens": 3115212,
+      "cache_read_input_tokens": 570987048,
+      "cache_creation_input_tokens": 6565221
     }
   },
   "tools": {
-    "Bash": 1690,
-    "Read": 131,
+    "Bash": 1700,
+    "Read": 135,
     "Write": 61,
     "Edit": 26,
     "AskUserQuestion": 7,
     "Agent": 6,
-    "ToolSearch": 3,
+    "ToolSearch": 4,
     "mcp__chrome-devtools__take_screenshot": 3,
+    "ListAgents": 2,
     "mcp__chrome-devtools__evaluate_script": 2,
-    "ListAgents": 1,
     "SendFeedback": 1,
     "SendMessage": 1,
     "Skill": 1,
@@ -296,24 +296,24 @@
     {
       "index": 13,
       "started": "2026-11-28T21:02:52.127Z",
-      "ended": "2026-11-28T21:11:13.963Z",
+      "ended": "2026-11-28T21:13:43.352Z",
       "turns": 4,
-      "api_calls": 20,
+      "api_calls": 32,
       "usage": {
-        "input_tokens": 40,
-        "output_tokens": 44994,
-        "cache_read_input_tokens": 2286175,
-        "cache_creation_input_tokens": 146332
+        "input_tokens": 64,
+        "output_tokens": 57470,
+        "cache_read_input_tokens": 4366568,
+        "cache_creation_input_tokens": 182827
       },
-      "peak_context_tokens": 158171
+      "peak_context_tokens": 194666
     }
   ],
   "log": {
-    "sha256": "1539bb223f1dfecd479f1c2db1b1c98889af8b7db09912c697c8dd57c4013944",
-    "bytes": 51859511,
-    "lines": 19445,
-    "gzip_bytes": 9282435,
-    "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/1539bb223f1dfecd479f1c2db1b1c98889af8b7db09912c697c8dd57c4013944.jsonl.gz"
+    "sha256": "d7d1923de3345fc52c205c43e06d7622d2345b960e8fae247665539f6a576ee3",
+    "bytes": 52246940,
+    "lines": 19581,
+    "gzip_bytes": 9349054,
+    "path": "llm-dlc/traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/logs/d7d1923de3345fc52c205c43e06d7622d2345b960e8fae247665539f6a576ee3.jsonl.gz"
   },
   "subagents": [
     {
@@ -1045,6 +1045,14 @@
       "summary": "Extend the setup gate to the whole S batch, and queue a pilot of it (verification pending)",
       "body": "The user said on 2026-11-28, after the 14-case job ran, that gate 4 is the S batch's 47 offline cases and that the 14-case job (20261128-193627) is a sample and not the acceptance result. The brief as committed says the opposite (a sample, and not to run the 47), so this is a change of scope by the user, and the pages are corrected in the next commit. Here the gate of the sample learns to take the whole batch: --pins all asks for every case the batch's table marks offline (47), each from its pins, in one request named for the batch; each case's job is held to how its last job of 2026-11-27 ended (44 passed, and S11, S12 and S46 failed on the transplant alone); the record gains the batch's totals and the same cases' jobs of 2026-11-27; a row that cannot be read is that case's and no longer loses the others; and the gate samples the memory its processes hold apart from cached files, which a job's recorded peak does not tell apart.\n\nChecked inline, with no build: the 47-case request the gate writes has no problem by jobs/setup.py's own check, and the sample's request is unchanged. The change selects no test. Job 20261128-211058-pilot-of-the-whole-s-batch-through-setup runs the extended gate on three cases the sample did not have (S36, S07, S49), about fifteen minutes; its memory figure decides how many builds the whole batch runs at a time.",
       "log_sha256": "1539bb223f1dfecd479f1c2db1b1c98889af8b7db09912c697c8dd57c4013944"
+    },
+    {
+      "change_id": "qsquzsukvsqylmoysytzyyumtnkkpxno",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the 14-case job as a sample, and gate 4 as partial until the 47 offline cases are run",
+      "body": "The user said on 2026-11-28, in the run's continue message after the sample had run: gate 4 is the S batch's 47 offline cases, set up through /run-setup from the retained mirror and compared with 2026-11-27, with each case's report; the 14-case job (20261128-193627) is a sample, to be recorded as such with gate 4 partial, never as the acceptance result; then the 47 are to be run. The brief as committed said the opposite (a representative sample, and not to run the 47), which the user had chosen that morning, so this is a change of scope and is recorded as one.\n\nThe results page now says so: gate 4 is partial, its section is in two parts (the sample, with its numbers as they were, and the whole batch, not run yet), the aims are marked as what a sample shows, the decisions table has the user's words, and what is not shown is said plainly (nothing yet about the other 42 offline cases, about their jobs ending as on 2026-11-27, or about the batch's cost beside that day's five hours). VF-070, VF-072 and VF-076 and the results page of the earlier line say sample where they said acceptance sample. The brief keeps its text, with a dated note at gate 4 that it is superseded on this point. The gate's own title for its default request says sample. No code that a test reads changed.",
+      "log_sha256": "d7d1923de3345fc52c205c43e06d7622d2345b960e8fae247665539f6a576ee3"
     }
   ],
   "logs": {
@@ -1400,6 +1408,12 @@
       "bytes": 38109284,
       "lines": 14138,
       "gzip_bytes": 6880237,
+      "url": null
+    },
+    "d7d1923de3345fc52c205c43e06d7622d2345b960e8fae247665539f6a576ee3": {
+      "bytes": 52246940,
+      "lines": 19581,
+      "gzip_bytes": 9349054,
       "url": null
     },
     "e3a36ba00fd9f2f024cea7aab4e5c6ad1a685d2f5891b9ea83bd42f93ec1b130": {

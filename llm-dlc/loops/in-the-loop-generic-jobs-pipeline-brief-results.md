@@ -34,11 +34,11 @@ been the run's agent, with the user:
 | VF-080's kept outputs | Sealed: `recover --kept-outputs` found 17 things nothing had sealed and sealed all 17; the archive reports every sealed original verified off the machine |
 | Gate 3's unverified input | Verified by its digest, at the user's choice: 21 of 21 (`nxwupnxuttrz`, job `20261128-134250-…`, recorded in `sovkqtzyyxmz`; see *Gate 3: S48, read again*) |
 | The review's findings an unattended run could hit | C3, C5, C7 and the rest of R2 fixed, each with a test (`lrwumqxwmvny`), and C6's first fix found not to have worked and put right (`rowlvrkvpkys`); the rows of *The review of 2026-11-28* say how |
-| The control on all 47 offline S cases | The user's decision: after the fetch phase the build tool drives, so that it also measures what that phase saves. Then, the same day: the next brief runs a representative sample (six cases from their pins, and the eight measured cases again), and the whole batch is a later run's |
+| The control on all 47 offline S cases | The user's decision: after the fetch phase the build tool drives, so that it also measures what that phase saves. Then, the same day: the next brief runs a representative sample (six cases from their pins, and the eight measured cases again), and the whole batch is a later run's. Changed again by the user during that run, after its sample: the 47 are that run's gate 4, and the sample is a sample |
 | How a build's fetches are paced | The user's decision: a rule of its own, beside the one for an agent's web requests. Every request to a repository outside the machine waits its turn in one queue for the machine, 0.2 s after the last one to that host; a 429 or 503 is asked once more; a resolution that asks outside for more than 1,000 files or 1 GiB warns and is not stopped (`xmqnsyunxpxv`, and [`operating-notes.md`](../operating-notes.md#fetches-of-a-builds-inputs-go-through-one-queue)) |
 | A mirror on the machine itself | The user's decision: it needs no permission and no setting, since the allow list is about what the machine asks of others. A folder or a repository on loopback is read by any operation that names it, and a redirect is followed neither from outside into the machine nor from a local mirror to a host that is not allowed (`qlsvxyusmpkr`) |
 | A switch that turns outside fetching off | Not built, at the user's decision; the question is kept as [VF-083](../../verification/findings.md) |
-| What is left | Taken up by a brief of its own, [`in-the-loop-setup-as-a-tool-brief.md`](in-the-loop-setup-as-a-tool-brief.md), which ran on 2026-11-28: [its results](in-the-loop-setup-as-a-tool-brief-results.md). The fetch phase the build tool drives is built (a repository door), S48 no longer needs the declared folder, setup is a tool (`/run-setup`), and a sample of fourteen S cases came ready in two starts of the build tool each. What that run left is in its own page. The brief superseded the first draft, [`in-the-loop-build-driven-fetch-brief.md`](in-the-loop-build-driven-fetch-brief.md) |
+| What is left | Taken up by a brief of its own, [`in-the-loop-setup-as-a-tool-brief.md`](in-the-loop-setup-as-a-tool-brief.md), which ran on 2026-11-28: [its results](in-the-loop-setup-as-a-tool-brief-results.md). The fetch phase the build tool drives is built (a repository door), S48 no longer needs the declared folder, setup is a tool (`/run-setup`), and a sample of fourteen S cases came ready in two starts of the build tool each (a sample: the batch's 47 offline cases are that run's acceptance test). What that run left is in its own page. The brief superseded the first draft, [`in-the-loop-build-driven-fetch-brief.md`](in-the-loop-build-driven-fetch-brief.md) |
 
 Read *The review of 2026-11-28* below before relying on a part of this line: it lists what is known to be wrong
 in it.
@@ -106,8 +106,11 @@ Since the landing, what was left became the subject of a brief of its own,
    agent has run on it yet.
 3. **A representative sample of the S batch** set up that way from mirrors on this machine (six cases from
    their pins, and the eight measured cases again from the first pass's state). The control on all 47 offline
-   cases is a later run's (the user's decisions, 2026-11-28): by rounds it is about five hours at four jobs at
-   a time, and its memory estimate has to rise (four jobs peaked at 21 GiB). **Run on 2026-11-28:** thirteen of
+   cases was to be a later run's (the user's decisions, 2026-11-28): by rounds it is about five hours at four
+   jobs at a time, and its memory estimate has to rise (four jobs peaked at 21 GiB). The user then made the 47
+   that run's own acceptance test, through the door
+   ([its results](in-the-loop-setup-as-a-tool-brief-results.md#gate-4-the-acceptance-test)). **The sample ran on
+   2026-11-28:** thirteen of
    the fourteen case setups ready after one fetch run and one offline run each, the fourteenth (released
    inputs) withheld with what it lacks, nothing asked outside the machine; the eight measured cases took 16
    starts of the build tool where rounds took 60.

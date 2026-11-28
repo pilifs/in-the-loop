@@ -14,7 +14,7 @@ the skill is [`/run-setup`](../../.claude/skills/run-setup/SKILL.md).
 | 2. S48 without the copy in its `reads` | done, **with the closure served from a local copy that stands for Maven Central** | The gate `door-maven-war` (`lotvtryuxoll`, `pkstkvysqykm`): **28 of 28** checks (job `20261128-180048-s48-with-no-copy-in-its-reads-a-maven-pl`). The Maven plugin's closure came through the door in one fetch run, which rounds cannot do; no declared folder, no copy step. Removing the qualification is the follow-up run's first case |
 | 3. `/run-setup` and its tools | done | [`jobs/setup.py`](../../jobs/setup.py), the skill, the input lock and its schema, the setup record read by `single_run.py notes`, the setup template and the `/orchestrate-run` setup page rewritten around the skill, C6's last part, the stand-in command for a repository that is gone, and Codex parity (`kqpsoykvnwsl`, `tmnmorysnumz`). Its test takes one request through the pipeline in a throwaway repository, with a mid-proof ask for the same case |
 | Before gate 4: the cheaper checks | done | Every control of gates 1 to 3 rerun with its guard taken out: 25 mutations, each control fails without what it guards. One fresh reader on the door's verification and the offline proof: ten findings and five controls that guarded nothing, each fixed with a test, and those 35 controls rerun without their guards. See *Before gate 4* |
-| 4. The acceptance sample | done | The gate [`setup-sample`](../../verification/merged-pr-links/s01-s50/setup-sample/gate.py) (`soxrtsnxvvts`): **22 of 22** checks (job `20261128-193627-the-acceptance-sample-of-setup-as-a-tool`, 58 minutes). Fourteen case setups of the S batch through `jobs/setup.py`, from this machine's own mirrors: **thirteen ready after one fetch run and one offline run each,** S16 withheld with the files that differ, nothing asked outside the machine. No case's job failed for want of an input: nine passed and four failed on the transplant alone. The eight cases measured by rounds: **16 starts of the build tool where rounds took 60,** and 2,602 s in it where rounds took 6,861 s. See *Gate 4* |
+| 4. The acceptance test: the S batch's 47 offline cases | **partial** | **The whole batch is not run yet.** The user said during the run (2026-11-28) that this gate is the batch's 47 offline cases and that the 14-case job is a sample, "never as the acceptance result"; the brief as committed had sized the gate as that sample. **The sample** ([`setup-sample`](../../verification/merged-pr-links/s01-s50/setup-sample/gate.py), `soxrtsnxvvts`; job `20261128-193627-the-acceptance-sample-of-setup-as-a-tool`, 22 of 22 checks, 58 minutes): fourteen case setups through `jobs/setup.py`, from this machine's own mirrors, thirteen ready after one fetch run and one offline run each, S16 withheld with the files that differ, nothing asked outside the machine; the eight cases measured by rounds took 16 starts of the build tool where rounds took 60. **The whole batch** is the same gate asked for every offline case (`pktvsroqpztm`): its pilot is job `20261128-211058-pilot-of-the-whole-s-batch-through-setup`, and the 47 follow it. See *Gate 4* |
 | 5. Adopt | **in progress** | `jobs/README.md`, `ARCHITECTURE.md`, `CLAUDE.md`, the skills and the operating notes moved with each change; VF-070, VF-072 and VF-076 updated; the review at the end; the [brief for the follow-up run](in-the-loop-door-online-follow-up-brief.md) |
 
 **Tests.** Each commit ran the tests its change selects (37 of 37 files and 35 of 35 for the two larger ones). The
@@ -39,6 +39,8 @@ keeper) are shown in throwaway repositories and take effect in the default check
 | **A released input is a release that holds every changed main source file byte for byte.** One that holds some is withheld, with how near it came | The rule the O and P setups applied by hand. S16 shows why it must not be loosened silently: its landing's files changed again before the next release, and the nearest release holds 3 of 11. Using it all the same is a judgment call the agent records, and is then evidence of another kind |
 | **The sample's gate plays the watcher's one part and reuses the task table of 2026-11-27** | The gate measures the recipe: which jar projects and test classes a case needs was the setup agent's judgment then, and is recorded as that in each request. A real setup phase has an agent making those calls |
 | **S49's pins are pinned with the sample** | Of the batch's 100 pins one is signed. Without it the sample would have checked no real signature |
+| **Gate 4 is the whole batch, and the 14-case job is a sample of it** (the user, 2026-11-28, in the run's continue message after the sample ran) | The brief as committed says the acceptance test is a representative sample and that the 47 cases are a later run's, which the user had chosen that morning. After the sample they wrote: "Gate 4 of the brief asks for the S batch's 47 offline cases, set up through `/run-setup` from the retained mirror and compared with 2026-11-27, with each case's report (tool starts, wall time, files, readiness level, job outcome). The 14-case job (20261128-193627) is a sample: record it as such, with gate 4 partial, never as the acceptance result. Then run the 47, or say plainly why you can't and what that leaves unproven." This page follows the later words. The brief's own text is unchanged, with a dated note at its gate 4 |
+| **The whole batch is one request, from the pins** | A setup phase calls the skill once for a batch, so the 47 are one request, one pin job, one lock, one admission of 47 resolutions and one record. Each case starts with empty dependency caches and resolves from the folder of everything the retained S cache holds, as the sample's five did. The eight from the first pass's state are not run again: that like-for-like with rounds is the sample's, and stays one |
 
 ## Gate 1: the door and the fetch run
 
@@ -179,7 +181,7 @@ skip as a pass. Aimed at the resolver's own runs, both fail. The rule is in the 
 **One fresh reader, on the door's verification and the offline proof.** A reader with no part in the work was
 given the brief, the code of the door, the fetcher and the sandbox, and a scratch copy to experiment on, and
 none of this page's conclusions. It came back with ten findings, eight of them shown by an experiment it ran, and
-five controls that guarded nothing. Each was fixed before the acceptance sample's numbers were taken, and what a
+five controls that guarded nothing. Each was fixed before the sample's numbers were taken, and what a
 fix leaves open is said in the last column and in [`jobs/README.md`](../../jobs/README.md#setup-a-running-case-asks-for)
 ("What it does not do").
 
@@ -258,7 +260,7 @@ fails in two seconds and ends what it left. And two rows named a test class that
 "failed, as it must" when only the mutated run is looked at: the harness runs each control unmutated first, and
 that is what caught it.
 
-**The pilot of the acceptance sample** (one case from its pins, one from the first pass's state, one from released
+**The pilot of the sample** (one case from its pins, one from the first pass's state, one from released
 inputs; job `20261128-184011-pilot-of-the-setup-sample-one-s-case-fro`, failed with 18 of 20 checks). Both
 failures were one fault of this run's own tools: at the level `tests-run` the setup record read the count of
 executed tests from a field the receipt does not have, and the unit test's made-up receipt had the same wrong
@@ -267,7 +269,20 @@ went as intended: S03 from its pins was ready after one fetch run (157.7 s) and 
 917 files (303,795,897 bytes) through the door from the machine's own mirror and nothing asked outside; S46
 from the first pass's state was ready as it was by rounds; S16 was withheld, with the files that differ.
 
-## Gate 4: the acceptance sample
+## Gate 4: the acceptance test
+
+**State: partial.** The gate is the S batch's 47 offline cases, set up through `/run-setup` from the retained
+mirror and compared with 2026-11-27, with each case's report: so the user said on 2026-11-28, after the job
+below had run (their words are under *Decisions*). The brief as committed had sized the gate as a
+representative sample and left the 47 to a later run. What follows is therefore in two parts, and only the
+second is the acceptance result:
+
+- **The sample** (job `20261128-193627-…`): fourteen case setups. It shows the recipe on five cases from their
+  pins, on the eight measured by rounds, and on S16. It says nothing of the other 42 offline cases.
+- **The whole batch:** every case the batch's table marks offline (47), each from its pins, in one request,
+  with S16 from released inputs beside them. **Not run yet** when this was written: see *The whole batch*.
+
+### The sample: fourteen case setups
 
 **Fourteen case setups through `jobs/setup.py`, from what this machine holds: thirteen ready after one fetch run
 and one offline run each, one withheld with what it lacks, and nothing asked of a repository outside the
@@ -318,7 +333,7 @@ and says by whom. The other 29 are `missing`, which the record says under what m
 signature fails. Each of the five Gradle distributions the pins' wrappers name (9.5.0 to 9.9.2) is one the build
 does not pin, and is pinned in the lock by the publisher's checksum the machine kept (B7's open part).
 
-**The comparison.**
+**The comparison, on the sample's eight.**
 
 | | By rounds, 2026-11-28 | Through the door, this sample |
 |---|---|---|
@@ -337,7 +352,8 @@ failed on the transplant alone, which is a finding about the transplant and stay
 itself spent on these cases on 2026-11-27 is not recorded case by case, so the jobs' seconds in the table are
 the comparison its record allows.
 
-**The aims.**
+**The aims, as far as a sample shows them.** Thirteen builds are not the batch: each line below is true of
+these and is not yet a statement about the 47.
 - **No consumer job fails for a setup reason it could have been given offline:** of 13 jobs, 9 passed and 4
   failed on the transplant alone (S11 and S46, in both parts). On 2026-11-27, 41 of 49 first jobs failed for
   setup reasons.
@@ -388,11 +404,29 @@ door, 92 tests, and its job passed; S46 from the first pass's state was ready af
 pin jobs have other ids than the earlier pilot's, as the first finding's fix intends: the request's inputs are
 part of the job's work.
 
+### The whole batch: the 47 offline cases
+
+**Not run yet.** The gate that ran the sample takes the batch as one request (`--pins all --first-pass none
+--name batch`, commit `pktvsroqpztm`): every case the batch's table (`scripts/cases.tsv`) marks offline, which
+is 47 of its 49 rows (S10 and S48 need the network at test time, and S48 is gate 2's), each from its pins with
+empty dependency caches, and S16, which has no row because it has no build, from released inputs. The door's
+upstream is the folder of every module version the retained S cache holds. Checked without a build: the
+request the gate writes for the 47 has no problem by `setup.py`'s own check.
+
+What the gate holds each case to, beyond the sample's checks: **its job ends as its last job of 2026-11-27
+did.** By that day's results, 44 of the 47 passed at last (after one, two or three runs of the job) and three
+failed on the transplant alone (S11, S12, S46); 41 of the 47 failed their first job. The record also gains the
+batch's totals, and the memory the gate's processes hold apart from cached files, which is what limits how
+many builds run at a time under the 24 GiB a job may have here.
+
+A pilot of the extended gate runs first, on three cases the sample did not have (S36, S07, S49): job
+`20261128-211058-pilot-of-the-whole-s-batch-through-setup`.
+
 ## The review at the end
 
 One review by fresh readers, once, at the end, as the brief asks and as the user chose ("once, at the end").
 Two readers, each with no part in the work and none of this page's conclusions: the first on the setup tool,
-while the acceptance sample ran; the second on the whole line, after the sample's numbers were written.
+while the sample of gate 4 ran; the second on the whole line, after the sample's numbers were written.
 
 ### The first reader: the setup tool
 
@@ -507,8 +541,10 @@ with what to do: compose it again.
   `/run-setup`, and their tests pass, but no setup agent has run on them. In the sample the gate played the
   agent's part, with the task table the setup agent of 2026-11-27 had chosen. The first generated brief that
   names outside sources is the first real use.
-- **The whole S batch,** or any whole batch, through the tool. The sample is fourteen case setups; the full
-  batch and its wall time beside the five hours of 2026-11-27 are a later run's, by the user's decision.
+- **The whole S batch through the tool: not shown yet.** The sample is fourteen case setups. The 47 offline
+  cases are gate 4 itself, by the user's later decision, and are queued (see *The whole batch*). Until that
+  job's record is in, nothing here says that the other 42 cases come ready through the door, that their jobs
+  end as they did on 2026-11-27, or what the batch costs beside that day's five hours.
 - **The door asking a real repository on purpose.** Every gate here resolved from this machine's own mirrors.
   The online paths are built and tested against loopback: the door's upstream, the pin job's
   `git clone --mirror`, a released input fetched by its address. Their first deliberate use is the run briefed in
