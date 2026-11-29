@@ -1,0 +1,158 @@
+{
+  "base": {
+    "path": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50",
+    "without": [
+      "artifacts",
+      "build",
+      "dl",
+      "downloads",
+      "gnupg",
+      "gradle-home",
+      "gradle-homes",
+      "keys",
+      "logs",
+      "m2",
+      "maven-settings.xml",
+      "notes",
+      "releases",
+      "slices",
+      "tmp",
+      "upstream",
+      "worktrees"
+    ],
+    "why": "The S batch's cache laid with its scripts (the init script that lets a --tests filter match nothing) and its unpacked Gradle distributions alone, which the lock pins. No Gradle cache, Maven repository, worktree or log of that setup: each pin's tree comes from the bare mirror by its commit id, and every dependency through the door, from the S cache's full mirror on this machine first."
+  },
+  "door": {
+    "tools": [
+      "gradle"
+    ]
+  },
+  "view": {
+    "env": "T_BASE"
+  },
+  "layout": {
+    "maven": "m2"
+  },
+  "rounds": 6,
+  "schema": "itl-readiness-operation/v1",
+  "title": "T08 (spring-boot #34958): build spring-boot-project:spring-boot-actuator-autoconfigure and run the landed test classes, at the fix and at the parent",
+  "consumer": "T08",
+  "describes": {
+    "batch": "spring-boot-t01-t10",
+    "case": "T08",
+    "project": "https://github.com/spring-projects/spring-boot.git",
+    "pullRequest": "https://github.com/spring-projects/spring-boot/pull/34958",
+    "revisions": {
+      "fix": "5d49889bfde45ec0cf1d73b96ae61096add9dae7",
+      "parent": "d4980ea9931c6f48641dd0316d1b1737a50a4a7a"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-25",
+    "platform": "linux-x86_64",
+    "start": "the pins: empty dependency caches, the S cache's mirror first",
+    "jarProjects": [
+      "spring-boot-project:spring-boot-actuator-autoconfigure"
+    ],
+    "landedTests": "every *Test(s) class the merge changed under a project's src/test/, *IntegrationTests left out; the brief cites OtlpPropertiesConfigAdapterTests",
+    "toolchain": {
+      "java": [
+        "8.0.512.0+9-tem",
+        "11.0.33.0+10-tem",
+        "17.0.21.0+9-tem",
+        "21.0.13.0+9-tem",
+        "25.0.5.0+8-tem"
+      ]
+    },
+    "wrapper": "the Gradle each pin's wrapper names",
+    "initScript": "the view's init script laid in the step's Gradle home (init.d/), not named with -I: Gradle 7.6.1 does not hand a -I script to buildSrc, whose io.spring.javaformat plugin then never asks the door",
+    "buildSrcChecks": "buildSrc's Test, Checkstyle and checkFormat tasks disabled by an init script in the step's Gradle home (init.d/), not named with -x :buildSrc:...: Gradle 7.6.1 refuses that path, buildSrc not being a project of the root build before Gradle 8"
+  },
+  "level": "tests-run",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+      "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+      "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "downloads/gradle-7.6.1-bin.zip",
+      "url": "https://services.gradle.org/distributions/gradle-7.6.1-bin.zip",
+      "sha256": "6147605a23b4eff6c334927a86ff3508cb5d6722cd624c97ded4c2e8640f1f87"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/spring-boot-t01-t10/input-lock.json",
+    "entries": [
+      "revision:spring-boot@5d49889bfde45ec0cf1d73b96ae61096add9dae7",
+      "revision:spring-boot@d4980ea9931c6f48641dd0316d1b1737a50a4a7a",
+      "tool:gradle-7.6.1",
+      "tool:jdk-11",
+      "tool:jdk-17",
+      "tool:jdk-21",
+      "tool:jdk-25",
+      "tool:jdk-8"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "CASE_BUILDSRC_CHECKS_OFF=1 CASE_INIT_IN_HOME=1 CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=5d49889bfde45ec0cf1d73b96ae61096add9dae7 CASE_PARENT=d4980ea9931c6f48641dd0316d1b1737a50a4a7a bash verification/setups/spring-boot-t01-t10/case_task.sh T08 fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "CASE_BUILDSRC_CHECKS_OFF=1 CASE_INIT_IN_HOME=1 CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=5d49889bfde45ec0cf1d73b96ae61096add9dae7 CASE_PARENT=d4980ea9931c6f48641dd0316d1b1737a50a4a7a bash verification/setups/spring-boot-t01-t10/case_task.sh T08 parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600,
+    "tests": {
+      "reports": [
+        "reports/**/*.xml"
+      ],
+      "min": 1
+    },
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "tests-parent.json"
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "45m"
+  },
+  "requestedBy": {
+    "missing": "readiness 4b611c8a93a4 (T08 on Gradle 7.6.1, the view's init script in the Gradle home's init.d) reached buildSrc through the door, which served io.spring.javaformat 0.0.38, and was then withheld at the consumer stage (undiagnosed): Gradle 7.6.1 refused the command itself, 'Cannot locate excluded tasks that match :buildSrc:test as project buildSrc not found in root project spring-boot-build', at the fix and at the parent alike (resolution 20261129-202654-resolve-4b611c8a93a4-t08-spring-boot-349). Before Gradle 8, buildSrc is not a project the root build's -x can name. The task now gives no -x :buildSrc:... and disables buildSrc's Test, Checkstyle and checkFormat tasks by an init script in the same init.d (CASE_BUILDSRC_CHECKS_OFF), which is what the -x flags do on Gradle 8 and later.",
+    "askedBy": "the setup agent of llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md (Claude Opus 5.5)"
+  }
+}

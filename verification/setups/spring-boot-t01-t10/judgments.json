@@ -128,5 +128,23 @@
     "why": "The readiness receipts' fetch.unlisted is empty and their warnings are none (T01 3d5c8752acf6, T02 f8edd86766f3, T07 3cc3ec92999c ready; T08 f869b164bf21 and T10 2346e8f94aa8 withheld for other reasons); the other five tasks were resolved before redirects were noted and fetched from the same sources. Every file is still verified against its repository's checksum and the two distributions against their published sha256, whatever host served them.",
     "rely": "may",
     "at": "2026-11-29T20:16:32+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md (Claude Opus 5.5)",
+    "what": "T10 is ready at tests-run by readiness 2346e8f94aa8 (J9's corrected task, unchanged), resolved again by the watcher as 20261129-202654-resolve-2346e8f94aa8-t10-spring-boot-508 on a line that holds CASE_LEAVE_OUT. Its landed-tests job 20261129-063000-spring-boot-t01-t10-t10-landed-tests-5758089b passed: BuildRequestTests 51, LifecycleTests 36, PhaseTests 12 and BootBuildImageTests 44 tests at the fix, 50, 34, 11 and 40 at the parent, none failing; laid over the parent, the landed tests do not compile (Gradle exit 1), as a regression of an API change does. The two landed tests J9 leaves out (the Maven plugin's ImageTests, the Gradle plugin's PackagingDocumentationTests) were not run.",
+    "why": "J15 waited on this resolution; it came back ready, with an offline run that passed, so the readiness is what a domain agent may rely on for T10's claims, within J9's limits. Its receipt lists no fetch.unlisted source; two redirects from plugins.gradle.org to repo.maven.apache.org are noted under fetch.redirects.",
+    "case": "T10",
+    "rely": "may",
+    "supersedes": 15,
+    "at": "2026-11-29T20:41:48+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md (Claude Opus 5.5)",
+    "what": "T08's landed-tests task is replaced again (setup.py add --replace): its steps set CASE_BUILDSRC_CHECKS_OFF as well as CASE_INIT_IN_HOME. case_task.sh then gives no -x :buildSrc:... and lays a second init script in the step's Gradle home (init.d/) that disables, in the buildSrc build alone, its Test, Checkstyle and checkFormat tasks. New operation 87f8abf9ac95, job 20261129-063000-spring-boot-t01-t10-t08-landed-tests-c18c60c8. J8 stays until it is ready.",
+    "why": "J14's route works: readiness 4b611c8a93a4 (resolution 20261129-202654-resolve-4b611c8a93a4-t08-spring-boot-349, on a line holding CASE_INIT_IN_HOME) reached buildSrc through the door, which served io.spring.javaformat 0.0.38 (from repo.maven.apache.org, by plugins.gradle.org's redirect). It was then withheld at the consumer stage (undiagnosed) because Gradle 7.6.1 refused the command itself, at the fix and at the parent: 'Cannot locate excluded tasks that match :buildSrc:test as project buildSrc not found in root project spring-boot-build'. Before Gradle 8, buildSrc is not a project the root build's -x can name, and its build runs its own checks. Disabling them there leaves out what the -x flags leave out on Gradle 8 and later (buildSrc's own tests and style checks, which test the build's plugins, not the case).",
+    "case": "T08",
+    "rely": "may-not",
+    "supersedes": 14,
+    "at": "2026-11-29T20:41:48+00:00"
   }
 ]
