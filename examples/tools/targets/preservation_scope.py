@@ -31,7 +31,7 @@ def qualify(request, actual, outcome, *, evidence, vacuity=None, witness=None):
 
 def reconcile(results):
     decided = {r["status"] for r in results if r["status"] in ("established","refuted")}
-    if len({r.get("semanticId",r["requestId"]) for r in results}) != 1:
+    if len({r.get("matchedStatement",r.get("semanticId",r["requestId"])) for r in results}) != 1:
         raise ValueError("only results for the same requested statement can be compared")
     return "disputed" if len(decided)>1 else next(iter(decided),"open")
 

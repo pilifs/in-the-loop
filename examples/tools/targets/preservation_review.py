@@ -136,9 +136,13 @@ def method_inventory(plan, inventory, pair, claims, ties, hits):
     unknown = {k: inventory[k] for k in ("unknownEdges", "truncated", "discoveryMisses","unreadable","firstBlocker") if inventory.get(k)}
     launches = production(plan)
     partial = [inventory["scopeLimit"]] if inventory.get("scopeLimit") else []
+    unknown_order = False
     for side, launch in launches.items():
         if launch and (launch.get("layoutKnown") is False or launch.get("manifestClassPath", {}).get("unresolved")):
             partial.append(f"{side} has an unresolved deployment layout")
+            unresolved = launch.get("manifestClassPath",{}).get("unresolved",[])
+            unknown_order |= launch.get("layoutKnown") is False or any(
+                "order is unknown" in str(issue) for issue in unresolved)
     if not all(launches.values()):
         partial.append("the saved record lacks the full ordered deployment identities")
     if inventory.get("unreadable") or inventory.get("coverage", {}).get("unreadable"):
@@ -206,6 +210,11 @@ def method_inventory(plan, inventory, pair, claims, ties, hits):
         row["openObservations"] = missing
         if missing:
             row["remaining"] = ", ".join(missing) + ", plus inputs and histories outside the recorded scopes"
+    if unknown_order:
+        # A ranking under one hypothetical winner order cannot supply a qualified denominator.
+        unknown["underAssumedOrder"] = {"localizedCandidates":len(rows),"why":"effective providers have not been established"}
+        rows = {}
+        definitions = None
     residual = [r for r in rows.values() if not r["checks"]]
     with_links = sum(bool(r["staticClaims"] or r["bodyHits"]) for r in residual)
     return {"status": "unavailable" if definitions is None else "partial" if partial or inventory.get("classLevelCandidates") else "complete",
@@ -355,7 +364,7 @@ def project(plan, root=None):
                "witness":None,"observations":[],"proof":checked.get("actual")}
         claims.append(row)
         if checked["status"] in DECIDED:
-            outcomes[checked["semanticId"]].append({"claim":row["id"],"status":row["status"]})
+            outcomes[checked["matchedStatement"]].append({"claim":row["id"],"status":row["status"]})
             ties.setdefault(entry,[]).append({"claim":row["id"],"status":row["status"],"observation":row["observation"],
                                                "tie":"direct checker target","receipt":ref})
     hits = {entry: {s: sorted(ids) for s, ids in sides.items()} for entry, sides in hits.items()}

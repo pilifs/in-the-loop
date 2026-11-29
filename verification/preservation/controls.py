@@ -88,23 +88,29 @@ def counting(root):
     return {"impact":plan["impact"],"methodInventory":reported,"scopedAssessment":scoped,"measurement":measurement}
 
 
-def shop(root):
+def shop_deployments(root):
     fixtures=ROOT/"lib/tests/fixtures"
     src=fixtures/"foundations/after/shop"
     baseline=root/"base"
-    sources=list(src.glob("*.java"))
     support=[fixtures/"spring/org/springframework/kafka/core/KafkaTemplate.java",
              *(fixtures/"spring/org/springframework/web/bind/annotation"/(x+".java") for x in ("PostMapping","RequestParam","RestController"))]
-    compile_at(baseline,sources+support)
+    compile_at(baseline,list(src.glob("*.java"))+support)
+    cp={"base":[baseline]}
+    for name in ("dropped-effect","duplicated-effect"):
+        classes=root/name
+        compile_at(classes,[fixtures/"foundations/defects"/name/"shop/QuotesController.java"],baseline)
+        cp[name]=[classes,baseline]
+    return cp
+
+
+def shop(root, deployments=None):
+    deployments=deployments or shop_deployments(root)
+    baseline=deployments["base"][0]
     caller=root/"shop-caller"
     compile_at(caller,[FIX/"ShopCalls.java"],baseline)
     results={}
-    for name in ("base","dropped-effect","duplicated-effect"):
-        cp=[caller,baseline]
-        if name!="base":
-            classes=root/name
-            compile_at(classes,[fixtures/"foundations/defects"/name/"shop/QuotesController.java"],baseline)
-            cp.insert(1,classes)
+    for name,files in deployments.items():
+        cp=[caller,*files]
         first=run_jvm(cp,"ShopCalls")
         if run_jvm(cp,"ShopCalls")!=first or len(first[0])!=2:
             raise ValueError("attempted send history did not reproduce")

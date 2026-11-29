@@ -92,6 +92,17 @@ class PreservationScope(unittest.TestCase):
         self.assertIn("callback count and order",preservation_candidates.classify(old,new))
         self.assertIn("callback count and order",preservation_candidates.classify(
             {"call":[(1,"p.F#get()I")],"guarded call":[(1,"p.F#get()I")]},{"call":[(5,"p.F#get()I")]}))
+        from targets import preservation_boundaries
+        from unittest.mock import patch
+        writes=[{"pc":2,"entry":"java.sql.Statement#executeUpdate(Ljava/lang/String;)I"}]
+        def measured(view,_):
+            return {"p.Writer#write()V":{"methodDigest":view,"classSha256":view,"calls":writes,"handlers":0}}
+        with patch.object(preservation_boundaries,"reachable",measured):
+            self.assertEqual(preservation_boundaries.nominate({"old":"A","new":"B"},["p.Writer#write()V"]),[])
+            writes.append({"pc":5,"entry":"java.sql.Connection#commit()V"})
+            named,=preservation_boundaries.nominate({"old":"A","new":"B"},["p.Writer#write()V"])
+            self.assertEqual(named["status"],"candidate")
+            self.assertIn("separate physical connection",named["oracle"])
         with self.assertRaisesRegex(ValueError,"three"):
             preservation_candidates.nominate({}, {}, budget=4)
 

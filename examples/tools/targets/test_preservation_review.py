@@ -66,6 +66,12 @@ class PreservationReview(unittest.TestCase):
                         "domain":[0,1],"history":["write","read"],"observation":"same receiver state","comparison":"equal"}
         plan = {"schema":"prove-plan/v1","request":"Compare the writer","examples":[
             {"id":"001","boundary":"allow one return difference","preservationObligations":[registration]}]}
+        from jsonschema import Draft202012Validator
+        plan["order"] = ["001"]
+        plan["examples"][0].update(review="reviewed", entry={"target":registration["entry"],"invocation":"route"},
+                                   controls={"positive":["ordinary input"],"negative":["changed value"],"mutation":["changed writer"]},
+                                   validation=[],done=[])
+        Draft202012Validator(json.loads((ROOT/"llm-dlc/prove-plan.schema.json").read_bytes())).validate(plan)
         view = review.project(plan)
         self.assertEqual(view["claims"][0]["source"],registration["source"])
         self.assertEqual(view["claims"][0]["domain"]["history"],["write","read"])
@@ -79,6 +85,11 @@ class PreservationReview(unittest.TestCase):
         self.assertIsNone(unknown["bytecode"]["localized"])
         empty = review.project({**plan, "inventory":{"changedDefinitions":[]}})
         self.assertEqual((empty["bytecode"]["status"],empty["bytecode"]["localized"]), ("complete",0))
+        ambiguous = copy.deepcopy(plan)
+        ambiguous["launches"]["new"]["production"]["manifestClassPath"] = {"unresolved":[{"reason":"provider order is unknown"}]}
+        guessed = review.project({**ambiguous,"inventory":{"changedDefinitions":[]}})
+        self.assertIsNone(guessed["bytecode"]["localized"])
+        self.assertEqual(guessed["bytecode"]["unknown"]["underAssumedOrder"]["localizedCandidates"],0)
         reordered = copy.deepcopy(plan)
         reordered["launches"]["new"]["production"]["key"] = "reordered graph"
         self.assertNotEqual(review.project(reordered)["pair"], unknown["pair"])

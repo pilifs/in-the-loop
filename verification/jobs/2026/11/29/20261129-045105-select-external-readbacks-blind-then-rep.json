@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261129-045105-select-external-readbacks-blind-then-rep",
+  "title": "Select external readbacks blind then replay MySQL and ordered sends",
+  "description": "Freeze three external effect nominations using only public roots and effective deployed bytecode. Then run the original Spring MySQL 9.1.0 histories against independent physical connections, and both real shop fixture implementations against an attempted-send recorder. Require identical ordinary controls while distinguishing committed rows from attempted calls.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:replay"
+    ]
+  },
+  "expected": "Both shop edits and the JDBC transaction nominate their hidden observation before scoring. Six SQL histories and both normal quote controls hold at their actual boundaries.",
+  "submitted": {
+    "at": "2026-11-29T04:51:05+00:00",
+    "session": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+    "run": "single-preservation-and-unexamined-bytecode"
+  },
+  "requires": [
+    "java",
+    "javac",
+    "docker"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "1G",
+    "duration": "2m",
+    "timeout": "8m"
+  },
+  "steps": [
+    {
+      "name": "Select public boundaries and independently evaluate the live readbacks",
+      "run": "python3 verification/preservation/external_evidence.py --replay --output verification/preservation/external-live.json",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/preservation/external-live.json"
+  ]
+}

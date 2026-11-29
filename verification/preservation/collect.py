@@ -8,7 +8,8 @@ import subprocess
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[1]
 PREFIXES=("20261129-035222-read-durable","20261129-035222-replay-retrofit","20261129-041249-check-all",
-          "20261129-041302-repeat-public-wire","20261129-042341-independently","20261129-042341-run-exceptional")
+          "20261129-041302-repeat-public-wire","20261129-042341-independently","20261129-042341-run-exceptional",
+          "20261129-044357-check-preservation")
 
 
 def git(repo,*args):
@@ -19,7 +20,7 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def collect(repo,extra):
+def collect(repo,extra,retain=False):
     head=subprocess.check_output(["jj","--ignore-working-copy","log","--no-graph","-r","@-","-T","commit_id"],cwd=repo,text=True).strip()
     evidence=[]
     for prefix in (*PREFIXES,*extra):
@@ -41,6 +42,12 @@ def collect(repo,extra):
             if len(content)!=output["bytes"] or sha(content)!=output["sha256"]:
                 raise ValueError("original output differs from its receipt")
             row["outputs"].append({k:output[k] for k in ("path","bytes","sha256")})
+            if retain and output["path"] in ("verification/preservation/release-gate.json","verification/preservation/external-live.json"):
+                file=ROOT/output["path"]
+                if file.is_file() and file.read_bytes()!=content:
+                    raise ValueError("the retained result already has different bytes")
+                if not file.exists():
+                    file.write_bytes(content)
             if output["path"].endswith("/wire/summary.json"):
                 matrix=json.loads(content)["matrix"]
                 row["wire"]=[{"scenario":x["scenario"],"matchedClean":x["cleanEquivalent"],
@@ -60,10 +67,11 @@ def collect(repo,extra):
 if __name__=="__main__":
     ap=argparse.ArgumentParser()
     ap.add_argument("--collector",type=Path,required=True)
+    ap.add_argument("--retain",action="store_true",help="retain the two small final evidence outputs once verified")
     ap.add_argument("--extra",action="append",default=[])
     ap.add_argument("--output",type=Path)
     args=ap.parse_args()
-    records=collect(args.collector,args.extra)
+    records=collect(args.collector,args.extra,args.retain)
     if args.output:
         args.output.write_text(json.dumps(records,indent=2)+"\n")
     print(f"{len(records)} independent job records, {sum(len(r['outputs']) for r in records)} verified outputs")

@@ -68,7 +68,11 @@ def import_proof(dispatch_record, claim, raw, evidence):
             reason = qualification.check(claim,{"target":request["entry"]},raw,request["bounds"].get("maxArrayLength"))
     status = ("unsupported" if dispatch_record["status"]=="unsupported" else "open" if reason else
               "established" if raw["verdict"]=="verified" else "refuted")
-    return {"requestId":dispatch_record["id"],"semanticId":dispatch_record["semanticId"],"status":status,"firstBlocker":reason,"actual":actual,"evidence":evidence}
+    returned_scope = {k:stated.get(k) for k in ("kind","domain","observations","spec","models","gap_mode")}
+    returned_scope["assumptions"] = sorted(digest(a) for a in stated.get("assumptions",[]))
+    returned_scope["bounds"] = {k:v for k,v in (stated.get("bounds") or {}).items() if k!="complete"}
+    matched = digest([dispatch_record["semanticId"], returned_scope])
+    return {"requestId":dispatch_record["id"],"semanticId":dispatch_record["semanticId"],"matchedStatement":matched,"status":status,"firstBlocker":reason,"actual":actual,"evidence":evidence}
 
 
 def bound_result(plan, attachment, root):

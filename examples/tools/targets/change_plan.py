@@ -338,11 +338,10 @@ def compare(args, *, original_binary=True, archive_index=None):
         node["observerAndReplaySeconds"] = evidence.get("elapsedSeconds")
         if original_binary:
             change_evidence.write_json(args.output, plan)
-    if getattr(args, "impact", False):
-        plan["impact"] = change_inventory.impact_links(checker,paths,[(n["id"],n["entry"]) for n in plan["claims"]])
     if original_binary and inventory.get("changedDefinitions") is not None:
-        from targets import preservation_candidates
-        plan["preservationCandidates"] = preservation_candidates.nominate(snapshots, inventory, declared)
+        from targets import preservation_boundaries, preservation_candidates
+        ranked = preservation_candidates.nominate(snapshots, inventory, declared)
+        plan["preservationCandidates"] = preservation_boundaries.extend(snapshots, declared, ranked)
     if original_binary and getattr(args, "preserve_domain", None):
         from targets import preservation_experiment
         registration = json.loads(args.preserve_domain.read_bytes())
@@ -364,6 +363,9 @@ def compare(args, *, original_binary=True, archive_index=None):
         registered_names = {n["id"] for n in plan["claims"]}
         # An existing selected claim keeps its original assessment. Generated siblings get new identities.
         specifications = [p for p in specifications if p["name"] not in registered_names or p.get("cohort") != "registered"]
+        if (any(p.get("cohort","additional") not in ("registered","additional","control") for p in specifications) or
+                sum(p.get("cohort","additional")=="additional" for p in specifications)>preservation_candidates.BUDGET):
+            raise ValueError("the default pass admits at most three additional obligations")
         if any(p["name"] in registered_names for p in specifications):
             raise ValueError("additional preservation checks need their own frozen names")
         if args.run and not blocker:
@@ -382,6 +384,8 @@ def compare(args, *, original_binary=True, archive_index=None):
                     "entry":approved_entry,"cohort":spec.get("cohort","additional"),"domain":registration["domain"],
                     "statement":spec["fields"],"intent":spec.get("relation","equal"),"assumptions":registration.get("assumptions",[]),
                     "status":"open","firstOpenDependency":blocker or "original caller executions"})
+    if getattr(args, "impact", False):
+        plan["impact"] = change_inventory.impact_links(checker,paths,[(n["id"],n["entry"]) for n in plan["claims"]])
     plan["counts"] = {cohort: dict(Counter(n["status"] for n in plan["claims"] if n["cohort"] == cohort))
                       for cohort in ("registered", "additional", "control")}
     if workflows and original_binary and clients["old"] != clients["new"]:
