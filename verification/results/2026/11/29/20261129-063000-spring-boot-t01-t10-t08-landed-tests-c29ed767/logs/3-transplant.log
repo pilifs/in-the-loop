@@ -1,0 +1,118 @@
+transplanted spring-boot-project/spring-boot-actuator-autoconfigure/src/test/java/org/springframework/boot/actuate/autoconfigure/metrics/export/otlp/OtlpPropertiesConfigAdapterTests.java
+transplanted spring-boot-project/spring-boot-actuator-autoconfigure/src/test/java/org/springframework/boot/actuate/autoconfigure/metrics/export/otlp/OtlpPropertiesTests.java
+the view's init script is laid in the Gradle home's init.d (CASE_INIT_IN_HOME), so that buildSrc reads it too
+buildSrc's tests and checks are disabled by an init script in the Gradle home's init.d (CASE_BUILDSRC_CHECKS_OFF), not named with -x
+case=T08 step=transplant revision=d4980ea9931c6f48641dd0316d1b1737a50a4a7a gradle=7.6.1 launcher=17.0.21.0+9-tem door=http://127.0.0.1:18480/ phase=offline tasks= :spring-boot-project:spring-boot-actuator-autoconfigure:test --tests org.springframework.boot.actuate.autoconfigure.metrics.export.otlp.OtlpPropertiesConfigAdapterTests --tests org.springframework.boot.actuate.autoconfigure.metrics.export.otlp.OtlpPropertiesTests
+To honour the JVM settings for this build a single-use Daemon process will be forked. See https://docs.gradle.org/7.6.1/userguide/gradle_daemon.html#sec:disabling_the_daemon.
+Daemon will be stopped at the end of the build 
+> Task :buildSrc:compileJava
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+> Task :buildSrc:jar
+> Task :buildSrc:assemble
+> Task :buildSrc:checkFormatMain SKIPPED
+> Task :buildSrc:checkFormatTest SKIPPED
+> Task :buildSrc:checkFormat SKIPPED
+> Task :buildSrc:checkstyleMain SKIPPED
+> Task :buildSrc:compileTestJava
+> Task :buildSrc:compileTestGroovy NO-SOURCE
+> Task :buildSrc:processTestResources
+> Task :buildSrc:testClasses
+> Task :buildSrc:checkstyleTest SKIPPED
+> Task :buildSrc:pluginUnderTestMetadata
+> Task :buildSrc:test SKIPPED
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:check
+> Task :buildSrc:build
+> Task :spring-boot-project:spring-boot-actuator:processResources
+> Task :spring-boot-project:spring-boot-actuator-autoconfigure:processResources
+> Task :spring-boot-project:spring-boot-actuator:extractLegalResources
+> Task :spring-boot-project:spring-boot-autoconfigure:processResources
+> Task :spring-boot-project:spring-boot-tools:spring-boot-autoconfigure-processor:compileJava
+> Task :spring-boot-project:spring-boot-tools:spring-boot-autoconfigure-processor:processResources
+> Task :spring-boot-project:spring-boot-tools:spring-boot-autoconfigure-processor:classes
+> Task :spring-boot-project:spring-boot-tools:spring-boot-autoconfigure-processor:extractLegalResources
+> Task :spring-boot-project:spring-boot-tools:spring-boot-autoconfigure-processor:jar
+> Task :spring-boot-project:spring-boot-actuator-autoconfigure:processTestResources
+> Task :spring-boot-project:spring-boot-autoconfigure:extractLegalResources
+> Task :spring-boot-project:spring-boot-test:processResources
+> Task :spring-boot-project:spring-boot-test:extractLegalResources
+> Task :spring-boot-project:spring-boot:syncJavaTemplates
+> Task :spring-boot-project:spring-boot-tools:spring-boot-configuration-processor:compileJava
+> Task :spring-boot-project:spring-boot-tools:spring-boot-configuration-processor:processResources
+> Task :spring-boot-project:spring-boot-tools:spring-boot-configuration-processor:classes
+> Task :spring-boot-project:spring-boot-tools:spring-boot-configuration-processor:extractLegalResources
+> Task :spring-boot-project:spring-boot-tools:spring-boot-configuration-processor:jar
+> Task :spring-boot-project:spring-boot-tools:spring-boot-test-support:compileJava
+> Task :spring-boot-project:spring-boot-tools:spring-boot-test-support:processResources NO-SOURCE
+> Task :spring-boot-project:spring-boot-tools:spring-boot-test-support:classes
+> Task :spring-boot-project:spring-boot-tools:spring-boot-test-support:extractLegalResources
+> Task :spring-boot-project:spring-boot-tools:spring-boot-test-support:jar
+> Task :spring-boot-project:spring-boot:processResources
+> Task :spring-boot-project:spring-boot:extractLegalResources
+> Task :spring-boot-project:spring-boot:compileKotlin
+
+> Task :spring-boot-project:spring-boot:compileJava
+Note: Processing Log4j annotations
+Note: Annotations processed
+Note: Processing Log4j annotations
+Note: No elements to process
+
+> Task :spring-boot-project:spring-boot:classes
+> Task :spring-boot-project:spring-boot-autoconfigure:compileKotlin NO-SOURCE
+> Task :spring-boot-project:spring-boot:jar
+> Task :spring-boot-project:spring-boot-actuator:compileJava
+> Task :spring-boot-project:spring-boot-actuator:classes
+> Task :spring-boot-project:spring-boot-actuator:jar
+> Task :spring-boot-project:spring-boot-autoconfigure:compileJava
+> Task :spring-boot-project:spring-boot-autoconfigure:classes
+> Task :spring-boot-project:spring-boot-autoconfigure:jar
+> Task :spring-boot-project:spring-boot-test:compileKotlin
+> Task :spring-boot-project:spring-boot-test:compileJava
+> Task :spring-boot-project:spring-boot-test:classes
+> Task :spring-boot-project:spring-boot-test:jar
+> Task :spring-boot-project:spring-boot-actuator-autoconfigure:compileJava
+> Task :spring-boot-project:spring-boot-actuator-autoconfigure:classes
+
+> Task :spring-boot-project:spring-boot-actuator-autoconfigure:compileTestJava
+/home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-t08-landed-tests-c29ed767/001-2a5dcd/work/verification/setups/spring-boot-t01-t10/out/T08/landed-tests/.build-transplant-Ev2uuq/tree/spring-boot-project/spring-boot-actuator-autoconfigure/src/test/java/org/springframework/boot/actuate/autoconfigure/metrics/export/otlp/OtlpPropertiesConfigAdapterTests.java:50: error: cannot find symbol
+		properties.setAggregationTemporality(AggregationTemporality.DELTA);
+		          ^
+  symbol:   method setAggregationTemporality(AggregationTemporality)
+  location: variable properties of type OtlpProperties
+/home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-t08-landed-tests-c29ed767/001-2a5dcd/work/verification/setups/spring-boot-t01-t10/out/T08/landed-tests/.build-transplant-Ev2uuq/tree/spring-boot-project/spring-boot-actuator-autoconfigure/src/test/java/org/springframework/boot/actuate/autoconfigure/metrics/export/otlp/OtlpPropertiesTests.java:39: error: cannot find symbol
+		assertThat(properties.getAggregationTemporality()).isSameAs(config.aggregationTemporality());
+		                     ^
+  symbol:   method getAggregationTemporality()
+  location: variable properties of type OtlpProperties
+2 errors
+
+> Task :spring-boot-project:spring-boot-actuator-autoconfigure:compileTestJava FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':spring-boot-project:spring-boot-actuator-autoconfigure:compileTestJava'.
+> Compilation failed; see the compiler error output for details.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+
+* Get more help at https://help.gradle.org
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 8.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+See https://docs.gradle.org/7.6.1/userguide/command_line_interface.html#sec:command_line_warnings
+
+BUILD FAILED in 28s
+42 actionable tasks: 42 executed
+gradle-exit=1
+{"case": "T08", "classes": [{"class": "org.springframework.boot.actuate.autoconfigure.metrics.export.otlp.OtlpPropertiesConfigAdapterTests", "errors": 0, "failures": 0, "skipped": 0, "suites": 0, "tests": 0}, {"class": "org.springframework.boot.actuate.autoconfigure.metrics.export.otlp.OtlpPropertiesTests", "errors": 0, "failures": 0, "skipped": 0, "suites": 0, "tests": 0}], "gradle": "7.6.1", "gradleExit": 1, "revision": "d4980ea9931c6f48641dd0316d1b1737a50a4a7a", "step": "transplant"}
+/home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-t08-landed-tests-c29ed767/001-2a5dcd/work/verification/setups/spring-boot-t01-t10/out/T08/landed-tests/.build-transplant-Ev2uuq/tree/spring-boot-project/spring-boot-actuator-autoconfigure/src/test/java/org/springframework/boot/actuate/autoconfigure/metrics/export/otlp/OtlpPropertiesConfigAdapterTests.java:50: error: cannot find symbol
+/home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-t08-landed-tests-c29ed767/001-2a5dcd/work/verification/setups/spring-boot-t01-t10/out/T08/landed-tests/.build-transplant-Ev2uuq/tree/spring-boot-project/spring-boot-actuator-autoconfigure/src/test/java/org/springframework/boot/actuate/autoconfigure/metrics/export/otlp/OtlpPropertiesTests.java:39: error: cannot find symbol
+TRANSPLANT-DOES-NOT-COMPILE-AS-EXPECTED

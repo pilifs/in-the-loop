@@ -1,0 +1,102 @@
+the view's init script is laid in the Gradle home's init.d (CASE_INIT_IN_HOME), so that buildSrc reads it too
+buildSrc's tests and checks are disabled by an init script in the Gradle home's init.d (CASE_BUILDSRC_CHECKS_OFF), not named with -x
+case=T08 step=fix revision=5d49889bfde45ec0cf1d73b96ae61096add9dae7 gradle=7.6.1 launcher=17.0.21.0+9-tem door=http://127.0.0.1:18480/ phase=offline tasks= :spring-boot-project:spring-boot-actuator-autoconfigure:jar :spring-boot-project:spring-boot-actuator-autoconfigure:test --tests org.springframework.boot.actuate.autoconfigure.metrics.export.otlp.OtlpPropertiesConfigAdapterTests --tests org.springframework.boot.actuate.autoconfigure.metrics.export.otlp.OtlpPropertiesTests
+
+Welcome to Gradle 7.6.1!
+
+Here are the highlights of this release:
+ - Added support for Java 19.
+ - Introduced `--rerun` flag for individual task rerun.
+ - Improved dependency block for test suites to be strongly typed.
+ - Added a pluggable system for Java toolchains provisioning.
+
+For more details see https://docs.gradle.org/7.6.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. See https://docs.gradle.org/7.6.1/userguide/gradle_daemon.html#sec:disabling_the_daemon.
+Daemon will be stopped at the end of the build 
+> Task :buildSrc:compileJava
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+> Task :buildSrc:jar
+> Task :buildSrc:assemble
+> Task :buildSrc:checkFormatMain SKIPPED
+> Task :buildSrc:checkFormatTest SKIPPED
+> Task :buildSrc:checkFormat SKIPPED
+> Task :buildSrc:checkstyleMain SKIPPED
+> Task :buildSrc:compileTestJava
+> Task :buildSrc:compileTestGroovy NO-SOURCE
+> Task :buildSrc:processTestResources
+> Task :buildSrc:testClasses
+> Task :buildSrc:checkstyleTest SKIPPED
+> Task :buildSrc:pluginUnderTestMetadata
+> Task :buildSrc:test SKIPPED
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:check
+> Task :buildSrc:build
+> Task :spring-boot-project:spring-boot-actuator:processResources
+> Task :spring-boot-project:spring-boot-actuator-autoconfigure:processResources
+> Task :spring-boot-project:spring-boot-autoconfigure:processResources
+> Task :spring-boot-project:spring-boot-actuator-autoconfigure:extractLegalResources
+> Task :spring-boot-project:spring-boot-actuator:extractLegalResources
+> Task :spring-boot-project:spring-boot:syncJavaTemplates
+> Task :spring-boot-project:spring-boot-tools:spring-boot-autoconfigure-processor:compileJava
+> Task :spring-boot-project:spring-boot-tools:spring-boot-autoconfigure-processor:processResources
+> Task :spring-boot-project:spring-boot-tools:spring-boot-autoconfigure-processor:classes
+> Task :spring-boot-project:spring-boot-tools:spring-boot-autoconfigure-processor:extractLegalResources
+> Task :spring-boot-project:spring-boot-tools:spring-boot-autoconfigure-processor:jar
+> Task :spring-boot-project:spring-boot-actuator-autoconfigure:processTestResources
+> Task :spring-boot-project:spring-boot-autoconfigure:extractLegalResources
+> Task :spring-boot-project:spring-boot-test:processResources
+> Task :spring-boot-project:spring-boot-test:extractLegalResources
+> Task :spring-boot-project:spring-boot-tools:spring-boot-configuration-processor:compileJava
+> Task :spring-boot-project:spring-boot-tools:spring-boot-configuration-processor:processResources
+> Task :spring-boot-project:spring-boot-tools:spring-boot-configuration-processor:classes
+> Task :spring-boot-project:spring-boot-tools:spring-boot-configuration-processor:extractLegalResources
+> Task :spring-boot-project:spring-boot-tools:spring-boot-configuration-processor:jar
+> Task :spring-boot-project:spring-boot-tools:spring-boot-test-support:compileJava
+> Task :spring-boot-project:spring-boot-tools:spring-boot-test-support:processResources NO-SOURCE
+> Task :spring-boot-project:spring-boot-tools:spring-boot-test-support:classes
+> Task :spring-boot-project:spring-boot-tools:spring-boot-test-support:extractLegalResources
+> Task :spring-boot-project:spring-boot-tools:spring-boot-test-support:jar
+> Task :spring-boot-project:spring-boot:processResources
+> Task :spring-boot-project:spring-boot:extractLegalResources
+> Task :spring-boot-project:spring-boot:compileKotlin
+
+> Task :spring-boot-project:spring-boot:compileJava
+Note: Processing Log4j annotations
+Note: Annotations processed
+Note: Processing Log4j annotations
+Note: No elements to process
+
+> Task :spring-boot-project:spring-boot:classes
+> Task :spring-boot-project:spring-boot-autoconfigure:compileKotlin NO-SOURCE
+> Task :spring-boot-project:spring-boot:jar
+> Task :spring-boot-project:spring-boot-test:compileKotlin
+> Task :spring-boot-project:spring-boot-actuator:compileJava
+> Task :spring-boot-project:spring-boot-actuator:classes
+> Task :spring-boot-project:spring-boot-actuator:jar
+> Task :spring-boot-project:spring-boot-test:compileJava
+> Task :spring-boot-project:spring-boot-test:classes
+> Task :spring-boot-project:spring-boot-test:jar
+> Task :spring-boot-project:spring-boot-autoconfigure:compileJava
+> Task :spring-boot-project:spring-boot-autoconfigure:classes
+> Task :spring-boot-project:spring-boot-autoconfigure:jar
+> Task :spring-boot-project:spring-boot-actuator-autoconfigure:compileJava
+> Task :spring-boot-project:spring-boot-actuator-autoconfigure:classes
+> Task :spring-boot-project:spring-boot-actuator-autoconfigure:jar
+> Task :spring-boot-project:spring-boot-actuator-autoconfigure:compileTestJava
+> Task :spring-boot-project:spring-boot-actuator-autoconfigure:testClasses
+> Task :spring-boot-project:spring-boot-actuator-autoconfigure:test
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 8.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+See https://docs.gradle.org/7.6.1/userguide/command_line_interface.html#sec:command_line_warnings
+
+BUILD SUCCESSFUL in 1m 44s
+45 actionable tasks: 45 executed
+gradle-exit=0
+{"case": "T08", "classes": [{"class": "org.springframework.boot.actuate.autoconfigure.metrics.export.otlp.OtlpPropertiesConfigAdapterTests", "errors": 0, "failures": 0, "skipped": 0, "suites": 1, "tests": 5}, {"class": "org.springframework.boot.actuate.autoconfigure.metrics.export.otlp.OtlpPropertiesTests", "errors": 0, "failures": 0, "skipped": 0, "suites": 1, "tests": 1}], "gradle": "7.6.1", "gradleExit": 0, "revision": "5d49889bfde45ec0cf1d73b96ae61096add9dae7", "step": "fix"}
