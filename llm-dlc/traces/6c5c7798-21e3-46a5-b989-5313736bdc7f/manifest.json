@@ -19526,6 +19526,22 @@
       "summary": "Record the watcher's second stop of the T01-T10 setup",
       "body": "The watcher stopped spring-boot-merged-pr-links-t01-t10-brief-setup while its pin job ran (D002), as the setup page says; the pin then passed with all 26 entries.",
       "log_sha256": "55cc4fe98478232be6e2a4b755178693168f51eafc9bca392c80464014c7d32a"
+    },
+    {
+      "change_id": "soumtoztrmnxsyoxylxnyzrkotumolnr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compose the T01-T10 setup's blocked lock and pin again now that GitHub is allowed (verification pending)",
+      "body": "The first pin job of the Spring Boot T01-T10 setup (20261129-063000-spring-boot-t01-t10-pin-07b807ed) was blocked on 21 problems: https://github.com/spring-projects/spring-boot.git was not an allowed source, so none of the 20 pinned commits reached the shallow mirror. setup.py lock composed that blocked lock from the job's output (input-lock.json). The user has since allowed https://github.com/spring-projects/, so the same pin, with unchanged inputs, is resubmitted with room for the fetch (1 CPU, 4G, 30m).",
+      "log_sha256": "55cc4fe98478232be6e2a4b755178693168f51eafc9bca392c80464014c7d32a"
+    },
+    {
+      "change_id": "rvwvpmxwtwvwqmxtmnkytlpuvosqwqkv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup into the line",
+      "body": "The single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup (session 3c31f380-f285-48c4-857c-a3512aac5263) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "55cc4fe98478232be6e2a4b755178693168f51eafc9bca392c80464014c7d32a"
     }
   ],
   "logs": {

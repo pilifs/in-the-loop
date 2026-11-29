@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-11-29T14:26:08.764Z",
-  "duration_seconds": 1043305,
+  "ended": "2026-11-29T14:26:53.115Z",
+  "duration_seconds": 1043350,
   "stats": {
     "turns": 386,
-    "api_calls": 3829,
-    "tool_calls": 3346,
+    "api_calls": 3833,
+    "tool_calls": 3352,
     "tool_errors": 30,
     "compactions": 12,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 108587,
-      "output_tokens": 2398167,
-      "cache_read_input_tokens": 1300259239,
-      "cache_creation_input_tokens": 8005600
+      "input_tokens": 108595,
+      "output_tokens": 2401669,
+      "cache_read_input_tokens": 1302500389,
+      "cache_creation_input_tokens": 8011048
     }
   },
   "tools": {
-    "Bash": 2965,
+    "Bash": 2971,
     "SendMessage": 129,
     "Edit": 83,
     "Read": 59,
@@ -288,24 +288,24 @@
     {
       "index": 12,
       "started": "2026-11-28T14:42:05.996Z",
-      "ended": "2026-11-29T14:26:08.764Z",
+      "ended": "2026-11-29T14:26:53.115Z",
       "turns": 32,
-      "api_calls": 433,
+      "api_calls": 437,
       "usage": {
-        "input_tokens": 1044,
-        "output_tokens": 231921,
-        "cache_read_input_tokens": 153590027,
-        "cache_creation_input_tokens": 528989
+        "input_tokens": 1052,
+        "output_tokens": 235423,
+        "cache_read_input_tokens": 155831177,
+        "cache_creation_input_tokens": 534437
       },
-      "peak_context_tokens": 558772
+      "peak_context_tokens": 564220
     }
   ],
   "log": {
-    "sha256": "078dc2e30224a5cac8c925f0f34568b86fd7fdbc6c7918604968bba6cc4d08ef",
-    "bytes": 64266167,
-    "lines": 31523,
-    "gzip_bytes": 10681162,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/078dc2e30224a5cac8c925f0f34568b86fd7fdbc6c7918604968bba6cc4d08ef.jsonl.gz"
+    "sha256": "581f74d212892239d70fe28272b32ab7a15e70ca8b267e6d16c143dc89a8a1a9",
+    "bytes": 64350226,
+    "lines": 31558,
+    "gzip_bytes": 10693415,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/581f74d212892239d70fe28272b32ab7a15e70ca8b267e6d16c143dc89a8a1a9.jsonl.gz"
   },
   "subagents": [
     {
@@ -17162,6 +17162,22 @@
       "summary": "Record the watcher's second stop of the T01-T10 setup",
       "body": "The watcher stopped spring-boot-merged-pr-links-t01-t10-brief-setup while its pin job ran (D002), as the setup page says; the pin then passed with all 26 entries.",
       "log_sha256": "078dc2e30224a5cac8c925f0f34568b86fd7fdbc6c7918604968bba6cc4d08ef"
+    },
+    {
+      "change_id": "soumtoztrmnxsyoxylxnyzrkotumolnr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compose the T01-T10 setup's blocked lock and pin again now that GitHub is allowed (verification pending)",
+      "body": "The first pin job of the Spring Boot T01-T10 setup (20261129-063000-spring-boot-t01-t10-pin-07b807ed) was blocked on 21 problems: https://github.com/spring-projects/spring-boot.git was not an allowed source, so none of the 20 pinned commits reached the shallow mirror. setup.py lock composed that blocked lock from the job's output (input-lock.json). The user has since allowed https://github.com/spring-projects/, so the same pin, with unchanged inputs, is resubmitted with room for the fetch (1 CPU, 4G, 30m).",
+      "log_sha256": "581f74d212892239d70fe28272b32ab7a15e70ca8b267e6d16c143dc89a8a1a9"
+    },
+    {
+      "change_id": "rvwvpmxwtwvwqmxtmnkytlpuvosqwqkv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup into the line",
+      "body": "The single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup (session 3c31f380-f285-48c4-857c-a3512aac5263) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "581f74d212892239d70fe28272b32ab7a15e70ca8b267e6d16c143dc89a8a1a9"
     }
   ],
   "logs": {
@@ -17986,6 +18002,12 @@
       "lines": 4699,
       "gzip_bytes": 2272294,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/57e0119593210341947d2e74725b7bbe3ccd1c41c667e8508d3b9090401fa689.jsonl.gz"
+    },
+    "581f74d212892239d70fe28272b32ab7a15e70ca8b267e6d16c143dc89a8a1a9": {
+      "bytes": 64350226,
+      "lines": 31558,
+      "gzip_bytes": 10693415,
+      "url": null
     },
     "58dff867f32e3695059aaaf4f57aaad966a39401388a1c32cb09d52063cdf571": {
       "bytes": 18804322,

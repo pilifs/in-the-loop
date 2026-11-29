@@ -51,9 +51,10 @@ by `make_request.py` beside it so that the rows stay alike):
   `example-targets-negative/spring-boot.git`, has all 20 commit objects but is a partial clone (`tree:0`) missing
   8,000 to 11,000 objects at each pin (read with lazy fetching off), so it cannot serve a tree and is not named.
   The pin job therefore asks `https://github.com/spring-projects/spring-boot.git` for the commits (`pinNetwork:
-  fetch`), and GitHub is not among the sources this machine may fetch from. **Allowing it is the user's**
-  (`python3 jobs/pipeline.py sources allow https://github.com/spring-projects/spring-boot.git`); until then the pin
-  is expected to come back blocked on that source.
+  fetch`). Its first job (`20261129-063000-…-pin-07b807ed`) was blocked, as expected, on 21 problems: GitHub was
+  not an allowed source, and so none of the 20 revisions was in the mirror. The user allowed
+  `https://github.com/spring-projects/` on 2026-11-29 at 14:19, and the pin was resubmitted, unchanged, as
+  `20261129-142200-pin-the-inputs-of-the-setup-spring-boot`. The blocked lock is kept until it has run.
 - **Gradle versions are not yet known**, since no tree of these pins is on the machine. Once the mirror holds the
   commits, each pin's wrapper will be read and named as a tool: a version the S cache holds unpacked (9.5.0 to
   9.9.2) by its tree and kept checksum, any other by `wrapperOf` with the distribution pinned into the view, and
