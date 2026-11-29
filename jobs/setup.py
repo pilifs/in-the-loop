@@ -438,8 +438,10 @@ def in_a_job(what: str) -> None:
 def obtain(source: dict, commits: list[str], problems_: list[str], allow, local) -> dict:
     """The bare mirror of one source, holding every commit asked for. The machine's own mirror is taken as it is.
     The online path is for a mirror the machine does not have yet, or one that lacks a commit: `git clone --mirror`
-    once, or a fetch of the commit, from the source's `url`, which is an outside source like any other and must be
-    one this machine allows (a repository on its loopback or a folder needs no permission)."""
+    once, or a fetch of the commit, from the source's `url`, which is an outside source like any other: one this
+    machine allows, or, under the rule's "warn" (the default since 2026-11-29), an https one outside the list, which
+    is cloned, named in the entry's `unlisted` and in the pins' `warnings`, and proposed for the list (a repository
+    on its loopback or a folder needs no permission)."""
     mirror = Path(source["mirror"]).expanduser()
     entry = {"id": f"source:{source['name']}", "kind": "git-mirror", "name": source["name"], "mirror": source["mirror"],
              **({"url": source["url"]} if source.get("url") else {}), "how": "held"}
@@ -448,8 +450,10 @@ def obtain(source: dict, commits: list[str], problems_: list[str], allow, local)
         if not source.get("url"):
             problems_.append(f"source {source['name']}: the mirror {source['mirror']} lacks what is asked for, and the request names no `url` to take it from")
             return False
+        url = source["url"] if "://" in source["url"] else Path(source["url"]).expanduser().resolve().as_uri()
         try:
-            readiness.authorise(source["url"] if "://" in source["url"] else Path(source["url"]).expanduser().resolve().as_uri(), allow, local=local)
+            if readiness.authorise(url, allow, local=local) == "unlisted":
+                entry["unlisted"] = {"folder": readiness.folder_of(url), "first": url}
         except readiness.Withheld as e:
             entry["asked"] = source["url"]
             problems_.append(f"source {source['name']}: {source['url']} is not a source this machine may fetch from ({e.outcome}): "
@@ -568,7 +572,10 @@ def pin_tool(tool: dict, request: dict, scratch: Path, problems_: list[str], all
                 raise ValueError("what is at that address is not a checksum")
             said.append((asked, f"the publisher's checksum at {url}.sha256"))
         except (readiness.Withheld, OSError, IndexError, ValueError) as e:
-            entry["checksumAsked"] = {"url": url + ".sha256", "outcome": getattr(e, "outcome", type(e).__name__)}
+            # Where it was refused, which may be the host a listed source redirected to: what a person would allow.
+            entry["checksumAsked"] = {"url": url + ".sha256", "outcome": getattr(e, "outcome", type(e).__name__),
+                                      **({"refusedAt": e.asked} if getattr(e, "asked", None) else {}),
+                                      **({"why": str(getattr(e, "why", e))[:300]} if isinstance(e, readiness.Withheld) else {})}
     if not said and "held" in entry:
         said.append((entry["held"][kind], "the file this machine holds, and nothing beside it"))
     if not said:
@@ -685,9 +692,19 @@ def pin(request: dict, scratch: Path, allow=None, local=None) -> dict:
                 found.append(f"tag {tag} of {source['name']}: its signature does not verify ({entry['signature'].get('why')})")
     for tool in request.get("tools") or []:
         entries.append(pin_tool(tool, request, scratch, found, allow, local))
+    unlisted = [e["unlisted"] for e in entries if e.get("unlisted")]
+    warnings = [f"{e['name']}: cloned or fetched from {e['unlisted']['first']}, outside the sources this machine allows; "
+                f"{e['unlisted']['folder']} is proposed for the list (`pipeline.py sources`)" for e in entries if e.get("unlisted")]
+    # What the pin's own downloads (a publisher's checksum) fetched outside the list, and the redirects they followed.
+    for row in readiness.NOTICED.get("unlisted", {}).values():
+        if row["folder"] not in {u["folder"] for u in unlisted}:
+            unlisted.append({"folder": row["folder"], "first": row["first"]})
+            warnings.append(readiness.unlisted_warning([row]).replace("this resolution", "this pin job"))
     return {"schema": PINS, "batch": request["batch"], "state": "blocked" if found else "pinned", "pinnedAt": now(),
             **({"job": os.environ["VERIFY_JOB_ID"]} if os.environ.get("VERIFY_JOB_ID") else {}),
-            "inputs": inputs_digest(request), "keys": request.get("keys"), "entries": entries, "problems": found}
+            "inputs": inputs_digest(request), "keys": request.get("keys"), "entries": entries, "problems": found,
+            **({"unlisted": unlisted, "warnings": warnings} if unlisted else {}),
+            **({"redirects": readiness.NOTICED["redirects"][:100]} if readiness.NOTICED.get("redirects") else {})}
 
 
 # ------------------------------------------------------------------------------------------------- released inputs

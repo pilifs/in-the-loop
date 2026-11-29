@@ -38,8 +38,8 @@ python3 llm-dlc/tools/single_run.py setup NAME-setup --brief FILE [--workspace W
   [`/run-verification`](../run-verification/SKILL.md) says). When only its jobs are left it says so and names the
   batch. Answer `stop` with that as the reason, run `single_run.py jobs NAME-setup` as a background task, and
   when it returns, `single_run.py setup NAME-setup` (or `start`) continues it to read their results.
-- **What waits for the user** is the user's: a task that asks for a source this machine does not allow
-  (`python3 jobs/pipeline.py sources` lists it), a stand-in the agent proposes for a repository that is gone, a
+- **What waits for the user** is the user's: a source fetched from outside the list and proposed for it, or one a
+  task waits for under strict mode (`python3 jobs/pipeline.py sources` lists both), a stand-in the agent proposes for a repository that is gone, a
   signature that fails to verify. Relay it with the command that is theirs to run, and don't answer it yourself.
   Something refused (the classifier, a permission) is recorded by the agent and not worked round. A readiness
   that is withheld for want of an input no allowed source has stays withheld: it is a result, in the record.

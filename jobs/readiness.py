@@ -193,6 +193,8 @@ def problems(operation: dict) -> list[str]:
     if not isinstance(reads, list) or not all(whole(r) or with_digest(r) for r in reads):
         found.append("`reads` lists whole paths on the runner that the task reads beside its base (a JDK): each begins with / or ~/, "
                      "alone or as {\"path\", \"sha256\"} with the digest it must have (readiness.py digest PATH prints it)")
+    if (operation.get("fetch") or {}).get("unlisted", "warn") not in UNLISTED_MODES:
+        found.append(f"`fetch.unlisted` is what a request to a source outside the list does: one of {', '.join(UNLISTED_MODES)}")
     if "rounds" in operation and not (type(operation["rounds"]) is int and 1 <= operation["rounds"] <= 50):
         found.append(f"`rounds` is how many offline rounds a resolution may take, from 1 to 50: {operation['rounds']!r}")
     lock = operation.get("lock")
@@ -504,12 +506,18 @@ class Withheld(Exception):
         self.kept = None          # for `unverifiable`, when the caller gave a place aside: the file, which is never staged
 
 
-def authorise(url: str, allow: list[str], local_ok: bool = True, local: list | None = None) -> None:
+def authorise(url: str, allow: list[str], local_ok: bool = True, local: list | None = None, mode: str | None = None,
+              note: bool = False) -> str:
     """Raises unless `url` is under a source the runner allows: the same scheme, host and port, a path under the
     source's as a folder, no user part and no `..`. `https://repo.example.org` does not allow `repo.example.org.evil`.
     A mirror on this machine itself (a folder, a repository on its loopback: `outside`) needs no permission: the
     allow list is about what the machine asks of others (the user, 2026-11-28). `local_ok=False` is for a redirect
-    from outside, which is never followed back into the machine."""
+    from outside, which is never followed back into the machine.
+
+    Returns "local", "listed" or "unlisted". An unlisted https source is "unlisted" under the mode "warn" (the
+    default, `unlisted_mode`), and raises under "refuse"; an unlisted source that is not https always raises.
+    `note`: a request that is being made, not a question asked beforehand, so an unlisted one is recorded in
+    `NOTICED` for the receipt."""
     asked = urlsplit(url)
     # `..` as it is written and as a server reads it (%2e%2e), and nothing left to decode a second time (%252e):
     # refused wherever it leads, a folder of this machine included, since a path of a file is built from what a
@@ -519,7 +527,7 @@ def authorise(url: str, allow: list[str], local_ok: bool = True, local: list | N
         raise Withheld("fetch", "unauthorized-source", f"{url} is not the address of a file of a source: its path leads out of a folder, or is "
                                                        "written to be decoded twice", asked=url)
     if local_ok and not outside(url, local):
-        return
+        return "local"
 
     def under(source: str) -> bool:
         allowed = urlsplit(source)
@@ -529,8 +537,19 @@ def authorise(url: str, allow: list[str], local_ok: bool = True, local: list | N
         except ValueError:
             return False
         return same and asked.username is None and asked.path.startswith(folder)
-    if not any(under(source) for source in allow):
-        raise Withheld("fetch", "unauthorized-source", f"{url} is not under a source this runner may fetch from ({', '.join(allow) or 'none'})", asked=url)
+    if any(under(source) for source in allow):
+        return "listed"
+    mode = mode or NOTICED.get("mode") or fetch_rule()["unlisted"]
+    if mode != "warn" or asked.scheme != "https" or asked.username is not None or asked.password is not None:
+        why = ("it is not https, which a source no one allowed must be" if asked.scheme != "https" and mode == "warn" else
+               "it has a user part" if asked.username is not None or asked.password is not None else
+               "this resolution asks no source outside the list (fetch.unlisted, or the runner's fetch_unlisted, is refuse)")
+        raise Withheld("fetch", "unauthorized-source", f"{url} is not under a source this runner may fetch from ({', '.join(allow) or 'none'}), "
+                                                       f"and {why}", asked=url)
+    if note:
+        seen = NOTICED["unlisted"].setdefault(folder_of(url), {"folder": folder_of(url), "first": url, "requests": 0})
+        seen["requests"] += 1
+    return "unlisted"
 
 
 def replacements() -> dict:
@@ -566,35 +585,62 @@ def asks_of(operation: dict, replace: dict | None = None) -> list[dict]:
     return out
 
 
-def not_allowed(operation: dict, allow: list[str], local: list | None = None, replace: dict | None = None) -> list[dict]:
+def not_allowed(operation: dict, allow: list[str], local: list | None = None, replace: dict | None = None,
+                mode: str | None = None) -> list[dict]:
     """Of the sources an operation asks for (`asks_of`), those this runner may not fetch from: outside sources
     that no allowed folder covers (a mirror on this machine is never one of them). A resolution of it
     would be withheld as `unauthorized-source` at its first fetch from one: said before it is admitted, it is a
-    question for whoever decides what the machine fetches from, and no job is spent on it."""
+    question for whoever decides what the machine fetches from, and no job is spent on it. Under the mode "warn"
+    (`mode`, else the operation's own, else the rule's) an unlisted https source is not one of them: it is fetched,
+    warned and proposed, and only what no mode allows waits."""
     out = []
+    mode = mode or ((operation.get("fetch") or {}).get("unlisted") if (operation.get("fetch") or {}).get("unlisted") in UNLISTED_MODES else None)
     for ask in asks_of(operation, replace):
         try:
-            authorise(ask["url"], allow, local=local)
+            authorise(ask["url"], allow, local=local, mode=mode or fetch_rule()["unlisted"])
         except Withheld:
             out.append(ask)
     return out
 
 
-class _EveryHop(HTTPRedirectHandler):
-    """A source that redirects is followed only to an address that is itself allowed, and never across the
-    machine's edge. A mirror on this machine may send on to another address of this machine, and not to one
-    outside it: a source outside is asked by its own address, where the request takes its turn and is counted
-    as one that left the machine. An outside source may send on to another allowed one, and never back into the
-    machine. Each hop is judged by where the chain is at that hop, not by where it began."""
+def _internal(url: str) -> bool:
+    """Whether a URL names an address of a private, loopback, link-local or otherwise reserved network by its number
+    (10.0.0.1, 169.254.169.254, [fd00::1]): where an answer from outside must never send a request. A name is not
+    looked up here, so a name that resolves to such an address is not caught: the hard limit is on what is written."""
+    import ipaddress
+    host = (urlsplit(url).hostname or "").strip("[]")
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        return host in ("localhost",) or host.endswith(".localhost")
+    return address.is_private or address.is_loopback or address.is_link_local or address.is_reserved or address.is_multicast or address.is_unspecified
 
-    def __init__(self, allow: list[str], from_local: bool = False) -> None:
-        self.allow, self.from_local = allow, from_local
+
+class _EveryHop(HTTPRedirectHandler):
+    """A source that redirects is followed never across the machine's edge. A mirror on this machine may send on to
+    another address of this machine, and not to one outside it: a source outside is asked by its own address, where
+    the request takes its turn and is counted as one that left the machine. An outside source may never send a
+    request back into the machine. Under "refuse" a hop is followed only to an allowed address. Under "warn" (the
+    default) a source may send on to any https address outside the machine: from a listed source that is the
+    source's choice (repo.spring.io to its storage) and is noted, not warned; from an unlisted one it was warned
+    already. Each hop is judged by where the chain is at that hop, not by where it began, and each is noted."""
+
+    def __init__(self, allow: list[str], from_local: bool = False, mode: str | None = None) -> None:
+        self.allow, self.from_local, self.mode = allow, from_local, mode
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         if self.from_local and outside(newurl):
             raise Withheld("fetch", "unauthorized-source", f"{req.full_url} is on this machine and sends on to {newurl}, outside it: a source outside "
                                                            "is named among the operation's repositories and asked by its own address, never by way of a mirror here")
-        authorise(newurl, self.allow, local_ok=self.from_local)
+        mode = self.mode or NOTICED.get("mode") or fetch_rule()["unlisted"]
+        if not self.from_local and (not outside(newurl) or _internal(newurl)):
+            raise Withheld("fetch", "unauthorized-source", f"{req.full_url} is outside this machine and sends the request on to {newurl}, "
+                                                           "which is this machine or its own network: never followed", asked=newurl)
+        if mode == "warn" and not self.from_local and outside(newurl) and urlsplit(newurl).scheme == "https":
+            authorise(newurl, [newurl.split("?")[0].rsplit("/", 1)[0] + "/"], local_ok=False)      # the path checks alone
+        else:
+            authorise(newurl, self.allow, local_ok=self.from_local, mode=mode)
+        NOTICED["redirects"].append({"from": req.full_url.split("?")[0], "to": newurl.split("?")[0], "code": code})
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
@@ -606,7 +652,19 @@ class _EveryHop(HTTPRedirectHandler):
 # machine itself, which take no turn and are not counted. `slots`: how many fetch runs that may ask outside go on
 # at once on the machine (`fetch_slot`). The runner's settings replace them (ITL_FETCH_RULE, from fetch_gap,
 # fetch_warn_files, fetch_warn_bytes, fetch_local and fetch_slots).
-FETCH_RULE = {"gap": 0.2, "warnFiles": 1000, "warnBytes": 2 ** 30, "local": ["127.0.0.1", "localhost", "::1"], "slots": 10}
+#
+# `unlisted` says what a request to an outside source that no allowed folder covers does (the user, 2026-11-29):
+# "warn", the default, lets it go ahead when it is https, records it (`noticed`) so that its receipt warns and the
+# source is proposed for the list, and leaves the judgment of whether to fetch it to the agent who wrote the
+# operation; "refuse" withholds it as `unauthorized-source`, as every unlisted source was before, for a brief or
+# a gate that must show nothing outside was asked (an operation's own `fetch.unlisted` says the same for it alone).
+# What no mode allows: a path that leads out of a folder or is written to be decoded twice, a user part in the
+# address, an unlisted source that is not https, and an answer from outside that sends the request back into
+# this machine. A listed source may send a request on to another outside host (repo.spring.io to its storage):
+# that is followed and noted, not warned, since the source chose it.
+FETCH_RULE = {"gap": 0.2, "warnFiles": 1000, "warnBytes": 2 ** 30, "local": ["127.0.0.1", "localhost", "::1"], "slots": 10,
+              "unlisted": "warn"}
+UNLISTED_MODES = ("warn", "refuse")
 
 
 def fetch_rule() -> dict:
@@ -614,8 +672,35 @@ def fetch_rule() -> dict:
         said = json.loads(os.environ.get("ITL_FETCH_RULE") or "{}")
     except ValueError:
         said = {}
-    return {**FETCH_RULE, **{k: v for k, v in (said.items() if isinstance(said, dict) else ()) if k in FETCH_RULE and type(v) in (
-        (list,) if k == "local" else (int, float))}}
+    return {**FETCH_RULE, **{k: v for k, v in (said.items() if isinstance(said, dict) else ()) if k in FETCH_RULE and (
+        v in UNLISTED_MODES if k == "unlisted" else type(v) in ((list,) if k == "local" else (int, float)))}}
+
+
+# What this process fetched from outside its allowed folders, and the redirects its sources sent it on: read into
+# the receipt of the resolution that asked (`_resolve` starts each one afresh). Each unlisted source by the folder
+# that would allow it (`folder_of`), with the first address asked under it and how often.
+NOTICED = {"unlisted": {}, "redirects": []}
+
+
+def folder_of(url: str) -> str:
+    """The folder a person would allow to cover `url`: the host and the first part of its path (an organisation on
+    a code host, a repository's root on a Maven host), so that one grant covers what one owner publishes."""
+    parts = urlsplit(url)
+    first = [p for p in parts.path.split("/") if p][:1]
+    return f"{parts.scheme}://{parts.netloc}/" + (f"{first[0]}/" if first else "")
+
+
+def unlisted_warning(unlisted: list[dict]) -> str:
+    """The receipt's warning for the sources a resolution fetched from outside the list."""
+    return ("this resolution fetched from " + ", ".join(f"{u['folder']} ({u['requests']} request(s), first {u['first']})" for u in unlisted) +
+            ": outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person "
+            "adds it with `pipeline.py sources allow FOLDER`, or says why not")
+
+
+def unlisted_mode(operation: dict | None = None) -> str:
+    """The mode for an operation: its own `fetch.unlisted`, else the runner's rule."""
+    said = ((operation or {}).get("fetch") or {}).get("unlisted")
+    return said if said in UNLISTED_MODES else fetch_rule()["unlisted"]
 
 
 def outside(url: str, local: list | None = None) -> bool:
@@ -696,7 +781,7 @@ def download(url: str, dest: Path, allow: list[str], timeout: float = 120) -> in
     """One file from an authorised source, with no proxy, in its turn (`turn`). Raises Withheld with
     `unauthorized-source`, `absent` (the source answers and does not have it) or `repository-unavailable`. A
     repository that says "not now" (429, 503) is asked once more, after the time it names; a second refusal ends it."""
-    authorise(url, allow)
+    authorise(url, allow, note=True)
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_name(f".{dest.name}.part")
     try:
@@ -747,7 +832,7 @@ def fetch_file(url: str, staging: Path, rel: str, allow: list[str], store: Store
     tomorrow (an index of versions, a snapshot's file), which is asked for each time and never pooled. `aside`: where
     a file with no checksum beside it is left, for a door to hand to the tool that asked; it is raised as
     `unverifiable` all the same, with the place in the exception's `kept`, and is never in staging."""
-    authorise(url, allow)
+    authorise(url, allow)          # a question only: `download` notes the request if one is made
     started = time.monotonic()
     dest = staging / rel
     kept = store.pooled(url) if store and not changing else None
@@ -845,7 +930,7 @@ def fetch_named(named: tuple, repositories: list[str], staging: Path, under: str
 def fetch_pinned(pin: dict, staging: Path, allow: list[str], store: Store | None = None) -> dict:
     kind = "sha512" if pin.get("sha512") else "sha256"
     started = time.monotonic()
-    authorise(pin["url"], allow)
+    authorise(pin["url"], allow)   # a question only: `download` notes the request if one is made
     kept = store.pooled(pin["url"]) if store else None
     if kept and digest(kept[0], kind) != pin[kind].lower():
         kept = None                        # what the pool has from that address is not what this operation pins: the source is asked
@@ -1225,6 +1310,8 @@ def resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[st
 
 def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[str], by: dict | None) -> dict:
     k = key(operation)
+    NOTICED.clear()
+    NOTICED.update(unlisted={}, redirects=[], mode=unlisted_mode(operation))
     base = Path(operation["base"]["path"]).expanduser()
     listed = list(operation["base"].get("without") or [])
     laid_as = laid_without(operation) if base.is_dir() else {"without": listed, "leftOut": 0, "digest": None}
@@ -1524,14 +1611,24 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                         "outside": {"files": len(asked), "bytes": sum(f["bytes"] for f in asked)},
                         # Every question a door's upstream put to a repository in this resolution, the fetch run's and the
                         # rounds': the ones answered "not here" are requests too, and are counted where they left the machine.
-                        "doorAsked": {"questions": len(asked_upstream), "outside": sum(1 for a in asked_upstream if outside(a["url"]))}}
+                        "doorAsked": {"questions": len(asked_upstream), "outside": sum(1 for a in asked_upstream if outside(a["url"]))},
+                        "unlistedMode": NOTICED["mode"],
+                        "unlisted": sorted(NOTICED["unlisted"].values(), key=lambda u: u["folder"]),
+                        "redirects": NOTICED["redirects"][:200]}
     rule = fetch_rule()
+    warnings = []
     if len(asked) > rule["warnFiles"] or receipt["fetch"]["outside"]["bytes"] > rule["warnBytes"]:
         # Said, and not stopped: the user decides afterwards whether this operation should fetch so much (2026-11-28).
-        receipt["warnings"] = [f"this resolution asked repositories outside the machine for {len(asked)} file(s), "
-                               f"{receipt['fetch']['outside']['bytes']:,} bytes: more than the {rule['warnFiles']:g} files or "
-                               f"{rule['warnBytes']:,.0f} bytes a resolution is expected to need (fetch_warn_files, fetch_warn_bytes). "
-                               "It was not stopped; see what its task resolves before it runs on another machine or again from a cold pool"]
+        warnings.append(f"this resolution asked repositories outside the machine for {len(asked)} file(s), "
+                        f"{receipt['fetch']['outside']['bytes']:,} bytes: more than the {rule['warnFiles']:g} files or "
+                        f"{rule['warnBytes']:,.0f} bytes a resolution is expected to need (fetch_warn_files, fetch_warn_bytes). "
+                        "It was not stopped; see what its task resolves before it runs on another machine or again from a cold pool")
+    if receipt["fetch"]["unlisted"]:
+        # Said, and not stopped (the user, 2026-11-29): the agent used its judgment, and a person decides whether the
+        # source joins the list. `pipeline.py sources` proposes each folder; `sources allow` is the person's answer.
+        warnings.append(unlisted_warning(receipt["fetch"]["unlisted"]))
+    if warnings:
+        receipt["warnings"] = warnings
     receipt["at"] = now()
     store.write_receipt(receipt)
     return receipt

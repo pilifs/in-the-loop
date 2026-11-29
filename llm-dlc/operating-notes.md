@@ -201,8 +201,22 @@ requests are open at once is.
   it has ended, whichever job, checkout or workspace asks, and however many resolutions run at once. Two
   requests to one host are 0.2 seconds apart (`fetch_gap`). A folder and the machine's own loopback take no
   turn (`fetch_local`).
-- **Outside, only the sources the user allowed** (`fetch_allow`, and `python3 jobs/pipeline.py sources`). A job
-  that needs another one waits and asks. An agent never allows a source.
+- **Outside the list, judgment, a warning and a proposal** (the user, 2026-11-29, replacing "only the sources the
+  user allowed"). The list (`fetch_allow`, and the grants `python3 jobs/pipeline.py sources` shows) is what the
+  user has vouched for, not the edge of what may be fetched. An agent may name an https source outside it when it
+  is the right one; the fetch goes ahead in its turn, the receipt warns, and the source is proposed until the
+  user answers with `sources allow`, which stays theirs alone. The user's reason: "Agents should be vigilant when
+  fetching from the internet, even from trusted sources, as it's not impossible for these to be compromised too.
+  This is another reason I don't want to add too many hard restrictions: it will both slow us down, and add risk
+  if we assume they are perfectly safe." So a listed source gets no less scrutiny: checksums, pins and signatures
+  decide what is published, wherever a file came from.
+- **What stays refused, in every mode:** an unlisted source that is not https; a path that leads out of a folder
+  or is encoded twice; a user part in an address; an answer from outside that redirects into this machine, its
+  loopback or a private, link-local or reserved address written as a number. A listed source that redirects to
+  another outside host (repo.spring.io to its storage bucket) is followed and noted in the receipt, not warned.
+- **Strict mode for a run that must show nothing left:** an operation's `fetch.unlisted: refuse`, or the runner's
+  `fetch_unlisted = "refuse"`, withholds an unlisted source as `unauthorized-source`, and its job waits for a
+  person as before. The offline gates and an "upstream off" brief use it.
 - **A mirror on the machine itself needs no permission**, and no setting: a folder, or a repository on its
   loopback, is usable by any operation that names it. The user's words: "If it's a local mirror, then it should
   be usable as needed -- certainly the risk here is lower than remote mirrors, which is the intent of the allow

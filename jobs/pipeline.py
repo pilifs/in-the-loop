@@ -151,6 +151,10 @@ DEFAULTS = {
         "fetch_warn_files": 1000,
         "fetch_warn_bytes": "1G",
         "fetch_local": ["127.0.0.1", "localhost", "::1"],   # hosts that are this machine itself: no turn in the queue, not counted
+        # A request to an outside source that no allowed folder covers (the user, 2026-11-29): "warn" lets an https
+        # one go ahead, warns in the receipt and proposes the source (`sources`); "refuse" withholds it, as before.
+        # An operation's own `fetch.unlisted` says the same for it alone (readiness.FETCH_RULE).
+        "fetch_unlisted": "warn",
         "readiness_dir": "~/.cache/in-the-loop/readiness",   # bundles and receipts (jobs/readiness.py), for every checkout
         "after_collect": [],          # commands run at the repo root after outputs are applied
     },
@@ -488,6 +492,8 @@ def load_config(args=None):
     runner["fetch_warn_files"] = int(runner["fetch_warn_files"])
     runner["fetch_warn_bytes"] = parse_bytes(str(runner["fetch_warn_bytes"]))
     runner["fetch_local"] = [str(host) for host in runner["fetch_local"]]
+    if runner["fetch_unlisted"] not in readiness.UNLISTED_MODES:
+        sys.exit(f"fetch_unlisted is {runner['fetch_unlisted']!r}: one of {', '.join(readiness.UNLISTED_MODES)}")
     # From the settings, and from the grants a person made one by one (`sources allow`), which are the machine's too.
     runner["fetch_allow"] = [str(prefix) for prefix in runner["fetch_allow"]]
     runner["fetch_allow"] += [g["url"] for g in fetch_grants() if g["url"] not in runner["fetch_allow"]]
@@ -2161,14 +2167,43 @@ def sources_not_allowed(config, key, operation):
     """The sources a resolution of this request would fetch from and this runner may not: what its operation names
     (readiness.not_allowed), and what an earlier resolution of it was sent to and refused (a redirect)."""
     allow, local = config["runner"]["fetch_allow"], config["runner"]["fetch_local"]     # the settings' own word for "this machine"
-    lacking = readiness.not_allowed(operation, allow, local, config["runner"].get("fetch_replace") or {}) if operation else []
+    mode = readiness.unlisted_mode(operation) if (operation or {}).get("fetch", {}).get("unlisted") else config["runner"]["fetch_unlisted"]
+    lacking = readiness.not_allowed(operation, allow, local, config["runner"].get("fetch_replace") or {}, mode=mode) if operation else []
     receipt = readiness.Store(config["runner"]["readiness_dir"]).receipt(key) or {}
     if receipt.get("outcome") == "unauthorized-source" and receipt.get("asked") and receipt["asked"] not in [a["url"] for a in lacking]:
         try:
-            readiness.authorise(receipt["asked"], allow, local=local)
+            readiness.authorise(receipt["asked"], allow, local=local, mode=mode)
         except readiness.Withheld:
             lacking.append({"url": receipt["asked"], "for": "a file its last resolution was sent to (a redirect, or a file outside its repositories)"})
     return lacking
+
+
+def proposed_sources(config=None):
+    """The sources this machine's resolutions fetched from outside its list and no one has allowed since: each
+    folder a receipt in the readiness store names under `fetch.unlisted` (the user, 2026-11-29: an agent uses its
+    judgment, the fetch is warned, and the source is proposed), with how many requests, which resolutions, when,
+    and the first address. A person answers with `sources allow FOLDER`; until then each stays proposed."""
+    config = config or load_config(None)
+    allow, local = config["runner"]["fetch_allow"], config["runner"]["fetch_local"]
+    folder = Path(config["runner"]["readiness_dir"]).expanduser() / "receipts"
+    found = {}
+    # A resolution's receipts in the machine's store, and a pin job's pins in the checkout (a mirror it cloned).
+    for path in [*(sorted(folder.glob("*.json")) if folder.is_dir() else []), *sorted((ROOT / "verification/setups").glob("*/pins.json"))]:
+        try:
+            receipt = json.loads(path.read_text())
+        except (OSError, ValueError):
+            continue
+        for used in [*((receipt.get("fetch") or {}).get("unlisted") or []), *(receipt.get("unlisted") or [])]:
+            try:
+                if readiness.authorise(used.get("first") or used["folder"], allow, local=local, mode="warn") != "unlisted":
+                    continue                                    # allowed since, or this machine's own
+            except (readiness.Withheld, KeyError, TypeError):
+                continue
+            row = found.setdefault(used["folder"], {"folder": used["folder"], "first": used.get("first"), "requests": 0, "resolutions": [], "last": None})
+            row["requests"] += int(used.get("requests") or 0)
+            row["resolutions"].append(str(receipt.get("key") or path.stem)[:12])
+            row["last"] = max(filter(None, [row["last"], receipt.get("at")]), default=None)
+    return sorted(found.values(), key=lambda r: r["folder"])
 
 
 def cmd_sources(args):
@@ -2237,6 +2272,7 @@ def cmd_sources(args):
                for url in config["runner"]["fetch_allow"]]
     if args.json:
         print(json.dumps({"schema": "itl-fetch-sources/v1", "allowed": allowed, "replaced": replaced, "asked": view["sources"]["asked"],
+                          "unlisted": config["runner"]["fetch_unlisted"], "proposed": proposed_sources(config),
                           "settings": config["files"], "grants": str(fetch_grants_file()) if fetch_grants_file() else None}, indent=2))
         return 0
     print("outside this machine, its runner may fetch from:" if allowed else
@@ -2248,6 +2284,13 @@ def cmd_sources(args):
     print("a mirror on this machine itself (a folder, a repository on its loopback) needs no permission")
     for row in replaced:
         print(f"in place of {row['dead']} it asks {row['standIn']}  (approved {row.get('at')}" + (f": {row['reason']}" if row.get("reason") else "") + ")")
+    print("a source outside the list: " + ("fetched when it is https, warned in its receipt and proposed below (fetch_unlisted = warn)"
+                                          if config["runner"]["fetch_unlisted"] == "warn" else "refused (fetch_unlisted = refuse)"))
+    proposed = proposed_sources(config)
+    if proposed:
+        print("fetched from outside the list, and proposed for it (`sources allow FOLDER` adds one; a person's answer):")
+        for row in proposed:
+            print(f"  {row['folder']}  ({row['requests']} request(s) by {len(row['resolutions'])} resolution(s), last {row['last']}; first {row['first']})")
     if not view["sources"]["asked"]:
         print("no waiting job asks for another source")
         return 0
@@ -2836,6 +2879,13 @@ def cmd_status(args):
         return 0
     if unknown:
         print("NOT READ, so what follows is not the whole queue: " + "; ".join(unknown))
+    try:
+        proposed = proposed_sources()
+    except Exception:  # noqa: BLE001  (a status that cannot read the store still prints the queue)
+        proposed = []
+    if proposed:
+        print(f"{len(proposed)} source(s) fetched from outside the list wait for a person's answer: " +
+              ", ".join(r["folder"] for r in proposed) + " (`pipeline.py sources`)")
     for name, lines in rows.items():
         if name == "collected" and not args.all:
             print(f"{name}: {len(lines)}" + ("  (--all lists them)" if lines else ""))

@@ -403,7 +403,8 @@ class WhatIsWithheld(NestedBuild):
         receipt = self.resolve(allow=[])
         self.assertEqual((receipt["state"], receipt["fetch"]["files"], receipt["fetch"]["outside"]["files"]), ("ready", 5, 0), receipt.get("why"))
         asks = {"base": {"path": str(self.base)}, "repositories": ["file:///srv/mirror/", self.url, "https://repo.example.org/maven2/"]}
-        self.assertEqual(readiness.not_allowed(asks, []), [{"url": "https://repo.example.org/maven2/", "for": "a repository"}])
+        self.assertEqual(readiness.not_allowed(asks, [], mode="refuse"), [{"url": "https://repo.example.org/maven2/", "for": "a repository"}])
+        self.assertEqual(readiness.not_allowed(asks, [], mode="warn"), [])
         # A mirror here that sends the fetcher on to a host outside the machine is not followed there, allowed or not:
         # a source outside is asked by its own address, where the request takes its turn and is counted.
         class SendsOn(http.server.BaseHTTPRequestHandler):
@@ -559,15 +560,23 @@ class AnOperation(unittest.TestCase):
             # A pinned input the view will have is not fetched, so its source is not asked for.
             self.assertEqual([a["url"] for a in readiness.asks_of(operation)],
                              [repo, other, "https://dist.example.org/a/left-out.tar.gz", repo + "x/absent.tar.gz"])
-            self.assertEqual(readiness.not_allowed(operation, [repo]),
+            self.assertEqual(readiness.not_allowed(operation, [repo], mode="refuse"),
                              [{"url": other, "for": "a repository"},
                               {"url": "https://dist.example.org/a/left-out.tar.gz", "for": "the pinned input downloads/left-out.tar.gz"}])
             # A source is a folder: the host's root allows what is under it, and a file is allowed by the folder it is in.
-            self.assertEqual(readiness.not_allowed(operation, ["https://repo.example.org/", other, "https://dist.example.org/a/"]), [])
-            self.assertEqual(len(readiness.not_allowed(operation, [])), 4)
+            self.assertEqual(readiness.not_allowed(operation, ["https://repo.example.org/", other, "https://dist.example.org/a/"], mode="refuse"), [])
+            self.assertEqual(len(readiness.not_allowed(operation, [], mode="refuse")), 4)
+            # Under "warn" (the default) no https source holds a request back: each is fetched, warned and proposed.
+            self.assertEqual(readiness.not_allowed(operation, []), [])
+            # The operation's own word decides for it, under either rule; a source that is not https always waits.
+            strict = {**operation, "fetch": {"unlisted": "refuse"}}
+            self.assertEqual(len(readiness.not_allowed(strict, [])), 4)
+            plain = {**operation, "repositories": ["http://plain.example.org/maven2/"], "pinned": []}
+            self.assertEqual(readiness.not_allowed(plain, []), [{"url": "http://plain.example.org/maven2/", "for": "a repository"}])
         with self.assertRaises(readiness.Withheld) as refused:
-            readiness.authorise("https://elsewhere.example.org/x.jar", [repo])
+            readiness.authorise("https://elsewhere.example.org/x.jar", [repo], mode="refuse")
         self.assertEqual((refused.exception.outcome, refused.exception.asked), ("unauthorized-source", "https://elsewhere.example.org/x.jar"))
+        self.assertIn("is refuse", refused.exception.why)
 
     def test_requests_to_outside_take_turns_in_one_queue_and_keep_their_distance_to_a_host(self):
         self.assertEqual([readiness.outside(u) for u in ("file:///srv/mirror/a.pom", "http://127.0.0.1:8081/a.pom", "https://repo.maven.apache.org/maven2/a.pom")],
@@ -731,16 +740,23 @@ class AnOperation(unittest.TestCase):
         # A folder of this machine and its loopback are no one else's to allow: the list is about what is asked of others.
         for url in ("https://repo.example.org/maven2/g/a/1/a-1.pom", "file:///mirror/g/a/1/a-1.pom", "http://127.0.0.1:8081/g/a/1/a-1.pom"):
             readiness.authorise(url, allow)
-        for url in ("https://repo.example.org.evil.example/maven2/g/a-1.pom", "https://repo.example.org@evil.example/maven2/a.pom",
-                    "https://repo.example.org/maven2-other/a.pom", "https://repo.example.org/maven2/../secret", "http://repo.example.org/maven2/a.pom",
-                    "https://repo.example.org:8443/maven2/a.pom",
+        # Outside the folder, and https: refused under "refuse", and under "warn" (the default) fetched and noted.
+        unlisted = ("https://repo.example.org.evil.example/maven2/g/a-1.pom", "https://repo.example.org/maven2-other/a.pom",
+                    "https://repo.example.org:8443/maven2/a.pom")
+        for url in unlisted:
+            with self.assertRaises(readiness.Withheld, msg=url):
+                readiness.authorise(url, allow, mode="refuse")
+            self.assertEqual(readiness.authorise(url, allow, mode="warn"), "unlisted", url)
+        # What no mode allows: a user part, a source outside the list that is not https, and a path that leads out.
+        for url in ("https://repo.example.org@evil.example/maven2/a.pom", "https://repo.example.org/maven2/../secret", "http://repo.example.org/maven2/a.pom",
                     # A path that leads out however it is written: as a server reads it, and as one that decodes twice would.
                     "https://repo.example.org/maven2/%2e%2e/secret", "https://repo.example.org/maven2/%2E%2E/secret",
                     "https://repo.example.org/maven2/%252e%252e/secret", "https://repo.example.org/maven2/g%5C..%5Csecret",
                     # And in a folder of this machine too, which needs no permission: a file's path is built from what a tool asked for.
                     "file:///mirror/g/../../etc/passwd", "file:///mirror/g/%2e%2e/secret", "http://127.0.0.1:8081/g/../admin"):
-            with self.assertRaises(readiness.Withheld, msg=url):
-                readiness.authorise(url, allow)
+            for mode in ("warn", "refuse"):
+                with self.assertRaises(readiness.Withheld, msg=(url, mode)):
+                    readiness.authorise(url, allow, mode=mode)
         readiness.authorise("https://repo.example.org/maven2/jdk-17.0.9%2B9/a.tar.gz", allow)      # an encoded `+` is a name, and stays one
         log = """> Could not find g:a:.
 [ERROR] Failure to find org.x:lib:jar:tests:1.0 in https://repo.example.org/maven2 was cached in the local repository
@@ -771,6 +787,74 @@ Cannot access central in offline mode and the artifact org.x:y:pom:4 has not bee
                          [("com.example", "lib", "3.1"), ("g", "nested-tool", "2.0"), ("g", "stage-one", "1.0"),
                           ("org.apache.activemq", "activemq-bom", "6.1.8"), ("org.codehaus.plexus", "plexus-utils", "3.6.0"),
                           ("org.x", "y", "4")])
+
+
+class TheJudgmentRule(unittest.TestCase):
+    """A source outside the list (the user, 2026-11-29): under "warn" an https one is fetched, noted for its receipt
+    and proposed; under "refuse" it is withheld; and what no mode allows stays refused."""
+
+    def setUp(self):
+        readiness.NOTICED.clear()
+        readiness.NOTICED.update(unlisted={}, redirects=[], mode="warn")
+        self.addCleanup(readiness.NOTICED.clear)
+
+    def test_an_unlisted_request_is_noted_by_the_folder_that_would_allow_it(self):
+        allow = ["https://repo.maven.apache.org/maven2/"]
+        for _ in range(2):
+            self.assertEqual(readiness.authorise("https://maven.aliyun.com/repository/public/g/a/1/a-1.pom", allow, note=True), "unlisted")
+        self.assertEqual(readiness.authorise("https://repo.maven.apache.org/maven2/g/a/1/a-1.pom", allow, note=True), "listed")
+        self.assertEqual(readiness.authorise("https://github.com/someone/thing.git", allow), "unlisted")      # a question: not noted
+        self.assertEqual(readiness.NOTICED["unlisted"], {"https://maven.aliyun.com/repository/": {
+            "folder": "https://maven.aliyun.com/repository/", "first": "https://maven.aliyun.com/repository/public/g/a/1/a-1.pom", "requests": 2}})
+        self.assertEqual(readiness.folder_of("https://github.com/spring-projects/spring-boot.git"), "https://github.com/spring-projects/")
+        self.assertIn("sources allow FOLDER", readiness.unlisted_warning(list(readiness.NOTICED["unlisted"].values())))
+        # The rule's own mode comes from the runner, and a word it does not know is not taken.
+        for said, mode in (({"unlisted": "refuse"}, "refuse"), ({"unlisted": "sometimes"}, "warn"), ({}, "warn")):
+            with unittest.mock.patch.dict(os.environ, {"ITL_FETCH_RULE": json.dumps(said)}):
+                self.assertEqual(readiness.fetch_rule()["unlisted"], mode)
+        operation = {"schema": readiness.OPERATION, "describes": {"x": 1}, "level": "builds", "base": {"path": "/base"}, "task": {"steps": [{"run": "true"}]}}
+        self.assertEqual(readiness.problems({**operation, "fetch": {"unlisted": "refuse"}}), [])
+        self.assertIn("`fetch.unlisted`", " ".join(readiness.problems({**operation, "fetch": {"unlisted": "maybe"}})))
+        self.assertEqual(readiness.unlisted_mode({**operation, "fetch": {"unlisted": "refuse"}}), "refuse")
+
+    def test_a_listed_source_may_send_a_request_on_to_its_storage_and_never_into_this_machine(self):
+        import urllib.request
+        asked = urllib.request.Request("https://repo.spring.io/milestone/org/x/1/x-1.jar")
+        listed = ["https://repo.spring.io/"]
+        storage = "https://bucket.s3.amazonaws.com/milestone/org/x/1/x-1.jar?X-Amz-Signature=secret"
+        sent = readiness._EveryHop(listed, mode="warn").redirect_request(asked, None, 302, "Found", {}, storage)
+        self.assertEqual(sent.full_url, storage)
+        self.assertEqual(readiness.NOTICED["redirects"], [{"from": "https://repo.spring.io/milestone/org/x/1/x-1.jar",
+                                                           "to": "https://bucket.s3.amazonaws.com/milestone/org/x/1/x-1.jar", "code": 302}])
+        self.assertEqual(readiness.NOTICED["unlisted"], {}, "a hop the listed source chose is noted, not warned")
+        with self.assertRaises(readiness.Withheld):          # under "refuse" a hop goes only where the list allows
+            readiness._EveryHop(listed, mode="refuse").redirect_request(asked, None, 302, "Found", {}, storage)
+        for into in ("http://127.0.0.1:8080/admin", "https://localhost/x", "file:///etc/passwd", "http://elsewhere.example.org/x.jar",
+                     "https://10.0.0.5/x.jar", "https://169.254.169.254/latest/meta-data", "https://[fd00::1]/x", "https://api.localhost/x",
+                     "https://bucket.s3.amazonaws.com/a/%2e%2e/b"):
+            with self.assertRaises(readiness.Withheld, msg=into):
+                readiness._EveryHop(listed, mode="warn").redirect_request(asked, None, 302, "Found", {}, into)
+        mirror = urllib.request.Request("http://127.0.0.1:8081/g/a/1/a-1.pom")       # a mirror here never sends a request outside
+        with self.assertRaises(readiness.Withheld):
+            readiness._EveryHop([], from_local=True, mode="warn").redirect_request(mirror, None, 302, "Found", {}, storage)
+
+    def test_what_was_fetched_from_outside_the_list_is_proposed_until_a_person_allows_it(self):
+        import pipeline
+        with tempfile.TemporaryDirectory() as d:
+            receipts = Path(d) / "receipts"
+            receipts.mkdir()
+            row = lambda folder, n: {"folder": folder, "first": folder + "g/a/1/a-1.pom", "requests": n}      # noqa: E731
+            (receipts / "a.json").write_text(json.dumps({"key": "a" * 64, "at": "2026-11-29T10:00:00+00:00",
+                                                         "fetch": {"unlisted": [row("https://maven.aliyun.com/repository/", 3)]}}))
+            (receipts / "b.json").write_text(json.dumps({"key": "b" * 64, "at": "2026-11-29T11:00:00+00:00",
+                                                         "fetch": {"unlisted": [row("https://maven.aliyun.com/repository/", 2),
+                                                                                row("https://repo.example.org/", 1)]}}))
+            (receipts / "broken.json").write_text("{")
+            config = {"runner": {"fetch_allow": ["https://repo.example.org/"], "fetch_local": ["127.0.0.1"], "readiness_dir": d}}
+            proposed = [r for r in pipeline.proposed_sources(config) if r["folder"].startswith("https://maven.aliyun.com/")]
+            self.assertEqual(proposed, [{"folder": "https://maven.aliyun.com/repository/", "first": "https://maven.aliyun.com/repository/g/a/1/a-1.pom",
+                                         "requests": 5, "resolutions": ["a" * 12, "b" * 12], "last": "2026-11-29T11:00:00+00:00"}])
+            self.assertFalse(any(r["folder"] == "https://repo.example.org/" for r in pipeline.proposed_sources(config)), "allowed since: not proposed")
 
 
 if __name__ == "__main__":
