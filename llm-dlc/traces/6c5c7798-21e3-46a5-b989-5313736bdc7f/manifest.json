@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "ended",
+  "status": "open",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-11-29T03:25:44.189Z",
-  "duration_seconds": 1159097,
+  "ended": "2026-11-29T03:36:52.122Z",
+  "duration_seconds": 1159765,
   "stats": {
-    "turns": 1991,
-    "api_calls": 8382,
-    "tool_calls": 7310,
+    "turns": 1992,
+    "api_calls": 8386,
+    "tool_calls": 7315,
     "tool_errors": 77,
     "compactions": 19,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 20904,
-      "output_tokens": 3324644,
-      "cache_read_input_tokens": 2649978237,
-      "cache_creation_input_tokens": 10935382
+      "input_tokens": 20914,
+      "output_tokens": 3326397,
+      "cache_read_input_tokens": 2651903841,
+      "cache_creation_input_tokens": 10939013
     }
   },
   "tools": {
-    "Bash": 7004,
+    "Bash": 7009,
     "SendMessage": 142,
     "Edit": 44,
     "ToolSearch": 28,
@@ -354,24 +354,24 @@
     {
       "index": 19,
       "started": "2026-11-27T20:35:39.144Z",
-      "ended": "2026-11-29T03:25:44.189Z",
-      "turns": 120,
-      "api_calls": 576,
+      "ended": "2026-11-29T03:36:52.122Z",
+      "turns": 121,
+      "api_calls": 580,
       "usage": {
-        "input_tokens": 1430,
-        "output_tokens": 171581,
-        "cache_read_input_tokens": 155964224,
-        "cache_creation_input_tokens": 746248
+        "input_tokens": 1440,
+        "output_tokens": 173334,
+        "cache_read_input_tokens": 157889828,
+        "cache_creation_input_tokens": 749879
       },
-      "peak_context_tokens": 480078
+      "peak_context_tokens": 483709
     }
   ],
   "log": {
-    "sha256": "f1c26c7469d0f87bed7088b967ac52377607f00d98b9a9b000a1e27d0eed1d5d",
-    "bytes": 124926838,
-    "lines": 73888,
-    "gzip_bytes": 19114553,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/f1c26c7469d0f87bed7088b967ac52377607f00d98b9a9b000a1e27d0eed1d5d.jsonl.gz"
+    "sha256": "75ecb5f019e78cd0cea418f2db0bbc7f62a54779fb084a7add62260a5decd0e2",
+    "bytes": 124974959,
+    "lines": 73922,
+    "gzip_bytes": 19120104,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/75ecb5f019e78cd0cea418f2db0bbc7f62a54779fb084a7add62260a5decd0e2.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -19142,6 +19142,14 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261129-024500-preservation-bytecod-538-landed-tests-d1a97653: failed: 2 failed step(s) in 1m39s, peak 2.3 GiB (estimated 1h00m, 8.0 GiB); 2 output file(s) changed Collected by the watcher of the preservation-and-unexamined-bytecode-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "f1c26c7469d0f87bed7088b967ac52377607f00d98b9a9b000a1e27d0eed1d5d"
+    },
+    {
+      "change_id": "qznuptnqssouuryuzssnlyrulmovqopv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's fifth stop of preservation's setup run",
+      "body": "The watcher stopped preservation-and-unexamined-bytecode-setup while its batch of six jobs ran (D005), as the setup page says.",
+      "log_sha256": "75ecb5f019e78cd0cea418f2db0bbc7f62a54779fb084a7add62260a5decd0e2"
     }
   ],
   "logs": {
@@ -22444,6 +22452,12 @@
       "lines": 46618,
       "gzip_bytes": 13287804,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/75b8d222a57418c28e4f14dbd009d3681f079335355f44a2aa0eb20370e68e15.jsonl.gz"
+    },
+    "75ecb5f019e78cd0cea418f2db0bbc7f62a54779fb084a7add62260a5decd0e2": {
+      "bytes": 124974959,
+      "lines": 73922,
+      "gzip_bytes": 19120104,
+      "url": null
     },
     "7613f01603b526a1ebba8d230c6e664f12e3d8d5f6788f9465f62b313f936c8e": {
       "bytes": 104732003,
