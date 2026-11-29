@@ -1,0 +1,238 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261129-063000-spring-boot-t01-t10-pin-03df1022",
+  "title": "Pin the inputs of the setup spring-boot-t01-t10",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 2.9s, peak 259.1 MiB (estimated 30m00s, 2.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/11/29/20261129-063000-spring-boot-t01-t10-pin-03df1022.json",
+    "sha256": "01ac7a8d109f356d43c89c4195be12d03ad27250920f7e93cb65a446dba879b8",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261129-063000-spring-boot-t01-t10-pin-03df1022",
+      "title": "Pin the inputs of the setup spring-boot-t01-t10",
+      "description": "The pin job of the setup request verification/setups/spring-boot-t01-t10/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "spring-boot-t01-t10"
+        ]
+      },
+      "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+      "case": "pin",
+      "batch": {
+        "id": "spring-boot-t01-t10-pin",
+        "row": "pin",
+        "work": "03df10226b74f5cd2e4c7cc85d99d131f56865ca9df948690a8e485bdd397b27"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-11-29T06:30:00+00:00"
+      },
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "2G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "pin",
+          "phase": "fetch",
+          "run": "python3 jobs/setup.py pin verification/setups/spring-boot-t01-t10/request.json --run --out verification/setups/spring-boot-t01-t10/pins.json --inputs 0f0f0afbd1a74cfeedf5dadb274cb47dfc9abeffee828f9e041663ff9b611909"
+        }
+      ],
+      "outputs": [
+        "verification/setups/spring-boot-t01-t10/pins.json"
+      ],
+      "supersedes": "20261129-063000-spring-boot-t01-t10-pin-6dc1cecb"
+    }
+  },
+  "sourceCommit": "c1446a8801b0ee8686192ef6b5334d48dea343b6",
+  "startedAt": "2026-11-29T15:21:23+00:00",
+  "finishedAt": "2026-11-29T15:21:38+00:00",
+  "wallSeconds": 15.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3238515,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 271650816,
+    "wallSeconds": 2.9,
+    "cpuSeconds": 2.1,
+    "memoryOfEstimate": 0.13,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "pin",
+      "run": "python3 jobs/setup.py pin verification/setups/spring-boot-t01-t10/request.json --run --out verification/setups/spring-boot-t01-t10/pins.json --inputs 0f0f0afbd1a74cfeedf5dadb274cb47dfc9abeffee828f9e041663ff9b611909",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 2.893,
+      "cpuSeconds": 2.099,
+      "cpuThrottledSeconds": 0.023,
+      "peakMemoryBytes": 271650816,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-pin.log",
+        "lines": 1,
+        "bytes": 19,
+        "sha256": "daba18ce522a0fd7f2b0084945f40e8df93b981a2b878e705b85aa687d78a673",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pinned: 31 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "fetch",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/spring-boot-t01-t10/pins.json",
+      "change": "modified",
+      "bytes": 20642,
+      "sha256": "9dcd178f51b7d46b85c76ca93d96ee2a191a2abed895c68bf6861cd6e198b827",
+      "sourceSha256": "be167a83fcd28ad703a47ca571837b71b6d2c3377a483e8241382e829ac3b904"
+    }
+  ],
+  "collected": {
+    "at": "2026-11-29T15:22:42+00:00",
+    "applied": [
+      "verification/setups/spring-boot-t01-t10/pins.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "8b1eb9dee029a57a06a2fabb5937915902674fcb7f55c050f0843fbaaadfb9ae"
+  },
+  "attempt": {
+    "id": "20261129-063000-spring-boot-t01-t10-pin-03df1022.001.a9d83a",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-pin-03df1022/001-a9d83a",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 11.8,
+  "declared": [
+    {
+      "path": "verification/setups/spring-boot-t01-t10/pins.json",
+      "required": true,
+      "state": "modified",
+      "files": {
+        "modified": 1
+      },
+      "producer": "20261129-063000-spring-boot-t01-t10-pin-03df1022.001.a9d83a"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 31883.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 15.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 11.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 2.9,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 2.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "fetch": 2.9
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261129T152138Z-13918416b27e78b2",
+      "outputs": "20261129T152138Z-16776565de8adaf7",
+      "diff": "20261129T152138Z-18417202bcbc0407"
+    }
+  }
+}
