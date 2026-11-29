@@ -12,29 +12,30 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-29T00:47:26.009Z",
-  "ended": "2026-11-29T02:13:23.591Z",
-  "duration_seconds": 5158,
+  "ended": "2026-11-29T02:24:34.767Z",
+  "duration_seconds": 5829,
   "stats": {
     "turns": 10,
-    "api_calls": 193,
-    "tool_calls": 200,
-    "tool_errors": 1,
+    "api_calls": 230,
+    "tool_calls": 242,
+    "tool_errors": 2,
     "compactions": 2,
     "peak_context_tokens": 269835,
     "usage": {
-      "input_tokens": 390,
-      "output_tokens": 136167,
-      "cache_read_input_tokens": 23732259,
-      "cache_creation_input_tokens": 463112
+      "input_tokens": 466,
+      "output_tokens": 154672,
+      "cache_read_input_tokens": 28903779,
+      "cache_creation_input_tokens": 515295
     }
   },
   "tools": {
-    "Bash": 179,
-    "Edit": 10,
+    "Bash": 212,
+    "Edit": 13,
+    "Write": 5,
     "Read": 4,
-    "Write": 4,
-    "ToolSearch": 2,
-    "TaskStop": 1
+    "Monitor": 3,
+    "ToolSearch": 3,
+    "TaskStop": 2
   },
   "files_touched": [
     "jobs/README.md",
@@ -42,6 +43,7 @@
     "jobs/test_setup.py",
     "llm-dlc/loops/in-the-loop-door-online-follow-up-results.md",
     "verification/merged-pr-links/s01-s50/door-online/check.py",
+    "verification/merged-pr-links/s01-s50/door-online/test_check.py",
     "verification/merged-pr-links/s01-s50/maven-war/replay.py",
     "verification/merged-pr-links/s01-s50/maven-war/test_replay.py",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/MEMORY.md",
@@ -79,24 +81,24 @@
     {
       "index": 2,
       "started": "2026-11-29T01:42:36.462Z",
-      "ended": "2026-11-29T02:13:23.591Z",
+      "ended": "2026-11-29T02:24:34.767Z",
       "turns": 5,
-      "api_calls": 46,
+      "api_calls": 83,
       "usage": {
-        "input_tokens": 94,
-        "output_tokens": 24717,
-        "cache_read_input_tokens": 3622909,
-        "cache_creation_input_tokens": 97385
+        "input_tokens": 170,
+        "output_tokens": 43222,
+        "cache_read_input_tokens": 8794429,
+        "cache_creation_input_tokens": 149568
       },
-      "peak_context_tokens": 111038
+      "peak_context_tokens": 163221
     }
   ],
   "log": {
-    "sha256": "8b57f91bc3f1bcb19e54ff6745a945dfa317cbf96cd2ff3de5c4352db8dbc4f2",
-    "bytes": 4789958,
-    "lines": 1816,
-    "gzip_bytes": 861537,
-    "path": "llm-dlc/traces/faa70e82-49e6-4950-bacf-afb041c47c7a/logs/8b57f91bc3f1bcb19e54ff6745a945dfa317cbf96cd2ff3de5c4352db8dbc4f2.jsonl.gz"
+    "sha256": "a6e9f6d749482ea654eb592406eb7eeb2a609fa763cb0b63e99ca3009d6ddd9d",
+    "bytes": 5420257,
+    "lines": 2193,
+    "gzip_bytes": 938291,
+    "path": "llm-dlc/traces/faa70e82-49e6-4950-bacf-afb041c47c7a/logs/a6e9f6d749482ea654eb592406eb7eeb2a609fa763cb0b63e99ca3009d6ddd9d.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -147,6 +149,14 @@
       "summary": "Record case 1's receipt beside its forecast, and submit case 1's consumer again, case 1 again and case 2 (verification pending)",
       "body": "Case 1 of the door-online run, S48's Maven plugin closure through the door from this machine's mirror and then Maven Central, is ready as forecast to the request: 523 requests to repo.maven.apache.org alone (282 questions), 240 files and 10,772,864 bytes, each verified by its .sha1 and each the same by SHA-1 as the copy gate 2 used, 42 absent paths, the pinned Maven distribution by its SHA-512, one fetch run and one offline run, no warning. door-online/check.py case1 names no stop. The results page has the receipt beside the forecast, row by row, and the first consumer's failure (a temporary-folder rule of replay.py, fixed in the previous commit). As the watcher's approval admits once check.py case1 names no stop, this submits: case 1's consumer again on the ready bundle, 20261129-021203-read-s48-s-upstream-maven-plugin-wars-on; case 1 again's consumer, 20261129-021211-look-at-the-view-of-s48-s-closure-resolv, which waits for a second resolution of the same closure under key 0c6971591623 and checks only its view; and case 2's batch s16-online-pin, pin job 20261129-010000-s16-online-pin-pin-9d6ac008 (offline, from this machine's git mirror) and released-input job 20261129-010000-s16-online-pin-released-s16-579b49a8, whose eight candidate files are all under https://repo.spring.io/milestone/org/springframework/boot/. Nothing beyond the approval is submitted.",
       "log_sha256": "8b57f91bc3f1bcb19e54ff6745a945dfa317cbf96cd2ff3de5c4352db8dbc4f2"
+    },
+    {
+      "change_id": "mmkyqwrsnrorplkqzrsplwrpntkwkwzn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Have the door-online checker name the host a refused released-input candidate asked, and the redirect it was not let follow",
+      "body": "Case 2 of the door-online run (S16's released inputs from 2.0.0.M4, job 20261129-010000-s16-online-pin-released-s16-579b49a8) was refused at its first request: repo.spring.io answered the first sources JAR with a redirect to jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com, which no source allows, and the fetcher (jobs/readiness.py, _EveryHop) refused the hop before asking it. The candidate then names no file it fetched, so check.py case2 counted 1 request and no host at all. It now counts the host of the first file the forecast names, which the job asks first, and lists a refused hop apart (refusedHops), since it was judged before being asked and following it would take a source only the user may allow. On the job's output it gives repo.spring.io, 1 request, the S3 host as a refused hop, and no stop. Verified by a new unit test, door-online/test_check.py (2 tests, made-up documents; both fail on the checker before this change), and test_costs.py run --changed, 64 of 64; the script inventory is regenerated.",
+      "log_sha256": "a6e9f6d749482ea654eb592406eb7eeb2a609fa763cb0b63e99ca3009d6ddd9d"
     }
   ],
   "logs": {
@@ -178,6 +188,12 @@
       "bytes": 4528067,
       "lines": 1691,
       "gzip_bytes": 828115,
+      "url": null
+    },
+    "a6e9f6d749482ea654eb592406eb7eeb2a609fa763cb0b63e99ca3009d6ddd9d": {
+      "bytes": 5420257,
+      "lines": 2193,
+      "gzip_bytes": 938291,
       "url": null
     },
     "ef789ca31cc897df7677317230d73e62786e1657a281d456203fd6ad9b455aa2": {

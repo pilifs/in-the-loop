@@ -1652,18 +1652,20 @@
   },
   {
    "script": "verification/merged-pr-links/s01-s50/door-online/check.py",
-   "class": "historical-only tool",
-   "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
+   "class": "supported campaign replay",
+   "why": "a test names it, and the default test run runs that test",
    "owner": "merged-pr-links",
-   "jobs": 1,
-   "lastJob": "20261129-011510-read-s48-s-upstream-maven-plugin-wars-on",
-   "lastJobStatus": "failed",
+   "jobs": 2,
+   "lastJob": "20261129-021203-read-s48-s-upstream-maven-plugin-wars-on",
+   "lastJobStatus": null,
    "lastWorkedAt": null,
    "replayCheck": {
-    "kind": "none",
-    "by": null
+    "kind": "test",
+    "by": "verification/merged-pr-links/s01-s50/door-online/test_check.py"
    },
-   "tests": [],
+   "tests": [
+    "verification/merged-pr-links/s01-s50/door-online/test_check.py"
+   ],
    "code": [],
    "pages": [],
    "pagesCount": 0,
@@ -1671,6 +1673,28 @@
     "llm-dlc/loops/in-the-loop-door-online-follow-up-results.md"
    ],
    "recordsCount": 1
+  },
+  {
+   "script": "verification/merged-pr-links/s01-s50/door-online/test_check.py",
+   "class": "test",
+   "why": "run by the default test run",
+   "owner": "merged-pr-links",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/merged-pr-links/s01-s50/door-online/test_check.py"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "lib/tests/costs.json"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
   },
   {
    "script": "verification/merged-pr-links/s01-s50/external_results.py",
@@ -1809,7 +1833,7 @@
    "class": "supported campaign replay",
    "why": "a test names it, and the default test run runs that test",
    "owner": "merged-pr-links",
-   "jobs": 7,
+   "jobs": 8,
    "lastJob": "20261127-145103-read-both-original-maven-wars-with-a-pin",
    "lastJobStatus": "passed",
    "lastWorkedAt": "ac3239d19d9c77e30049f444d2aba5e93fd17e57",
@@ -1830,9 +1854,9 @@
     "verification/merged-pr-links/s01-s50/door-online/s48-central.json",
     "verification/merged-pr-links/s01-s50/maven-war/readiness-gate.json",
     "verification/merged-pr-links/s01-s50/maven-war/readiness-operation.json",
-    "verification/readiness/48822672963fc61eaf40fd1835b0642e4e4238f1d796bb5c1d8ca6d2e3d24066.json"
+    "verification/readiness/0c6971591623c0755286d02dc7f7a600677679731356b0802e2cc50a4d1f95ee.json"
    ],
-   "pagesCount": 7,
+   "pagesCount": 8,
    "records": [
     "llm-dlc/loops/in-the-loop-door-online-follow-up-results.md",
     "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief.md",
@@ -2659,13 +2683,13 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 106,
+  "of": 107,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
-   "test": 5,
-   "supported campaign replay": 45,
-   "historical-only tool": 41,
+   "test": 6,
+   "supported campaign replay": 46,
+   "historical-only tool": 40,
    "orphan candidate": 12
   }
  }

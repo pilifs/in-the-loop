@@ -18,6 +18,7 @@ that holds ("stop and report, don't adjust"). Exit 0 when none holds, 1 when one
 import argparse
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -115,7 +116,7 @@ def resolution(receipt: dict, part: dict, bundle: Path) -> dict:
 
 def released(document: dict, part: dict) -> dict:
     prefix = part["prefix"]
-    rows, hosts, requests = [], set(), 0
+    rows, hosts, refused, requests = [], set(), set(), 0
     for candidate in document.get("candidates") or []:
         named = [s["path"] for s in candidate.get("sources") or []] + [j["path"] for j in candidate.get("jars") or []]
         if not any("://" in n for n in named + [j["path"] for j in candidate.get("jarsNotHere") or []]) and candidate.get("state") != "unreadable":
@@ -126,6 +127,15 @@ def released(document: dict, part: dict) -> dict:
             hosts.add(urlsplit(f["path"]).hostname)
         requests += 2 * len(fetched) + sum(1 for j in candidate.get("jars") or [] if "://" in j["path"])      # each file, its .sha1, and a JAR's .asc
         requests += len(candidate.get("jarsNotHere") or []) + (1 if candidate.get("state") in ("unreadable", "unverifiable", "digest-mismatch") else 0)
+        if not fetched and candidate.get("state") == "unreadable" and part.get("files"):
+            # Refused at its first request, it names no file it fetched; that request went to the first file's
+            # address, which the job asks first (2026-11-29: repo.spring.io, which sent on to a host it was not
+            # allowed to follow).
+            hosts.add(urlsplit(part["files"][0]).hostname)
+        # A hop the fetcher would not follow (jobs/readiness.py, _EveryHop): judged before it is asked, so not a
+        # host asked, and named apart, since following it would take a source only the user may allow.
+        for hop in re.findall(r"unauthorized-source: (\S+)", candidate.get("why") or ""):
+            refused.add(urlsplit(hop).hostname)
         rows.append({"coordinates": candidate["coordinates"], "state": candidate.get("state"), "why": candidate.get("why"),
                      "matched": candidate.get("matched"), "of": candidate.get("of"), "from": "outside",
                      "files": [{k: f.get(k) for k in ("path", "bytes", "sha256", "verifiedBy", "signature")} for f in fetched],
@@ -150,7 +160,8 @@ def released(document: dict, part: dict) -> dict:
             stops.append(f"{r['coordinates']}: {r['why']}")
         if any((f.get("signature") or {}).get("state") == "failed" for f in r["files"]):
             stops.append(f"{r['coordinates']}: a signature failed")
-    return {"seen": {"state": document.get("state"), "hosts": sorted(hosts), "requests": requests, "candidates": rows, "result": result},
+    return {"seen": {"state": document.get("state"), "hosts": sorted(hosts), "refusedHops": sorted(refused), "requests": requests,
+                     "candidates": rows, "result": result},
             "forecast": {k: part.get(k) for k in ("hosts", "requests", "bytes", "signatures", "ifRefused", "stopAbove")}, "stops": stops}
 
 
