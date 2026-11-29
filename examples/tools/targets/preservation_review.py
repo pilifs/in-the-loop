@@ -120,7 +120,7 @@ def method_inventory(plan, inventory, pair, claims, ties, hits):
     definitions = inventory.get("changedDefinitions")
     unknown = {k: inventory[k] for k in ("unknownEdges", "truncated", "discoveryMisses") if inventory.get(k)}
     launches = production(plan)
-    partial = []
+    partial = [inventory["scopeLimit"]] if inventory.get("scopeLimit") else []
     for side, launch in launches.items():
         if launch and (launch.get("layoutKnown") is False or launch.get("manifestClassPath", {}).get("unresolved")):
             partial.append(f"{side} has an unresolved deployment layout")
@@ -173,6 +173,23 @@ def method_inventory(plan, inventory, pair, claims, ties, hits):
 
 
 def receipt_links(plan, node, claim, evidence, hits, ties):
+    if evidence and evidence.get("schema") == "preservation-experiment/v1" and node.get("preservationSpecification"):
+        from targets import preservation_experiment
+        basis = evidence["basis"]
+        if (evidence["identity"] != digest(basis) or basis["entry"] != claim["entry"] or
+                evidence["sha256"] != digest(evidence["measurements"]) or
+                node.get("executionKey") != evidence["identity"]):
+            return
+        for side, launch in production(plan).items():
+            if [r["sha256"] for r in launch.get("classpath", [])] != basis["providers"][side] or launch.get("jdk") != basis["jdks"][side]:
+                return
+        score, = preservation_experiment.assess(evidence["columns"], evidence["measurements"],
+                                                [node["preservationSpecification"]], evidence["identity"])
+        if score["id"] == claim["claimKey"] and score["status"] == claim["status"]:
+            ties.setdefault(basis["entry"], []).append({"claim":claim["id"],"observation":score["fields"],
+                "tie":"witnessed operation with validated readback","status":score["status"],"inputs":score["inputs"],
+                "classSha256":{s:evidence["measurements"][s]["classSha256"] for s in SIDES}, "receipt":node["receipt"]})
+        return
     if not evidence or evidence.get("entry") != claim["entry"]:
         return
     entry = claim["entry"]
@@ -243,6 +260,7 @@ def project(plan, root=None):
     return {"schema": "preservation-review/v1", "change": plan.get("change"), "pair": pair,
             "phase": plan.get("executionState", "saved"), "claims": claims, "frameworkObligations": obligations,
             "entries": entries, "rankedEntries": inventory.get("candidateCount", len(entries)),
+            "candidates":plan.get("preservationCandidates"),
             "bytecode": method_inventory(plan, inventory, pair, claims, ties, hits)}
 
 

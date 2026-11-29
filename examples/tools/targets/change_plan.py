@@ -323,6 +323,16 @@ def compare(args, *, original_binary=True, archive_index=None):
         node["observerAndReplaySeconds"] = evidence.get("elapsedSeconds")
         if original_binary:
             change_evidence.write_json(args.output, plan)
+    if original_binary and getattr(args, "preserve_domain", None):
+        from targets import preservation_candidates, preservation_experiment
+        registration = json.loads(args.preserve_domain.read_bytes())
+        approved_entry = registration["entry"]
+        if approved_entry not in declared:
+            raise ValueError("the preservation domain must name a registered or approved public entry")
+        plan["preservationCandidates"] = preservation_candidates.nominate(snapshots, inventory, [approved_entry])
+        if args.run and approved_entry not in problems:
+            record = preservation_experiment.capture(paths, jdks, approved_entry, registration["domain"], args.cache)
+            preservation_experiment.attach(plan, record, registration["projections"], args.output.parent)
     plan["counts"] = {cohort: dict(Counter(n["status"] for n in plan["claims"] if n["cohort"] == cohort))
                       for cohort in ("registered", "additional", "control")}
     if workflows and original_binary and clients["old"] != clients["new"]:
@@ -495,6 +505,7 @@ def main(argv=None):
     for name in ("before", "after", "jdk"):
         upgrade.add_argument("--" + name, type=Path, required=True)
     upgrade.add_argument("--workflows", type=Path, help="frozen public questions; omit for binary-only entry discovery")
+    upgrade.add_argument("--preserve-domain", type=Path, help="bounded public input registration for additional preservation checks")
     upgrade.add_argument("--supplied-only", action="store_true", help="qualify approved callers without a cold discovery measurement")
     upgrade.add_argument("--entry", action="append", default=[], help="approved public selector to qualify")
     upgrade.add_argument("--changed-selector", action="append", default=[], help="exact changed selector to discover public callers for")

@@ -1,0 +1,387 @@
+[
+  {
+    "id": "324",
+    "title": "optional supplier",
+    "folder": "examples/324-optional-fallback-effects",
+    "entry": "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I",
+    "domain": {
+      "shape": "optional supplier",
+      "size": 4,
+      "values": [
+        null,
+        0,
+        1,
+        2
+      ]
+    },
+    "projections": [
+      {
+        "name": "returned value",
+        "fields": [
+          "return"
+        ],
+        "cohort": "registered"
+      },
+      {
+        "name": "supplier invocations",
+        "fields": [
+          "callback count"
+        ],
+        "cohort": "additional"
+      }
+    ],
+    "sources": {
+      "old": [
+        "both",
+        "lazy"
+      ],
+      "new": [
+        "both",
+        "eager"
+      ],
+      "control": [
+        "both",
+        "branch"
+      ]
+    }
+  },
+  {
+    "id": "197",
+    "title": "two integer array roots",
+    "folder": "examples/197-shared-int-array-poststates",
+    "entry": "arrays.Update#apply([I[I)I",
+    "domain": {
+      "shape": "two integer array roots",
+      "size": 71,
+      "maxLength": 2,
+      "cells": [
+        0,
+        1
+      ],
+      "allowAlias": true
+    },
+    "projections": [
+      {
+        "name": "returned value",
+        "fields": [
+          "return"
+        ],
+        "cohort": "registered"
+      },
+      {
+        "name": "right root",
+        "fields": [
+          "right root"
+        ],
+        "cohort": "additional"
+      },
+      {
+        "name": "both roots",
+        "fields": [
+          "left root",
+          "right root"
+        ],
+        "cohort": "additional"
+      }
+    ],
+    "sources": {
+      "old": [
+        "baseline"
+      ],
+      "new": [
+        "alternative"
+      ],
+      "control": [
+        "controls/preserving"
+      ]
+    }
+  },
+  {
+    "id": "314",
+    "title": "reference array copy",
+    "folder": "examples/314-arraycopy-exceptional-prefix",
+    "entry": "copy.Copy#transfer([Ljava/lang/Object;[Ljava/lang/String;)V",
+    "domain": {
+      "shape": "reference array copy",
+      "size": 40,
+      "maxLength": 3,
+      "cells": [
+        null,
+        "A",
+        1
+      ]
+    },
+    "projections": [
+      {
+        "name": "exit class",
+        "fields": [
+          "exit"
+        ],
+        "cohort": "registered"
+      },
+      {
+        "name": "original destination after either exit",
+        "fields": [
+          "destination"
+        ],
+        "cohort": "additional"
+      }
+    ],
+    "sources": {
+      "old": [
+        "reference"
+      ],
+      "new": [
+        "precheck"
+      ]
+    }
+  },
+  {
+    "id": "318",
+    "title": "bounded receiver history",
+    "folder": "examples/318-bounded-queue-histories",
+    "entry": "queuegrid.BoundedQueue#apply(I)I",
+    "domain": {
+      "shape": "bounded receiver history",
+      "size": "size",
+      "at": "at",
+      "commands": [
+        0,
+        1,
+        2
+      ],
+      "depth": 3
+    },
+    "projections": [
+      {
+        "name": "terminal contents",
+        "fields": [
+          "terminal state"
+        ],
+        "cohort": "registered"
+      },
+      {
+        "name": "step acknowledgements",
+        "fields": [
+          "acknowledgements"
+        ],
+        "cohort": "additional"
+      }
+    ],
+    "sources": {
+      "old": [
+        "reject"
+      ],
+      "new": [
+        "evict"
+      ]
+    }
+  },
+  {
+    "id": "322",
+    "title": "resource masks",
+    "folder": "examples/322-ordered-suppressed-exceptions",
+    "entry": "paint.Paint#run(I)Lpaint/Outcome;",
+    "domain": {
+      "shape": "resource masks",
+      "size": 8,
+      "masks": 8,
+      "events": "trace",
+      "exception": "primary"
+    },
+    "projections": [
+      {
+        "name": "escaping category",
+        "fields": [
+          "exception class"
+        ],
+        "cohort": "registered"
+      },
+      {
+        "name": "close events",
+        "fields": [
+          "close order"
+        ],
+        "cohort": "additional"
+      },
+      {
+        "name": "suppressed sequence",
+        "fields": [
+          "suppressed order"
+        ],
+        "cohort": "additional"
+      }
+    ],
+    "sources": {
+      "old": [
+        "both",
+        "original"
+      ],
+      "new": [
+        "both",
+        "reversed"
+      ],
+      "control": [
+        "both",
+        "nested"
+      ]
+    }
+  },
+  {
+    "id": "016",
+    "title": "bounded delay",
+    "folder": "examples/016-backoff-cleanup-overflows-into-a-negative-delay",
+    "entry": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
+    "domain": {
+      "shape": "bounded delay",
+      "size": 8
+    },
+    "projections": [
+      {
+        "name": "returned delay",
+        "fields": [
+          "return"
+        ],
+        "cohort": "registered"
+      },
+      {
+        "name": "stated delay interval",
+        "fields": [
+          "within declared bounds"
+        ],
+        "cohort": "additional",
+        "relation": "true-on-each",
+        "oracle": "quorum Backoff delayMillis contract: attempt >= 0 and cap >= base > 0 imply base <= delay <= cap"
+      }
+    ],
+    "sources": {
+      "old": [],
+      "new": []
+    },
+    "source": "examples/apps/quorum/src/main/java/net/terminalvalue/quorum/backoff/Backoff.java",
+    "patch": "change.patch"
+  },
+  {
+    "id": "451",
+    "title": "polygon bounds",
+    "folder": "examples/451-libgdx-clipped-bounds",
+    "entry": "com.badlogic.gdx.math.Intersector#intersectPolygons(Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;)Z",
+    "domain": {
+      "shape": "polygon bounds",
+      "size": 2
+    },
+    "projections": [
+      {
+        "name": "clip result",
+        "fields": [
+          "return"
+        ],
+        "cohort": "registered"
+      },
+      {
+        "name": "bounds match actual output vertices",
+        "fields": [
+          "bounds agree"
+        ],
+        "cohort": "additional",
+        "relation": "true-on-each",
+        "oracle": "axis-aligned bounds are the coordinate extrema of a nonempty polygon in the identity transform"
+      }
+    ],
+    "runtime": "pins"
+  },
+  {
+    "id": "538",
+    "title": "throwing map update",
+    "folder": "examples/538-map-callback-atomicity",
+    "entry": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;",
+    "domain": {
+      "shape": "throwing map update",
+      "size": 3
+    },
+    "projections": [
+      {
+        "name": "rejection and ordinary map views",
+        "fields": [
+          "failure",
+          "size",
+          "iteration"
+        ],
+        "cohort": "registered"
+      },
+      {
+        "name": "independent key and retry",
+        "fields": [
+          "contains key",
+          "retry"
+        ],
+        "cohort": "additional"
+      },
+      {
+        "name": "colliding retained key",
+        "fields": [
+          "colliding key"
+        ],
+        "cohort": "additional"
+      }
+    ],
+    "runtime": "pins"
+  },
+  {
+    "id": "539",
+    "title": "indexed collection",
+    "folder": "examples/539-indexed-collection-rejection",
+    "entry": "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z",
+    "domain": {
+      "shape": "indexed collection",
+      "size": 2
+    },
+    "projections": [
+      {
+        "name": "rejection and key lookup",
+        "fields": [
+          "rejection",
+          "key lookup"
+        ],
+        "cohort": "registered"
+      },
+      {
+        "name": "underlying view and rebuild",
+        "fields": [
+          "caller-owned view",
+          "rebuild"
+        ],
+        "cohort": "additional"
+      }
+    ],
+    "runtime": "pins"
+  },
+  {
+    "id": "551",
+    "title": "seekable output",
+    "folder": "examples/551-fastutil-overwrite-cursor",
+    "entry": "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V",
+    "domain": {
+      "shape": "seekable output",
+      "size": 2
+    },
+    "projections": [
+      {
+        "name": "immediate bytes",
+        "fields": [
+          "bytes"
+        ],
+        "cohort": "registered"
+      },
+      {
+        "name": "cursor and next write",
+        "fields": [
+          "cursor",
+          "bytes after following write"
+        ],
+        "cohort": "additional"
+      }
+    ],
+    "runtime": "pins"
+  }
+]
