@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-11-29T03:14:15.819Z",
-  "duration_seconds": 1158409,
+  "ended": "2026-11-29T03:15:42.740Z",
+  "duration_seconds": 1158496,
   "stats": {
-    "turns": 1984,
-    "api_calls": 8349,
-    "tool_calls": 7278,
+    "turns": 1985,
+    "api_calls": 8358,
+    "tool_calls": 7288,
     "tool_errors": 77,
     "compactions": 19,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 20824,
-      "output_tokens": 3312995,
-      "cache_read_input_tokens": 2634617773,
-      "cache_creation_input_tokens": 10908880
+      "input_tokens": 20844,
+      "output_tokens": 3316238,
+      "cache_read_input_tokens": 2638727631,
+      "cache_creation_input_tokens": 10914891
     }
   },
   "tools": {
-    "Bash": 6972,
+    "Bash": 6982,
     "SendMessage": 142,
     "Edit": 44,
     "ToolSearch": 28,
@@ -354,24 +354,24 @@
     {
       "index": 19,
       "started": "2026-11-27T20:35:39.144Z",
-      "ended": "2026-11-29T03:14:15.819Z",
-      "turns": 113,
-      "api_calls": 543,
+      "ended": "2026-11-29T03:15:42.740Z",
+      "turns": 114,
+      "api_calls": 552,
       "usage": {
-        "input_tokens": 1350,
-        "output_tokens": 159932,
-        "cache_read_input_tokens": 140603760,
-        "cache_creation_input_tokens": 719746
+        "input_tokens": 1370,
+        "output_tokens": 163175,
+        "cache_read_input_tokens": 144713618,
+        "cache_creation_input_tokens": 725757
       },
-      "peak_context_tokens": 453576
+      "peak_context_tokens": 459587
     }
   ],
   "log": {
-    "sha256": "cc142f28aa9a9fb61d745d5cefd6ec009443bd20a9c8ef094bb96d364723410b",
-    "bytes": 124520608,
-    "lines": 73586,
-    "gzip_bytes": 19066057,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/cc142f28aa9a9fb61d745d5cefd6ec009443bd20a9c8ef094bb96d364723410b.jsonl.gz"
+    "sha256": "744474c1ba3497352df41d93dd4b17c2b8190275680528f4be159e6f0f27f6dd",
+    "bytes": 124635271,
+    "lines": 73666,
+    "gzip_bytes": 19078919,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/744474c1ba3497352df41d93dd4b17c2b8190275680528f4be159e6f0f27f6dd.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -19046,6 +19046,14 @@
       "summary": "Record verification results for 3 job(s)",
       "body": "Outputs applied for 1 of the 3 job(s); 2 declared or produced none. 20261129-024500-preservation-bytecod-539-landed-tests-443eaccc: failed: 1 failed, 1 skipped step(s) in 0.2s, peak 17.2 MiB (estimated 20m00s, 4.0 GiB); not fulfilled: required output verification/setups/preservation-bytecode/out/539/landed-tests/tests-fix.json is not there (never-reached) (and 1 more) 20261129-024500-preservation-bytecod-551-landed-tests-4c21c968: failed: 1 failed, 1 skipped step(s) in 0.2s, peak 3.8 MiB (estimated 20m00s, 6.0 GiB); not fulfilled: required output verification/setups/preservation-bytecode/out/551/landed-tests/tests-fix.json is not there (never-reached) (and 1 more) 20261129-031025-resolve-d9150ed9847a-539-commons-collect: passed: 1 passed step(s) in 1m41s, peak 1.1 GiB (estimated 20m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the preservation-and-unexamined-bytecode-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "cc142f28aa9a9fb61d745d5cefd6ec009443bd20a9c8ef094bb96d364723410b"
+    },
+    {
+      "change_id": "npwwlkyzstrpxoltvnnvykkvtutxopvp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run preservation's 451, 539 and 551 task jobs again on the tree with the fixed task script (verification pending)",
+      "body": "The five task jobs of preservation's setup were submitted at 02:45 on a tree whose case_task.sh did not parse, and a job runs on the tree of its commit, so each failed in 0.2 s although its resolution, admitted after the fix, passed. The watcher resubmits each at d0822b55214c, which holds the fix, with the job's own resources (451: 4 CPU, 6G, 30m; 539: 2 CPU, 4G, 20m; 551: 4 CPU, 6G, 20m). The batch's map follows them. 457 and 538 wait on their resolutions and are resubmitted the same way when they fail.",
+      "log_sha256": "744474c1ba3497352df41d93dd4b17c2b8190275680528f4be159e6f0f27f6dd"
     }
   ],
   "logs": {
@@ -22312,6 +22320,12 @@
       "lines": 56856,
       "gzip_bytes": 15933485,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/73edc95260ad274d2a0f63d6f391ee054cfb7b897c6cbb4456283f54aa5661b1.jsonl.gz"
+    },
+    "744474c1ba3497352df41d93dd4b17c2b8190275680528f4be159e6f0f27f6dd": {
+      "bytes": 124635271,
+      "lines": 73666,
+      "gzip_bytes": 19078919,
+      "url": null
     },
     "745100c79e3a05e2baa7643bed02118472436e73efd399249fe4291f86a19fed": {
       "bytes": 72776987,

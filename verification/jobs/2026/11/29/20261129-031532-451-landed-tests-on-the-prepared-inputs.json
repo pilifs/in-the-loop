@@ -1,0 +1,81 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261129-031532-451-landed-tests-on-the-prepared-inputs",
+  "title": "451: landed-tests on the prepared inputs",
+  "description": "A task of the setup preservation-bytecode (request verification/setups/preservation-bytecode/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/23afc523d7cd43e682a1517f5f224c80a90afd2901323e875227352edc7bed32.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "preservation-bytecode"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "451",
+  "batch": {
+    "id": "preservation-bytecode",
+    "row": "451-landed-tests",
+    "work": "0186f8df86180e81ac3fc0e2e8fffac0d3196d29256fafe5b8b241903798212f"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/in-the-loop-preservation-and-unexamined-bytecode-brief.md, following the /run-setup skill's steps",
+    "at": "2026-11-29T03:15:32+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
+  },
+  "needs": [
+    {
+      "readiness": "23afc523d7cd43e682a1517f5f224c80a90afd2901323e875227352edc7bed32"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4.0,
+    "memory": "6G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "mkdir -p verification/setups/preservation-bytecode/out/451/landed-tests && export ITL_READINESS_OUT=\"$PWD/verification/setups/preservation-bytecode/out/451/landed-tests\" && CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/libgdx.git\" CASE_FIX=7bed7d3666d3b343aebeb1c3f733eae63380dd10 CASE_PARENT=0de4d893abc4d02d8e1bf949edda4a9d5c547e18 bash verification/setups/preservation-bytecode/case_task.sh 451 fix \"$ITL_READINESS_OUT\"",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "reports": [
+            "reports/**/TEST-*.xml"
+          ],
+          "min": 12,
+          "failing": [
+            "testIntersectPolygons"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "mkdir -p verification/setups/preservation-bytecode/out/451/landed-tests && export ITL_READINESS_OUT=\"$PWD/verification/setups/preservation-bytecode/out/451/landed-tests\" && CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/libgdx.git\" CASE_FIX=7bed7d3666d3b343aebeb1c3f733eae63380dd10 CASE_PARENT=0de4d893abc4d02d8e1bf949edda4a9d5c547e18 bash verification/setups/preservation-bytecode/case_task.sh 451 parent \"$ITL_READINESS_OUT\"",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "reports": [
+            "reports/**/TEST-*.xml"
+          ],
+          "min": 12,
+          "failing": [
+            "testIntersectPolygons"
+          ]
+        }
+      }
+    }
+  ],
+  "outputs": [
+    "verification/setups/preservation-bytecode/out/451/landed-tests/tests-fix.json",
+    "verification/setups/preservation-bytecode/out/451/landed-tests/tests-parent.json"
+  ],
+  "supersedes": "20261129-024500-preservation-bytecod-451-landed-tests-0186f8df",
+  "source": {
+    "revision": "d0822b55214c"
+  }
+}
