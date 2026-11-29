@@ -19590,6 +19590,22 @@
       "summary": "Record the watcher's fourth stop of the T01-T10 setup",
       "body": "The watcher stopped spring-boot-merged-pr-links-t01-t10-brief-setup while its third pin job ran (D004); the pin passed.",
       "log_sha256": "b989948f1d00f7bcfabfb8f73a3f20573312f613fe12ecf886d28a969d932fb2"
+    },
+    {
+      "change_id": "kmqktqnmvzyvnnxqzlnwsxrwylospwzy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin the T01-T10 setup a third time with Gradle this machine holds, after services.gradle.org's checksums were refused (verification pending)",
+      "body": "The second pin job, 20261129-063000-spring-boot-t01-t10-pin-f0f26338, was blocked on Gradle 9.4.0, 9.4.1 and 7.6.1: asking services.gradle.org for each publisher .sha256 came back unauthorized-source, the redirect guard refusing the host it sends on to. Every case's Gradle is now an unpacked distribution already on this machine, pinned by the publisher checksum kept beside it and read by the task as a tree: 9.4.1 from the P batch's cache (T03, T07, and T01 in place of 9.4.0), 9.6.1 and 9.7.0 from the S cache, and 7.6 from the R batch's cache (T08, in place of 7.6.1, with the held zip compared to the tree). case_task.sh takes the tree a step names (CASE_GRADLE) and logs any substitution; make_request.py writes it per case. Three judgment calls are recorded, the two substitutions with rely may-not on the wrapper's own version.\n\nsetup.py check accepts the regenerated request; bash -n passes on case_task.sh. The new pin job is 20261129-063000-spring-boot-t01-t10-pin-6dc1cecb (batch spring-boot-t01-t10-pin).",
+      "log_sha256": "b989948f1d00f7bcfabfb8f73a3f20573312f613fe12ecf886d28a969d932fb2"
+    },
+    {
+      "change_id": "xznunztvsursvkntmuslqultvwupvmnw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup into the line",
+      "body": "The single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup (session 3c31f380-f285-48c4-857c-a3512aac5263) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "b989948f1d00f7bcfabfb8f73a3f20573312f613fe12ecf886d28a969d932fb2"
     }
   ],
   "logs": {
