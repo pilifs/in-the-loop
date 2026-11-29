@@ -12,26 +12,26 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-29T02:34:15.293Z",
-  "ended": "2026-11-29T03:23:07.729Z",
-  "duration_seconds": 2932,
+  "ended": "2026-11-29T03:40:59.340Z",
+  "duration_seconds": 4004,
   "stats": {
-    "turns": 21,
-    "api_calls": 166,
-    "tool_calls": 173,
+    "turns": 26,
+    "api_calls": 195,
+    "tool_calls": 202,
     "tool_errors": 3,
-    "compactions": 4,
+    "compactions": 5,
     "peak_context_tokens": 207995,
     "usage": {
-      "input_tokens": 340,
-      "output_tokens": 110129,
-      "cache_read_input_tokens": 16349681,
-      "cache_creation_input_tokens": 551651
+      "input_tokens": 400,
+      "output_tokens": 130388,
+      "cache_read_input_tokens": 19075901,
+      "cache_creation_input_tokens": 665677
     }
   },
   "tools": {
-    "Bash": 152,
-    "Read": 11,
-    "Edit": 7,
+    "Bash": 177,
+    "Read": 14,
+    "Edit": 8,
     "Write": 3
   },
   "files_touched": [
@@ -100,24 +100,38 @@
     {
       "index": 4,
       "started": "2026-11-29T03:07:53.266Z",
-      "ended": "2026-11-29T03:23:07.729Z",
+      "ended": "2026-11-29T03:24:42.420Z",
       "turns": 5,
-      "api_calls": 35,
+      "api_calls": 38,
       "usage": {
-        "input_tokens": 72,
-        "output_tokens": 20410,
-        "cache_read_input_tokens": 3454470,
-        "cache_creation_input_tokens": 126463
+        "input_tokens": 78,
+        "output_tokens": 22303,
+        "cache_read_input_tokens": 3879945,
+        "cache_creation_input_tokens": 130258
       },
-      "peak_context_tokens": 140116
+      "peak_context_tokens": 143911
+    },
+    {
+      "index": 5,
+      "started": "2026-11-29T03:25:32.773Z",
+      "ended": "2026-11-29T03:40:59.340Z",
+      "turns": 5,
+      "api_calls": 26,
+      "usage": {
+        "input_tokens": 54,
+        "output_tokens": 18366,
+        "cache_read_input_tokens": 2300745,
+        "cache_creation_input_tokens": 110231
+      },
+      "peak_context_tokens": 123884
     }
   ],
   "log": {
-    "sha256": "ef519d3e5e51071ae68903ba15f62a18c868c1b3644832a7645916d03afc9d3b",
-    "bytes": 5366188,
-    "lines": 1634,
-    "gzip_bytes": 1102517,
-    "path": "llm-dlc/traces/f4c83eba-3d3a-4a51-b783-084ed5b7e703/logs/ef519d3e5e51071ae68903ba15f62a18c868c1b3644832a7645916d03afc9d3b.jsonl.gz"
+    "sha256": "ea3a8e4cc2385b2a7db98adca7567c0d36ed100c5defc462bbaba68d8048327c",
+    "bytes": 6470223,
+    "lines": 1961,
+    "gzip_bytes": 1328087,
+    "path": "llm-dlc/traces/f4c83eba-3d3a-4a51-b783-084ed5b7e703/logs/ea3a8e4cc2385b2a7db98adca7567c0d36ed100c5defc462bbaba68d8048327c.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -178,30 +192,6 @@
       "log_sha256": "f221b6d2a6e68ce1402a4e88026ceeffc25924e24e06eae360fef21bcd463201"
     },
     {
-      "change_id": "mpvmyloyrlrnkwwkrxnxqwpnwmtqyqwk",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Compose the preservation and unexamined bytecode setup's input lock from its second pin job",
-      "body": "setup.py lock composed verification/setups/preservation-bytecode/input-lock.json from pin job 20261129-024500-preservation-bytecod-pin-0da53727, which passed: state pinned, 30 entries, no problems. Ten revisions verify by GitHub's web-flow key, commons-collections' parent is signed by a key outside the batch's keys (not checked), and the fastutil parent and the Wire and Log4j revisions carry no signature, so they are pinned by their ids alone. Nine tools (five Temurins, Maven, Ant with its publisher sha512, the two Gradle wrapper distributions) are pinned. The five tasks are next.",
-      "log_sha256": "f221b6d2a6e68ce1402a4e88026ceeffc25924e24e06eae360fef21bcd463201"
-    },
-    {
-      "change_id": "lzxulzqvvozwxluzwznvzwusupwtoyrk",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Make the preservation and unexamined bytecode setup's five landed-test tasks ready (verification pending)",
-      "body": "setup.py tasks wrote one readiness operation (level tests-run) from the input lock for each of the real-world cases 538, 539, 551, 451 and 457. Each operation runs the case's landed regression test class at the fix (it must pass), then lays the fix's changed test files over the parent and runs them there, holding the parent's failures to the task's declared failing tests. The batch preservation-bytecode has five jobs: 20261129-024500-preservation-bytecod-538-landed-tests-53bfbbce, -539-landed-tests-443eaccc, -551-landed-tests-4c21c968, -451-landed-tests-0186f8df and -457-landed-tests-23f34c25. Each waits for the resolution job the queue's keeper admits for its operation.",
-      "log_sha256": "cd93513e677f7f52a6e7f125b0adeb86d2d3bca2d99037065d5a94624819e222"
-    },
-    {
-      "change_id": "ukzwultsmmrryuuuxopzxwmkzrrtqmoz",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Correct the preservation setup page's count of revisions signed by GitHub's web-flow key, and say the second pin passed",
-      "body": "The input lock lists eight revisions verified by GitHub's web-flow key: both pins of 538, 451 and 457, and the fix pins of 539 and 551. The page said nine, and the lock's commit message (mpvmyloyrlrn) said ten; both were miscounts. The recorded judgments carry no count and are unchanged. The page also now says the second pin job, 20261129-024500-preservation-bytecod-pin-0da53727, passed with 30 entries and no problems.",
-      "log_sha256": "580060fef7bd6aaa99b89cb1798842b95b622fea625d05ee4a0d6b148a15649e"
-    },
-    {
       "change_id": "ztsnoyvsoounoumxxnurrkonpvkzyxtq",
       "commit_id": null,
       "immutable": false,
@@ -226,19 +216,35 @@
       "log_sha256": "e73f976260d0f20ee0d602a1c57621624bd976574435487e45f856fef3b49f63"
     },
     {
+      "change_id": "mpvmyloyrlrnkwwkrxnxqwpnwmtqyqwk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compose the preservation and unexamined bytecode setup's input lock from its second pin job",
+      "body": "setup.py lock composed verification/setups/preservation-bytecode/input-lock.json from pin job 20261129-024500-preservation-bytecod-pin-0da53727, which passed: state pinned, 30 entries, no problems. Ten revisions verify by GitHub's web-flow key, commons-collections' parent is signed by a key outside the batch's keys (not checked), and the fastutil parent and the Wire and Log4j revisions carry no signature, so they are pinned by their ids alone. Nine tools (five Temurins, Maven, Ant with its publisher sha512, the two Gradle wrapper distributions) are pinned. The five tasks are next.",
+      "log_sha256": "f221b6d2a6e68ce1402a4e88026ceeffc25924e24e06eae360fef21bcd463201"
+    },
+    {
+      "change_id": "lzxulzqvvozwxluzwznvzwusupwtoyrk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Make the preservation and unexamined bytecode setup's five landed-test tasks ready (verification pending)",
+      "body": "setup.py tasks wrote one readiness operation (level tests-run) from the input lock for each of the real-world cases 538, 539, 551, 451 and 457. Each operation runs the case's landed regression test class at the fix (it must pass), then lays the fix's changed test files over the parent and runs them there, holding the parent's failures to the task's declared failing tests. The batch preservation-bytecode has five jobs: 20261129-024500-preservation-bytecod-538-landed-tests-53bfbbce, -539-landed-tests-443eaccc, -551-landed-tests-4c21c968, -451-landed-tests-0186f8df and -457-landed-tests-23f34c25. Each waits for the resolution job the queue's keeper admits for its operation.",
+      "log_sha256": "cd93513e677f7f52a6e7f125b0adeb86d2d3bca2d99037065d5a94624819e222"
+    },
+    {
+      "change_id": "ukzwultsmmrryuuuxopzxwmkzrrtqmoz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Correct the preservation setup page's count of revisions signed by GitHub's web-flow key, and say the second pin passed",
+      "body": "The input lock lists eight revisions verified by GitHub's web-flow key: both pins of 538, 451 and 457, and the fix pins of 539 and 551. The page said nine, and the lock's commit message (mpvmyloyrlrn) said ten; both were miscounts. The recorded judgments carry no count and are unchanged. The page also now says the second pin job, 20261129-024500-preservation-bytecod-pin-0da53727, passed with 30 entries and no problems.",
+      "log_sha256": "580060fef7bd6aaa99b89cb1798842b95b622fea625d05ee4a0d6b148a15649e"
+    },
+    {
       "change_id": "nmqmkrkrwkwkkponulyyortrrstppllx",
       "commit_id": null,
       "immutable": false,
       "summary": "Merge the single-agent run preservation-and-unexamined-bytecode-setup into the line",
       "body": "The single-agent run preservation-and-unexamined-bytecode-setup (session f4c83eba-3d3a-4a51-b783-084ed5b7e703) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
-      "log_sha256": "e73f976260d0f20ee0d602a1c57621624bd976574435487e45f856fef3b49f63"
-    },
-    {
-      "change_id": "xvkzlspwxspoomstqookwwozozyknyvk",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Fix the preservation setup's task script, which withheld all five landed-test readinesses, and record them as withheld",
-      "body": "All five first resolutions of batch preservation-bytecode (20261129-025742-resolve-8f5a7287f6fa, -d9150ed9847a, -99db8b010dd5, -23afc523d7cd, -c6e240858b70) were withheld at the consumer stage as undiagnosed. Both steps of each exited 2 before any build, because verification/setups/preservation-bytecode/case_task.sh did not parse under bash 5.3: the apostrophe in the message of ${PRESERVATION_BASE:?...} on line 21 opened a quote, and bash reported it at line 107. The message is reworded without it. bash -n now passes, and setup.py tasks writes byte-identical operations and manifest, so the five operations keep their keys and are resolved again with `python3 jobs/pipeline.py resolve KEY --again` by whoever keeps the queue. Nothing was fetched for them.\n\nThe judgment is recorded with setup.py judge, the setup page says what happened, and setup.py record --into wrote its Setup record as it stands now (5 asked, 0 ready, 5 withheld). The record is written again once the receipts of the second resolutions are in.",
       "log_sha256": "e73f976260d0f20ee0d602a1c57621624bd976574435487e45f856fef3b49f63"
     },
     {
@@ -248,6 +254,14 @@
       "summary": "Record the watcher's fourth stop of preservation's setup run",
       "body": "The watcher stopped preservation-and-unexamined-bytecode-setup after its agent fixed its task script (D004), so the watcher can land the fix and re-admit the five resolutions.",
       "log_sha256": "ef519d3e5e51071ae68903ba15f62a18c868c1b3644832a7645916d03afc9d3b"
+    },
+    {
+      "change_id": "xvkzlspwxspoomstqookwwozozyknyvk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix the preservation setup's task script, which withheld all five landed-test readinesses, and record them as withheld",
+      "body": "All five first resolutions of batch preservation-bytecode (20261129-025742-resolve-8f5a7287f6fa, -d9150ed9847a, -99db8b010dd5, -23afc523d7cd, -c6e240858b70) were withheld at the consumer stage as undiagnosed. Both steps of each exited 2 before any build, because verification/setups/preservation-bytecode/case_task.sh did not parse under bash 5.3: the apostrophe in the message of ${PRESERVATION_BASE:?...} on line 21 opened a quote, and bash reported it at line 107. The message is reworded without it. bash -n now passes, and setup.py tasks writes byte-identical operations and manifest, so the five operations keep their keys and are resolved again with `python3 jobs/pipeline.py resolve KEY --again` by whoever keeps the queue. Nothing was fetched for them.\n\nThe judgment is recorded with setup.py judge, the setup page says what happened, and setup.py record --into wrote its Setup record as it stands now (5 asked, 0 ready, 5 withheld). The record is written again once the receipts of the second resolutions are in.",
+      "log_sha256": "e73f976260d0f20ee0d602a1c57621624bd976574435487e45f856fef3b49f63"
     },
     {
       "change_id": "nuknqyxulmoylyprrttyqvsznxsmvtrv",
@@ -312,6 +326,102 @@
       "summary": "Give preservation's landed-test tasks jobs that hold each side to its own tests, and declare 538's third failing name (verification pending)",
       "body": "The second resolutions of preservation-bytecode made 539, 551, 451 and 457 ready at tests-run (receipts d9150ed9847a, 99db8b010dd5, 23afc523d7cd, c6e240858b70: 66, 10, 12 and 24 tests from JUnit XML reports, the named failures alone failing on the parent). Their task jobs still failed, because the job setup.py writes by default gives each step the task's whole test promise, so the fix step alone was held to both sides' total and to the parent's failures, and it looked for reports at the root of the checkout rather than in the task's output folder. Each task now has a consumer (a request key that is not part of the operation, so the four receipts stand) with each side held to half the task's minimum, the named failures on the parent alone, the reports read in the task's output folder, and the parent run even when the fix fails.\n\n538's second resolution (8f5a7287f6fa) ran both sides offline, 241,388 tests with the fix side clean, and was withheld as tests-not-as-declared. It failed the same 15 tests on the parent as the R01 setup did, but three are the updateValue assertion under the name unit-tests-java8 gives it (MutableMapIterable_updateValue), which the declared names did not match. Declaring it gives 538 a new operation, ce4c8ba9c42e, which the queue resolves as a new one. Both decisions are recorded with setup.py judge, and setup.py record --into rewrote the setup page's record: 5 asked, 4 ready, 1 (538) not resolved yet. setup.py check passes on the request, and setup.py tasks left the other four keys unchanged.",
       "log_sha256": "ef519d3e5e51071ae68903ba15f62a18c868c1b3644832a7645916d03afc9d3b"
+    },
+    {
+      "change_id": "ynltzkprpwsktzywwryqxtrutvlzmwro",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 1 of the 2 job(s); 1 declared or produced none. 20261129-024500-preservation-bytecod-457-landed-tests-23f34c25: failed: 1 failed, 1 skipped step(s) in 0.2s, peak 16.7 MiB (estimated 45m00s, 8.0 GiB); not fulfilled: required output verification/setups/preservation-bytecode/out/457/landed-tests/tests-fix.json is not there (never-reached) (and 1 more) 20261129-031025-resolve-c6e240858b70-457-spring-framewor: passed: 1 passed step(s) in 7m57s, peak 5.0 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the preservation-and-unexamined-bytecode-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "ea3a8e4cc2385b2a7db98adca7567c0d36ed100c5defc462bbaba68d8048327c"
+    },
+    {
+      "change_id": "zuoutkqwzqpnkmmzzylnsvlzxqulwvtx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261129-031025-resolve-8f5a7287f6fa-538-eclipse-collect: failed: 1 failed step(s) in 8m41s, peak 3.7 GiB (estimated 1h00m, 8.0 GiB); 1 output file(s) changed Collected by the watcher of the preservation-and-unexamined-bytecode-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "ea3a8e4cc2385b2a7db98adca7567c0d36ed100c5defc462bbaba68d8048327c"
+    },
+    {
+      "change_id": "sksqnynsoxollxtmrusopvyttyzqzqtr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
+      "body": "",
+      "log_sha256": "ea3a8e4cc2385b2a7db98adca7567c0d36ed100c5defc462bbaba68d8048327c"
+    },
+    {
+      "change_id": "xkrukyntpwqpmoqzurzoqxwmqqoqxnys",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "VF-086: setup.py's default task job holds each step to the whole task's promise",
+      "body": "Opened by the watcher from preservation's setup, whose agent found it and worked round it in its own request (mnxwsmqx). tasks_manifest gives every step of a tests-run task the task's whole test promise, and names no place for its reports, so the evidence check looks at the checkout's root: four ready cases had passing builds and receipts and task jobs that failed with 0 tests counted. The finding names the fix and its test.",
+      "log_sha256": "ea3a8e4cc2385b2a7db98adca7567c0d36ed100c5defc462bbaba68d8048327c"
+    },
+    {
+      "change_id": "xtvwnyuxxtlmotttnpotumttoruwruwl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261129-024500-preservation-bytecod-451-landed-tests-69646465: passed: 2 passed step(s) in 39.7s, peak 1.4 GiB (estimated 30m00s, 6.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the watcher of the preservation-and-unexamined-bytecode-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "ea3a8e4cc2385b2a7db98adca7567c0d36ed100c5defc462bbaba68d8048327c"
+    },
+    {
+      "change_id": "pnrsnntlmswuvxkwwprqpoxnytmsmlqy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261129-024500-preservation-bytecod-539-landed-tests-41f569cf: passed: 2 passed step(s) in 1m12s, peak 1.1 GiB (estimated 20m00s, 4.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261129-024500-preservation-bytecod-551-landed-tests-b0fcf811: passed: 2 passed step(s) in 1m37s, peak 1.8 GiB (estimated 20m00s, 6.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the watcher of the preservation-and-unexamined-bytecode-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "ea3a8e4cc2385b2a7db98adca7567c0d36ed100c5defc462bbaba68d8048327c"
+    },
+    {
+      "change_id": "uqovkuqkqpuosstyvlzlkmlrmssxloll",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261129-024500-preservation-bytecod-457-landed-tests-26387a2f: passed: 2 passed step(s) in 5m02s, peak 4.7 GiB (estimated 45m00s, 8.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the watcher of the preservation-and-unexamined-bytecode-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "ea3a8e4cc2385b2a7db98adca7567c0d36ed100c5defc462bbaba68d8048327c"
+    },
+    {
+      "change_id": "snvrqroxssxoywmlpxusvvlrsolznvsq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261129-032330-resolve-ce4c8ba9c42e-538-eclipse-collect: passed: 1 passed step(s) in 8m18s, peak 3.5 GiB (estimated 1h00m, 8.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the preservation-and-unexamined-bytecode-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "ea3a8e4cc2385b2a7db98adca7567c0d36ed100c5defc462bbaba68d8048327c"
+    },
+    {
+      "change_id": "wzukzmprozovqupmmxtmvtnlrnuxrzum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261129-024500-preservation-bytecod-538-landed-tests-d1a97653: failed: 2 failed step(s) in 1m39s, peak 2.3 GiB (estimated 1h00m, 8.0 GiB); 2 output file(s) changed Collected by the watcher of the preservation-and-unexamined-bytecode-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "ea3a8e4cc2385b2a7db98adca7567c0d36ed100c5defc462bbaba68d8048327c"
+    },
+    {
+      "change_id": "qznuptnqssouuryuzssnlyrulmovqopv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's fifth stop of preservation's setup run",
+      "body": "The watcher stopped preservation-and-unexamined-bytecode-setup while its batch of six jobs ran (D005), as the setup page says.",
+      "log_sha256": "ea3a8e4cc2385b2a7db98adca7567c0d36ed100c5defc462bbaba68d8048327c"
+    },
+    {
+      "change_id": "rmtmqqztmtwkyyqsrvknyzozvyynlsxz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run preservation-and-unexamined-bytecode-setup into the line",
+      "body": "The single-agent run preservation-and-unexamined-bytecode-setup (session f4c83eba-3d3a-4a51-b783-084ed5b7e703) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "ea3a8e4cc2385b2a7db98adca7567c0d36ed100c5defc462bbaba68d8048327c"
+    },
+    {
+      "change_id": "mkkqmknuxnwmxopuvwlyllzqsyryoumx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Build 538's landed tests in each step's own /tmp, out of a path the code generator reads as a test template's (verification pending)",
+      "body": "Preservation's setup: all five landed-test readinesses are ready at tests-run. 538's operation ce4c8ba9c42e resolved ready with 241,388 tests run offline, and the task jobs of 539, 551, 451 and 457 passed. 538's task job (20261129-024500-preservation-bytecod-538-landed-tests-d1a97653) failed on both sides before any test ran. Eclipse Collections' code generator takes any classpath file whose absolute path contains 'test' as a test template, and the job's tree sat under a path containing 'landed-tests', both in the job id and in the output folder.\n\n538's consumer now builds each side under the step's own /tmp, which jobs/sandbox.py binds to a folder of that step's own, and copies only the reports and tests-STEP.json into out/538/landed-tests. The operation key and the receipt are unchanged, and only 538 has a new job: 20261129-024500-preservation-bytecod-538-landed-tests-de406c21. Checked by reading the generator's FileUtils in the local mirror, by comparing the tree paths of the resolution and the task job, with bash -n on both steps, and with setup.py check. The judgment is recorded, setup.py record rewrote the Setup record (5 asked, 5 ready, 0 withheld) and the setup page explains the change.",
+      "log_sha256": "ea3a8e4cc2385b2a7db98adca7567c0d36ed100c5defc462bbaba68d8048327c"
     }
   ],
   "logs": {
@@ -349,6 +459,12 @@
       "bytes": 4115596,
       "lines": 1232,
       "gzip_bytes": 867879,
+      "url": null
+    },
+    "ea3a8e4cc2385b2a7db98adca7567c0d36ed100c5defc462bbaba68d8048327c": {
+      "bytes": 6470223,
+      "lines": 1961,
+      "gzip_bytes": 1328087,
       "url": null
     },
     "ef519d3e5e51071ae68903ba15f62a18c868c1b3644832a7645916d03afc9d3b": {

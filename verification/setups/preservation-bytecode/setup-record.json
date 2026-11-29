@@ -72,6 +72,50 @@
   ],
   "ready": [
     {
+      "case": "538",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "ce4c8ba9c42efcebdfe94f37021f85f0244add759dd0e5cc7ae9138e2e9196fa",
+      "operation": "verification/readiness/ce4c8ba9c42efcebdfe94f37021f85f0244add759dd0e5cc7ae9138e2e9196fa.json",
+      "job": {
+        "id": "20261129-024500-preservation-bytecod-538-landed-tests-de406c21",
+        "state": "uncommitted",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/ce4c8ba9c42efcebdfe94f37021f85f0244add759dd0e5cc7ae9138e2e9196fa.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 0,
+        "bytes": 0,
+        "seconds": 0,
+        "reused": 0,
+        "reusedBytes": 0,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 0,
+          "outside": 0
+        }
+      },
+      "testsExecuted": 241388,
+      "lock": [
+        "revision:eclipse-collections@3b3c55a47406ca11ece6c077b96c9564f73dfc53",
+        "revision:eclipse-collections@4af700cda608e6817d7d17ab340b91442278cf14",
+        "tool:jdk-11",
+        "tool:jdk-17",
+        "tool:jdk-21",
+        "tool:jdk-25",
+        "tool:jdk-8",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
       "case": "539",
       "task": "landed-tests",
       "level": "tests-run",
@@ -79,8 +123,8 @@
       "operation": "verification/readiness/d9150ed9847a326281d40c67c39ce8ed1818a203af5c2e927cad841ddd11d1f2.json",
       "job": {
         "id": "20261129-024500-preservation-bytecod-539-landed-tests-41f569cf",
-        "state": "uncommitted",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/d9150ed9847a326281d40c67c39ce8ed1818a203af5c2e927cad841ddd11d1f2.json",
       "starts": {
@@ -123,8 +167,8 @@
       "operation": "verification/readiness/99db8b010dd5c6b44f2c6465cb7c9afb3c43cca19872c5f9bac8bc8304b1da0e.json",
       "job": {
         "id": "20261129-024500-preservation-bytecod-551-landed-tests-b0fcf811",
-        "state": "uncommitted",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/99db8b010dd5c6b44f2c6465cb7c9afb3c43cca19872c5f9bac8bc8304b1da0e.json",
       "starts": {
@@ -163,8 +207,8 @@
       "operation": "verification/readiness/23afc523d7cd43e682a1517f5f224c80a90afd2901323e875227352edc7bed32.json",
       "job": {
         "id": "20261129-024500-preservation-bytecod-451-landed-tests-69646465",
-        "state": "uncommitted",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/23afc523d7cd43e682a1517f5f224c80a90afd2901323e875227352edc7bed32.json",
       "starts": {
@@ -204,8 +248,8 @@
       "operation": "verification/readiness/c6e240858b70587d91268134d64cb50c0301f0fc9aae540ec1fcd609cc1adbf1.json",
       "job": {
         "id": "20261129-024500-preservation-bytecod-457-landed-tests-26387a2f",
-        "state": "uncommitted",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/c6e240858b70587d91268134d64cb50c0301f0fc9aae540ec1fcd609cc1adbf1.json",
       "starts": {
@@ -238,23 +282,7 @@
       "bundle": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     }
   ],
-  "withheld": [
-    {
-      "case": "538",
-      "task": "landed-tests",
-      "level": "tests-run",
-      "key": "ce4c8ba9c42efcebdfe94f37021f85f0244add759dd0e5cc7ae9138e2e9196fa",
-      "operation": "verification/readiness/ce4c8ba9c42efcebdfe94f37021f85f0244add759dd0e5cc7ae9138e2e9196fa.json",
-      "job": {
-        "id": "20261129-024500-preservation-bytecod-538-landed-tests-d1a97653",
-        "state": "uncommitted",
-        "status": null
-      },
-      "stage": null,
-      "outcome": null,
-      "why": "not resolved yet"
-    }
-  ],
+  "withheld": [],
   "judgments": [
     {
       "by": "the setup agent (Claude Opus 5.5)",
@@ -335,10 +363,19 @@
       "why": "The second resolution of 8f5a7287f6fa ran both sides offline (241,388 tests in 2,898 reports, the fix side clean) and was withheld as tests-not-as-declared: of the 15 failures on the parent, the same number as the R01 setup saw, three are the throwing-callback assertion of updateValue as unit-tests-java8 names it (MutableMapIterable_updateValue in SynchronizedMutableMapTest, UnifiedMapTest and UnifiedMapWithHashingStrategyTest), which the declared names updateValue and updateValueWith do not match. The expected failures were named too narrowly; nothing else failed.",
       "case": "538",
       "at": "2026-11-29T03:22:38+00:00"
+    },
+    {
+      "by": "the setup agent (Opus 5.5)",
+      "what": "538's task job builds each side's tree in the step's own /tmp (ITL_READINESS_OUT=/tmp/landed) and copies only reports/ and tests-STEP.json into out/538/landed-tests; the operation, its key ce4c8ba9c42e and its ready receipt are unchanged",
+      "why": "Job 20261129-024500-preservation-bytecod-538-landed-tests-d1a97653 failed on both sides before any test ran: Eclipse Collections' code generator takes as a test template every file on the classpath whose absolute path contains 'test' (FileUtils.recurse: filePath.contains(templateDirectory), templateDirectory 'test' for generate-test-sources), and the tree sat under attempts/...-538-landed-tests-.../out/538/landed-tests, so main templates such as impl/set/mutable/primitiveHashSet.stg were rendered for unit-tests and failed. The resolution's offline run built under readiness staging, with no 'test' in the path, and passed (receipt ce4c8ba9c42e, ready). A step's /tmp is a folder of that step's own on disk, bound at /tmp (jobs/sandbox.py), so the path the build sees has no 'test' in it. The consumer is not part of the operation's key, so only 538's job is new (de406c21); the four passed jobs stand.",
+      "case": "538",
+      "rely": "may",
+      "at": "2026-11-29T03:40:36+00:00"
     }
   ],
   "rely": {
     "may": [
+      "538 landed-tests: ready at `tests-run` by receipt `ce4c8ba9c42e`: the task ran through with no network on the base and the bundle the receipt names, and 241388 test(s) executed.",
       "539 landed-tests: ready at `tests-run` by receipt `d9150ed9847a`: the task ran through with no network on the base and the bundle the receipt names, and 66 test(s) executed.",
       "551 landed-tests: ready at `tests-run` by receipt `99db8b010dd5`: the task ran through with no network on the base and the bundle the receipt names, and 10 test(s) executed.",
       "451 landed-tests: ready at `tests-run` by receipt `23afc523d7cd`: the task ran through with no network on the base and the bundle the receipt names, and 12 test(s) executed.",
@@ -352,10 +389,10 @@
       "revision `f96403da2a821f9b8281161847e32a1c4e35e470` of spring-framework: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
       "revision `eb9928f993fc650ba92a833ecfd28194c28afd3e` of spring-framework: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
       "Ask for tests-run tasks only for the five real-world cases (451, 457, 538, 539, 551): the fix's landed test class at the fix, and the fix's changed test files laid over the parent, with the parent's expected failures named in tests.failing (the setup agent (Claude Opus 5.5): The brief asks to keep which revision contained the defect (538, 539) and to attribute a failure to the PR only with matching parent evidence (451); the landed regression at both pins is that evidence. The constructed examples, the shop fixture and the committed plans need nothing from outside the checkout.)",
-      "Do not pin the real-world deployments again in the lock (the setup agent (Claude Opus 5.5): Every file the runtime.json of 451, 457, 538, 539 and 551 names was read on 2026-11-29 and matches its recorded sha256; the case readers check those digests on each run.)"
+      "Do not pin the real-world deployments again in the lock (the setup agent (Claude Opus 5.5): Every file the runtime.json of 451, 457, 538, 539 and 551 names was read on 2026-11-29 and matches its recorded sha256; the case readers check those digests on each run.)",
+      "538: 538's task job builds each side's tree in the step's own /tmp (ITL_READINESS_OUT=/tmp/landed) and copies only reports/ and tests-STEP.json into out/538/landed-tests; the operation, its key ce4c8ba9c42e and its ready receipt are unchanged (the setup agent (Opus 5.5): Job 20261129-024500-preservation-bytecod-538-landed-tests-d1a97653 failed on both sides before any test ran: Eclipse Collections' code generator takes as a test template every file on the classpath whose absolute path contains 'test' (FileUtils.recurse: filePath.contains(templateDirectory), templateDirectory 'test' for generate-test-sources), and the tree sat under attempts/...-538-landed-tests-.../out/538/landed-tests, so main templates such as impl/set/mutable/primitiveHashSet.stg were rendered for unit-tests and failed. The resolution's offline run built under readiness staging, with no 'test' in the path, and passed (receipt ce4c8ba9c42e, ready). A step's /tmp is a folder of that step's own on disk, bound at /tmp (jobs/sandbox.py), so the path the build sees has no 'test' in it. The consumer is not part of the operation's key, so only 538's job is new (de406c21); the four passed jobs stand.)"
     ],
     "mayNot": [
-      "538 landed-tests: no readiness yet (not resolved yet).",
       "revision `dad2ff61e516a601da8179708959263e38af8d68` of commons-collections is pinned by its id alone: its signature is not checked (its key is not among the batch's keys, and no key is looked up outside; key `530AA5F25C25011F`).",
       "revision `a3d44187dca3deb185455274bb877703f2f541fe` of fastutil is pinned by its id alone: its signature is missing.",
       "revision `b8d593cf029652eb682434c0217ad92b5cbb005e` of retrofit is pinned by its id alone: its signature is missing.",

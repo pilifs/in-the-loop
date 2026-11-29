@@ -32,7 +32,7 @@
         "steps": [
           {
             "name": "fix",
-            "run": "mkdir -p verification/setups/preservation-bytecode/out/538/landed-tests && export ITL_READINESS_OUT=\"$PWD/verification/setups/preservation-bytecode/out/538/landed-tests\" && CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/eclipse-collections.git\" CASE_FIX=4af700cda608e6817d7d17ab340b91442278cf14 CASE_PARENT=3b3c55a47406ca11ece6c077b96c9564f73dfc53 bash verification/setups/preservation-bytecode/case_task.sh 538 fix \"$ITL_READINESS_OUT\"",
+            "run": "dest=\"$PWD/verification/setups/preservation-bytecode/out/538/landed-tests\" && mkdir -p \"$dest/reports\" /tmp/landed && export ITL_READINESS_OUT=/tmp/landed && { CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/eclipse-collections.git\" CASE_FIX=4af700cda608e6817d7d17ab340b91442278cf14 CASE_PARENT=3b3c55a47406ca11ece6c077b96c9564f73dfc53 bash verification/setups/preservation-bytecode/case_task.sh 538 fix \"$ITL_READINESS_OUT\"; rc=$?; cp -r /tmp/landed/reports/. \"$dest/reports/\"; cp /tmp/landed/tests-fix.json \"$dest/\"; exit $rc; }",
             "phase": "test",
             "promises": {
               "tests": {
@@ -45,7 +45,7 @@
           },
           {
             "name": "parent",
-            "run": "mkdir -p verification/setups/preservation-bytecode/out/538/landed-tests && export ITL_READINESS_OUT=\"$PWD/verification/setups/preservation-bytecode/out/538/landed-tests\" && CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/eclipse-collections.git\" CASE_FIX=4af700cda608e6817d7d17ab340b91442278cf14 CASE_PARENT=3b3c55a47406ca11ece6c077b96c9564f73dfc53 bash verification/setups/preservation-bytecode/case_task.sh 538 parent \"$ITL_READINESS_OUT\"",
+            "run": "dest=\"$PWD/verification/setups/preservation-bytecode/out/538/landed-tests\" && mkdir -p \"$dest/reports\" /tmp/landed && export ITL_READINESS_OUT=/tmp/landed && { CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/eclipse-collections.git\" CASE_FIX=4af700cda608e6817d7d17ab340b91442278cf14 CASE_PARENT=3b3c55a47406ca11ece6c077b96c9564f73dfc53 bash verification/setups/preservation-bytecode/case_task.sh 538 parent \"$ITL_READINESS_OUT\"; rc=$?; cp -r /tmp/landed/reports/. \"$dest/reports/\"; cp /tmp/landed/tests-parent.json \"$dest/\"; exit $rc; }",
             "phase": "test",
             "promises": {
               "tests": {

@@ -78,5 +78,13 @@
     "why": "The second resolution of 8f5a7287f6fa ran both sides offline (241,388 tests in 2,898 reports, the fix side clean) and was withheld as tests-not-as-declared: of the 15 failures on the parent, the same number as the R01 setup saw, three are the throwing-callback assertion of updateValue as unit-tests-java8 names it (MutableMapIterable_updateValue in SynchronizedMutableMapTest, UnifiedMapTest and UnifiedMapWithHashingStrategyTest), which the declared names updateValue and updateValueWith do not match. The expected failures were named too narrowly; nothing else failed.",
     "case": "538",
     "at": "2026-11-29T03:22:38+00:00"
+  },
+  {
+    "by": "the setup agent (Opus 5.5)",
+    "what": "538's task job builds each side's tree in the step's own /tmp (ITL_READINESS_OUT=/tmp/landed) and copies only reports/ and tests-STEP.json into out/538/landed-tests; the operation, its key ce4c8ba9c42e and its ready receipt are unchanged",
+    "why": "Job 20261129-024500-preservation-bytecod-538-landed-tests-d1a97653 failed on both sides before any test ran: Eclipse Collections' code generator takes as a test template every file on the classpath whose absolute path contains 'test' (FileUtils.recurse: filePath.contains(templateDirectory), templateDirectory 'test' for generate-test-sources), and the tree sat under attempts/...-538-landed-tests-.../out/538/landed-tests, so main templates such as impl/set/mutable/primitiveHashSet.stg were rendered for unit-tests and failed. The resolution's offline run built under readiness staging, with no 'test' in the path, and passed (receipt ce4c8ba9c42e, ready). A step's /tmp is a folder of that step's own on disk, bound at /tmp (jobs/sandbox.py), so the path the build sees has no 'test' in it. The consumer is not part of the operation's key, so only 538's job is new (de406c21); the four passed jobs stand.",
+    "case": "538",
+    "rely": "may",
+    "at": "2026-11-29T03:40:36+00:00"
   }
 ]

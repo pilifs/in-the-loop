@@ -19174,6 +19174,22 @@
       "summary": "Record the watcher's decisions on preservation-and-unexamined-bytecode-setup",
       "body": "The watcher's verdicts on the single-agent run preservation-and-unexamined-bytecode-setup (llm-dlc/decisions/single-preservation-and-unexamined-bytecode-setup.jsonl), committed before the run lands, with the brief queue's log.",
       "log_sha256": "847da6880fec00b6b276f7dc33d6887af11ca6789ed75c95c8b36b6bd5c98a0d"
+    },
+    {
+      "change_id": "mkkqmknuxnwmxopuvwlyllzqsyryoumx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Build 538's landed tests in each step's own /tmp, out of a path the code generator reads as a test template's (verification pending)",
+      "body": "Preservation's setup: all five landed-test readinesses are ready at tests-run. 538's operation ce4c8ba9c42e resolved ready with 241,388 tests run offline, and the task jobs of 539, 551, 451 and 457 passed. 538's task job (20261129-024500-preservation-bytecod-538-landed-tests-d1a97653) failed on both sides before any test ran. Eclipse Collections' code generator takes any classpath file whose absolute path contains 'test' as a test template, and the job's tree sat under a path containing 'landed-tests', both in the job id and in the output folder.\n\n538's consumer now builds each side under the step's own /tmp, which jobs/sandbox.py binds to a folder of that step's own, and copies only the reports and tests-STEP.json into out/538/landed-tests. The operation key and the receipt are unchanged, and only 538 has a new job: 20261129-024500-preservation-bytecod-538-landed-tests-de406c21. Checked by reading the generator's FileUtils in the local mirror, by comparing the tree paths of the resolution and the task job, with bash -n on both steps, and with setup.py check. The judgment is recorded, setup.py record rewrote the Setup record (5 asked, 5 ready, 0 withheld) and the setup page explains the change.",
+      "log_sha256": "847da6880fec00b6b276f7dc33d6887af11ca6789ed75c95c8b36b6bd5c98a0d"
+    },
+    {
+      "change_id": "zvwwmwwomnxmpqtkmsqqpuxtwvsovlzm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run preservation-and-unexamined-bytecode-setup into the line",
+      "body": "The single-agent run preservation-and-unexamined-bytecode-setup (session f4c83eba-3d3a-4a51-b783-084ed5b7e703) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "847da6880fec00b6b276f7dc33d6887af11ca6789ed75c95c8b36b6bd5c98a0d"
     }
   ],
   "logs": {
