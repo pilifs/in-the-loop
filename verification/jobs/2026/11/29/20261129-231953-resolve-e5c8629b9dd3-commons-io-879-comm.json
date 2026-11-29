@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261129-231953-resolve-e5c8629b9dd3-commons-io-879-comm",
+  "title": "Resolve readiness e5c8629b9dd3: commons-io-879 (Commons IO #879): package the jar and run BOMInputStreamTest, at the fix and at the parent",
+  "description": "Makes the operation in verification/readiness/e5c8629b9dd36a9f522dd98f8ac174c7742901bbe59d2d77a7d185ee3a2fe991.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261129-231500-pr-proof-workflow-commons-io-879-lande-ba62e626.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "e5c8629b9dd36a9f522dd98f8ac174c7742901bbe59d2d77a7d185ee3a2fe991"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261129-231500-pr-proof-workflow-commons-io-879-lande-ba62e626"
+    ],
+    "paths": [
+      "verification/readiness/e5c8629b9dd36a9f522dd98f8ac174c7742901bbe59d2d77a7d185ee3a2fe991.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "commons-io-879",
+  "submitted": {
+    "at": "2026-11-29T23:19:53+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the in-the-loop-project-pr-proof-workflow-setup run",
+    "phase": "watcher"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/e5c8629b9dd36a9f522dd98f8ac174c7742901bbe59d2d77a7d185ee3a2fe991.json --receipt verification/readiness/receipts/e5c8629b9dd36a9f522dd98f8ac174c7742901bbe59d2d77a7d185ee3a2fe991.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/e5c8629b9dd36a9f522dd98f8ac174c7742901bbe59d2d77a7d185ee3a2fe991.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

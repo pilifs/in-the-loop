@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261129-231953-resolve-bc9d931e70f7-junit-5839-junit-58",
+  "title": "Resolve readiness bc9d931e70f7: junit-5839 (JUnit #5839): build the platform and jupiter jars and run SuiteEngineTests and BeforeAndAfterSuiteTests, at the fix and at the parent",
+  "description": "Makes the operation in verification/readiness/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9"
+    ],
+    "paths": [
+      "verification/readiness/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "junit-5839",
+  "submitted": {
+    "at": "2026-11-29T23:19:53+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the in-the-loop-project-pr-proof-workflow-setup run",
+    "phase": "watcher"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "45m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json --receipt verification/readiness/receipts/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
