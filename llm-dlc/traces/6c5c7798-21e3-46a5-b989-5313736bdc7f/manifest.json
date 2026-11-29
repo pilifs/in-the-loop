@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-11-29T20:34:17.064Z",
-  "duration_seconds": 1220810,
+  "ended": "2026-11-29T20:37:48.687Z",
+  "duration_seconds": 1221022,
   "stats": {
-    "turns": 2078,
-    "api_calls": 8807,
-    "tool_calls": 7706,
+    "turns": 2079,
+    "api_calls": 8810,
+    "tool_calls": 7709,
     "tool_errors": 90,
     "compactions": 20,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 21954,
-      "output_tokens": 3524428,
-      "cache_read_input_tokens": 2837278857,
-      "cache_creation_input_tokens": 12151063
+      "input_tokens": 21962,
+      "output_tokens": 3525535,
+      "cache_read_input_tokens": 2838353875,
+      "cache_creation_input_tokens": 12152918
     }
   },
   "tools": {
-    "Bash": 7354,
+    "Bash": 7357,
     "SendMessage": 156,
     "Edit": 59,
     "ToolSearch": 30,
@@ -371,24 +371,24 @@
     {
       "index": 20,
       "started": "2026-11-29T15:39:21.966Z",
-      "ended": "2026-11-29T20:34:17.064Z",
-      "turns": 25,
-      "api_calls": 175,
+      "ended": "2026-11-29T20:37:48.687Z",
+      "turns": 26,
+      "api_calls": 178,
       "usage": {
-        "input_tokens": 408,
-        "output_tokens": 105238,
-        "cache_read_input_tokens": 45813844,
-        "cache_creation_input_tokens": 490967
+        "input_tokens": 416,
+        "output_tokens": 106345,
+        "cache_read_input_tokens": 46888862,
+        "cache_creation_input_tokens": 492822
       },
-      "peak_context_tokens": 357830
+      "peak_context_tokens": 359685
     }
   ],
   "log": {
-    "sha256": "7404ac65164c856c9d16b7778269a58ffd7a31e1669c436e1ec373f5352171b7",
-    "bytes": 132705543,
-    "lines": 78146,
-    "gzip_bytes": 20409325,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/7404ac65164c856c9d16b7778269a58ffd7a31e1669c436e1ec373f5352171b7.jsonl.gz"
+    "sha256": "e74c22531505af689d14514fb024f3cc495bc5a9bb64537eaf74a3d60c015641",
+    "bytes": 132737904,
+    "lines": 78175,
+    "gzip_bytes": 20412205,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/e74c22531505af689d14514fb024f3cc495bc5a9bb64537eaf74a3d60c015641.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -20087,6 +20087,14 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261129-063000-spring-boot-t01-t10-t10-landed-tests-5758089b: passed: 3 passed step(s) in 2m55s, peak 4.7 GiB (estimated 45m00s, 8.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "7404ac65164c856c9d16b7778269a58ffd7a31e1669c436e1ec373f5352171b7"
+    },
+    {
+      "change_id": "rvszkzslutknklvypstvzqnqwtpvszov",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record VF-089, a setup's resolution admitted before the setup's commits land, and name it in queued brief 36",
+      "body": "The watcher found it twice, in the preservation setup and in the T01-T10 setup. Its wait admits a resolution for a setup's job before that setup run's commits are on the line, and a job runs the code of the commit it was submitted on. T10's resolution therefore ran case_task.sh from before its CASE_LEAVE_OUT filter (d9d25b3872, without 9088e0384b), and was held back by tests the filter should have left out (J15). The watcher worked round it by landing the setup and re-admitting T08 and T10 on the line. The user asked for a finding to take on in an upcoming workflow brief: VF-089 states the two routes to a fix, admitting only once the run's commits are on the line, or stopping the setup first. Brief 36 (in-the-loop-proof-assembly-line), whose subject is when work is admitted, gains one sentence in its setup-requests collision row naming the rule and VF-089. The analysis-folder original was edited identically. Text only: no test reads these files.",
+      "log_sha256": "e74c22531505af689d14514fb024f3cc495bc5a9bb64537eaf74a3d60c015641"
     }
   ],
   "logs": {
@@ -26936,6 +26944,12 @@
       "bytes": 123543203,
       "lines": 72933,
       "gzip_bytes": 18922394,
+      "url": null
+    },
+    "e74c22531505af689d14514fb024f3cc495bc5a9bb64537eaf74a3d60c015641": {
+      "bytes": 132737904,
+      "lines": 78175,
+      "gzip_bytes": 20412205,
       "url": null
     },
     "e76b1efe4b8b3cf5b24bb90546e3c9239aa1323b11ed36a3a5c4b6a0808d33f4": {

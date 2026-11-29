@@ -18,6 +18,18 @@ Each entry has an id (`VF-NNN`, never reused), and these fields:
 
 ## Open
 
+### VF-089: a setup's resolution can be admitted before the setup's own commits land, and then runs on an outdated tree
+
+- **Status**: open, for an upcoming workflow brief (the user, 2026-11-29). Worked round by hand until then.
+- **Raised**: 2026-11-29 by the watcher, from the T01-T10 setup (entry 34; landed qxswnxur). It had already hit the preservation setup the night before.
+- **Found**:
+  - **What happens:** the watcher's wait admits a resolution for a setup's job before that setup run's commits are on the line. A job runs the code of the commit it was submitted on, not what is on disk, so it resolves a task with an outdated task script.
+  - **The T01-T10 case:** T10's resolution (job `20261129-152734-resolve-2346e8f94aa8-t10-spring-boot-508`) ran on `d9d25b3872`, which did not yet have `case_task.sh`'s `CASE_LEAVE_OUT` filter (`9088e0384b`). Its steps set the filter, the script ignored it, and the tests it should have left out ran and held the resolution back. The setup agent recorded J15: resolve again, unchanged. T08's corrected task needed the same.
+  - **How it was worked round:** the watcher landed the setup, then re-admitted T08 and T10, each committed with its readiness operation, so both ran on a tree holding their corrected script (`20261129-202654-resolve-2346e8f94aa8-…` and T08's job).
+- **Needs**: a small fix, by one of two routes. Either the wait admits a setup's resolution only once the run's commits are on the line it runs from, or the setup run stops, and lands, before its resolutions are admitted. Until then the watcher checks the commit each re-admitted resolution runs on.
+- **Tracked in**: this entry; the proof-assembly-line brief (queue entry 36), whose admission rules name it.
+- **Closes when**: a setup's resolution can no longer run on a tree without that setup's own commits, shown by a test or by a setup that changes its task script mid-run and needs no hand re-admission.
+
 ### VF-087: the T01-T10 Spring Boot brief can't be set up: its 20 pinned commits aren't on this machine, and GitHub isn't an allowed source
 
 - **Status**: open, waits for the user. The queue is held before this brief's domain run.
