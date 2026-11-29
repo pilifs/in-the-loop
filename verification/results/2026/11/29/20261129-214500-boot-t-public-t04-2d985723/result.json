@@ -1,0 +1,398 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261129-214500-boot-t-public-t04-2d985723",
+  "title": "T04 · span start baggage on both pinned Spring Boot builds",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 3m44s, peak 4.6 GiB (estimated 6m00s, 8.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (Compare original public callers) exited 1, expected 0",
+    "step 1 (Compare original public callers) was held back 2m51s by its 4-CPU quota in 3m44s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/11/29/20261129-214500-boot-t-public-t04-2d985723.json",
+    "sha256": "d86392e75fb806081d49545ecc35712f7ceddc7dd9bb468a37a311b70f7c5fa1",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261129-214500-boot-t-public-t04-2d985723",
+      "title": "T04 · span start baggage on both pinned Spring Boot builds",
+      "description": "Build the prepared parent and merge offline. Compile the public caller, repeat each registered history in a fresh JVM, verify the selected product classes, and compare the measured fields with the independent predictions. The case is T04, Spring Boot PR 51656.",
+      "purpose": "verify",
+      "workload": "generic",
+      "labels": {
+        "capabilities": [
+          "original-jvm-replay",
+          "java:public-caller-replay",
+          "java:registered-public-intent"
+        ]
+      },
+      "case": "T04",
+      "batch": {
+        "id": "boot-t-public",
+        "row": "T04",
+        "work": "2d98572376f5d6d78cfb577ee2462072554b3f795800758dbe51db50bb817a73"
+      },
+      "submitted": {
+        "by": "Spring Boot T01–T10 domain run",
+        "at": "2026-11-29T21:45:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "7c90bd1e6c488438d6d93cd100974bb85e9dd44eea8411026a1c91ab955c4a45"
+        }
+      ],
+      "resources": {
+        "cpus": 4,
+        "memory": "8G",
+        "duration": "6m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Compare original public callers",
+          "phase": "other",
+          "run": "python3 verification/merged-pr-links/t01-t10/replay.py T04"
+        }
+      ],
+      "outputs": [
+        "verification/merged-pr-links/t01-t10/measurements/T04.json"
+      ]
+    }
+  },
+  "sourceCommit": "310862fb398dfa3211f6b1611ab006f1b2e0babb",
+  "startedAt": "2026-11-29T21:59:13+00:00",
+  "finishedAt": "2026-11-29T22:03:24+00:00",
+  "wallSeconds": 251.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1623062,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 12884901888,
+    "timeoutSeconds": 1440.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 8589934592,
+    "durationSeconds": 360.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 4986679296,
+    "wallSeconds": 224.8,
+    "cpuSeconds": 602.9,
+    "memoryOfEstimate": 0.58,
+    "durationOfEstimate": 0.62
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Compare original public callers",
+      "run": "python3 verification/merged-pr-links/t01-t10/replay.py T04",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1440.0,
+      "cancelled": false,
+      "wallSeconds": 224.828,
+      "cpuSeconds": 602.91,
+      "cpuThrottledSeconds": 171.038,
+      "peakMemoryBytes": 4986679296,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-compare-original-public-caller.log",
+        "lines": 294,
+        "bytes": 44449,
+        "sha256": "2ce77a10fd7004348b0e5a150bf407724ba400d411c0e23e6f41665f742aa2fd",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :module:spring-boot-zipkin:compileJava",
+        "> Task :module:spring-boot-opentelemetry:compileJava",
+        "> Task :module:spring-boot-opentelemetry:classes",
+        "> Task :module:spring-boot-opentelemetry:jar",
+        "> Task :module:spring-boot-web-server:compileJava",
+        "> Task :module:spring-boot-actuator:compileJava",
+        "> Task :module:spring-boot-actuator-autoconfigure:compileJava",
+        "> Task :module:spring-boot-micrometer-metrics:compileJava",
+        "> Task :module:spring-boot-micrometer-tracing:compileJava",
+        "> Task :module:spring-boot-micrometer-tracing:classes",
+        "> Task :module:spring-boot-micrometer-tracing:jar",
+        "> Task :module:spring-boot-micrometer-tracing-brave:compileJava",
+        "> Task :module:spring-boot-micrometer-tracing-brave:classes",
+        "> Task :module:spring-boot-micrometer-tracing-brave:jar",
+        "> Task :module:spring-boot-micrometer-tracing-opentelemetry:compileJava",
+        "> Task :module:spring-boot-micrometer-tracing-opentelemetry:classes",
+        "> Task :module:spring-boot-micrometer-tracing-opentelemetry:compileTestJava",
+        "> Task :module:spring-boot-micrometer-tracing-opentelemetry:jar",
+        "> Task :module:spring-boot-micrometer-tracing-opentelemetry:testClasses",
+        "> Task :module:spring-boot-micrometer-tracing-opentelemetry:publicCallerClasspath",
+        "",
+        "[Incubating] Problems report is available at: file:///tmp/T04-fulcobdy/.build-fix-I14lkR/tree/build/reports/problems/problems-report.html",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.7.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 1m 17s",
+        "75 actionable tasks: 75 executed",
+        "Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.0/userguide/configuration_cache_enabling.html",
+        "Traceback (most recent call last):",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261129-214500-boot-t-public-t04-2d985723/001-48826b/work/verification/merged-pr-links/t01-t10/measure.py\", line 105, in <module>",
+        "    sys.exit(0 if measure(case, side, revision, Path(classpath), Path(out), Path(tree), gradle) else 1)",
+        "                  ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261129-214500-boot-t-public-t04-2d985723/001-48826b/work/verification/merged-pr-links/t01-t10/measure.py\", line 63, in measure",
+        "    raise ValueError(\"original parent caller unavailable\")",
+        "ValueError: original parent caller unavailable",
+        "Unfinished measurements at parent, fix"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/merged-pr-links/t01-t10/measurements/T04.json",
+      "change": "added",
+      "bytes": 1938,
+      "sha256": "691ad5851cd02eaa3eba53ba1e3a373677dfe92e347dd89bdedcf2ada7839fd4",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-11-29T22:05:16+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/merged-pr-links/t01-t10/measurements/T04.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "9d59bf84b0a321c928179c056d9822f3fcb2aea88c52f1745d44ac73b586079f"
+  },
+  "attempt": {
+    "id": "20261129-214500-boot-t-public-t04-2d985723.001.48826b",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-214500-boot-t-public-t04-2d985723/001-48826b",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "7c90bd1e6c488438d6d93cd100974bb85e9dd44eea8411026a1c91ab955c4a45",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-214500-boot-t-public-t04-2d985723/001-48826b/readiness/7c90bd1e6c488438",
+      "env": "T_BASE",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-214500-boot-t-public-t04-2d985723/001-48826b/readiness/7c90bd1e6c488438/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-214500-boot-t-public-t04-2d985723/001-48826b/readiness/7c90bd1e6c488438/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-214500-boot-t-public-t04-2d985723/001-48826b/readiness/7c90bd1e6c488438/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "3c95123c178497efbdd33f99b7a25afdd835974195b7191c01b39c03f9fb68f3",
+      "receiptAt": "2026-11-29T15:02:04+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+          "verified": true,
+          "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7",
+          "files": 407,
+          "bytes": 205694412
+        },
+        {
+          "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+          "verified": true,
+          "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
+          "files": 488,
+          "bytes": 325799546
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/tools/gradle-9.7.0",
+          "verified": true,
+          "sha256": "dfdd761de63457f4903fb4acf9e7ebbdb6a86335784d9fec6311f3d0218ad53e",
+          "files": 710,
+          "bytes": 168804034
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261129-144748-resolve-7c90bd1e6c48-t04-spring-boot-516",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 25.9,
+  "declared": [
+    {
+      "path": "verification/merged-pr-links/t01-t10/measurements/T04.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261129-214500-boot-t-public-t04-2d985723.001.48826b"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "Compare original public callers",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 853.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 251.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 25.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 224.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 602.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 224.8
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261129T220324Z-435693d072899ea6",
+      "outputs": "20261129T220324Z-46533607f44a8396",
+      "diff": "20261129T220324Z-4868748924c5c7d1",
+      "workdir": "20261129T220417Z-1285562f47c4376c"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-214500-boot-t-public-t04-2d985723/001-48826b/work"
+}

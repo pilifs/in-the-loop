@@ -1,0 +1,294 @@
+
+Welcome to Gradle 9.7.0!
+
+Here are the highlights of this release:
+ - Isolated Projects graduates to incubating
+ - Broader Configuration Cache compatibility
+ - More source locations in problem reports
+
+For more details see https://docs.gradle.org/9.7.0/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :plugins:cycle-detection-plugin:compileJava
+> Task :plugins:cycle-detection-plugin:pluginDescriptors
+> Task :plugins:cycle-detection-plugin:processResources
+> Task :plugins:cycle-detection-plugin:classes
+> Task :plugins:cycle-detection-plugin:jar
+
+> Task :buildSrc:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :core:spring-boot:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:spring-boot-autoconfigure:processResources
+> Task :core:spring-boot-autoconfigure:extractLegalResources
+> Task :core:spring-boot-docker-compose:processResources
+> Task :core:spring-boot-docker-compose:extractLegalResources
+> Task :core:spring-boot-test:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:spring-boot:syncJavaTemplates
+> Task :core:spring-boot-test:processResources
+> Task :core:spring-boot-test:extractLegalResources
+> Task :core:spring-boot-testcontainers:processResources
+> Task :core:spring-boot-testcontainers:extractLegalResources
+> Task :module:spring-boot-micrometer-observation:processResources
+> Task :module:spring-boot-micrometer-observation:extractLegalResources
+> Task :module:spring-boot-actuator:processResources
+> Task :module:spring-boot-web-server:processResources
+> Task :module:spring-boot-actuator-autoconfigure:processResources
+> Task :module:spring-boot-micrometer-metrics:processResources
+> Task :module:spring-boot-opentelemetry:processResources
+> Task :module:spring-boot-micrometer-tracing:processResources
+> Task :module:spring-boot-micrometer-tracing:extractLegalResources
+> Task :module:spring-boot-micrometer-tracing-brave:processResources
+> Task :module:spring-boot-zipkin:processResources
+> Task :module:spring-boot-micrometer-tracing-brave:extractLegalResources
+> Task :module:spring-boot-micrometer-tracing-opentelemetry:processResources
+> Task :core:spring-boot-autoconfigure-processor:compileJava
+> Task :core:spring-boot-autoconfigure-processor:processResources
+> Task :core:spring-boot-autoconfigure-processor:classes
+> Task :core:spring-boot-autoconfigure-processor:extractLegalResources
+> Task :core:spring-boot-autoconfigure-processor:jar
+> Task :module:spring-boot-micrometer-tracing-opentelemetry:extractLegalResources
+> Task :module:spring-boot-micrometer-tracing-opentelemetry:processTestResources
+> Task :module:spring-boot-opentelemetry:extractLegalResources
+> Task :configuration-metadata:spring-boot-configuration-processor:compileJava
+> Task :configuration-metadata:spring-boot-configuration-processor:processResources
+> Task :configuration-metadata:spring-boot-configuration-processor:classes
+> Task :configuration-metadata:spring-boot-configuration-processor:extractLegalResources
+> Task :configuration-metadata:spring-boot-configuration-processor:jar
+> Task :core:spring-boot:processResources
+> Task :core:spring-boot:extractLegalResources
+> Task :test-support:spring-boot-test-support:compileJava
+> Task :test-support:spring-boot-test-support:processResources NO-SOURCE
+> Task :test-support:spring-boot-test-support:classes
+> Task :test-support:spring-boot-test-support:extractLegalResources
+> Task :test-support:spring-boot-test-support:jar
+> Task :core:spring-boot:compileKotlin
+
+> Task :core:spring-boot:compileJava
+Note: GraalVmProcessor: writing GraalVM metadata for 12 Java classes to `META-INF/native-image/log4j-generated/org.springframework.boot/spring-boot-log4j/reflect-config.json`.
+Note: PluginProcessor: writing plugin descriptor for 13 Log4j Plugins to `META-INF/org/apache/logging/log4j/core/config/plugins/Log4j2Plugins.dat`.
+
+> Task :core:spring-boot:classes
+> Task :core:spring-boot-test:compileKotlin NO-SOURCE
+> Task :core:spring-boot:jar
+> Task :core:spring-boot-autoconfigure:compileJava
+> Task :core:spring-boot-autoconfigure:classes
+> Task :core:spring-boot-autoconfigure:jar
+> Task :core:spring-boot-docker-compose:compileJava
+> Task :core:spring-boot-docker-compose:classes
+> Task :core:spring-boot-docker-compose:jar
+> Task :core:spring-boot-test:compileJava
+> Task :core:spring-boot-test:classes
+> Task :core:spring-boot-test:jar
+> Task :module:spring-boot-micrometer-observation:compileJava
+> Task :module:spring-boot-micrometer-observation:classes
+> Task :module:spring-boot-micrometer-observation:jar
+> Task :core:spring-boot-testcontainers:compileJava
+> Task :core:spring-boot-testcontainers:classes
+> Task :core:spring-boot-testcontainers:jar
+> Task :module:spring-boot-web-server:compileJava
+> Task :module:spring-boot-zipkin:compileJava
+> Task :module:spring-boot-opentelemetry:compileJava
+> Task :module:spring-boot-opentelemetry:classes
+> Task :module:spring-boot-opentelemetry:jar
+> Task :module:spring-boot-actuator:compileJava
+> Task :module:spring-boot-actuator-autoconfigure:compileJava
+> Task :module:spring-boot-micrometer-metrics:compileJava
+> Task :module:spring-boot-micrometer-tracing:compileJava
+> Task :module:spring-boot-micrometer-tracing:classes
+> Task :module:spring-boot-micrometer-tracing:jar
+> Task :module:spring-boot-micrometer-tracing-brave:compileJava
+> Task :module:spring-boot-micrometer-tracing-brave:classes
+> Task :module:spring-boot-micrometer-tracing-brave:jar
+> Task :module:spring-boot-micrometer-tracing-opentelemetry:compileJava
+> Task :module:spring-boot-micrometer-tracing-opentelemetry:classes
+> Task :module:spring-boot-micrometer-tracing-opentelemetry:compileTestJava
+> Task :module:spring-boot-micrometer-tracing-opentelemetry:jar
+> Task :module:spring-boot-micrometer-tracing-opentelemetry:testClasses
+> Task :module:spring-boot-micrometer-tracing-opentelemetry:publicCallerClasspath
+
+[Incubating] Problems report is available at: file:///tmp/T04-fulcobdy/.build-parent-qG7h8N/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.7.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 21s
+75 actionable tasks: 75 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.0/userguide/configuration_cache_enabling.html
+/home/filip/code/in-the-loop/verification/.state/attempts/20261129-214500-boot-t-public-t04-2d985723/001-48826b/work/verification/merged-pr-links/t01-t10/callers/T04/PublicCaller.java:42: error: no suitable method found for withBean(Class<SimpleSpanProcessor>,()->Simple[...] } }))
+                    .withBean(SimpleSpanProcessor.class, () -> SimpleSpanProcessor.create(new SpanExporter() {
+                    ^
+    method AbstractApplicationContextRunner.<T#1>withBean(Class<T#1>,Object...) is not applicable
+      (cannot infer type-variable(s) T#1
+        (varargs mismatch; Object is not a functional interface))
+    method AbstractApplicationContextRunner.<T#2>withBean(@org.jspecify.annotations.Nullable String,Class<T#2>,Object...) is not applicable
+      (cannot infer type-variable(s) T#2
+        (argument mismatch; Class<SimpleSpanProcessor> cannot be converted to String))
+    method AbstractApplicationContextRunner.<T#3>withBean(Class<T#3>,Supplier<T#3>,BeanDefinitionCustomizer...) is not applicable
+      (inference variable T#3 has incompatible bounds
+        equality constraints: SimpleSpanProcessor
+        lower bounds: SpanProcessor)
+    method AbstractApplicationContextRunner.<T#4>withBean(@org.jspecify.annotations.Nullable String,Class<T#4>,Supplier<T#4>,BeanDefinitionCustomizer...) is not applicable
+      (cannot infer type-variable(s) T#4
+        (argument mismatch; Class<SimpleSpanProcessor> cannot be converted to String))
+  where T#1,SELF,C,A,T#2,T#3,T#4 are type-variables:
+    T#1 extends Object declared in method <T#1>withBean(Class<T#1>,Object...)
+    SELF extends AbstractApplicationContextRunner<SELF,C,A> declared in class AbstractApplicationContextRunner
+    C extends ConfigurableApplicationContext declared in class AbstractApplicationContextRunner
+    A extends ApplicationContextAssertProvider<A,C> declared in class AbstractApplicationContextRunner
+    T#2 extends Object declared in method <T#2>withBean(@org.jspecify.annotations.Nullable String,Class<T#2>,Object...)
+    T#3 extends Object declared in method <T#3>withBean(Class<T#3>,Supplier<T#3>,BeanDefinitionCustomizer...)
+    T#4 extends Object declared in method <T#4>withBean(@org.jspecify.annotations.Nullable String,Class<T#4>,Supplier<T#4>,BeanDefinitionCustomizer...)
+1 error
+Traceback (most recent call last):
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-214500-boot-t-public-t04-2d985723/001-48826b/work/verification/merged-pr-links/t01-t10/measure.py", line 105, in <module>
+    sys.exit(0 if measure(case, side, revision, Path(classpath), Path(out), Path(tree), gradle) else 1)
+                  ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-214500-boot-t-public-t04-2d985723/001-48826b/work/verification/merged-pr-links/t01-t10/measure.py", line 60, in measure
+    subprocess.run([java / "javac", "-proc:none", "-cp", cp, "-d", classes, HERE / "Evidence.java",
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    *sorted(source.glob("*.java"))], check=True)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '[PosixPath('/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem/bin/javac'), '-proc:none', '-cp', '/tmp/T04-fulcobdy/.build-parent-qG7h8N/tree/module/spring-boot-micrometer-tracing-opentelemetry/build/libs/spring-boot-micrometer-tracing-opentelemetry-4.2.0-SNAPSHOT.jar:/tmp/T04-fulcobdy/.build-parent-qG7h8N/tree/module/spring-boot-micrometer-tracing-opentelemetry/build/classes/java/test:/tmp/T04-fulcobdy/.build-parent-qG7h8N/tree/module/spring-boot-micrometer-tracing-opentelemetry/build/resources/test:/tmp/T04-fulcobdy/.build-parent-qG7h8N/tree/module/spring-boot-micrometer-tracing-opentelemetry/build/classes/java/main:/tmp/T04-fulcobdy/.build-parent-qG7h8N/tree/module/spring-boot-micrometer-tracing-opentelemetry/build/resources/main:/tmp/T04-fulcobdy/.build-parent-qG7h8N/tree/test-support/spring-boot-test-support/build/libs/spring-boot-test-support-4.2.0-SNAPSHOT.jar:/tmp/T04-fulcobdy/.build-parent-qG7h8N/tree/module/spring-boot-micrometer-tracing-brave/build/libs/spring-boot-micrometer-tracing-brave-4.2.0-SNAPSHOT.jar:/tmp/T04-fulcobdy/.build-parent-qG7h8N/tree/module/spring-boot-micrometer-tracing/build/libs/spring-boot-micrometer-tracing-4.2.0-SNAPSHOT.jar:/tmp/T04-fulcobdy/.build-parent-qG7h8N/tree/module/spring-boot-micrometer-observation/build/libs/spring-boot-micrometer-observation-4.2.0-SNAPSHOT.jar:/tmp/T04-fulcobdy/.build-parent-qG7h8N/tree/module/spring-boot-opentelemetry/build/libs/spring-boot-opentelemetry-4.2.0-SNAPSHOT.jar:/tmp/T04-fulcobdy/.build-parent-qG7h8N/tree/core/spring-boot-docker-compose/build/libs/spring-boot-docker-compose-4.2.0-SNAPSHOT.jar:/tmp/T04-fulcobdy/.build-parent-qG7h8N/tree/core/spring-boot-testcontainers/build/libs/spring-boot-testcontainers-4.2.0-SNAPSHOT.jar:/tmp/T04-fulcobdy/.build-parent-qG7h8N/tree/core/spring-boot-autoconfigure/build/libs/spring-boot-autoconfigure-4.2.0-SNAPSHOT.jar:/tmp/T04-fulcobdy/.build-parent-qG7h8N/tree/core/spring-boot-test/build/libs/spring-boot-test-4.2.0-SNAPSHOT.jar:/tmp/T04-fulcobdy/.build-parent-qG7h8N/tree/core/spring-boot/build/libs/spring-boot-4.2.0-SNAPSHOT.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/io.micrometer/micrometer-tracing-bridge-brave/1.8.0-M1/9b68bbbfe09b76436749cb7c95628d41c19d353a/micrometer-tracing-bridge-brave-1.8.0-M1.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/io.micrometer/micrometer-tracing-bridge-otel/1.8.0-M1/4773f84c6320e347445592ad45b7e78031ee284c/micrometer-tracing-bridge-otel-1.8.0-M1.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/io.micrometer/micrometer-tracing/1.8.0-M1/8f35490a3bbf1a85d597d8375fb11e02fb12208f/micrometer-tracing-1.8.0-M1.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/io.opentelemetry/opentelemetry-exporter-otlp/1.64.0/84faa1ae0b301e7edce18aabd49a50034f5d2b02/opentelemetry-exporter-otlp-1.64.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.junit.jupiter/junit-jupiter/6.1.3/cd72619e9eb4cf64e30a87615a4f9b50a80ce103/junit-jupiter-6.1.3.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.junit.jupiter/junit-jupiter-engine/6.1.3/3778a548f15693db463c3d090b419c64b486b848/junit-jupiter-engine-6.1.3.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.mockito/mockito-junit-jupiter/5.23.0/e66b5f34ffea58bf4388aba58f66a209daeba4fd/mockito-junit-jupiter-5.23.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.junit.jupiter/junit-jupiter-params/6.1.3/435fa4ec654c11fb82e666a47d9baefcee3f8df6/junit-jupiter-params-6.1.3.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.junit.jupiter/junit-jupiter-api/6.1.3/6a57f0ce4d6bfe9784d103077055ba39f3e6f638/junit-jupiter-api-6.1.3.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.junit.platform/junit-platform-engine/6.1.3/e48a6061b576ebe36eac3b518dc917c23d119a91/junit-platform-engine-6.1.3.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.junit.platform/junit-platform-commons/6.1.3/acb99d3482ea51fcbcc4f6ea8672761e2b3d5bb7/junit-platform-commons-6.1.3.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.junit.platform/junit-platform-launcher/6.1.3/dad54f7f53b702e6e6f873bc19903dfec870bf1b/junit-platform-launcher-6.1.3.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.testcontainers/testcontainers-grafana/2.0.5/981fe9471af57790a2ba022f1454e87549e487bb/testcontainers-grafana-2.0.5.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/com.squareup.okhttp3/mockwebserver/5.1.0/6c7560de793de925c5d1e0ee5f948dc9c4992be9/mockwebserver-5.1.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/io.micrometer/micrometer-registry-prometheus/1.18.0-M1/e50094bf3a92576ac49ff0fa8652e12ae4b6549e/micrometer-registry-prometheus-1.18.0-M1.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/io.opentelemetry/opentelemetry-exporter-otlp-common/1.64.0/acb771790bdfe839188bf00cf2316987f57f8f5c/opentelemetry-exporter-otlp-common-1.64.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/io.opentelemetry/opentelemetry-exporter-sender-okhttp/1.64.0/8223a30d3c26e6a89e7429ba297a4a91ced3e12d/opentelemetry-exporter-sender-okhttp-1.64.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/io.opentelemetry/opentelemetry-exporter-common/1.64.0/ee714eb3ac9ed82d3370bc8fd2f44216f19268dd/opentelemetry-exporter-common-1.64.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/io.prometheus/prometheus-metrics-exposition-formats/1.8.0/61e073246bec7dcb8ad2f060af4385a0c37e5c86/prometheus-metrics-exposition-formats-1.8.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.eclipse.jetty.ee11/jetty-ee11-webapp/12.1.12/de9baac4afa4235bacb9dd1a0e21f2e3100fc10c/jetty-ee11-webapp-12.1.12.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.eclipse.jetty.http2/jetty-http2-server/12.1.12/b6ccd9a4ff9b49745c62a3dadc4c461f541b3a3d/jetty-http2-server-12.1.12.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/ch.qos.logback/logback-classic/1.6.1/124aff5317e34a46c53b4a155efe878c0a9c6640/logback-classic-1.6.1.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/io.grpc/grpc-api/1.83.1/9cba0f7b68bcc2ab72692791e0f547d465f6a542/grpc-api-1.83.1.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.springframework/spring-context/7.1.0-M1/10e2f176e3d55c3a8af62be8050397f355a2ff2a/spring-context-7.1.0-M1.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.springframework/spring-core-test/7.1.0-M1/2078eda87515e2ef24d1b8244ada79bb09a95243/spring-core-test-7.1.0-M1.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.springframework/spring-test/7.1.0-M1/c57436fcff808ea4be263ee73a44baf406cf9a2a/spring-test-7.1.0-M1.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.springframework/spring-aop/7.1.0-M1/4f799a9611c49ccc92fd3567bfa7377f3c62ced7/spring-aop-7.1.0-M1.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.springframework/spring-beans/7.1.0-M1/e71bfa4dc1a6b9e2f26371abd52a17f0735fd67f/spring-beans-7.1.0-M1.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.springframework/spring-expression/7.1.0-M1/997f1992a2440783679d407927b4dd717715c4f3/spring-expression-7.1.0-M1.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.springframework/spring-core/7.1.0-M1/21f6d1f826887e9818dbff851f4c00b4f91a9015/spring-core-7.1.0-M1.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/io.micrometer/micrometer-core/1.18.0-M1/9d224b81d1d9b0de834de745d1bb9d9f6e83f727/micrometer-core-1.18.0-M1.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/io.micrometer/micrometer-observation/1.18.0-M1/edcba6232170f393b96a0113f0824b95c71c57af/micrometer-observation-1.18.0-M1.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/io.opentelemetry/opentelemetry-sdk/1.64.0/99a22fc6efb8e15c6ad489d7f018e425624118b3/opentelemetry-sdk-1.64.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/io.opentelemetry/opentelemetry-sdk-trace/1.64.0/560505af9ea6aad3b29bb2de2f8912cea18d670a/opentelemetry-sdk-trace-1.64.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/io.opentelemetry/opentelemetry-sdk-metrics/1.64.0/2ddb240acc63a50666002d3e3ea62e44cd71c68a/opentelemetry-sdk-metrics-1.64.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/io.opentelemetry/opentelemetry-sdk-logs/1.64.0/547b4b277c2f56dc02f7b84bbb066ba03691cf74/opentelemetry-sdk-logs-1.64.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/io.opentelemetry/opentelemetry-sdk-common/1.64.0/d8dee45c2ae69ca69a93f3d0649f014b6316d9b/opentelemetry-sdk-common-1.64.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/io.opentelemetry/opentelemetry-extension-trace-propagators/1.64.0/d073193362dfcac0f01eb5d37bee71c2413ef595/opentelemetry-extension-trace-propagators-1.64.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/io.opentelemetry/opentelemetry-api/1.64.0/35d317f2526758575613f4b148b8c70241f7f175/opentelemetry-api-1.64.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.testcontainers/testcontainers/2.0.5/7e5013c78fd678ba8958db23c6883274019f2f2f/testcontainers-2.0.5.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.apache.commons/commons-compress/1.27.1/a19151084758e2fbb6b41eddaa88e7b8ff4e6599/commons-compress-1.27.1.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/com.google.code.findbugs/jsr305/3.0.2/25ea2e8b0c338a877313bd4672d3fe056ea78f0d/jsr305-3.0.2.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.apache.maven.resolver/maven-resolver-supplier/1.9.27/538c7d2d09a33c374c1fc7ab27fa00f461ce26c4/maven-resolver-supplier-1.9.27.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.apache.maven/maven-resolver-provider/3.9.13/ab689aca61aaf3a27b048691a23ca64ebe913aec/maven-resolver-provider-3.9.13.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.apache.maven/maven-model-builder/3.9.13/d4d3b2ce476a73f6ac6edc35f4f89be37d99f990/maven-model-builder-3.9.13.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.apache.maven.resolver/maven-resolver-impl/1.9.27/876fc89223d9572cade60a1b8158846724548d07/maven-resolver-impl-1.9.27.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.apache.maven.resolver/maven-resolver-connector-basic/1.9.27/219c1f8c3289b9382b1f86fc278430d3a22968c3/maven-resolver-connector-basic-1.9.27.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.apache.maven.resolver/maven-resolver-transport-file/1.9.27/89a2b09002672807c05b3b10afccbcb9cfcd8486/maven-resolver-transport-file-1.9.27.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.apache.maven.resolver/maven-resolver-transport-http/1.9.27/6931510aec55201631d9d904a7d4f8f81541a335/maven-resolver-transport-http-1.9.27.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.apache.maven.resolver/maven-resolver-spi/1.9.27/fb64e47acdc73f938b4d5b6464ef7a6351f983d5/maven-resolver-spi-1.9.27.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.apache.maven.resolver/maven-resolver-util/1.9.27/7ee4446af6aab27475765ec9c9dc1fb2b082af2b/maven-resolver-util-1.9.27.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.apache.maven.resolver/maven-resolver-api/1.9.27/2fe7e86e3c193121789470507cf4fadd5bd7ad59/maven-resolver-api-1.9.27.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/tools.jackson.core/jackson-core/3.1.5/ccd7eb3269b8d33bc097b36770f367cdfe2f1150/jackson-core-3.1.5.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/tools.jackson.core/jackson-databind/3.1.5/782178f0b1fe088803c03b85eb9a406f60519044/jackson-databind-3.1.5.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/com.jayway.jsonpath/json-path/3.0.0/53913e54e804386c8e375e567410bb2c86666ad/json-path-3.0.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.assertj/assertj-core/3.27.7/2f4f64f054c9d618d4b1d89e7611559f5e2cfff7/assertj-core-3.27.7.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.awaitility/awaitility/4.3.0/f0c0bc1e404e500bab3f498b922eaedeae1c0207/awaitility-4.3.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/junit/junit/4.13.2/8ac9e16d933b6fb43bc7f576336b8f4d7eb5ba12/junit-4.13.2.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.hamcrest/hamcrest-library/3.0/d42c7c6c28654a3d1eb654edaa82fd85c01ce417/hamcrest-library-3.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.hamcrest/hamcrest-core/3.0/254f69f4b0ca22198acfc19fcdd5f96140431c3e/hamcrest-core-3.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.mockito/mockito-core/5.23.0/a5cf3cf244300e4cd05f779827cf50d373a8460e/mockito-core-5.23.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.skyscreamer/jsonassert/1.5.3/aaa43e0823d2a0e106e8754d6a9c4ab24e05e9bc/jsonassert-1.5.3.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/jakarta.inject/jakarta.inject-api/2.0.1/4c28afe1991a941d7702fe1362c365f0a8641d1e/jakarta.inject-api-2.0.1.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/com.squareup.okhttp3/mockwebserver3/5.1.0/eeb87eb29d6f435742efb4e58cee94cf3dabcee3/mockwebserver3-5.1.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/com.squareup.okhttp3/okhttp-jvm/5.4.0/e1fae6fccaae70e60b31153c6a7680306a86ed31/okhttp-jvm-5.4.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/com.squareup.okio/okio-jvm/3.17.0/a12d684ec0df9541b3869ae60a4a5257fd3613df/okio-jvm-3.17.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.10/8943c84ddc6d5cc00a10dbc3736c397066eeaab5/kotlin-stdlib-2.4.10.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/net.bytebuddy/byte-buddy/1.18.11/8fcc3779ff85fae5164cd1b977798ca1af388e06/byte-buddy-1.18.11.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/net.bytebuddy/byte-buddy-agent/1.18.11/82212e5b3633e7a65fca8bec525762cfb6c9bae4/byte-buddy-agent-1.18.11.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/commons-codec/commons-codec/1.22.1/da09bcdb330deef7cfee70f30c6889fda70d5ebf/commons-codec-1.22.1.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.apache.commons/commons-lang3/3.20.0/65897b3e5731220962e659e001904af3c3cbeba9/commons-lang3-3.20.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/commons-logging/commons-logging/1.4.0/e8f6313365dfa0580e49c58837afc8caa9b4ce05/commons-logging-1.4.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/com.google.code.gson/gson/2.14.0/efc0e34ede4e3204eaefb84a00e55e8c86634382/gson-2.14.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.hamcrest/hamcrest/3.0/8fd9b78a8e6a6510a078a9e30e9e86a6035cfaf7/hamcrest-3.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.apache.httpcomponents/httpclient/4.5.14/1194890e6f56ec29177673f2f12d0b8e627dec98/httpclient-4.5.14.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.apache.httpcomponents/httpcore/4.4.16/51cf043c87253c9f58b539c9f7e44c8894223850/httpcore-4.4.16.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.eclipse.jetty.ee11/jetty-ee11-servlet/12.1.12/f034982353d3f37ff98fdc2f4e13c156803d75c3/jetty-ee11-servlet-12.1.12.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/jakarta.servlet/jakarta.servlet-api/6.1.0/1169a246913fe3823782af7943e7a103634867c5/jakarta.servlet-api-6.1.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/net.minidev/json-smart/2.6.0/5f858a43a325a8673da6869ab2bc787a1bcb2244/json-smart-2.6.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/com.google.guava/guava/33.6.0-jre/c376b13067cc99a5774403530953f7b05a91e218/guava-33.6.0-jre.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/io.micrometer/micrometer-commons/1.18.0-M1/455cc7f52d0dd4089602552bf491cbee8a835fd3/micrometer-commons-1.18.0-M1.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/io.micrometer/context-propagation/1.2.1/8951419f78e7bc7e0db246cd9d987d254b014e29/context-propagation-1.2.1.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.jspecify/jspecify/1.0.1/3d60fd98eb8ade73004f4195c37b6317e02cf3d7/jspecify-1.0.1.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/ch.qos.logback/logback-core/1.6.1/635caf319525a1cbc3f0b09d6e83bbf30ff5eb06/logback-core-1.6.1.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.apache.maven.resolver/maven-resolver-named-locks/1.9.27/72c89ad87be374309a7308ee144949360ed482e8/maven-resolver-named-locks-1.9.27.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.eclipse.jetty/jetty-session/12.1.12/df924fc0f60f96b6acd1cd267c24c8679f10ffea/jetty-session-12.1.12.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.eclipse.jetty/jetty-xml/12.1.12/93b96de8663bd9065f22e894d5c4929dc900e822/jetty-xml-12.1.12.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.eclipse.jetty.ee/jetty-ee-webapp/12.1.12/a8dc02828144d6327090e915a00e11246e3d052f/jetty-ee-webapp-12.1.12.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.eclipse.jetty/jetty-security/12.1.12/336bf8d287b649400d9fad16ecf39593b17b23a4/jetty-security-12.1.12.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.eclipse.jetty/jetty-server/12.1.12/ff303f5274bf4f9ba91588de595ce8689cb1f34c/jetty-server-12.1.12.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.eclipse.jetty.http2/jetty-http2-common/12.1.12/ccd7ab35b0db5d2e64c42c78311179b5ba00e52e/jetty-http2-common-12.1.12.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/com.github.docker-java/docker-java-api/3.7.1/2df91233a782749e85139991cc94d4ef40b59038/docker-java-api-3.7.1.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/com.github.docker-java/docker-java-transport-zerodep/3.7.1/6b1af9996b2004703a41e0fbbf1031cabbbe4e6b/docker-java-transport-zerodep-3.7.1.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.eclipse.jetty.http2/jetty-http2-hpack/12.1.12/cb7d1d1785460729d437bf4019e971a7ceec12b2/jetty-http2-hpack-12.1.12.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.eclipse.jetty/jetty-http/12.1.12/18e79d9da43b31fe7004621f5dbf4ba92b9edd19/jetty-http-12.1.12.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.eclipse.jetty/jetty-io/12.1.12/99703c1359bc6114b30fefdd0fa6db2fa26355f5/jetty-io-12.1.12.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.eclipse.jetty/jetty-util/12.1.12/1f6c7ee04775b812ebf35cbea57abecbd6c70903/jetty-util-12.1.12.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.slf4j/slf4j-api/2.0.18/78a9e7a37cd6360e0b818e86341b24123d28d4df/slf4j-api-2.0.18.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.rnorth.duct-tape/duct-tape/1.0.8/92edc22a9ab2f3e17c9bf700aaee377d50e8b530/duct-tape-1.0.8.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.jetbrains/annotations/17.0.0/8ceead41f4e71821919dbdb7a9847608f1a938cb/annotations-17.0.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/com.vaadin.external.google/android-json/0.0.20131108.vaadin1/fa26d351fe62a6a17f5cda1287c1c6110dec413f/android-json-0.0.20131108.vaadin1.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/io.zipkin.aws/brave-propagation-aws/1.4.0/969f8f3cd83d67b052eb1f8b5eaaa83d2d17d9ca/brave-propagation-aws-1.4.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/io.zipkin.brave/brave-context-slf4j/6.3.1/6e1133e25df193e8fae241cafcd920dce0adbc87/brave-context-slf4j-6.3.1.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/io.zipkin.brave/brave-instrumentation-http/6.3.1/ce2305d8a398f0b53bd0d5c61a59313cff3b4f2b/brave-instrumentation-http-6.3.1.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/io.zipkin.brave/brave/6.3.1/7a37aab28177a9ee1978ba517cfa3357cf1eb661/brave-6.3.1.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/com.fasterxml.jackson.core/jackson-annotations/2.21/b1bc1868bf02dc0bd6c7836257a036a331005309/jackson-annotations-2.21.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/io.opentelemetry/opentelemetry-context/1.64.0/4f60a721d458642983d4df7bd7d179287919dd0/opentelemetry-context-1.64.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/io.opentelemetry/opentelemetry-common/1.64.0/baae45914b5c233d8da972fc9d4a3ad811322ed8/opentelemetry-common-1.64.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/io.prometheus/prometheus-metrics-core/1.8.0/4c935de81dc5eee8d9d362b7d8651620bc57e86a/prometheus-metrics-core-1.8.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/io.prometheus/prometheus-metrics-exposition-textformats/1.8.0/6fa37bb0e23926b4fd90f5a05063522ba426a6f0/prometheus-metrics-exposition-textformats-1.8.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/io.prometheus/prometheus-metrics-model/1.8.0/cd79bf59ba6d5c014e2b7380f83c9359d68445ef/prometheus-metrics-model-1.8.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/io.prometheus/prometheus-metrics-config/1.8.0/42e6da5241a6e66ccb788da6fc62a6e6c588658d/prometheus-metrics-config-1.8.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/io.prometheus/prometheus-metrics-tracer-common/1.8.0/da8fdb7c20900ed548f7d2815669832b4a3160ea/prometheus-metrics-tracer-common-1.8.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.apache.maven/maven-model/3.9.13/26c1ad1d305ee6d3e3b0e81bb8124d3fb4c52030/maven-model-3.9.13.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.apache.maven/maven-repository-metadata/3.9.13/dcb8ae5f9954a9a798588a96aec1b94436f4cf73/maven-repository-metadata-3.9.13.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.apache.maven/maven-artifact/3.9.13/84700887f5cace819b2d5020b04f18317c57f812/maven-artifact-3.9.13.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.codehaus.plexus/plexus-utils/3.6.0/e8bc129728f22671a36fff3b604edcd39073a7b1/plexus-utils-3.6.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.codehaus.plexus/plexus-interpolation/1.29/5dd1b1fbaca263ad5baa169fbd8e804c789c9db5/plexus-interpolation-1.29.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.apache.maven/maven-builder-support/3.9.13/fda379b97d5acd4caa4ae2707032f74959993fc6/maven-builder-support-3.9.13.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/net.minidev/accessors-smart/2.6.0/2d96f1d9b6ab7f13261aa81b15703574185747a0/accessors-smart-2.6.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.ow2.asm/asm/9.9.1/2ceea6ab43bcae1979b2a6d85fc0ca429877e5ab/asm-9.9.1.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/com.google.errorprone/error_prone_annotations/2.50.0/74ba43e49ab1184d41634af2ef0047e82c4064b0/error_prone_annotations-2.50.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/io.zipkin.contrib.brave-propagation-w3c/brave-propagation-tracecontext/0.2.0/bdc26787eb3bf99e7172b53df4e170e9a067b44/brave-propagation-tracecontext-0.2.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/io.opentelemetry.semconv/opentelemetry-semconv/1.43.0/a452c4166bda1a51a9792fbd0f459556143c2ae4/opentelemetry-semconv-1.43.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.objenesis/objenesis/3.3/1049c09f1de4331e8193e579448d0916d75b7631/objenesis-3.3.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/com.thoughtworks.qdox/qdox/2.2.0/39651eb3ce73d6e506490ea352e1e13eab6b55e8/qdox-2.2.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.3/aeaffd00d57023a2c947393ed251f0354f0985fc/failureaccess-1.0.3.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/com.google.guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/b421526c5f297295adef1c886e5246c39d4ac629/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/com.google.j2objc/j2objc-annotations/3.1/a892ca9507839bbdb900d64310ac98256cab992f/j2objc-annotations-3.1.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.opentest4j/opentest4j/1.3.0/152ea56b3a72f655d4fd677fc0ef2596c3dd5e6e/opentest4j-1.3.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/org.hdrhistogram/HdrHistogram/2.2.2/7959933ebcc0f05b2eaa5af0a0c8689fa257b15c/HdrHistogram-2.2.2.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/aopalliance/aopalliance/1.0/235ba8b489512805ac13a8f9ea77a1ca5ebe3e8/aopalliance-1.0.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/com.github.docker-java/docker-java-transport/3.7.1/7b8f1b7486e83f2871d9f98a7e12c529dfddc9c2/docker-java-transport-3.7.1.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/net.java.dev.jna/jna/5.18.1/b27ba04287cc4abe769642fe8318d39fc89bf937/jna-5.18.1.jar:/tmp/T04-fulcobdy/.gradle-home-T04/caches/modules-2/files-2.1/commons-io/commons-io/2.16.1/377d592e740dc77124e0901291dbfaa6810a200e/commons-io-2.16.1.jar', '-d', PosixPath('/tmp/T04-fulcobdy/caller'), PosixPath('/home/filip/code/in-the-loop/verification/.state/attempts/20261129-214500-boot-t-public-t04-2d985723/001-48826b/work/verification/merged-pr-links/t01-t10/Evidence.java'), PosixPath('/home/filip/code/in-the-loop/verification/.state/attempts/20261129-214500-boot-t-public-t04-2d985723/001-48826b/work/verification/merged-pr-links/t01-t10/callers/T04/PublicCaller.java')]' returned non-zero exit status 1.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :plugins:cycle-detection-plugin:compileJava
+> Task :plugins:cycle-detection-plugin:pluginDescriptors
+> Task :plugins:cycle-detection-plugin:processResources
+> Task :plugins:cycle-detection-plugin:classes
+> Task :plugins:cycle-detection-plugin:jar
+
+> Task :buildSrc:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :core:spring-boot:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:spring-boot-autoconfigure:processResources
+> Task :core:spring-boot-autoconfigure:extractLegalResources
+> Task :core:spring-boot-docker-compose:processResources
+> Task :core:spring-boot-docker-compose:extractLegalResources
+> Task :core:spring-boot-test:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:spring-boot-test:processResources
+> Task :core:spring-boot-test:extractLegalResources
+> Task :core:spring-boot-testcontainers:processResources
+> Task :core:spring-boot-testcontainers:extractLegalResources
+> Task :core:spring-boot:syncJavaTemplates
+> Task :module:spring-boot-micrometer-observation:processResources
+> Task :module:spring-boot-micrometer-observation:extractLegalResources
+> Task :module:spring-boot-actuator:processResources
+> Task :module:spring-boot-web-server:processResources
+> Task :module:spring-boot-actuator-autoconfigure:processResources
+> Task :module:spring-boot-micrometer-metrics:processResources
+> Task :module:spring-boot-opentelemetry:processResources
+> Task :module:spring-boot-micrometer-tracing:processResources
+> Task :module:spring-boot-micrometer-tracing:extractLegalResources
+> Task :module:spring-boot-micrometer-tracing-brave:processResources
+> Task :module:spring-boot-zipkin:processResources
+> Task :module:spring-boot-micrometer-tracing-brave:extractLegalResources
+> Task :module:spring-boot-micrometer-tracing-opentelemetry:processResources
+> Task :core:spring-boot-autoconfigure-processor:compileJava
+> Task :core:spring-boot:processResources
+> Task :core:spring-boot:extractLegalResources
+> Task :core:spring-boot-autoconfigure-processor:processResources
+> Task :core:spring-boot-autoconfigure-processor:classes
+> Task :core:spring-boot-autoconfigure-processor:extractLegalResources
+> Task :core:spring-boot-autoconfigure-processor:jar
+> Task :module:spring-boot-micrometer-tracing-opentelemetry:extractLegalResources
+> Task :module:spring-boot-micrometer-tracing-opentelemetry:processTestResources
+> Task :module:spring-boot-opentelemetry:extractLegalResources
+> Task :configuration-metadata:spring-boot-configuration-processor:compileJava
+> Task :configuration-metadata:spring-boot-configuration-processor:processResources
+> Task :configuration-metadata:spring-boot-configuration-processor:classes
+> Task :configuration-metadata:spring-boot-configuration-processor:extractLegalResources
+> Task :test-support:spring-boot-test-support:compileJava
+> Task :test-support:spring-boot-test-support:processResources NO-SOURCE
+> Task :test-support:spring-boot-test-support:classes
+> Task :configuration-metadata:spring-boot-configuration-processor:jar
+> Task :test-support:spring-boot-test-support:extractLegalResources
+> Task :test-support:spring-boot-test-support:jar
+> Task :core:spring-boot:compileKotlin
+
+> Task :core:spring-boot:compileJava
+Note: GraalVmProcessor: writing GraalVM metadata for 12 Java classes to `META-INF/native-image/log4j-generated/org.springframework.boot/spring-boot-log4j/reflect-config.json`.
+Note: PluginProcessor: writing plugin descriptor for 13 Log4j Plugins to `META-INF/org/apache/logging/log4j/core/config/plugins/Log4j2Plugins.dat`.
+
+> Task :core:spring-boot:classes
+> Task :core:spring-boot-test:compileKotlin NO-SOURCE
+> Task :core:spring-boot:jar
+> Task :core:spring-boot-test:compileJava
+> Task :core:spring-boot-test:classes
+> Task :core:spring-boot-test:jar
+> Task :core:spring-boot-autoconfigure:compileJava
+> Task :core:spring-boot-autoconfigure:classes
+> Task :core:spring-boot-autoconfigure:jar
+> Task :module:spring-boot-micrometer-observation:compileJava
+> Task :module:spring-boot-micrometer-observation:classes
+> Task :module:spring-boot-micrometer-observation:jar
+> Task :core:spring-boot-testcontainers:compileJava
+> Task :core:spring-boot-testcontainers:classes
+> Task :core:spring-boot-testcontainers:jar
+> Task :core:spring-boot-docker-compose:compileJava
+> Task :core:spring-boot-docker-compose:classes
+> Task :core:spring-boot-docker-compose:jar
+> Task :module:spring-boot-zipkin:compileJava
+> Task :module:spring-boot-opentelemetry:compileJava
+> Task :module:spring-boot-opentelemetry:classes
+> Task :module:spring-boot-opentelemetry:jar
+> Task :module:spring-boot-web-server:compileJava
+> Task :module:spring-boot-actuator:compileJava
+> Task :module:spring-boot-actuator-autoconfigure:compileJava
+> Task :module:spring-boot-micrometer-metrics:compileJava
+> Task :module:spring-boot-micrometer-tracing:compileJava
+> Task :module:spring-boot-micrometer-tracing:classes
+> Task :module:spring-boot-micrometer-tracing:jar
+> Task :module:spring-boot-micrometer-tracing-brave:compileJava
+> Task :module:spring-boot-micrometer-tracing-brave:classes
+> Task :module:spring-boot-micrometer-tracing-brave:jar
+> Task :module:spring-boot-micrometer-tracing-opentelemetry:compileJava
+> Task :module:spring-boot-micrometer-tracing-opentelemetry:classes
+> Task :module:spring-boot-micrometer-tracing-opentelemetry:compileTestJava
+> Task :module:spring-boot-micrometer-tracing-opentelemetry:jar
+> Task :module:spring-boot-micrometer-tracing-opentelemetry:testClasses
+> Task :module:spring-boot-micrometer-tracing-opentelemetry:publicCallerClasspath
+
+[Incubating] Problems report is available at: file:///tmp/T04-fulcobdy/.build-fix-I14lkR/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.7.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 17s
+75 actionable tasks: 75 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.0/userguide/configuration_cache_enabling.html
+Traceback (most recent call last):
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-214500-boot-t-public-t04-2d985723/001-48826b/work/verification/merged-pr-links/t01-t10/measure.py", line 105, in <module>
+    sys.exit(0 if measure(case, side, revision, Path(classpath), Path(out), Path(tree), gradle) else 1)
+                  ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-214500-boot-t-public-t04-2d985723/001-48826b/work/verification/merged-pr-links/t01-t10/measure.py", line 63, in measure
+    raise ValueError("original parent caller unavailable")
+ValueError: original parent caller unavailable
+Unfinished measurements at parent, fix

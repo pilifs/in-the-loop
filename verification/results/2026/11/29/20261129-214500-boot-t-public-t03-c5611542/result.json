@@ -1,0 +1,384 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261129-214500-boot-t-public-t03-c5611542",
+  "title": "T03 · session timeout provider on both pinned Spring Boot builds",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 3m54s, peak 5.8 GiB (estimated 6m00s, 8.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (Compare original public callers) was held back 4m23s by its 4-CPU quota in 3m54s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/11/29/20261129-214500-boot-t-public-t03-c5611542.json",
+    "sha256": "d8eba99b5f1e362b4e366b40862241bd877dc06055e48dac23a5124aa40dfe1b",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261129-214500-boot-t-public-t03-c5611542",
+      "title": "T03 · session timeout provider on both pinned Spring Boot builds",
+      "description": "Build the prepared parent and merge offline. Compile the public caller, repeat each registered history in a fresh JVM, verify the selected product classes, and compare the measured fields with the independent predictions. The case is T03, Spring Boot PR 49883.",
+      "purpose": "verify",
+      "workload": "generic",
+      "labels": {
+        "capabilities": [
+          "original-jvm-replay",
+          "java:public-caller-replay",
+          "java:registered-public-intent"
+        ]
+      },
+      "case": "T03",
+      "batch": {
+        "id": "boot-t-public",
+        "row": "T03",
+        "work": "c5611542b913291cb83402ec36ad7a9442b35f35fe7c3a2a76f6b6135b42f4e9"
+      },
+      "submitted": {
+        "by": "Spring Boot T01–T10 domain run",
+        "at": "2026-11-29T21:45:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "2a9c3460984bce2765af99c830bacd046525330696d965b06fa85232aa131ca4"
+        }
+      ],
+      "resources": {
+        "cpus": 4,
+        "memory": "8G",
+        "duration": "6m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Compare original public callers",
+          "phase": "other",
+          "run": "python3 verification/merged-pr-links/t01-t10/replay.py T03"
+        }
+      ],
+      "outputs": [
+        "verification/merged-pr-links/t01-t10/measurements/T03.json"
+      ]
+    }
+  },
+  "sourceCommit": "310862fb398dfa3211f6b1611ab006f1b2e0babb",
+  "startedAt": "2026-11-29T21:59:13+00:00",
+  "finishedAt": "2026-11-29T22:03:33+00:00",
+  "wallSeconds": 260.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1623062,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 12884901888,
+    "timeoutSeconds": 1440.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 8589934592,
+    "durationSeconds": 360.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 6271815680,
+    "wallSeconds": 234.4,
+    "cpuSeconds": 665.8,
+    "memoryOfEstimate": 0.73,
+    "durationOfEstimate": 0.65
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Compare original public callers",
+      "run": "python3 verification/merged-pr-links/t01-t10/replay.py T03",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1440.0,
+      "cancelled": false,
+      "wallSeconds": 234.423,
+      "cpuSeconds": 665.763,
+      "cpuThrottledSeconds": 263.178,
+      "peakMemoryBytes": 6271815680,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-compare-original-public-caller.log",
+        "lines": 324,
+        "bytes": 17842,
+        "sha256": "daf92b03373fe03259e452944b258e8e4e9529326ee82c90113840be14867873",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :module:spring-boot-web-server:jar",
+        "> Task :module:spring-boot-web-server:testFixturesClasses",
+        "> Task :module:spring-boot-web-server:testFixturesJar",
+        "> Task :module:spring-boot-actuator:compileJava",
+        "> Task :module:spring-boot-actuator-autoconfigure:compileJava",
+        "> Task :module:spring-boot-session:compileJava",
+        "> Task :module:spring-boot-session:classes",
+        "> Task :module:spring-boot-session:jar",
+        "> Task :module:spring-boot-session:compileTestFixturesJava",
+        "> Task :module:spring-boot-session:testFixturesClasses",
+        "> Task :module:spring-boot-session:testFixturesJar",
+        "> Task :module:spring-boot-health:compileJava",
+        "> Task :module:spring-boot-micrometer-metrics:compileJava",
+        "> Task :module:spring-boot-jdbc:compileJava",
+        "> Task :module:spring-boot-jdbc:classes",
+        "> Task :module:spring-boot-jdbc:jar",
+        "> Task :module:spring-boot-session-jdbc:compileJava",
+        "> Task :module:spring-boot-session-jdbc:classes",
+        "> Task :module:spring-boot-liquibase:compileJava",
+        "> Task :module:spring-boot-liquibase:classes",
+        "> Task :module:spring-boot-liquibase:jar",
+        "> Task :module:spring-boot-flyway:compileJava",
+        "> Task :module:spring-boot-flyway:classes",
+        "> Task :module:spring-boot-flyway:jar",
+        "> Task :module:spring-boot-session-jdbc:compileTestJava",
+        "> Task :module:spring-boot-session-jdbc:testClasses",
+        "> Task :module:spring-boot-session-jdbc:publicCallerClasspath",
+        "",
+        "[Incubating] Problems report is available at: file:///tmp/T03-2s4hfkg5/.build-fix-bkHH71/tree/build/reports/problems/problems-report.html",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 1m 22s",
+        "101 actionable tasks: 101 executed",
+        "Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.4.1/userguide/configuration_cache_enabling.html",
+        "T03 fix {'spring-projects/spring-boot#49883.1': {'count': '1', 'lookup': 'user', 'seconds': '4'}, 'spring-projects/spring-boot#49883.2': {'count': '1', 'lookup': 'user', 'seconds': '9'}, 'spring-projects/spring-boot#49883.3': {'withSession': '60', 'withSessionCount': '1', 'onlyServer': 'null', 'only"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/merged-pr-links/t01-t10/measurements/T03.json",
+      "change": "added",
+      "bytes": 38972,
+      "sha256": "076c01ed4c794ee22a1e2f8560095e96edf8e22627868f66684b6ccb79c6fd0c",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-11-29T22:05:16+00:00",
+    "applied": [
+      "verification/merged-pr-links/t01-t10/measurements/T03.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "67b9dad30037b538509abfd37f360b60bbc8de29fa52d934d6c076f2b9ed56f8"
+  },
+  "attempt": {
+    "id": "20261129-214500-boot-t-public-t03-c5611542.001.a15c8d",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-214500-boot-t-public-t03-c5611542/001-a15c8d",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "2a9c3460984bce2765af99c830bacd046525330696d965b06fa85232aa131ca4",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-214500-boot-t-public-t03-c5611542/001-a15c8d/readiness/2a9c3460984bce27",
+      "env": "T_BASE",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-214500-boot-t-public-t03-c5611542/001-a15c8d/readiness/2a9c3460984bce27/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-214500-boot-t-public-t03-c5611542/001-a15c8d/readiness/2a9c3460984bce27/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-214500-boot-t-public-t03-c5611542/001-a15c8d/readiness/2a9c3460984bce27/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "4df5e888559cbe7e6b72c26c76a9ff3f3dc1285ff58e1d90d2edf40f5b00eaba",
+      "receiptAt": "2026-11-29T15:02:14+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+          "verified": true,
+          "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7",
+          "files": 407,
+          "bytes": 205694412
+        },
+        {
+          "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+          "verified": true,
+          "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
+          "files": 488,
+          "bytes": 325799546
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.cache/in-the-loop/spring-pr-links-p01-p30/tools/gradle-9.4.1",
+          "verified": true,
+          "sha256": "550902d9c43a880ecd7c433f80e7094171d95bc3920946427d997c149772b02f",
+          "files": 639,
+          "bytes": 152833874
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261129-144748-resolve-2a9c3460984b-t03-spring-boot-498",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 25.4,
+  "declared": [
+    {
+      "path": "verification/merged-pr-links/t01-t10/measurements/T03.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261129-214500-boot-t-public-t03-c5611542.001.a15c8d"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 853.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 260.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 25.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 234.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 665.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 234.4
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261129T220333Z-462020db320069c8",
+      "outputs": "20261129T220333Z-4830117f9f2bbe19",
+      "diff": "20261129T220333Z-5009164aec52be92"
+    }
+  }
+}
