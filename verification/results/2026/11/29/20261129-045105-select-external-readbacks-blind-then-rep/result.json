@@ -1,0 +1,261 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261129-045105-select-external-readbacks-blind-then-rep",
+  "title": "Select external readbacks blind then replay MySQL and ordered sends",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 15.2s, peak 107.5 MiB (estimated 2m00s, 1.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/11/29/20261129-045105-select-external-readbacks-blind-then-rep.json",
+    "sha256": "759b3087daf889289ff7c24c3c2a93fd5556a0fc33f9563ae1ac01fb257a725d",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261129-045105-select-external-readbacks-blind-then-rep",
+      "title": "Select external readbacks blind then replay MySQL and ordered sends",
+      "description": "Freeze three external effect nominations using only public roots and effective deployed bytecode. Then run the original Spring MySQL 9.1.0 histories against independent physical connections, and both real shop fixture implementations against an attempted-send recorder. Require identical ordinary controls while distinguishing committed rows from attempted calls.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "target:replay"
+        ]
+      },
+      "expected": "Both shop edits and the JDBC transaction nominate their hidden observation before scoring. Six SQL histories and both normal quote controls hold at their actual boundaries.",
+      "submitted": {
+        "at": "2026-11-29T04:51:05+00:00",
+        "session": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+        "run": "single-preservation-and-unexamined-bytecode"
+      },
+      "requires": [
+        "java",
+        "javac",
+        "docker"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "1G",
+        "duration": "2m",
+        "timeout": "8m"
+      },
+      "steps": [
+        {
+          "name": "Select public boundaries and independently evaluate the live readbacks",
+          "run": "python3 verification/preservation/external_evidence.py --replay --output verification/preservation/external-live.json",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/preservation/external-live.json"
+      ]
+    }
+  },
+  "sourceCommit": "4978438645f0611abb5326f103823e27e45fa639",
+  "startedAt": "2026-11-29T04:58:30+00:00",
+  "finishedAt": "2026-11-29T04:58:54+00:00",
+  "wallSeconds": 24.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 348778,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 1610612736,
+    "timeoutSeconds": 480.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 120.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 112726016,
+    "wallSeconds": 15.2,
+    "cpuSeconds": 11.6,
+    "memoryOfEstimate": 0.1,
+    "durationOfEstimate": 0.13
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Select public boundaries and independently evaluate the live readbacks",
+      "run": "python3 verification/preservation/external_evidence.py --replay --output verification/preservation/external-live.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 480.0,
+      "cancelled": false,
+      "wallSeconds": 15.235,
+      "cpuSeconds": 11.594,
+      "cpuThrottledSeconds": 0.931,
+      "peakMemoryBytes": 112726016,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-select-public-boundaries-and-i.log",
+        "lines": 6,
+        "bytes": 1557,
+        "sha256": "e25ea93532486c254b3b8d1a6aa1201c54aac4e1c52702292f713747c43f8844",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pins parent spring-projects/spring-framework#37322.1 {'return': 'initial=98/[] first=DataAccessResourceFailureException afterFirst=98/[] steps=[100:inserted:98/[100], 99:inserted:100/[99, 100], 100:duplicate(1062,23000):100/[99, 100]] reservations=[100, 100] fault=rollback'}",
+        "pins parent spring-projects/spring-framework#37322.2 {'return': 'initial=98/[] first=none afterFirst=98/[] steps=[99:inserted:100/[99], 100:inserted:100/[99, 100], 101:inserted:102/[99, 100, 101]] reservations=[100, 102] fault=none'}",
+        "pins parent spring-projects/spring-framework#37322.3 {'return': 'initial=98/[] first=DataAccessResourceFailureException afterFirst=100/[] steps=[100:inserted:100/[100], 101:inserted:102/[100, 101], 102:inserted:102/[100, 101, 102]] reservations=[100, 102] fault=restore'}",
+        "pins fix spring-projects/spring-framework#37322.1 {'return': 'initial=98/[] first=DataAccessResourceFailureException afterFirst=98/[] steps=[99:inserted:100/[99], 100:inserted:100/[99, 100], 101:inserted:102/[99, 100, 101]] reservations=[100, 100, 102] fault=rollback'}",
+        "pins fix spring-projects/spring-framework#37322.2 {'return': 'initial=98/[] first=none afterFirst=98/[] steps=[99:inserted:100/[99], 100:inserted:100/[99, 100], 101:inserted:102/[99, 100, 101]] reservations=[100, 102] fault=none'}",
+        "pins fix spring-projects/spring-framework#37322.3 {'return': 'initial=98/[] first=DataAccessResourceFailureException afterFirst=100/[] steps=[101:inserted:102/[101], 102:inserted:102/[101, 102], 103:inserted:104/[101, 102, 103]] reservations=[100, 102, 104] fault=restore'}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/preservation/external-live.json",
+      "change": "added",
+      "bytes": 8691,
+      "sha256": "2380fa6ffb1826e0d9fcfb7aaf8194502632ab7993e7cb30f298ae297ed79cdc",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-11-29T04:59:08+00:00",
+    "applied": [
+      "verification/preservation/external-live.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "e314e6fe1f1b30f21bdd4af2a480aa51126049c986fe7657ac0209162dab3d6c"
+  },
+  "attempt": {
+    "id": "20261129-045105-select-external-readbacks-blind-then-rep.001.c9a214",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-045105-select-external-readbacks-blind-then-rep/001-c9a214",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 9.2,
+  "declared": [
+    {
+      "path": "verification/preservation/external-live.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261129-045105-select-external-readbacks-blind-then-rep.001.c9a214"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 445.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 24.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 9.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 15.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 11.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 15.2
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261129T045854Z-862071af55e32c6a",
+      "outputs": "20261129T045854Z-8835984d5832b250",
+      "diff": "20261129T045854Z-9039518622aa2bd2"
+    }
+  }
+}
