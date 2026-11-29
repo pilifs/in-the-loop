@@ -2003,6 +2003,15 @@ class Uploads(unittest.TestCase):
         self.assertEqual(code, 0, err)
         self.assertEqual(sync.all_manifests()["s3"]["logs"][empty]["url"], sync.log_url("s3", empty))
         self.assertIn(sync.log_url("s3", empty), self.cdn)
+        # A withdrawn copy retained in logs/ stays private even when a commit points at it.
+        kept = sync.store_log("s3", b'{"sample":"historical"}\n')["sha256"]
+        m = sync.load_manifest("s3")
+        m["commits"] = [{"change_id": "past", "log_sha256": kept}]
+        m["logs"][kept] = {"withdrawn": "private", "withheldOccurrence": "synthetic"}
+        sync.save_manifest("s3", m)
+        self.assertEqual(self.run_upload(lambda: sync.cmd_upload(include_at=True))[0], 0)
+        self.assertNotIn(sync.log_url("s3", kept), self.cdn)
+        self.assertTrue(sync.log_path("s3", kept).is_file())
 
     def made_up_r2(self):
         """A token file with made-up values, and a fake S3 endpoint that stores what is put."""

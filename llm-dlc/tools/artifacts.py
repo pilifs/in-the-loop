@@ -43,7 +43,7 @@ Commands (python3 llm-dlc/tools/artifacts.py COMMAND ...):
   fetch ID --to DIR [--prefix]
                         fetch, verify and lay out an occurrence's members under DIR (offline when cached);
                         --prefix on a stream segment restores the file as it was at that capture
-  analyze ID --purpose TEXT
+  analyze ID --purpose TEXT [--verify-snapshot SHA256]
                         safe derived facts about a restricted occurrence (lengths, counts, digests);
                         the id and the purpose are logged, and no content is printed
   recover               register what a crash left sealed on disk but not in the journal
@@ -1191,6 +1191,38 @@ class Archive:
         row = self.db.execute("SELECT state FROM occurrences WHERE id=?", (occurrence,)).fetchone()
         return bool(row) and row["state"] == "remote_verified"
 
+    def snapshot_for_withdrawal(self, path: Path, logical: str, session: str, sha: str) -> str:
+        """Find or seal this exact snapshot. Only the watcher's successful remote restore releases it."""
+        if off() or not re.fullmatch("[0-9a-f]{64}", sha) or path.name != sha + ".jsonl.gz":
+            raise Unavailable("withdrawal needs archive capture and the full log digest")
+        records = self.rows(kind="withheld-log", session=session, logical=logical, access="restricted", status="complete")
+        for record in records:
+            latest = self.db.execute(
+                "SELECT event FROM events WHERE subject=? AND detail=? "
+                "AND event IN ('checking snapshot restore','verified snapshot restore') ORDER BY n DESC LIMIT 1",
+                (record["id"], sha)).fetchone()
+            if latest and latest[0] == "verified snapshot restore" and self.releasable(record["id"]):
+                return record["id"]
+        if path.is_file() and not path.is_symlink():
+            with gzip.open(path, "rb") as f:
+                if hashlib.file_digest(f, "sha256").hexdigest() != sha:
+                    raise Unavailable("the local snapshot differs from its historical digest")
+            digest, size = sha256_file(path)
+            records = [r for r in records if r["raw"] == {"sha256": digest, "bytes": size}]
+            if not records:
+                made = self.capture(path, "withheld-log", logical, session=session, notes={"snapshot_sha256": sha})
+                if not made or made["status"] != "complete" or made["raw"] != {"sha256": digest, "bytes": size}:
+                    raise Unavailable("could not seal the verified local snapshot")
+                records = [made]
+        if not records:
+            raise Unavailable("no local snapshot or restricted archive occurrence for this log")
+        record = records[-1]
+        if not self.releasable(record["id"]):
+            kick()
+        raise Unavailable(f"preserved as {record['id']}; once remote_verified, the watcher runs "
+                          f"artifacts.py analyze {record['id']} --purpose 'verify before withdrawal' --verify-snapshot {sha}, "
+                          "then retries the withdrawal")
+
     def verified_files(self) -> set[tuple[str, int]]:
         """(SHA-256, length) of every file that an occurrence verified in the store holds: what stays recoverable
         from the archive whatever happens to this machine. From the journal and the sealed inventories in the spool;
@@ -1529,7 +1561,52 @@ def kick() -> bool:
         return False
 
 
-def analyze(occurrence: str, purpose: str, archive: Archive) -> dict:
+class _ChunkReader(io.RawIOBase):
+    """Expose sequential archive parts to gzip without caching a restricted object on disk."""
+
+    def __init__(self, chunks):
+        self.chunks = chunks
+        self.pending = memoryview(b"")
+
+    def readable(self):
+        return True
+
+    def readinto(self, dest):
+        if not self.pending:
+            self.pending = memoryview(next(self.chunks, b""))
+        n = min(len(dest), len(self.pending))
+        dest[:n] = self.pending[:n]
+        self.pending = self.pending[n:]
+        return n
+
+
+def _snapshot_bytes(member, store):
+    """A separately captured file owns every byte of its part objects, including its one-file small pack."""
+    whole, size = hashlib.sha256(), 0
+    for part in member["parts"]:
+        encoding = part["encoding"]
+        if part["offset"] != 0 or encoding not in ("gzip", "identity"):
+            raise Unavailable("unexpected layout for a separately captured snapshot")
+        part_hash, n = hashlib.sha256(), 0
+        with contextlib.ExitStack() as stack:
+            obj = store.open(object_key(part["object"], encoding))
+            if obj is None:
+                raise Unavailable("a snapshot object is missing from the store")
+            stack.callback(obj.close)
+            src = stack.enter_context(gzip.GzipFile(fileobj=obj)) if encoding == "gzip" else obj
+            while data := src.read(READ):
+                part_hash.update(data)
+                whole.update(data)
+                n += len(data)
+                yield data
+        if (n, part_hash.hexdigest()) != (part["bytes"], part["object"]):
+            raise Unavailable("a restored snapshot part differs from the inventory")
+        size += n
+    if (size, whole.hexdigest()) != (member["bytes"], member["sha256"]):
+        raise Unavailable("the restored gzip differs from the inventory")
+
+
+def analyze(occurrence: str, purpose: str, archive: Archive, verify_snapshot: str | None = None) -> dict:
     """Safe derived facts about an occurrence in restricted custody, for the watcher's private analysis: lengths,
     counts and digests. Read from the journal and the sealed inventory on this machine when they are here, and
     otherwise from the store, with the restricted class's own reader: the verified receipt and the inventory it
@@ -1539,6 +1616,30 @@ def analyze(occurrence: str, purpose: str, archive: Archive) -> dict:
         raise Unavailable("a private analysis states its purpose")
     with archive.transaction():
         archive.event(occurrence, "private analysis", purpose.strip()[:500])
+    if verify_snapshot is not None:
+        if not re.fullmatch("[0-9a-f]{64}", verify_snapshot):
+            raise Unavailable("snapshot verification requires the full historical SHA-256")
+        with archive.transaction():
+            archive.event(occurrence, "checking snapshot restore", verify_snapshot)
+        facts, members = _analyze_remote(occurrence)
+        if (facts["access"], facts["kind"], facts["status"], facts["state"]) != (
+                "restricted", "withheld-log", "complete", "remote_verified") or len(members or []) != 1:
+            raise Unavailable("verification requires one complete, remotely verified restricted log")
+        member = members[0]
+        if (member["type"], member["path"], member.get("sha256"), member.get("bytes")) != (
+                "file", verify_snapshot + ".jsonl.gz", facts["raw_sha256"], facts["bytes"]):
+            raise Unavailable("the receipt and inventory do not identify the requested snapshot")
+        try:
+            with contextlib.closing(_snapshot_bytes(member, store_for("restricted"))) as chunks:
+                with io.BufferedReader(_ChunkReader(chunks)) as restored, gzip.GzipFile(fileobj=restored) as log:
+                    actual = hashlib.file_digest(log, "sha256").hexdigest()
+        except (OSError, EOFError, zlib.error) as e:
+            raise Unavailable("the archived snapshot could not be decoded") from e
+        if actual != verify_snapshot:
+            raise Unavailable("the restored JSONL differs from the historical SHA-256")
+        with archive.transaction():
+            archive.event(occurrence, "verified snapshot restore", actual)
+        return {**facts, "snapshot_sha256": actual}
     row = archive.db.execute("SELECT * FROM occurrences WHERE id=?", (occurrence,)).fetchone()
     members = None
     if row is not None:
@@ -1764,6 +1865,7 @@ def main(argv: list[str] | None = None) -> int:
     c = sub.add_parser("analyze")
     c.add_argument("id")
     c.add_argument("--purpose", required=True)
+    c.add_argument("--verify-snapshot", metavar="SHA256", help="restore a withheld log from the store to a digest only")
     sub.add_parser("recover")
     sub.add_parser("canary")
     c = sub.add_parser("verify")
@@ -1833,7 +1935,7 @@ def main(argv: list[str] | None = None) -> int:
         elif args.cmd == "fetch":
             print(json.dumps(Reader(offline=args.offline).fetch(args.id, Path(args.to), prefix=args.prefix, flat=args.flat), indent=1))
         elif args.cmd == "analyze":
-            print(json.dumps(analyze(args.id, args.purpose, Archive()), indent=1))
+            print(json.dumps(analyze(args.id, args.purpose, Archive(), args.verify_snapshot), indent=1))
         elif args.cmd == "recover":
             print(json.dumps(Archive().recover(), indent=1))
         elif args.cmd == "canary":

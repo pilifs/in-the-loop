@@ -251,6 +251,30 @@ class Decide(Case):
 
 
 class Contain(Case):
+    def setUp(self):
+        super().setUp()
+        self.patches.append(mock.patch.dict(os.environ, {
+            "ITL_ORIGINALS_HOME": str(self.dir / "originals"), "ITL_ORIGINALS_RESERVE": "0",
+            "ITL_ORIGINALS_UPLOAD": "manual", "ITL_ORIGINALS_STORE": f"dir:{self.dir / 'remote'}"}))
+        self.patches[-1].start()
+        os.environ.pop("ITL_ORIGINALS_OFF", None)
+
+    def verify_snapshot(self, sha):
+        path = sync.log_path(SESSION, sha)
+        archive = artifacts.Archive()
+        try:
+            with self.assertRaisesRegex(artifacts.Unavailable, "watcher runs"):
+                archive.snapshot_for_withdrawal(path, str(path.relative_to(sync.REPO)), SESSION, sha)
+            record, = archive.rows(kind="withheld-log")
+            archive.drain()
+            with self.assertRaisesRegex(artifacts.Unavailable, "watcher runs"):
+                archive.snapshot_for_withdrawal(path, str(path.relative_to(sync.REPO)), SESSION, sha)
+            facts = artifacts.analyze(record["id"], "synthetic restore test", archive, sha)
+            self.assertEqual((facts["read_from"], facts["snapshot_sha256"]), ("the store", sha))
+            return record["id"]
+        finally:
+            archive.close()
+
     def log(self, text: str, url: str | None = None) -> str:
         data = line(text).encode() + b"\n"
         sha = hashlib.sha256(data).hexdigest()
@@ -267,18 +291,21 @@ class Contain(Case):
         private, public = self.log("an ambiguous value"), self.log("already out", url="https://cdn.example/x")
         env = {"ITL_ORIGINALS_HOME": str(self.dir / "originals"), "ITL_ORIGINALS_RESERVE": "0", "ITL_ORIGINALS_UPLOAD": "manual"}
         with mock.patch.dict(os.environ, env):
-            os.environ.pop("ITL_ORIGINALS_OFF")
             self.me = WORKER
             self.assertEqual(delegation.cmd_delegate(sync, ["withhold", SESSION, private, "--reason", "r"]), 1)
             self.assertEqual(sync.cmd_review(["withhold", SESSION, private, "--reason", "r"]), 1)  # the person's form, from an agent
             self.assertTrue(sync.log_path(SESSION, private).exists())
             self.me = WATCHER
+            self.assertEqual(delegation.cmd_delegate(sync, ["withhold", SESSION, private, "--reason", "r"]), 1)
+            self.assertNotIn("withdrawn", sync.load_manifest(SESSION)["logs"][private])
+            occurrence = self.verify_snapshot(private)
             self.assertEqual(delegation.cmd_delegate(sync, ["withhold", SESSION, private, "--reason", "it may name a customer"]), 0, self.err.getvalue())
             archive = artifacts.Archive()
             (sealed,) = archive.rows(kind="withheld-log")
             archive.close()
         self.assertEqual((sealed["access"], sealed["session"]), ("restricted", SESSION))
-        self.assertFalse(sync.log_path(SESSION, private).exists())
+        self.assertTrue(sync.log_path(SESSION, private).exists())
+        self.assertEqual(sync.load_manifest(SESSION)["logs"][private]["withheldOccurrence"], occurrence)
         withdrawn = sync.load_manifest(SESSION)["logs"][private]["withdrawn"]
         self.assertEqual(withdrawn, "withheld before publication by the watcher of made-up-run: it may name a customer")
         self.assertEqual([(r["action"], r["finding"]) for r in self.ledger()], [("private-only", f"{SESSION}/{private}")])
@@ -290,6 +317,7 @@ class Contain(Case):
     def test_a_masked_value_is_out_of_later_logs_unpublished_logs_are_withheld_and_published_ones_are_one_escalation(self):
         self.grant()
         waiting, out, clean = self.log(f"key {LONG}"), self.log(f"earlier {LONG}", url="https://cdn.example/y"), self.log("nothing")
+        self.verify_snapshot(waiting)
         self.assertEqual(delegation.cmd_delegate(sync, ["mask", self.ids[LONG][:8], "--reason", "origin unknown"]), 0, self.err.getvalue())
         self.assertEqual(oct(sync.EXTRA_REDACTIONS.stat().st_mode & 0o777), "0o600")
         redact = sync.Redactor()
@@ -297,7 +325,7 @@ class Contain(Case):
         self.assertTrue(redact.leaks(line(LONG)))  # in a stored log it is now something the redactor would change
         logs = sync.load_manifest(SESSION)["logs"]
         self.assertIn("withheld before publication", logs[waiting]["withdrawn"])
-        self.assertFalse(sync.log_path(SESSION, waiting).exists())
+        self.assertTrue(sync.log_path(SESSION, waiting).exists())
         self.assertNotIn("withdrawn", logs[clean])
         self.assertTrue(sync.log_path(SESSION, out).exists())  # published: a person's call
         (escalation,) = delegation.open_escalations(sync)

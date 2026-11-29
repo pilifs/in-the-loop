@@ -41,6 +41,7 @@ Each entry has an id (`VF-NNN`, never reused), and these fields:
   - **The user:**
     - whether the tokens already on `origin/develop` need more than expiry. They are JFrog's anonymous, roughly ten-minute download credentials, long expired. Rewriting develop's history is the user's call.
     - whether to redact or drop the pending logs.
+- **Preservation on 2026-11-29.** The 17:06 check in the advisor workspace flagged 29 historical snapshots across three sessions. Four had been withdrawn in that workspace. All 29 were recovered by full uncompressed SHA-256 and sealed individually in restricted storage. Each of the 29 receipts reported `remote_verified`. Their gzip files totaled 520,521,001 bytes. The watcher's independent digest-only restore and the publication decisions are separate steps. [Snapshot inventory](vf-088/snapshots.tsv) · [Watcher handoff](vf-088/README.md)
 - **Closes when**: the rule is in, the stamp has run, `check` finds no presigned token in any log, and the fetcher no longer records the query.
 
 ### VF-087: the T01-T10 Spring Boot brief can't be set up: its 20 pinned commits aren't on this machine, and GitHub isn't an allowed source

@@ -1045,6 +1045,8 @@ def cmd_trace(args: list[str]) -> int:
                 continue
             if info and info.get("withdrawn"):
                 state = f"withdrawn: {info['withdrawn']}"
+                if info.get("withheldOccurrence"):
+                    state += f" (restricted occurrence {info['withheldOccurrence']})"
             elif info and info.get("url"):
                 state = f"public  {info['url']}"
             elif log_path(sid, sha).exists():
@@ -1123,6 +1125,7 @@ def finalize_logs(sid: str, m: dict) -> None:
     sizes and, once uploaded, its URL. Local snapshots nothing references any more are deleted."""
     keep = {m["log"]["sha256"]} | {s["log"]["sha256"] for s in m.get("subagents", [])}
     keep |= {c["log_sha256"] for c in m.get("commits", []) if c.get("log_sha256")}
+    keep |= {sha for sha, info in m.get("logs", {}).items() if info.get("withheldOccurrence")}
     logs = {}
     for sha in sorted(keep):
         entry = {"bytes": None, "lines": None, "gzip_bytes": None, "url": None, **(m.get("logs", {}).get(sha) or {})}
@@ -1239,7 +1242,7 @@ def render_summary(sid: str, m: dict, entries: list[dict], repo_prefix: str) -> 
     withdrawn = [f"- `{sha[:12]}`: {_escape_html(info['withdrawn'])}"
                  for sha, info in sorted(m.get("logs", {}).items()) if info.get("withdrawn")]
     notes = ([note.read_text().strip()] if note.exists() else []) + \
-            (["**Withdrawn logs**, taken off the CDN after publication:\n\n" + "\n".join(withdrawn)] if withdrawn else [])
+            (["**Withdrawn logs**\n\n" + "\n".join(withdrawn)] if withdrawn else [])
     values = {
         "notes": "## Notes\n\n" + "\n\n".join(notes) if notes else "",
         "runs": runs_section(sid),
@@ -2115,7 +2118,8 @@ def cmd_upload(include_at: bool = False, full: bool = False) -> int:
         if include_at and m.get("log", {}).get("sha256"):
             wanted.add(m["log"]["sha256"])
         logs = m.setdefault("logs", {})
-        todo += [(sid, sha) for sha in sorted(wanted) if not logs.get(sha, {}).get("url")]
+        todo += [(sid, sha) for sha in sorted(wanted)
+                 if not logs.get(sha, {}).get("url") and not logs.get(sha, {}).get("withdrawn")]
     record = UploadRecord()
     if interrupted := [f"{sid[:8]}/{sha[:12]}" for sid, sha in todo if record.state(sid, sha)]:
         print(f"{len(interrupted)} log(s) an earlier push started to upload are looked for on the CDN first: "
@@ -2182,11 +2186,27 @@ def purge_url(url: str) -> None:
         raise RuntimeError(f"cache purge failed: {r.get('errors')}")
 
 
+def withdrawal_occurrence(sid: str, sha: str) -> str:
+    """All withdrawals refer to a verified restore of the exact log, in restricted custody."""
+    import artifacts
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", sid) or not re.fullmatch(r"[0-9a-f]{64}", sha):
+        raise ValueError("invalid session ID or log digest")
+    if artifacts.off():
+        raise RuntimeError("withdrawal requires archive capture")
+    path = log_path(sid, sha)
+    archive = artifacts.Archive()
+    try:
+        return archive.snapshot_for_withdrawal(path, str(path.relative_to(REPO)), sid, sha)
+    except artifacts.Unavailable as e:
+        raise RuntimeError(str(e)) from e
+    finally:
+        archive.close()
+
+
 def cmd_unpublish(args: list[str]) -> int:
     """Take one log off the CDN: delete the R2 object, purge the edge caches, forget the URL.
-    With --reason, the log is withdrawn: its local copy is deleted too and the manifest records
-    why, so `check` reports the commits that point at it as a note instead of an error. The
-    content is gone; the hash in the commit trailers still says what it was."""
+    With --reason, require a verified restore first and record the reason and occurrence in the manifest.
+    The local snapshot stays in place."""
     reason = None
     if len(args) == 4 and args[2] == "--reason" and args[3].strip():
         args, reason = args[:2], args[3].strip()
@@ -2194,6 +2214,12 @@ def cmd_unpublish(args: list[str]) -> int:
         print("usage: sync.py unpublish SESSION_ID SHA256 [--reason TEXT]", file=sys.stderr)
         return 2
     sid, sha = args
+    if reason:
+        try:
+            occurrence = withdrawal_occurrence(sid, sha)
+        except (OSError, RuntimeError, ValueError, EOFError) as e:
+            print(f"ERROR {e}", file=sys.stderr)
+            return 1
     url = log_url(sid, sha)
     if R2Client.configured():
         try:
@@ -2220,7 +2246,7 @@ def cmd_unpublish(args: list[str]) -> int:
     entry.pop("url", None)
     if reason:
         entry["withdrawn"] = reason
-        log_path(sid, sha).unlink(missing_ok=True)
+        entry["withheldOccurrence"] = occurrence
     save_manifest(sid, m)
     print(f"unpublished {url}" + (f" and withdrew it: {reason}" if reason else ""))
     if any(c.get("log_sha256") == sha for c in m.get("commits", [])) and not reason:
@@ -3139,7 +3165,7 @@ def scan_targets(redact: Redactor, everything: bool, transcripts: LocalCache | N
     for sid, m in all_manifests().items():
         for sha, info in m.get("logs", {}).items():
             path = log_path(sid, sha)
-            if info.get("url") or not path.exists() or not due(path):
+            if info.get("url") or (info.get("withdrawn") and info.get("withheldOccurrence")) or not path.exists() or not due(path):
                 continue
             if checks is None:
                 data = load_log(sid, sha)
@@ -4239,6 +4265,9 @@ def check_sessions(manifests: dict[str, dict], redact: Redactor, remote: bool,
                 errors.append(f"{sid}: URL of log {sha[:12]} does not match its sha256: {url}")
             elif url and remote and not remote_matches(url, sha):
                 errors.append(f"{sid}: CDN does not serve log {sha[:12]} at {url}")
+            if info.get("withdrawn") and info.get("withheldOccurrence") and not url:
+                notes.append(f"{sid}: log {sha[:12]} was withdrawn; restricted occurrence {info['withheldOccurrence']}")
+                continue
             stored = checks.snapshot(log_path(sid, sha))
             if stored is None:
                 if info.get("withdrawn"):

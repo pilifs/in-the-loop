@@ -17,8 +17,8 @@ the reason and the evidence:
         publishes, a tracked fixture, an object or digest of this repository, a log's own name. A `long-token`
         needs such evidence: its shape alone establishes nothing. The kinds the redactor removes stay refused.
   sync.py delegate withhold SESSION SHA256 --reason TEXT
-        private-only: a log that is not uploaded is sealed in the restricted archive, removed here and marked
-        withdrawn in its manifest, so git says truthfully that it was never published.
+        private-only: a log that is not uploaded is sealed in the restricted archive and restored to its original
+        digest before its manifest records the withdrawal. The local copy stays.
   sync.py delegate mask ID... --reason TEXT
         an ambiguous value is added to this machine's own redactions, so every later log omits it; logs not yet
         uploaded that hold it are withheld; published ones are escalated.
@@ -483,23 +483,16 @@ def _withhold(s, who: dict | None, by: str, sid: str, sha: str, reason: str) -> 
     info = (m.get("logs") or {}).get(sha)
     if info is None:
         raise Refused(f"session {sid} lists no log {sha[:12]}")
-    if info.get("url"):
+    if info.get("url") or s.UploadRecord().state(sid, sha):
         raise Refused(f"log {sha[:12]} is published: taking it down is a person's (`sync.py unpublish {sid} {sha} --reason ...`). "
                       "Escalate it (`sync.py review escalate`)")
-    if info.get("withdrawn"):
+    if info.get("withdrawn") and info.get("withheldOccurrence"):
         return f"log {sha[:12]} of {sid[:8]} was already withdrawn"
-    path = s.log_path(sid, sha)
-    if path.exists():
-        import artifacts
-        if not artifacts.off():
-            archive = artifacts.Archive()
-            try:  # unclassified, so restricted: the bytes git will only name
-                archive.capture(path, "withheld-log", str(path.relative_to(s.REPO)), session=sid, notes={"reason": reason, "by": by})
-            finally:
-                archive.close()
-            artifacts.kick()
-        path.unlink()
-    info["withdrawn"] = f"withheld before publication by {by}: {reason}"
+    try:
+        info["withheldOccurrence"] = s.withdrawal_occurrence(sid, sha)
+    except (OSError, RuntimeError, ValueError, EOFError) as e:
+        raise Refused(str(e)) from e
+    info.setdefault("withdrawn", f"withheld before publication by {by}: {reason}")
     s.save_manifest(sid, m)
     if who:
         append(s, who, file="manifest.json", finding=f"{sid}/{sha}", action="private-only", destination="the restricted archive only",
@@ -552,8 +545,11 @@ def mask(s, who: dict | None, by: str, ids: list[str], reason: str) -> int:
     path = s.EXTRA_REDACTIONS
     path.parent.mkdir(parents=True, exist_ok=True)
     known = path.read_text() if path.exists() else ""
-    s.atomic_write(path, known + ("" if not known or known.endswith("\n") else "\n")
-                   + "".join(f"{f['value']} => [REDACTED:masked]\n" for f in values.values()), private=True)
+    additions = [f"{f['value']} => [REDACTED:masked]" for f in values.values()]
+    new = [line for line in dict.fromkeys(additions) if line not in known.splitlines()]
+    if new:
+        s.atomic_write(path, known + ("" if not known or known.endswith("\n") else "\n")
+                       + "\n".join(new) + "\n", private=True)
     withheld, published = [], []
     sessions = {w for f in values.values() for w in f.get("where", [])}
     needles = [f["value"].encode() for f in values.values()]

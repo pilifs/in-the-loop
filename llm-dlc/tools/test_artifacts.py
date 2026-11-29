@@ -576,6 +576,25 @@ class Reads(Case):
         with self.assertRaisesRegex(Unavailable, "neither in this machine's journal nor verified in the store"):
             artifacts.analyze("20261121T000000Z-0000000000000000", "made-up purpose", elsewhere)
 
+        # A repair reads the store itself, including when the spool and a successful earlier receipt are intact.
+        data = b"made-up historical snapshot\n" * 80
+        sha = hashlib.sha256(data).hexdigest()
+        snapshot = self.dir / (sha + ".jsonl.gz")
+        snapshot.write_bytes(gzip.compress(data, mtime=0))
+        with mock.patch.object(artifacts, "PART_MAX", 17), mock.patch.object(artifacts, "SMALL_MAX", 0):
+            captured = self.archive.capture(snapshot, "withheld-log", snapshot.name, session="s1")
+        self.upload()
+        ident = captured["id"]
+        with self.assertRaises(Unavailable):
+            artifacts.analyze(ident, "wrong digest", self.archive, "0" * 64)
+        self.assertEqual(artifacts.analyze(ident, "restore from parts", self.archive, sha)["snapshot_sha256"], sha)
+        key = artifacts.object_key(hashlib.sha256(snapshot.read_bytes()[:17]).hexdigest(), "identity")
+        (self.dir / "store" / artifacts.BUCKETS["restricted"] / key).write_bytes(b"corrupt")
+        with self.assertRaises(Unavailable):
+            artifacts.analyze(ident, "detect remote damage", self.archive, sha)
+        with self.assertRaisesRegex(Unavailable, "watcher runs"):
+            self.archive.snapshot_for_withdrawal(snapshot, snapshot.name, "s1", sha)
+
     def test_with_the_store_unreachable_a_list_still_shows_what_this_machine_knows(self):
         record = self.archive.capture(self.tree(), "job-logs", "j/logs", job="j", attempt=1)
         with mock.patch.object(artifacts, "store_for", side_effect=Unavailable("no route")):
