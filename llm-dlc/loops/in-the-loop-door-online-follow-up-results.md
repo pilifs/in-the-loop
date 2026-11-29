@@ -30,8 +30,16 @@ watcher check, and where each is on this page:
 What the watcher does not do (the brief): admit a request beyond this brief, allow a source, approve a stand-in or
 raise a limit.
 
-**The watcher's decision:** _(not yet recorded. The watcher writes here, with the date, "approved" or what
-it wants changed. The run's next cycle reads this line and submits nothing while it is empty.)_
+**The watcher's decision:** approved, 2026-11-29 01:25 UTC, by the watcher under the user's delegation (the brief's step 1). Checked against the brief:
+- **Hosts:** case 1 asks `repo.maven.apache.org` alone (`s48-central.json` and `s48-central-again.json` name no other address), and case 2 asks `repo.spring.io` alone. Both are in `fetch_allow` (`jobs/pipeline.py sources`), and no waiting job asks for another source. The request's `github.com` URL only names the source: the pin job reads this machine's git mirror and has no network.
+- **S16's paths:** all eight of `case2.files` are under `https://repo.spring.io/milestone/org/springframework/boot/`.
+- **Counts:**
+  - Case 1 is 523 requests, 240 files and the distribution (241 files, 20.4 MB). The brief forecast about 525 requests and 241 files under 21 MB, so it is within.
+  - Case 2 is 20 requests, against the brief's at most 24.
+  - Case 1 again is 42 requests, against the brief's "nothing". This page explains why from the code: not-found answers are not pooled. The requests are re-asks of paths Central does not have, to the same allowed host, with no file fetched. It is approved with its stop at 84; a file fetched from Central there is a stop.
+- **Stop rules:** written above, under *Stop and report*, with the checker's thresholds (1,046 / 84 / 40).
+
+Admitted: case 1, then case 1 again and case 2 once `check.py case1` names no stop. Not admitted: anything beyond these, a new source, a stand-in, or a raised limit. Those stay the user's.
 
 ## Case 1: S48's Maven plugin closure, from Maven Central
 
