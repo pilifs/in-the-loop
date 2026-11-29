@@ -496,13 +496,34 @@ def overlay(base: Path, without: list[str], files: dict[str, Path], dest: Path, 
     return dest
 
 
+def shown(url: str | None) -> str | None:
+    """A URL as it may be written down: without its query or fragment. A storage host that a repository redirects
+    a download to puts the request's credentials there (an S3 presigned URL's X-Amz-Signature and Security-Token,
+    VF-088), and a receipt, a log or a job's result is committed and published. Nothing the fetcher records needs
+    the query: a source is a folder, and a file is named by its path."""
+    if not url:
+        return url
+    cut = min((i for i in (url.find("?"), url.find("#")) if i >= 0), default=-1)
+    return url if cut < 0 else url[:cut] + "?…"
+
+
+_QUERY = re.compile(r"""(\b[a-z][a-z0-9+.\-]*://[^\s?#"'<>]*)[?#][^\s"'<>,;)]*""")
+
+
+def without_queries(text: str) -> str:
+    """Every URL in `text` as `shown` writes it."""
+    return _QUERY.sub(lambda m: m.group(1) + "?…", text) if text else text
+
+
 class Withheld(Exception):
-    """A resolution that cannot go on: the stage, the named outcome, and why."""
+    """A resolution that cannot go on: the stage, the named outcome, and why. Every URL in the reason and the
+    address asked are kept without their queries (`shown`), since both are written into receipts and logs."""
 
     def __init__(self, stage: str, outcome: str, why: str, asked: str | None = None) -> None:
+        why = without_queries(why)
         super().__init__(why)
         self.stage, self.outcome, self.why = stage, outcome, why
-        self.asked = asked        # for `unauthorized-source`: the URL that was asked for and may not be fetched
+        self.asked = shown(asked)  # for `unauthorized-source`: the URL that was asked for and may not be fetched
         self.kept = None          # for `unverifiable`, when the caller gave a place aside: the file, which is never staged
 
 
@@ -547,7 +568,7 @@ def authorise(url: str, allow: list[str], local_ok: bool = True, local: list | N
         raise Withheld("fetch", "unauthorized-source", f"{url} is not under a source this runner may fetch from ({', '.join(allow) or 'none'}), "
                                                        f"and {why}", asked=url)
     if note:
-        seen = NOTICED["unlisted"].setdefault(folder_of(url), {"folder": folder_of(url), "first": url, "requests": 0})
+        seen = NOTICED["unlisted"].setdefault(folder_of(url), {"folder": folder_of(url), "first": shown(url), "requests": 0})
         seen["requests"] += 1
     return "unlisted"
 
@@ -640,7 +661,7 @@ class _EveryHop(HTTPRedirectHandler):
             authorise(newurl, [newurl.split("?")[0].rsplit("/", 1)[0] + "/"], local_ok=False)      # the path checks alone
         else:
             authorise(newurl, self.allow, local_ok=self.from_local, mode=mode)
-        NOTICED["redirects"].append({"from": req.full_url.split("?")[0], "to": newurl.split("?")[0], "code": code})
+        NOTICED["redirects"].append({"from": shown(req.full_url), "to": shown(newurl), "code": code})
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 

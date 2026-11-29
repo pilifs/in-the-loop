@@ -825,7 +825,7 @@ class TheJudgmentRule(unittest.TestCase):
         sent = readiness._EveryHop(listed, mode="warn").redirect_request(asked, None, 302, "Found", {}, storage)
         self.assertEqual(sent.full_url, storage)
         self.assertEqual(readiness.NOTICED["redirects"], [{"from": "https://repo.spring.io/milestone/org/x/1/x-1.jar",
-                                                           "to": "https://bucket.s3.amazonaws.com/milestone/org/x/1/x-1.jar", "code": 302}])
+                                                           "to": "https://bucket.s3.amazonaws.com/milestone/org/x/1/x-1.jar?…", "code": 302}])
         self.assertEqual(readiness.NOTICED["unlisted"], {}, "a hop the listed source chose is noted, not warned")
         with self.assertRaises(readiness.Withheld):          # under "refuse" a hop goes only where the list allows
             readiness._EveryHop(listed, mode="refuse").redirect_request(asked, None, 302, "Found", {}, storage)
@@ -837,6 +837,23 @@ class TheJudgmentRule(unittest.TestCase):
         mirror = urllib.request.Request("http://127.0.0.1:8081/g/a/1/a-1.pom")       # a mirror here never sends a request outside
         with self.assertRaises(readiness.Withheld):
             readiness._EveryHop([], from_local=True, mode="warn").redirect_request(mirror, None, 302, "Found", {}, storage)
+
+    def test_no_url_the_fetcher_records_keeps_its_query(self):
+        # VF-088: a storage host's presigned URL carries its credentials in the query, and refusals, receipts and logs are published.
+        signed = "https://bucket.s3.example.invalid/m/x.jar?X-Amz-Credential=MADEUP%2F1&X-Amz-Signature=madeup0123456789#part"
+        refused = readiness.Withheld("fetch", "unauthorized-source", f"https://repo.example.org/m/x.jar sends on to {signed}, which is not allowed", asked=signed)
+        for text in (refused.why, str(refused), refused.asked):
+            self.assertNotIn("MADEUP", text)
+            self.assertNotIn("madeup0123", text)
+        self.assertEqual(refused.asked, "https://bucket.s3.example.invalid/m/x.jar?…")
+        self.assertIn("x.jar?…, which is not allowed", refused.why)
+        self.assertEqual(readiness.shown("https://repo.example.org/m/x.jar"), "https://repo.example.org/m/x.jar")
+        import urllib.request
+        readiness._EveryHop(["https://repo.example.org/"], mode="warn").redirect_request(
+            urllib.request.Request("https://repo.example.org/m/x.jar?a=1"), None, 302, "Found", {}, signed)
+        self.assertEqual(readiness.NOTICED["redirects"][-1], {"from": "https://repo.example.org/m/x.jar?…", "to": "https://bucket.s3.example.invalid/m/x.jar?…", "code": 302})
+        readiness.authorise(signed, [], note=True)
+        self.assertEqual(readiness.NOTICED["unlisted"]["https://bucket.s3.example.invalid/m/"]["first"], "https://bucket.s3.example.invalid/m/x.jar?…")
 
     def test_what_was_fetched_from_outside_the_list_is_proposed_until_a_person_allows_it(self):
         import pipeline
