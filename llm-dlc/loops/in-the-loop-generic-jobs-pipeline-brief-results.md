@@ -38,7 +38,7 @@ been the run's agent, with the user:
 | How a build's fetches are paced | The user's decision: a rule of its own, beside the one for an agent's web requests. Every request to a repository outside the machine waits its turn in one queue for the machine, 0.2 s after the last one to that host; a 429 or 503 is asked once more; a resolution that asks outside for more than 1,000 files or 1 GiB warns and is not stopped (`xmqnsyunxpxv`, and [`operating-notes.md`](../operating-notes.md#fetches-of-a-builds-inputs-go-through-one-queue)) |
 | A mirror on the machine itself | The user's decision: it needs no permission and no setting, since the allow list is about what the machine asks of others. A folder or a repository on loopback is read by any operation that names it, and a redirect is followed neither from outside into the machine nor from a local mirror to a host that is not allowed (`qlsvxyusmpkr`) |
 | A switch that turns outside fetching off | Not built, at the user's decision; the question is kept as [VF-083](../../verification/findings.md) |
-| What is left | Taken up by a brief of its own, [`in-the-loop-setup-as-a-tool-brief.md`](in-the-loop-setup-as-a-tool-brief.md), which ran on 2026-11-28: [its results](in-the-loop-setup-as-a-tool-brief-results.md). The fetch phase the build tool drives is built (a repository door), S48 no longer needs the declared folder, setup is a tool (`/run-setup`), and of a sample of fourteen case setups of the S batch (ten distinct cases) thirteen came ready after one fetch run and one offline run each, the fourteenth being withheld (a sample: the batch's 47 offline cases are that run's acceptance test). What that run left is in its own page. The brief superseded the first draft, [`in-the-loop-build-driven-fetch-brief.md`](in-the-loop-build-driven-fetch-brief.md) |
+| What is left | Taken up by a brief of its own, [`in-the-loop-setup-as-a-tool-brief.md`](in-the-loop-setup-as-a-tool-brief.md), which ran on 2026-11-28: [its results](in-the-loop-setup-as-a-tool-brief-results.md). The fetch phase the build tool drives is built (a repository door), S48 no longer needs the declared folder, setup is a tool (`/run-setup`), and of a sample of fourteen case setups of the S batch (ten distinct cases) thirteen came ready after one fetch run and one offline run each, the fourteenth being withheld (a sample). The batch's 47 offline cases, that run's acceptance test, then ran as one request: 46 came ready after one fetch run and one offline run each, their jobs ending as on 2026-11-27, and S19 is withheld because its test needs the network. What that run left is in its own page. The brief superseded the first draft, [`in-the-loop-build-driven-fetch-brief.md`](in-the-loop-build-driven-fetch-brief.md) |
 
 Read *The review of 2026-11-28* below before relying on a part of this line: it lists what is known to be wrong
 in it.
@@ -113,7 +113,9 @@ Since the landing, what was left became the subject of a brief of its own,
    2026-11-28:** thirteen of
    the fourteen case setups ready after one fetch run and one offline run each, the fourteenth (released
    inputs) withheld with what it lacks, nothing asked outside the machine; the eight measured cases took 16
-   runs of their task where rounds took 60.
+   runs of their task where rounds took 60. **The whole batch ran the same day:** 46 of the 47 offline cases ready
+   that way, each job ending as its last job of 2026-11-27 did; S19 withheld (its test asks a server on the
+   internet); three builds at a time under one job's 24 GiB, 2 h 41 min.
 4. **The review's findings on that path**: closed in the setup-as-a-tool run (2026-11-28), each with a test that
    fails before its fix: C6's last part, C9, C14, B13, the open parts of B7, C8 and R7 (the door has its own
    redirect test), and R8 as far as a door changes it. The flaky test of `verification/test_pipeline.py` did not

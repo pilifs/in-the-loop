@@ -304,7 +304,11 @@ for another kind of missing input (a wrapper's distribution that the operation d
 which is a legitimate outcome and names the log to read, and a snapshot is fetched by its plain name, which a
 repository of releases and a folder have and a snapshot repository does not: there it ends `absent`. Behind a
 door the tool asks by path, so a plugin asked for by its id and a snapshot's dated files are asked for as the
-tool asks. The door has adapters for Maven and Gradle and serves Maven's layout alone: an Ivy repository, a
+tool asks. A dependency named by a range (`[2.2,3)`, `1.+`) is asked for the same way, as the repository's
+index of the module's versions (`maven-metadata.xml`), which the door verifies and stages like any file. Where
+no repository of the operation has that index, the build fails in both runs and the receipt says `undiagnosed`,
+with the end of the log: the resolver reads what a build lacks as group, artifact and version, and a range has
+no version to name (two S cases ended so against a folder with no index, on 2026-11-28). The door has adapters for Maven and Gradle and serves Maven's layout alone: an Ivy repository, a
 tool's own download of a distribution, and a repository that needs credentials are not served, and a build
 that needs one of them fails in both runs alike.
 

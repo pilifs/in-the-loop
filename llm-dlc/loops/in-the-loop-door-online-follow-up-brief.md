@@ -73,6 +73,7 @@ S16 (Spring Boot PR 9558) can't be built from its pin, and the two releases this
 
 - A pin job's online `git clone --mirror`. It is built and tested against a repository on loopback, and a git host is a source like any other: none is allowed on this machine today. It waits for a case that needs a mirror the machine lacks.
 - Any other case of the S batch, the whole batch, or a comparison of wall time.
+- S19, which the whole batch left withheld. What it lacks is not an input a repository serves: its smoke test asks `api.login.yahoo.com` for an OAuth2 issuer when it runs. A case whose tests need the network is a question of its own, not this run's.
 - A change to the ceiling, the gap or the allowed sources.
 
 ## What to watch
