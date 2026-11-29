@@ -574,6 +574,6 @@ RULES_STAMP = f"{{RULES_HASH}}@{{RULES_GENERATED}}"
 
 _STAMP_MARK = "# --- " + "stamp"
 # --- stamp: written by `sync.py stamp`; the hash covers everything above this line.
-RULES_HASH = "dec004553e377015cdccd1abb13b508ef2d29bb67901f3156e928c1095925959"
-RULES_GENERATED = "2026-11-27T21:51:53+00:00"
+RULES_HASH = "cdc97be1257a7b2418f4e311efd35f4d729ff124aa59236bf9abbb9091b5fe48"
+RULES_GENERATED = "2026-11-29T18:37:12+00:00"
 RULES_STAMP = f"{RULES_HASH}@{RULES_GENERATED}"
