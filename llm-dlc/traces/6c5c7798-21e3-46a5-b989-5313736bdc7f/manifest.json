@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-11-29T20:00:02.333Z",
-  "duration_seconds": 1218756,
+  "ended": "2026-11-29T20:08:15.209Z",
+  "duration_seconds": 1219248,
   "stats": {
-    "turns": 2069,
-    "api_calls": 8764,
-    "tool_calls": 7674,
+    "turns": 2070,
+    "api_calls": 8769,
+    "tool_calls": 7678,
     "tool_errors": 89,
     "compactions": 20,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 21848,
-      "output_tokens": 3507570,
-      "cache_read_input_tokens": 2822512407,
-      "cache_creation_input_tokens": 12120515
+      "input_tokens": 21860,
+      "output_tokens": 3509454,
+      "cache_read_input_tokens": 2824160182,
+      "cache_creation_input_tokens": 12125582
     }
   },
   "tools": {
-    "Bash": 7323,
+    "Bash": 7327,
     "SendMessage": 155,
     "Edit": 59,
     "ToolSearch": 30,
@@ -371,24 +371,24 @@
     {
       "index": 20,
       "started": "2026-11-29T15:39:21.966Z",
-      "ended": "2026-11-29T20:00:02.333Z",
-      "turns": 16,
-      "api_calls": 132,
+      "ended": "2026-11-29T20:08:15.209Z",
+      "turns": 17,
+      "api_calls": 137,
       "usage": {
-        "input_tokens": 302,
-        "output_tokens": 88380,
-        "cache_read_input_tokens": 31047394,
-        "cache_creation_input_tokens": 460419
+        "input_tokens": 314,
+        "output_tokens": 90264,
+        "cache_read_input_tokens": 32695169,
+        "cache_creation_input_tokens": 465486
       },
-      "peak_context_tokens": 327282
+      "peak_context_tokens": 332349
     }
   ],
   "log": {
-    "sha256": "c4ad66d7eebd20dd9ba6659b5d0fa4ce382d27e4d28943a5477ea387dbe9c74c",
-    "bytes": 132032944,
-    "lines": 77757,
-    "gzip_bytes": 20306627,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/c4ad66d7eebd20dd9ba6659b5d0fa4ce382d27e4d28943a5477ea387dbe9c74c.jsonl.gz"
+    "sha256": "04aaf8eca3ca390ca4f5db8eee731d345620bf948fffd6b46c8f6f5b1f5b1bde",
+    "bytes": 132160532,
+    "lines": 77812,
+    "gzip_bytes": 20328461,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/04aaf8eca3ca390ca4f5db8eee731d345620bf948fffd6b46c8f6f5b1f5b1bde.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -19951,6 +19951,14 @@
       "summary": "VF-084: record the November 29 example of trace lines by time window",
       "body": "Adds to VF-084 the case behind the VF-088 checkpoint of 40e5b877c870: a sync at the user's 19:52 commit stamped the advisor session e61d882b onto five unpushed commits it did not write, and the Codex custody session 01a222d3 onto the watcher's checkpoint-review change puwxlvskvlkz, because each session's time window covered their author dates. The user accepted the window semantics for that checkpoint; the trace tooling and the existing trailers are left as they are.",
       "log_sha256": "c4ad66d7eebd20dd9ba6659b5d0fa4ce382d27e4d28943a5477ea387dbe9c74c"
+    },
+    {
+      "change_id": "wzqtkywwkswlvlsqvutsvqkzwsoyxokr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "VF-088: close it by the user's decision, without a history rewrite",
+      "body": "Moves VF-088 to Decided and closed. The user accepted the 15 expired JFrog download URLs (78 occurrences in 12 job-result files already on develop) in the published history and moved forward with the fixes: the fetcher keeps no URL query, the redactor masks signed-URL credentials, all 29 historical snapshots were restored and verified, 24 withheld and five kept eligible, the rules were stamped, and the fixes and decisions were checkpointed at 40e5b877c870. The history-rewrite rehearsal is set aside and documented here.",
+      "log_sha256": "04aaf8eca3ca390ca4f5db8eee731d345620bf948fffd6b46c8f6f5b1f5b1bde"
     }
   ],
   "logs": {
@@ -20109,6 +20117,12 @@
       "lines": 47372,
       "gzip_bytes": 13373504,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/049b965f3b5c5d6a232f745f43251231ac5022c700ce15c00694d032e5754c45.jsonl.gz"
+    },
+    "04aaf8eca3ca390ca4f5db8eee731d345620bf948fffd6b46c8f6f5b1f5b1bde": {
+      "bytes": 132160532,
+      "lines": 77812,
+      "gzip_bytes": 20328461,
+      "url": null
     },
     "04b2318e9becbd6d14961209c126194ca43b70c81fd7348686a8a8ef96224de0": {
       "bytes": 59762082,

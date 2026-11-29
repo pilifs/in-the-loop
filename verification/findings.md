@@ -18,33 +18,6 @@ Each entry has an id (`VF-NNN`, never reused), and these fields:
 
 ## Open
 
-### VF-088: S3 presigned URLs pass the redaction rules with their security token, and two transcripts hold them
-
-- **Status**: open, and **partly pushed**. The transcripts' logs are pending, since checkpoints upload no logs. But three job results committed on 2026-11-29 hold the token, and they went to `origin/develop` with that day's checkpoints. The watcher holds further checkpoints until the user decides.
-- **Raised**: 2026-11-29 by the watcher, after the T01-T10 setup agent (session `3c31f380…`) said `jobs/pipeline.py status` had printed T01's old withheld S3 address in full and `sync.py check` had not flagged it.
-- **Found**:
-  - **The address.** `repo.spring.io` answers a download with a redirect to its storage, `jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com`, as a presigned URL. Its query carries `X-Amz-Credential`, `X-Amz-Signature` and an `X-Amz-Security-Token`.
-  - **The credential.** It is an anonymous download link that expires after about ten minutes. The token is a temporary credential of JFrog's, not of this machine or the user.
-  - **Where it got in.** The fetcher writes the refused or redirected address into the withheld reason, the job's attention, `pipeline.py status` and the receipt. From there it reached two sessions' transcripts:
-    - the setup agent's `3c31f380…` holds 4 token values of 40 characters or more;
-    - the watcher's `6c5c7798…` holds 2, read from tool output.
-
-    The values were counted with a pattern, never printed. Receipts committed since the fetch-judgment change also record redirects in `fetch.redirects`, and whether those keep the query is not yet checked.
-  - **In committed results, now on develop.** The watcher counted with a pattern, printing nothing. 78 token values in 12 files of the three withheld resolutions: T01 `20261129-144748-resolve-124e28c83817-…`, T02 `…-f8edd86766f3-…` and T07 `…-3cc3ec92999c-…`. Each has them in its `changes.diff`, `logs/1-resolve.log`, its copy of the receipt under `outputs/`, and `result.json`. The committed receipts in `verification/readiness/receipts/` hold none. The checkpoint's scan let them through, because no rule matches.
-  - **Why check is silent.** `llm-dlc/tools/redaction_rules.py` has no rule for `X-Amz-*` query parameters, nor for presigned URLs in general.
-- **Needs**:
-  - **Product, before any upload:**
-    - a redaction rule that removes the values of `X-Amz-Security-Token`, `X-Amz-Signature` and `X-Amz-Credential`, and the same for Google's and Azure's signed-URL parameters, with a made-up test;
-    - then `sync.py stamp`, so the stored logs are redacted again;
-    - and the fetcher should record a redirect target without its query string, in receipts, results and status alike.
-  - **The watcher:** check the committed receipts' `fetch.redirects` for query strings, by count only.
-  - **The user:**
-    - whether the tokens already on `origin/develop` need more than expiry. They are JFrog's anonymous, roughly ten-minute download credentials, long expired. Rewriting develop's history is the user's call.
-    - whether to redact or drop the pending logs.
-- **Preservation on 2026-11-29.** The 17:06 check in the advisor workspace flagged 29 historical snapshots across three sessions. Four had been withdrawn in that workspace. All 29 were recovered by full uncompressed SHA-256 and sealed individually in restricted storage. Each of the 29 receipts reported `remote_verified`. Their gzip files totaled 520,521,001 bytes. The watcher's independent digest-only restore and the publication decisions are separate steps. [Snapshot inventory](vf-088/snapshots.tsv) · [Watcher handoff](vf-088/README.md)
-- **Closes when**: the rule is in, the stamp has run, `check` finds no presigned token in any log, and the fetcher no longer records the query.
-- **Detector correction.** The scanner reported its own exact signed-URL marker as a leak even when redacting the value again left it byte-identical. Of the 29 preserved snapshots, five matched only that marker. The remaining 24 still contain matches the rule would change. The handoff identifies the five and keeps the marker-plus-extra-content control in the regression test.
-
 ### VF-087: the T01-T10 Spring Boot brief can't be set up: its 20 pinned commits aren't on this machine, and GitHub isn't an allowed source
 
 - **Status**: open, waits for the user. The queue is held before this brief's domain run.
@@ -2007,6 +1980,15 @@ that did not execute can also cause refusal.
   through `run()`; then resubmit 147 and 148 unchanged. VF-002 stays open.
 
 ## Decided and closed
+
+### VF-088: S3 presigned URLs pass the redaction rules with their security token, and two transcripts hold them
+
+- **Status**: closed by user decision on 2026-11-29. The user accepted the expired download links in the published history and chose to move forward with the redaction and fetcher fixes. If the current tree needs a cleanup for a scanner, use an ordinary follow-up commit limited to the affected job results. The history-rewrite rehearsal was set aside.
+- **Raised**: 2026-11-29 by the watcher, after the T01-T10 setup agent (session `3c31f380…`) said `jobs/pipeline.py status` had printed T01's old withheld S3 address in full and `sync.py check` had not flagged it.
+- **Exposure.** JFrog issued 15 presigned S3 URLs for anonymous downloads of Spring JARs through `repo.spring.io`. Six were for T01, six for T02 and three for T07. Their signatures and temporary credentials belonged to JFrog. Each URL authorized its object download for 600 seconds. The last expired at 15:07:31 UTC on November 29. The user judged these specific credentials benign to retain after expiry.
+- **Where the URLs appeared.** At checkpoint `40e5b877c870`, the 15 URLs appeared 78 times in 12 files. Each job recorded them in `changes.diff`, `logs/1-resolve.log`, the output copy of its readiness receipt, and `result.json`. The rehearsal identified precisely these 12 files under `verification/results/`. Its edits were still unapplied at that checkpoint.
+- **Session logs.** Printing a redirect in pipeline status carried it into session tool output. The first report found four token values in setup session `3c31f380…` and two in watcher session `6c5c7798…`. The subsequent review inventoried 29 historical snapshots across three sessions. The watcher restored **all 29** from restricted storage and verified each against its original uncompressed SHA-256. All 520,521,001 gzip bytes are accounted for. The user withheld 24 from public upload and kept five eligible for publication after verifying that their only signed-URL matches were redaction markers. All original snapshot contents were preserved. [Snapshot inventory](vf-088/snapshots.tsv) · [Restore procedure](vf-088/README.md)
+- **Closure evidence.** The fetcher now removes URL queries from its diagnostics and receipts, and the redactor masks signed-URL credentials. Its regression test covers a real-shaped value adjacent to an existing marker. The user stamped the rules and recorded the publication decisions. The resulting check reported zero errors and zero warnings, and the watcher checkpointed the fixes and decisions to `develop` at `40e5b877c870`. [Fetcher](../jobs/readiness.py) · [Redaction regression test](../llm-dlc/tools/test_performance.py)
 
 ### VF-080: all 947 kept outputs verified in the private archive
 
