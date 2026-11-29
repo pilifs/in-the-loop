@@ -86,6 +86,15 @@ class Sandbox(unittest.TestCase):
             status = checkpoint.cmd_checkpoint(sync, list(args))
         return status, out.getvalue(), err.getvalue()
 
+    def run_review(self, *args, person=False):
+        """`sync.py review ...`, by a person at their terminal who types the confirmation when `person`."""
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err), \
+                mock.patch.object(sync, "person_at_terminal", return_value=person), \
+                mock.patch("builtins.input", return_value=sync.CONFIRMATION):
+            status = sync.cmd_review(list(args))
+        return status, out.getvalue(), err.getvalue()
+
     def remote_ref(self, name="develop"):
         r = subprocess.run(["git", "-C", str(self.remote), "rev-parse", "-q", "--verify", f"refs/heads/{name}"], capture_output=True, text=True)
         return r.stdout.strip() or None
@@ -306,6 +315,66 @@ class Checkpoint(Sandbox):
         self.assertEqual((receipt["scan"]["blobs"], receipt["scan"]["scanned_blobs"], receipt["scan"]["kept_verdicts"]), (3, 1, 2))
         self.assertIn("answer was lost", receipt["pushed"])
         self.assertIn("nothing to push", self.run_checkpoint("--rev", "@-")[1])
+
+    @cost("tool")
+    def test_only_a_fixture_new_to_the_remote_is_offered_and_accepting_it_clears_the_checkpoint_until_it_changes(self):
+        self.commit("A redaction test with a made-up token", {"lib/test_fixture.py": f"TOKEN = '{TOKEN}'\n"})
+        self.jj("bookmark", "set", "main", "-r", "@-")
+        self.jj("git", "push", "--bookmark", "main", "--remote", "origin")
+        develop = self.bootstrapped()
+        new = "gh" + "p_" + "Qw7" * 12
+        self.commit("A second made-up token in the same test", {"lib/test_fixture.py": f"TOKEN = '{TOKEN}'\nOTHER = '{new}'\n"})
+        self.assertEqual(self.run_checkpoint("--rev", "@-", "--dry-run")[0], 1)
+        carried_id, new_id = sync.finding_id("github-token", TOKEN), sync.finding_id("github-token", new)
+        status, out, err = self.run_review("--checkpoint", "@-")
+        self.assertEqual(status, 0, err)
+        self.assertIn(f"{new_id[:8]}  github-token  ×1  {sync._mask(new)}  in lib/test_fixture.py (blob ", out)
+        self.assertNotIn(carried_id[:8], out)  # the remote's own copy already holds it: nothing to decide
+        self.assertNotIn(new, out + err)
+        self.assertIn("1 value(s) new to the remote", out)
+        # Only a person accepts, and nothing is written when an agent asks.
+        status, _, err = self.run_review("accept", new_id[:8], "--checkpoint", "@-", "--reason", "made up for this test")
+        self.assertEqual(status, 1)
+        self.assertIn("a person must accept", err)
+        self.assertFalse(sync.REVIEWED.exists())
+        # A value the remote holds is not offered, so it cannot be accepted this way.
+        self.assertEqual(self.run_review("accept", carried_id[:8], "--checkpoint", "@-", "--reason", "x", person=True)[0], 1)
+        sync.REVIEWED.parent.mkdir(parents=True, exist_ok=True)  # as in a checkout
+        status, out, err = self.run_review("accept", new_id[:8], "--checkpoint", "@-", "--reason", "made up for this test", person=True)
+        self.assertEqual(status, 0, err)
+        self.assertEqual(set(sync.load_reviewed()), {new_id})
+        status, out, err = self.run_checkpoint("--rev", "@-", "--dry-run")
+        self.assertEqual(status, 0, out + err)
+        self.assertIn("dry run", out)
+        # The acceptance is for that value alone: a changed value is refused again, and offered as a new finding.
+        changed = "gh" + "p_" + "Rt5" * 12
+        self.commit("The token changes", {"lib/test_fixture.py": f"TOKEN = '{TOKEN}'\nOTHER = '{changed}'\n"})
+        status, out, _ = self.run_checkpoint("--rev", "@-", "--dry-run")
+        self.assertEqual(status, 1)
+        self.assertIn("lib/test_fixture.py: holds github-token ×2", out)
+        out = self.run_review("--checkpoint", "@-")[1]
+        self.assertIn(sync.finding_id("github-token", changed)[:8], out)
+        self.assertNotIn(new_id[:8], out)
+        self.assertEqual(self.remote_ref(), develop)
+
+    @cost("tool")
+    def test_a_structural_refusal_and_a_kind_never_waived_are_not_offered_for_acceptance(self):
+        develop = self.bootstrapped()
+        self.commit("A run record and a token", {"llm-dlc/loop-summaries/run/first.md": "private\n",
+                                                 "lib/fixture.txt": f"token = {TOKEN}\n"})
+        with mock.patch.object(sync, "NEVER_REVIEWED", frozenset({"github-token"})):
+            status, out, err = self.run_review("--checkpoint", "@-")
+            self.assertEqual(status, 0, err)
+            self.assertIn("0 value(s) new to the remote", out)
+            self.assertIn("2 refusal(s) no acceptance clears", out)
+            self.assertIn("llm-dlc/loop-summaries/run/first.md: is a loop's private run record", out)
+            self.assertIn("lib/fixture.txt: holds github-token ×1", out)
+            fid = sync.finding_id("github-token", TOKEN)
+            status, _, err = self.run_review("accept", fid[:8], "--checkpoint", "@-", "--reason", "x", person=True)
+        self.assertEqual(status, 1)
+        self.assertIn(f"cannot accept {fid[:8]}", err)
+        self.assertFalse(sync.REVIEWED.exists())
+        self.assertEqual(self.remote_ref(), develop)
 
     @cost("tool")
     def test_a_decision_nobody_is_recorded_as_having_taken_is_refused(self):

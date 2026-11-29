@@ -221,18 +221,23 @@ def findings(s, redact, data: bytes, strict: bool) -> set[tuple[str, str]]:
     return {(kind, value) for kind, found in hits.items() if not strict or kind in STRICT_KINDS for value in found}
 
 
-def carried(s, redact, oid: str, path: str, bases: list[str], strict: bool) -> bool:
-    """Whether everything a blob is refused for is already in the same file at a base (the remote's `develop` or
-    `main`): an edit elsewhere in a file that holds a made-up credential, as the redaction tests do, re-issues the
-    file whole and exposes nothing that was not public before. A value the base's copy does not hold is new."""
-    new = findings(s, redact, git(s, "cat-file", "blob", oid).stdout, strict)
+def known_at_bases(s, redact, path: str, bases: list[str], strict: bool) -> set[tuple[str, str]]:
+    """The (kind, value) pairs the same file already holds at a base (the remote's `develop` or `main`)."""
     known: set[tuple[str, str]] = set()
     for base in bases:
         if base:
             r = git(s, "cat-file", "blob", f"{base}:{path}")
             if r.returncode == 0:
                 known |= findings(s, redact, r.stdout, strict)
-    return bool(new) and new <= known
+    return known
+
+
+def carried(s, redact, oid: str, path: str, bases: list[str], strict: bool) -> bool:
+    """Whether everything a blob is refused for is already in the same file at a base (the remote's `develop` or
+    `main`): an edit elsewhere in a file that holds a made-up credential, as the redaction tests do, re-issues the
+    file whole and exposes nothing that was not public before. A value the base's copy does not hold is new."""
+    new = findings(s, redact, git(s, "cat-file", "blob", oid).stdout, strict)
+    return bool(new) and new <= known_at_bases(s, redact, path, bases, strict)
 
 
 def outgoing(s, target: str, bases: list[str]) -> tuple[list[str], list[tuple[str, int, str]]]:
@@ -253,8 +258,10 @@ def outgoing(s, target: str, bases: list[str]) -> tuple[list[str], list[tuple[st
     return commits, blobs
 
 
-def scan(s, redact, commits: list[str], blobs: list[tuple[str, int, str]], target: str, bases: list[str]) -> tuple[list[str], dict]:
-    """(problems, counts) for what a push would expose."""
+def scan(s, redact, commits: list[str], blobs: list[tuple[str, int, str]], target: str, bases: list[str],
+         refused: list[tuple[str, str, bool, str]] | None = None) -> tuple[list[str], dict]:
+    """(problems, counts) for what a push would expose. `refused`, when given, gets (blob, path, strict, problem)
+    for each blob refused for what it holds, as `reviewable` reads it."""
     problems: list[str] = []
     verdicts = Verdicts(s, redact)
     stats = {"commits": len(commits), "blobs": len(blobs), "bytes": sum(b[1] for b in blobs), "scanned_blobs": 0,
@@ -303,6 +310,8 @@ def scan(s, redact, commits: list[str], blobs: list[tuple[str, int, str]], targe
             stats["carried"] += 1
         else:
             problems.append(f"{path}: holds {_kinds(verdicts.entries[key])} (blob {oid[:12]})")
+            if refused is not None:
+                refused.append((oid, path, not key.endswith(":trace"), problems[-1]))
     if commits:
         log = git(s, "log", "--no-walk=unsorted", "--format=%H%x00%B%x00%x01", *commits[:5000])
         for entry in log.stdout.decode(errors="replace").split("\x01"):
@@ -388,6 +397,44 @@ def push(s, sha: str, branch: str, expected: str | None) -> tuple[bool, str]:
     if there == sha:
         return True, "pushed" if r is not None and r.returncode == 0 else "the push's answer was lost or an error, and the remote holds the commit"
     return False, f"the remote's {branch} is at {(there or 'nothing')[:12]}, not {sha[:12]}: {said[-300:] or 'git push failed'}"
+
+
+def reviewable(s, redact, rev: str) -> tuple[dict[str, dict], list[str]]:
+    """What a person may accept as a false positive so that a checkpoint of REV is not refused for it, and what no
+    acceptance clears. The first is each value that an outgoing blob holds and the same file at the remote's
+    `develop` and `main` does not, the comparison `carried` makes: finding id -> {kind, value, masked, count, where},
+    with `where` the paths and blob ids it is in. The value never leaves this process but at a person's terminal.
+    The second is every other refusal: a conflict, a raw payload, a name, a size, a message, a decision, and a blob
+    holding a kind that is never waived (this machine's own secrets and account identifiers) or that was not read.
+    Those are fixed, not accepted."""
+    real = s.jj
+    s.jj = lambda *a: real(*a) if "--ignore-working-copy" in a else real("--ignore-working-copy", *a)
+    try:
+        sha = resolve(s, rev)["commit"]
+        develop, main = remote_ref(s, DEVELOP), remote_ref(s, MAIN)
+        if develop is None or not have(s, develop) or not is_ancestor(s, develop, sha):
+            raise ValueError(f"{rev} is not a revision a checkpoint can move {REMOTE}'s {DEVELOP} forward to: "
+                             f"`sync.py checkpoint --rev {rev} --dry-run` says why")
+        bases = [develop, main if main and have(s, main) else None]
+        commits, blobs = outgoing(s, sha, bases)
+        refused: list[tuple[str, str, bool, str]] = []
+        problems, _ = scan(s, redact, commits, blobs, sha, bases, refused)
+        problems += s.decision_problems(sha)
+    finally:
+        s.jj = real
+    rows: dict[str, dict] = {}
+    waivable: set[str] = set()
+    for oid, path, strict, problem in refused:
+        new = findings(s, redact, git(s, "cat-file", "blob", oid).stdout, strict) - known_at_bases(s, redact, path, bases, strict)
+        if any(kind in s.NEVER_REVIEWED or kind == UNREAD for kind, _ in new):
+            continue  # the blob stays refused whatever is accepted: none of its values is offered
+        waivable.add(problem)
+        for kind, value in new:
+            row = rows.setdefault(s.finding_id(kind, value), {"kind": kind, "value": value, "masked": s._mask(value),
+                                                              "count": 0, "where": set()})
+            row["count"] += 1
+            row["where"].add(f"{path} (blob {oid[:12]})")
+    return rows, [p for p in problems if p not in waivable]
 
 
 def usage() -> int:

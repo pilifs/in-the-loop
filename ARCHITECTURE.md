@@ -98,6 +98,8 @@ A person authorizes a run. Its agent commits work and submits jobs. The watcher 
 
 The watcher can restore a restricted historical log to a digest using `artifacts.py analyze --verify-snapshot`. Before a withdrawal, the trace tools require that restore to match the digest in the commit. The manifest records the restricted occurrence, and the local copy stays. [Archive custody and private analysis](llm-dlc/specification.md#original-outputs)
 
+A checkpoint refused for a value its outgoing blobs hold and the remote does not, such as a made-up credential in a test, is listed with `sync.py review --checkpoint REV`. Accepting such a value as a false positive is a person's decision, at their terminal, with `sync.py review accept ID... --checkpoint REV`. It covers that exact value only. A structural refusal, or a kind that is never waived, is fixed rather than accepted. [Checkpoints](llm-dlc/specification.md#checkpoints)
+
 ## Which record answers which question
 
 | Question | First record to read |
