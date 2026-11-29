@@ -1,0 +1,142 @@
+landed test loader/spring-boot-jarmode-tools/src/test/java/org/springframework/boot/jarmode/tools/SbomCommandTests.java is not at this pin: not run here
+
+Welcome to Gradle 9.7.0!
+
+Here are the highlights of this release:
+ - Isolated Projects graduates to incubating
+ - Broader Configuration Cache compatibility
+ - More source locations in problem reports
+
+For more details see https://docs.gradle.org/9.7.0/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :plugins:cycle-detection-plugin:compileJava
+> Task :plugins:cycle-detection-plugin:pluginDescriptors
+> Task :plugins:cycle-detection-plugin:processResources
+> Task :plugins:cycle-detection-plugin:classes
+> Task :plugins:cycle-detection-plugin:jar
+
+> Task :buildSrc:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :loader:spring-boot-jarmode-tools:processResources
+> Task :loader:spring-boot-jarmode-tools:extractLegalResources
+> Task :loader:spring-boot-jarmode-tools:processTestResources
+> Task :loader:spring-boot-loader:compileJava
+> Task :loader:spring-boot-loader:processResources
+> Task :loader:spring-boot-loader:classes
+> Task :loader:spring-boot-loader:extractLegalResources
+> Task :loader:spring-boot-loader:jar
+> Task :loader:spring-boot-jarmode-tools:compileJava
+> Task :loader:spring-boot-jarmode-tools:classes
+> Task :loader:spring-boot-jarmode-tools:compileTestJava
+> Task :loader:spring-boot-jarmode-tools:jar
+> Task :loader:spring-boot-jarmode-tools:testClasses
+> Task :loader:spring-boot-jarmode-tools:publicCallerClasspath
+
+[Incubating] Problems report is available at: file:///tmp/T05-1id8sluo/.build-parent-fbm2uG/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.7.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 27s
+20 actionable tasks: 20 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.0/userguide/configuration_cache_enabling.html
+T-CLASS	org.springframework.boot.jarmode.tools.ToolsJarMode	b5457a16bd9ccf21b3541ddf1bfa62a884b7a1a06828b4159a158a18eb712367
+T-CLASS	org.springframework.boot.jarmode.tools.ToolsJarMode	b5457a16bd9ccf21b3541ddf1bfa62a884b7a1a06828b4159a158a18eb712367
+Exception in thread "main" java.lang.reflect.InvocationTargetException
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:119)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at campaign.PublicCaller.observe(PublicCaller.java:68)
+	at campaign.Evidence.main(Evidence.java:27)
+Caused by: java.lang.IllegalStateException: org.springframework.boot.jarmode.tools.UnknownOptionException: --destination
+	at org.springframework.boot.jarmode.tools.ToolsJarMode.run(ToolsJarMode.java:63)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	... 3 more
+Caused by: org.springframework.boot.jarmode.tools.UnknownOptionException: --destination
+	at org.springframework.boot.jarmode.tools.Command$Options.find(Command.java:219)
+	at org.springframework.boot.jarmode.tools.Command.run(Command.java:106)
+	at org.springframework.boot.jarmode.tools.Runner.run(Runner.java:60)
+	at org.springframework.boot.jarmode.tools.Runner.run(Runner.java:47)
+	at org.springframework.boot.jarmode.tools.ToolsJarMode.run(ToolsJarMode.java:57)
+	... 4 more
+
+T-CLASS	org.springframework.boot.jarmode.tools.ToolsJarMode	b5457a16bd9ccf21b3541ddf1bfa62a884b7a1a06828b4159a158a18eb712367
+T-CLASS	org.springframework.boot.jarmode.tools.ToolsJarMode	b5457a16bd9ccf21b3541ddf1bfa62a884b7a1a06828b4159a158a18eb712367
+Exception in thread "main" java.lang.reflect.InvocationTargetException
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:119)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at campaign.PublicCaller.observe(PublicCaller.java:68)
+	at campaign.Evidence.main(Evidence.java:27)
+Caused by: java.lang.IllegalStateException: org.springframework.boot.jarmode.tools.UnknownOptionException: --destination
+	at org.springframework.boot.jarmode.tools.ToolsJarMode.run(ToolsJarMode.java:63)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	... 3 more
+Caused by: org.springframework.boot.jarmode.tools.UnknownOptionException: --destination
+	at org.springframework.boot.jarmode.tools.Command$Options.find(Command.java:219)
+	at org.springframework.boot.jarmode.tools.Command.run(Command.java:106)
+	at org.springframework.boot.jarmode.tools.Runner.run(Runner.java:60)
+	at org.springframework.boot.jarmode.tools.Runner.run(Runner.java:47)
+	at org.springframework.boot.jarmode.tools.ToolsJarMode.run(ToolsJarMode.java:57)
+	... 4 more
+
+T05 parent {'spring-projects/spring-boot#51505.1': {'stdoutBytes': 'RXJyb3I6IFVua25vd24gY29tbWFuZCAic2JvbSIKClVzYWdlOgogIGphdmEgLURqYXJtb2RlPXRvb2xzIC1qYXIgZml4dHVyZS5qYXIKCkF2YWlsYWJsZSBjb21tYW5kczoKICBleHRyYWN0ICAgICAgRXh0cmFjdCB0aGUgY29udGVudHMgZnJvbSB0aGUgamFyCiAgbGlzdC1sYXllcnMgIExpc3QgbGF5ZXJzIGZyb20gdGhlIGphciB0aGF0IGNhbiBiZSBleHRyYWN0ZWQKICBoZWxwICAgICAgICAgSGVscCBhYm91dCBhbnkgY29tbWFuZAo=', 'unknown': 'true', 'help': 'true', 'fileExists': 'false', 'matchesArchive': 'false'}, 'spring-projects/spring-boot#51505.2': {'stdoutBytes': 'RXJyb3I6IFVua25vd24gY29tbWFuZCAic2JvbSIKClVzYWdlOgogIGphdmEgLURqYXJtb2RlPXRvb2xzIC1qYXIgZml4dHVyZS5qYXIKCkF2YWlsYWJsZSBjb21tYW5kczoKICBleHRyYWN0ICAgICAgRXh0cmFjdCB0aGUgY29udGVudHMgZnJvbSB0aGUgamFyCiAgbGlzdC1sYXllcnMgIExpc3QgbGF5ZXJzIGZyb20gdGhlIGphciB0aGF0IGNhbiBiZSBleHRyYWN0ZWQKICBoZWxwICAgICAgICAgSGVscCBhYm91dCBhbnkgY29tbWFuZAo=', 'unknown': 'true', 'help': 'true', 'fileExists': 'false', 'matchesArchive': 'false'}, 'spring-projects/spring-boot#51505.3': {'stdoutBytes': 'VXNhZ2U6CiAgamF2YSAtRGphcm1vZGU9dG9vbHMgLWphciBmaXh0dXJlLmphcgoKQXZhaWxhYmxlIGNvbW1hbmRzOgogIGV4dHJhY3QgICAgICBFeHRyYWN0IHRoZSBjb250ZW50cyBmcm9tIHRoZSBqYXIKICBsaXN0LWxheWVycyAgTGlzdCBsYXllcnMgZnJvbSB0aGUgamFyIHRoYXQgY2FuIGJlIGV4dHJhY3RlZAogIGhlbHAgICAgICAgICBIZWxwIGFib3V0IGFueSBjb21tYW5kCg==', 'unknown': 'false', 'help': 'true', 'commands': 'extract,list-layers,help'}, 'spring-projects/spring-boot#51505.4': 'Caller exited 1', 'spring-projects/spring-boot#51505.5': 'Caller exited 1'}
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :plugins:cycle-detection-plugin:compileJava
+> Task :plugins:cycle-detection-plugin:pluginDescriptors
+> Task :plugins:cycle-detection-plugin:processResources
+> Task :plugins:cycle-detection-plugin:classes
+> Task :plugins:cycle-detection-plugin:jar
+
+> Task :buildSrc:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :loader:spring-boot-jarmode-tools:processResources
+> Task :loader:spring-boot-jarmode-tools:extractLegalResources
+> Task :loader:spring-boot-jarmode-tools:processTestResources
+> Task :loader:spring-boot-loader:compileJava
+> Task :loader:spring-boot-loader:processResources
+> Task :loader:spring-boot-loader:classes
+> Task :loader:spring-boot-loader:extractLegalResources
+> Task :loader:spring-boot-loader:jar
+> Task :loader:spring-boot-jarmode-tools:compileJava
+> Task :loader:spring-boot-jarmode-tools:classes
+> Task :loader:spring-boot-jarmode-tools:compileTestJava
+> Task :loader:spring-boot-jarmode-tools:jar
+> Task :loader:spring-boot-jarmode-tools:testClasses
+> Task :loader:spring-boot-jarmode-tools:publicCallerClasspath
+
+[Incubating] Problems report is available at: file:///tmp/T05-1id8sluo/.build-fix-kj3jeu/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.7.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 42s
+20 actionable tasks: 20 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.0/userguide/configuration_cache_enabling.html
+T05 fix {'spring-projects/spring-boot#51505.1': {'stdoutBytes': 'eyJpZCI6IkEiLA0KInZlcnNpb24iOjF9DQo=', 'unknown': 'false', 'help': 'false', 'fileExists': 'false', 'matchesArchive': 'true'}, 'spring-projects/spring-boot#51505.2': {'stdoutBytes': 'eyJ2ZXJzaW9uIjoyLCJpZCI6IkIifQ==', 'unknown': 'false', 'help': 'false', 'fileExists': 'false', 'matchesArchive': 'true'}, 'spring-projects/spring-boot#51505.3': {'stdoutBytes': 'VXNhZ2U6CiAgamF2YSAtRGphcm1vZGU9dG9vbHMgLWphciBmaXh0dXJlLmphcgoKQXZhaWxhYmxlIGNvbW1hbmRzOgogIGV4dHJhY3QgICAgICBFeHRyYWN0IHRoZSBjb250ZW50cyBmcm9tIHRoZSBqYXIKICBsaXN0LWxheWVycyAgTGlzdCBsYXllcnMgZnJvbSB0aGUgamFyIHRoYXQgY2FuIGJlIGV4dHJhY3RlZAogIHNib20gICAgICAgICBQcmludCB0aGUgU0JPTSBmcm9tIHRoZSBqYXIKICBoZWxwICAgICAgICAgSGVscCBhYm91dCBhbnkgY29tbWFuZAo=', 'unknown': 'false', 'help': 'true', 'commands': 'extract,list-layers,sbom,help'}, 'spring-projects/spring-boot#51505.4': {'stdoutBytes': '', 'unknown': 'false', 'help': 'false', 'fileExists': 'true', 'fileBytes': 'eyJpZCI6IkEiLA0KInZlcnNpb24iOjF9DQo=', 'matchesArchive': 'true'}, 'spring-projects/spring-boot#51505.5': {'stdoutBytes': '', 'unknown': 'false', 'help': 'false', 'fileExists': 'true', 'fileBytes': 'eyJpZCI6IkEiLA0KInZlcnNpb24iOjF9DQo=', 'matchesArchive': 'true', 'sourceBytesPreserved': 'true', 'bothEntriesReadable': 'true'}}
+Unfinished measurements at parent
