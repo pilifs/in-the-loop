@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "open",
+  "status": "ended",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-11-29T19:37:30.300Z",
-  "duration_seconds": 1217404,
+  "ended": "2026-11-29T19:42:21.460Z",
+  "duration_seconds": 1217695,
   "stats": {
     "turns": 2067,
-    "api_calls": 8739,
-    "tool_calls": 7650,
+    "api_calls": 8752,
+    "tool_calls": 7662,
     "tool_errors": 89,
     "compactions": 20,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 21794,
-      "output_tokens": 3490089,
-      "cache_read_input_tokens": 2814768780,
-      "cache_creation_input_tokens": 12090914
+      "input_tokens": 21820,
+      "output_tokens": 3497558,
+      "cache_read_input_tokens": 2818700421,
+      "cache_creation_input_tokens": 12101218
     }
   },
   "tools": {
-    "Bash": 7300,
+    "Bash": 7312,
     "SendMessage": 155,
     "Edit": 58,
     "ToolSearch": 30,
@@ -49,9 +49,24 @@
     "/tmp/claude-1001/-home-user-code-in-the-loop/6c5c7798-21e3-46a5-b989-5313736bdc7f/scratchpad/r2_smoke.py",
     "/tmp/claude-1001/-home-user-code-in-the-loop/6c5c7798-21e3-46a5-b989-5313736bdc7f/scratchpad/vf-054.md",
     "/tmp/claude-1001/-home-user-code-in-the-loop/6c5c7798-21e3-46a5-b989-5313736bdc7f/scratchpad/where_tracked.py",
-    "llm-dlc/tools/checkpoint.py",
+    "CLAUDE.md",
+    "examples/schema/result.schema.json",
+    "examples/schema/target.schema.json",
+    "examples/tools/scaffold_example.py",
+    "examples/tools/targets/test_acceptance.py",
+    "examples/tools/test_scaffold_example.py",
+    "examples/tools/validate_example.py",
+    "llm-dlc/loops/domain-foundations-strategy.md",
+    "llm-dlc/loops/in-the-loop-blind-caller-and-pr-verification-brief.md",
+    "llm-dlc/operating-notes.md",
+    "llm-dlc/prove-plan.schema.json",
+    "llm-dlc/tools/single_run.py",
     "llm-dlc/tools/sync.py",
-    "llm-dlc/tools/test_checkpoint.py",
+    "llm-dlc/tools/test_brief_run.py",
+    "llm-dlc/tools/test_review.py",
+    "llm-dlc/tools/test_single_run.py",
+    "verification/findings.md",
+    "verification/test_pipeline.py",
     "~/.cache/in-the-loop/r2-originals-setup.md",
     "~/.cache/in-the-loop/tmp/domain-foundations-continue-2.txt",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/brief-generation-flow.md",
@@ -62,27 +77,12 @@
     "~/.claude/projects/-home-user-code-in-the-loop/memory/resume-on-5xx.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/run-7-verdict-test.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/wait-as-background-task.md",
+    "~/code/in-the-loop-checkpoint-review/llm-dlc/tools/checkpoint.py",
+    "~/code/in-the-loop-checkpoint-review/llm-dlc/tools/sync.py",
+    "~/code/in-the-loop-checkpoint-review/llm-dlc/tools/test_checkpoint.py",
     "~/code/in-the-loop-prove-setup/verification/default_tests.py",
     "~/code/in-the-loop-prove-setup/verification/pipeline.py",
     "~/code/in-the-loop-prove-setup/verification/test_default_tests.py",
-    "~/code/in-the-loop/CLAUDE.md",
-    "~/code/in-the-loop/examples/schema/result.schema.json",
-    "~/code/in-the-loop/examples/schema/target.schema.json",
-    "~/code/in-the-loop/examples/tools/scaffold_example.py",
-    "~/code/in-the-loop/examples/tools/targets/test_acceptance.py",
-    "~/code/in-the-loop/examples/tools/test_scaffold_example.py",
-    "~/code/in-the-loop/examples/tools/validate_example.py",
-    "~/code/in-the-loop/llm-dlc/loops/domain-foundations-strategy.md",
-    "~/code/in-the-loop/llm-dlc/loops/in-the-loop-blind-caller-and-pr-verification-brief.md",
-    "~/code/in-the-loop/llm-dlc/operating-notes.md",
-    "~/code/in-the-loop/llm-dlc/prove-plan.schema.json",
-    "~/code/in-the-loop/llm-dlc/tools/single_run.py",
-    "~/code/in-the-loop/llm-dlc/tools/sync.py",
-    "~/code/in-the-loop/llm-dlc/tools/test_brief_run.py",
-    "~/code/in-the-loop/llm-dlc/tools/test_review.py",
-    "~/code/in-the-loop/llm-dlc/tools/test_single_run.py",
-    "~/code/in-the-loop/verification/findings.md",
-    "~/code/in-the-loop/verification/test_pipeline.py",
     "~/code/resume-in-the-loop.sh",
     "~/docs/in-the-loop-remaining-suggestions-2026-11-16.md",
     "~/docs/in-the-loop-test-work-handoff-2026-11-16.md"
@@ -371,24 +371,24 @@
     {
       "index": 20,
       "started": "2026-11-29T15:39:21.966Z",
-      "ended": "2026-11-29T19:37:30.300Z",
+      "ended": "2026-11-29T19:42:21.460Z",
       "turns": 14,
-      "api_calls": 107,
+      "api_calls": 120,
       "usage": {
-        "input_tokens": 248,
-        "output_tokens": 70899,
-        "cache_read_input_tokens": 23303767,
-        "cache_creation_input_tokens": 430818
+        "input_tokens": 274,
+        "output_tokens": 78368,
+        "cache_read_input_tokens": 27235408,
+        "cache_creation_input_tokens": 441122
       },
-      "peak_context_tokens": 297681
+      "peak_context_tokens": 307985
     }
   ],
   "log": {
-    "sha256": "b0fffed88a4285afe49693ed364cdc380ac3339ce3cc4da2d5ecd8cf5f91003c",
-    "bytes": 131518099,
-    "lines": 77514,
-    "gzip_bytes": 20224816,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/b0fffed88a4285afe49693ed364cdc380ac3339ce3cc4da2d5ecd8cf5f91003c.jsonl.gz"
+    "sha256": "3f9d59fa9a4bd8c9f2040de28b2dfe628ca32820b5e3c3f5da1f694be8b3a53d",
+    "bytes": 131820028,
+    "lines": 77628,
+    "gzip_bytes": 20280568,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/3f9d59fa9a4bd8c9f2040de28b2dfe628ca32820b5e3c3f5da1f694be8b3a53d.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -21905,6 +21905,12 @@
       "lines": 2562,
       "gzip_bytes": 1133668,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/3f9b53fde4f762a0e26a15d0969c230c5648eb8a1722c912c0717f83a38a8134.jsonl.gz"
+    },
+    "3f9d59fa9a4bd8c9f2040de28b2dfe628ca32820b5e3c3f5da1f694be8b3a53d": {
+      "bytes": 131820028,
+      "lines": 77628,
+      "gzip_bytes": 20280568,
+      "url": null
     },
     "3f9dabcc6dfba6a68cae927f7225a9831cf2fad7f3c6065d36fb7885eded908e": {
       "bytes": 115544738,
