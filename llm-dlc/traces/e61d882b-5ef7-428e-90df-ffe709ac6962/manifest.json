@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-11-29T14:46:16.033Z",
-  "duration_seconds": 1044513,
+  "ended": "2026-11-29T14:47:30.306Z",
+  "duration_seconds": 1044587,
   "stats": {
     "turns": 387,
-    "api_calls": 3907,
-    "tool_calls": 3427,
+    "api_calls": 3909,
+    "tool_calls": 3428,
     "tool_errors": 30,
     "compactions": 12,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 108749,
-      "output_tokens": 2455685,
-      "cache_read_input_tokens": 1348356043,
-      "cache_creation_input_tokens": 8108468
+      "input_tokens": 108755,
+      "output_tokens": 2456294,
+      "cache_read_input_tokens": 1349680913,
+      "cache_creation_input_tokens": 8110543
     }
   },
   "tools": {
-    "Bash": 3044,
+    "Bash": 3045,
     "SendMessage": 131,
     "Edit": 83,
     "Read": 59,
@@ -288,24 +288,24 @@
     {
       "index": 12,
       "started": "2026-11-28T14:42:05.996Z",
-      "ended": "2026-11-29T14:46:16.033Z",
+      "ended": "2026-11-29T14:47:30.306Z",
       "turns": 33,
-      "api_calls": 511,
+      "api_calls": 513,
       "usage": {
-        "input_tokens": 1206,
-        "output_tokens": 289439,
-        "cache_read_input_tokens": 201686831,
-        "cache_creation_input_tokens": 631857
+        "input_tokens": 1212,
+        "output_tokens": 290048,
+        "cache_read_input_tokens": 203011701,
+        "cache_creation_input_tokens": 633932
       },
-      "peak_context_tokens": 661640
+      "peak_context_tokens": 663715
     }
   ],
   "log": {
-    "sha256": "177a2f4f5a19ac783c8f0e7a10cff906a36a0a1f26db689e7dfd6a6834dec7f0",
-    "bytes": 65354353,
-    "lines": 32112,
-    "gzip_bytes": 10823656,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/177a2f4f5a19ac783c8f0e7a10cff906a36a0a1f26db689e7dfd6a6834dec7f0.jsonl.gz"
+    "sha256": "1b67d5664bdff400dab92044d1d3ff2479b1a922ff05994838a5c799e5e830c5",
+    "bytes": 65372371,
+    "lines": 32130,
+    "gzip_bytes": 10826067,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/1b67d5664bdff400dab92044d1d3ff2479b1a922ff05994838a5c799e5e830c5.jsonl.gz"
   },
   "subagents": [
     {
@@ -17212,6 +17212,14 @@
       "log_sha256": "4b8ccf80601bad9c26f610e0ff6b1b263e7b87bec36f60aee573642bebe9335b"
     },
     {
+      "change_id": "kmqktqnmvzyvnnxqzlnwsxrwylospwzy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin the T01-T10 setup a third time with Gradle this machine holds, after services.gradle.org's checksums were refused (verification pending)",
+      "body": "The second pin job, 20261129-063000-spring-boot-t01-t10-pin-f0f26338, was blocked on Gradle 9.4.0, 9.4.1 and 7.6.1: asking services.gradle.org for each publisher .sha256 came back unauthorized-source, the redirect guard refusing the host it sends on to. Every case's Gradle is now an unpacked distribution already on this machine, pinned by the publisher checksum kept beside it and read by the task as a tree: 9.4.1 from the P batch's cache (T03, T07, and T01 in place of 9.4.0), 9.6.1 and 9.7.0 from the S cache, and 7.6 from the R batch's cache (T08, in place of 7.6.1, with the held zip compared to the tree). case_task.sh takes the tree a step names (CASE_GRADLE) and logs any substitution; make_request.py writes it per case. Three judgment calls are recorded, the two substitutions with rely may-not on the wrapper's own version.\n\nsetup.py check accepts the regenerated request; bash -n passes on case_task.sh. The new pin job is 20261129-063000-spring-boot-t01-t10-pin-6dc1cecb (batch spring-boot-t01-t10-pin).",
+      "log_sha256": "7650a2816fc14d5101e60a028950c05e7de1f41f2bcafbed7cce168e1eed4a14"
+    },
+    {
       "change_id": "xxynozvrtkpyyqqysunrsqxmlrtvqyvq",
       "commit_id": null,
       "immutable": false,
@@ -17225,14 +17233,6 @@
       "immutable": false,
       "summary": "Record the watcher's fourth stop of the T01-T10 setup",
       "body": "The watcher stopped spring-boot-merged-pr-links-t01-t10-brief-setup while its third pin job ran (D004); the pin passed.",
-      "log_sha256": "7650a2816fc14d5101e60a028950c05e7de1f41f2bcafbed7cce168e1eed4a14"
-    },
-    {
-      "change_id": "kmqktqnmvzyvnnxqzlnwsxrwylospwzy",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Pin the T01-T10 setup a third time with Gradle this machine holds, after services.gradle.org's checksums were refused (verification pending)",
-      "body": "The second pin job, 20261129-063000-spring-boot-t01-t10-pin-f0f26338, was blocked on Gradle 9.4.0, 9.4.1 and 7.6.1: asking services.gradle.org for each publisher .sha256 came back unauthorized-source, the redirect guard refusing the host it sends on to. Every case's Gradle is now an unpacked distribution already on this machine, pinned by the publisher checksum kept beside it and read by the task as a tree: 9.4.1 from the P batch's cache (T03, T07, and T01 in place of 9.4.0), 9.6.1 and 9.7.0 from the S cache, and 7.6 from the R batch's cache (T08, in place of 7.6.1, with the held zip compared to the tree). case_task.sh takes the tree a step names (CASE_GRADLE) and logs any substitution; make_request.py writes it per case. Three judgment calls are recorded, the two substitutions with rely may-not on the wrapper's own version.\n\nsetup.py check accepts the regenerated request; bash -n passes on case_task.sh. The new pin job is 20261129-063000-spring-boot-t01-t10-pin-6dc1cecb (batch spring-boot-t01-t10-pin).",
       "log_sha256": "7650a2816fc14d5101e60a028950c05e7de1f41f2bcafbed7cce168e1eed4a14"
     },
     {
@@ -17250,6 +17250,14 @@
       "summary": "Add the T01-T10 setup's two scripts to the script inventory",
       "body": "The setup of the T01-T10 brief added verification/setups/spring-boot-t01-t10/make_request.py and case_task.sh without an inventory row, so test_script_inventory failed on develop (the advisor saw it). The watcher regenerated the inventory with jobs/script_inventory.py --write (125 scripts) and the test passes.",
       "log_sha256": "177a2f4f5a19ac783c8f0e7a10cff906a36a0a1f26db689e7dfd6a6834dec7f0"
+    },
+    {
+      "change_id": "rnvltvwoownrzxlxnuqkvntpxkxysxqq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 10 readiness request(s) (verification pending)",
+      "body": "",
+      "log_sha256": "1b67d5664bdff400dab92044d1d3ff2479b1a922ff05994838a5c799e5e830c5"
     }
   ],
   "logs": {
@@ -17480,6 +17488,12 @@
       "lines": 18545,
       "gzip_bytes": 7159981,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/1a0faa1d7f4e12f7019f830e1cfe8e3028498e6ab621af577a104b6390119cfb.jsonl.gz"
+    },
+    "1b67d5664bdff400dab92044d1d3ff2479b1a922ff05994838a5c799e5e830c5": {
+      "bytes": 65372371,
+      "lines": 32130,
+      "gzip_bytes": 10826067,
+      "url": null
     },
     "1ba24d7b872365f4ffa670c6de24d7d422c677b82d6749d92348b0acad711346": {
       "bytes": 35494831,

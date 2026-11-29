@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261129-144748-resolve-f6c072aecbbf-t06-spring-boot-501",
+  "title": "Resolve readiness f6c072aecbbf: T06 (spring-boot #50194): build core:spring-boot and run the landed test classes, at the fix and at the parent",
+  "description": "Makes the operation in verification/readiness/f6c072aecbbf5f43b8462183f10cdf3c3a6bc96021873b1e700a7d46f310a610.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261129-063000-spring-boot-t01-t10-t06-landed-tests-a6e75f6f.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "f6c072aecbbf5f43b8462183f10cdf3c3a6bc96021873b1e700a7d46f310a610"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261129-063000-spring-boot-t01-t10-t06-landed-tests-a6e75f6f"
+    ],
+    "paths": [
+      "verification/readiness/f6c072aecbbf5f43b8462183f10cdf3c3a6bc96021873b1e700a7d46f310a610.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "T06",
+  "submitted": {
+    "at": "2026-11-29T14:47:48+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run",
+    "phase": "watcher"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "45m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/f6c072aecbbf5f43b8462183f10cdf3c3a6bc96021873b1e700a7d46f310a610.json --receipt verification/readiness/receipts/f6c072aecbbf5f43b8462183f10cdf3c3a6bc96021873b1e700a7d46f310a610.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/f6c072aecbbf5f43b8462183f10cdf3c3a6bc96021873b1e700a7d46f310a610.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
