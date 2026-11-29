@@ -12,26 +12,26 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-29T02:34:15.293Z",
-  "ended": "2026-11-29T03:05:49.418Z",
-  "duration_seconds": 1894,
+  "ended": "2026-11-29T03:23:07.729Z",
+  "duration_seconds": 2932,
   "stats": {
-    "turns": 16,
-    "api_calls": 129,
-    "tool_calls": 135,
+    "turns": 21,
+    "api_calls": 166,
+    "tool_calls": 173,
     "tool_errors": 3,
-    "compactions": 3,
+    "compactions": 4,
     "peak_context_tokens": 207995,
     "usage": {
-      "input_tokens": 264,
-      "output_tokens": 88376,
-      "cache_read_input_tokens": 12686489,
-      "cache_creation_input_tokens": 423329
+      "input_tokens": 340,
+      "output_tokens": 110129,
+      "cache_read_input_tokens": 16349681,
+      "cache_creation_input_tokens": 551651
     }
   },
   "tools": {
-    "Bash": 121,
-    "Edit": 6,
-    "Read": 5,
+    "Bash": 152,
+    "Read": 11,
+    "Edit": 7,
     "Write": 3
   },
   "files_touched": [
@@ -86,24 +86,38 @@
     {
       "index": 3,
       "started": "2026-11-29T02:59:27.143Z",
-      "ended": "2026-11-29T03:05:49.418Z",
+      "ended": "2026-11-29T03:07:11.087Z",
       "turns": 5,
-      "api_calls": 24,
+      "api_calls": 26,
       "usage": {
-        "input_tokens": 50,
-        "output_tokens": 12410,
-        "cache_read_input_tokens": 1811093,
-        "cache_creation_input_tokens": 90134
+        "input_tokens": 54,
+        "output_tokens": 13753,
+        "cache_read_input_tokens": 2019815,
+        "cache_creation_input_tokens": 91993
       },
-      "peak_context_tokens": 103787
+      "peak_context_tokens": 105646
+    },
+    {
+      "index": 4,
+      "started": "2026-11-29T03:07:53.266Z",
+      "ended": "2026-11-29T03:23:07.729Z",
+      "turns": 5,
+      "api_calls": 35,
+      "usage": {
+        "input_tokens": 72,
+        "output_tokens": 20410,
+        "cache_read_input_tokens": 3454470,
+        "cache_creation_input_tokens": 126463
+      },
+      "peak_context_tokens": 140116
     }
   ],
   "log": {
-    "sha256": "e73f976260d0f20ee0d602a1c57621624bd976574435487e45f856fef3b49f63",
-    "bytes": 4115596,
-    "lines": 1232,
-    "gzip_bytes": 867879,
-    "path": "llm-dlc/traces/f4c83eba-3d3a-4a51-b783-084ed5b7e703/logs/e73f976260d0f20ee0d602a1c57621624bd976574435487e45f856fef3b49f63.jsonl.gz"
+    "sha256": "ef519d3e5e51071ae68903ba15f62a18c868c1b3644832a7645916d03afc9d3b",
+    "bytes": 5366188,
+    "lines": 1634,
+    "gzip_bytes": 1102517,
+    "path": "llm-dlc/traces/f4c83eba-3d3a-4a51-b783-084ed5b7e703/logs/ef519d3e5e51071ae68903ba15f62a18c868c1b3644832a7645916d03afc9d3b.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -226,6 +240,78 @@
       "summary": "Fix the preservation setup's task script, which withheld all five landed-test readinesses, and record them as withheld",
       "body": "All five first resolutions of batch preservation-bytecode (20261129-025742-resolve-8f5a7287f6fa, -d9150ed9847a, -99db8b010dd5, -23afc523d7cd, -c6e240858b70) were withheld at the consumer stage as undiagnosed. Both steps of each exited 2 before any build, because verification/setups/preservation-bytecode/case_task.sh did not parse under bash 5.3: the apostrophe in the message of ${PRESERVATION_BASE:?...} on line 21 opened a quote, and bash reported it at line 107. The message is reworded without it. bash -n now passes, and setup.py tasks writes byte-identical operations and manifest, so the five operations keep their keys and are resolved again with `python3 jobs/pipeline.py resolve KEY --again` by whoever keeps the queue. Nothing was fetched for them.\n\nThe judgment is recorded with setup.py judge, the setup page says what happened, and setup.py record --into wrote its Setup record as it stands now (5 asked, 0 ready, 5 withheld). The record is written again once the receipts of the second resolutions are in.",
       "log_sha256": "e73f976260d0f20ee0d602a1c57621624bd976574435487e45f856fef3b49f63"
+    },
+    {
+      "change_id": "ztswozkzwunvozlozlylkxpopzvzwpoz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's fourth stop of preservation's setup run",
+      "body": "The watcher stopped preservation-and-unexamined-bytecode-setup after its agent fixed its task script (D004), so the watcher can land the fix and re-admit the five resolutions.",
+      "log_sha256": "ef519d3e5e51071ae68903ba15f62a18c868c1b3644832a7645916d03afc9d3b"
+    },
+    {
+      "change_id": "nuknqyxulmoylyprrttyqvsznxsmvtrv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run preservation-and-unexamined-bytecode-setup into the line",
+      "body": "The single-agent run preservation-and-unexamined-bytecode-setup (session f4c83eba-3d3a-4a51-b783-084ed5b7e703) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "ef519d3e5e51071ae68903ba15f62a18c868c1b3644832a7645916d03afc9d3b"
+    },
+    {
+      "change_id": "zoulnonpyqrvvzvwzurnvmzrrkunwrsr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Admit preservation's five task resolutions again, now that the task script parses (verification pending)",
+      "body": "Preservation's setup batch had all five resolutions fail in about 2 s on a bash parse error in its own case_task.sh (an apostrophe in a message), with nothing fetched or built. The setup agent fixed the script (xvkzlspw, landed in nuknqyxu) and left the operations unchanged, so the watcher admits the same five keys again with pipeline.py resolve --again: 538, 539, 551, 451, 457. Each committed with its operation, so the job finds what it resolves.",
+      "log_sha256": "ef519d3e5e51071ae68903ba15f62a18c868c1b3644832a7645916d03afc9d3b"
+    },
+    {
+      "change_id": "mnvzysropllnmlrsqvsrywpwptvmumvt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 3 job(s)",
+      "body": "Outputs applied for 2 of the 3 job(s); 1 declared or produced none. 20261129-024500-preservation-bytecod-451-landed-tests-0186f8df: failed: 1 failed, 1 skipped step(s) in 0.2s, peak 17.2 MiB (estimated 30m00s, 6.0 GiB); not fulfilled: required output verification/setups/preservation-bytecode/out/451/landed-tests/tests-fix.json is not there (never-reached) (and 1 more) 20261129-031025-resolve-23afc523d7cd-451-libgdx-7278-int: passed: 1 passed step(s) in 1m05s, peak 1.8 GiB (estimated 30m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261129-031025-resolve-99db8b010dd5-551-fastutil-384-fa: passed: 1 passed step(s) in 1m32s, peak 1.9 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the preservation-and-unexamined-bytecode-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "ef519d3e5e51071ae68903ba15f62a18c868c1b3644832a7645916d03afc9d3b"
+    },
+    {
+      "change_id": "trpuovklxxylvvytlyquouosuunkxkkq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 3 job(s)",
+      "body": "Outputs applied for 1 of the 3 job(s); 2 declared or produced none. 20261129-024500-preservation-bytecod-539-landed-tests-443eaccc: failed: 1 failed, 1 skipped step(s) in 0.2s, peak 17.2 MiB (estimated 20m00s, 4.0 GiB); not fulfilled: required output verification/setups/preservation-bytecode/out/539/landed-tests/tests-fix.json is not there (never-reached) (and 1 more) 20261129-024500-preservation-bytecod-551-landed-tests-4c21c968: failed: 1 failed, 1 skipped step(s) in 0.2s, peak 3.8 MiB (estimated 20m00s, 6.0 GiB); not fulfilled: required output verification/setups/preservation-bytecode/out/551/landed-tests/tests-fix.json is not there (never-reached) (and 1 more) 20261129-031025-resolve-d9150ed9847a-539-commons-collect: passed: 1 passed step(s) in 1m41s, peak 1.1 GiB (estimated 20m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the preservation-and-unexamined-bytecode-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "ef519d3e5e51071ae68903ba15f62a18c868c1b3644832a7645916d03afc9d3b"
+    },
+    {
+      "change_id": "npwwlkyzstrpxoltvnnvykkvtutxopvp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run preservation's 451, 539 and 551 task jobs again on the tree with the fixed task script (verification pending)",
+      "body": "The five task jobs of preservation's setup were submitted at 02:45 on a tree whose case_task.sh did not parse, and a job runs on the tree of its commit, so each failed in 0.2 s although its resolution, admitted after the fix, passed. The watcher resubmits each at d0822b55214c, which holds the fix, with the job's own resources (451: 4 CPU, 6G, 30m; 539: 2 CPU, 4G, 20m; 551: 4 CPU, 6G, 20m). The batch's map follows them. 457 and 538 wait on their resolutions and are resubmitted the same way when they fail.",
+      "log_sha256": "ef519d3e5e51071ae68903ba15f62a18c868c1b3644832a7645916d03afc9d3b"
+    },
+    {
+      "change_id": "unqrsplxrwsrvskwutvurvnnokkpxoto",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261129-031532-451-landed-tests-on-the-prepared-inputs: failed: 1 failed, 1 skipped step(s) in 19.3s, peak 1.3 GiB (estimated 30m00s, 6.0 GiB); 1 output file(s) changed; not fulfilled: 0 test(s) executed, and the step promised at least 12 (no file matches reports/**/TEST-*.xml, and the log has no test summary of cargo, unittest, pytest, Maven or Gradle) (and 2 more) Collected by the watcher of the preservation-and-unexamined-bytecode-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "ef519d3e5e51071ae68903ba15f62a18c868c1b3644832a7645916d03afc9d3b"
+    },
+    {
+      "change_id": "nprlvqysowtrpkolsqzswvsssnmzzqpp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 0 of the 2 job(s); 2 kept under outputs/, not applied (the job didn't pass). 20261129-031533-539-landed-tests-on-the-prepared-inputs: failed: 1 failed, 1 skipped step(s) in 35.1s, peak 1.1 GiB (estimated 20m00s, 4.0 GiB); 1 output file(s) changed; not fulfilled: 33 test(s) executed, and the step promised at least 60 (read from log: maven surefire) (and 2 more) 20261129-031533-551-landed-tests-on-the-prepared-inputs: failed: 1 failed, 1 skipped step(s) in 46.1s, peak 1.8 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed; not fulfilled: 0 test(s) executed, and the step promised at least 10 (no file matches reports/**/TEST-*.xml, and the log has no test summary of cargo, unittest, pytest, Maven or Gradle) (and 2 more) Collected by the watcher of the preservation-and-unexamined-bytecode-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "ef519d3e5e51071ae68903ba15f62a18c868c1b3644832a7645916d03afc9d3b"
+    },
+    {
+      "change_id": "mnxwsmqxxqqsusmnontmoynnmozoxxpk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give preservation's landed-test tasks jobs that hold each side to its own tests, and declare 538's third failing name (verification pending)",
+      "body": "The second resolutions of preservation-bytecode made 539, 551, 451 and 457 ready at tests-run (receipts d9150ed9847a, 99db8b010dd5, 23afc523d7cd, c6e240858b70: 66, 10, 12 and 24 tests from JUnit XML reports, the named failures alone failing on the parent). Their task jobs still failed, because the job setup.py writes by default gives each step the task's whole test promise, so the fix step alone was held to both sides' total and to the parent's failures, and it looked for reports at the root of the checkout rather than in the task's output folder. Each task now has a consumer (a request key that is not part of the operation, so the four receipts stand) with each side held to half the task's minimum, the named failures on the parent alone, the reports read in the task's output folder, and the parent run even when the fix fails.\n\n538's second resolution (8f5a7287f6fa) ran both sides offline, 241,388 tests with the fix side clean, and was withheld as tests-not-as-declared. It failed the same 15 tests on the parent as the R01 setup did, but three are the updateValue assertion under the name unit-tests-java8 gives it (MutableMapIterable_updateValue), which the declared names did not match. Declaring it gives 538 a new operation, ce4c8ba9c42e, which the queue resolves as a new one. Both decisions are recorded with setup.py judge, and setup.py record --into rewrote the setup page's record: 5 asked, 4 ready, 1 (538) not resolved yet. setup.py check passes on the request, and setup.py tasks left the other four keys unchanged.",
+      "log_sha256": "ef519d3e5e51071ae68903ba15f62a18c868c1b3644832a7645916d03afc9d3b"
     }
   ],
   "logs": {
@@ -263,6 +349,12 @@
       "bytes": 4115596,
       "lines": 1232,
       "gzip_bytes": 867879,
+      "url": null
+    },
+    "ef519d3e5e51071ae68903ba15f62a18c868c1b3644832a7645916d03afc9d3b": {
+      "bytes": 5366188,
+      "lines": 1634,
+      "gzip_bytes": 1102517,
       "url": null
     },
     "f221b6d2a6e68ce1402a4e88026ceeffc25924e24e06eae360fef21bcd463201": {

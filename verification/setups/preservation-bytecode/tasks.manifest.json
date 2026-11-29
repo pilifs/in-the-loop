@@ -19,11 +19,11 @@
       "override": {
         "title": "538: landed-tests on the prepared inputs",
         "case": "538",
-        "description": "A task of the setup preservation-bytecode (request verification/setups/preservation-bytecode/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/8f5a7287f6faf393131c95cbab17f71c216fd03b9dcd35713046ce6a2dc4503b.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "description": "A task of the setup preservation-bytecode (request verification/setups/preservation-bytecode/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/ce4c8ba9c42efcebdfe94f37021f85f0244add759dd0e5cc7ae9138e2e9196fa.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
         "purpose": "test",
         "needs": [
           {
-            "readiness": "8f5a7287f6faf393131c95cbab17f71c216fd03b9dcd35713046ce6a2dc4503b"
+            "readiness": "ce4c8ba9c42efcebdfe94f37021f85f0244add759dd0e5cc7ae9138e2e9196fa"
           }
         ],
         "environment": {
@@ -37,13 +37,9 @@
             "promises": {
               "tests": {
                 "reports": [
-                  "reports/**/TEST-*.xml"
+                  "verification/setups/preservation-bytecode/out/538/landed-tests/reports/fix/**/TEST-*.xml"
                 ],
-                "min": 1000,
-                "failing": [
-                  "updateValue",
-                  "updateValueWith"
-                ]
+                "min": 500
               }
             }
           },
@@ -54,12 +50,13 @@
             "promises": {
               "tests": {
                 "reports": [
-                  "reports/**/TEST-*.xml"
+                  "verification/setups/preservation-bytecode/out/538/landed-tests/reports/parent/**/TEST-*.xml"
                 ],
-                "min": 1000,
+                "min": 500,
                 "failing": [
                   "updateValue",
-                  "updateValueWith"
+                  "updateValueWith",
+                  "MutableMapIterable_updateValue"
                 ]
               }
             }
@@ -75,7 +72,8 @@
           "duration": "60m"
         },
         "requires": [],
-        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+        "stopOnFailure": false,
+        "expected": "each side runs with no network on the prepared inputs: the fix's landed tests pass at the fix, and on the parent the failures are those the task names"
       }
     },
     {
@@ -101,12 +99,9 @@
             "promises": {
               "tests": {
                 "reports": [
-                  "reports/**/TEST-*.xml"
+                  "verification/setups/preservation-bytecode/out/539/landed-tests/reports/fix/**/TEST-*.xml"
                 ],
-                "min": 60,
-                "failing": [
-                  "testFailedUniqueAddDoesNotPolluteDecoratedCollection"
-                ]
+                "min": 30
               }
             }
           },
@@ -117,9 +112,9 @@
             "promises": {
               "tests": {
                 "reports": [
-                  "reports/**/TEST-*.xml"
+                  "verification/setups/preservation-bytecode/out/539/landed-tests/reports/parent/**/TEST-*.xml"
                 ],
-                "min": 60,
+                "min": 30,
                 "failing": [
                   "testFailedUniqueAddDoesNotPolluteDecoratedCollection"
                 ]
@@ -137,7 +132,8 @@
           "duration": "20m"
         },
         "requires": [],
-        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+        "stopOnFailure": false,
+        "expected": "each side runs with no network on the prepared inputs: the fix's landed tests pass at the fix, and on the parent the failures are those the task names"
       }
     },
     {
@@ -163,12 +159,9 @@
             "promises": {
               "tests": {
                 "reports": [
-                  "reports/**/TEST-*.xml"
+                  "verification/setups/preservation-bytecode/out/551/landed-tests/reports/fix/**/TEST-*.xml"
                 ],
-                "min": 10,
-                "failing": [
-                  "bugWriteArray0"
-                ]
+                "min": 5
               }
             }
           },
@@ -179,9 +172,9 @@
             "promises": {
               "tests": {
                 "reports": [
-                  "reports/**/TEST-*.xml"
+                  "verification/setups/preservation-bytecode/out/551/landed-tests/reports/parent/**/TEST-*.xml"
                 ],
-                "min": 10,
+                "min": 5,
                 "failing": [
                   "bugWriteArray0"
                 ]
@@ -199,7 +192,8 @@
           "duration": "20m"
         },
         "requires": [],
-        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+        "stopOnFailure": false,
+        "expected": "each side runs with no network on the prepared inputs: the fix's landed tests pass at the fix, and on the parent the failures are those the task names"
       }
     },
     {
@@ -225,12 +219,9 @@
             "promises": {
               "tests": {
                 "reports": [
-                  "reports/**/TEST-*.xml"
+                  "verification/setups/preservation-bytecode/out/451/landed-tests/reports/fix/**/TEST-*.xml"
                 ],
-                "min": 12,
-                "failing": [
-                  "testIntersectPolygons"
-                ]
+                "min": 6
               }
             }
           },
@@ -241,9 +232,9 @@
             "promises": {
               "tests": {
                 "reports": [
-                  "reports/**/TEST-*.xml"
+                  "verification/setups/preservation-bytecode/out/451/landed-tests/reports/parent/**/TEST-*.xml"
                 ],
-                "min": 12,
+                "min": 6,
                 "failing": [
                   "testIntersectPolygons"
                 ]
@@ -261,7 +252,8 @@
           "duration": "30m"
         },
         "requires": [],
-        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+        "stopOnFailure": false,
+        "expected": "each side runs with no network on the prepared inputs: the fix's landed tests pass at the fix, and on the parent the failures are those the task names"
       }
     },
     {
@@ -287,12 +279,9 @@
             "promises": {
               "tests": {
                 "reports": [
-                  "reports/**/TEST-*.xml"
+                  "verification/setups/preservation-bytecode/out/457/landed-tests/reports/fix/**/TEST-*.xml"
                 ],
-                "min": 20,
-                "failing": [
-                  "mySQLMaxValueIncrementerWithCommitFailure()"
-                ]
+                "min": 10
               }
             }
           },
@@ -303,9 +292,9 @@
             "promises": {
               "tests": {
                 "reports": [
-                  "reports/**/TEST-*.xml"
+                  "verification/setups/preservation-bytecode/out/457/landed-tests/reports/parent/**/TEST-*.xml"
                 ],
-                "min": 20,
+                "min": 10,
                 "failing": [
                   "mySQLMaxValueIncrementerWithCommitFailure()"
                 ]
@@ -323,7 +312,8 @@
           "duration": "45m"
         },
         "requires": [],
-        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+        "stopOnFailure": false,
+        "expected": "each side runs with no network on the prepared inputs: the fix's landed tests pass at the fix, and on the parent the failures are those the task names"
       }
     }
   ]
