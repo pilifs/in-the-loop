@@ -9,7 +9,8 @@ HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[1]
 PREFIXES=("20261129-035222-read-durable","20261129-035222-replay-retrofit","20261129-041249-check-all",
           "20261129-041302-repeat-public-wire","20261129-042341-independently","20261129-042341-run-exceptional",
-          "20261129-044357-check-preservation","20261129-045105-select-external")
+          "20261129-044357-check-preservation","20261129-045105-select-external",
+          "20261129-052436-verify-live-preservation")
 
 
 def git(repo,*args):
@@ -42,7 +43,8 @@ def collect(repo,extra,retain=False):
             if len(content)!=output["bytes"] or sha(content)!=output["sha256"]:
                 raise ValueError("original output differs from its receipt")
             row["outputs"].append({k:output[k] for k in ("path","bytes","sha256")})
-            if retain and output["path"] in ("verification/preservation/release-gate.json","verification/preservation/external-live.json"):
+            if retain and output["path"] in ("verification/preservation/release-gate.json","verification/preservation/external-live.json",
+                                             "verification/preservation/review-follow-up.json"):
                 file=ROOT/output["path"]
                 if file.is_file() and file.read_bytes()!=content:
                     raise ValueError("the retained result already has different bytes")
@@ -67,7 +69,7 @@ def collect(repo,extra,retain=False):
 if __name__=="__main__":
     ap=argparse.ArgumentParser()
     ap.add_argument("--collector",type=Path,required=True)
-    ap.add_argument("--retain",action="store_true",help="retain the two small final evidence outputs once verified")
+    ap.add_argument("--retain",action="store_true",help="retain the final release evidence files after verifying their digests")
     ap.add_argument("--extra",action="append",default=[])
     ap.add_argument("--output",type=Path)
     args=ap.parse_args()
