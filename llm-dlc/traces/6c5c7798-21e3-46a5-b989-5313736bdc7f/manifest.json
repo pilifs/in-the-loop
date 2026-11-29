@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-11-29T21:18:14.796Z",
-  "duration_seconds": 1223448,
+  "ended": "2026-11-29T21:20:37.901Z",
+  "duration_seconds": 1223591,
   "stats": {
     "turns": 2090,
-    "api_calls": 8847,
-    "tool_calls": 7740,
+    "api_calls": 8849,
+    "tool_calls": 7741,
     "tool_errors": 91,
     "compactions": 20,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 22060,
-      "output_tokens": 3539285,
-      "cache_read_input_tokens": 2852119791,
-      "cache_creation_input_tokens": 12178117
+      "input_tokens": 22066,
+      "output_tokens": 3540191,
+      "cache_read_input_tokens": 2852891385,
+      "cache_creation_input_tokens": 12180731
     }
   },
   "tools": {
-    "Bash": 7388,
+    "Bash": 7389,
     "SendMessage": 156,
     "Edit": 59,
     "ToolSearch": 30,
@@ -371,24 +371,24 @@
     {
       "index": 20,
       "started": "2026-11-29T15:39:21.966Z",
-      "ended": "2026-11-29T21:18:14.796Z",
+      "ended": "2026-11-29T21:20:37.901Z",
       "turns": 37,
-      "api_calls": 215,
+      "api_calls": 217,
       "usage": {
-        "input_tokens": 514,
-        "output_tokens": 120095,
-        "cache_read_input_tokens": 60654778,
-        "cache_creation_input_tokens": 518021
+        "input_tokens": 520,
+        "output_tokens": 121001,
+        "cache_read_input_tokens": 61426372,
+        "cache_creation_input_tokens": 520635
       },
-      "peak_context_tokens": 384884
+      "peak_context_tokens": 387498
     }
   ],
   "log": {
-    "sha256": "a7c1e894cf480f84c8ef0ce3613aba4bd4bf1e5294c12f0ec488e7b5c09aa231",
-    "bytes": 133206557,
-    "lines": 78517,
-    "gzip_bytes": 20477400,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/a7c1e894cf480f84c8ef0ce3613aba4bd4bf1e5294c12f0ec488e7b5c09aa231.jsonl.gz"
+    "sha256": "21422a874d60a2c0a936e90a81be609da8eb8ce4fe6ed7903cb6ab6d1f6bf141",
+    "bytes": 133289515,
+    "lines": 78551,
+    "gzip_bytes": 20494706,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/21422a874d60a2c0a936e90a81be609da8eb8ce4fe6ed7903cb6ab6d1f6bf141.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -20191,6 +20191,14 @@
       "summary": "Record VF-090, two door gaps an older Gradle build meets, and name it in queued brief 35",
       "body": "The T01-T10 setup agent flagged two gaps for the owner of jobs/readiness.py while resolving T08 (Spring Boot #34958, Gradle 7.6.1). (1) The door answers a version-list request from the first repository that has one, and when that is a partial local mirror it hides versions a range needs. json-smart [1.3.3,2.4.8] found none, and the case was worked round with its own repository order, Maven Central first (J20). (2) The door's init script, named with -I, does not reach buildSrc before Gradle 8, so buildSrc never asked the door for its plugin. That was worked round by laying the script in the Gradle home's init.d/ (J14, J19). The user asked for a finding for an upcoming workflow brief: VF-090 states both, what fixing them in readiness.py takes, and when it closes. Brief 35 (the Proof Workflow) gains one sentence in its project-knowledge section: a workaround that only fixes how the door serves a build is shared product work for jobs/readiness.py, not project knowledge, citing VF-090. The analysis-folder original was edited identically. Text only: no test reads these files.",
       "log_sha256": "a7c1e894cf480f84c8ef0ce3613aba4bd4bf1e5294c12f0ec488e7b5c09aa231"
+    },
+    {
+      "change_id": "uqwksvwnozkknlnznkupoynztlsolqku",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261129-211414-resolve-3060f30da933-t08-spring-boot-349: passed: 1 passed step(s) in 14m35s, peak 6.8 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "21422a874d60a2c0a936e90a81be609da8eb8ce4fe6ed7903cb6ab6d1f6bf141"
     }
   ],
   "logs": {
@@ -21281,6 +21289,12 @@
       "lines": 46840,
       "gzip_bytes": 13310764,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/21343b85e4e0c254f2306bf7273631c2651e121e819c2f69c4c4b58258a15a74.jsonl.gz"
+    },
+    "21422a874d60a2c0a936e90a81be609da8eb8ce4fe6ed7903cb6ab6d1f6bf141": {
+      "bytes": 133289515,
+      "lines": 78551,
+      "gzip_bytes": 20494706,
+      "url": null
     },
     "21ff530481544926162ea5e344990af9454405ad83ad6ddca717d46e3dceb5c0": {
       "bytes": 92093191,
