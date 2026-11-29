@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "open",
+  "status": "ended",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,20 +12,20 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-11-29T20:47:25.110Z",
-  "duration_seconds": 1221598,
+  "ended": "2026-11-29T20:49:05.932Z",
+  "duration_seconds": 1221699,
   "stats": {
     "turns": 2085,
-    "api_calls": 8830,
+    "api_calls": 8831,
     "tool_calls": 7725,
     "tool_errors": 91,
     "compactions": 20,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 22016,
-      "output_tokens": 3532308,
-      "cache_read_input_tokens": 2845683151,
-      "cache_creation_input_tokens": 12165387
+      "input_tokens": 22018,
+      "output_tokens": 3532450,
+      "cache_read_input_tokens": 2846055303,
+      "cache_creation_input_tokens": 12166749
     }
   },
   "tools": {
@@ -371,24 +371,24 @@
     {
       "index": 20,
       "started": "2026-11-29T15:39:21.966Z",
-      "ended": "2026-11-29T20:47:25.110Z",
+      "ended": "2026-11-29T20:49:05.932Z",
       "turns": 32,
-      "api_calls": 198,
+      "api_calls": 199,
       "usage": {
-        "input_tokens": 470,
-        "output_tokens": 113118,
-        "cache_read_input_tokens": 54218138,
-        "cache_creation_input_tokens": 505291
+        "input_tokens": 472,
+        "output_tokens": 113260,
+        "cache_read_input_tokens": 54590290,
+        "cache_creation_input_tokens": 506653
       },
-      "peak_context_tokens": 372154
+      "peak_context_tokens": 373516
     }
   ],
   "log": {
-    "sha256": "fb7e810904d96200c7932b31c5a08d153343710aa3a2b1b51af32aa8d176f1c5",
-    "bytes": 132941185,
-    "lines": 78349,
-    "gzip_bytes": 20437398,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/fb7e810904d96200c7932b31c5a08d153343710aa3a2b1b51af32aa8d176f1c5.jsonl.gz"
+    "sha256": "e48671023bbed177f81d1cc25d8e0969bdd52a47301b669c95bd509750f30341",
+    "bytes": 133013063,
+    "lines": 78364,
+    "gzip_bytes": 20454604,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/e48671023bbed177f81d1cc25d8e0969bdd52a47301b669c95bd509750f30341.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -20143,6 +20143,14 @@
       "summary": "Admit T08's resolution again on the line that holds its buildSrc fix (verification pending)",
       "body": "The resolution of operation 87f8abf9ac95 was admitted at npwvsunw before the setup's rywxstup landed, so it ran without case_task.sh's CASE_BUILDSRC_CHECKS_OFF and failed in 27 s (VF-089). With rywxstup landed, the watcher admits it again, committed with its operation on this line.",
       "log_sha256": "fb7e810904d96200c7932b31c5a08d153343710aa3a2b1b51af32aa8d176f1c5"
+    },
+    {
+      "change_id": "pnwqkylwovpvsrovpyqtvlpovnskyqnr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261129-204833-resolve-87f8abf9ac95-t08-spring-boot-349: failed: 1 failed step(s) in 18m07s, peak 5.8 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "e48671023bbed177f81d1cc25d8e0969bdd52a47301b669c95bd509750f30341"
     }
   ],
   "logs": {
@@ -26911,6 +26919,12 @@
       "lines": 26783,
       "gzip_bytes": 8653985,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/e47db919c58fa7c3590b791eb133ce80ea37a81708a40f1038618b1c5fb49587.jsonl.gz"
+    },
+    "e48671023bbed177f81d1cc25d8e0969bdd52a47301b669c95bd509750f30341": {
+      "bytes": 133013063,
+      "lines": 78364,
+      "gzip_bytes": 20454604,
+      "url": null
     },
     "e4877d170740bd14237e631820a022b7e08f52ea866e8cb319699f94ea67134d": {
       "bytes": 87823934,
