@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261129-031025-resolve-99db8b010dd5-551-fastutil-384-fa",
+  "title": "Resolve readiness 99db8b010dd5: 551 (fastutil #384): FastByteArrayOutputStreamTest at the fix, and the fix's test file on the parent",
+  "description": "Makes the operation in verification/readiness/99db8b010dd5c6b44f2c6465cb7c9afb3c43cca19872c5f9bac8bc8304b1da0e.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261129-024500-preservation-bytecod-551-landed-tests-4c21c968.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "99db8b010dd5c6b44f2c6465cb7c9afb3c43cca19872c5f9bac8bc8304b1da0e"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261129-024500-preservation-bytecod-551-landed-tests-4c21c968"
+    ],
+    "paths": [
+      "verification/readiness/99db8b010dd5c6b44f2c6465cb7c9afb3c43cca19872c5f9bac8bc8304b1da0e.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "551",
+  "submitted": {
+    "at": "2026-11-29T03:10:25+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "phase": "watcher"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/99db8b010dd5c6b44f2c6465cb7c9afb3c43cca19872c5f9bac8bc8304b1da0e.json --receipt verification/readiness/receipts/99db8b010dd5c6b44f2c6465cb7c9afb3c43cca19872c5f9bac8bc8304b1da0e.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/99db8b010dd5c6b44f2c6465cb7c9afb3c43cca19872c5f9bac8bc8304b1da0e.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
