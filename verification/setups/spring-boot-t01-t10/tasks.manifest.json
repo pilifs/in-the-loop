@@ -1,0 +1,598 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "spring-boot-t01-t10",
+  "title": "Setup for the Spring Boot T01-T10 brief: both pins of its ten merged pull requests, built, with their landed tests run at the fix, at the parent, and laid over the parent",
+  "created": "2026-11-29T06:30:00+00:00",
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md (Claude Opus 5.5), following the /run-setup skill's steps"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "spring-boot-t01-t10"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "T01-landed-tests",
+      "override": {
+        "title": "T01: landed-tests on the prepared inputs",
+        "case": "T01",
+        "description": "A task of the setup spring-boot-t01-t10 (request verification/setups/spring-boot-t01-t10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/124e28c8381730637702640c9e9c37d3f7a3c6c2afcdcfcf34fe97a496aaf6ce.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "124e28c8381730637702640c9e9c37d3f7a3c6c2afcdcfcf34fe97a496aaf6ce"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=bf1b0f6e32a91f2e56c8f6ea6a8aabae0bfe889a CASE_PARENT=bd663c155165ee58550ce67c93d1cff287a712a5 CASE_GRADLE=\"$HOME/.cache/in-the-loop/spring-pr-links-p01-p30/tools/gradle-9.4.1\" bash verification/setups/spring-boot-t01-t10/case_task.sh T01 fix verification/setups/spring-boot-t01-t10/out/T01/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/spring-boot-t01-t10/out/T01/landed-tests/reports/fix/**/*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=bf1b0f6e32a91f2e56c8f6ea6a8aabae0bfe889a CASE_PARENT=bd663c155165ee58550ce67c93d1cff287a712a5 CASE_GRADLE=\"$HOME/.cache/in-the-loop/spring-pr-links-p01-p30/tools/gradle-9.4.1\" bash verification/setups/spring-boot-t01-t10/case_task.sh T01 parent verification/setups/spring-boot-t01-t10/out/T01/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=bf1b0f6e32a91f2e56c8f6ea6a8aabae0bfe889a CASE_PARENT=bd663c155165ee58550ce67c93d1cff287a712a5 CASE_GRADLE=\"$HOME/.cache/in-the-loop/spring-pr-links-p01-p30/tools/gradle-9.4.1\" bash verification/setups/spring-boot-t01-t10/case_task.sh T01 transplant verification/setups/spring-boot-t01-t10/out/T01/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/spring-boot-t01-t10/out/T01/landed-tests/tests-fix.json",
+          "verification/setups/spring-boot-t01-t10/out/T01/landed-tests/tests-parent.json",
+          {
+            "path": "verification/setups/spring-boot-t01-t10/out/T01/landed-tests/tests-transplant.json",
+            "required": false
+          }
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "8G",
+          "duration": "45m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "fix and parent build and run their landed tests with no network on the prepared inputs; the landed tests laid over the parent fail or do not compile"
+      }
+    },
+    {
+      "row": "T02-landed-tests",
+      "override": {
+        "title": "T02: landed-tests on the prepared inputs",
+        "case": "T02",
+        "description": "A task of the setup spring-boot-t01-t10 (request verification/setups/spring-boot-t01-t10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/f8edd86766f3eacf9a8fd1fd427c17a9f4790a71927e6d7ca99b946a0a0e0d36.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "f8edd86766f3eacf9a8fd1fd427c17a9f4790a71927e6d7ca99b946a0a0e0d36"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=39bc9e91db80fe14e0f3160a730fc68b69fd974b CASE_PARENT=e7741bf1522ee61298b28d9214cbc38a0a168956 bash verification/setups/spring-boot-t01-t10/case_task.sh T02 fix verification/setups/spring-boot-t01-t10/out/T02/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/spring-boot-t01-t10/out/T02/landed-tests/reports/fix/**/*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=39bc9e91db80fe14e0f3160a730fc68b69fd974b CASE_PARENT=e7741bf1522ee61298b28d9214cbc38a0a168956 bash verification/setups/spring-boot-t01-t10/case_task.sh T02 parent verification/setups/spring-boot-t01-t10/out/T02/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=39bc9e91db80fe14e0f3160a730fc68b69fd974b CASE_PARENT=e7741bf1522ee61298b28d9214cbc38a0a168956 bash verification/setups/spring-boot-t01-t10/case_task.sh T02 transplant verification/setups/spring-boot-t01-t10/out/T02/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/spring-boot-t01-t10/out/T02/landed-tests/tests-fix.json",
+          "verification/setups/spring-boot-t01-t10/out/T02/landed-tests/tests-parent.json",
+          {
+            "path": "verification/setups/spring-boot-t01-t10/out/T02/landed-tests/tests-transplant.json",
+            "required": false
+          }
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "8G",
+          "duration": "45m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "fix and parent build and run their landed tests with no network on the prepared inputs; the landed tests laid over the parent fail or do not compile"
+      }
+    },
+    {
+      "row": "T03-landed-tests",
+      "override": {
+        "title": "T03: landed-tests on the prepared inputs",
+        "case": "T03",
+        "description": "A task of the setup spring-boot-t01-t10 (request verification/setups/spring-boot-t01-t10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/2a9c3460984bce2765af99c830bacd046525330696d965b06fa85232aa131ca4.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "2a9c3460984bce2765af99c830bacd046525330696d965b06fa85232aa131ca4"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=e328ca98c0ece764a30123891094ec5a6fb0e348 CASE_PARENT=c44336780d964f2ba03dc6b97f5e866970232891 CASE_GRADLE=\"$HOME/.cache/in-the-loop/spring-pr-links-p01-p30/tools/gradle-9.4.1\" bash verification/setups/spring-boot-t01-t10/case_task.sh T03 fix verification/setups/spring-boot-t01-t10/out/T03/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/spring-boot-t01-t10/out/T03/landed-tests/reports/fix/**/*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=e328ca98c0ece764a30123891094ec5a6fb0e348 CASE_PARENT=c44336780d964f2ba03dc6b97f5e866970232891 CASE_GRADLE=\"$HOME/.cache/in-the-loop/spring-pr-links-p01-p30/tools/gradle-9.4.1\" bash verification/setups/spring-boot-t01-t10/case_task.sh T03 parent verification/setups/spring-boot-t01-t10/out/T03/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=e328ca98c0ece764a30123891094ec5a6fb0e348 CASE_PARENT=c44336780d964f2ba03dc6b97f5e866970232891 CASE_GRADLE=\"$HOME/.cache/in-the-loop/spring-pr-links-p01-p30/tools/gradle-9.4.1\" bash verification/setups/spring-boot-t01-t10/case_task.sh T03 transplant verification/setups/spring-boot-t01-t10/out/T03/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/spring-boot-t01-t10/out/T03/landed-tests/tests-fix.json",
+          "verification/setups/spring-boot-t01-t10/out/T03/landed-tests/tests-parent.json",
+          {
+            "path": "verification/setups/spring-boot-t01-t10/out/T03/landed-tests/tests-transplant.json",
+            "required": false
+          }
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "8G",
+          "duration": "45m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "fix and parent build and run their landed tests with no network on the prepared inputs; the landed tests laid over the parent fail or do not compile"
+      }
+    },
+    {
+      "row": "T04-landed-tests",
+      "override": {
+        "title": "T04: landed-tests on the prepared inputs",
+        "case": "T04",
+        "description": "A task of the setup spring-boot-t01-t10 (request verification/setups/spring-boot-t01-t10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/7c90bd1e6c488438d6d93cd100974bb85e9dd44eea8411026a1c91ab955c4a45.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "7c90bd1e6c488438d6d93cd100974bb85e9dd44eea8411026a1c91ab955c4a45"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=1dab448cc973b36e53ea967a735e60cf40ba71a6 CASE_PARENT=924d10733e3c084ff0b7c97856d20d1259415ae8 bash verification/setups/spring-boot-t01-t10/case_task.sh T04 fix verification/setups/spring-boot-t01-t10/out/T04/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/spring-boot-t01-t10/out/T04/landed-tests/reports/fix/**/*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=1dab448cc973b36e53ea967a735e60cf40ba71a6 CASE_PARENT=924d10733e3c084ff0b7c97856d20d1259415ae8 bash verification/setups/spring-boot-t01-t10/case_task.sh T04 parent verification/setups/spring-boot-t01-t10/out/T04/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=1dab448cc973b36e53ea967a735e60cf40ba71a6 CASE_PARENT=924d10733e3c084ff0b7c97856d20d1259415ae8 bash verification/setups/spring-boot-t01-t10/case_task.sh T04 transplant verification/setups/spring-boot-t01-t10/out/T04/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/spring-boot-t01-t10/out/T04/landed-tests/tests-fix.json",
+          "verification/setups/spring-boot-t01-t10/out/T04/landed-tests/tests-parent.json",
+          {
+            "path": "verification/setups/spring-boot-t01-t10/out/T04/landed-tests/tests-transplant.json",
+            "required": false
+          }
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "8G",
+          "duration": "45m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "fix and parent build and run their landed tests with no network on the prepared inputs; the landed tests laid over the parent fail or do not compile"
+      }
+    },
+    {
+      "row": "T05-landed-tests",
+      "override": {
+        "title": "T05: landed-tests on the prepared inputs",
+        "case": "T05",
+        "description": "A task of the setup spring-boot-t01-t10 (request verification/setups/spring-boot-t01-t10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/1e015abb7d98c48c8e02f8d564a34ee0703f1d88d1c92815e40844c215137625.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "1e015abb7d98c48c8e02f8d564a34ee0703f1d88d1c92815e40844c215137625"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=87cacdaabd38be0b8c0bc4a9809fbea35c9e48f8 CASE_PARENT=a2869a0c6b38b37bc15a84a2388013ef68599986 bash verification/setups/spring-boot-t01-t10/case_task.sh T05 fix verification/setups/spring-boot-t01-t10/out/T05/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/spring-boot-t01-t10/out/T05/landed-tests/reports/fix/**/*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=87cacdaabd38be0b8c0bc4a9809fbea35c9e48f8 CASE_PARENT=a2869a0c6b38b37bc15a84a2388013ef68599986 bash verification/setups/spring-boot-t01-t10/case_task.sh T05 parent verification/setups/spring-boot-t01-t10/out/T05/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=87cacdaabd38be0b8c0bc4a9809fbea35c9e48f8 CASE_PARENT=a2869a0c6b38b37bc15a84a2388013ef68599986 bash verification/setups/spring-boot-t01-t10/case_task.sh T05 transplant verification/setups/spring-boot-t01-t10/out/T05/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/spring-boot-t01-t10/out/T05/landed-tests/tests-fix.json",
+          "verification/setups/spring-boot-t01-t10/out/T05/landed-tests/tests-parent.json",
+          {
+            "path": "verification/setups/spring-boot-t01-t10/out/T05/landed-tests/tests-transplant.json",
+            "required": false
+          }
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "8G",
+          "duration": "45m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "fix and parent build and run their landed tests with no network on the prepared inputs; the landed tests laid over the parent fail or do not compile"
+      }
+    },
+    {
+      "row": "T06-landed-tests",
+      "override": {
+        "title": "T06: landed-tests on the prepared inputs",
+        "case": "T06",
+        "description": "A task of the setup spring-boot-t01-t10 (request verification/setups/spring-boot-t01-t10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/f6c072aecbbf5f43b8462183f10cdf3c3a6bc96021873b1e700a7d46f310a610.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "f6c072aecbbf5f43b8462183f10cdf3c3a6bc96021873b1e700a7d46f310a610"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=6644a6cbff48265ecf8d25ca10b87d8b3e013e5c CASE_PARENT=6d28fc10f9386a039d6dbfe14ba8a240456abd93 bash verification/setups/spring-boot-t01-t10/case_task.sh T06 fix verification/setups/spring-boot-t01-t10/out/T06/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/spring-boot-t01-t10/out/T06/landed-tests/reports/fix/**/*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=6644a6cbff48265ecf8d25ca10b87d8b3e013e5c CASE_PARENT=6d28fc10f9386a039d6dbfe14ba8a240456abd93 bash verification/setups/spring-boot-t01-t10/case_task.sh T06 parent verification/setups/spring-boot-t01-t10/out/T06/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=6644a6cbff48265ecf8d25ca10b87d8b3e013e5c CASE_PARENT=6d28fc10f9386a039d6dbfe14ba8a240456abd93 bash verification/setups/spring-boot-t01-t10/case_task.sh T06 transplant verification/setups/spring-boot-t01-t10/out/T06/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/spring-boot-t01-t10/out/T06/landed-tests/tests-fix.json",
+          "verification/setups/spring-boot-t01-t10/out/T06/landed-tests/tests-parent.json",
+          {
+            "path": "verification/setups/spring-boot-t01-t10/out/T06/landed-tests/tests-transplant.json",
+            "required": false
+          }
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "8G",
+          "duration": "45m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "fix and parent build and run their landed tests with no network on the prepared inputs; the landed tests laid over the parent fail or do not compile"
+      }
+    },
+    {
+      "row": "T07-landed-tests",
+      "override": {
+        "title": "T07: landed-tests on the prepared inputs",
+        "case": "T07",
+        "description": "A task of the setup spring-boot-t01-t10 (request verification/setups/spring-boot-t01-t10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/3cc3ec92999c37ba71f42d7a8b1e6ea1c6e7def7c6dbcea855a4d2e0eb665121.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "3cc3ec92999c37ba71f42d7a8b1e6ea1c6e7def7c6dbcea855a4d2e0eb665121"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=52e0d7e2338c29b9a14d97bcd509888ffeeed7a7 CASE_PARENT=1e58a6e711e46dfefbe2fdff53f8d4c59ae88690 CASE_GRADLE=\"$HOME/.cache/in-the-loop/spring-pr-links-p01-p30/tools/gradle-9.4.1\" bash verification/setups/spring-boot-t01-t10/case_task.sh T07 fix verification/setups/spring-boot-t01-t10/out/T07/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/spring-boot-t01-t10/out/T07/landed-tests/reports/fix/**/*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=52e0d7e2338c29b9a14d97bcd509888ffeeed7a7 CASE_PARENT=1e58a6e711e46dfefbe2fdff53f8d4c59ae88690 CASE_GRADLE=\"$HOME/.cache/in-the-loop/spring-pr-links-p01-p30/tools/gradle-9.4.1\" bash verification/setups/spring-boot-t01-t10/case_task.sh T07 parent verification/setups/spring-boot-t01-t10/out/T07/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=52e0d7e2338c29b9a14d97bcd509888ffeeed7a7 CASE_PARENT=1e58a6e711e46dfefbe2fdff53f8d4c59ae88690 CASE_GRADLE=\"$HOME/.cache/in-the-loop/spring-pr-links-p01-p30/tools/gradle-9.4.1\" bash verification/setups/spring-boot-t01-t10/case_task.sh T07 transplant verification/setups/spring-boot-t01-t10/out/T07/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/spring-boot-t01-t10/out/T07/landed-tests/tests-fix.json",
+          "verification/setups/spring-boot-t01-t10/out/T07/landed-tests/tests-parent.json",
+          {
+            "path": "verification/setups/spring-boot-t01-t10/out/T07/landed-tests/tests-transplant.json",
+            "required": false
+          }
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "8G",
+          "duration": "45m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "fix and parent build and run their landed tests with no network on the prepared inputs; the landed tests laid over the parent fail or do not compile"
+      }
+    },
+    {
+      "row": "T08-landed-tests",
+      "override": {
+        "title": "T08: landed-tests on the prepared inputs",
+        "case": "T08",
+        "description": "A task of the setup spring-boot-t01-t10 (request verification/setups/spring-boot-t01-t10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/d309f386a818344124d685e9574c6184c7c6e16b2bed3b5384626a91de95c881.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "d309f386a818344124d685e9574c6184c7c6e16b2bed3b5384626a91de95c881"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=5d49889bfde45ec0cf1d73b96ae61096add9dae7 CASE_PARENT=d4980ea9931c6f48641dd0316d1b1737a50a4a7a CASE_GRADLE=\"$HOME/.cache/in-the-loop/merged-pr-links-r01-r50/tools/gradle-7.6\" bash verification/setups/spring-boot-t01-t10/case_task.sh T08 fix verification/setups/spring-boot-t01-t10/out/T08/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/spring-boot-t01-t10/out/T08/landed-tests/reports/fix/**/*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=5d49889bfde45ec0cf1d73b96ae61096add9dae7 CASE_PARENT=d4980ea9931c6f48641dd0316d1b1737a50a4a7a CASE_GRADLE=\"$HOME/.cache/in-the-loop/merged-pr-links-r01-r50/tools/gradle-7.6\" bash verification/setups/spring-boot-t01-t10/case_task.sh T08 parent verification/setups/spring-boot-t01-t10/out/T08/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=5d49889bfde45ec0cf1d73b96ae61096add9dae7 CASE_PARENT=d4980ea9931c6f48641dd0316d1b1737a50a4a7a CASE_GRADLE=\"$HOME/.cache/in-the-loop/merged-pr-links-r01-r50/tools/gradle-7.6\" bash verification/setups/spring-boot-t01-t10/case_task.sh T08 transplant verification/setups/spring-boot-t01-t10/out/T08/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/spring-boot-t01-t10/out/T08/landed-tests/tests-fix.json",
+          "verification/setups/spring-boot-t01-t10/out/T08/landed-tests/tests-parent.json",
+          {
+            "path": "verification/setups/spring-boot-t01-t10/out/T08/landed-tests/tests-transplant.json",
+            "required": false
+          }
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "8G",
+          "duration": "45m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "fix and parent build and run their landed tests with no network on the prepared inputs; the landed tests laid over the parent fail or do not compile"
+      }
+    },
+    {
+      "row": "T09-landed-tests",
+      "override": {
+        "title": "T09: landed-tests on the prepared inputs",
+        "case": "T09",
+        "description": "A task of the setup spring-boot-t01-t10 (request verification/setups/spring-boot-t01-t10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/fc415a510af11c5df30343ca8ac13ae48917303451a471c64181c5b80a15ecfb.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "fc415a510af11c5df30343ca8ac13ae48917303451a471c64181c5b80a15ecfb"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=42e725db10c06054db8960b587e891fea0add6ae CASE_PARENT=9d472e84717a1eb22843f694a61081e1ebf3e334 bash verification/setups/spring-boot-t01-t10/case_task.sh T09 fix verification/setups/spring-boot-t01-t10/out/T09/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/spring-boot-t01-t10/out/T09/landed-tests/reports/fix/**/*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=42e725db10c06054db8960b587e891fea0add6ae CASE_PARENT=9d472e84717a1eb22843f694a61081e1ebf3e334 bash verification/setups/spring-boot-t01-t10/case_task.sh T09 parent verification/setups/spring-boot-t01-t10/out/T09/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=42e725db10c06054db8960b587e891fea0add6ae CASE_PARENT=9d472e84717a1eb22843f694a61081e1ebf3e334 bash verification/setups/spring-boot-t01-t10/case_task.sh T09 transplant verification/setups/spring-boot-t01-t10/out/T09/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/spring-boot-t01-t10/out/T09/landed-tests/tests-fix.json",
+          "verification/setups/spring-boot-t01-t10/out/T09/landed-tests/tests-parent.json",
+          {
+            "path": "verification/setups/spring-boot-t01-t10/out/T09/landed-tests/tests-transplant.json",
+            "required": false
+          }
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "8G",
+          "duration": "45m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "fix and parent build and run their landed tests with no network on the prepared inputs; the landed tests laid over the parent fail or do not compile"
+      }
+    },
+    {
+      "row": "T10-landed-tests",
+      "override": {
+        "title": "T10: landed-tests on the prepared inputs",
+        "case": "T10",
+        "description": "A task of the setup spring-boot-t01-t10 (request verification/setups/spring-boot-t01-t10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/0c086776ae79d1edb8a2dcd97adc6fd67962af065b7770bde6362a0227a47f17.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "0c086776ae79d1edb8a2dcd97adc6fd67962af065b7770bde6362a0227a47f17"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=ccf6767e00f63475292a142fb74ccd8c479ab406 CASE_PARENT=c539367ea2e7cad05519627205615d00058d07bb bash verification/setups/spring-boot-t01-t10/case_task.sh T10 fix verification/setups/spring-boot-t01-t10/out/T10/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/spring-boot-t01-t10/out/T10/landed-tests/reports/fix/**/*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=ccf6767e00f63475292a142fb74ccd8c479ab406 CASE_PARENT=c539367ea2e7cad05519627205615d00058d07bb bash verification/setups/spring-boot-t01-t10/case_task.sh T10 parent verification/setups/spring-boot-t01-t10/out/T10/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=ccf6767e00f63475292a142fb74ccd8c479ab406 CASE_PARENT=c539367ea2e7cad05519627205615d00058d07bb bash verification/setups/spring-boot-t01-t10/case_task.sh T10 transplant verification/setups/spring-boot-t01-t10/out/T10/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/spring-boot-t01-t10/out/T10/landed-tests/tests-fix.json",
+          "verification/setups/spring-boot-t01-t10/out/T10/landed-tests/tests-parent.json",
+          {
+            "path": "verification/setups/spring-boot-t01-t10/out/T10/landed-tests/tests-transplant.json",
+            "required": false
+          }
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "8G",
+          "duration": "45m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "fix and parent build and run their landed tests with no network on the prepared inputs; the landed tests laid over the parent fail or do not compile"
+      }
+    }
+  ]
+}
