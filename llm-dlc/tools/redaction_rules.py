@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, NamedTuple
 
-REDACTION_POLICY = 7           # bump when redaction changes the bytes it produces (5: Codex account identifiers and usage; 6: Codex encrypted reasoning; 7: the same quoted in text)
+REDACTION_POLICY = 8           # bump when redaction changes the bytes it produces (5: Codex account identifiers and usage; 6: Codex encrypted reasoning; 7: the same quoted in text; 8: signed-URL credentials)
 REDACT_KEYS = {"organizationUuid", "accountUuid", "userID",  # account identifiers Claude Code records,
                "creator_user_id", "creator_account_id", "chatgpt_user_id", "chatgpt_account_id"}  # and Codex
 # Account usage Codex records with its token counts (plan, credit balance, how much of each limit is used):
@@ -73,6 +73,14 @@ SECRET_PATTERNS = [
     ("url-password", r"\b([a-z][a-z0-9+.\-]*://[^/\s:@\"'\\]+):([^@\s/\"'\\\[\$<{%][^@\s/\"'\\]*)@",
      r"\1:[REDACTED:url-password]@"),
     ("curl-user", r"((?:^|\s)(?:-u|--user)[ =])(?![\[\$])([^\s:\"']+:[^\s\"']+)", r"\1[REDACTED:curl-user]"),
+    # The credentials of a signed or presigned URL, in its query: AWS S3 (SigV4 and SigV2), Google Cloud Storage,
+    # Azure SAS, CloudFront. A storage host that a repository redirects a download to hands them out (VF-088:
+    # repo.spring.io's redirect to its S3 store), short-lived and anonymous, but a credential all the same. The
+    # parameter's name is kept, so a reader still sees which kind of URL it was; written plainly, as JSON writes
+    # `&` (\u0026), as HTML does (&amp;), and percent-encoded inside another URL.
+    ("signed-url", r"(?i)((?:[?&]|&amp;|\\u0026|%26|%3F)(?:X-Amz-(?:Credential|Signature|Security-Token)|X-Goog-(?:Credential|Signature)"
+                   r"|GoogleAccessId|AWSAccessKeyId|Signature|sig|Key-Pair-Id|Policy)(?:=|%3D))([^&\s\"'\\#<>]{8,})",
+     r"\1[REDACTED:signed-url]"),
     # Account identifiers inside strings (a transcript or ~/.claude.json echoed by a tool),
     # where the structural rule in _scrub cannot see the key.
     ("account-id", r"((?:accountUuid|organizationUuid|userID|creator_user_id|creator_account_id|chatgpt_user_id|chatgpt_account_id)"
@@ -137,6 +145,7 @@ GATES = {
     "basic-auth": Gate(("basic",), ignorecase=True),
     "url-password": Gate(("://",), pattern="@"),
     "curl-user": Gate(("-u ", "-u=", "--user ", "--user=")),
+    "signed-url": Gate(("x-amz-", "x-goog-", "accessid", "accesskeyid", "sig", "key-pair-id", "policy"), ignorecase=True),
     "account-id": Gate(("accountUuid", "organizationUuid", "userID", "creator_user_id", "creator_account_id",
                         "chatgpt_user_id", "chatgpt_account_id")),
     # Each keyword holds one of these words, and the hint matches in the rule's match: see HINTS,

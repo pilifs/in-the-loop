@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-11-29T15:45:37.181Z",
-  "duration_seconds": 1048074,
+  "ended": "2026-11-29T16:09:19.201Z",
+  "duration_seconds": 1049496,
   "stats": {
-    "turns": 399,
-    "api_calls": 3991,
-    "tool_calls": 3506,
+    "turns": 401,
+    "api_calls": 4026,
+    "tool_calls": 3538,
     "tool_errors": 33,
     "compactions": 13,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 108955,
-      "output_tokens": 2508061,
-      "cache_read_input_tokens": 1368055379,
-      "cache_creation_input_tokens": 8349405
+      "input_tokens": 109031,
+      "output_tokens": 2533057,
+      "cache_read_input_tokens": 1378101166,
+      "cache_creation_input_tokens": 8391183
     }
   },
   "tools": {
-    "Bash": 3112,
-    "SendMessage": 136,
+    "Bash": 3142,
+    "SendMessage": 138,
     "Edit": 83,
     "Read": 59,
     "Write": 44,
@@ -302,24 +302,24 @@
     {
       "index": 13,
       "started": "2026-11-29T14:53:46.770Z",
-      "ended": "2026-11-29T15:45:37.181Z",
-      "turns": 8,
-      "api_calls": 81,
+      "ended": "2026-11-29T16:09:19.201Z",
+      "turns": 10,
+      "api_calls": 116,
       "usage": {
-        "input_tokens": 196,
-        "output_tokens": 50525,
-        "cache_read_input_tokens": 17710753,
-        "cache_creation_input_tokens": 237583
+        "input_tokens": 272,
+        "output_tokens": 75521,
+        "cache_read_input_tokens": 27756540,
+        "cache_creation_input_tokens": 279361
       },
-      "peak_context_tokens": 265979
+      "peak_context_tokens": 307757
     }
   ],
   "log": {
-    "sha256": "fd9ce5f138f0d5da33d7e267484258ddcad66d4843a012ce0d089efec0116c21",
-    "bytes": 67701765,
-    "lines": 32986,
-    "gzip_bytes": 11323686,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/fd9ce5f138f0d5da33d7e267484258ddcad66d4843a012ce0d089efec0116c21.jsonl.gz"
+    "sha256": "50a460f7fcb986a27127579866cc229bbabd4ebcde6b49b3feaa5c786eca3217",
+    "bytes": 68193702,
+    "lines": 33264,
+    "gzip_bytes": 11383402,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/50a460f7fcb986a27127579866cc229bbabd4ebcde6b49b3feaa5c786eca3217.jsonl.gz"
   },
   "subagents": [
     {
@@ -17504,6 +17504,22 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261129-063000-spring-boot-t01-t10-t01-landed-tests-9f4618ae: passed: 3 passed step(s) in 3m56s, peak 4.4 GiB (estimated 45m00s, 8.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "fd9ce5f138f0d5da33d7e267484258ddcad66d4843a012ce0d089efec0116c21"
+    },
+    {
+      "change_id": "ovmwnuwzlwpuqtorxznklwvwzntqplno",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Redact the credentials of signed URLs, and keep the fetcher from writing any URL's query down (VF-088)",
+      "body": "repo.spring.io redirects a download to its JFrog S3 store with a presigned URL. Its query holds X-Amz-Credential, X-Amz-Signature and X-Amz-Security-Token: short-lived, anonymous, but credentials. Three resolutions withheld on that redirect at 14:47 on 2026-11-29 wrote the full URL into their refusal, and from there into the receipt, the log, result.json and changes.diff. No redaction rule matched, so 78 values reached origin/develop in 12 committed files. Two fixes. (1) A replacing redaction rule, signed-url, covering AWS SigV4 and SigV2, Google Cloud Storage, Azure SAS and CloudFront signed parameters. It matches only after ?, &, &amp;, \\u0026 or a percent-encoded %26 or %3F, so code and data that use the words Signature, Policy or sig elsewhere are left alone. The parameter's name stays and its value becomes [REDACTED:signed-url]. It is gated like the others, is in checkpoint.py's STRICT_KINDS so a checkpoint refuses an outgoing blob that holds one, and REDACTION_POLICY goes from 7 to 8. The rules are not stamped: sync.py stamp is the user's rescan. (2) jobs/readiness.py's Withheld keeps every URL in its reason, and the address asked, without query or fragment (shown, without_queries). The redirect and unlisted-source records do the same. The door and setup.py's refusedAt take theirs from Withheld. Verified with made-up values only: a test of the rule in every written form, with code and JSON controls left alone and the checkpoint's strict kinds; a test that a refusal, its asked address, a recorded redirect and an unlisted source keep no query; the gate test given signed-URL pieces. test_costs.py run --changed: 28 of 29 files passed on the first run, and the one failure, the gate test that lacked a sample for the new rule, passes after the fix, with test_performance.py whole passing again.",
+      "log_sha256": "50a460f7fcb986a27127579866cc229bbabd4ebcde6b49b3feaa5c786eca3217"
+    },
+    {
+      "change_id": "unxystkvmxvnkuxzvmnqyqwkyzlsxwpn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the brief in-the-loop-project-pr-proof-workflow",
+      "body": "The brief ~/code/scripts/analysis/in-the-loop-project-pr-proof-workflow-brief.md is copied unchanged to llm-dlc/loops/in-the-loop-project-pr-proof-workflow-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end.",
+      "log_sha256": "50a460f7fcb986a27127579866cc229bbabd4ebcde6b49b3feaa5c786eca3217"
     }
   ],
   "logs": {
@@ -18274,6 +18290,12 @@
       "lines": 8296,
       "gzip_bytes": 3926292,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/5048b08ba3d29d01cf3c610cf45c26a0c7704ba4debd302ac9e09caffc1ca8dc.jsonl.gz"
+    },
+    "50a460f7fcb986a27127579866cc229bbabd4ebcde6b49b3feaa5c786eca3217": {
+      "bytes": 68193702,
+      "lines": 33264,
+      "gzip_bytes": 11383402,
+      "url": null
     },
     "51d4a66abac61c61462df0697fb4b970cd91fe2760f9a4675afbadb32dc68018": {
       "bytes": 67036912,
@@ -20184,7 +20206,7 @@
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/ffdcc3cb0f42fbe14d210a6cd88155e82f774327dd84d847c3147763a90a9a3a.jsonl.gz"
     }
   },
-  "redaction_policy": 7,
+  "redaction_policy": 8,
   "generator": "llm-dlc/tools/sync.py",
   "workspace": "~/code/in-the-loop"
 }

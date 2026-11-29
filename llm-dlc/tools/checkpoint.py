@@ -72,7 +72,7 @@ ENV_EXAMPLES = re.compile(r"(^|/)\.env\.(example|sample|template)$")
 STRICT_KINDS = frozenset({
     "local-secret", "account-id", "anthropic-key", "langfuse-key", "api-key", "github-token", "gitlab-token", "aws-key",
     "google-key", "google-oauth", "slack-token", "slack-webhook", "discord-webhook", "npm-token", "huggingface-token",
-    "stripe-key", "sendgrid-key", "private-key",
+    "stripe-key", "sendgrid-key", "private-key", "signed-url",
 })
 REFUSED_ARGS = ("--all", "--bookmark", "-b", "--remote", "--force", "-f", "--allow-backwards", "--tracked", "--deleted",
                 "--mirror", "--tags", "--change", "-c", "--revisions", "-r", "--named", "--allow-new")

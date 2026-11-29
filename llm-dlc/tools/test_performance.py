@@ -207,6 +207,7 @@ class Rules(unittest.TestCase):
 
 # What the gates name, in and out of case, glued into the random text of the gate tests.
 GATE_PIECES = ["gAAA" + "AA" + "madeUpQUJD" * 7,  # the shape of encrypted reasoning, no real bytes
+               "?X-Amz-" + "Signature=", "&X-Goog-" + "Credential=", "&sig=", "%26Policy%3D", "\\u0026Key-Pair-Id=", "&amp;Signature=",
                "gl" + "pat-", "xo" + "xb-", "np" + "m_", "k_" + "live_", "S" + "G.", "/api/" + "webhooks/", "cookie",
                "COOKIE", "Set-Cookie: ", "gh" + "s_", "github" + "_pat_", "AI" + "za", "https://hooks." + "slack.com/services/",
                "basic ", "BASIC ", "baſic ", "-----BEGIN ", "k-" + "lf-", "s" + "k-", "userID\": \"", "Users",
@@ -1360,6 +1361,30 @@ class CommitChecks(unittest.TestCase):
             self.assertEqual(calls, [("jj", "describe"), ("sync", {"render": False}), ("jj", "new"), ("jj", "diff"),
                                      ("check", {"redact": redact, "notes_listed": False})])
             self.assertEqual("found errors" in err.getvalue(), bool(found))
+
+    def test_the_credentials_of_a_signed_url_are_redacted_and_refused_at_a_checkpoint(self):
+        # VF-088, with made-up values: the parameter's name stays, its value goes, in every way a URL is written.
+        r = sync.Redactor()
+        value = "madeup" + "0123456789abcdef"
+        for written in (f"https://b.s3.example.invalid/x.jar?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential={value}%2F20261129&X-Amz-Signature={value}",
+                        f'{{"to": "https://b.example.invalid/x?X-Goog-Signature={value}\\u0026sig={value}"}}',
+                        f"https://acct.blob.example.invalid/c/f?sv=2020&sig={value}%3D", f"next=%3FX-Amz-Security-Token%3D{value}",
+                        f"https://cdn.example.invalid/f?Key-Pair-Id={value}&amp;Signature={value}"):
+            self.assertNotIn(value, r.string(written), written)
+            self.assertIn("[REDACTED:signed-url]", r.string(written))
+            self.assertIn("signed-url", r.leak_hits(written), written)
+        self.assertIn("X-Amz-Algorithm=AWS4-HMAC-SHA256", r.string(f"https://b.example.invalid/x?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Signature={value}"))
+        for plain in ("https://repo.spring.io/milestone/org/x/1/x-1.jar", "the Signature=short", "?policy=a", "a signature of 0123456789abcdef"):
+            self.assertEqual(r.string(plain), plain)
+        # Code and data that use the same words, outside a URL's query: left alone.
+        for code in ("Signature signature = Signature.getInstance(\"SHA256withRSA\");", "byte[] sig = signer.sign(payloadBytes);",
+                     "if (flags && sig == expectedSignature) { return policy; }", "String Policy = \"RetryPolicySettings\";",
+                     '{"Signature": "SHA256withRSAandMGF1", "Policy": "AllowAllConnections", "sig": "ed25519-example"}',
+                     "sig=0123456789abcdef in a shell", "SIGNATURE=madeupvalue0123 ./run.sh", "x &Signature=" ):
+            self.assertEqual(r.string(code), code, code)
+            self.assertNotIn("signed-url", r.leak_hits(code), code)
+        import checkpoint
+        self.assertIn("signed-url", checkpoint.STRICT_KINDS)
 
     def test_a_source_fetched_outside_the_list_is_read_for_check_from_the_machines_receipts(self):
         # check warns for each (jobs/pipeline.py proposed_sources); this is the reading it rests on, which failed silently once
