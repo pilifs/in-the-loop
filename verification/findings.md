@@ -18,6 +18,28 @@ Each entry has an id (`VF-NNN`, never reused), and these fields:
 
 ## Open
 
+### VF-088: S3 presigned URLs pass the redaction rules with their security token, and two transcripts hold them
+
+- **Status**: open, before the next upload. Nothing has left the machine: checkpoints upload no logs, and the logs in question are pending. A promotion would upload them.
+- **Raised**: 2026-11-29 by the watcher, after the T01-T10 setup agent (session `3c31f380…`) said `jobs/pipeline.py status` had printed T01's old withheld S3 address in full and `sync.py check` had not flagged it.
+- **Found**:
+  - **The address.** `repo.spring.io` answers a download with a redirect to its storage, `jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com`, as a presigned URL. Its query carries `X-Amz-Credential`, `X-Amz-Signature` and an `X-Amz-Security-Token`.
+  - **The credential.** It is an anonymous download link that expires after about ten minutes. The token is a temporary credential of JFrog's, not of this machine or the user.
+  - **Where it got in.** The fetcher writes the refused or redirected address into the withheld reason, the job's attention, `pipeline.py status` and the receipt. From there it reached two sessions' transcripts:
+    - the setup agent's `3c31f380…` holds 4 token values of 40 characters or more;
+    - the watcher's `6c5c7798…` holds 2, read from tool output.
+
+    The values were counted with a pattern, never printed. Receipts committed since the fetch-judgment change also record redirects in `fetch.redirects`, and whether those keep the query is not yet checked.
+  - **Why check is silent.** `llm-dlc/tools/redaction_rules.py` has no rule for `X-Amz-*` query parameters, nor for presigned URLs in general.
+- **Needs**:
+  - **Product, before any upload:**
+    - a redaction rule that removes the values of `X-Amz-Security-Token`, `X-Amz-Signature` and `X-Amz-Credential`, and the same for Google's and Azure's signed-URL parameters, with a made-up test;
+    - then `sync.py stamp`, so the stored logs are redacted again;
+    - and the fetcher should record a redirect target without its query string, in receipts, results and status alike.
+  - **The watcher:** check the committed receipts' `fetch.redirects` for query strings, by count only.
+  - **The user:** nothing to decide unless they would rather drop these logs than redact them.
+- **Closes when**: the rule is in, the stamp has run, `check` finds no presigned token in any log, and the fetcher no longer records the query.
+
 ### VF-087: the T01-T10 Spring Boot brief can't be set up: its 20 pinned commits aren't on this machine, and GitHub isn't an allowed source
 
 - **Status**: open, waits for the user. The queue is held before this brief's domain run.

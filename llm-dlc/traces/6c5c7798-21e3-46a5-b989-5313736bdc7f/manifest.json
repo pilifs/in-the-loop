@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-11-29T15:26:56.958Z",
-  "duration_seconds": 1202370,
+  "ended": "2026-11-29T15:29:37.487Z",
+  "duration_seconds": 1202531,
   "stats": {
-    "turns": 2048,
-    "api_calls": 8607,
-    "tool_calls": 7509,
+    "turns": 2050,
+    "api_calls": 8615,
+    "tool_calls": 7518,
     "tool_errors": 79,
     "compactions": 19,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 21482,
-      "output_tokens": 3403627,
-      "cache_read_input_tokens": 2775078230,
-      "cache_creation_input_tokens": 11636862
+      "input_tokens": 21502,
+      "output_tokens": 3410026,
+      "cache_read_input_tokens": 2780243530,
+      "cache_creation_input_tokens": 11643917
     }
   },
   "tools": {
-    "Bash": 7195,
+    "Bash": 7204,
     "SendMessage": 149,
     "Edit": 44,
     "ToolSearch": 28,
@@ -354,24 +354,24 @@
     {
       "index": 19,
       "started": "2026-11-27T20:35:39.144Z",
-      "ended": "2026-11-29T15:26:56.958Z",
-      "turns": 177,
-      "api_calls": 801,
+      "ended": "2026-11-29T15:29:37.487Z",
+      "turns": 179,
+      "api_calls": 809,
       "usage": {
-        "input_tokens": 2008,
-        "output_tokens": 250564,
-        "cache_read_input_tokens": 281064217,
-        "cache_creation_input_tokens": 1447728
+        "input_tokens": 2028,
+        "output_tokens": 256963,
+        "cache_read_input_tokens": 286229517,
+        "cache_creation_input_tokens": 1454783
       },
-      "peak_context_tokens": 642989
+      "peak_context_tokens": 650044
     }
   ],
   "log": {
-    "sha256": "f03f57feef37cf5b96542eb6f3c798f858019d0f28e82ff42d70688775eb9c4b",
-    "bytes": 127933419,
-    "lines": 75950,
-    "gzip_bytes": 19550774,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/f03f57feef37cf5b96542eb6f3c798f858019d0f28e82ff42d70688775eb9c4b.jsonl.gz"
+    "sha256": "f38dfe201a451cd065dc981e48e526bda4a37c3b13cea3b8ec3224d701b1b592",
+    "bytes": 128044012,
+    "lines": 76031,
+    "gzip_bytes": 19563635,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/f38dfe201a451cd065dc981e48e526bda4a37c3b13cea3b8ec3224d701b1b592.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -19798,6 +19798,14 @@
       "summary": "Queue the resolution of 3 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "f03f57feef37cf5b96542eb6f3c798f858019d0f28e82ff42d70688775eb9c4b"
+    },
+    {
+      "change_id": "vowpqxvumsovrntpstkwxzopnlxonops",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "VF-088: S3 presigned URLs pass redaction with their security token",
+      "body": "The T01-T10 setup agent found that pipeline.py status printed an S3 presigned address in full, with its X-Amz-Security-Token, and check did not flag it. The watcher counted (without printing) 4 such token values in the setup session's transcript and 2 in its own. No rule in redaction_rules.py covers X-Amz-* parameters. Nothing has been uploaded (checkpoints carry no logs); the finding asks for a redaction rule and a stamp before any upload, and for the fetcher to record redirect targets without their query.",
+      "log_sha256": "f38dfe201a451cd065dc981e48e526bda4a37c3b13cea3b8ec3224d701b1b592"
     }
   ],
   "logs": {
@@ -26850,6 +26858,12 @@
       "lines": 63048,
       "gzip_bytes": 16769063,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/f3886f29525e8d2057ec7d25872f7e80620bb45a26932c41ab63a3aa3e54ba53.jsonl.gz"
+    },
+    "f38dfe201a451cd065dc981e48e526bda4a37c3b13cea3b8ec3224d701b1b592": {
+      "bytes": 128044012,
+      "lines": 76031,
+      "gzip_bytes": 19563635,
+      "url": null
     },
     "f3e9ec59cc19fa73b0e464f8628f6afccfc953902b4de170c14d94ae2202babd": {
       "bytes": 112763993,
