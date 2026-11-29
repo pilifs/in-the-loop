@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-11-29T15:11:46.809Z",
-  "duration_seconds": 1201460,
+  "ended": "2026-11-29T15:12:26.356Z",
+  "duration_seconds": 1201500,
   "stats": {
     "turns": 2045,
-    "api_calls": 8593,
-    "tool_calls": 7496,
+    "api_calls": 8594,
+    "tool_calls": 7499,
     "tool_errors": 79,
     "compactions": 19,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 21448,
-      "output_tokens": 3398353,
-      "cache_read_input_tokens": 2766139562,
-      "cache_creation_input_tokens": 11627773
+      "input_tokens": 21450,
+      "output_tokens": 3399238,
+      "cache_read_input_tokens": 2766773460,
+      "cache_creation_input_tokens": 11628631
     }
   },
   "tools": {
-    "Bash": 7182,
+    "Bash": 7185,
     "SendMessage": 149,
     "Edit": 44,
     "ToolSearch": 28,
@@ -354,24 +354,24 @@
     {
       "index": 19,
       "started": "2026-11-27T20:35:39.144Z",
-      "ended": "2026-11-29T15:11:46.809Z",
+      "ended": "2026-11-29T15:12:26.356Z",
       "turns": 174,
-      "api_calls": 787,
+      "api_calls": 788,
       "usage": {
-        "input_tokens": 1974,
-        "output_tokens": 245290,
-        "cache_read_input_tokens": 272125549,
-        "cache_creation_input_tokens": 1438639
+        "input_tokens": 1976,
+        "output_tokens": 246175,
+        "cache_read_input_tokens": 272759447,
+        "cache_creation_input_tokens": 1439497
       },
-      "peak_context_tokens": 633900
+      "peak_context_tokens": 634758
     }
   ],
   "log": {
-    "sha256": "d2c189bc8ed9e6c07ec54aef1ae01a05e8cab6b52cfa7f079e2f760f8f37ab0c",
-    "bytes": 127715825,
-    "lines": 75825,
-    "gzip_bytes": 19518165,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/d2c189bc8ed9e6c07ec54aef1ae01a05e8cab6b52cfa7f079e2f760f8f37ab0c.jsonl.gz"
+    "sha256": "337a0cf7c5a1f51fdf0bacdcf8d4102b31d5f4b2271a762cde26468bddeefa38",
+    "bytes": 127738231,
+    "lines": 75834,
+    "gzip_bytes": 19520801,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/337a0cf7c5a1f51fdf0bacdcf8d4102b31d5f4b2271a762cde26468bddeefa38.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -19750,6 +19750,22 @@
       "summary": "Admit T02's and T07's resolutions again under the fetch-judgment rule (verification pending)",
       "body": "T02 and T07 of the T01-T10 setup were withheld at the fetch stage on repo.spring.io's redirect to its S3 storage host, which the old rule refused. With the fetch-judgment change landed (wvoklnul), a redirect from an allowed source to another outside https host is followed and recorded in fetch.redirects, so the watcher admits the same two keys again; each job, committed with its operation on this line, runs readiness.py under the new rule. T01 and T08 come back through the setup agent's re-pin at their exact Gradle, with new keys, and T10 is the agent's to diagnose.",
       "log_sha256": "d2c189bc8ed9e6c07ec54aef1ae01a05e8cab6b52cfa7f079e2f760f8f37ab0c"
+    },
+    {
+      "change_id": "onmyuwpnrzzsurwzuwwzrowrqrtpykzm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the T01-T10 setup's inputs and submit its ten landed-tests readiness tasks (verification pending)",
+      "body": "The third pin job (20261129-063000-spring-boot-t01-t10-pin-6dc1cecb) passed, and setup.py lock composed the input lock from it: pinned, 30 entries, no problems. One revision's signature verifies (bf1b0f6e, T01's fix), one is not checked because its key is not among the batch's keys (5d49889b, T08's fix), and the other 18 are pinned by their ids alone. The four Gradle distributions (9.4.1, 9.6.1, 9.7.0, 7.6) are pinned by their publishers' checksums as trees held on this machine.\n\nsetup.py tasks wrote one readiness operation for each case (landed-tests at level tests-run, behind a Gradle door), and the manifest's ten jobs are submitted as batch spring-boot-t01-t10: 20261129-063000-spring-boot-t01-t10-t01-landed-tests-ae27d9e7 through -t10-landed-tests. The setup record was written into the setup page with setup.py record --into; it says nothing is ready yet, since no receipt has come back.",
+      "log_sha256": "337a0cf7c5a1f51fdf0bacdcf8d4102b31d5f4b2271a762cde26468bddeefa38"
+    },
+    {
+      "change_id": "rwklvuwuuzkvrwxlwpsptqrmntxqqqkt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup into the line",
+      "body": "The single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup (session 3c31f380-f285-48c4-857c-a3512aac5263) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "337a0cf7c5a1f51fdf0bacdcf8d4102b31d5f4b2271a762cde26468bddeefa38"
     }
   ],
   "logs": {
@@ -21312,6 +21328,12 @@
       "lines": 47222,
       "gzip_bytes": 13358412,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/336ccb76b22904f2ce3b31e19f3ca627efdcc219e0bef832eaa4c71aef0f5eba.jsonl.gz"
+    },
+    "337a0cf7c5a1f51fdf0bacdcf8d4102b31d5f4b2271a762cde26468bddeefa38": {
+      "bytes": 127738231,
+      "lines": 75834,
+      "gzip_bytes": 19520801,
+      "url": null
     },
     "33b307c9f29f900e6e07334546f314ad8f37526aad580d0a7814436946c2ab04": {
       "bytes": 89425993,

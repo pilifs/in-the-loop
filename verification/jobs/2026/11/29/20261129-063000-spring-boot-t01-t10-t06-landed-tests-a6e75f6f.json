@@ -1,0 +1,72 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261129-063000-spring-boot-t01-t10-t06-landed-tests-a6e75f6f",
+  "title": "T06: landed-tests on the prepared inputs",
+  "description": "A task of the setup spring-boot-t01-t10 (request verification/setups/spring-boot-t01-t10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/f6c072aecbbf5f43b8462183f10cdf3c3a6bc96021873b1e700a7d46f310a610.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "spring-boot-t01-t10"
+    ]
+  },
+  "expected": "fix and parent build and run their landed tests with no network on the prepared inputs; the landed tests laid over the parent fail or do not compile",
+  "case": "T06",
+  "batch": {
+    "id": "spring-boot-t01-t10",
+    "row": "T06-landed-tests",
+    "work": "a6e75f6f927090cb011fe3e253c51827f2037147a1cafc1a0969dfba16ffd61a"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-11-29T06:30:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "f6c072aecbbf5f43b8462183f10cdf3c3a6bc96021873b1e700a7d46f310a610"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "45m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=6644a6cbff48265ecf8d25ca10b87d8b3e013e5c CASE_PARENT=6d28fc10f9386a039d6dbfe14ba8a240456abd93 bash verification/setups/spring-boot-t01-t10/case_task.sh T06 fix verification/setups/spring-boot-t01-t10/out/T06/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/spring-boot-t01-t10/out/T06/landed-tests/reports/fix/**/*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=6644a6cbff48265ecf8d25ca10b87d8b3e013e5c CASE_PARENT=6d28fc10f9386a039d6dbfe14ba8a240456abd93 bash verification/setups/spring-boot-t01-t10/case_task.sh T06 parent verification/setups/spring-boot-t01-t10/out/T06/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=6644a6cbff48265ecf8d25ca10b87d8b3e013e5c CASE_PARENT=6d28fc10f9386a039d6dbfe14ba8a240456abd93 bash verification/setups/spring-boot-t01-t10/case_task.sh T06 transplant verification/setups/spring-boot-t01-t10/out/T06/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/spring-boot-t01-t10/out/T06/landed-tests/tests-fix.json",
+    "verification/setups/spring-boot-t01-t10/out/T06/landed-tests/tests-parent.json",
+    {
+      "path": "verification/setups/spring-boot-t01-t10/out/T06/landed-tests/tests-transplant.json",
+      "required": false
+    }
+  ]
+}

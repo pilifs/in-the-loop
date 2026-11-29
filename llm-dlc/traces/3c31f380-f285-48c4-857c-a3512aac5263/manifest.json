@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-29T06:00:22.232Z",
-  "ended": "2026-11-29T14:40:46.630Z",
-  "duration_seconds": 31224,
+  "ended": "2026-11-29T14:47:14.065Z",
+  "duration_seconds": 31612,
   "stats": {
-    "turns": 16,
-    "api_calls": 126,
-    "tool_calls": 131,
+    "turns": 21,
+    "api_calls": 144,
+    "tool_calls": 149,
     "tool_errors": 0,
-    "compactions": 3,
+    "compactions": 4,
     "peak_context_tokens": 195999,
     "usage": {
-      "input_tokens": 258,
-      "output_tokens": 86663,
-      "cache_read_input_tokens": 12996661,
-      "cache_creation_input_tokens": 550323
+      "input_tokens": 296,
+      "output_tokens": 95030,
+      "cache_read_input_tokens": 14394470,
+      "cache_creation_input_tokens": 642125
     }
   },
   "tools": {
-    "Bash": 119,
-    "Read": 5,
+    "Bash": 136,
+    "Read": 6,
     "Edit": 4,
     "Write": 2,
     "TaskStop": 1
@@ -85,24 +85,38 @@
     {
       "index": 3,
       "started": "2026-11-29T14:32:08.407Z",
-      "ended": "2026-11-29T14:40:46.630Z",
+      "ended": "2026-11-29T14:42:17.932Z",
       "turns": 5,
-      "api_calls": 39,
+      "api_calls": 41,
       "usage": {
-        "input_tokens": 80,
-        "output_tokens": 23388,
-        "cache_read_input_tokens": 3720229,
-        "cache_creation_input_tokens": 117586
+        "input_tokens": 84,
+        "output_tokens": 24872,
+        "cache_read_input_tokens": 3983828,
+        "cache_creation_input_tokens": 119415
       },
-      "peak_context_tokens": 131239
+      "peak_context_tokens": 133068
+    },
+    {
+      "index": 4,
+      "started": "2026-11-29T14:43:14.881Z",
+      "ended": "2026-11-29T14:47:14.065Z",
+      "turns": 5,
+      "api_calls": 16,
+      "usage": {
+        "input_tokens": 34,
+        "output_tokens": 6883,
+        "cache_read_input_tokens": 1134210,
+        "cache_creation_input_tokens": 89973
+      },
+      "peak_context_tokens": 103626
     }
   ],
   "log": {
-    "sha256": "f0ce643092e09ab3189530a61907b5a170fadb44d341940b08654b4ed19a011d",
-    "bytes": 4466658,
-    "lines": 1280,
-    "gzip_bytes": 964288,
-    "path": "llm-dlc/traces/3c31f380-f285-48c4-857c-a3512aac5263/logs/f0ce643092e09ab3189530a61907b5a170fadb44d341940b08654b4ed19a011d.jsonl.gz"
+    "sha256": "7e1427376f8b0a5e3761232797e817df070024616414dfe4a4dfb5bfbc9f1d78",
+    "bytes": 5447222,
+    "lines": 1510,
+    "gzip_bytes": 1180683,
+    "path": "llm-dlc/traces/3c31f380-f285-48c4-857c-a3512aac5263/logs/7e1427376f8b0a5e3761232797e817df070024616414dfe4a4dfb5bfbc9f1d78.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -193,6 +207,38 @@
       "summary": "Pin the T01-T10 setup a third time with Gradle this machine holds, after services.gradle.org's checksums were refused (verification pending)",
       "body": "The second pin job, 20261129-063000-spring-boot-t01-t10-pin-f0f26338, was blocked on Gradle 9.4.0, 9.4.1 and 7.6.1: asking services.gradle.org for each publisher .sha256 came back unauthorized-source, the redirect guard refusing the host it sends on to. Every case's Gradle is now an unpacked distribution already on this machine, pinned by the publisher checksum kept beside it and read by the task as a tree: 9.4.1 from the P batch's cache (T03, T07, and T01 in place of 9.4.0), 9.6.1 and 9.7.0 from the S cache, and 7.6 from the R batch's cache (T08, in place of 7.6.1, with the held zip compared to the tree). case_task.sh takes the tree a step names (CASE_GRADLE) and logs any substitution; make_request.py writes it per case. Three judgment calls are recorded, the two substitutions with rely may-not on the wrapper's own version.\n\nsetup.py check accepts the regenerated request; bash -n passes on case_task.sh. The new pin job is 20261129-063000-spring-boot-t01-t10-pin-6dc1cecb (batch spring-boot-t01-t10-pin).",
       "log_sha256": "f0ce643092e09ab3189530a61907b5a170fadb44d341940b08654b4ed19a011d"
+    },
+    {
+      "change_id": "xxynozvrtkpyyqqysunrsqxmlrtvqyvq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261129-063000-spring-boot-t01-t10-pin-6dc1cecb: passed: 1 passed step(s) in 3.8s, peak 1.2 GiB (estimated 30m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "7e1427376f8b0a5e3761232797e817df070024616414dfe4a4dfb5bfbc9f1d78"
+    },
+    {
+      "change_id": "zptvmpmvltzxzwrslxkwrsoxmtlzqmtv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's fourth stop of the T01-T10 setup",
+      "body": "The watcher stopped spring-boot-merged-pr-links-t01-t10-brief-setup while its third pin job ran (D004); the pin passed.",
+      "log_sha256": "7e1427376f8b0a5e3761232797e817df070024616414dfe4a4dfb5bfbc9f1d78"
+    },
+    {
+      "change_id": "xznunztvsursvkntmuslqultvwupvmnw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup into the line",
+      "body": "The single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup (session 3c31f380-f285-48c4-857c-a3512aac5263) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "7e1427376f8b0a5e3761232797e817df070024616414dfe4a4dfb5bfbc9f1d78"
+    },
+    {
+      "change_id": "onmyuwpnrzzsurwzuwwzrowrqrtpykzm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the T01-T10 setup's inputs and submit its ten landed-tests readiness tasks (verification pending)",
+      "body": "The third pin job (20261129-063000-spring-boot-t01-t10-pin-6dc1cecb) passed, and setup.py lock composed the input lock from it: pinned, 30 entries, no problems. One revision's signature verifies (bf1b0f6e, T01's fix), one is not checked because its key is not among the batch's keys (5d49889b, T08's fix), and the other 18 are pinned by their ids alone. The four Gradle distributions (9.4.1, 9.6.1, 9.7.0, 7.6) are pinned by their publishers' checksums as trees held on this machine.\n\nsetup.py tasks wrote one readiness operation for each case (landed-tests at level tests-run, behind a Gradle door), and the manifest's ten jobs are submitted as batch spring-boot-t01-t10: 20261129-063000-spring-boot-t01-t10-t01-landed-tests-ae27d9e7 through -t10-landed-tests. The setup record was written into the setup page with setup.py record --into; it says nothing is ready yet, since no receipt has come back.",
+      "log_sha256": "7e1427376f8b0a5e3761232797e817df070024616414dfe4a4dfb5bfbc9f1d78"
     }
   ],
   "logs": {
@@ -206,6 +252,12 @@
       "bytes": 2205972,
       "lines": 543,
       "gzip_bytes": 486025,
+      "url": null
+    },
+    "7e1427376f8b0a5e3761232797e817df070024616414dfe4a4dfb5bfbc9f1d78": {
+      "bytes": 5447222,
+      "lines": 1510,
+      "gzip_bytes": 1180683,
       "url": null
     },
     "980006132729c2104db4b05da1446691e2068b45e39368a54bf70d717a9c0d6f": {
