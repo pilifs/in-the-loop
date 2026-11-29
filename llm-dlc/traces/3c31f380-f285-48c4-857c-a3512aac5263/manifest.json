@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "3c31f380-f285-48c4-857c-a3512aac5263",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": "You are the SETUP AGENT for `llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md`. Your role is strictly limited to setup, and you do it through the `/run-setup` skill (`.claude/skills/run-setu",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-29T06:00:22.232Z",
-  "ended": "2026-11-29T21:37:11.493Z",
-  "duration_seconds": 56209,
+  "ended": "2026-11-29T21:39:47.612Z",
+  "duration_seconds": 56365,
   "stats": {
-    "turns": 52,
-    "api_calls": 369,
-    "tool_calls": 375,
+    "turns": 56,
+    "api_calls": 374,
+    "tool_calls": 379,
     "tool_errors": 2,
-    "compactions": 9,
+    "compactions": 10,
     "peak_context_tokens": 195999,
     "usage": {
-      "input_tokens": 768,
-      "output_tokens": 224931,
-      "cache_read_input_tokens": 40833716,
-      "cache_creation_input_tokens": 1382140
+      "input_tokens": 778,
+      "output_tokens": 229474,
+      "cache_read_input_tokens": 41164431,
+      "cache_creation_input_tokens": 1421212
     }
   },
   "tools": {
-    "Bash": 331,
+    "Bash": 335,
     "Edit": 16,
     "Read": 16,
     "Monitor": 8,
@@ -172,24 +172,38 @@
     {
       "index": 9,
       "started": "2026-11-29T21:16:28.414Z",
-      "ended": "2026-11-29T21:37:11.493Z",
+      "ended": "2026-11-29T21:38:22.356Z",
       "turns": 5,
-      "api_calls": 16,
+      "api_calls": 18,
       "usage": {
-        "input_tokens": 34,
-        "output_tokens": 8866,
-        "cache_read_input_tokens": 1306366,
-        "cache_creation_input_tokens": 98392
+        "input_tokens": 38,
+        "output_tokens": 10311,
+        "cache_read_input_tokens": 1531630,
+        "cache_creation_input_tokens": 100286
       },
-      "peak_context_tokens": 112045
+      "peak_context_tokens": 113939
+    },
+    {
+      "index": 10,
+      "started": "2026-11-29T21:38:53.072Z",
+      "ended": "2026-11-29T21:39:47.612Z",
+      "turns": 4,
+      "api_calls": 3,
+      "usage": {
+        "input_tokens": 6,
+        "output_tokens": 3098,
+        "cache_read_input_tokens": 105451,
+        "cache_creation_input_tokens": 37178
+      },
+      "peak_context_tokens": 50831
     }
   ],
   "log": {
-    "sha256": "8dae14a40c2b9e5f2ad5ec67f6d611c50e207e2f316363533146abb8048082f8",
-    "bytes": 12563370,
-    "lines": 3776,
-    "gzip_bytes": 2608641,
-    "path": "llm-dlc/traces/3c31f380-f285-48c4-857c-a3512aac5263/logs/8dae14a40c2b9e5f2ad5ec67f6d611c50e207e2f316363533146abb8048082f8.jsonl.gz"
+    "sha256": "d9ba0a1f3558a3a30dda3997a6a430630ce030b66266178a61c5a726bdf1703e",
+    "bytes": 13063629,
+    "lines": 3884,
+    "gzip_bytes": 2750676,
+    "path": "llm-dlc/traces/3c31f380-f285-48c4-857c-a3512aac5263/logs/d9ba0a1f3558a3a30dda3997a6a430630ce030b66266178a61c5a726bdf1703e.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -363,256 +377,256 @@
     },
     {
       "change_id": "kozlzxpusoxzoplkqvnptyykywyqpxqt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9088e0384b1c984aedef89f50cb5402d287a1fdb",
+      "immutable": true,
       "summary": "Pin the T01-T10 setup again with T01's and T08's own Gradle, and correct T10's task (verification pending)",
       "body": "Since the fetch-judgment change landed (redirects from an allowed source to another https host are followed and noted), the request names T01's Gradle 9.4.0 and T08's 7.6.1, the versions their wrappers name, as wrapperOf distributions laid in each task's view at downloads/gradle-V-bin.zip, instead of the held 9.4.1 and 7.6 trees; the unused 7.6 tool is gone. The other eight rows are unchanged, so their operations keep their keys. Pin job: 20261129-063000-spring-boot-t01-t10-pin-03df1022 (batch spring-boot-t01-t10-pin).\n\nT10's readiness 0c086776ae79 was withheld at the consumer stage as no-progress: the spring-boot-maven-plugin's generateHelpMojo runs an embedded Maven that never reads the prepared m2/, and PackagingDocumentationTests start Gradle TestKit, which fails offline. Its task is replaced with setup.py add --replace by one that leaves both out through a new CASE_LEAVE_OUT filter in case_task.sh (which changes nothing for a step that does not set it), recorded as J9. J10 records that T03's readiness stands although its landed JDBC test also passes when laid over the parent, so it does not tell the revisions apart. setup.py check accepts the request; nothing was fetched or built in this session.",
       "log_sha256": "c1cdfb0f9b712cc8a4f95bfb1b615626271f0d6527ce105a997c624f9524eae4"
     },
     {
       "change_id": "spkvklqlpoozmzlutmmzvnwoxwvqrpln",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "dbcdeef6ce4b48c80d24d3837122b7002cf408e6",
+      "immutable": true,
       "summary": "Allow list: agent proposed 8d9c7310",
       "body": "agent proposed 1 value(s) with sync.py allow propose; the command committed the proposal itself. A proposal waives nothing until a person approves it.\n\n8d9c7310  long-token  202…s- (53 chars): The 53-character match is the prefix of this setup's job ids, 20261129-063000-spring-boot-t01-t10-tNN-landed-tests- (date, time, batch name, case and task), quoted in this session's summary; no secret",
       "log_sha256": "a000606b0108e2ce59c7047b1902b0b5825938780072a83d4e11271bf15114e4"
     },
     {
       "change_id": "kmrnwvopzovrkkyxktxrrookqlosywns",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "8d588de54d58d3b3ad4d768ca45c130c9111e181",
+      "immutable": true,
       "summary": "Lock the re-pinned T01-T10 inputs and submit T01's, T08's and T10's new readiness tasks (verification pending)",
       "body": "Pin job 20261129-063000-spring-boot-t01-t10-pin-03df1022 passed, and setup.py lock composed a pinned lock of 31 entries with no problems. It pins Gradle 9.4.0 (T01) and 7.6.1 (T08), the versions their wrappers name, by the publisher's checksums at services.gradle.org, whose redirect the fetch-judgment rule now follows. setup.py tasks wrote three new readiness operations: T01 3d5c8752, T08 f869b164 and T10 2346e8f9 (T10's corrected task). The other seven kept their keys. Their jobs are 20261129-063000-spring-boot-t01-t10-t01-landed-tests-9f4618ae, -t08-landed-tests-de6122f7 and -t10-landed-tests-5758089b, in batch spring-boot-t01-t10.\n\nJ11 replaces J2 with the final Gradle route: every case is built with its wrapper's own Gradle, 9.4.0 and 7.6.1 from services.gradle.org, and the others from unpacked copies this machine holds. J12 replaces J6, which said no distribution came from there. J7 and J8 (T01 on 9.4.1, T08 on 7.6) stay until T01 and T08 are ready on their exact versions. T02 and T07 resolved under the new rule (receipts f8edd867 and 3cc3ec92 ready, with no unlisted source, and redirects from plugins.gradle.org to Central and from repo.spring.io to its S3 store). The setup record, written into the setup page, now has 7 of 10 tasks ready.",
       "log_sha256": "a000606b0108e2ce59c7047b1902b0b5825938780072a83d4e11271bf15114e4"
     },
     {
       "change_id": "ymzlmsnmsuxtwrsryyrqvpyzmtxslwkx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "60ff2b9f9b251783995875b36a32ce058357cfc0",
+      "immutable": true,
       "summary": "Resume the brief queue after VF-088",
       "body": "At the user's word the queue is released: the VF-088 fix is landed, the user's publication decisions and stamp are recorded, VF-088 is closed without a history rewrite, and develop is checkpointed at 0eb5f996a6af. Entry 34's setup (T01-T10) continues next.",
       "log_sha256": "a241d6d9218949f53689a54c94db9fe693025c0b6cfb4117db7820fba87ad0e4"
     },
     {
       "change_id": "lnzlmwzkmoxyvklxtxxqvuvqzwpzxrwq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c6abace74590b6c683eb19b68178cd2fdd74eac3",
+      "immutable": true,
       "summary": "Merge the single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup into the line",
       "body": "The single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup (session 3c31f380-f285-48c4-857c-a3512aac5263) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "a241d6d9218949f53689a54c94db9fe693025c0b6cfb4117db7820fba87ad0e4"
     },
     {
       "change_id": "wwukyyostlyuwyvouoxptqqwqyyuvyno",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "91191ab19808104158bb78b0e19465ed4e5df7e8",
+      "immutable": true,
       "summary": "Record T01 ready on its own Gradle 9.4.0, correct T08's task for Gradle 7's buildSrc, and ask T10's resolution again (verification pending)",
       "body": "T01's readiness 3d5c8752acf6 is ready at tests-run on Gradle 9.4.0, the version its wrapper names, pinned from services.gradle.org; its landed-tests job passed (32 and 32 tests at the fix, 22 and 21 at the parent, 10 and 11 failing laid over the parent). J13 replaces J7, the 9.4.1 stand-in. T02 (f8edd86766f3) and T07 (3cc3ec92999c), admitted again by the watcher under the fetch-judgment rule, are ready; T02's landed-tests job passed and T07's failed only at the transplant step, because ConnectionNamePredicateTests also passes on the parent (J16, as J10 for T03).\n\nT08 on Gradle 7.6.1 (f869b164bf21) was withheld as no-progress: buildSrc asks for the io.spring.javaformat plugin and, on a Gradle before 8, never receives the view's init script given with -I, so it searched the real plugin repositories and never the door. T08's task is replaced (setup.py add --replace) by one that sets CASE_INIT_IN_HOME, for which case_task.sh lays the init script in the step's Gradle home (init.d/), read by every build including buildSrc; unset, the script does as before. New operation 4b611c8a93a4, job 20261129-063000-spring-boot-t01-t10-t08-landed-tests-f601ddb1 (J14); J8 stays until it is ready.\n\nT10's resolution 20261129-152734-resolve-2346e8f94aa8-t10-spring-boot-508 ran on source commit d9d25b3872, which did not yet hold the CASE_LEAVE_OUT filter its steps set, so it failed as before; the operation is right as it is and needs python3 jobs/pipeline.py resolve 2346e8f94aa8 --again from whoever keeps the queue (J15). J17 records that no receipt lists an unlisted source and which redirects were followed. setup.py check accepts the request, bash -n accepts case_task.sh; nothing was fetched or built in this session.",
       "log_sha256": "a241d6d9218949f53689a54c94db9fe693025c0b6cfb4117db7820fba87ad0e4"
     },
     {
       "change_id": "xtkmnvupxxoxlmttwsoswnoyvmrvlumv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4fd0e63699b8707a2b30de64b0c8c01779c7445f",
+      "immutable": true,
       "summary": "Allow list: Filip Stankovic approved 8d9c7310",
       "body": "Filip Stankovic approved 1 value(s) at their terminal with sync.py allow; the command committed the decision itself.\n\n8d9c7310  long-token  202…s- (53 chars): The 53-character match is the prefix of this setup's job ids, 20261129-063000-spring-boot-t01-t10-tNN-landed-tests- (date, time, batch name, case and task), quoted in this session's summary; no secret",
       "log_sha256": "896b5258947c0c949a9e65d512a3abd34ce520ac566d6c245dc5bf28838b7d88"
     },
     {
       "change_id": "kzpomnynoyxuznltpotksspmpruwrkws",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7b57ac3b17d0c29cc26d5653aeaa103321ba7895",
+      "immutable": true,
       "summary": "Name the two workflows in queued briefs 35 and 36: the Proof Workflow (project) and the Brief Workflow (product)",
       "body": "The user, 2026-11-29: the two ways work enters in-the-loop are called the Proof Workflow, referred to as project, and the Brief Workflow, referred to as product. The Proof Workflow takes a Java PR URL or a list of them, and always runs generate brief first. The Brief Workflow takes a supplied brief as written, whose goals may be wider than any PR. Brief 35 (in-the-loop-project-pr-proof-workflow) gains a naming block after its header, which also says that the brief itself is a Brief Workflow run building the Proof Workflow. Its comparison table is renamed and gains a 'First step' row (generate brief, always, against the supplied brief with no generation), and five phrases change from project PR or product brief to the two names. Brief 36 (in-the-loop-proof-assembly-line) says that it is a Brief Workflow run and that the assembly line applies to Proof Workflow items, with Brief Workflow runs staying serial. Its admission row names the generate brief step, and two phrases are renamed. The analysis-folder originals were edited identically. Text only: no test reads these files.",
       "log_sha256": "896b5258947c0c949a9e65d512a3abd34ce520ac566d6c245dc5bf28838b7d88"
     },
     {
       "change_id": "rtlxywynrlyrvzkkrmrvnuomuyvrkpom",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3621aa397c3899411cca6c93318908883a45f790",
+      "immutable": true,
       "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "896b5258947c0c949a9e65d512a3abd34ce520ac566d6c245dc5bf28838b7d88"
     },
     {
       "change_id": "rpwtzumllzmktmtzkruknmkptwwwmouy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "984d56dd0d77497e62d1ca75fe01b362e4f5e60b",
+      "immutable": true,
       "summary": "Record the watcher's seventh stop of the T01-T10 setup",
       "body": "The watcher stopped spring-boot-merged-pr-links-t01-t10-brief-setup with only jobs left (D007): T08's corrected task and T10's re-admission.",
       "log_sha256": "896b5258947c0c949a9e65d512a3abd34ce520ac566d6c245dc5bf28838b7d88"
     },
     {
       "change_id": "srzuxpstwnmnqrtukkurykkkkyzzwvsu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "228b265e92947b0cc0d689a81f08a4d4f9f34162",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261129-202101-resolve-4b611c8a93a4-t08-spring-boot-349: failed: 1 failed step(s) in 33.1s, peak 1.1 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "896b5258947c0c949a9e65d512a3abd34ce520ac566d6c245dc5bf28838b7d88"
     },
     {
       "change_id": "qxswnxurswlwmktwxrqtullqzwmuyoon",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9387ce4a66719ee5fb09d6bbb468591ab93097ac",
+      "immutable": true,
       "summary": "Merge the single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup into the line",
       "body": "The single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup (session 3c31f380-f285-48c4-857c-a3512aac5263) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "896b5258947c0c949a9e65d512a3abd34ce520ac566d6c245dc5bf28838b7d88"
     },
     {
       "change_id": "mmtlyowrntqrllxspkuuzwouutuowlrz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b5c39eb6cef0f8f9579630646eb1f90e7ee5cbd9",
+      "immutable": true,
       "summary": "Admit T08's and T10's resolutions again on the line that holds their task script (verification pending)",
       "body": "Both were withheld because they ran on trees without the case_task.sh change their steps rely on: T10's on d9d25b3872, before its test filter, and T08's on rtlxywyn, before CASE_INIT_IN_HOME (Gradle 7 does not pass an -I init script to buildSrc, so the init script goes into the step's Gradle home). The setup's commits are now landed (qxswnxur), so the watcher admits the two keys again; each job, committed with its operation on this line, runs on a tree that holds the script.",
       "log_sha256": "896b5258947c0c949a9e65d512a3abd34ce520ac566d6c245dc5bf28838b7d88"
     },
     {
       "change_id": "pxqvvmmrylnrlnxztknkvumlwxqnvsun",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c99fefb39e409401356a57a1f2ddc22003722ad2",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261129-202654-resolve-4b611c8a93a4-t08-spring-boot-349: failed: 1 failed step(s) in 36.3s, peak 1.2 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "896b5258947c0c949a9e65d512a3abd34ce520ac566d6c245dc5bf28838b7d88"
     },
     {
       "change_id": "oytzlrswqvqxwxlmzsnupynpvoqzvzlm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "bf002ef0a038065bc572a547515a55744a1b0905",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261129-202654-resolve-2346e8f94aa8-t10-spring-boot-508: passed: 1 passed step(s) in 4m34s, peak 5.5 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "896b5258947c0c949a9e65d512a3abd34ce520ac566d6c245dc5bf28838b7d88"
     },
     {
       "change_id": "ozormsvutsuxuwkptvrytvtxtlpkkmky",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "5701dd032a92978f5cf28f0fd953507f78879bf9",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261129-063000-spring-boot-t01-t10-t10-landed-tests-5758089b: passed: 3 passed step(s) in 2m55s, peak 4.7 GiB (estimated 45m00s, 8.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "896b5258947c0c949a9e65d512a3abd34ce520ac566d6c245dc5bf28838b7d88"
     },
     {
       "change_id": "rywxstuppwtstxoyuptpuzxkqzoonkrm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c9da8f88fe22143c0f358b7c095e8ef0d6478b4c",
+      "immutable": true,
       "summary": "Record T10 ready, and correct T08's task once more for Gradle 7's buildSrc checks (verification pending)",
       "body": "T10 is ready at tests-run by readiness 2346e8f94aa8, resolved again by the watcher on a line holding its CASE_LEAVE_OUT filter; its landed-tests job 20261129-063000-spring-boot-t01-t10-t10-landed-tests-5758089b passed (BuildRequestTests, LifecycleTests, PhaseTests and BootBuildImageTests: 51, 36, 12 and 44 tests at the fix, 50, 34, 11 and 40 at the parent; laid over the parent the landed tests do not compile). J18 replaces J15.\n\nT08 on Gradle 7.6.1: the init.d route (CASE_INIT_IN_HOME) worked, and the door served buildSrc's io.spring.javaformat 0.0.38, but readiness 4b611c8a93a4 was withheld because Gradle 7.6.1 refuses -x :buildSrc:test (buildSrc is not a project of the root build before Gradle 8). The task is replaced again: its steps also set CASE_BUILDSRC_CHECKS_OFF, for which case_task.sh gives no -x :buildSrc:... and lays an init.d script that disables buildSrc's Test, Checkstyle and checkFormat tasks in the buildSrc build alone; steps without it run as before. New operation 87f8abf9ac95, job 20261129-063000-spring-boot-t01-t10-t08-landed-tests-c18c60c8 (J19 replaces J14; J8 stays until it is ready). The setup record is written again into the setup page: 9 of 10 ready.\n\nVerified: setup.py check accepts the request, bash -n accepts case_task.sh, the other nine rows kept their jobs. No receipt lists a fetch.unlisted source. Nothing was fetched or built in this session.",
       "log_sha256": "896b5258947c0c949a9e65d512a3abd34ce520ac566d6c245dc5bf28838b7d88"
     },
     {
       "change_id": "rvszkzslutknklvypstvzqnqwtpvszov",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6abd83288e6d760270a2abf1b7e54ec0ac24dd10",
+      "immutable": true,
       "summary": "Record VF-089, a setup's resolution admitted before the setup's commits land, and name it in queued brief 36",
       "body": "The watcher found it twice, in the preservation setup and in the T01-T10 setup. Its wait admits a resolution for a setup's job before that setup run's commits are on the line, and a job runs the code of the commit it was submitted on. T10's resolution therefore ran case_task.sh from before its CASE_LEAVE_OUT filter (d9d25b3872, without 9088e0384b), and was held back by tests the filter should have left out (J15). The watcher worked round it by landing the setup and re-admitting T08 and T10 on the line. The user asked for a finding to take on in an upcoming workflow brief: VF-089 states the two routes to a fix, admitting only once the run's commits are on the line, or stopping the setup first. Brief 36 (in-the-loop-proof-assembly-line), whose subject is when work is admitted, gains one sentence in its setup-requests collision row naming the rule and VF-089. The analysis-folder original was edited identically. Text only: no test reads these files.",
       "log_sha256": "f3cb100759748e2c1124808e65159387cd36ddd9b1b907c1cb1be9a8804745d8"
     },
     {
       "change_id": "npwvsunwzvxxnzvsmzknlxqsqsykztnt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c169714a06f0a71bae7f8697442306858e339b1b",
+      "immutable": true,
       "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "f3cb100759748e2c1124808e65159387cd36ddd9b1b907c1cb1be9a8804745d8"
     },
     {
       "change_id": "wlrntvoxytwsnmprtnuzrrzomqxvoosm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fe783dea21118c387eac3773e5ed7b3dfaae571d",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261129-204236-resolve-87f8abf9ac95-t08-spring-boot-349: failed: 1 failed step(s) in 27.3s, peak 1.1 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "f3cb100759748e2c1124808e65159387cd36ddd9b1b907c1cb1be9a8804745d8"
     },
     {
       "change_id": "lmwlqpmnsvmxnyunklnmzvqtxyxlrprt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "8113102d55a63ac500e125208d20dee62d7966b4",
+      "immutable": true,
       "summary": "Record the watcher's eighth stop of the T01-T10 setup",
       "body": "The watcher stopped spring-boot-merged-pr-links-t01-t10-brief-setup with only T08's jobs left (D008).",
       "log_sha256": "f3cb100759748e2c1124808e65159387cd36ddd9b1b907c1cb1be9a8804745d8"
     },
     {
       "change_id": "rqollzxnxpmoulvptuxlzotssmxzyvrk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "45707c8cf85f89d18e523af1230ed3d5ed573ee7",
+      "immutable": true,
       "summary": "Merge the single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup into the line",
       "body": "The single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup (session 3c31f380-f285-48c4-857c-a3512aac5263) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "f3cb100759748e2c1124808e65159387cd36ddd9b1b907c1cb1be9a8804745d8"
     },
     {
       "change_id": "swnrksqwnxxprsvonmrstlpmulrtrxnu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2e76dbaf60bcc8e5ab470c575de907aacc26fd59",
+      "immutable": true,
       "summary": "Admit T08's resolution again on the line that holds its buildSrc fix (verification pending)",
       "body": "The resolution of operation 87f8abf9ac95 was admitted at npwvsunw before the setup's rywxstup landed, so it ran without case_task.sh's CASE_BUILDSRC_CHECKS_OFF and failed in 27 s (VF-089). With rywxstup landed, the watcher admits it again, committed with its operation on this line.",
       "log_sha256": "f3cb100759748e2c1124808e65159387cd36ddd9b1b907c1cb1be9a8804745d8"
     },
     {
       "change_id": "pnwqkylwovpvsrovpyqtvlpovnskyqnr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "224bfd425745fd6bbea1d40668471097e229c48a",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261129-204833-resolve-87f8abf9ac95-t08-spring-boot-349: failed: 1 failed step(s) in 18m07s, peak 5.8 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "f3cb100759748e2c1124808e65159387cd36ddd9b1b907c1cb1be9a8804745d8"
     },
     {
       "change_id": "vqytvmlspzsxpopowoouppqolkzquzon",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3a15dc3c1799021b29277581f8a0b95ba1f5f768",
+      "immutable": true,
       "summary": "Ask T08's dependencies from Maven Central first, where the local mirror's version index hid what Gradle 7's range needs (verification pending)",
       "body": "T08 (Spring Boot #34958 on Gradle 7.6.1): its resolution 20261129-204833-resolve-87f8abf9ac95-t08-spring-boot-349, run on a line holding the buildSrc fix, skipped buildSrc's tests as intended and built spring-boot-test. Readiness 87f8abf9ac95 was then withheld at the consumer stage, at the fix and at the parent, in the fetch run and offline: spring-boot-autoconfigure's compileClasspath found no net.minidev:json-smart in [1.3.3,2.4.8] (from com.nimbusds:oauth2-oidc-sdk 9.43.1), offered only 2.6.1 and 2.6.0. The door answers maven-metadata.xml from the first source in resolveFrom that holds one, and the S cache's full mirror, first in the batch's order, lists only those two versions.\n\nT08's task is replaced (setup.py add --replace) with the same steps and its own operation.repositories: Maven Central, plugins.gradle.org, repo.spring.io milestone and snapshot, and the S mirror last. The other nine cases keep the batch's order and their jobs. New operation 3060f30da933, job 20261129-063000-spring-boot-t01-t10-t08-landed-tests-c29ed767. Judgment J20 replaces J19; J8 stays until T08 is ready. The setup page's own section now matches J11-J13 (T01 on 9.4.0 and T08 on 7.6.1 from services.gradle.org, no stand-in) and lists T08's corrections. The record is written again: 9 of 10 ready, 20 judgments.",
       "log_sha256": "f3cb100759748e2c1124808e65159387cd36ddd9b1b907c1cb1be9a8804745d8"
     },
     {
       "change_id": "vouvmquqzztzlzoztwkvvmotlnuwwyrs",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9176805a5e954c5ac8c041b303910ef455de9fd5",
+      "immutable": true,
       "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "8dae14a40c2b9e5f2ad5ec67f6d611c50e207e2f316363533146abb8048082f8"
     },
     {
       "change_id": "ryqqvsukxrpwvsyzmnvxrqrxlxvwyulv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4f4126afc864aac4ac04a67c72fb4707f5c66b2e",
+      "immutable": true,
       "summary": "Record the watcher's ninth stop of the T01-T10 setup",
       "body": "The watcher stopped spring-boot-merged-pr-links-t01-t10-brief-setup with only T08's jobs left (D009).",
       "log_sha256": "8dae14a40c2b9e5f2ad5ec67f6d611c50e207e2f316363533146abb8048082f8"
     },
     {
       "change_id": "vyqklsuzkxmttyynzyyvpuxxnxntolkl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4bf10d48a5906fb24af9ccaa8e9f094d4f96bf69",
+      "immutable": true,
       "summary": "Merge the single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup into the line",
       "body": "The single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup (session 3c31f380-f285-48c4-857c-a3512aac5263) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "8dae14a40c2b9e5f2ad5ec67f6d611c50e207e2f316363533146abb8048082f8"
     },
     {
       "change_id": "klxkrzxvlrkvnuuwrzunvynzlmokrqnv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "82d6cc4d228fd6674657d69bd33b51f9afd7bda5",
+      "immutable": true,
       "summary": "Record VF-090, two door gaps an older Gradle build meets, and name it in queued brief 35",
       "body": "The T01-T10 setup agent flagged two gaps for the owner of jobs/readiness.py while resolving T08 (Spring Boot #34958, Gradle 7.6.1). (1) The door answers a version-list request from the first repository that has one, and when that is a partial local mirror it hides versions a range needs. json-smart [1.3.3,2.4.8] found none, and the case was worked round with its own repository order, Maven Central first (J20). (2) The door's init script, named with -I, does not reach buildSrc before Gradle 8, so buildSrc never asked the door for its plugin. That was worked round by laying the script in the Gradle home's init.d/ (J14, J19). The user asked for a finding for an upcoming workflow brief: VF-090 states both, what fixing them in readiness.py takes, and when it closes. Brief 35 (the Proof Workflow) gains one sentence in its project-knowledge section: a workaround that only fixes how the door serves a build is shared product work for jobs/readiness.py, not project knowledge, citing VF-090. The analysis-folder original was edited identically. Text only: no test reads these files.",
       "log_sha256": "8dae14a40c2b9e5f2ad5ec67f6d611c50e207e2f316363533146abb8048082f8"
     },
     {
       "change_id": "uqwksvwnozkknlnznkupoynztlsolqku",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c4621d5f39fc9a15a69cc845d01e9494612268e1",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261129-211414-resolve-3060f30da933-t08-spring-boot-349: passed: 1 passed step(s) in 14m35s, peak 6.8 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "8dae14a40c2b9e5f2ad5ec67f6d611c50e207e2f316363533146abb8048082f8"
     },
     {
       "change_id": "xrxroywpowkmrxpvntzslvwlklsztyrl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0734d9ee7c674231305ef166e609aaa81237a5a3",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261129-063000-spring-boot-t01-t10-t08-landed-tests-c29ed767: passed: 3 passed step(s) in 2m49s, peak 4.3 GiB (estimated 45m00s, 8.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "8dae14a40c2b9e5f2ad5ec67f6d611c50e207e2f316363533146abb8048082f8"
     },
     {
       "change_id": "nkmqzmnkqykzmqqxwrxvluromvvvrszp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "37f3010f94514d6ec649f42feab7e6d81cc4093a",
+      "immutable": true,
       "summary": "Record T08 ready on its wrapper's own Gradle 7.6.1, which completes the T01-T10 setup",
       "body": "T08's corrected task (Maven Central first, the S mirror last; operation 3060f30da933) was resolved by 20261129-211414-resolve-3060f30da933-t08-spring-boot-349 in one round with an offline run that passed, and its landed-tests job 20261129-063000-spring-boot-t01-t10-t08-landed-tests-c29ed767 passed: OtlpPropertiesConfigAdapterTests and OtlpPropertiesTests ran at the fix (6 tests) and the parent (4), and the landed tests laid over the parent do not compile, as expected. The receipt lists no fetch.unlisted source and no warnings; it followed redirects from plugins.gradle.org to repo.maven.apache.org and from repo.spring.io to its S3 store.\n\nJ21 replaces J8 (T08 on the Gradle 7.6 stand-in): T08 now builds on 7.6.1 from services.gradle.org, pinned by its published sha256. J22 replaces J20, which waited on this resolution. setup.py record wrote the record again: 10 asked, 10 ready, none withheld, 22 judgments. The setup page's own section now says that J7 and J8 are withdrawn and that T08 is ready. Nothing was fetched, built or run in this session's shell.",
       "log_sha256": "8dae14a40c2b9e5f2ad5ec67f6d611c50e207e2f316363533146abb8048082f8"
@@ -671,6 +685,12 @@
       "bytes": 6834056,
       "lines": 1935,
       "gzip_bytes": 1450476,
+      "url": null
+    },
+    "d9ba0a1f3558a3a30dda3997a6a430630ce030b66266178a61c5a726bdf1703e": {
+      "bytes": 13063629,
+      "lines": 3884,
+      "gzip_bytes": 2750676,
       "url": null
     },
     "f0ce643092e09ab3189530a61907b5a170fadb44d341940b08654b4ed19a011d": {

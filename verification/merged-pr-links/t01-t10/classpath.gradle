@@ -1,0 +1,29 @@
+// A configuration is resolved by a task in its owning project. The shell combines
+// these files externally, so a consumer cannot add an edge to the product graph.
+gradle.projectsEvaluated {
+    def jars = System.getenv('T_JAR_PROJECTS').tokenize()
+    def runtimes = System.getenv('T_RUNTIME_PROJECTS').tokenize()
+    (jars + runtimes).unique().each { name ->
+        def p = gradle.rootProject.findProject(':' + name)
+        if (p != null) {
+            def prefix = new File(System.getenv('T_CLASSPATH_PARTS'), name.replace(':', '_'))
+            if (name in jars) {
+                def jarTask = p.tasks.named('jar')
+                p.tasks.register('publicCallerJar') {
+                    dependsOn jarTask
+                    doLast { new File(prefix.path + '.jar').text = jarTask.get().archiveFile.get().asFile.absolutePath + '\n' }
+                }
+            }
+            if (name in runtimes) {
+                def runtime = p.sourceSets.test.runtimeClasspath
+                p.tasks.register('publicCallerClasspath') {
+                    dependsOn runtime
+                    doLast {
+                        new File(prefix.path + '.runtime').text = runtime.files.findAll { it.exists() }
+                                .collect { it.absolutePath }.join('\n') + '\n'
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,98 @@
+{
+  "revision": "ccf6767e00f63475292a142fb74ccd8c479ab406",
+  "phases": {
+    "analyzer": {
+      "path": "buildpack/spring-boot-buildpack-platform/src/test/resources/org/springframework/boot/buildpack/platform/build/lifecycle-analyzer-image-cache.json",
+      "sha256": "cd176696c2ee57f3e799ccae10dd2e9488f46dc868cf1a11bd65e787262d70ec",
+      "arguments": [
+        "/cnb/lifecycle/analyzer",
+        "-daemon",
+        "-cache-image",
+        "my-cache-image",
+        "-launch-cache",
+        "/launch-cache",
+        "-layers",
+        "/layers",
+        "-run-image",
+        "docker.io/cloudfoundry/run:latest",
+        "docker.io/library/my-application:latest"
+      ]
+    },
+    "detector": {
+      "path": "buildpack/spring-boot-buildpack-platform/src/test/resources/org/springframework/boot/buildpack/platform/build/lifecycle-detector.json",
+      "sha256": "4815641a672d7ddb6fe8b8de73b63ecaa4eb77973a2cf1f2f4d0a39775c34b69",
+      "arguments": [
+        "/cnb/lifecycle/detector",
+        "-app",
+        "/workspace",
+        "-layers",
+        "/layers",
+        "-platform",
+        "/platform"
+      ]
+    },
+    "restorer": {
+      "path": "buildpack/spring-boot-buildpack-platform/src/test/resources/org/springframework/boot/buildpack/platform/build/lifecycle-restorer-image-cache.json",
+      "sha256": "5556e2be28120f39dfe65d879384320bc2b25c2381ec557ed58a43077d55c6da",
+      "arguments": [
+        "/cnb/lifecycle/restorer",
+        "-daemon",
+        "-cache-image",
+        "my-cache-image",
+        "-layers",
+        "/layers"
+      ]
+    },
+    "builder": {
+      "path": "buildpack/spring-boot-buildpack-platform/src/test/resources/org/springframework/boot/buildpack/platform/build/lifecycle-builder.json",
+      "sha256": "26f765245d549156e7b8461efcdd9e1db2d31a0b22706bfa2e5be8c6b5256035",
+      "arguments": [
+        "/cnb/lifecycle/builder",
+        "-app",
+        "/workspace",
+        "-layers",
+        "/layers",
+        "-platform",
+        "/platform"
+      ]
+    },
+    "exporter": {
+      "path": "buildpack/spring-boot-buildpack-platform/src/test/resources/org/springframework/boot/buildpack/platform/build/lifecycle-exporter-image-cache.json",
+      "sha256": "483610c281d58a3dc9df0edf3aaed58ce58bf1570760b26620e952e5a56b963d",
+      "arguments": [
+        "/cnb/lifecycle/exporter",
+        "-daemon",
+        "-app",
+        "/workspace",
+        "-cache-image",
+        "my-cache-image",
+        "-launch-cache",
+        "/launch-cache",
+        "-layers",
+        "/layers",
+        "docker.io/library/my-application:latest"
+      ]
+    },
+    "creator": {
+      "path": "buildpack/spring-boot-buildpack-platform/src/test/resources/org/springframework/boot/buildpack/platform/build/lifecycle-creator-image-cache.json",
+      "sha256": "5519211f2060b452d33e882b71708cee8287bd4c18520fd91e0dd07a87318969",
+      "arguments": [
+        "/cnb/lifecycle/creator",
+        "-app",
+        "/workspace",
+        "-platform",
+        "/platform",
+        "-run-image",
+        "docker.io/cloudfoundry/run:latest",
+        "-layers",
+        "/layers",
+        "-cache-image",
+        "my-cache-image",
+        "-launch-cache",
+        "/launch-cache",
+        "-daemon",
+        "docker.io/library/my-application:latest"
+      ]
+    }
+  }
+}

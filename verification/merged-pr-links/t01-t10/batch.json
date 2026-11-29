@@ -1,0 +1,255 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "boot-t-public",
+  "title": "Observe the ten Spring Boot changes through public callers on both original revisions",
+  "created": "2026-11-29T21:45:00Z",
+  "submitted": {
+    "by": "Spring Boot T01–T10 domain run"
+  },
+  "template": {
+    "title": "{row} · {name} on both pinned Spring Boot builds",
+    "description": "Build the prepared parent and merge offline. Compile the public caller, repeat each registered history in a fresh JVM, verify the selected product classes, and compare the measured fields with the independent predictions. The case is {row}, Spring Boot PR {pr}.",
+    "case": "{row}",
+    "purpose": "verify",
+    "workload": "generic",
+    "labels": {
+      "capabilities": [
+        "original-jvm-replay",
+        "java:public-caller-replay",
+        "java:registered-public-intent"
+      ]
+    },
+    "resources": {
+      "cpus": 4,
+      "memory": "8G",
+      "duration": "6m"
+    },
+    "environment": {
+      "network": "none"
+    },
+    "steps": [
+      {
+        "name": "Compare original public callers",
+        "phase": "other",
+        "run": "python3 verification/merged-pr-links/t01-t10/replay.py {row}"
+      }
+    ],
+    "outputs": [
+      "verification/merged-pr-links/t01-t10/measurements/{row}.json"
+    ]
+  },
+  "rows": [
+    {
+      "row": "T01",
+      "vars": {
+        "pr": "49285",
+        "name": "console style order"
+      },
+      "override": {
+        "needs": [
+          {
+            "readiness": "3d5c8752acf627ad6ddf9adb032183cb56dc049b920c7a8aba98d6c7d09bdf1b"
+          }
+        ]
+      }
+    },
+    {
+      "row": "T02",
+      "vars": {
+        "pr": "50891",
+        "name": "retry policy budget"
+      },
+      "override": {
+        "needs": [
+          {
+            "readiness": "f8edd86766f3eacf9a8fd1fd427c17a9f4790a71927e6d7ca99b946a0a0e0d36"
+          }
+        ]
+      }
+    },
+    {
+      "row": "T03",
+      "vars": {
+        "pr": "49883",
+        "name": "session timeout provider"
+      },
+      "override": {
+        "needs": [
+          {
+            "readiness": "2a9c3460984bce2765af99c830bacd046525330696d965b06fa85232aa131ca4"
+          }
+        ]
+      }
+    },
+    {
+      "row": "T04",
+      "vars": {
+        "pr": "51656",
+        "name": "span start baggage"
+      },
+      "override": {
+        "needs": [
+          {
+            "readiness": "7c90bd1e6c488438d6d93cd100974bb85e9dd44eea8411026a1c91ab955c4a45"
+          }
+        ],
+        "steps": [
+          {
+            "name": "Check revised public caller",
+            "phase": "prepare",
+            "run": "echo '5ba325c8bd7b5654d4dc5062af926c759a8fabaa93bdd23162f2afb3c997896b  verification/merged-pr-links/t01-t10/callers/T04/PublicCaller.java' | sha256sum -c -"
+          },
+          {
+            "name": "Compare original public callers",
+            "phase": "other",
+            "run": "python3 verification/merged-pr-links/t01-t10/replay.py T04"
+          }
+        ]
+      }
+    },
+    {
+      "row": "T05",
+      "vars": {
+        "pr": "51505",
+        "name": "manifest sbom bytes"
+      },
+      "override": {
+        "needs": [
+          {
+            "readiness": "1e015abb7d98c48c8e02f8d564a34ee0703f1d88d1c92815e40844c215137625"
+          }
+        ],
+        "steps": [
+          {
+            "name": "Verify the classpath exporter and caller inputs",
+            "phase": "prepare",
+            "run": "echo 'c93ce1a2351afc24dbe439688adb1d7c5c583f173148d316331d3009efb1950c  verification/merged-pr-links/t01-t10/callers/T05/PublicCaller.java' | sha256sum -c - && echo '8afe895b8c72b726f7cfc0e823751dd7c6a637b8bc8d11216ba80aa946eb790f  verification/merged-pr-links/t01-t10/classpath.gradle' | sha256sum -c - && echo '79dbb58beab8e382298a7d695750e1cce1ff480541f232c6897b2d279c3c8b2f  verification/setups/spring-boot-t01-t10/case_task.sh' | sha256sum -c -"
+          },
+          {
+            "name": "Compare original public callers",
+            "phase": "other",
+            "run": "python3 verification/merged-pr-links/t01-t10/replay.py T05"
+          }
+        ]
+      }
+    },
+    {
+      "row": "T06",
+      "vars": {
+        "pr": "50194",
+        "name": "nio directory dispatch"
+      },
+      "override": {
+        "needs": [
+          {
+            "readiness": "f6c072aecbbf5f43b8462183f10cdf3c3a6bc96021873b1e700a7d46f310a610"
+          }
+        ],
+        "steps": [
+          {
+            "name": "Verify the classpath exporter and caller inputs",
+            "phase": "prepare",
+            "run": "echo 'e050835b9df38e7def2515578f16373535d0f072cb1cb12302432920a2cd69c7  verification/merged-pr-links/t01-t10/callers/T06/PublicCaller.java' | sha256sum -c - && echo '8afe895b8c72b726f7cfc0e823751dd7c6a637b8bc8d11216ba80aa946eb790f  verification/merged-pr-links/t01-t10/classpath.gradle' | sha256sum -c - && echo '79dbb58beab8e382298a7d695750e1cce1ff480541f232c6897b2d279c3c8b2f  verification/setups/spring-boot-t01-t10/case_task.sh' | sha256sum -c -"
+          },
+          {
+            "name": "Compare original public callers",
+            "phase": "other",
+            "run": "python3 verification/merged-pr-links/t01-t10/replay.py T06"
+          }
+        ]
+      }
+    },
+    {
+      "row": "T07",
+      "vars": {
+        "pr": "50119",
+        "name": "compose elasticsearch node"
+      },
+      "override": {
+        "needs": [
+          {
+            "readiness": "3cc3ec92999c37ba71f42d7a8b1e6ea1c6e7def7c6dbcea855a4d2e0eb665121"
+          }
+        ],
+        "steps": [
+          {
+            "name": "Verify the classpath exporter and caller inputs",
+            "phase": "prepare",
+            "run": "echo '80f9f6345bdb47489d08274a00c3049400fab24291cc37eb9ff9942aa40a0a3e  verification/merged-pr-links/t01-t10/callers/T07/PublicCaller.java' | sha256sum -c - && echo '8afe895b8c72b726f7cfc0e823751dd7c6a637b8bc8d11216ba80aa946eb790f  verification/merged-pr-links/t01-t10/classpath.gradle' | sha256sum -c - && echo '79dbb58beab8e382298a7d695750e1cce1ff480541f232c6897b2d279c3c8b2f  verification/setups/spring-boot-t01-t10/case_task.sh' | sha256sum -c -"
+          },
+          {
+            "name": "Compare original public callers",
+            "phase": "other",
+            "run": "python3 verification/merged-pr-links/t01-t10/replay.py T07"
+          }
+        ]
+      }
+    },
+    {
+      "row": "T08",
+      "vars": {
+        "pr": "34958",
+        "name": "otlp temporality precedence"
+      },
+      "override": {
+        "needs": [
+          {
+            "readiness": "3060f30da9333bbe4ff48c9b91538914115b68689da29deb298377eb7de6b7f2"
+          }
+        ]
+      }
+    },
+    {
+      "row": "T09",
+      "vars": {
+        "pr": "50957",
+        "name": "jms health deadline"
+      },
+      "override": {
+        "needs": [
+          {
+            "readiness": "fc415a510af11c5df30343ca8ac13ae48917303451a471c64181c5b80a15ecfb"
+          }
+        ],
+        "steps": [
+          {
+            "name": "Verify the classpath exporter and caller inputs",
+            "phase": "prepare",
+            "run": "echo '3c5209d3eeabbbb0ad62c863500d8b2d7cbd752baa948797f04064af9c1c45f7  verification/merged-pr-links/t01-t10/callers/T09/PublicCaller.java' | sha256sum -c - && echo '8afe895b8c72b726f7cfc0e823751dd7c6a637b8bc8d11216ba80aa946eb790f  verification/merged-pr-links/t01-t10/classpath.gradle' | sha256sum -c - && echo '79dbb58beab8e382298a7d695750e1cce1ff480541f232c6897b2d279c3c8b2f  verification/setups/spring-boot-t01-t10/case_task.sh' | sha256sum -c -"
+          },
+          {
+            "name": "Compare original public callers",
+            "phase": "other",
+            "run": "python3 verification/merged-pr-links/t01-t10/replay.py T09"
+          }
+        ]
+      }
+    },
+    {
+      "row": "T10",
+      "vars": {
+        "pr": "50899",
+        "name": "buildpack cache selection"
+      },
+      "override": {
+        "needs": [
+          {
+            "readiness": "2346e8f94aa8914900c1409ff8854795244797a615632adbdccfbd15ff08731a"
+          }
+        ],
+        "steps": [
+          {
+            "name": "Verify the classpath exporter and caller inputs",
+            "phase": "prepare",
+            "run": "echo '1ccecf349d2f85528fff82a02119b4c6dbf13a3331811299aeb7f4d0bfa2cf75  verification/merged-pr-links/t01-t10/callers/T10/PublicCaller.java' | sha256sum -c - && echo '30764bfac3423d7ba509673a569ae02f88dad7ef68ecb5c53a77f40ba4a300dc  verification/merged-pr-links/t01-t10/callers/T10/RecordedBuild.java' | sha256sum -c - && echo '29ac8c66f993461127fb8a1f79b6e7fcf0eae23841e3f995525b30a55b08ddf8  verification/merged-pr-links/t01-t10/callers/T10/old/OldCache.java' | sha256sum -c - && echo '8afe895b8c72b726f7cfc0e823751dd7c6a637b8bc8d11216ba80aa946eb790f  verification/merged-pr-links/t01-t10/classpath.gradle' | sha256sum -c - && echo '79dbb58beab8e382298a7d695750e1cce1ff480541f232c6897b2d279c3c8b2f  verification/setups/spring-boot-t01-t10/case_task.sh' | sha256sum -c -"
+          },
+          {
+            "name": "Compare original public callers",
+            "phase": "other",
+            "run": "python3 verification/merged-pr-links/t01-t10/replay.py T10"
+          }
+        ]
+      }
+    }
+  ]
+}

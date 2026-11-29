@@ -34,6 +34,13 @@
 # checkFormat ones: what the -x flags leave out on Gradle 8 and later, where buildSrc is an included build. T08's task.
 set -uo pipefail
 c=$1 step=$2 out=$3
+public=
+case "$step" in
+  public-parent|public-fix)
+    public=$(cd "$(dirname "$0")/../../merged-pr-links/t01-t10" && pwd) || exit 2
+    step=${step#public-}
+    ;;
+esac
 base="${T_BASE:?the readiness view of the base of the case}"
 : "${CASE_MIRROR:?}" "${CASE_FIX:?}" "${CASE_PARENT:?}"
 jdks="$HOME/.sdkman/candidates/java"
@@ -118,6 +125,29 @@ GR
 fi
 cd "$tree" || exit 2
 how=--offline; test -z "${ITL_READINESS_DOOR:-}" || how=
+if test -n "$public"; then
+  # The public callers use the same source export, wrapper, toolchains and repository view as the landed tests.
+  export T_CLASSPATH_PARTS="$work/classpaths" T_JAR_PROJECTS="$JM" T_RUNTIME_PROJECTS="$T_TEST_PROJECT"
+  if test "$c" = T10; then T_RUNTIME_PROJECTS+=" buildpack:spring-boot-buildpack-platform"; fi
+  mkdir -p "$T_CLASSPATH_PARTS" || exit 1
+  public_tasks=() parts=()
+  for project in $T_JAR_PROJECTS; do
+    public_tasks+=(":$project:publicCallerJar")
+    parts+=("$T_CLASSPATH_PARTS/${project//:/_}.jar")
+  done
+  for project in $T_RUNTIME_PROJECTS; do
+    public_tasks+=(":$project:publicCallerClasspath")
+    parts+=("$T_CLASSPATH_PARTS/${project//:/_}.runtime")
+  done
+  "$gradle" $how ${init:+-I "$init"} -I "$public/classpath.gradle" \
+    --no-daemon --console=plain --max-workers=4 --no-build-cache --no-scan \
+    -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false \
+    "-Porg.gradle.java.installations.paths=${paths%,}" -Pkotlin.compiler.execution.strategy=in-process \
+    -Dorg.gradle.jvmargs=-Xmx3g $skip "${public_tasks[@]}" || exit 1
+  awk 'NF && !seen[$0]++' "${parts[@]}" > "$work/classpath" || exit 1
+  python3 "$public/measure.py" "$c" "$step" "$revision" "$work/classpath" "$out" "$tree" "$v"
+  exit $?
+fi
 echo "case=$c step=$step revision=$revision gradle=$v launcher=$launcher door=${ITL_READINESS_DOOR:-none} phase=${ITL_READINESS_PHASE:-} tasks=$jars$tasks"
 test -n "$jars$tasks" || { echo "nothing to run at this pin"; }
 rc=0

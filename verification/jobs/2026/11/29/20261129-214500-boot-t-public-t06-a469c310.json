@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261129-214500-boot-t-public-t06-a469c310",
+  "title": "T06 · nio directory dispatch on both pinned Spring Boot builds",
+  "description": "Build the prepared parent and merge offline. Compile the public caller, repeat each registered history in a fresh JVM, verify the selected product classes, and compare the measured fields with the independent predictions. The case is T06, Spring Boot PR 50194.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capabilities": [
+      "original-jvm-replay",
+      "java:public-caller-replay",
+      "java:registered-public-intent"
+    ]
+  },
+  "case": "T06",
+  "batch": {
+    "id": "boot-t-public",
+    "row": "T06",
+    "work": "a469c31099327c46af61ff40d63a6b2cb9f5d7c9b0f45176777331de058bef94"
+  },
+  "submitted": {
+    "by": "Spring Boot T01–T10 domain run",
+    "at": "2026-11-29T21:45:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "f6c072aecbbf5f43b8462183f10cdf3c3a6bc96021873b1e700a7d46f310a610"
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "6m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare original public callers",
+      "phase": "other",
+      "run": "python3 verification/merged-pr-links/t01-t10/replay.py T06"
+    }
+  ],
+  "outputs": [
+    "verification/merged-pr-links/t01-t10/measurements/T06.json"
+  ]
+}

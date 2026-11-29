@@ -1,0 +1,39 @@
+{
+  "$schema": "../schema/example.schema.json",
+  "id": "643",
+  "title": "NIO paths expose directory discovery and change legacy subclass dispatch",
+  "summary": "The file-backed caller runs on an ordinary JVM thread. The same parent-compiled subclass runs on both releases. D is its independently known classes directory.",
+  "origin": "real-world",
+  "categories": [
+    "functional"
+  ],
+  "severity": "medium",
+  "tags": [
+    "spring-boot",
+    "routing-change",
+    "pull-request-review"
+  ],
+  "subject": {
+    "system": "Spring Boot",
+    "symbol": "ApplicationHome and ApplicationTemp"
+  },
+  "approach": {
+    "id": "B8",
+    "name": "Behavioural contracts",
+    "tool": "examples/tools/build.py"
+  },
+  "change": {
+    "kind": "feature",
+    "description": "NIO paths expose directory discovery and change legacy subclass dispatch"
+  },
+  "source": {
+    "kind": "pull-request",
+    "repository": "https://github.com/spring-projects/spring-boot",
+    "url": "https://github.com/spring-projects/spring-boot/pull/50194"
+  },
+  "recordedComparison": "recorded-comparison.json",
+  "verdictLabel": "6/6 registered predictions matched on both pins",
+  "notes": [
+    "An unchanged parent-compiled ApplicationTemp subclass redirected the merged File getter to its nonexistent sentinel. The ApplicationHome subclass still returned its supplied File while the new path accessor returned null."
+  ]
+}

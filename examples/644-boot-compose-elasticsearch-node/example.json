@@ -1,0 +1,39 @@
+{
+  "$schema": "../schema/example.schema.json",
+  "id": "644",
+  "title": "The registered Elasticsearch Compose factory returns the mapped node",
+  "summary": "The loader reads the real factory registrations. Service metadata is in memory. The transplanted upstream predicate test also passed on the parent.",
+  "origin": "real-world",
+  "categories": [
+    "functional"
+  ],
+  "severity": "medium",
+  "tags": [
+    "spring-boot",
+    "routing-change",
+    "pull-request-review"
+  ],
+  "subject": {
+    "system": "Spring Boot",
+    "symbol": "ConnectionDetailsFactories.getConnectionDetails → ElasticsearchConnectionDetails.getNodes"
+  },
+  "approach": {
+    "id": "B8",
+    "name": "Behavioural contracts",
+    "tool": "examples/tools/build.py"
+  },
+  "change": {
+    "kind": "bug-fix",
+    "description": "The registered Elasticsearch Compose factory returns the mapped node"
+  },
+  "source": {
+    "kind": "pull-request",
+    "repository": "https://github.com/spring-projects/spring-boot",
+    "url": "https://github.com/spring-projects/spring-boot/pull/50119"
+  },
+  "recordedComparison": "recorded-comparison.json",
+  "verdictLabel": "4/4 registered predictions matched on both pins",
+  "notes": [
+    "The registered product factory returned one HTTP node at es.test:19200 for both new image tags on the merge. An explicit unrelated label suppressed the match on both revisions. The transplanted predicate test passed on the parent."
+  ]
+}

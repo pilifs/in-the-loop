@@ -1,0 +1,1013 @@
+{
+  "T01": {
+    "example": "638-boot-console-style-order",
+    "testProject": "core:spring-boot",
+    "binding": "org.springframework.boot.logging.log4j2.ColorConverter",
+    "claims": [
+      {
+        "id": "spring-projects/spring-boot#49285.1",
+        "role": "Intent",
+        "history": "One option string `red,blue`.",
+        "prediction": "`S(32)` → `S(31;34)`. The merged output ends its opening sequence with blue.",
+        "basis": "The old whole-string lookup falls back to INFO green. Red and blue are SGR 31 and 34 respectively.",
+        "falsifier": "A missing reset, missing color, or an opening sequence ending with red on the merge.",
+        "expected": {
+          "parent": {
+            "output": "\u001b[32min\u001b[0;39m"
+          },
+          "fix": {
+            "output": "\u001b[31;34min\u001b[0;39m"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#49285.2",
+        "role": "Variation",
+        "history": "Reverse only the option order to `blue,red`.",
+        "prediction": "`S(32)` → `S(34;31)`, ending with red.",
+        "basis": "Applying SGR parameters in encounter order reverses the final foreground.",
+        "falsifier": "The two merged calls produce the same string.",
+        "expected": {
+          "parent": {
+            "output": "\u001b[32min\u001b[0;39m"
+          },
+          "fix": {
+            "output": "\u001b[34;31min\u001b[0;39m"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#49285.3",
+        "role": "Control",
+        "history": "Use the single option `red` for the same event.",
+        "prediction": "Both emit `S(31)`.",
+        "basis": "A single foreground was already supported.",
+        "falsifier": "Either formatter uses green or changes the message.",
+        "expected": {
+          "parent": {
+            "output": "\u001b[31min\u001b[0;39m"
+          },
+          "fix": {
+            "output": "\u001b[31min\u001b[0;39m"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#49285.4",
+        "role": "Challenge",
+        "history": "Keep red then blue. Format the same INFO text through a Logback pattern layout registering Boot’s converter and using `%clr(%msg){red,blue}`.",
+        "prediction": "Before, Logback’s first parsed option gives `S(31)`. After, it gives exactly the Log4j2 string `S(31;34)`.",
+        "basis": "Separate logging front ends parse the same ordered styles.",
+        "falsifier": "The merged layouts differ in escape bytes or reset.",
+        "expected": {
+          "parent": {
+            "output": "\u001b[31min\u001b[0;39m"
+          },
+          "fix": {
+            "output": "\u001b[31;34min\u001b[0;39m",
+            "sameAsLog4j": "true"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#49285.5",
+        "role": "Remaining defect",
+        "history": "Register a Logback subclass overriding only the existing protected `toAnsiString(String,AnsiElement)` to return the literal `marker`. Format the single-red pattern through public `doLayout`.",
+        "prediction": "Predict `marker` → ordinary `S(31)`. An existing subclass loses its override even for one style.",
+        "basis": "The old transform dispatches to the single-element method. The merge always passes an array to a different overload.",
+        "falsifier": "The merged layout still returns the subclass marker.",
+        "expected": {
+          "parent": {
+            "output": "marker"
+          },
+          "fix": {
+            "output": "\u001b[31min\u001b[0;39m"
+          }
+        }
+      }
+    ]
+  },
+  "T02": {
+    "example": "639-boot-retry-policy-budget",
+    "testProject": "core:spring-boot",
+    "binding": "org.springframework.boot.retry.RetryPolicySettings",
+    "claims": [
+      {
+        "id": "spring-projects/spring-boot#50891.1",
+        "role": "Intent",
+        "history": "Bind `demo.timeout=250ms`.",
+        "prediction": "Zero (unlimited) → 250 ms on the returned policy.",
+        "basis": "The prior bean lacks a writable timeout; Framework’s own default is zero. The new builder receives the converted Duration.",
+        "falsifier": "The old policy has a finite timeout or the merge returns the default.",
+        "expected": {
+          "parent": {
+            "timeoutMs": "0"
+          },
+          "fix": {
+            "timeoutMs": "250"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#50891.2",
+        "role": "Variation",
+        "history": "Change only the duration literal to `750ms`.",
+        "prediction": "Zero → 750 ms.",
+        "basis": "The timeout represents the supplied elapsed-time budget, independent of the retry count.",
+        "falsifier": "The merged result stays at 250 ms or changes by the wrong factor.",
+        "expected": {
+          "parent": {
+            "timeoutMs": "0"
+          },
+          "fix": {
+            "timeoutMs": "750"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#50891.3",
+        "role": "Control",
+        "history": "Omit only the timeout key.",
+        "prediction": "Both produce the timeout of `RetryPolicy.builder().build()`, zero.",
+        "basis": "The public Framework builder supplies the default independently of Boot’s bookkeeping.",
+        "falsifier": "Boot and the independently built policy disagree.",
+        "expected": {
+          "parent": {
+            "timeoutMs": "0",
+            "defaultMs": "0"
+          },
+          "fix": {
+            "timeoutMs": "0",
+            "defaultMs": "0"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#50891.4",
+        "role": "Challenge",
+        "history": "Keep 250 ms. Install a factory with `settings.setFactory(b -> { observed.set(b.build().getTimeout()); return b.timeout(ofSeconds(2)).build(); })`. Compare the captured timeout and the final policy.",
+        "prediction": "Before: zero then 2 s. After: 250 ms then 2 s.",
+        "basis": "The factory contract says it receives an initialized builder and may customize it.",
+        "falsifier": "The factory sees an uninitialized merged budget, or Boot overwrites its deliberate override.",
+        "expected": {
+          "parent": {
+            "factoryMs": "0",
+            "timeoutMs": "2000"
+          },
+          "fix": {
+            "factoryMs": "250",
+            "timeoutMs": "2000"
+          }
+        }
+      }
+    ]
+  },
+  "T03": {
+    "example": "640-boot-session-timeout-provider",
+    "testProject": "module:spring-boot-session-jdbc",
+    "binding": "org.springframework.boot.session.autoconfigure.SessionAutoConfiguration",
+    "claims": [
+      {
+        "id": "spring-projects/spring-boot#49883.1",
+        "role": "Intent",
+        "history": "One custom provider returning 4 s.",
+        "prediction": "Two beans and `NoUniqueBeanDefinitionException` → one bean, identical to the user’s provider, returning 4 s.",
+        "basis": "The old WAR provider was unconditional. A type-based missing-bean condition gives the existing provider precedence.",
+        "falsifier": "The merged lookup is ambiguous or returns either property duration.",
+        "expected": {
+          "parent": {
+            "count": "2",
+            "lookup": "NoUniqueBeanDefinitionException"
+          },
+          "fix": {
+            "count": "1",
+            "lookup": "user",
+            "seconds": "4"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#49883.2",
+        "role": "Variation",
+        "history": "Change only the provider’s return value to 9 s.",
+        "prediction": "Two beans and the same exception → the same user bean returning 9 s.",
+        "basis": "A programmatic provider owns the effective value even with both timeouts configured.",
+        "falsifier": "The new result stays at 4 s or at a property value.",
+        "expected": {
+          "parent": {
+            "count": "2",
+            "lookup": "NoUniqueBeanDefinitionException"
+          },
+          "fix": {
+            "count": "1",
+            "lookup": "user",
+            "seconds": "9"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#49883.3",
+        "role": "Control",
+        "history": "Omit the user bean. Read the single provider first with both properties, then in a fresh context with only the servlet property.",
+        "prediction": "Both give 1 min, then null.",
+        "basis": "In the WAR branch the provider reads only the session property. The 2 min fallback belongs to the embedded servlet branch.",
+        "falsifier": "Either revision returns the server duration in this WAR fixture, or loses the explicit 1 min setting.",
+        "expected": {
+          "parent": {
+            "withSession": "60",
+            "onlyServer": "null",
+            "withSessionCount": "1",
+            "onlyServerCount": "1"
+          },
+          "fix": {
+            "withSession": "60",
+            "onlyServer": "null",
+            "withSessionCount": "1",
+            "onlyServerCount": "1"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#49883.4",
+        "role": "Challenge",
+        "history": "Keep both properties and the 4 s provider. Switch only to a reactive mock web context, supplying the reactive web classes and `ServerProperties` needed by that branch.",
+        "prediction": "Two providers and ambiguous lookup → one custom provider returning 4 s.",
+        "basis": "The API promises a timeout across deployment types. Reactive configuration declares its own default.",
+        "falsifier": "Servlet succeeds on the merge but reactive lookup is ambiguous or loses the override.",
+        "expected": {
+          "parent": {
+            "count": "2",
+            "lookup": "NoUniqueBeanDefinitionException"
+          },
+          "fix": {
+            "count": "1",
+            "lookup": "user",
+            "seconds": "4"
+          }
+        },
+        "extraRuntime": [
+          "org/springframework/spring-webflux/7.0.6/spring-webflux-7.0.6.jar",
+          "io/projectreactor/reactor-core/3.8.4/reactor-core-3.8.4.jar"
+        ]
+      }
+    ],
+    "additionalClasses": [
+      "org.springframework.boot.session.autoconfigure.SessionAutoConfiguration$ServletSessionConfiguration$WarDeploymentConfiguration",
+      "org.springframework.boot.session.autoconfigure.SessionAutoConfiguration$ReactiveSessionConfiguration"
+    ]
+  },
+  "T04": {
+    "example": "641-boot-span-start-baggage",
+    "testProject": "module:spring-boot-micrometer-tracing-opentelemetry",
+    "binding": "org.springframework.boot.micrometer.tracing.opentelemetry.autoconfigure.OpenTelemetryTracingAutoConfiguration",
+    "claims": [
+      {
+        "id": "spring-projects/spring-boot#51656.1",
+        "role": "Intent",
+        "history": "Install the baggage scope, then call `startSpan()`.",
+        "prediction": "Before, both attributes are absent. After, `t1=v1` and `other` is absent.",
+        "basis": "The configuration selects exactly one key. The SDK invokes the processor on span start.",
+        "falsifier": "Either the selected value is missing on the merge or the unselected value leaks through.",
+        "expected": {
+          "parent": {
+            "t1": "null",
+            "other": "null"
+          },
+          "fix": {
+            "t1": "v1",
+            "other": "null"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#51656.2",
+        "role": "Variation",
+        "history": "Reverse only scope installation and span start. Keep the same baggage current when ending the span.",
+        "prediction": "Both omit both attributes.",
+        "basis": "Baggage made current after start arrives too late for an on-start processor.",
+        "falsifier": "Ending the merged span adds `t1` retrospectively.",
+        "expected": {
+          "parent": {
+            "t1": "null",
+            "other": "null"
+          },
+          "fix": {
+            "t1": "null",
+            "other": "null"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#51656.3",
+        "role": "Control",
+        "history": "Keep the original order and baggage but remove the tag-fields property.",
+        "prediction": "Both omit both attributes.",
+        "basis": "Baggage propagation alone does not opt any key into span attributes.",
+        "falsifier": "The unconfigured context tags either value.",
+        "expected": {
+          "parent": {
+            "t1": "null",
+            "other": "null"
+          },
+          "fix": {
+            "t1": "null",
+            "other": "null"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#51656.4",
+        "role": "Challenge",
+        "history": "Repeat the intended order with a user bean `new BaggageTaggingSpanProcessor(List.of(\"other\"))`.",
+        "prediction": "Both tag only `other=v2`.",
+        "basis": "The custom processor already works before the PR. Missing-bean back-off should leave the user’s selection intact.",
+        "falsifier": "On the merge both keys appear or the custom selection disappears.",
+        "expected": {
+          "parent": {
+            "t1": "null",
+            "other": "v2"
+          },
+          "fix": {
+            "t1": "null",
+            "other": "v2"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#51656.5",
+        "role": "Remaining defect",
+        "history": "Start from an empty ambient context. Configure W3C propagation and remote/tag field `t1`. Use Micrometer’s public `Propagator.extract` with a map getter, valid sampled `traceparent` and `baggage: t1=v1`. Name, start and end a SERVER span without making extracted baggage current by hand. Read the ended span via an in-memory exporter.",
+        "prediction": "Predict a child of the supplied remote parent on both, with no `t1` attribute on either when using the shipped bridge. Incoming tagging is still missing.",
+        "basis": "The managed 1.8.0-M1 builder installs the parent span without the later bridge fix that merges stored baggage at start.",
+        "falsifier": "A correctly parented merged span already contains `t1=v1` on the pinned bridge.",
+        "expected": {
+          "parent": {
+            "t1": "null",
+            "other": "null",
+            "remoteParent": "true",
+            "kind": "SERVER"
+          },
+          "fix": {
+            "t1": "null",
+            "other": "null",
+            "remoteParent": "true",
+            "kind": "SERVER"
+          }
+        }
+      }
+    ],
+    "additionalClasses": [
+      "org.springframework.boot.micrometer.tracing.opentelemetry.autoconfigure.OpenTelemetryPropagationConfigurations$PropagationWithBaggage"
+    ]
+  },
+  "T05": {
+    "example": "642-boot-manifest-sbom-bytes",
+    "testProject": "loader:spring-boot-jarmode-tools",
+    "binding": "org.springframework.boot.jarmode.tools.ToolsJarMode",
+    "claims": [
+      {
+        "id": "spring-projects/spring-boot#51505.1",
+        "role": "Intent",
+        "history": "Manifest names A, both entries exist.",
+        "prediction": "Before, unknown-command diagnostic and help. After, exactly A’s bytes without a banner or appended newline.",
+        "basis": "The manifest is the archive producer’s declaration and the independent ZIP reader gives the byte oracle.",
+        "falsifier": "The result contains help on the merge or differs even by one byte.",
+        "expected": {
+          "parent": {
+            "unknown": "true",
+            "help": "true"
+          },
+          "fix": {
+            "stdoutBytes": "eyJpZCI6IkEiLA0KInZlcnNpb24iOjF9DQo=",
+            "matchesArchive": "true"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#51505.2",
+        "role": "Variation",
+        "history": "Change only the manifest’s `Sbom-Location` to B’s full path. Preserve entry order, contents and arguments.",
+        "prediction": "Before, the same unknown command. After, exactly B, including its lack of final newline.",
+        "basis": "The command must follow the declared entry literally, including a WAR-style prefix.",
+        "falsifier": "It still returns A, prepends a second prefix, or reserializes B.",
+        "expected": {
+          "parent": {
+            "unknown": "true",
+            "help": "true"
+          },
+          "fix": {
+            "stdoutBytes": "eyJ2ZXJzaW9uIjoyLCJpZCI6IkIifQ==",
+            "matchesArchive": "true"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#51505.3",
+        "role": "Control",
+        "history": "Give the same public mode `help` with no subject. Read the command-name column in sequence.",
+        "prediction": "Before: `extract, list-layers, help`. After: `extract, list-layers, sbom, help`. The three existing commands retain their relative order.",
+        "basis": "The ordered usage fixtures and registered command list define this output.",
+        "falsifier": "A command moves, disappears, or appears twice.",
+        "expected": {
+          "parent": {
+            "commands": "extract,list-layers,help"
+          },
+          "fix": {
+            "commands": "extract,list-layers,sbom,help"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#51505.4",
+        "role": "Challenge",
+        "history": "With the original manifest, pass `sbom --destination <absolute fresh path>`. Read the resulting file independently.",
+        "prediction": "Before, unknown command and no file. After, an empty capture and a file byte-identical to A.",
+        "basis": "Console and file consumers should receive the same archive entry.",
+        "falsifier": "The file differs from A or success also prints content.",
+        "expected": {
+          "parent": {
+            "unknown": "true",
+            "help": "true",
+            "fileExists": "false"
+          },
+          "fix": {
+            "stdoutBytes": "",
+            "fileBytes": "eyJpZCI6IkEiLA0KInZlcnNpb24iOjF9DQo=",
+            "matchesArchive": "true"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#51505.5",
+        "role": "Remaining defect",
+        "history": "Preservation of the source archive during file output.",
+        "prediction": "The source archive should retain its original bytes and remain readable.",
+        "basis": "Source and destination identity are a file-output precondition.",
+        "falsifier": "A change to the original archive would violate preservation.",
+        "limit": "Archive-preservation concern reviewed in source only. The file-output caller uses a new distinct destination.",
+        "supporting": {
+          "parent": {
+            "sourceBytesPreserved": "true",
+            "bothEntriesReadable": "true"
+          },
+          "fix": {
+            "sourceBytesPreserved": "true",
+            "bothEntriesReadable": "true"
+          }
+        }
+      }
+    ]
+  },
+  "T06": {
+    "example": "643-boot-nio-directory-dispatch",
+    "testProject": "core:spring-boot",
+    "binding": "org.springframework.boot.system.ApplicationTemp",
+    "claims": [
+      {
+        "id": "spring-projects/spring-boot#50194.1",
+        "role": "Intent",
+        "history": "K has directory code source D.",
+        "prediction": "Before, both path lookups throw `NoSuchMethodException`; source and home Files identify D. After, both path calls return D, agreeing with each corresponding File.",
+        "basis": "The known code-source location fixes the expected path independently of Boot’s two getters.",
+        "falsifier": "An accessor is missing on the merge, returns null or points elsewhere.",
+        "expected": {
+          "parent": {
+            "fileSource": "D",
+            "fileHome": "D",
+            "sourcePath": "missing",
+            "homePath": "missing"
+          },
+          "fix": {
+            "fileSource": "D",
+            "fileHome": "D",
+            "sourcePath": "D",
+            "homePath": "D"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#50194.2",
+        "role": "Variation",
+        "history": "Change only K to bootstrap-loaded `String.class`, which has no application code source.",
+        "prediction": "Before, both new methods are absent and the File source is null. After, `getSourcePath()` is null and `getPath()` is the non-null fallback home from `getDir().toPath()`.",
+        "basis": "Missing source and usable home are distinct parts of the API contract.",
+        "falsifier": "Null source becomes an exception, or the fallback home is lost.",
+        "expected": {
+          "parent": {
+            "fileSource": "null",
+            "sourcePath": "missing",
+            "homePath": "missing",
+            "fallback": "true"
+          },
+          "fix": {
+            "fileSource": "null",
+            "sourcePath": "null",
+            "homePath": "fileHome",
+            "fallback": "true"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#50194.3",
+        "role": "Control",
+        "history": "For the known-directory class, call just `getSource()` then `getDir()`.",
+        "prediction": "Both return Files identifying D in both positions.",
+        "basis": "This path was discoverable before any NIO accessor existed.",
+        "falsifier": "Either legacy accessor changes its location or type.",
+        "expected": {
+          "parent": {
+            "fileSource": "D",
+            "fileHome": "D"
+          },
+          "fix": {
+            "fileSource": "D",
+            "fileHome": "D"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#50194.4",
+        "role": "Challenge",
+        "history": "On an ordinary `ApplicationTemp(K.class)` read public `getPath` if present and call `getDir(\"child\")`. Check the File child with `Files.isDirectory`.",
+        "prediction": "Before, no public root-path method; the child exists under `getDir()`. After, the child exists at `getPath().resolve(\"child\")` and the root equals `getDir().toPath()`.",
+        "basis": "A directory created through the old API must be usable through NIO.",
+        "falsifier": "A returned location has no directory, or the two roots differ.",
+        "expected": {
+          "parent": {
+            "rootPath": "missing",
+            "childUnderFile": "true",
+            "childExists": "true"
+          },
+          "fix": {
+            "rootPath": "fileHome",
+            "childUnderFile": "true",
+            "childUnderPath": "true",
+            "childExists": "true"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#50194.5",
+        "role": "Remaining defect",
+        "history": "Compile a subclass against the old `ApplicationTemp` that already declares public `Path getPath()` returning a distinct, nonexistent sentinel. On the same subclass binary, call inherited `getDir()`.",
+        "prediction": "Before, an existing managed temp directory distinct from the sentinel. After, predict a File pointing to the nonexistent sentinel.",
+        "basis": "The old helper is private. Promoting it to a virtual public method changes dispatch inside the old File accessor.",
+        "falsifier": "The merged call still obtains the managed directory without invoking the subclass method.",
+        "expected": {
+          "parent": {
+            "atSentinel": "false",
+            "exists": "true"
+          },
+          "fix": {
+            "atSentinel": "true",
+            "exists": "false"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#50194.6",
+        "role": "Remaining defect",
+        "history": "On both pins subclass `ApplicationHome`, call the superclass constructor with `String.class`, and override only `getSource()` to return a known non-null File. Compare that public result with public `getSourcePath()` when available.",
+        "prediction": "Before, `getSource()` returns the supplied File and no path accessor exists. After, predict the File result persists while `getSourcePath()` returns null.",
+        "basis": "Source and path are documented as views of the same underlying source. The new accessor reads the superclass field directly, bypassing the existing virtual File accessor.",
+        "falsifier": "The merged path follows the overridden File’s `toPath()` result.",
+        "expected": {
+          "parent": {
+            "fileOverride": "true",
+            "sourcePath": "missing"
+          },
+          "fix": {
+            "fileOverride": "true",
+            "sourcePath": "null"
+          }
+        }
+      }
+    ]
+  },
+  "T07": {
+    "example": "644-boot-compose-elasticsearch-node",
+    "testProject": "core:spring-boot-docker-compose",
+    "binding": "org.springframework.boot.elasticsearch.docker.compose.ElasticsearchDockerComposeConnectionDetailsFactory",
+    "claims": [
+      {
+        "id": "spring-projects/spring-boot#50119.1",
+        "role": "Intent",
+        "history": "Use `docker.elastic.co/elasticsearch/elasticsearch:9.0.0`.",
+        "prediction": "No Elasticsearch entry → exactly the stated node.",
+        "basis": "The repository portion gains an alias; independent service metadata fixes the endpoint.",
+        "falsifier": "The merge has no details, or supplies the container port or a different protocol.",
+        "expected": {
+          "parent": {
+            "nodes": "absent"
+          },
+          "fix": {
+            "nodes": "es.test,19200,HTTP,elastic,null",
+            "count": "1"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#50119.2",
+        "role": "Variation",
+        "history": "Change only the tag to `9.0.1`.",
+        "prediction": "Still absent before, the identical single node after.",
+        "basis": "The name predicate compares the repository independently of the tag.",
+        "falsifier": "A tag-only change loses the match or alters the endpoint.",
+        "expected": {
+          "parent": {
+            "nodes": "absent"
+          },
+          "fix": {
+            "nodes": "es.test,19200,HTTP,elastic,null",
+            "count": "1"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#50119.3",
+        "role": "Control",
+        "history": "Replace the image name with `docker.io/library/elasticsearch:9.0.0`.",
+        "prediction": "Both return the same single node.",
+        "basis": "The short official image was already supported.",
+        "falsifier": "Either revision loses or misconfigures that endpoint.",
+        "expected": {
+          "parent": {
+            "nodes": "es.test,19200,HTTP,elastic,null",
+            "count": "1"
+          },
+          "fix": {
+            "nodes": "es.test,19200,HTTP,elastic,null",
+            "count": "1"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#50119.4",
+        "role": "Challenge",
+        "history": "Keep the Elastic image and give the service the explicit `org.springframework.boot.service-connection=unrelated` label.",
+        "prediction": "No Elasticsearch entry on either revision.",
+        "basis": "The explicit connection name overrides the inferred image name.",
+        "falsifier": "A merged factory returns Elasticsearch details in spite of the label.",
+        "expected": {
+          "parent": {
+            "nodes": "absent"
+          },
+          "fix": {
+            "nodes": "absent"
+          }
+        }
+      }
+    ]
+  },
+  "T08": {
+    "example": "645-boot-otlp-temporality-precedence",
+    "testProject": "spring-boot-project:spring-boot-actuator-autoconfigure",
+    "binding": "org.springframework.boot.actuate.autoconfigure.metrics.export.otlp.OtlpMetricsExportAutoConfiguration",
+    "claims": [
+      {
+        "id": "spring-projects/spring-boot#34958.1",
+        "role": "Intent",
+        "history": "The higher-priority source says delta, the lower says cumulative.",
+        "prediction": "`CUMULATIVE` → `DELTA`.",
+        "basis": "The old adapter inherits Micrometer’s default. The first source supplies the merged Boot property.",
+        "falsifier": "The merged public configuration reports cumulative even though delta has precedence.",
+        "expected": {
+          "parent": {
+            "mode": "CUMULATIVE",
+            "url": "http://localhost:4318/v1/metrics"
+          },
+          "fix": {
+            "mode": "DELTA",
+            "url": "http://localhost:4318/v1/metrics"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#34958.2",
+        "role": "Variation",
+        "history": "Reverse only the two property sources.",
+        "prediction": "`CUMULATIVE` → `CUMULATIVE`.",
+        "basis": "The first source now selects cumulative. Both values are valid enum members.",
+        "falsifier": "The merge still returns delta, or the old policy becomes order-sensitive.",
+        "expected": {
+          "parent": {
+            "mode": "CUMULATIVE",
+            "url": "http://localhost:4318/v1/metrics"
+          },
+          "fix": {
+            "mode": "CUMULATIVE",
+            "url": "http://localhost:4318/v1/metrics"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#34958.3",
+        "role": "Control",
+        "history": "Remove the temporality key from both sources. Keep the shared URL.",
+        "prediction": "Both return `CUMULATIVE` and the configured URL.",
+        "basis": "Upstream checks the default on its settings and adapter; unrelated exporter settings stay effective.",
+        "falsifier": "A different default or URL on either revision.",
+        "expected": {
+          "parent": {
+            "mode": "CUMULATIVE",
+            "url": "http://localhost:4318/v1/metrics"
+          },
+          "fix": {
+            "mode": "CUMULATIVE",
+            "url": "http://localhost:4318/v1/metrics"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#34958.4",
+        "role": "Challenge",
+        "history": "Keep the original priority. Rebind just the lower source’s value from cumulative to delta in fresh properties. Compare `OtlpConfig.aggregationTemporality()` and `url()` with the original trial.",
+        "prediction": "Both trials remain cumulative before; both are delta after, with identical URL throughout.",
+        "basis": "An overridden value cannot affect the consumer. Looking at Boot’s new enum getter alone would miss an adapter that still uses its default.",
+        "falsifier": "The lower-priority edit changes the winning enum or URL.",
+        "expected": {
+          "parent": {
+            "mode": "CUMULATIVE",
+            "url": "http://localhost:4318/v1/metrics",
+            "sameAsFirst": "true"
+          },
+          "fix": {
+            "mode": "DELTA",
+            "url": "http://localhost:4318/v1/metrics",
+            "sameAsFirst": "true"
+          }
+        }
+      }
+    ],
+    "additionalClasses": [
+      "org.springframework.boot.actuate.autoconfigure.metrics.export.otlp.OtlpPropertiesConfigAdapter"
+    ]
+  },
+  "T09": {
+    "example": "646-boot-jms-health-deadline",
+    "testProject": "module:spring-boot-jms",
+    "binding": "org.springframework.boot.jms.health.JmsHealthIndicator",
+    "claims": [
+      {
+        "id": "spring-projects/spring-boot#50957.1",
+        "role": "Intent",
+        "history": "Set start-timeout to 100 ms; provider becomes ready 1 s after entering start.",
+        "prediction": "Old five-second window: start succeeds, metadata is read, connection closes, status UP with provider `probe`. Merge: watchdog closes before readiness, start throws, status DOWN with a closed-connection error and no provider.",
+        "basis": "The two deadlines fall on opposite sides of the same readiness event.",
+        "falsifier": "With the intended event order confirmed, status or details differ from the prediction.",
+        "expected": {
+          "parent": {
+            "status": "UP",
+            "provider": "probe",
+            "order": "start,ready,metadata,close"
+          },
+          "fix": {
+            "status": "DOWN",
+            "provider": "null",
+            "order": "start,close,start-threw,close",
+            "closedError": "true"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#50957.2",
+        "role": "Variation",
+        "history": "Reverse readiness versus the 100 ms deadline by changing only the provider’s ready delay from 1 s to zero.",
+        "prediction": "Both complete start before the deadline, read provider metadata and close, returning UP with `probe`.",
+        "basis": "The timeout applies to a pending start; a ready provider must complete normally.",
+        "falsifier": "A timeout-induced close precedes a confirmed immediate successful start, or the merged result is DOWN.",
+        "expected": {
+          "parent": {
+            "status": "UP",
+            "provider": "probe",
+            "order": "start,ready,metadata,close"
+          },
+          "fix": {
+            "status": "UP",
+            "provider": "probe",
+            "order": "start,ready,metadata,close"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#50957.3",
+        "role": "Control",
+        "history": "Keep the 1 s delay and omit the start-timeout property.",
+        "prediction": "Both return UP with `probe`; start succeeds before metadata and normal close.",
+        "basis": "Five seconds remains the default on both pins.",
+        "falsifier": "The merged default closes before the confirmed 1 s readiness event.",
+        "expected": {
+          "parent": {
+            "status": "UP",
+            "provider": "probe",
+            "order": "start,ready,metadata,close"
+          },
+          "fix": {
+            "status": "UP",
+            "provider": "probe",
+            "order": "start,ready,metadata,close"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#50957.4",
+        "role": "Challenge",
+        "history": "Keep the fake factory and set only start-timeout to zero. Refresh and request the indicator.",
+        "prediction": "Before, the unknown key is ignored and the context supplies an indicator. After, creation fails with root `IllegalArgumentException` requiring a duration greater than zero, before any connection is requested.",
+        "basis": "A public configuration boundary must enforce the same positive-domain contract as the constructor.",
+        "falsifier": "The merge constructs a working indicator with zero, or contacts JMS before rejecting it.",
+        "expected": {
+          "parent": {
+            "bean": "present",
+            "connections": "0"
+          },
+          "fix": {
+            "bean": "IllegalArgumentException",
+            "positiveMessage": "true",
+            "connections": "0"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#50957.5",
+        "role": "Remaining defect",
+        "history": "Have start throw `JMSException(\"early\")` immediately, with a monitor recording closes and WARN events. Observe the first result and wait past the applicable watchdog deadline.",
+        "prediction": "Both return DOWN and close during cleanup. Predict a second close and a spurious timeout warning later, at the old five-second wait or the merged configured wait.",
+        "basis": "The countdown is reached only when start returns normally; failure leaves a watchdog waiting on a completed check.",
+        "falsifier": "Under the recorded immediate failure the worker finishes without the delayed warning and close.",
+        "expected": {
+          "parent": {
+            "status": "DOWN",
+            "earlyError": "true",
+            "initialClose": "1",
+            "totalClose": "2",
+            "timeoutWarnings": "1",
+            "laterCloseOnWatchdog": "true"
+          },
+          "fix": {
+            "status": "DOWN",
+            "earlyError": "true",
+            "initialClose": "1",
+            "totalClose": "2",
+            "timeoutWarnings": "1",
+            "laterCloseOnWatchdog": "true"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#50957.6",
+        "role": "Remaining defect",
+        "history": "Representability of an accepted positive watchdog duration.",
+        "prediction": "A healthy check can finish while its configured duration exceeds the worker representation.",
+        "basis": "A positive duration can exceed the signed nanosecond range.",
+        "falsifier": "A representability check or guarded conversion would change the source assessment.",
+        "limit": "The accepted duration exceeds the nanosecond representation. The worker outcome is left open.",
+        "supporting": {
+          "parent": {
+            "indicatorCreated": "true",
+            "fitsSignedNanos": "false",
+            "connections": "0"
+          },
+          "fix": {
+            "indicatorCreated": "true",
+            "fitsSignedNanos": "false",
+            "connections": "0"
+          }
+        }
+      }
+    ],
+    "additionalClasses": [
+      "org.springframework.boot.jms.health.JmsHealthIndicator$MonitoredConnection"
+    ]
+  },
+  "T10": {
+    "example": "647-boot-buildpack-cache-selection",
+    "testProject": "build-plugin:spring-boot-gradle-plugin",
+    "binding": "org.springframework.boot.gradle.tasks.bundling.CacheSpec",
+    "claims": [
+      {
+        "id": "spring-projects/spring-boot#50899.1",
+        "role": "Intent",
+        "history": "Image first, volume second.",
+        "prediction": "Before, image method absent, then volume accepted; final volume is `work`. After, image accepted, then `GradleException` on volume; final image is `example/cache:v1` with null volume and bind.",
+        "basis": "The spec is single-assignment. The rejected action cannot change an earlier selection.",
+        "falsifier": "The merge loses the first value, accepts both, or reports a local cache for the image.",
+        "expected": {
+          "parent": {
+            "actions": "missing,accepted",
+            "volume": "work",
+            "image": "absent",
+            "bind": "null"
+          },
+          "fix": {
+            "actions": "accepted,GradleException",
+            "volume": "null",
+            "image": "example/cache:v1",
+            "bind": "null"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#50899.2",
+        "role": "Variation",
+        "history": "Reverse only the two actions: volume, then image.",
+        "prediction": "Before, volume accepted then no image method; volume remains `work`. After, volume accepted then `GradleException`; volume remains `work` and image is null.",
+        "basis": "The product’s conflict rule preserves the first successful assignment, including its type.",
+        "falsifier": "The merged image replaces the volume, or the two orders end with the same selected type.",
+        "expected": {
+          "parent": {
+            "actions": "accepted,missing",
+            "volume": "work",
+            "image": "absent",
+            "bind": "null"
+          },
+          "fix": {
+            "actions": "accepted,GradleException",
+            "volume": "work",
+            "image": "null",
+            "bind": "null"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#50899.3",
+        "role": "Control",
+        "history": "Select only `work` as a volume, then pass it to a fresh `BuildRequest.withBuildCache`. Read the returned request and its original.",
+        "prediction": "Both updated requests expose the volume named `work`. Both originals retain their previous cache.",
+        "basis": "The established volume API and immutable request-copy semantics are independent of registry caches.",
+        "falsifier": "Either the volume name changes or the original request is mutated.",
+        "expected": {
+          "parent": {
+            "volume": "work",
+            "originalUnchanged": "true",
+            "differentRequest": "true"
+          },
+          "fix": {
+            "volume": "work",
+            "originalUnchanged": "true",
+            "differentRequest": "true"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#50899.4",
+        "role": "Challenge",
+        "history": "Keep the selected image from the first action. Pass it to `BuildRequest.of(name, content).withBuildCache(...)`. Confirm `getBuildCache().getImage().getName()`, then call public `Builder.build` with an in-memory recording Docker API and clean-cache off. Use the pinned fixtures’ application name `my-application`, run image `cloudfoundry/run` and builder metadata. Compare created containers in call order.",
+        "prediction": "Before, no image selection and hence no image-cache plan. After, untrusted builder runs analyzer → detector → restorer → builder → exporter. Analyzer, restorer and exporter each receive the adjacent arguments `-cache-image`, `example/cache:v1`, in that order. Neither detector nor builder gets that pair. A trusted builder runs only creator, with the same pair.",
+        "basis": "The lifecycle protocol consumes an ordered command array. Compare the recorded arrays with the four pinned JSON fixtures, replacing only the cache name.",
+        "falsifier": "The getter is right but the phase sequence, argument order or cache kind differs; an image incorrectly contributes a build-cache volume mount.",
+        "expected": {
+          "parent": {
+            "image": "absent"
+          },
+          "fix": {
+            "image": "example/cache:v1",
+            "untrusted": "analyzer,detector,restorer,builder,exporter",
+            "trusted": "creator",
+            "fullArgumentsMatch": "true",
+            "noBuildCacheMount": "true"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#50899.5",
+        "role": "Remaining defect",
+        "history": "Compile a small caller against the parent that returns `Cache.volume(\"work\").getVolume().getName()`. Run that identical class file with each buildpack library, using a fresh class loader.",
+        "prediction": "Before returns `work`; predict a `LinkageError` on the merge before a value returns.",
+        "basis": "Public `Cache` changes from class to interface, and the volume factory return descriptor and nested volume type change.",
+        "falsifier": "The unchanged old binary links and returns `work` on the merge.",
+        "expected": {
+          "parent": {
+            "oldClient": "work"
+          },
+          "fix": {
+            "oldClient": "LinkageError"
+          }
+        }
+      },
+      {
+        "id": "spring-projects/spring-boot#50899.6",
+        "role": "Remaining defect",
+        "history": "In the recording Docker fixture, prepopulate the named image cache and request `withCleanCache(true)` with an untrusted builder. Stop at analyzer creation before any export can replace the image. Read the recorded cache state and first phase.",
+        "prediction": "Before cannot select an image cache. After, predict the original named cache is still present as analyzer starts with `-cache-image`. This falls short of a literal reading of the documented pre-build cleanup.",
+        "basis": "Boot’s delete routine handles volumes and binds only. Skipping restorer later does not remove the pre-existing image before analyzer.",
+        "falsifier": "The merged plan clears the named cache before analyzer starts or omits its image reference there.",
+        "expected": {
+          "parent": {
+            "image": "absent"
+          },
+          "fix": {
+            "image": "example/cache:v1",
+            "firstPhase": "analyzer",
+            "pair": "true",
+            "retained": "true"
+          }
+        }
+      }
+    ],
+    "additionalClasses": [
+      "org.springframework.boot.buildpack.platform.build.Builder",
+      "org.springframework.boot.buildpack.platform.build.Lifecycle"
+    ]
+  }
+}

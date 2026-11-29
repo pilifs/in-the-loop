@@ -1,0 +1,40 @@
+{
+  "$schema": "../schema/example.schema.json",
+  "id": "646",
+  "title": "JMS health exposes the start deadline and cleanup after an early failure",
+  "summary": "An in-process connection records start, metadata, close and the watchdog thread. The oversized-duration control measures binding and representability.",
+  "origin": "real-world",
+  "categories": [
+    "functional"
+  ],
+  "severity": "medium",
+  "tags": [
+    "spring-boot",
+    "liveness",
+    "pull-request-review"
+  ],
+  "subject": {
+    "system": "Spring Boot",
+    "symbol": "JmsHealthIndicator.health → provider, status and connection events"
+  },
+  "approach": {
+    "id": "B8",
+    "name": "Behavioural contracts",
+    "tool": "examples/tools/build.py"
+  },
+  "change": {
+    "kind": "feature",
+    "description": "JMS health exposes the start deadline and cleanup after an early failure"
+  },
+  "source": {
+    "kind": "pull-request",
+    "repository": "https://github.com/spring-projects/spring-boot",
+    "url": "https://github.com/spring-projects/spring-boot/pull/50957"
+  },
+  "recordedComparison": "recorded-comparison.json",
+  "verdictLabel": "5/6 registered predictions matched on both pins",
+  "notes": [
+    "With delayed readiness, the merged watchdog closed the connection at 105.43 ms and start threw at 105.60 ms. After an immediate provider error, health returned in about 3 ms on both revisions. The watchdog warned and closed again at 5,002.34 ms on the parent and 104.10 ms on the merge. Times are measured from entry into the provider’s start method.",
+    "The parent contributor constructs the indicator with the connection factory alone. On that revision the configured duration cannot affect a healthy provider under the same schedule. The exact worker outcome at the large duration remains unmeasured."
+  ]
+}
