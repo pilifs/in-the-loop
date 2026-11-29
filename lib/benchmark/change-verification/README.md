@@ -41,6 +41,8 @@ The optional `properties` map records the independent contract for a named measu
 
 Use `--change-plan assess-fields --report FILE --decisions DECISIONS --output NEW` for a new assessment of retained fields. Decisions name the measurement identity and a set of `fieldChanges`. Each change names the observed field, its exact `expectedNew` value, the decision's source, and either an `inputEquals` value or a `where` predicate over the finite domain. A predicate such as `{"path":[],"op":"ge","value":8}` selects numeric inputs of eight or more. Other fields on those same inputs keep their original comparison. A predicate that admits the entire domain leaves the preservation complement vacuous for that field. [Scoped sibling-effect control](../../../verification/preservation/controls.json)
 
+Open the assessment through the same `review` or watcher command as the original plan. It rechecks the source plan's SHA-256 and the original JVM receipt before showing the decision's verdict. Original claim links, cohorts and bytecode counts stay available. Only a comparison touched by the decision gets a reviewed row. Keep the source plan and its receipts at the relative paths recorded by the assessment.
+
 The evaluations can be repeated from the setup recorded in the brief.
 
 | Command from the repository root | Evidence |

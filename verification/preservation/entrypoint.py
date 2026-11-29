@@ -9,7 +9,7 @@ import tempfile
 import zipfile
 
 from campaign import HERE, ROOT, prepared
-from targets import change_evidence, change_inventory, change_plan
+from targets import change_evidence, change_inventory, change_plan, preservation_review
 
 
 def run(work):
@@ -54,6 +54,11 @@ def run(work):
     assessment=json.loads(revised.read_bytes())
     if len(assessment["claims"][1]["witnesses"])!=2 or len(assessment["prior"][1]["witnesses"])!=3:
         raise ValueError("approval overwrote the original assessment")
+    reviewed = preservation_review.project(assessment, work)
+    if (reviewed["bytecode"] != f["preservation"]["bytecode"] or
+            [c["cohort"] for c in reviewed["claims"]] != ["registered","additional","reviewed"] or
+            [w["arguments"] for w in reviewed["claims"][-1]["observations"]] != [1,2]):
+        raise ValueError("the reviewed decision lost its source inventory, cohort or remaining witnesses")
     watcher=subprocess.check_output([sys.executable,ROOT/"llm-dlc/tools/single_run.py","summary","preservation","--change-plan",final],text=True)
     if "callback count" not in watcher or "Input 0" not in watcher or "Established [value]" not in watcher:
         raise ValueError("the ordinary watcher lost a selected claim or the unexpected concrete input")
@@ -61,6 +66,7 @@ def run(work):
             "original":[r["status"] for r in f["claims"]],"stableObligationIds":identities(f)==identities(p),
             "unexaminedToChecked":len(m["delta"]["newlyCheckedMethods"]),"coldJvms":receipt(m)["launches"],
             "warmJvms":receipt(f)["launches"],"originalWitnesses":3,"afterApproval":2,
+            "reviewedLocalized":reviewed["bytecode"]["localized"], "reviewedUnexamined":reviewed["bytecode"]["unexamined"],
             "producerInput":{"publicEntry":case["entry"],"selected":["return"],"values":[None,0,1,2]},
             "watcherFirstScreen":watcher.split("### Claims and observations")[0].strip()}
 

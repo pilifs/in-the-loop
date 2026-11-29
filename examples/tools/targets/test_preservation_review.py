@@ -2,6 +2,7 @@
 import copy
 import json
 from pathlib import Path
+import shutil
 import sys
 import tempfile
 import unittest
@@ -93,6 +94,55 @@ class PreservationReview(unittest.TestCase):
         reordered = copy.deepcopy(plan)
         reordered["launches"]["new"]["production"]["key"] = "reordered graph"
         self.assertNotEqual(review.project(reordered)["pair"], unknown["pair"])
+
+    def test_field_decision_keeps_the_source_plan_and_rechecks_its_receipts(self):
+        from targets import change_plan, preservation_scope
+        original = ROOT / "verification/preservation/cases/324"
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            source = root / "original" / "plan.json"
+            shutil.copytree(original / "receipts", source.parent / "receipts")
+            plan = json.loads((original / "plan.json").read_bytes())
+            plan["claims"].append({"id":"ordinary control", "cohort":"control", "status":"open"})
+            source.write_text(json.dumps(plan))
+            before = review.project(plan, source.parent)
+            decision = {"measurement":plan["claims"][0]["executionKey"], "fieldChanges":[{
+                "inputEquals":0, "field":"callback count", "expectedNew":1, "decision":"fixture review"}]}
+            decisions = root / "decision.json"
+            decisions.write_text(json.dumps(decision))
+            out = root / "reviewed" / "assessment.json"
+            change_plan.main(["assess-fields", "--report",str(source), "--decisions",str(decisions), "--output",str(out)])
+            assessment = json.loads(out.read_bytes())
+            view = review.project(assessment, out.parent)
+            self.assertEqual(view["pair"], before["pair"])
+            self.assertEqual(view["bytecode"]["unexamined"], before["bytecode"]["unexamined"])
+            self.assertEqual([c["id"] for c in view["claims"][:-1]], [c["id"] for c in before["claims"]])
+            self.assertEqual([c["cohort"] for c in view["claims"]], ["registered","additional","control","reviewed"])
+            revised = view["claims"][-1]
+            self.assertEqual(revised["originalClaim"], before["claims"][1]["id"])
+            self.assertEqual([w["arguments"] for w in revised["observations"]], [1,2])
+            self.assertTrue((out.parent / revised["evidence"]["path"]).is_file())
+            self.assertIn("Reviewed checks [1 refuted]", review.render(view, details=False))
+
+            altered = copy.deepcopy(assessment)
+            altered["claims"][1].update(status="established", witnesses=[])
+            reread = review.project(altered, out.parent)
+            self.assertEqual([r["status"] for r in reread["claims"]], ["established","refuted","open","blocked"])
+            self.assertIn("rescoring", reread["assessmentBlocker"])
+            stale = copy.deepcopy(plan)
+            stale["launches"]["new"]["production"]["jdk"] = "another JDK"
+            with self.assertRaisesRegex(ValueError, "another effective deployment"):
+                preservation_scope.assess_plan(stale, source.parent, decision["measurement"], decision["fieldChanges"])
+            raw = source.parent / plan["claims"][0]["receipt"]["path"]
+            raw.write_text("{}")
+            lost = review.project(assessment, out.parent)
+            self.assertEqual(lost["bytecode"]["unexamined"], 1)
+            self.assertEqual(lost["claims"][-1]["status"], "blocked")
+            self.assertIn("evidence", lost["assessmentBlocker"])
+            source.write_text("{}")
+            absent = review.project(assessment, out.parent)
+            self.assertIsNone(absent["bytecode"]["localized"])
+            self.assertTrue(all(c["status"] == "blocked" for c in absent["claims"]))
 
 
 if __name__ == "__main__":

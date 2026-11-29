@@ -1,0 +1,78 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a225af-a151-7e50-b63e-ae924f3692ed",
+  "status": "open",
+  "title": null,
+  "first_prompt": null,
+  "client": {
+    "tool": "codex",
+    "version": "0.170.0"
+  },
+  "models": [
+    "codex-auto-review"
+  ],
+  "started": "2026-11-29T05:03:16.840Z",
+  "ended": "2026-11-29T05:08:44.657Z",
+  "duration_seconds": 328,
+  "stats": {
+    "turns": 0,
+    "api_calls": 1,
+    "tool_calls": 0,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 33150,
+    "usage": {
+      "input_tokens": 33150,
+      "output_tokens": 114,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {},
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-11-29T05:03:16.840Z",
+      "ended": "2026-11-29T05:08:44.657Z",
+      "turns": 0,
+      "api_calls": 1,
+      "usage": {
+        "input_tokens": 33150,
+        "output_tokens": 114,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 33150
+    }
+  ],
+  "log": {
+    "sha256": "0a48ab01350e1b7b38a54e0a941d282d4432880ffda3afb143f44f08ce076172",
+    "bytes": 208419,
+    "lines": 20,
+    "gzip_bytes": 45941,
+    "path": "llm-dlc/traces/01a225af-a151-7e50-b63e-ae924f3692ed/logs/0a48ab01350e1b7b38a54e0a941d282d4432880ffda3afb143f44f08ce076172.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "wkpouvnnouxwpvslyuzkkzympzllxpxx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind reviewed field decisions to the original preservation evidence",
+      "body": "Opening a field decision now verifies the source plan, original deployments, admitted input identities and measured receipt. The review keeps the original claim IDs, cohorts, bytecode inventory and other claims. It adds a decision row only for a comparison the approval changed.\n\nOn the ordinary Optional planner, all three original callback witnesses remained visible. Approving input 0 left witnesses at 1 and 2 with the same one-method inventory and no new measurement JVMs. Missing or altered evidence blocked the decision. All 66 affected test files passed and the archived campaign reconciled 180 histories and 14 clean controls.",
+      "log_sha256": "0a48ab01350e1b7b38a54e0a941d282d4432880ffda3afb143f44f08ce076172"
+    }
+  ],
+  "logs": {
+    "0a48ab01350e1b7b38a54e0a941d282d4432880ffda3afb143f44f08ce076172": {
+      "bytes": 208419,
+      "lines": 20,
+      "gzip_bytes": 45941,
+      "url": null
+    }
+  },
+  "redaction_policy": 7,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}

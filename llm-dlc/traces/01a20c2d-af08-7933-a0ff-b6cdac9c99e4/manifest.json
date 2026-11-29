@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-11-29T05:00:50.038Z",
-  "duration_seconds": 427799,
+  "ended": "2026-11-29T05:14:55.060Z",
+  "duration_seconds": 428644,
   "stats": {
-    "turns": 45,
-    "api_calls": 7734,
-    "tool_calls": 18885,
-    "tool_errors": 403,
-    "compactions": 32,
+    "turns": 46,
+    "api_calls": 7796,
+    "tool_calls": 19079,
+    "tool_errors": 407,
+    "compactions": 33,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 10134750,
-      "output_tokens": 4610175,
-      "cache_read_input_tokens": 2128911488,
+      "input_tokens": 10268063,
+      "output_tokens": 4639863,
+      "cache_read_input_tokens": 2138474752,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 10301,
-    "exec": 7334,
-    "apply_patch": 976,
+    "Bash": 10427,
+    "exec": 7394,
+    "apply_patch": 984,
     "wait": 128,
     "sleep": 99,
     "send_message": 35,
@@ -40,6 +40,7 @@
     "spawn_agent": 2
   },
   "files_touched": [
+    "ARCHITECTURE.md",
     "examples/403-lucene-sorted-range/caller/PublicCaller.java",
     "examples/404-jts-endpoint-projection/caller/PublicCaller.java",
     "examples/405-roaring-subtype-union/caller/PublicCaller.java",
@@ -192,6 +193,8 @@
     "examples/tools/targets/observer_scalar.py",
     "examples/tools/targets/observer_state.py",
     "examples/tools/targets/observer_structures.py",
+    "examples/tools/targets/preservation_review.py",
+    "examples/tools/targets/preservation_scope.py",
     "examples/tools/targets/property_reads.py",
     "examples/tools/targets/public_comparison.py",
     "examples/tools/targets/public_histories.py",
@@ -207,6 +210,7 @@
     "examples/tools/targets/test_change_plan.py",
     "examples/tools/targets/test_observer_generation.py",
     "examples/tools/targets/test_observer_review.py",
+    "examples/tools/targets/test_preservation_review.py",
     "examples/tools/targets/test_recipes.py",
     "examples/tools/targets/upgrade_replay.py",
     "examples/tools/targets/workflow.py",
@@ -284,6 +288,7 @@
     "lib/benchmark/beyond-jbmc/wire_assurance.py",
     "lib/benchmark/beyond-jbmc/wire_campaign.py",
     "lib/benchmark/beyond-jbmc/zone_reuse.py",
+    "lib/benchmark/change-verification/README.md",
     "lib/benchmark/organic-composition/README.md",
     "lib/benchmark/organic-composition/collections-628/effort.json",
     "lib/benchmark/organic-composition/collections-755/effort.json",
@@ -379,6 +384,7 @@
     "llm-dlc/loops/in-the-loop-blind-caller-and-pr-verification-brief-results.md",
     "llm-dlc/loops/in-the-loop-generated-observers-and-callers-brief-results.md",
     "llm-dlc/loops/in-the-loop-jvm-startup-facts-brief-results.md",
+    "llm-dlc/loops/in-the-loop-preservation-and-unexamined-bytecode-brief-results.md",
     "llm-dlc/loops/organic-java-merged-pr-links-brief-results.md",
     "llm-dlc/loops/organic-java-merged-pr-links-l01-l20-brief-results.md",
     "llm-dlc/loops/organic-java-merged-pr-links-l01-l20-brief-setup.md",
@@ -462,6 +468,7 @@
     "verification/merged-pr-links/upstream/JacksonWrapping.java",
     "verification/merged-pr-links/upstream/README.md",
     "verification/merged-pr-links/upstream/recheck.py",
+    "verification/preservation/entrypoint.py",
     "verification/product-behaviour/audit.py",
     "verification/product-behaviour/cases/J02/UpgradeProbe.java",
     "verification/product-behaviour/cases/J02/case.json",
@@ -1208,24 +1215,38 @@
     {
       "index": 32,
       "started": "2026-11-27T15:06:52.671Z",
-      "ended": "2026-11-29T05:00:50.038Z",
+      "ended": "2026-11-29T05:03:15.506Z",
       "turns": 2,
-      "api_calls": 273,
+      "api_calls": 279,
       "usage": {
-        "input_tokens": 307148,
-        "output_tokens": 170650,
-        "cache_read_input_tokens": 76845568,
+        "input_tokens": 308281,
+        "output_tokens": 175216,
+        "cache_read_input_tokens": 79339776,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 414376
+      "peak_context_tokens": 416938
+    },
+    {
+      "index": 33,
+      "started": "2026-11-29T05:03:15.514Z",
+      "ended": "2026-11-29T05:14:55.060Z",
+      "turns": 1,
+      "api_calls": 56,
+      "usage": {
+        "input_tokens": 132180,
+        "output_tokens": 25122,
+        "cache_read_input_tokens": 7069056,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 166753
     }
   ],
   "log": {
-    "sha256": "be6c0521e1f98252fb7f84d5572abb254f7d22a86373383df9f714ac7c53b6a5",
-    "bytes": 124269336,
-    "lines": 60980,
-    "gzip_bytes": 22529480,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/be6c0521e1f98252fb7f84d5572abb254f7d22a86373383df9f714ac7c53b6a5.jsonl.gz"
+    "sha256": "bf8654f5a00ad461323c75235a56ff41a5804e9c68102d416082528b47b29218",
+    "bytes": 125922111,
+    "lines": 61503,
+    "gzip_bytes": 22881731,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/bf8654f5a00ad461323c75235a56ff41a5804e9c68102d416082528b47b29218.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4476,6 +4497,14 @@
       "summary": "Record the independently verified preservation results",
       "body": "Retain the original output of job 20261129-045105-select-external-readbacks-blind-then-rep. The live JDBC readbacks and the two recorded send histories match the separately frozen nominations and controls. Seven of eight jobs passed, including the replacement for the earlier Wire binding failure.\n\nVerified the immutable job definitions, eight collected receipts and the sizes and SHA-256 digests of twelve outputs at their collector revisions. The 180-history scorecard, normal watcher acceptance cases and architecture checks passed again. The changed-file selector found no additional suites for these four evidence and reporting files.",
       "log_sha256": "be6c0521e1f98252fb7f84d5572abb254f7d22a86373383df9f714ac7c53b6a5"
+    },
+    {
+      "change_id": "wkpouvnnouxwpvslyuzkkzympzllxpxx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind reviewed field decisions to the original preservation evidence",
+      "body": "Opening a field decision now verifies the source plan, original deployments, admitted input identities and measured receipt. The review keeps the original claim IDs, cohorts, bytecode inventory and other claims. It adds a decision row only for a comparison the approval changed.\n\nOn the ordinary Optional planner, all three original callback witnesses remained visible. Approving input 0 left witnesses at 1 and 2 with the same one-method inventory and no new measurement JVMs. Missing or altered evidence blocked the decision. All 66 affected test files passed and the archived campaign reconciled 180 histories and 14 clean controls.",
+      "log_sha256": "bf8654f5a00ad461323c75235a56ff41a5804e9c68102d416082528b47b29218"
     }
   ],
   "logs": {
@@ -5365,6 +5394,12 @@
       "bytes": 124269336,
       "lines": 60980,
       "gzip_bytes": 22529480,
+      "url": null
+    },
+    "bf8654f5a00ad461323c75235a56ff41a5804e9c68102d416082528b47b29218": {
+      "bytes": 125922111,
+      "lines": 61503,
+      "gzip_bytes": 22881731,
       "url": null
     },
     "bfb8ffb75873cc6968cc2fd0137f0c9f04a8877d8f707b8458ae26d2c6b16da5": {

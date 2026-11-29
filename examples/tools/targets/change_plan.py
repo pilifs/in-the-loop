@@ -2,6 +2,7 @@
 
 import argparse
 from collections import Counter
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -591,18 +592,12 @@ def main(argv=None):
     try:
         if args.command == "assess-fields":
             from targets import preservation_scope
-            report = json.loads(args.report.read_bytes())
+            source = args.report.read_bytes()
+            report = json.loads(source)
             decision = json.loads(args.decisions.read_bytes())
-            nodes = [n for n in report["claims"] if n.get("executionKey") == decision["measurement"]]
-            if not nodes or not all(n.get("preservationSpecification") for n in nodes):
-                raise ValueError("the decision requires a recorded preservation measurement")
-            record = preservation_review.read_receipt(args.report.parent, nodes[0]["receipt"])
-            if record is None or not all(n["receipt"] == nodes[0]["receipt"] for n in nodes):
-                raise ValueError("the original measured evidence is unavailable or changed")
-            result = preservation_scope.reassess(record,[n["preservationSpecification"] for n in nodes],decision["fieldChanges"],
-                                                prior=[n.get("assessmentKey",n["claimKey"]) for n in nodes])
+            result = preservation_scope.assess_plan(report, args.report.parent, decision["measurement"], decision["fieldChanges"])
             result["sourceReport"] = {"path":os.path.relpath(args.report.resolve(),args.output.resolve().parent),
-                                      "sha256":upgrade_replay.sha(args.report)}
+                                      "sha256":hashlib.sha256(source).hexdigest()}
             if args.output.resolve() in (args.report.resolve(),args.decisions.resolve()):
                 raise ValueError("a reviewed assessment needs its own output file")
             if args.output.exists() and json.loads(args.output.read_bytes()) != result:

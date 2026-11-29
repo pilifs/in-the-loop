@@ -163,3 +163,28 @@ def reassess(measurement, specs, approvals, *, prior):
                      "established" if outside else "vacuous","unapprovedChecks":outside,"witnesses":failures})
     return {"schema":"preservation-assessment/v1","id":digest([prior,approvals]),"prior":original,
             "decisions":approvals,"measurement":measurement["identity"],"claims":rows}
+
+
+def assess_plan(plan, root, measurement, approvals, *, review=None):
+    """Apply a decision only to fields qualified on this plan's original deployments."""
+    from targets import preservation_review
+    if plan.get("schema") != "java-change-plan/v1" or not measurement:
+        raise ValueError("a field decision needs an original application plan and measurement")
+    nodes = [n for n in plan["claims"] if n.get("executionKey") == measurement]
+    if not nodes or not all(n.get("preservationSpecification") for n in nodes):
+        raise ValueError("the decision requires a recorded preservation measurement")
+    ref = nodes[0].get("receipt")
+    raw = preservation_review.read_receipt(root, ref)
+    if (not raw or raw.get("schema") != "preservation-experiment/v1" or raw.get("identity") != measurement
+            or any(n.get("receipt") != ref for n in nodes)):
+        raise ValueError("the original measured evidence is unavailable or changed")
+    if review is None:
+        review = preservation_review.project(plan, root)
+    qualified = {c["name"]: c for c in review["claims"] if c.get("executionKey") == measurement}
+    for node in nodes:
+        claim = qualified.get(node["id"])
+        if not claim or claim["status"] not in preservation_review.DECIDED:
+            reason = claim.get("firstBlocker") if claim else "missing original question"
+            raise ValueError(f"original observation {node['id']} is unqualified: {reason}")
+    return reassess(raw, [n["preservationSpecification"] for n in nodes], approvals,
+                    prior=[n.get("assessmentKey", n["claimKey"]) for n in nodes])

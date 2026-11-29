@@ -2,6 +2,7 @@
 from collections import Counter, defaultdict
 import hashlib
 import json
+import os
 from pathlib import Path
 
 from targets import change_evidence
@@ -237,7 +238,8 @@ def receipt_links(plan, node, claim, evidence, hits, ties):
                 evidence["columns"] != basis["columns"] or evidence["sha256"] != digest(evidence["measurements"]) or
                 node.get("executionKey") != evidence["identity"]):
             reason = "the receipt identity or observation schema differs from the requested measurement"
-        for side, launch in production(plan).items():
+        launches = production(plan)
+        for side, launch in launches.items():
             if ([r["sha256"] for r in launch.get("classpath", [])] != basis["providers"][side] or
                     launch.get("jdk") != basis["jdks"][side]):
                 reason = "the receipt names another effective deployment"
@@ -245,6 +247,22 @@ def receipt_links(plan, node, claim, evidence, hits, ties):
         if reason is None:
             try:
                 score, = preservation_experiment.assess(evidence["columns"], evidence["measurements"], [spec], evidence["identity"])
+                owner = basis["entry"].split("#", 1)[0].replace(".", "/")
+                definition = next((d for d in plan.get("inventory", {}).get("changedDefinitions", [])
+                                   if d["owner"] == owner), {})
+                for side, launch in launches.items():
+                    measured = evidence["measurements"][side]
+                    identities = sorted(digest(row[0]) for row in measured["rows"])
+                    if digest(identities) != basis["inputIdentities"] or len(identities) != basis["domain"]["size"]:
+                        raise ValueError("the receipt omits or substitutes a registered input history")
+                    context = basis.get("context")
+                    if isinstance(context, dict) and side in context and context[side] != launch.get("key"):
+                        raise ValueError("the receipt names another original launch")
+                    origin = next((r for r in definition.get(side, []) if r.get("selected")), None)
+                    if (measured["providerSha256"] not in basis["providers"][side] or origin and
+                            (origin["classSha256"], origin["artifactSha256"]) !=
+                            (measured["classSha256"], measured["providerSha256"])):
+                        raise ValueError("the measured class differs from the effective provider")
                 actual = preservation_experiment.statement(evidence,spec)
                 decision = preservation_scope.qualify(node.get("preservationContract",actual),actual,score["status"],
                     evidence=node["receipt"],vacuity="non-vacuous" if score["inputs"] else "vacuous",
@@ -259,6 +277,10 @@ def receipt_links(plan, node, claim, evidence, hits, ties):
         if reason is not None:
             claim.update(status="blocked",firstBlocker=reason,witness=None)
         elif claim["status"] in DECIDED:
+            if score["witnesses"]:
+                first = score["witnesses"][0]
+                claim["witness"] = {"arguments":first["input"], "old":first["old"], "new":first["new"],
+                                    "status":"refuted", "classification":first["classification"]}
             ties.setdefault(basis["entry"], []).append({"claim":claim["id"],"observation":score["fields"],
                 "tie":"witnessed operation with validated readback","status":score["status"],"inputs":score["inputs"],
                 "classSha256":{s:evidence["measurements"][s]["classSha256"] for s in SIDES}, "receipt":node["receipt"]})
@@ -298,26 +320,74 @@ def receipt_links(plan, node, claim, evidence, hits, ties):
                                                 "status": claim["status"], "receipt": node["receipt"]})
 
 
+def assessment_review(assessment, root):
+    from targets import preservation_scope
+    ref = assessment.get("sourceReport") or {}
+    source = None
+    if root and ref.get("path") and not Path(ref["path"]).is_absolute():
+        # assess-fields permits a separate output directory. Raw receipts stay inside the source plan's tree.
+        path = (root / ref["path"]).resolve()
+        source = read_receipt(path.parent, {**ref, "path":path.name})
+    measurement = assessment["measurement"]
+    blocker = None
+    if not isinstance(source, dict) or source.get("schema") != "java-change-plan/v1":
+        blocker = "restore the original application plan with its recorded SHA-256"
+        nodes = [{"id":r.get("name", r["id"]), "claimKey":r["id"], "cohort":r.get("cohort", "additional"),
+                  "statement":r["fields"], "status":"open", "firstOpenDependency":blocker,
+                  "executionKey":measurement, "preservationSpecification":r} for r in assessment["prior"]]
+        view = project({"schema":"java-change-plan/v1", "change":"Saved field assessment", "claims":nodes})
+    else:
+        view = project(source, path.parent)
+        nodes = [n for n in source["claims"] if n.get("executionKey") == measurement]
+        try:
+            computed = preservation_scope.assess_plan(source, path.parent, measurement, assessment["decisions"], review=view)
+            if digest(computed) != digest({k:assessment.get(k) for k in computed}):
+                blocker = "the saved decision or verdict differs from rescoring the original observations"
+        except (KeyError, TypeError, ValueError) as error:
+            blocker = str(error)
+        # The watcher resolves these links from the assessment's directory, including for unrelated source claims.
+        def relocate(receipt):
+            if isinstance(receipt, dict) and receipt.get("path"):
+                return {**receipt, "path":os.path.relpath(path.parent / receipt["path"], root)}
+            return receipt
+        for claim in view["claims"]:
+            claim["evidence"] = relocate(claim.get("evidence"))
+            for proof in claim.get("corroboration", []):
+                proof["receipt"] = relocate(proof["receipt"])
+        for method in view["bytecode"]["methods"]:
+            for check in method["checks"]:
+                if "receipt" in check:
+                    check["receipt"] = relocate(check["receipt"])
+
+    originals = {c["name"]: c for c in view["claims"] if c.get("executionKey") == measurement}
+    reviewed = {r["prior"]: r for r in assessment["claims"] if r.get("prior")} if not blocker else {}
+    for node in nodes:
+        spec = node.get("preservationSpecification") or {}
+        decisions = [d for d in assessment["decisions"] if d.get("field") in spec.get("fields", [])]
+        if not decisions or spec.get("relation", "equal") != "equal":
+            continue
+        original = originals[node["id"]]
+        result = reviewed.get(node.get("assessmentKey", node["claimKey"]), {})
+        witnesses = [{"arguments":w["input"], "field":w["field"], "old":w["old"], "new":w["new"],
+                      "expected":w["expected"], "status":"refuted"} for w in result.get("witnesses", [])]
+        status = "blocked" if blocker else result["status"]
+        row = {**original, "id":key("assessment", assessment["id"], original["id"]), "cohort":"reviewed",
+               "name":"reviewed "+original["name"], "originalClaim":original["id"], "recordedStatus":status,
+               "status":status, "comparison":"equal except for the exact approved values",
+               "allowedDifference":{"fieldChanges":decisions}, "source":{"kind":"user decision", "record":decisions},
+               "observations":witnesses, "witness":next(iter(witnesses), None),
+               "firstBlocker":blocker or ("all measured fields in this projection were approved" if status=="vacuous" else None)}
+        row.pop("corroboration", None)
+        view["claims"].append(row)
+    if blocker:
+        view["assessmentBlocker"] = blocker
+    view["sourceReport"] = ref
+    return view
+
+
 def project(plan, root=None):
     if plan.get("schema") == "preservation-assessment/v1":
-        original = {r["id"]:r for r in plan["prior"]}
-        claims = []
-        for r in plan["prior"]:
-            witnesses = [{"status":"refuted","arguments":w["input"],"old":w["old"],"new":w["new"]} for w in r["witnesses"]]
-            claims.append({"id":r.get("name",r["id"]),"claimKey":r["id"],"cohort":"registered",
-                           "statement":r["fields"],"status":r["status"],"scope":r["quantifier"],"children":witnesses,
-                           "source":plan.get("sourceReport") or plan["measurement"]})
-        for row in plan["claims"]:
-            if not row.get("prior"):
-                continue
-            previous = original[row["prior"]]
-            claims.append({"id":"reviewed "+previous.get("name",row["prior"]),"claimKey":digest([plan["id"],row["prior"]]),
-                "cohort":"additional","status":row["status"],"statement":row["fields"],"scope":previous["quantifier"],
-                "intent":{"fieldChanges":plan["decisions"]},"intentSource":{"kind":"user decision","record":plan["decisions"]},
-                "source":plan.get("sourceReport") or plan["measurement"],
-                "firstOpenDependency":"all inputs in this scope were approved" if row["status"]=="vacuous" else None,
-                "children":[{"status":"refuted","arguments":w["input"],"old":w["old"],"new":w["new"]} for w in row["witnesses"]]})
-        return project({"schema":"java-change-plan/v1","change":"Reviewed measurement "+plan["measurement"],"claims":claims})
+        return assessment_review(plan, root)
     if plan.get("schema") == "prove-plan/v1":
         staged = []
         for example in plan["examples"]:
@@ -411,7 +481,7 @@ def render(review, *, details=True, source=None, evidence_base=None):
     def evidence_path(path):
         return str(Path(evidence_base) / path) if evidence_base else path
     lines = ["## Preservation review", ""]
-    for cohort in ("registered", "additional", "control"):
+    for cohort in ("registered", "additional", "control", "reviewed"):
         selected = [c for c in claims if c["cohort"] == cohort]
         if selected:
             lines.append(f"- {cohort.capitalize()} checks {link(groups(selected,'status'), selected[0]['id'])}.")
@@ -432,6 +502,10 @@ def render(review, *, details=True, source=None, evidence_base=None):
                                               "none recorded explicitly") + ".")
     for c in approved:
         lines.append(f"  {link(c['name'],c['id'])} applies {display(c['allowedDifference'])}. Source {display(c['source'])}.")
+    if review.get("assessmentBlocker"):
+        lines.append(f"- The field decision is blocked. {review['assessmentBlocker']}.")
+    if review.get("sourceReport", {}).get("path"):
+        lines.append(f"- [Original application plan](<{evidence_path(review['sourceReport']['path'])}>).")
     for example, boundary in review.get("historicalBoundaries",{}).items():
         lines.append(f"- Recorded boundary for example {example}: {boundary}")
     first = next((c for c in claims if c["cohort"] == "registered" and c["status"] == "established"), None)
@@ -516,6 +590,8 @@ def render(review, *, details=True, source=None, evidence_base=None):
                               f"The observation is {display(row['observation'])}.",
                               f"The recorded intent is {display(row['allowedDifference'])}, supplied by {display(row['source'])}.",
                               f"The domain is {display(row['domain'])}. Recorded assumptions are {display(row.get('assumptions'))}."])
+                if row.get("originalClaim"):
+                    lines.append("The decision revises the comparison for the " + link("original question", row["originalClaim"]) + ".")
                 if row["firstBlocker"] is not None:
                     lines.append(f"First missing evidence: {display(row['firstBlocker'])}.")
                 if row["witness"]:
