@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "I'd like you to do some (read-only!) investigation work on my project here so we can better understand a data loss issue that happened. Here's a note from another agent:\n\nThe VF-080 recovery you asked",
   "client": {
@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-11-29T19:36:20.390Z",
-  "duration_seconds": 100230,
+  "ended": "2026-11-29T19:58:42.492Z",
+  "duration_seconds": 101572,
   "stats": {
-    "turns": 10,
-    "api_calls": 249,
-    "tool_calls": 447,
+    "turns": 12,
+    "api_calls": 256,
+    "tool_calls": 459,
     "tool_errors": 9,
     "compactions": 0,
-    "peak_context_tokens": 312382,
+    "peak_context_tokens": 320381,
     "usage": {
-      "input_tokens": 354855,
-      "output_tokens": 73509,
-      "cache_read_input_tokens": 48311936,
+      "input_tokens": 361306,
+      "output_tokens": 75917,
+      "cache_read_input_tokens": 50525312,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 207,
-    "Bash": 196,
+    "exec": 212,
+    "Bash": 203,
     "wait": 29,
     "apply_patch": 12,
     "send_message_to_user_async": 3
@@ -50,24 +50,24 @@
     {
       "index": 0,
       "started": "2026-11-28T15:45:50.043Z",
-      "ended": "2026-11-29T19:36:20.390Z",
-      "turns": 10,
-      "api_calls": 249,
+      "ended": "2026-11-29T19:58:42.492Z",
+      "turns": 12,
+      "api_calls": 256,
       "usage": {
-        "input_tokens": 354855,
-        "output_tokens": 73509,
-        "cache_read_input_tokens": 48311936,
+        "input_tokens": 361306,
+        "output_tokens": 75917,
+        "cache_read_input_tokens": 50525312,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 312382
+      "peak_context_tokens": 320381
     }
   ],
   "log": {
-    "sha256": "5e4393dd140976026487fa97d0038a8af1e812c178a748b23748967f4a7e5464",
-    "bytes": 3352341,
-    "lines": 1693,
-    "gzip_bytes": 618695,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/5e4393dd140976026487fa97d0038a8af1e812c178a748b23748967f4a7e5464.jsonl.gz"
+    "sha256": "7fa57002b8aecb1f32403a9e7adec66e319a7617d909721947a155bca1f656d4",
+    "bytes": 3450314,
+    "lines": 1754,
+    "gzip_bytes": 635024,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/7fa57002b8aecb1f32403a9e7adec66e319a7617d909721947a155bca1f656d4.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -97,219 +97,227 @@
     },
     {
       "change_id": "ovmwnuwzlwpuqtorxznklwvwzntqplno",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "06ad29dce731dd1e44cb7b0f51bea44a9a18c15f",
+      "immutable": true,
       "summary": "Redact the credentials of signed URLs, and keep the fetcher from writing any URL's query down (VF-088)",
       "body": "repo.spring.io redirects a download to its JFrog S3 store with a presigned URL. Its query holds X-Amz-Credential, X-Amz-Signature and X-Amz-Security-Token: short-lived, anonymous, but credentials. Three resolutions withheld on that redirect at 14:47 on 2026-11-29 wrote the full URL into their refusal, and from there into the receipt, the log, result.json and changes.diff. No redaction rule matched, so 78 values reached origin/develop in 12 committed files. Two fixes. (1) A replacing redaction rule, signed-url, covering AWS SigV4 and SigV2, Google Cloud Storage, Azure SAS and CloudFront signed parameters. It matches only after ?, &, &amp;, \\u0026 or a percent-encoded %26 or %3F, so code and data that use the words Signature, Policy or sig elsewhere are left alone. The parameter's name stays and its value becomes [REDACTED:signed-url]. It is gated like the others, is in checkpoint.py's STRICT_KINDS so a checkpoint refuses an outgoing blob that holds one, and REDACTION_POLICY goes from 7 to 8. The rules are not stamped: sync.py stamp is the user's rescan. (2) jobs/readiness.py's Withheld keeps every URL in its reason, and the address asked, without query or fragment (shown, without_queries). The redirect and unlisted-source records do the same. The door and setup.py's refusedAt take theirs from Withheld. Verified with made-up values only: a test of the rule in every written form, with code and JSON controls left alone and the checkpoint's strict kinds; a test that a refusal, its asked address, a recorded redirect and an unlisted source keep no query; the gate test given signed-URL pieces. test_costs.py run --changed: 28 of 29 files passed on the first run, and the one failure, the gate test that lacked a sample for the new rule, passes after the fix, with test_performance.py whole passing again.",
       "log_sha256": "76d2e4a938a6855638c65c39e2f67bd1fb6ade9d1b95763c098a55949c65d7d4"
     },
     {
       "change_id": "mumuxwwsllrosruktvynwvmrvsmromlq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9b7804f8568345e53102dfe8fe426e6ea98ffd02",
+      "immutable": true,
       "summary": "Record verification results for 3 job(s)",
       "body": "Outputs applied for 3 of the 3 job(s). 20261129-063000-spring-boot-t01-t10-t05-landed-tests-e171f20c: passed: 3 passed step(s) in 3m06s, peak 3.4 GiB (estimated 45m00s, 8.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261129-144748-resolve-2a9c3460984b-t03-spring-boot-498: passed: 1 passed step(s) in 12m45s, peak 5.9 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261129-144748-resolve-fc415a510af1-t09-spring-boot-509: passed: 1 passed step(s) in 7m41s, peak 4.6 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "76d2e4a938a6855638c65c39e2f67bd1fb6ade9d1b95763c098a55949c65d7d4"
     },
     {
       "change_id": "nsytqustqnotlwklyspnoqykrmvnrmzu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "bbd71725e9beee9bdfe61ce619741f4e346136f2",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261129-063000-spring-boot-t01-t10-t06-landed-tests-a6e75f6f: passed: 3 passed step(s) in 4m18s, peak 4.0 GiB (estimated 45m00s, 8.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "76d2e4a938a6855638c65c39e2f67bd1fb6ade9d1b95763c098a55949c65d7d4"
     },
     {
       "change_id": "mmqwmlpnpkwyxvxtvtxwymowruxtwprn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e9e3e34e9c17dcbbdc1b497185c0d3931ea8c65c",
+      "immutable": true,
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 1 of the 2 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261129-063000-spring-boot-t01-t10-t03-landed-tests-89616422: failed: 2 passed, 1 failed step(s) in 5m09s, peak 4.6 GiB (estimated 45m00s, 8.0 GiB); 3 output file(s) changed 20261129-063000-spring-boot-t01-t10-t04-landed-tests-baf554a1: passed: 3 passed step(s) in 5m15s, peak 4.8 GiB (estimated 45m00s, 8.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "76d2e4a938a6855638c65c39e2f67bd1fb6ade9d1b95763c098a55949c65d7d4"
     },
     {
       "change_id": "myrzxztvqtxqwvpyvmswppoytmwowuzn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "aa45733d0ad4e7ecf6da488ac9bef19be030cc9e",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261129-063000-spring-boot-t01-t10-t09-landed-tests-04e0c590: passed: 3 passed step(s) in 4m03s, peak 4.6 GiB (estimated 45m00s, 8.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "76d2e4a938a6855638c65c39e2f67bd1fb6ade9d1b95763c098a55949c65d7d4"
     },
     {
       "change_id": "klxtsyyyovzuvrlmrnnspptvkuwrlqnr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9f40a8261609935ac0c4799360a8cb8edf8b427b",
+      "immutable": true,
       "summary": "Admit T02's and T07's resolutions again under the fetch-judgment rule (verification pending)",
       "body": "T02 and T07 of the T01-T10 setup were withheld at the fetch stage on repo.spring.io's redirect to its S3 storage host, which the old rule refused. With the fetch-judgment change landed (wvoklnul), a redirect from an allowed source to another outside https host is followed and recorded in fetch.redirects, so the watcher admits the same two keys again; each job, committed with its operation on this line, runs readiness.py under the new rule. T01 and T08 come back through the setup agent's re-pin at their exact Gradle, with new keys, and T10 is the agent's to diagnose.",
       "log_sha256": "76d2e4a938a6855638c65c39e2f67bd1fb6ade9d1b95763c098a55949c65d7d4"
     },
     {
       "change_id": "onmyuwpnrzzsurwzuwwzrowrqrtpykzm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7b8108b289f517f5c4e33474d491a8f4f1bcb1cb",
+      "immutable": true,
       "summary": "Lock the T01-T10 setup's inputs and submit its ten landed-tests readiness tasks (verification pending)",
       "body": "The third pin job (20261129-063000-spring-boot-t01-t10-pin-6dc1cecb) passed, and setup.py lock composed the input lock from it: pinned, 30 entries, no problems. One revision's signature verifies (bf1b0f6e, T01's fix), one is not checked because its key is not among the batch's keys (5d49889b, T08's fix), and the other 18 are pinned by their ids alone. The four Gradle distributions (9.4.1, 9.6.1, 9.7.0, 7.6) are pinned by their publishers' checksums as trees held on this machine.\n\nsetup.py tasks wrote one readiness operation for each case (landed-tests at level tests-run, behind a Gradle door), and the manifest's ten jobs are submitted as batch spring-boot-t01-t10: 20261129-063000-spring-boot-t01-t10-t01-landed-tests-ae27d9e7 through -t10-landed-tests. The setup record was written into the setup page with setup.py record --into; it says nothing is ready yet, since no receipt has come back.",
       "log_sha256": "76d2e4a938a6855638c65c39e2f67bd1fb6ade9d1b95763c098a55949c65d7d4"
     },
     {
       "change_id": "rwklvuwuuzkvrwxlwpsptqrmntxqqqkt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "23d382236391852f43bc02f3901aa3bebc74f05e",
+      "immutable": true,
       "summary": "Merge the single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup into the line",
       "body": "The single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup (session 3c31f380-f285-48c4-857c-a3512aac5263) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "76d2e4a938a6855638c65c39e2f67bd1fb6ade9d1b95763c098a55949c65d7d4"
     },
     {
       "change_id": "ytnvlztsuryrstmvmyzzzxyxqknvltwl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0826b2c28bdc280287629c3dd9bf084f4a8c97c9",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261129-151152-resolve-3cc3ec92999c-t07-spring-boot-501: passed: 1 passed step(s) in 7m32s, peak 6.0 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "76d2e4a938a6855638c65c39e2f67bd1fb6ade9d1b95763c098a55949c65d7d4"
     },
     {
       "change_id": "qlnxzstvoxouklrzsyrqkztynztztzzq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "27834c2ce47b09be6c459113efd346dba4a73e27",
+      "immutable": true,
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 2 of the 2 job(s). 20261129-063000-spring-boot-t01-t10-pin-03df1022: passed: 1 passed step(s) in 2.9s, peak 259.1 MiB (estimated 30m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261129-151152-resolve-f8edd86766f3-t02-spring-boot-508: passed: 1 passed step(s) in 7m50s, peak 5.6 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "76d2e4a938a6855638c65c39e2f67bd1fb6ade9d1b95763c098a55949c65d7d4"
     },
     {
       "change_id": "ownyqvuovxnuolotpplnppzrqknsysqy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4ee12d2245f4351a7de02701a4d5338a13989230",
+      "immutable": true,
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 1 of the 2 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261129-063000-spring-boot-t01-t10-t02-landed-tests-10e2f6f5: passed: 3 passed step(s) in 3m43s, peak 4.3 GiB (estimated 45m00s, 8.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261129-063000-spring-boot-t01-t10-t07-landed-tests-d9da5d43: failed: 2 passed, 1 failed step(s) in 3m54s, peak 5.0 GiB (estimated 45m00s, 8.0 GiB); 3 output file(s) changed Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "76d2e4a938a6855638c65c39e2f67bd1fb6ade9d1b95763c098a55949c65d7d4"
     },
     {
       "change_id": "ozsrqloynmkkkmrtwtlzwtlusqzskrpz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "49daa718e700291f014a74ac0f49c2a83bfe66d9",
+      "immutable": true,
       "summary": "Queue the resolution of 3 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "76d2e4a938a6855638c65c39e2f67bd1fb6ade9d1b95763c098a55949c65d7d4"
     },
     {
       "change_id": "vowpqxvumsovrntpstkwxzopnlxonops",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "adf48a03e987c1fe81015ce41df66d391994e9a8",
+      "immutable": true,
       "summary": "VF-088: S3 presigned URLs pass redaction with their security token",
       "body": "The T01-T10 setup agent found that pipeline.py status printed an S3 presigned address in full, with its X-Amz-Security-Token, and check did not flag it. The watcher counted (without printing) 4 such token values in the setup session's transcript and 2 in its own. No rule in redaction_rules.py covers X-Amz-* parameters. Nothing has been uploaded (checkpoints carry no logs); the finding asks for a redaction rule and a stamp before any upload, and for the fetcher to record redirect targets without their query.",
       "log_sha256": "76d2e4a938a6855638c65c39e2f67bd1fb6ade9d1b95763c098a55949c65d7d4"
     },
     {
       "change_id": "xqlowxplxlknuonkuuolmmskkryyxowy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "37d3a46519b2f8106d503c19c67320e6393702ff",
+      "immutable": true,
       "summary": "VF-088: the S3 tokens are also in three committed job results, already on develop",
       "body": "The watcher counted, printing nothing, 78 X-Amz-Security-Token values in 12 committed files of the T01, T02 and T07 resolutions withheld on 2026-11-29 (changes.diff, logs, the receipt copies under outputs/, result.json); those commits went to origin/develop with the day's checkpoints, whose scan has no rule for them. The committed receipts hold none. They are JFrog's anonymous ten-minute download credentials, long expired. The watcher holds further checkpoints until the user decides.",
       "log_sha256": "76d2e4a938a6855638c65c39e2f67bd1fb6ade9d1b95763c098a55949c65d7d4"
     },
     {
       "change_id": "vxswxvltmqvnskmvqvtlrlspzvymykly",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "70f3e69e83878eeaf5e491768b04e07fb6f89f20",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261129-152734-resolve-f869b164bf21-t08-spring-boot-349: failed: 1 failed step(s) in 54.3s, peak 1.1 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "76d2e4a938a6855638c65c39e2f67bd1fb6ade9d1b95763c098a55949c65d7d4"
     },
     {
       "change_id": "vytttykyutmmnpunpknxpvrzsotztywq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "096ff6175d0e6b9014d1ae04686440a5623a8f2b",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261129-152734-resolve-2346e8f94aa8-t10-spring-boot-508: failed: 1 failed step(s) in 6m54s, peak 5.6 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "76d2e4a938a6855638c65c39e2f67bd1fb6ade9d1b95763c098a55949c65d7d4"
     },
     {
       "change_id": "rwkmlmntnsvpuorsvxvzsyrrunukszsr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "5b4d6a230769c51344851b47fc2ce0089f2dafe0",
+      "immutable": true,
       "summary": "Record the watcher's sixth stop of the T01-T10 setup",
       "body": "The watcher stopped spring-boot-merged-pr-links-t01-t10-brief-setup while its re-pinned T01, T08 and T10 jobs ran (D006). At the user's word the run is not continued until the advisor's VF-088 fix has landed and the user has rescanned the logs.",
       "log_sha256": "76d2e4a938a6855638c65c39e2f67bd1fb6ade9d1b95763c098a55949c65d7d4"
     },
     {
       "change_id": "lkmssxqnyotvtprwmupvslpxsulpttnp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "db0c69ff1b200c269a941a40264b3f3eeaa9921f",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261129-152734-resolve-3d5c8752acf6-t01-spring-boot-492: passed: 1 passed step(s) in 12m35s, peak 5.6 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "76d2e4a938a6855638c65c39e2f67bd1fb6ade9d1b95763c098a55949c65d7d4"
     },
     {
       "change_id": "vwwpukrnuklqspmvyuytvvwnxynqzyqn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "dcfff41a114aa519c5255646c0e306be414ddda2",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261129-063000-spring-boot-t01-t10-t01-landed-tests-9f4618ae: passed: 3 passed step(s) in 3m56s, peak 4.4 GiB (estimated 45m00s, 8.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "76d2e4a938a6855638c65c39e2f67bd1fb6ade9d1b95763c098a55949c65d7d4"
     },
     {
       "change_id": "unxystkvmxvnkuxzvmnqyqwkyzlsxwpn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "1cb7558ad32b2bfa62151eac76d6a2737254b950",
+      "immutable": true,
       "summary": "Queue the brief in-the-loop-project-pr-proof-workflow",
       "body": "The brief ~/code/scripts/analysis/in-the-loop-project-pr-proof-workflow-brief.md is copied unchanged to llm-dlc/loops/in-the-loop-project-pr-proof-workflow-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end.",
       "log_sha256": "76d2e4a938a6855638c65c39e2f67bd1fb6ade9d1b95763c098a55949c65d7d4"
     },
     {
       "change_id": "qxknpoxuvllvxpmrlqsrlrntompluszs",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "00488592a1de2a35ec91f95542847af12db019df",
+      "immutable": true,
       "summary": "Merge the VF-088 fix into the line",
       "body": "Lands the advisor's ovmwnuwz from workspace fetch-judgment, at the user's word: a signed-url redaction rule (AWS, Google, Azure and CloudFront signed-URL parameters; REDACTION_POLICY 8; added to the checkpoint's strict kinds), and the fetcher keeps no query in a withheld reason, a redirect or an unlisted source. The merge had no conflict; only the generated trace files were regenerated. test_costs run --changed --from 84e1a5a2 passed 32 of 32 on the merged tree.",
       "log_sha256": "76d2e4a938a6855638c65c39e2f67bd1fb6ade9d1b95763c098a55949c65d7d4"
     },
     {
       "change_id": "koxpstqvwrpwtnoxokwypvnkkzwttqyx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "395cdadcc2588eccee75260dcabb147d641b9cd6",
+      "immutable": true,
       "summary": "Queue the brief in-the-loop-proof-assembly-line",
       "body": "The brief ~/code/scripts/analysis/in-the-loop-proof-assembly-line-brief.md is copied unchanged to llm-dlc/loops/in-the-loop-proof-assembly-line-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end.",
       "log_sha256": "76d2e4a938a6855638c65c39e2f67bd1fb6ade9d1b95763c098a55949c65d7d4"
     },
     {
       "change_id": "kqqklmoyommpkznrttwyzuoxrpvpvylo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0c14d90a436b89c53e7aef3f41d498dfdf412faa",
+      "immutable": true,
       "summary": "Require verified private restores before withdrawing historical logs",
       "body": "Preserve the 29 VF-088 snapshots in restricted storage. All 520,521,001 gzip bytes were matched to their capture receipts, and the live catalog confirmed all 29 as remotely verified. Record the inventory and watcher handoff alongside the finding.\n\nThe watcher can verify the original JSONL SHA-256 by streaming the remote archive into a digest. Withholding and reasoned unpublication require that check, retain the local file, and record the archive occurrence. Tested pending custody, remote corruption, multipart restoration, retention and upload exclusion. All 38 selected test files passed.",
       "log_sha256": "d4c90cab19579ac4626d86ba5fd1953d132d783130c2c805800372ac16ab7798"
     },
     {
       "change_id": "lwommookmkxkqwuqtykxzwyoryporkos",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d8ff09525262ba5fe62a398c89469e1a5e69032a",
+      "immutable": true,
       "summary": "Keep already-redacted signed URLs eligible for publication",
       "body": "The signed-URL scanner matched the exact marker its rule had written. Five of the 29 preserved VF-088 snapshots had only marker matches, including one the advisor had withdrawn. Two later snapshots also matched only the marker. Filter unchanged matches while retaining all replacements, including a marker with an appended value. Record the five in the watcher handoff.\n\nA new literal mask remains recorded while its historical snapshots await restore. Retrying keeps one copy of a mask and one open escalation for the same exposure. All 16 selected test files passed. The rule stamp correctly refused nine distinct signed-URL findings and one env-secret finding that still need resolution.",
       "log_sha256": "bd29520e2c1ed88bc30be66d83a0e307de79c8a214ce0a03d3257332996c3a7c"
     },
     {
       "change_id": "xqmosnpwypozkutxvmolnrptypokklrw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "88fa62a4b88f23878d09a3fa56217aa2ac56d2ee",
+      "immutable": true,
       "summary": "Record the VF-088 publication decisions and redaction stamp",
       "body": "Withhold 24 historical snapshots after verified private restores, record the reviewed prose false positive, and stamp the rescanned rules.",
       "log_sha256": "76d2e4a938a6855638c65c39e2f67bd1fb6ade9d1b95763c098a55949c65d7d4"
     },
     {
       "change_id": "nnwnlslqlnyxyopmkyrnwruykolopouz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "28c274cb10b6bbfd5db6e0a637e071123326d842",
+      "immutable": true,
       "summary": "Allow list: Filip Stankovic approved 1831d958, 30e7ebec, 45c332ce, 4699c553, 47529bce, 4b9a637a, 685113db, 685e7e20 and 15 more",
       "body": "Filip Stankovic approved 23 value(s) at their terminal with sync.py allow; the command committed the decision itself.\n\n1831d958  long-token  sho…lt (46 chars): False positive: JUnit test method names in Spring Boot source code read by the Codex session of the overnight T01-T10 brief generation. Shown masked, the match is a long camel-case name followed by '() {' and '.run((context) ->' (review show 45c332ce), the shouldXWhenYIsConfigured naming of Spring Boot's tests; the long-token rule takes the long identifier for a token. The watcher read them masked only.\n30e7ebec  auth-header  coo…); (54 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\n45c332ce  long-token  sho…ed (70 chars): False positive: JUnit test method names in Spring Boot source code read by the Codex session of the overnight T01-T10 brief generation. Shown masked, the match is a long camel-case name followed by '() {' and '.run((context) ->' (review show 45c332ce), the shouldXWhenYIsConfigured naming of Spring Boot's tests; the long-token rule takes the long identifier for a token. The watcher read them masked only.\n4699c553  long-token  sho…ed (59 chars): False positive: JUnit test method names in Spring Boot source code read by the Codex session of the overnight T01-T10 brief generation. Shown masked, the match is a long camel-case name followed by '() {' and '.run((context) ->' (review show 45c332ce), the shouldXWhenYIsConfigured naming of Spring Boot's tests; the long-token rule takes the long identifier for a token. The watcher read them masked only.\n47529bce  auth-header  coo…r) (147 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\n4b9a637a  long-token  sho…ed (67 chars): False positive: JUnit test method names in Spring Boot source code read by the Codex session of the overnight T01-T10 brief generation. Shown masked, the match is a long camel-case name followed by '() {' and '.run((context) ->' (review show 45c332ce), the shouldXWhenYIsConfigured naming of Spring Boot's tests; the long-token rule takes the long identifier for a token. The watcher read them masked only.\n685113db  auth-header  coo…(\\ (548 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\n685e7e20  auth-header  coo…e) (34 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\n7bd180eb  auth-header  coo…); (85 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\n8500d094  long-token  o4u…Ks (43 chars): The SHA-256 fingerprint of an SSH public key, as ssh-keygen prints it for a commit signature the pin job verified (an input lock's signature entry: state verified, kind ssh). A fingerprint of a public key is public and gives no access.\n9580510f  auth-header  coo…); (64 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\na17ec195  auth-header  coo…e) (518 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\na430ea08  auth-header  coo…); (63 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\na8b5fb84  auth-header  coo…); (53 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\nacac86f1  auth-header  coo…er (97 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\nb5972f5b  auth-header  coo…); (59 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\ncc97181a  long-token  sho…ed (52 chars): False positive: JUnit test method names in Spring Boot source code read by the Codex session of the overnight T01-T10 brief generation. Shown masked, the match is a long camel-case name followed by '() {' and '.run((context) ->' (review show 45c332ce), the shouldXWhenYIsConfigured naming of Spring Boot's tests; the long-token rule takes the long identifier for a token. The watcher read them masked only.\nceb12aa1  auth-header  coo…); (60 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\ncf874841  auth-header  coo…); (61 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\nd60b976d  auth-header  coo…); (64 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\nd7035de1  auth-header  coo…); (53 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\nd728570e  auth-header  coo…); (55 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\neb5def05  auth-header  coo…); (57 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.",
       "log_sha256": "7e6546f3367226f5af877e2394c22fab950b63611b090e2c0f775428bd2cb21d"
     },
     {
       "change_id": "puwxlvskvlkzprqrksslrwnuotvotzxp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d83e907507c326fb875e71a3e831830a73e0582a",
+      "immutable": true,
       "summary": "Let a person accept a checkpoint's made-up value new to the remote, without rewriting history",
       "body": "A checkpoint refuses a credential-shaped value in every outgoing commit that holds it unless the same file on origin's develop or main already holds it; VF-088's synthetic signed-URL fixtures in jobs/test_readiness.py and llm-dlc/tools/test_performance.py are such values, in four historical blobs a tip edit cannot clear, and review accept could not reach them because they are in no log or published file. checkpoint.reviewable reuses the scan and its comparison with the remote bases (known_at_bases, now shared with carried) and offers only values new to the remote, by finding id, masked, with path and blob; sync.py review --checkpoint REV lists them with the refusals no acceptance clears (structural ones, and a blob holding a kind never waived, whose values are not offered); review accept ID... --checkpoint REV --reason works them out again for REV and keeps the person-at-terminal confirmation. Verified: test_checkpoint 16 of 16, two new tests: a carried and a new fixture in one file, only the new one offered, accepting it clears the dry run, a changed value is refused again; a structural refusal and a never-waived kind stay out of acceptance. test_costs run --changed 32 of 32; lint agrees. On the real line tip nnwnlslqlnyx it lists exactly the four VF-088 fixture values and no other refusal.",
       "log_sha256": "5e4393dd140976026487fa97d0038a8af1e812c178a748b23748967f4a7e5464"
+    },
+    {
+      "change_id": "sqwpwpqyzvzsooytsoumrqzpzstwmtms",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "VF-084: record the November 29 example of trace lines by time window",
+      "body": "Adds to VF-084 the case behind the VF-088 checkpoint of 40e5b877c870: a sync at the user's 19:52 commit stamped the advisor session e61d882b onto five unpushed commits it did not write, and the Codex custody session 01a222d3 onto the watcher's checkpoint-review change puwxlvskvlkz, because each session's time window covered their author dates. The user accepted the window semantics for that checkpoint; the trace tooling and the existing trailers are left as they are.",
+      "log_sha256": "7fa57002b8aecb1f32403a9e7adec66e319a7617d909721947a155bca1f656d4"
     }
   ],
   "logs": {
@@ -329,6 +337,12 @@
       "bytes": 3102550,
       "lines": 1569,
       "gzip_bytes": 576416,
+      "url": null
+    },
+    "7fa57002b8aecb1f32403a9e7adec66e319a7617d909721947a155bca1f656d4": {
+      "bytes": 3450314,
+      "lines": 1754,
+      "gzip_bytes": 635024,
       "url": null
     },
     "bd29520e2c1ed88bc30be66d83a0e307de79c8a214ce0a03d3257332996c3a7c": {
