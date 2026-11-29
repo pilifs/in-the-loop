@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "ended",
+  "status": "open",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-11-29T20:49:05.932Z",
-  "duration_seconds": 1221699,
+  "ended": "2026-11-29T21:09:27.936Z",
+  "duration_seconds": 1222921,
   "stats": {
-    "turns": 2085,
-    "api_calls": 8831,
-    "tool_calls": 7725,
+    "turns": 2086,
+    "api_calls": 8835,
+    "tool_calls": 7729,
     "tool_errors": 91,
     "compactions": 20,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 22018,
-      "output_tokens": 3532450,
-      "cache_read_input_tokens": 2846055303,
-      "cache_creation_input_tokens": 12166749
+      "input_tokens": 22028,
+      "output_tokens": 3534310,
+      "cache_read_input_tokens": 2847552923,
+      "cache_creation_input_tokens": 12169671
     }
   },
   "tools": {
-    "Bash": 7373,
+    "Bash": 7377,
     "SendMessage": 156,
     "Edit": 59,
     "ToolSearch": 30,
@@ -371,24 +371,24 @@
     {
       "index": 20,
       "started": "2026-11-29T15:39:21.966Z",
-      "ended": "2026-11-29T20:49:05.932Z",
-      "turns": 32,
-      "api_calls": 199,
+      "ended": "2026-11-29T21:09:27.936Z",
+      "turns": 33,
+      "api_calls": 203,
       "usage": {
-        "input_tokens": 472,
-        "output_tokens": 113260,
-        "cache_read_input_tokens": 54590290,
-        "cache_creation_input_tokens": 506653
+        "input_tokens": 482,
+        "output_tokens": 115120,
+        "cache_read_input_tokens": 56087910,
+        "cache_creation_input_tokens": 509575
       },
-      "peak_context_tokens": 373516
+      "peak_context_tokens": 376438
     }
   ],
   "log": {
-    "sha256": "e48671023bbed177f81d1cc25d8e0969bdd52a47301b669c95bd509750f30341",
-    "bytes": 133013063,
-    "lines": 78364,
-    "gzip_bytes": 20454604,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/e48671023bbed177f81d1cc25d8e0969bdd52a47301b669c95bd509750f30341.jsonl.gz"
+    "sha256": "89d85d62a9aaece100a4d3d4a46272142ed460bb9e4631b271d3f9da9db4c618",
+    "bytes": 133061183,
+    "lines": 78400,
+    "gzip_bytes": 20460279,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/89d85d62a9aaece100a4d3d4a46272142ed460bb9e4631b271d3f9da9db4c618.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -20089,6 +20089,14 @@
       "log_sha256": "7404ac65164c856c9d16b7778269a58ffd7a31e1669c436e1ec373f5352171b7"
     },
     {
+      "change_id": "rywxstuppwtstxoyuptpuzxkqzoonkrm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record T10 ready, and correct T08's task once more for Gradle 7's buildSrc checks (verification pending)",
+      "body": "T10 is ready at tests-run by readiness 2346e8f94aa8, resolved again by the watcher on a line holding its CASE_LEAVE_OUT filter; its landed-tests job 20261129-063000-spring-boot-t01-t10-t10-landed-tests-5758089b passed (BuildRequestTests, LifecycleTests, PhaseTests and BootBuildImageTests: 51, 36, 12 and 44 tests at the fix, 50, 34, 11 and 40 at the parent; laid over the parent the landed tests do not compile). J18 replaces J15.\n\nT08 on Gradle 7.6.1: the init.d route (CASE_INIT_IN_HOME) worked, and the door served buildSrc's io.spring.javaformat 0.0.38, but readiness 4b611c8a93a4 was withheld because Gradle 7.6.1 refuses -x :buildSrc:test (buildSrc is not a project of the root build before Gradle 8). The task is replaced again: its steps also set CASE_BUILDSRC_CHECKS_OFF, for which case_task.sh gives no -x :buildSrc:... and lays an init.d script that disables buildSrc's Test, Checkstyle and checkFormat tasks in the buildSrc build alone; steps without it run as before. New operation 87f8abf9ac95, job 20261129-063000-spring-boot-t01-t10-t08-landed-tests-c18c60c8 (J19 replaces J14; J8 stays until it is ready). The setup record is written again into the setup page: 9 of 10 ready.\n\nVerified: setup.py check accepts the request, bash -n accepts case_task.sh, the other nine rows kept their jobs. No receipt lists a fetch.unlisted source. Nothing was fetched or built in this session.",
+      "log_sha256": "fb7e810904d96200c7932b31c5a08d153343710aa3a2b1b51af32aa8d176f1c5"
+    },
+    {
       "change_id": "rvszkzslutknklvypstvzqnqwtpvszov",
       "commit_id": null,
       "immutable": false,
@@ -20121,14 +20129,6 @@
       "log_sha256": "fb7e810904d96200c7932b31c5a08d153343710aa3a2b1b51af32aa8d176f1c5"
     },
     {
-      "change_id": "rywxstuppwtstxoyuptpuzxkqzoonkrm",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record T10 ready, and correct T08's task once more for Gradle 7's buildSrc checks (verification pending)",
-      "body": "T10 is ready at tests-run by readiness 2346e8f94aa8, resolved again by the watcher on a line holding its CASE_LEAVE_OUT filter; its landed-tests job 20261129-063000-spring-boot-t01-t10-t10-landed-tests-5758089b passed (BuildRequestTests, LifecycleTests, PhaseTests and BootBuildImageTests: 51, 36, 12 and 44 tests at the fix, 50, 34, 11 and 40 at the parent; laid over the parent the landed tests do not compile). J18 replaces J15.\n\nT08 on Gradle 7.6.1: the init.d route (CASE_INIT_IN_HOME) worked, and the door served buildSrc's io.spring.javaformat 0.0.38, but readiness 4b611c8a93a4 was withheld because Gradle 7.6.1 refuses -x :buildSrc:test (buildSrc is not a project of the root build before Gradle 8). The task is replaced again: its steps also set CASE_BUILDSRC_CHECKS_OFF, for which case_task.sh gives no -x :buildSrc:... and lays an init.d script that disables buildSrc's Test, Checkstyle and checkFormat tasks in the buildSrc build alone; steps without it run as before. New operation 87f8abf9ac95, job 20261129-063000-spring-boot-t01-t10-t08-landed-tests-c18c60c8 (J19 replaces J14; J8 stays until it is ready). The setup record is written again into the setup page: 9 of 10 ready.\n\nVerified: setup.py check accepts the request, bash -n accepts case_task.sh, the other nine rows kept their jobs. No receipt lists a fetch.unlisted source. Nothing was fetched or built in this session.",
-      "log_sha256": "fb7e810904d96200c7932b31c5a08d153343710aa3a2b1b51af32aa8d176f1c5"
-    },
-    {
       "change_id": "rqollzxnxpmoulvptuxlzotssmxzyvrk",
       "commit_id": null,
       "immutable": false,
@@ -20151,6 +20151,14 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261129-204833-resolve-87f8abf9ac95-t08-spring-boot-349: failed: 1 failed step(s) in 18m07s, peak 5.8 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "e48671023bbed177f81d1cc25d8e0969bdd52a47301b669c95bd509750f30341"
+    },
+    {
+      "change_id": "vouvmquqzztzlzoztwkvvmotlnuwwyrs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
+      "body": "",
+      "log_sha256": "89d85d62a9aaece100a4d3d4a46272142ed460bb9e4631b271d3f9da9db4c618"
     }
   ],
   "logs": {
@@ -24223,6 +24231,12 @@
       "lines": 28527,
       "gzip_bytes": 9229744,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/89a44e65d3ed4f75e11b5521bb02ab8411da5608e17fbb62c85ff22d4b6934b3.jsonl.gz"
+    },
+    "89d85d62a9aaece100a4d3d4a46272142ed460bb9e4631b271d3f9da9db4c618": {
+      "bytes": 133061183,
+      "lines": 78400,
+      "gzip_bytes": 20460279,
+      "url": null
     },
     "89eb43398e29d12d9d4b16490ec784dc31002e4cec03d9d4c04207fcccbb8f6f": {
       "bytes": 100119431,

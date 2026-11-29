@@ -1,0 +1,159 @@
+{
+  "base": {
+    "path": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50",
+    "without": [
+      "artifacts",
+      "build",
+      "dl",
+      "downloads",
+      "gnupg",
+      "gradle-home",
+      "gradle-homes",
+      "keys",
+      "logs",
+      "m2",
+      "maven-settings.xml",
+      "notes",
+      "releases",
+      "slices",
+      "tmp",
+      "upstream",
+      "worktrees"
+    ],
+    "why": "The S batch's cache laid with its scripts (the init script that lets a --tests filter match nothing) and its unpacked Gradle distributions alone, which the lock pins. No Gradle cache, Maven repository, worktree or log of that setup: each pin's tree comes from the bare mirror by its commit id, and every dependency through the door, from the S cache's full mirror on this machine first."
+  },
+  "door": {
+    "tools": [
+      "gradle"
+    ]
+  },
+  "view": {
+    "env": "T_BASE"
+  },
+  "layout": {
+    "maven": "m2"
+  },
+  "rounds": 6,
+  "repositories": [
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/",
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/"
+  ],
+  "schema": "itl-readiness-operation/v1",
+  "title": "T08 (spring-boot #34958): build spring-boot-project:spring-boot-actuator-autoconfigure and run the landed test classes, at the fix and at the parent",
+  "consumer": "T08",
+  "describes": {
+    "batch": "spring-boot-t01-t10",
+    "case": "T08",
+    "project": "https://github.com/spring-projects/spring-boot.git",
+    "pullRequest": "https://github.com/spring-projects/spring-boot/pull/34958",
+    "revisions": {
+      "fix": "5d49889bfde45ec0cf1d73b96ae61096add9dae7",
+      "parent": "d4980ea9931c6f48641dd0316d1b1737a50a4a7a"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-25",
+    "platform": "linux-x86_64",
+    "start": "the pins: empty dependency caches, the S cache's mirror first",
+    "jarProjects": [
+      "spring-boot-project:spring-boot-actuator-autoconfigure"
+    ],
+    "landedTests": "every *Test(s) class the merge changed under a project's src/test/, *IntegrationTests left out; the brief cites OtlpPropertiesConfigAdapterTests",
+    "toolchain": {
+      "java": [
+        "8.0.512.0+9-tem",
+        "11.0.33.0+10-tem",
+        "17.0.21.0+9-tem",
+        "21.0.13.0+9-tem",
+        "25.0.5.0+8-tem"
+      ]
+    },
+    "wrapper": "the Gradle each pin's wrapper names",
+    "initScript": "the view's init script laid in the step's Gradle home (init.d/), not named with -I: Gradle 7.6.1 does not hand a -I script to buildSrc, whose io.spring.javaformat plugin then never asks the door",
+    "buildSrcChecks": "buildSrc's Test, Checkstyle and checkFormat tasks disabled by an init script in the step's Gradle home (init.d/), not named with -x :buildSrc:...: Gradle 7.6.1 refuses that path, buildSrc not being a project of the root build before Gradle 8",
+    "repositories": "Maven Central first and the S cache's full mirror last, for this case alone: the door answers a module's maven-metadata.xml from the first source that holds one, and the mirror's lists only the versions the S batch used (net.minidev:json-smart 2.6.0 and 2.6.1), so Gradle 7's range [1.3.3,2.4.8] from com.nimbusds:oauth2-oidc-sdk 9.43.1 matched nothing"
+  },
+  "level": "tests-run",
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+      "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+      "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "downloads/gradle-7.6.1-bin.zip",
+      "url": "https://services.gradle.org/distributions/gradle-7.6.1-bin.zip",
+      "sha256": "6147605a23b4eff6c334927a86ff3508cb5d6722cd624c97ded4c2e8640f1f87"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/spring-boot-t01-t10/input-lock.json",
+    "entries": [
+      "revision:spring-boot@5d49889bfde45ec0cf1d73b96ae61096add9dae7",
+      "revision:spring-boot@d4980ea9931c6f48641dd0316d1b1737a50a4a7a",
+      "tool:gradle-7.6.1",
+      "tool:jdk-11",
+      "tool:jdk-17",
+      "tool:jdk-21",
+      "tool:jdk-25",
+      "tool:jdk-8"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "CASE_BUILDSRC_CHECKS_OFF=1 CASE_INIT_IN_HOME=1 CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=5d49889bfde45ec0cf1d73b96ae61096add9dae7 CASE_PARENT=d4980ea9931c6f48641dd0316d1b1737a50a4a7a bash verification/setups/spring-boot-t01-t10/case_task.sh T08 fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "CASE_BUILDSRC_CHECKS_OFF=1 CASE_INIT_IN_HOME=1 CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=5d49889bfde45ec0cf1d73b96ae61096add9dae7 CASE_PARENT=d4980ea9931c6f48641dd0316d1b1737a50a4a7a bash verification/setups/spring-boot-t01-t10/case_task.sh T08 parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600,
+    "tests": {
+      "reports": [
+        "reports/**/*.xml"
+      ],
+      "min": 1
+    },
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "tests-parent.json"
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "45m"
+  },
+  "requestedBy": {
+    "missing": "readiness 87f8abf9ac95 (T08 on Gradle 7.6.1, buildSrc's checks disabled by an init.d script) got past buildSrc, whose tests were skipped as intended, and built spring-boot-test, and was then withheld at the consumer stage (undiagnosed) at the fix and at the parent alike (resolution 20261129-204833-resolve-87f8abf9ac95-t08-spring-boot-349, on 81a0fcbf09): ':spring-boot-project:spring-boot-autoconfigure:compileClasspath' could not find any version that matches net.minidev:json-smart:[1.3.3,2.4.8] (required by com.nimbusds:oauth2-oidc-sdk 9.43.1); the versions offered were 2.6.1 and 2.6.0 alone. The door answered net/minidev/json-smart/maven-metadata.xml from the first source in resolveFrom holding one, the S cache's full mirror on this machine, which lists only those two. The task now asks Maven Central first and that mirror last (its own operation.repositories), so a version index comes from Central; its steps are unchanged.",
+    "askedBy": "the setup agent of llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md (Claude Opus 5.5)"
+  }
+}
