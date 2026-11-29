@@ -1,0 +1,310 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261129-204236-resolve-87f8abf9ac95-t08-spring-boot-349",
+  "title": "Resolve readiness 87f8abf9ac95: T08 (spring-boot #34958): build spring-boot-project:spring-boot-actuator-autoconfigure and run the landed test classes, at the fix and at the parent",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 27.3s, peak 1.1 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/11/29/20261129-204236-resolve-87f8abf9ac95-t08-spring-boot-349.json",
+    "sha256": "0c277e08b8eb7590924fbe44bcf1f939e094f672726444b81a7814d5ee6cee40",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261129-204236-resolve-87f8abf9ac95-t08-spring-boot-349",
+      "title": "Resolve readiness 87f8abf9ac95: T08 (spring-boot #34958): build spring-boot-project:spring-boot-actuator-autoconfigure and run the landed test classes, at the fix and at the parent",
+      "description": "Makes the operation in verification/readiness/87f8abf9ac957fba5aceb122a8542fae9f1ba2bc522cc1bed6dc68c35b7725c0.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261129-063000-spring-boot-t01-t10-t08-landed-tests-c18c60c8.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "87f8abf9ac957fba5aceb122a8542fae9f1ba2bc522cc1bed6dc68c35b7725c0"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261129-063000-spring-boot-t01-t10-t08-landed-tests-c18c60c8"
+        ],
+        "paths": [
+          "verification/readiness/87f8abf9ac957fba5aceb122a8542fae9f1ba2bc522cc1bed6dc68c35b7725c0.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "T08",
+      "submitted": {
+        "at": "2026-11-29T20:42:36+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run",
+        "phase": "watcher"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "8G",
+        "duration": "45m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/87f8abf9ac957fba5aceb122a8542fae9f1ba2bc522cc1bed6dc68c35b7725c0.json --receipt verification/readiness/receipts/87f8abf9ac957fba5aceb122a8542fae9f1ba2bc522cc1bed6dc68c35b7725c0.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/87f8abf9ac957fba5aceb122a8542fae9f1ba2bc522cc1bed6dc68c35b7725c0.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "354a278995d016660b294047972fced01fa27cfc",
+  "startedAt": "2026-11-29T20:44:28+00:00",
+  "finishedAt": "2026-11-29T20:45:04+00:00",
+  "wallSeconds": 36.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1184590,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 12884901888,
+    "timeoutSeconds": 10800.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 8589934592,
+    "durationSeconds": 2700.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1133559808,
+    "wallSeconds": 27.3,
+    "cpuSeconds": 58.2,
+    "memoryOfEstimate": 0.13,
+    "durationOfEstimate": 0.01
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/87f8abf9ac957fba5aceb122a8542fae9f1ba2bc522cc1bed6dc68c35b7725c0.json --receipt verification/readiness/receipts/87f8abf9ac957fba5aceb122a8542fae9f1ba2bc522cc1bed6dc68c35b7725c0.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 10800.0,
+      "cancelled": false,
+      "wallSeconds": 27.281,
+      "cpuSeconds": 58.162,
+      "cpuThrottledSeconds": 0.062,
+      "peakMemoryBytes": 1133559808,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 586,
+        "sha256": "c38f2b853de1c2863ea7c545df694ebb8e2a61f7a8ca664cbd55cd1800141b40",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness 87f8abf9ac95: failed after a fetch run and 1 round(s), 16 file(s) fetched; withheld at the consumer stage (undiagnosed): step fix exited 1 offline and named nothing it lacks: etrics.export.otlp.OtlpPropertiesConfigAdapterTests\", \"errors\": 0, \"failures\": 0, \"skipped\": 0, \"suites\": 0, \"tests"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/87f8abf9ac957fba5aceb122a8542fae9f1ba2bc522cc1bed6dc68c35b7725c0.json",
+      "change": "added",
+      "bytes": 31961,
+      "sha256": "9b1e87f3cbf05eaea998be3263150c2784a74bb1603d03fb9dd54d118fbd743e",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-11-29T20:45:45+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/readiness/receipts/87f8abf9ac957fba5aceb122a8542fae9f1ba2bc522cc1bed6dc68c35b7725c0.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "5630e9c0e47f6651f51adca9124892c746d61e447f119f75c6dae26d7951c024"
+  },
+  "attempt": {
+    "id": "20261129-204236-resolve-87f8abf9ac95-t08-spring-boot-349.001.f684da",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-204236-resolve-87f8abf9ac95-t08-spring-boot-349/001-f684da",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 8.5,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/87f8abf9ac957fba5aceb122a8542fae9f1ba2bc522cc1bed6dc68c35b7725c0.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261129-204236-resolve-87f8abf9ac95-t08-spring-boot-349.001.f684da"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 112.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 36.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 8.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 27.3,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 58.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 27.3
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "87f8abf9ac957fba5aceb122a8542fae9f1ba2bc522cc1bed6dc68c35b7725c0",
+        "verdict": "withheld",
+        "stage": "consumer",
+        "outcome": "undiagnosed",
+        "why": "step fix exited 1 offline and named nothing it lacks: etrics.export.otlp.OtlpPropertiesConfigAdapterTests\", \"errors\": 0, \"failures\": 0, \"skipped\": 0, \"suites\": 0, \"tests\": 0}, {\"class\": \"org.springframework.boot.actuate.autoconfigure.metrics.export.otlp.OtlpPropertiesTests\", \"errors\": 0, \"failures\": 0, \"skipped\": 0, \"suites\": 0, \"tests\": 0}], \"gradle\": \"7.6.1\", \"gradleExit\": 1, \"revision\": \"d4980ea9931c6f48641dd0316d1b1737a50a4a7a\", \"step\": \"parent\"}",
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 16,
+          "bytes": 147794628,
+          "seconds": 0.241,
+          "reused": 16,
+          "reusedBytes": 147794628,
+          "outside": {
+            "files": 0,
+            "bytes": 0
+          },
+          "doorAsked": {
+            "questions": 49,
+            "outside": 31
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/ge/conventions/io.spring.ge.conventions.gradle.plugin/0.0.13/io.spring.ge.conventions.gradle.plugin-0.0.13.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/ge/conventions/io.spring.ge.conventions.gradle.plugin/0.0.13/io.spring.ge.conventions.gradle.plugin-0.0.13.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/javaformat/io.spring.javaformat.gradle.plugin/0.0.38/io.spring.javaformat.gradle.plugin-0.0.38.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/javaformat/io.spring.javaformat.gradle.plugin/0.0.38/io.spring.javaformat.gradle.plugin-0.0.38.jar",
+              "code": 303
+            }
+          ]
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261129T204504Z-154830439a872d56",
+      "outputs": "20261129T204504Z-1758847202a776ab",
+      "diff": "20261129T204504Z-1967714754934e07",
+      "workdir": "20261129T204508Z-087515b9d1976bc8"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-204236-resolve-87f8abf9ac95-t08-spring-boot-349/001-f684da/work"
+}
