@@ -19486,6 +19486,22 @@
       "summary": "Record the watcher's stop of the T01-T10 brief's setup",
       "body": "The watcher stopped spring-boot-merged-pr-links-t01-t10-brief-setup (D001): its pin needs GitHub as a source, which is the user's to allow (VF-087).",
       "log_sha256": "51753d13847f2bb3878e56fb3ca335a72359b9de8268d78653c747747a527486"
+    },
+    {
+      "change_id": "nkzlzlzuyqmsnkqntsozzyzmwlysnlks",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Request the setup of the Spring Boot T01-T10 brief and pin its inputs (verification pending)",
+      "body": "One setup request (verification/setups/spring-boot-t01-t10/request.json) for the ten cases of llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md: both pins of each merged pull request, five JDKs, and one landed-tests task a case at the level tests-run (jar projects built, the merge's changed test classes run at the fix and at the parent, and laid over the parent by the case's own job). Resolution goes through a Gradle door to the S batch's full mirror on this machine first, then Central, the plugin portal and repo.spring.io. The pin job spring-boot-t01-t10-pin is submitted. None of the 20 commits is in the machine's Spring Boot mirror (it is shallow; a partial clone elsewhere lacks the trees), so the pin asks github.com, which is not an allowed source: allowing it is the user's. The page llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief-setup.md says what was asked and found. Verified with setup.py check (no problems).",
+      "log_sha256": "51753d13847f2bb3878e56fb3ca335a72359b9de8268d78653c747747a527486"
+    },
+    {
+      "change_id": "xklumxrtxxqpovqmslnpsrrwnwttyqvo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup into the line",
+      "body": "The single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup (session 3c31f380-f285-48c4-857c-a3512aac5263) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "51753d13847f2bb3878e56fb3ca335a72359b9de8268d78653c747747a527486"
     }
   ],
   "logs": {
