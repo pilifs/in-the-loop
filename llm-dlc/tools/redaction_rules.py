@@ -404,8 +404,15 @@ class Rules:
         def found(kind, rx):
             return lambda s, out: out.extend([(kind, m.group(0)) for m in rx.finditer(s)])
 
-        def hinted(kind, rx):
-            return lambda s, out: out.extend([(kind, m.group(0)) for m in rx.finditer(s)] if self._may_match(kind, s) else ())
+        def hinted(kind, rx, replacement):
+            def find(s, out):
+                if self._may_match(kind, s):
+                    for match in rx.finditer(s):
+                        # The signed-URL rule keeps the parameter name. Its own exact output still matches the
+                        # pattern; a different value, including a marker with extra bytes, still needs redaction.
+                        if kind != "signed-url" or match.group() != match.expand(replacement):
+                            out.append((kind, match.group()))
+            return find
 
         def emails(s, out):
             out += [("email", s[a:b]) for a, b in email_spans(s) if not self._public_email(s[a:b])]
@@ -424,8 +431,8 @@ class Rules:
             return lambda t: rx.sub(rep, t) if self._may_match(kind, t) else t
 
         leaks = [(gate(rx), _min_width(rx), found(kind, rx)) for kind, rx, _ in self.literals]
-        leaks += [(gate(rx), _min_width(rx), (lambda s, out: None) if kind in UNAUDITED_KINDS else hinted(kind, rx))
-                  for kind, rx, _ in self.secret_res]  # one entry per rule, in order: tests pair them
+        leaks += [(gate(rx), _min_width(rx), (lambda s, out: None) if kind in UNAUDITED_KINDS else hinted(kind, rx, rep))
+                  for kind, rx, rep in self.secret_res]  # one entry per rule, in order: tests pair them
         leaks += [(gate(EMAIL_RE), _min_width(EMAIL_RE), emails), (gate(WIN_USER_RE), _min_width(WIN_USER_RE), win_users)]
         steps = [(gate(rx), _min_width(rx), literal(rx, rep)) for _kind, rx, rep in self.literals]
         steps += [(gate(rx), _min_width(rx), secret(kind, rx, rep)) for kind, rx, rep in self.secret_res]

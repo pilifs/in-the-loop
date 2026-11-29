@@ -317,8 +317,15 @@ class Contain(Case):
     def test_a_masked_value_is_out_of_later_logs_unpublished_logs_are_withheld_and_published_ones_are_one_escalation(self):
         self.grant()
         waiting, out, clean = self.log(f"key {LONG}"), self.log(f"earlier {LONG}", url="https://cdn.example/y"), self.log("nothing")
+        args = ["mask", self.ids[LONG][:8], "--reason", "origin unknown"]
+        self.assertEqual(delegation.cmd_delegate(sync, args), 1)
+        self.assertIn("pending withdrawal", self.err.getvalue())
+        self.assertTrue(sync.log_path(SESSION, waiting).exists())
+        self.assertNotIn("withdrawn", sync.load_manifest(SESSION)["logs"][waiting])
+        self.assertIn("mask", [entry["action"] for entry in self.ledger()])
         self.verify_snapshot(waiting)
-        self.assertEqual(delegation.cmd_delegate(sync, ["mask", self.ids[LONG][:8], "--reason", "origin unknown"]), 0, self.err.getvalue())
+        self.assertEqual(delegation.cmd_delegate(sync, args), 0, self.err.getvalue())
+        self.assertEqual(sync.EXTRA_REDACTIONS.read_text().count("=> [REDACTED:masked]"), 1)
         self.assertEqual(oct(sync.EXTRA_REDACTIONS.stat().st_mode & 0o777), "0o600")
         redact = sync.Redactor()
         self.assertNotIn(LONG, redact.string(f"key {LONG}"))

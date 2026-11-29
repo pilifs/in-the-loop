@@ -550,7 +550,7 @@ def mask(s, who: dict | None, by: str, ids: list[str], reason: str) -> int:
     if new:
         s.atomic_write(path, known + ("" if not known or known.endswith("\n") else "\n")
                        + "\n".join(new) + "\n", private=True)
-    withheld, published = [], []
+    withheld, published, pending = [], [], []
     sessions = {w for f in values.values() for w in f.get("where", [])}
     needles = [f["value"].encode() for f in values.values()]
     for sid, m in s.all_manifests().items():
@@ -563,10 +563,13 @@ def mask(s, who: dict | None, by: str, ids: list[str], reason: str) -> int:
             data = gzip.decompress(log.read_bytes())
             if not any(n in data for n in needles):
                 continue
-            if info.get("url"):
+            if info.get("url") or s.UploadRecord().state(sid, sha):
                 published.append(f"{sid[:8]}/{sha[:12]}")
             else:
-                withheld.append(_withhold(s, who, by, sid, sha, f"it holds a value masked since: {reason}"))
+                try:
+                    withheld.append(_withhold(s, who, by, sid, sha, f"it holds a value masked since: {reason}"))
+                except Refused as e:
+                    pending.append(f"{sid[:8]}/{sha[:12]}: {e}")
     for fid, f in values.items():
         if who:
             append(s, who, file="redact.txt", finding=fid, action="mask", kind=f["kind"], destination="every later log",
@@ -576,10 +579,12 @@ def mask(s, who: dict | None, by: str, ids: list[str], reason: str) -> int:
         print(line)
     if published:
         escalate(s, list(done.values()), f"{len(published)} published log(s) hold a value that was masked ({reason}): withdraw them "
-                 "(`sync.py unpublish SESSION SHA256 --reason ...`) or leave them", "masked for later logs; unpublished logs that held it withheld",
+                 "(`sync.py unpublish SESSION SHA256 --reason ...`) or leave them", "masked for later logs",
                  where=published, by=by)
     print("The redactions changed, so the next check scans every stored log again (minutes, once).")
-    return 0
+    for message in pending:
+        print(f"pending withdrawal {message}", file=sys.stderr)
+    return 1 if pending else 0
 
 
 def escalate(s, ids: list[str], reason: str, contained: str, where: list[str] | None = None, by: str | None = None) -> int:
@@ -591,6 +596,13 @@ def escalate(s, ids: list[str], reason: str, contained: str, where: list[str] | 
     who = actor(s)
     record = {"id": secrets.token_hex(3), "at": utc(), "by": by or (f"the watcher of {who['run']}" if who else "an agent" if s.in_agent_session() else "a person"),
               "findings": found, "where": where or [], "contained": contained, "choice": reason, "open": True}
+    prior = _escalations(s)
+    closed = {e.get("closes") for e in prior}
+    for entry in prior:
+        if entry.get("open") and entry["id"] not in closed and all(
+                entry.get(k) == record[k] for k in ("by", "findings", "where", "contained", "choice")):
+            print(f"already escalated as {entry['id']}")
+            return 0
     path = escalations_path(s)
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "a") as f:

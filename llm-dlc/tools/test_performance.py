@@ -1373,6 +1373,10 @@ class CommitChecks(unittest.TestCase):
             self.assertNotIn(value, r.string(written), written)
             self.assertIn("[REDACTED:signed-url]", r.string(written))
             self.assertIn("signed-url", r.leak_hits(written), written)
+            self.assertNotIn("signed-url", r.leak_hits(r.string(written)))
+        clean = r.string("https://example.invalid/?sig=" + value)
+        self.assertIn("signed-url", r.leak_hits(clean + value))
+        self.assertIn("signed-url", r.leak_hits(clean + "&sig=" + value))
         self.assertIn("X-Amz-Algorithm=AWS4-HMAC-SHA256", r.string(f"https://b.example.invalid/x?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Signature={value}"))
         for plain in ("https://repo.spring.io/milestone/org/x/1/x-1.jar", "the Signature=short", "?policy=a", "a signature of 0123456789abcdef"):
             self.assertEqual(r.string(plain), plain)

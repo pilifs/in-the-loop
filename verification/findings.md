@@ -43,6 +43,7 @@ Each entry has an id (`VF-NNN`, never reused), and these fields:
     - whether to redact or drop the pending logs.
 - **Preservation on 2026-11-29.** The 17:06 check in the advisor workspace flagged 29 historical snapshots across three sessions. Four had been withdrawn in that workspace. All 29 were recovered by full uncompressed SHA-256 and sealed individually in restricted storage. Each of the 29 receipts reported `remote_verified`. Their gzip files totaled 520,521,001 bytes. The watcher's independent digest-only restore and the publication decisions are separate steps. [Snapshot inventory](vf-088/snapshots.tsv) · [Watcher handoff](vf-088/README.md)
 - **Closes when**: the rule is in, the stamp has run, `check` finds no presigned token in any log, and the fetcher no longer records the query.
+- **Detector correction.** The scanner reported its own exact signed-URL marker as a leak even when redacting the value again left it byte-identical. Of the 29 preserved snapshots, five matched only that marker. The remaining 24 still contain matches the rule would change. The handoff identifies the five and keeps the marker-plus-extra-content control in the regression test.
 
 ### VF-087: the T01-T10 Spring Boot brief can't be set up: its 20 pinned commits aren't on this machine, and GitHub isn't an allowed source
 
