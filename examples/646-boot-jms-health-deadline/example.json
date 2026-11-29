@@ -34,6 +34,7 @@
   "recordedComparison": "recorded-comparison.json",
   "verdictLabel": "5/6 registered predictions matched on both pins",
   "notes": [
-    "With a one-second readiness delay, the parent reported UP and the 100 ms merged watchdog closed the connection before readiness. Both revisions closed twice and logged a timeout after an early failure. The oversized-duration control stops after context construction."
+    "With delayed readiness, the merged watchdog closed the connection at 105.43 ms and start threw at 105.60 ms. After an immediate provider error, health returned in about 3 ms on both revisions. The watchdog warned and closed again at 5,002.34 ms on the parent and 104.10 ms on the merge. Times are measured from entry into the provider’s start method.",
+    "The parent contributor constructs the indicator with the connection factory alone. On that revision the configured duration cannot affect a healthy provider under the same schedule. The exact worker outcome at the large duration remains unmeasured."
   ]
 }

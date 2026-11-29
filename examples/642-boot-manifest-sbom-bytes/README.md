@@ -14,7 +14,7 @@ Spring Boot PR #51505 compares first parent `a2869a0c6b38` with merge `87cacdaab
 
 The parent file-destination call emitted the unknown-command diagnostic, threw while parsing the option, and wrote no file. The brief's parent criterion held. The extra preregistered expectation that help would print was refuted.
 
-Archive-preservation concern reviewed in source only. The file-output caller uses a new distinct destination.
+The complete help stream matches each upstream fixture after substituting the archive name. On the parent, help rejects the option before it interprets the destination value. The measured distinct-file control preserved both archive entries. The merged outcome with coincident paths remains open.
 
 The archived comparison verifies the collected measurement. The job manifest supplies the offline readiness view for the original caller.
 

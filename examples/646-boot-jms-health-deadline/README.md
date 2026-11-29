@@ -13,10 +13,10 @@ Spring Boot PR #50957 compares first parent `9d472e84717a` with merge `42e725db1
 | Early JMS failure and delayed cleanup | DOWN, early error=true, closes 1 → 2, timeout warnings=1 | DOWN, early error=true, closes 1 → 2, timeout warnings=1 | matched / matched |
 | Positive duration beyond signed nanoseconds | Indicator created=true, fits signed nanoseconds=false, 0 connections | Indicator created=true, fits signed nanoseconds=false, 0 connections | open / open |
 
-With a one-second readiness delay, the parent reported UP and the 100 ms merged watchdog closed the connection before readiness. Both revisions closed twice and logged a timeout after an early failure. The oversized-duration control stops after context construction.
+With delayed readiness, the merged watchdog closed the connection at 105.43 ms and start threw at 105.60 ms. After an immediate provider error, health returned in about 3 ms on both revisions. The watchdog warned and closed again at 5,002.34 ms on the parent and 104.10 ms on the merge. Times are measured from entry into the provider’s start method.
 
-The accepted duration exceeds the nanosecond representation. The worker outcome is left open.
+The parent contributor constructs the indicator with the connection factory alone. On that revision the configured duration cannot affect a healthy provider under the same schedule. The exact worker outcome at the large duration remains unmeasured.
 
 The archived comparison verifies the collected measurement. The job manifest supplies the offline readiness view for the original caller.
 
-[Caller](../../verification/merged-pr-links/t01-t10/callers/T09/PublicCaller.java) · [Original measurements](../../verification/merged-pr-links/t01-t10/measurements/T09.json) · [Reproduction job](../../verification/jobs/2026/11/29/20261129-214500-boot-t-public-t09-6023fd81.json) · [Brief](../../llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md) · [Merged PR](https://github.com/spring-projects/spring-boot/pull/50957)
+[Caller](../../verification/merged-pr-links/t01-t10/callers/T09/PublicCaller.java) · [Original measurements](../../verification/merged-pr-links/t01-t10/measurements/T09.json) · [Reproduction job](../../verification/jobs/2026/11/29/20261129-214500-boot-t-public-t09-878376f3.json) · [Brief](../../llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md) · [Merged PR](https://github.com/spring-projects/spring-boot/pull/50957)

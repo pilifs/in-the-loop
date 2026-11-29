@@ -17,7 +17,45 @@
         "sha256": "8a8ba50c6be645dcca9351f088a4c6def7cbd156d6fe163050ac4690dbc323a3",
         "review": "The command list has no SBOM operation."
       }
-    }
+    },
+    "parentInference": "Changing only the destination value cannot change this parent invocation. Help rejects the option before it interprets the value as a path. The distinct-destination trial recorded the diagnostic, exception and intact source archive.",
+    "helpFixtures": {
+      "fix": {
+        "revision": "87cacdaabd38be0b8c0bc4a9809fbea35c9e48f8",
+        "path": "loader/spring-boot-jarmode-tools/src/test/resources/org/springframework/boot/jarmode/tools/tools-help-output.txt",
+        "gitBlob": "3c942b6010997b112c06a67a49595f96cde09e44",
+        "sha256": "ba1dd5cd5060c58dcbe7fbb4f8e2b828da2a20a2ea4378db0ca98e2cb01fc288"
+      },
+      "parent": {
+        "revision": "a2869a0c6b38b37bc15a84a2388013ef68599986",
+        "path": "loader/spring-boot-jarmode-tools/src/test/resources/org/springframework/boot/jarmode/tools/tools-help-output.txt",
+        "gitBlob": "8d29d30374b300247bd9556d073b3663a592aed0",
+        "sha256": "83b04b35d2752439b49100ae26962db7d7526629d4cb60c1e36a42b26980b5e4"
+      }
+    },
+    "parentSources": [
+      {
+        "revision": "a2869a0c6b38b37bc15a84a2388013ef68599986",
+        "path": "loader/spring-boot-jarmode-tools/src/main/java/org/springframework/boot/jarmode/tools/Runner.java",
+        "gitBlob": "5b61e5ffc1a361642306fdaaf1680dfdc104d153",
+        "sha256": "128cd7cad51c2218d6f80a29afdb7c9a68206dd650a4aeacbf223d50e6b95cc7",
+        "review": "Runner.run reports an unknown command, then hands the remaining arguments to HelpCommand."
+      },
+      {
+        "revision": "a2869a0c6b38b37bc15a84a2388013ef68599986",
+        "path": "loader/spring-boot-jarmode-tools/src/main/java/org/springframework/boot/jarmode/tools/HelpCommand.java",
+        "gitBlob": "07f7224e04d5ab4df95c56f367491a6d6d720394",
+        "sha256": "be8eb01e0f28e695edac82a84d47e77522461a5c16cf9c6e6cde7eb7487ddc53",
+        "review": "The help command is constructed with Options.none()."
+      },
+      {
+        "revision": "a2869a0c6b38b37bc15a84a2388013ef68599986",
+        "path": "loader/spring-boot-jarmode-tools/src/main/java/org/springframework/boot/jarmode/tools/Command.java",
+        "gitBlob": "f43be0db89ba1de40d8173cd2492d3cfaba1229e",
+        "sha256": "39658a598f8211132a928114b22067325e4a82e71af53f7bf8c445045f15884f",
+        "review": "Command.run removes one token at a time. Options.find throws on the unrecognized option before the loop can read its following value."
+      }
+    ]
   },
   {
     "question": "spring-projects/spring-boot#50957.6",
@@ -37,6 +75,16 @@
         "sha256": "786c8b2f07e71417e4c0a4710f1ee8598e73837b1b893e5d2573c9c435709af1",
         "review": "The worker waits with a fixed seconds argument."
       }
-    }
+    },
+    "parentInference": "With the same immediate provider and schedule as the measured healthy control, changing this unbound property cannot change the parent health result or the fixed wait. The exact worker exit at the larger value was not observed.",
+    "parentSources": [
+      {
+        "revision": "9d472e84717a1eb22843f694a61081e1ebf3e334",
+        "path": "module/spring-boot-jms/src/main/java/org/springframework/boot/jms/autoconfigure/health/JmsHealthContributorAutoConfiguration.java",
+        "gitBlob": "6c3642f48a2c5e5173c45632377bf3c9ae4c86d3",
+        "sha256": "4789bae922a3e9359e04e0626f20d701e30cc96d1cd0c9b7338811e5d1f7b4ce",
+        "review": "The contributor factory supplies the connection factory as the only constructor argument. The timeout property never reaches the parent indicator."
+      }
+    ]
   }
 ]

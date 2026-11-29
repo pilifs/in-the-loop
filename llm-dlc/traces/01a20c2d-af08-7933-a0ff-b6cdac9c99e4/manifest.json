@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-11-29T22:43:39.243Z",
-  "duration_seconds": 491568,
+  "ended": "2026-11-29T22:57:22.870Z",
+  "duration_seconds": 492392,
   "stats": {
     "turns": 49,
-    "api_calls": 8167,
-    "tool_calls": 20008,
-    "tool_errors": 424,
+    "api_calls": 8221,
+    "tool_calls": 20172,
+    "tool_errors": 425,
     "compactions": 35,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 10749456,
-      "output_tokens": 4809292,
-      "cache_read_input_tokens": 2227891840,
+      "input_tokens": 10793723,
+      "output_tokens": 4838584,
+      "cache_read_input_tokens": 2237273856,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 10952,
-    "exec": 7749,
-    "apply_patch": 1022,
+    "Bash": 11050,
+    "exec": 7803,
+    "apply_patch": 1034,
     "wait": 128,
     "sleep": 110,
     "send_message": 35,
@@ -394,6 +394,7 @@
     "llm-dlc/loops/organic-java-pr-capability-composition-fast-follow-results.md",
     "llm-dlc/loops/organic-java-pr-product-behaviour-20-additional-cases-results.md",
     "llm-dlc/loops/spring-boot-merged-pr-links-s01-s50-brief-results.md",
+    "llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief-results.md",
     "llm-dlc/loops/spring-framework-pr-links-p01-p30-brief-results.md",
     "llm-dlc/loops/spring-framework-pr-links-q01-q30-brief-results.md",
     "llm-dlc/prove-plan.schema.json",
@@ -477,6 +478,7 @@
     "verification/merged-pr-links/t01-t10/callers/T10/RecordedBuild.java",
     "verification/merged-pr-links/t01-t10/measure.py",
     "verification/merged-pr-links/t01-t10/replay.py",
+    "verification/merged-pr-links/t01-t10/test_audit.py",
     "verification/merged-pr-links/upstream/JacksonWrapping.java",
     "verification/merged-pr-links/upstream/README.md",
     "verification/merged-pr-links/upstream/recheck.py",
@@ -1277,24 +1279,24 @@
     {
       "index": 35,
       "started": "2026-11-29T22:38:29.505Z",
-      "ended": "2026-11-29T22:43:39.243Z",
+      "ended": "2026-11-29T22:57:22.870Z",
       "turns": 1,
-      "api_calls": 27,
+      "api_calls": 81,
       "usage": {
-        "input_tokens": 114546,
-        "output_tokens": 11037,
-        "cache_read_input_tokens": 2645888,
+        "input_tokens": 158813,
+        "output_tokens": 40329,
+        "cache_read_input_tokens": 12027904,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 137256
+      "peak_context_tokens": 206645
     }
   ],
   "log": {
-    "sha256": "91d547dc0336f869eb2930421a92444d7d10934ee4545fc0885c0fd68876bf3b",
-    "bytes": 132022229,
-    "lines": 64349,
-    "gzip_bytes": 23964653,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/91d547dc0336f869eb2930421a92444d7d10934ee4545fc0885c0fd68876bf3b.jsonl.gz"
+    "sha256": "b222c5c1d0f0ebd31de82aeb016a0eb5fc9b64e48b67942103d5a2f285f449bb",
+    "bytes": 132779210,
+    "lines": 64807,
+    "gzip_bytes": 24080820,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/b222c5c1d0f0ebd31de82aeb016a0eb5fc9b64e48b67942103d5a2f285f449bb.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4649,6 +4651,14 @@
       "summary": "Time JMS warnings and connection closes (verification pending)",
       "body": "The prior run timed the return or exception from Connection.start(). Capture the instant and thread of each close, timeout warning, metadata read and health return on a shared monotonic clock. This lets a reader distinguish the 100 ms deadline from the one-second provider delay and locate the second close after an early failure. Keep the six original predictions and the configuration-only scope of the oversized duration.\n\nAll 46 tests across the five affected suites passed. The JDK parsed the revised caller. The manifest selected only T09 and emitted job 20261129-214500-boot-t-public-t09-878376f3 to compare both original deployments offline.",
       "log_sha256": "91d547dc0336f869eb2930421a92444d7d10934ee4545fc0885c0fd68876bf3b"
+    },
+    {
+      "change_id": "nrwsuyrnruuvquluxlnlpunvtozxmnuo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Verify Spring Boot help bytes and JMS cleanup timing",
+      "body": "The JMS comparison passed on both pinned deployments in job 20261129-214500-boot-t-public-t09-878376f3. A delayed start saw the merged watchdog close at 105.43 ms and the exception at 105.60 ms. After an immediate provider failure, health returned at about 3 ms on both sides. The second close came at 5,002.34 ms on the parent and 104.10 ms on the merge. Every original registered field reproduced.\n\nCheck the entire SBOM help output against the two upstream fixtures, the destination bytes against the independent stream, and the clean-cache analyzer command against its recorded flag and image. Verify 16 original source and fixture blobs offline. The parent parser rejects the option before interpreting its value, and the parent JMS factory receives only the connection factory. Keep both unmeasured public histories open. The overall result remains 47 of 49 brief predictions matched on both revisions.\n\nAll 31 affected suites passed, including three new unit regressions. Both updated examples passed archived replay, all ten example schemas and evidence manifests validated, and 63 local links resolved. Collection rechecked 18 original job specifications, receipts and output files, producing the same ledger and measurements. The cost inventory lint passed.",
+      "log_sha256": "b222c5c1d0f0ebd31de82aeb016a0eb5fc9b64e48b67942103d5a2f285f449bb"
     }
   ],
   "logs": {
@@ -5497,6 +5507,12 @@
       "lines": 41490,
       "gzip_bytes": 15121919,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/b0d6ec1448d105b2fec4a97cb6d7605b8a4a66bbca92e44f634ae2cbf211139b.jsonl.gz"
+    },
+    "b222c5c1d0f0ebd31de82aeb016a0eb5fc9b64e48b67942103d5a2f285f449bb": {
+      "bytes": 132779210,
+      "lines": 64807,
+      "gzip_bytes": 24080820,
+      "url": null
     },
     "b27e687712ed8de6499be4589cc6aaae7555c77fb4951d2af91e50ba96d10f23": {
       "bytes": 8020067,
