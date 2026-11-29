@@ -1,0 +1,39 @@
+{
+  "$schema": "../schema/example.schema.json",
+  "id": "647",
+  "title": "Gradle cache selection reaches the ordered buildpack lifecycle",
+  "summary": "A recording Docker API observes the real public builder. The artifact checks the argument arrays against the pinned lifecycle fixtures and executes a separate parent-compiled compatibility client.",
+  "origin": "real-world",
+  "categories": [
+    "functional"
+  ],
+  "severity": "medium",
+  "tags": [
+    "spring-boot",
+    "routing-change",
+    "pull-request-review"
+  ],
+  "subject": {
+    "system": "Spring Boot",
+    "symbol": "CacheSpec.asCache → BuildRequest.withBuildCache → Builder.build"
+  },
+  "approach": {
+    "id": "B8",
+    "name": "Behavioural contracts",
+    "tool": "examples/tools/build.py"
+  },
+  "change": {
+    "kind": "feature",
+    "description": "Gradle cache selection reaches the ordered buildpack lifecycle"
+  },
+  "source": {
+    "kind": "pull-request",
+    "repository": "https://github.com/spring-projects/spring-boot",
+    "url": "https://github.com/spring-projects/spring-boot/pull/50899"
+  },
+  "recordedComparison": "recorded-comparison.json",
+  "verdictLabel": "6/6 registered predictions matched on both pins",
+  "notes": [
+    "The unchanged parent-compiled client threw IncompatibleClassChangeError on the merge. The ordered command arrays matched all six pinned phase fixtures. The named image remained available for inspection when the clean-cache analyzer started."
+  ]
+}

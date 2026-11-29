@@ -1,0 +1,39 @@
+{
+  "$schema": "../schema/example.schema.json",
+  "id": "645",
+  "title": "OTLP aggregation temporality follows the first bound property source",
+  "summary": "The consumer reads the exporter configuration on the original Boot 3.1 build. A measurement export and a collector are outside this comparison.",
+  "origin": "real-world",
+  "categories": [
+    "functional"
+  ],
+  "severity": "medium",
+  "tags": [
+    "spring-boot",
+    "configuration-drift",
+    "pull-request-review"
+  ],
+  "subject": {
+    "system": "Spring Boot",
+    "symbol": "Binder.bind → OtlpConfig.aggregationTemporality and url"
+  },
+  "approach": {
+    "id": "B8",
+    "name": "Behavioural contracts",
+    "tool": "examples/tools/build.py"
+  },
+  "change": {
+    "kind": "feature",
+    "description": "OTLP aggregation temporality follows the first bound property source"
+  },
+  "source": {
+    "kind": "pull-request",
+    "repository": "https://github.com/spring-projects/spring-boot",
+    "url": "https://github.com/spring-projects/spring-boot/pull/34958"
+  },
+  "recordedComparison": "recorded-comparison.json",
+  "verdictLabel": "4/4 registered predictions matched on both pins",
+  "notes": [
+    "With delta first the public exporter changed from CUMULATIVE to DELTA. Reversing the sources preserved CUMULATIVE on both pins and the export URL stayed fixed."
+  ]
+}

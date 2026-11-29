@@ -1,0 +1,39 @@
+{
+  "$schema": "../schema/example.schema.json",
+  "id": "640",
+  "title": "Servlet and reactive contexts select the application session timeout",
+  "summary": "Uses a non-primary provider, a WAR servlet context and a separate reactive context. The transplanted JDBC test also passed on the parent.",
+  "origin": "real-world",
+  "categories": [
+    "functional"
+  ],
+  "severity": "medium",
+  "tags": [
+    "spring-boot",
+    "configuration-drift",
+    "pull-request-review"
+  ],
+  "subject": {
+    "system": "Spring Boot",
+    "symbol": "SessionAutoConfiguration → getBean(SessionTimeout.class)"
+  },
+  "approach": {
+    "id": "B8",
+    "name": "Behavioural contracts",
+    "tool": "examples/tools/build.py"
+  },
+  "change": {
+    "kind": "bug-fix",
+    "description": "Servlet and reactive contexts select the application session timeout"
+  },
+  "source": {
+    "kind": "pull-request",
+    "repository": "https://github.com/spring-projects/spring-boot",
+    "url": "https://github.com/spring-projects/spring-boot/pull/49883"
+  },
+  "recordedComparison": "recorded-comparison.json",
+  "verdictLabel": "4/4 registered predictions matched on both pins",
+  "notes": [
+    "The transplanted JDBC test passed on the parent. Direct WAR and reactive lookups were ambiguous there. On the merge each selected the supplied bean by identity."
+  ]
+}

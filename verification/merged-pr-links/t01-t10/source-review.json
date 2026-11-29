@@ -1,0 +1,42 @@
+[
+  {
+    "question": "spring-projects/spring-boot#51505.5",
+    "scope": "The destination was a distinct new file on both deployments. The independent archive reader and the before/after digest verified source preservation only for that control.",
+    "sources": {
+      "fix": {
+        "revision": "87cacdaabd38be0b8c0bc4a9809fbea35c9e48f8",
+        "path": "loader/spring-boot-jarmode-tools/src/main/java/org/springframework/boot/jarmode/tools/SbomCommand.java",
+        "gitBlob": "1568d9c8acaab51efc42bf154729a5e13bcea77d",
+        "sha256": "569c6bb8779ee3a99cdc231039da3684368a8fd740ca17c9fd577a9775cb31ac",
+        "review": "File output validates the destination as a file location. The copy has no source/destination identity check."
+      },
+      "parent": {
+        "revision": "a2869a0c6b38b37bc15a84a2388013ef68599986",
+        "path": "loader/spring-boot-jarmode-tools/src/main/java/org/springframework/boot/jarmode/tools/ToolsJarMode.java",
+        "gitBlob": "c9cfe51fccaa8121ed538b2f4dff3f3000146bef",
+        "sha256": "8a8ba50c6be645dcca9351f088a4c6def7cbd156d6fe163050ac4690dbc323a3",
+        "review": "The command list has no SBOM operation."
+      }
+    }
+  },
+  {
+    "question": "spring-projects/spring-boot#50957.6",
+    "scope": "The application constructed its health indicator with the supplied positive duration. Independent integer arithmetic checks whether it can be represented in signed nanoseconds. No worker outcome follows from the configuration readback alone.",
+    "sources": {
+      "fix": {
+        "revision": "42e725db10c06054db8960b587e891fea0add6ae",
+        "path": "module/spring-boot-jms/src/main/java/org/springframework/boot/jms/health/JmsHealthIndicator.java",
+        "gitBlob": "1c788f3086ba5f1cd70cad53bd62ff56a10ceae6",
+        "sha256": "88ee1301c0a329b70c3adbef0224a35b076c74ac8297a38b6d684ec0cf9e6a0b",
+        "review": "The constructor checks positivity. The worker converts the configured duration to signed nanoseconds and handles interruption."
+      },
+      "parent": {
+        "revision": "9d472e84717a1eb22843f694a61081e1ebf3e334",
+        "path": "module/spring-boot-jms/src/main/java/org/springframework/boot/jms/health/JmsHealthIndicator.java",
+        "gitBlob": "ac3681de69bda793a7d9021e17952c60bd61a9bf",
+        "sha256": "786c8b2f07e71417e4c0a4710f1ee8598e73837b1b893e5d2573c9c435709af1",
+        "review": "The worker waits with a fixed seconds argument."
+      }
+    }
+  }
+]

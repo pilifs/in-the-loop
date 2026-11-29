@@ -1,0 +1,39 @@
+{
+  "$schema": "../schema/example.schema.json",
+  "id": "646",
+  "title": "JMS health exposes the start deadline and cleanup after an early failure",
+  "summary": "An in-process connection records start, metadata, close and the watchdog thread. The oversized-duration control measures binding and representability.",
+  "origin": "real-world",
+  "categories": [
+    "functional"
+  ],
+  "severity": "medium",
+  "tags": [
+    "spring-boot",
+    "liveness",
+    "pull-request-review"
+  ],
+  "subject": {
+    "system": "Spring Boot",
+    "symbol": "JmsHealthIndicator.health → provider, status and connection events"
+  },
+  "approach": {
+    "id": "B8",
+    "name": "Behavioural contracts",
+    "tool": "examples/tools/build.py"
+  },
+  "change": {
+    "kind": "feature",
+    "description": "JMS health exposes the start deadline and cleanup after an early failure"
+  },
+  "source": {
+    "kind": "pull-request",
+    "repository": "https://github.com/spring-projects/spring-boot",
+    "url": "https://github.com/spring-projects/spring-boot/pull/50957"
+  },
+  "recordedComparison": "recorded-comparison.json",
+  "verdictLabel": "5/6 registered predictions matched on both pins",
+  "notes": [
+    "With a one-second readiness delay, the parent reported UP and the 100 ms merged watchdog closed the connection before readiness. Both revisions closed twice and logged a timeout after an early failure. The oversized-duration control stops after context construction."
+  ]
+}

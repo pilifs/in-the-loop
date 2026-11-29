@@ -1,0 +1,39 @@
+{
+  "$schema": "../schema/example.schema.json",
+  "id": "638",
+  "title": "Console colors preserve option order across two logging backends",
+  "summary": "Two foregrounds in an INFO event make order visible. A parent-compiled Logback subclass supplies a marker through the original protected overload.",
+  "origin": "real-world",
+  "categories": [
+    "functional"
+  ],
+  "severity": "medium",
+  "tags": [
+    "spring-boot",
+    "configuration-drift",
+    "pull-request-review"
+  ],
+  "subject": {
+    "system": "Spring Boot",
+    "symbol": "ColorConverter.format and PatternLayout.doLayout"
+  },
+  "approach": {
+    "id": "B8",
+    "name": "Behavioural contracts",
+    "tool": "examples/tools/build.py"
+  },
+  "change": {
+    "kind": "bug-fix",
+    "description": "Console colors preserve option order across two logging backends"
+  },
+  "source": {
+    "kind": "pull-request",
+    "repository": "https://github.com/spring-projects/spring-boot",
+    "url": "https://github.com/spring-projects/spring-boot/pull/49285"
+  },
+  "recordedComparison": "recorded-comparison.json",
+  "verdictLabel": "5/5 registered predictions matched on both pins",
+  "notes": [
+    "The single-red subclass emitted its marker on the parent and Boot's ordinary ANSI sequence on the merge. Reversing two colors reversed the merged escape sequence."
+  ]
+}

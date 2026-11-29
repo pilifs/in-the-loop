@@ -32181,6 +32181,396 @@
       ],
       "source": "https://github.com/spring-projects/spring-boot/pull/50433",
       "target": null
+    },
+    {
+      "id": "638",
+      "path": "examples/638-boot-console-style-order",
+      "title": "Console colors preserve option order across two logging backends",
+      "summary": "Two foregrounds in an INFO event make order visible. A parent-compiled Logback subclass supplies a marker through the original protected overload.",
+      "origin": "real-world",
+      "system": "Spring Boot",
+      "symbol": "ColorConverter.format and PatternLayout.doLayout",
+      "approach": "B8",
+      "approaches": [
+        "B8"
+      ],
+      "tags": {
+        "domain": [
+          "spring-boot"
+        ],
+        "defect": [
+          "configuration-drift"
+        ],
+        "technique": [
+          "pull-request-review"
+        ]
+      },
+      "categories": [
+        "functional"
+      ],
+      "severity": "medium",
+      "changeKind": "bug-fix",
+      "verdict": null,
+      "verdictLabel": "5/5 registered predictions matched on both pins",
+      "vacuous": false,
+      "snapshot": null,
+      "existingTestsPassed": null,
+      "notes": [
+        "The single-red subclass emitted its marker on the parent and Boot's ordinary ANSI sequence on the merge. Reversing two colors reversed the merged escape sequence."
+      ],
+      "source": "https://github.com/spring-projects/spring-boot/pull/49285",
+      "target": null
+    },
+    {
+      "id": "639",
+      "path": "examples/639-boot-retry-policy-budget",
+      "title": "Bound elapsed-time budgets reach the retry policy factory",
+      "summary": "Reads the policy supplied to the consumer and the builder passed to a custom factory. The experiment uses no clock or scheduler.",
+      "origin": "real-world",
+      "system": "Spring Boot",
+      "symbol": "Binder.bind → RetryPolicySettings.createRetryPolicy",
+      "approach": "B8",
+      "approaches": [
+        "B8"
+      ],
+      "tags": {
+        "domain": [
+          "spring-boot"
+        ],
+        "defect": [
+          "configuration-drift"
+        ],
+        "technique": [
+          "pull-request-review"
+        ]
+      },
+      "categories": [
+        "functional"
+      ],
+      "severity": "medium",
+      "changeKind": "feature",
+      "verdict": null,
+      "verdictLabel": "4/4 registered predictions matched on both pins",
+      "vacuous": false,
+      "snapshot": null,
+      "existingTestsPassed": null,
+      "notes": [
+        "The unconfigured policy stayed unlimited on both pins. The custom factory saw the bound merged budget and still replaced it with two seconds."
+      ],
+      "source": "https://github.com/spring-projects/spring-boot/pull/50891",
+      "target": null
+    },
+    {
+      "id": "640",
+      "path": "examples/640-boot-session-timeout-provider",
+      "title": "Servlet and reactive contexts select the application session timeout",
+      "summary": "Uses a non-primary provider, a WAR servlet context and a separate reactive context. The transplanted JDBC test also passed on the parent.",
+      "origin": "real-world",
+      "system": "Spring Boot",
+      "symbol": "SessionAutoConfiguration → getBean(SessionTimeout.class)",
+      "approach": "B8",
+      "approaches": [
+        "B8"
+      ],
+      "tags": {
+        "domain": [
+          "spring-boot"
+        ],
+        "defect": [
+          "configuration-drift"
+        ],
+        "technique": [
+          "pull-request-review"
+        ]
+      },
+      "categories": [
+        "functional"
+      ],
+      "severity": "medium",
+      "changeKind": "bug-fix",
+      "verdict": null,
+      "verdictLabel": "4/4 registered predictions matched on both pins",
+      "vacuous": false,
+      "snapshot": null,
+      "existingTestsPassed": null,
+      "notes": [
+        "The transplanted JDBC test passed on the parent. Direct WAR and reactive lookups were ambiguous there. On the merge each selected the supplied bean by identity."
+      ],
+      "source": "https://github.com/spring-projects/spring-boot/pull/49883",
+      "target": null
+    },
+    {
+      "id": "641",
+      "path": "examples/641-boot-span-start-baggage",
+      "title": "Span-start baggage and incoming remote baggage reach different observations",
+      "summary": "Reads named attributes on ended native spans and the actual parent of an exported server span. Each trial starts with an empty ambient context.",
+      "origin": "real-world",
+      "system": "Spring Boot",
+      "symbol": "OpenTelemetry Tracer and Micrometer Propagator.extract",
+      "approach": "B8",
+      "approaches": [
+        "B8"
+      ],
+      "tags": {
+        "domain": [
+          "spring-boot"
+        ],
+        "defect": [
+          "configuration-drift"
+        ],
+        "technique": [
+          "pull-request-review"
+        ]
+      },
+      "categories": [
+        "functional"
+      ],
+      "severity": "medium",
+      "changeKind": "bug-fix",
+      "verdict": null,
+      "verdictLabel": "5/5 registered predictions matched on both pins",
+      "vacuous": false,
+      "snapshot": null,
+      "existingTestsPassed": null,
+      "notes": [
+        "The merged native span picked up baggage current before span start. The exported server span retained its remote parent on both pins and had neither attribute."
+      ],
+      "source": "https://github.com/spring-projects/spring-boot/pull/51656",
+      "target": null
+    },
+    {
+      "id": "642",
+      "path": "examples/642-boot-manifest-sbom-bytes",
+      "title": "The tools command follows the SBOM location in the archive manifest",
+      "summary": "The caller loads authentic tools classes from the disposable archive. A JDK JarFile read gives the independent byte oracle. File output uses a distinct destination.",
+      "origin": "real-world",
+      "system": "Spring Boot",
+      "symbol": "ToolsJarMode.run → captured bytes or destination file",
+      "approach": "B8",
+      "approaches": [
+        "B8"
+      ],
+      "tags": {
+        "domain": [
+          "spring-boot"
+        ],
+        "defect": [
+          "routing-change"
+        ],
+        "technique": [
+          "pull-request-review"
+        ]
+      },
+      "categories": [
+        "functional"
+      ],
+      "severity": "medium",
+      "changeKind": "feature",
+      "verdict": null,
+      "verdictLabel": "3/5 registered predictions matched on both pins",
+      "vacuous": false,
+      "snapshot": null,
+      "existingTestsPassed": null,
+      "notes": [
+        "The parent file-destination call emitted the unknown-command diagnostic, threw while parsing the option, and wrote no file. The brief's parent criterion held. The extra preregistered expectation that help would print was refuted."
+      ],
+      "source": "https://github.com/spring-projects/spring-boot/pull/51505",
+      "target": null
+    },
+    {
+      "id": "643",
+      "path": "examples/643-boot-nio-directory-dispatch",
+      "title": "NIO paths expose directory discovery and change legacy subclass dispatch",
+      "summary": "The file-backed caller runs on an ordinary JVM thread. The same parent-compiled subclass runs on both releases. D is its independently known classes directory.",
+      "origin": "real-world",
+      "system": "Spring Boot",
+      "symbol": "ApplicationHome and ApplicationTemp",
+      "approach": "B8",
+      "approaches": [
+        "B8"
+      ],
+      "tags": {
+        "domain": [
+          "spring-boot"
+        ],
+        "defect": [
+          "routing-change"
+        ],
+        "technique": [
+          "pull-request-review"
+        ]
+      },
+      "categories": [
+        "functional"
+      ],
+      "severity": "medium",
+      "changeKind": "feature",
+      "verdict": null,
+      "verdictLabel": "6/6 registered predictions matched on both pins",
+      "vacuous": false,
+      "snapshot": null,
+      "existingTestsPassed": null,
+      "notes": [
+        "An unchanged parent-compiled ApplicationTemp subclass redirected the merged File getter to its nonexistent sentinel. The ApplicationHome subclass still returned its supplied File while the new path accessor returned null."
+      ],
+      "source": "https://github.com/spring-projects/spring-boot/pull/50194",
+      "target": null
+    },
+    {
+      "id": "644",
+      "path": "examples/644-boot-compose-elasticsearch-node",
+      "title": "The registered Elasticsearch Compose factory returns the mapped node",
+      "summary": "The loader reads the real factory registrations. Service metadata is in memory. The transplanted upstream predicate test also passed on the parent.",
+      "origin": "real-world",
+      "system": "Spring Boot",
+      "symbol": "ConnectionDetailsFactories.getConnectionDetails → ElasticsearchConnectionDetails.getNodes",
+      "approach": "B8",
+      "approaches": [
+        "B8"
+      ],
+      "tags": {
+        "domain": [
+          "spring-boot"
+        ],
+        "defect": [
+          "routing-change"
+        ],
+        "technique": [
+          "pull-request-review"
+        ]
+      },
+      "categories": [
+        "functional"
+      ],
+      "severity": "medium",
+      "changeKind": "bug-fix",
+      "verdict": null,
+      "verdictLabel": "4/4 registered predictions matched on both pins",
+      "vacuous": false,
+      "snapshot": null,
+      "existingTestsPassed": null,
+      "notes": [
+        "The registered product factory returned one HTTP node at es.test:19200 for both new image tags on the merge. An explicit unrelated label suppressed the match on both revisions. The transplanted predicate test passed on the parent."
+      ],
+      "source": "https://github.com/spring-projects/spring-boot/pull/50119",
+      "target": null
+    },
+    {
+      "id": "645",
+      "path": "examples/645-boot-otlp-temporality-precedence",
+      "title": "OTLP aggregation temporality follows the first bound property source",
+      "summary": "The consumer reads the exporter configuration on the original Boot 3.1 build. A measurement export and a collector are outside this comparison.",
+      "origin": "real-world",
+      "system": "Spring Boot",
+      "symbol": "Binder.bind → OtlpConfig.aggregationTemporality and url",
+      "approach": "B8",
+      "approaches": [
+        "B8"
+      ],
+      "tags": {
+        "domain": [
+          "spring-boot"
+        ],
+        "defect": [
+          "configuration-drift"
+        ],
+        "technique": [
+          "pull-request-review"
+        ]
+      },
+      "categories": [
+        "functional"
+      ],
+      "severity": "medium",
+      "changeKind": "feature",
+      "verdict": null,
+      "verdictLabel": "4/4 registered predictions matched on both pins",
+      "vacuous": false,
+      "snapshot": null,
+      "existingTestsPassed": null,
+      "notes": [
+        "With delta first the public exporter changed from CUMULATIVE to DELTA. Reversing the sources preserved CUMULATIVE on both pins and the export URL stayed fixed."
+      ],
+      "source": "https://github.com/spring-projects/spring-boot/pull/34958",
+      "target": null
+    },
+    {
+      "id": "646",
+      "path": "examples/646-boot-jms-health-deadline",
+      "title": "JMS health exposes the start deadline and cleanup after an early failure",
+      "summary": "An in-process connection records start, metadata, close and the watchdog thread. The oversized-duration control measures binding and representability.",
+      "origin": "real-world",
+      "system": "Spring Boot",
+      "symbol": "JmsHealthIndicator.health → provider, status and connection events",
+      "approach": "B8",
+      "approaches": [
+        "B8"
+      ],
+      "tags": {
+        "domain": [
+          "spring-boot"
+        ],
+        "defect": [
+          "liveness"
+        ],
+        "technique": [
+          "pull-request-review"
+        ]
+      },
+      "categories": [
+        "functional"
+      ],
+      "severity": "medium",
+      "changeKind": "feature",
+      "verdict": null,
+      "verdictLabel": "5/6 registered predictions matched on both pins",
+      "vacuous": false,
+      "snapshot": null,
+      "existingTestsPassed": null,
+      "notes": [
+        "With a one-second readiness delay, the parent reported UP and the 100 ms merged watchdog closed the connection before readiness. Both revisions closed twice and logged a timeout after an early failure. The oversized-duration control stops after context construction."
+      ],
+      "source": "https://github.com/spring-projects/spring-boot/pull/50957",
+      "target": null
+    },
+    {
+      "id": "647",
+      "path": "examples/647-boot-buildpack-cache-selection",
+      "title": "Gradle cache selection reaches the ordered buildpack lifecycle",
+      "summary": "A recording Docker API observes the real public builder. The artifact checks the argument arrays against the pinned lifecycle fixtures and executes a separate parent-compiled compatibility client.",
+      "origin": "real-world",
+      "system": "Spring Boot",
+      "symbol": "CacheSpec.asCache → BuildRequest.withBuildCache → Builder.build",
+      "approach": "B8",
+      "approaches": [
+        "B8"
+      ],
+      "tags": {
+        "domain": [
+          "spring-boot"
+        ],
+        "defect": [
+          "routing-change"
+        ],
+        "technique": [
+          "pull-request-review"
+        ]
+      },
+      "categories": [
+        "functional"
+      ],
+      "severity": "medium",
+      "changeKind": "feature",
+      "verdict": null,
+      "verdictLabel": "6/6 registered predictions matched on both pins",
+      "vacuous": false,
+      "snapshot": null,
+      "existingTestsPassed": null,
+      "notes": [
+        "The unchanged parent-compiled client threw IncompatibleClassChangeError on the merge. The ordered command arrays matched all six pinned phase fixtures. The named image remained available for inspection when the clean-cache analyzer started."
+      ],
+      "source": "https://github.com/spring-projects/spring-boot/pull/50899",
+      "target": null
     }
   ]
 }

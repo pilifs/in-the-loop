@@ -1,0 +1,39 @@
+{
+  "$schema": "../schema/example.schema.json",
+  "id": "641",
+  "title": "Span-start baggage and incoming remote baggage reach different observations",
+  "summary": "Reads named attributes on ended native spans and the actual parent of an exported server span. Each trial starts with an empty ambient context.",
+  "origin": "real-world",
+  "categories": [
+    "functional"
+  ],
+  "severity": "medium",
+  "tags": [
+    "spring-boot",
+    "configuration-drift",
+    "pull-request-review"
+  ],
+  "subject": {
+    "system": "Spring Boot",
+    "symbol": "OpenTelemetry Tracer and Micrometer Propagator.extract"
+  },
+  "approach": {
+    "id": "B8",
+    "name": "Behavioural contracts",
+    "tool": "examples/tools/build.py"
+  },
+  "change": {
+    "kind": "bug-fix",
+    "description": "Span-start baggage and incoming remote baggage reach different observations"
+  },
+  "source": {
+    "kind": "pull-request",
+    "repository": "https://github.com/spring-projects/spring-boot",
+    "url": "https://github.com/spring-projects/spring-boot/pull/51656"
+  },
+  "recordedComparison": "recorded-comparison.json",
+  "verdictLabel": "5/5 registered predictions matched on both pins",
+  "notes": [
+    "The merged native span picked up baggage current before span start. The exported server span retained its remote parent on both pins and had neither attribute."
+  ]
+}

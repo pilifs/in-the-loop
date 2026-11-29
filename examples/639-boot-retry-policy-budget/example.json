@@ -1,0 +1,39 @@
+{
+  "$schema": "../schema/example.schema.json",
+  "id": "639",
+  "title": "Bound elapsed-time budgets reach the retry policy factory",
+  "summary": "Reads the policy supplied to the consumer and the builder passed to a custom factory. The experiment uses no clock or scheduler.",
+  "origin": "real-world",
+  "categories": [
+    "functional"
+  ],
+  "severity": "medium",
+  "tags": [
+    "spring-boot",
+    "configuration-drift",
+    "pull-request-review"
+  ],
+  "subject": {
+    "system": "Spring Boot",
+    "symbol": "Binder.bind → RetryPolicySettings.createRetryPolicy"
+  },
+  "approach": {
+    "id": "B8",
+    "name": "Behavioural contracts",
+    "tool": "examples/tools/build.py"
+  },
+  "change": {
+    "kind": "feature",
+    "description": "Bound elapsed-time budgets reach the retry policy factory"
+  },
+  "source": {
+    "kind": "pull-request",
+    "repository": "https://github.com/spring-projects/spring-boot",
+    "url": "https://github.com/spring-projects/spring-boot/pull/50891"
+  },
+  "recordedComparison": "recorded-comparison.json",
+  "verdictLabel": "4/4 registered predictions matched on both pins",
+  "notes": [
+    "The unconfigured policy stayed unlimited on both pins. The custom factory saw the bound merged budget and still replaced it with two seconds."
+  ]
+}
