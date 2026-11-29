@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261129-024500-preservation-bytecod-pin-0da53727",
+  "title": "Pin the inputs of the setup preservation-bytecode",
+  "description": "The pin job of the setup request verification/setups/preservation-bytecode/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. It reads what this machine holds and has no network.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "preservation-bytecode"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "preservation-bytecode-pin",
+    "row": "pin",
+    "work": "0da537272f6f932fc5383e9ee3b3dd1c1f3a33766ba3757d0bf18ab61496be7e"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/in-the-loop-preservation-and-unexamined-bytecode-brief.md, following the /run-setup skill's steps",
+    "at": "2026-11-29T02:45:00+00:00"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "5m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "prepare",
+      "run": "python3 jobs/setup.py pin verification/setups/preservation-bytecode/request.json --run --out verification/setups/preservation-bytecode/pins.json --inputs f8ea961698881ae701cd1692eb47e55c7b88577731da465c6f86d72dadbf3dae"
+    }
+  ],
+  "outputs": [
+    "verification/setups/preservation-bytecode/pins.json"
+  ],
+  "supersedes": "20261129-024500-preservation-bytecod-pin-7e330a62"
+}

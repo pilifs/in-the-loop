@@ -12,53 +12,70 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-29T02:34:15.293Z",
-  "ended": "2026-11-29T02:45:18.108Z",
-  "duration_seconds": 663,
+  "ended": "2026-11-29T02:50:51.466Z",
+  "duration_seconds": 996,
   "stats": {
-    "turns": 1,
-    "api_calls": 63,
-    "tool_calls": 66,
-    "tool_errors": 2,
-    "compactions": 0,
-    "peak_context_tokens": 203492,
+    "turns": 6,
+    "api_calls": 84,
+    "tool_calls": 88,
+    "tool_errors": 3,
+    "compactions": 1,
+    "peak_context_tokens": 207995,
     "usage": {
-      "input_tokens": 126,
-      "output_tokens": 54887,
-      "cache_read_input_tokens": 7529176,
-      "cache_creation_input_tokens": 189839
+      "input_tokens": 170,
+      "output_tokens": 65790,
+      "cache_read_input_tokens": 9489736,
+      "cache_creation_input_tokens": 266700
     }
   },
   "tools": {
-    "Bash": 63,
-    "Write": 3
+    "Bash": 81,
+    "Read": 3,
+    "Write": 3,
+    "Edit": 1
   },
   "files_touched": [
     "llm-dlc/loops/in-the-loop-preservation-and-unexamined-bytecode-brief-setup.md",
     "verification/setups/preservation-bytecode/case_task.sh",
-    "verification/setups/preservation-bytecode/junit-one.xml"
+    "verification/setups/preservation-bytecode/junit-one.xml",
+    "verification/setups/preservation-bytecode/request.json"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-11-29T02:34:15.293Z",
-      "ended": "2026-11-29T02:45:18.108Z",
+      "ended": "2026-11-29T02:46:57.453Z",
       "turns": 1,
-      "api_calls": 63,
+      "api_calls": 67,
       "usage": {
-        "input_tokens": 126,
-        "output_tokens": 54887,
-        "cache_read_input_tokens": 7529176,
-        "cache_creation_input_tokens": 189839
+        "input_tokens": 134,
+        "output_tokens": 57049,
+        "cache_read_input_tokens": 8354368,
+        "cache_creation_input_tokens": 194342
       },
-      "peak_context_tokens": 203492
+      "peak_context_tokens": 207995
+    },
+    {
+      "index": 1,
+      "started": "2026-11-29T02:47:58.361Z",
+      "ended": "2026-11-29T02:50:51.466Z",
+      "turns": 5,
+      "api_calls": 17,
+      "usage": {
+        "input_tokens": 36,
+        "output_tokens": 8741,
+        "cache_read_input_tokens": 1135368,
+        "cache_creation_input_tokens": 72358
+      },
+      "peak_context_tokens": 86011
     }
   ],
   "log": {
-    "sha256": "cd09db054763964ec9b74c818919deaf73cf6c0c47b793158b00c0bc6da751c1",
-    "bytes": 1493808,
-    "lines": 452,
-    "gzip_bytes": 271176,
-    "path": "llm-dlc/traces/f4c83eba-3d3a-4a51-b783-084ed5b7e703/logs/cd09db054763964ec9b74c818919deaf73cf6c0c47b793158b00c0bc6da751c1.jsonl.gz"
+    "sha256": "a1804fa17930b44bd308b3af9053a7e43ddd3ee139972803d9de1bfbea128890",
+    "bytes": 2301461,
+    "lines": 688,
+    "gzip_bytes": 466676,
+    "path": "llm-dlc/traces/f4c83eba-3d3a-4a51-b783-084ed5b7e703/logs/a1804fa17930b44bd308b3af9053a7e43ddd3ee139972803d9de1bfbea128890.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -69,9 +86,23 @@
       "summary": "Ask for the preservation and unexamined bytecode brief's setup, and pin its inputs (verification pending)",
       "body": "One setup request (verification/setups/preservation-bytecode/request.json) for the brief's outside inputs: the pins of its five real-world cases (451 libgdx, 457 spring-framework, 538 eclipse-collections, 539 commons-collections, 551 fastutil), each with a tests-run task that runs the landed regression at the fix and the fix's test files over the parent; the Wire and Log4j pins its replays bind; JDKs 8 to 25, Maven 3.10.0, Ant 1.10.15, Gradle 8.4 and 9.8.0. Each base is the cache of the campaign that first set the case up, served by a door, and Central and the Gradle Plugin Portal beyond it. The constructed examples and committed plans the brief also uses need nothing outside the checkout. The judgment calls (no Petclinic setup, the MySQL sidecar left to the domain work, the keys folder) are in judgments.json and the setup page.\n\nPin job: 20261129-024500-preservation-bytecod-pin-7e330a62 (batch preservation-bytecode-pin). Checked with setup.py check; nothing was fetched or built in the session.",
       "log_sha256": "cd09db054763964ec9b74c818919deaf73cf6c0c47b793158b00c0bc6da751c1"
+    },
+    {
+      "change_id": "kkosswyomkuospturuvnzosowvmwyrom",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin the preservation and unexamined bytecode setup's inputs again, with Ant's digest named as a sha512 (verification pending)",
+      "body": "The first pin job (20261129-024500-preservation-bytecod-pin-7e330a62) was blocked on one problem of the request's: Ant 1.10.15's kept publisher checksum is a .sha512, and a tool's digest kind is taken from its sha256/sha512 key, which the request did not give, so it was read as a sha256. Every revision was found in its mirror and no signature failed. The request now names the publisher's sha512 (the value the R campaign kept beside the archive), and the pin is submitted again as job 20261129-024500-preservation-bytecod-pin-0da53727, which supersedes the first. setup.py check accepts the request.",
+      "log_sha256": "a1804fa17930b44bd308b3af9053a7e43ddd3ee139972803d9de1bfbea128890"
     }
   ],
   "logs": {
+    "a1804fa17930b44bd308b3af9053a7e43ddd3ee139972803d9de1bfbea128890": {
+      "bytes": 2301461,
+      "lines": 688,
+      "gzip_bytes": 466676,
+      "url": null
+    },
     "cd09db054763964ec9b74c818919deaf73cf6c0c47b793158b00c0bc6da751c1": {
       "bytes": 1493808,
       "lines": 452,
