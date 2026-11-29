@@ -1,0 +1,78 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261129-024500-preservation-bytecod-538-landed-tests-53bfbbce",
+  "title": "538: landed-tests on the prepared inputs",
+  "description": "A task of the setup preservation-bytecode (request verification/setups/preservation-bytecode/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/8f5a7287f6faf393131c95cbab17f71c216fd03b9dcd35713046ce6a2dc4503b.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "preservation-bytecode"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "538",
+  "batch": {
+    "id": "preservation-bytecode",
+    "row": "538-landed-tests",
+    "work": "53bfbbce56eb617d8fa53264a183a70a63e8757ddcd7832249fbc1f083d99857"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/in-the-loop-preservation-and-unexamined-bytecode-brief.md, following the /run-setup skill's steps",
+    "at": "2026-11-29T02:45:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "8f5a7287f6faf393131c95cbab17f71c216fd03b9dcd35713046ce6a2dc4503b"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "mkdir -p verification/setups/preservation-bytecode/out/538/landed-tests && export ITL_READINESS_OUT=\"$PWD/verification/setups/preservation-bytecode/out/538/landed-tests\" && CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/eclipse-collections.git\" CASE_FIX=4af700cda608e6817d7d17ab340b91442278cf14 CASE_PARENT=3b3c55a47406ca11ece6c077b96c9564f73dfc53 bash verification/setups/preservation-bytecode/case_task.sh 538 fix \"$ITL_READINESS_OUT\"",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "reports": [
+            "reports/**/TEST-*.xml"
+          ],
+          "min": 1000,
+          "failing": [
+            "updateValue",
+            "updateValueWith"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "mkdir -p verification/setups/preservation-bytecode/out/538/landed-tests && export ITL_READINESS_OUT=\"$PWD/verification/setups/preservation-bytecode/out/538/landed-tests\" && CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/eclipse-collections.git\" CASE_FIX=4af700cda608e6817d7d17ab340b91442278cf14 CASE_PARENT=3b3c55a47406ca11ece6c077b96c9564f73dfc53 bash verification/setups/preservation-bytecode/case_task.sh 538 parent \"$ITL_READINESS_OUT\"",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "reports": [
+            "reports/**/TEST-*.xml"
+          ],
+          "min": 1000,
+          "failing": [
+            "updateValue",
+            "updateValueWith"
+          ]
+        }
+      }
+    }
+  ],
+  "outputs": [
+    "verification/setups/preservation-bytecode/out/538/landed-tests/tests-fix.json",
+    "verification/setups/preservation-bytecode/out/538/landed-tests/tests-parent.json"
+  ]
+}

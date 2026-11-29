@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-29T02:34:15.293Z",
-  "ended": "2026-11-29T02:55:56.791Z",
-  "duration_seconds": 1301,
+  "ended": "2026-11-29T02:56:58.756Z",
+  "duration_seconds": 1363,
   "stats": {
     "turns": 11,
-    "api_calls": 96,
-    "tool_calls": 100,
+    "api_calls": 100,
+    "tool_calls": 104,
     "tool_errors": 3,
     "compactions": 2,
     "peak_context_tokens": 207995,
     "usage": {
-      "input_tokens": 196,
-      "output_tokens": 72037,
-      "cache_read_input_tokens": 10212054,
-      "cache_creation_input_tokens": 325463
+      "input_tokens": 204,
+      "output_tokens": 73230,
+      "cache_read_input_tokens": 10497698,
+      "cache_creation_input_tokens": 329354
     }
   },
   "tools": {
-    "Bash": 92,
+    "Bash": 96,
     "Read": 3,
     "Write": 3,
     "Edit": 2
@@ -72,24 +72,24 @@
     {
       "index": 2,
       "started": "2026-11-29T02:52:52.897Z",
-      "ended": "2026-11-29T02:55:56.791Z",
+      "ended": "2026-11-29T02:56:58.756Z",
       "turns": 5,
-      "api_calls": 10,
+      "api_calls": 14,
       "usage": {
-        "input_tokens": 22,
-        "output_tokens": 4573,
-        "cache_read_input_tokens": 549386,
-        "cache_creation_input_tokens": 56347
+        "input_tokens": 30,
+        "output_tokens": 5766,
+        "cache_read_input_tokens": 835030,
+        "cache_creation_input_tokens": 60238
       },
-      "peak_context_tokens": 70000
+      "peak_context_tokens": 73891
     }
   ],
   "log": {
-    "sha256": "f221b6d2a6e68ce1402a4e88026ceeffc25924e24e06eae360fef21bcd463201",
-    "bytes": 2954317,
-    "lines": 864,
-    "gzip_bytes": 630017,
-    "path": "llm-dlc/traces/f4c83eba-3d3a-4a51-b783-084ed5b7e703/logs/f221b6d2a6e68ce1402a4e88026ceeffc25924e24e06eae360fef21bcd463201.jsonl.gz"
+    "sha256": "cd93513e677f7f52a6e7f125b0adeb86d2d3bca2d99037065d5a94624819e222",
+    "bytes": 3059180,
+    "lines": 903,
+    "gzip_bytes": 643875,
+    "path": "llm-dlc/traces/f4c83eba-3d3a-4a51-b783-084ed5b7e703/logs/cd93513e677f7f52a6e7f125b0adeb86d2d3bca2d99037065d5a94624819e222.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -156,6 +156,14 @@
       "summary": "Compose the preservation and unexamined bytecode setup's input lock from its second pin job",
       "body": "setup.py lock composed verification/setups/preservation-bytecode/input-lock.json from pin job 20261129-024500-preservation-bytecod-pin-0da53727, which passed: state pinned, 30 entries, no problems. Ten revisions verify by GitHub's web-flow key, commons-collections' parent is signed by a key outside the batch's keys (not checked), and the fastutil parent and the Wire and Log4j revisions carry no signature, so they are pinned by their ids alone. Nine tools (five Temurins, Maven, Ant with its publisher sha512, the two Gradle wrapper distributions) are pinned. The five tasks are next.",
       "log_sha256": "f221b6d2a6e68ce1402a4e88026ceeffc25924e24e06eae360fef21bcd463201"
+    },
+    {
+      "change_id": "lzxulzqvvozwxluzwznvzwusupwtoyrk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Make the preservation and unexamined bytecode setup's five landed-test tasks ready (verification pending)",
+      "body": "setup.py tasks wrote one readiness operation (level tests-run) from the input lock for each of the real-world cases 538, 539, 551, 451 and 457. Each operation runs the case's landed regression test class at the fix (it must pass), then lays the fix's changed test files over the parent and runs them there, holding the parent's failures to the task's declared failing tests. The batch preservation-bytecode has five jobs: 20261129-024500-preservation-bytecod-538-landed-tests-53bfbbce, -539-landed-tests-443eaccc, -551-landed-tests-4c21c968, -451-landed-tests-0186f8df and -457-landed-tests-23f34c25. Each waits for the resolution job the queue's keeper admits for its operation.",
+      "log_sha256": "cd93513e677f7f52a6e7f125b0adeb86d2d3bca2d99037065d5a94624819e222"
     }
   ],
   "logs": {
@@ -175,6 +183,12 @@
       "bytes": 1493808,
       "lines": 452,
       "gzip_bytes": 271176,
+      "url": null
+    },
+    "cd93513e677f7f52a6e7f125b0adeb86d2d3bca2d99037065d5a94624819e222": {
+      "bytes": 3059180,
+      "lines": 903,
+      "gzip_bytes": 643875,
       "url": null
     },
     "f221b6d2a6e68ce1402a4e88026ceeffc25924e24e06eae360fef21bcd463201": {
