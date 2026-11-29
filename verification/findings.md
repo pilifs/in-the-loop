@@ -18,6 +18,19 @@ Each entry has an id (`VF-NNN`, never reused), and these fields:
 
 ## Open
 
+### VF-091: `single_run.py land` committed a merge with conflicted job outputs and reported it as an ordinary merge
+
+- **Status**: open, product work in `single_run.py land` (and the result collector, for the cause).
+- **Raised**: 2026-11-29 by the watcher, landing the T01-T10 domain run (`tqlnmtrn`).
+- **Found**:
+  - **What happened.** `land` answered `"landed": "merged: the line had moved since the workspace was made"` and named the merge commit, with no word of a conflict. The commit held 2-sided conflicts in `verification/merged-pr-links/t01-t10/measurements/T05.json` and `T06.json`: conflict markers in place of JSON. `land` is meant to take back a merge that conflicts in real work and say where.
+  - **How the two sides came apart.** The domain agent ran several jobs a case that write the same measurement file. The collector in the default checkout applied an earlier job's output to the line. When the newest jobs (`…-t05-e1f4d165`, `…-t06-2bdc5ebd`) came back, the collector found the file changed since their commit and kept their outputs in the results only ("output not applied"). The agent's workspace held the newest versions. So the line and the workspace each changed the same file.
+  - **How it was settled.** The watcher took both files from the agent's line (`jj restore --from foundation-domain-streams@- --into tqlnmtrn`). Each now matches the newest passing job's output byte for byte (T05 `1a039bd3fe79`, T06 `cb21d0679107`), parses as JSON, and `check` gives 0 errors.
+- **Needs**:
+  - `land` should treat any conflicted path the merge leaves, outside the generated trace files it regenerates, as a conflict in real work. It should take the merge back and name the paths, as its contract says.
+  - Separately, the collector could leave a run's own outputs to the run when the run's workspace will bring a newer version, or `land` could prefer the workspace's side for job outputs that the line only has from an older result.
+- **Closes when**: a `land` that meets a conflicted non-trace path refuses and names it, shown by a test with a made-up conflicting output.
+
 ### VF-090: two door gaps in jobs/readiness.py that an older Gradle build meets: the first source's version list, and an init script buildSrc never reads
 
 - **Status**: open, for an upcoming workflow brief (the user, 2026-11-29). Worked round per case in T08's task until then.
