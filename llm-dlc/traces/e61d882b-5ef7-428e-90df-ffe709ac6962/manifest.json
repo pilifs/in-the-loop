@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-11-29T14:26:53.115Z",
-  "duration_seconds": 1043350,
+  "ended": "2026-11-29T14:30:33.148Z",
+  "duration_seconds": 1043570,
   "stats": {
     "turns": 386,
-    "api_calls": 3833,
-    "tool_calls": 3352,
+    "api_calls": 3858,
+    "tool_calls": 3377,
     "tool_errors": 30,
     "compactions": 12,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 108595,
-      "output_tokens": 2401669,
-      "cache_read_input_tokens": 1302500389,
-      "cache_creation_input_tokens": 8011048
+      "input_tokens": 108645,
+      "output_tokens": 2419752,
+      "cache_read_input_tokens": 1317110088,
+      "cache_creation_input_tokens": 8049763
     }
   },
   "tools": {
-    "Bash": 2971,
+    "Bash": 2996,
     "SendMessage": 129,
     "Edit": 83,
     "Read": 59,
@@ -288,24 +288,24 @@
     {
       "index": 12,
       "started": "2026-11-28T14:42:05.996Z",
-      "ended": "2026-11-29T14:26:53.115Z",
+      "ended": "2026-11-29T14:30:33.148Z",
       "turns": 32,
-      "api_calls": 437,
+      "api_calls": 462,
       "usage": {
-        "input_tokens": 1052,
-        "output_tokens": 235423,
-        "cache_read_input_tokens": 155831177,
-        "cache_creation_input_tokens": 534437
+        "input_tokens": 1102,
+        "output_tokens": 253506,
+        "cache_read_input_tokens": 170440876,
+        "cache_creation_input_tokens": 573152
       },
-      "peak_context_tokens": 564220
+      "peak_context_tokens": 602935
     }
   ],
   "log": {
-    "sha256": "581f74d212892239d70fe28272b32ab7a15e70ca8b267e6d16c143dc89a8a1a9",
-    "bytes": 64350226,
-    "lines": 31558,
-    "gzip_bytes": 10693415,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/581f74d212892239d70fe28272b32ab7a15e70ca8b267e6d16c143dc89a8a1a9.jsonl.gz"
+    "sha256": "ea96fc0b88e23b37c6c948056216f9ef3312d6b4838437f0cc2ca57359df66f3",
+    "bytes": 64686647,
+    "lines": 31728,
+    "gzip_bytes": 10734737,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/ea96fc0b88e23b37c6c948056216f9ef3312d6b4838437f0cc2ca57359df66f3.jsonl.gz"
   },
   "subagents": [
     {
@@ -17140,6 +17140,14 @@
       "log_sha256": "acebd0a0549bead20fdbcfce1c7da1a696cb95de1a5d9f069be7d2976705d872"
     },
     {
+      "change_id": "soumtoztrmnxsyoxylxnyzrkotumolnr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compose the T01-T10 setup's blocked lock and pin again now that GitHub is allowed (verification pending)",
+      "body": "The first pin job of the Spring Boot T01-T10 setup (20261129-063000-spring-boot-t01-t10-pin-07b807ed) was blocked on 21 problems: https://github.com/spring-projects/spring-boot.git was not an allowed source, so none of the 20 pinned commits reached the shallow mirror. setup.py lock composed that blocked lock from the job's output (input-lock.json). The user has since allowed https://github.com/spring-projects/, so the same pin, with unchanged inputs, is resubmitted with room for the fetch (1 CPU, 4G, 30m).",
+      "log_sha256": "581f74d212892239d70fe28272b32ab7a15e70ca8b267e6d16c143dc89a8a1a9"
+    },
+    {
       "change_id": "rkwtnloszwqyzuqppqkxpxspxnwmwnnw",
       "commit_id": null,
       "immutable": false,
@@ -17164,20 +17172,20 @@
       "log_sha256": "078dc2e30224a5cac8c925f0f34568b86fd7fdbc6c7918604968bba6cc4d08ef"
     },
     {
-      "change_id": "soumtoztrmnxsyoxylxnyzrkotumolnr",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Compose the T01-T10 setup's blocked lock and pin again now that GitHub is allowed (verification pending)",
-      "body": "The first pin job of the Spring Boot T01-T10 setup (20261129-063000-spring-boot-t01-t10-pin-07b807ed) was blocked on 21 problems: https://github.com/spring-projects/spring-boot.git was not an allowed source, so none of the 20 pinned commits reached the shallow mirror. setup.py lock composed that blocked lock from the job's output (input-lock.json). The user has since allowed https://github.com/spring-projects/, so the same pin, with unchanged inputs, is resubmitted with room for the fetch (1 CPU, 4G, 30m).",
-      "log_sha256": "581f74d212892239d70fe28272b32ab7a15e70ca8b267e6d16c143dc89a8a1a9"
-    },
-    {
       "change_id": "rvwvpmxwtwvwqmxtmnkytlpuvosqwqkv",
       "commit_id": null,
       "immutable": false,
       "summary": "Merge the single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup into the line",
       "body": "The single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup (session 3c31f380-f285-48c4-857c-a3512aac5263) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "581f74d212892239d70fe28272b32ab7a15e70ca8b267e6d16c143dc89a8a1a9"
+    },
+    {
+      "change_id": "qomnrnmtzqnwxoznuorlmwwwqxqrsmpz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261129-063000-spring-boot-t01-t10-pin-f0f26338: failed: 1 failed step(s) in 3.0s, peak 738.2 MiB (estimated 30m00s, 2.0 GiB); 1 output file(s) changed Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "ea96fc0b88e23b37c6c948056216f9ef3312d6b4838437f0cc2ca57359df66f3"
     }
   ],
   "logs": {
@@ -19532,6 +19540,12 @@
       "lines": 22629,
       "gzip_bytes": 8240106,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/ea13ae90eaf38f6053ab640261438af5c3035629540562a4bab87e314c99b033.jsonl.gz"
+    },
+    "ea96fc0b88e23b37c6c948056216f9ef3312d6b4838437f0cc2ca57359df66f3": {
+      "bytes": 64686647,
+      "lines": 31728,
+      "gzip_bytes": 10734737,
+      "url": null
     },
     "eb39fd49b7c779fc3c7cab1ffb8aa5761318f92b6a01562448db42b208938c51": {
       "bytes": 52774054,
