@@ -1,0 +1,18 @@
+<!-- One JUnit 4 class of fastutil, with fastutil's own junit settings (build.xml, target junit) and a JUnit XML
+     report: ant -f junit-one.xml -Dbasedir=TREE -Dreports=DIR -Dtest=CLASS, after `ant compile compile-tests`. -->
+<project name="setup-junit-one" default="run">
+  <target name="run">
+    <mkdir dir="${reports}"/>
+    <junit printsummary="yes" fork="yes" haltonfailure="off" haltonerror="off">
+      <classpath location="${basedir}/build"/>
+      <classpath location="${basedir}/src"/>
+      <classpath location="${basedir}/lib/junit-4.13.jar"/>
+      <classpath location="${basedir}/lib/hamcrest-all-1.3.jar"/>
+      <jvmarg value="-Xmx3G"/>
+      <assertions><enable/></assertions>
+      <formatter type="xml"/>
+      <formatter type="plain" usefile="false"/>
+      <test name="${test}" todir="${reports}"/>
+    </junit>
+  </target>
+</project>

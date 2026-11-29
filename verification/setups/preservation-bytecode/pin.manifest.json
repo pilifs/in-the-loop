@@ -1,0 +1,48 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "preservation-bytecode-pin",
+  "title": "Pin the inputs of the setup preservation-bytecode",
+  "created": "2026-11-29T02:45:00+00:00",
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/in-the-loop-preservation-and-unexamined-bytecode-brief.md, following the /run-setup skill's steps"
+  },
+  "template": {
+    "purpose": "resolve",
+    "labels": {
+      "setup": [
+        "preservation-bytecode"
+      ]
+    },
+    "requires": [
+      "git"
+    ],
+    "resources": {
+      "cpus": 1,
+      "memory": "1G",
+      "duration": "5m"
+    }
+  },
+  "rows": [
+    {
+      "row": "pin",
+      "override": {
+        "title": "Pin the inputs of the setup preservation-bytecode",
+        "description": "The pin job of the setup request verification/setups/preservation-bytecode/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. It reads what this machine holds and has no network.",
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "pin",
+            "phase": "prepare",
+            "run": "python3 jobs/setup.py pin verification/setups/preservation-bytecode/request.json --run --out verification/setups/preservation-bytecode/pins.json --inputs 446d6f772ae6ed34aba357b52fc67cbb4878e2174140e37c398365a589131c67"
+          }
+        ],
+        "outputs": [
+          "verification/setups/preservation-bytecode/pins.json"
+        ],
+        "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)"
+      }
+    }
+  ]
+}

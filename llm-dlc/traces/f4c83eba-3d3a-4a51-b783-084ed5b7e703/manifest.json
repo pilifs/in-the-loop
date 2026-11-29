@@ -1,0 +1,85 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "f4c83eba-3d3a-4a51-b783-084ed5b7e703",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `llm-dlc/loops/in-the-loop-preservation-and-unexamined-bytecode-brief.md`. Your role is strictly limited to setup, and you do it through the `/run-setup` skill (`.claude/sk",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.332"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T02:34:15.293Z",
+  "ended": "2026-11-29T02:45:18.108Z",
+  "duration_seconds": 663,
+  "stats": {
+    "turns": 1,
+    "api_calls": 63,
+    "tool_calls": 66,
+    "tool_errors": 2,
+    "compactions": 0,
+    "peak_context_tokens": 203492,
+    "usage": {
+      "input_tokens": 126,
+      "output_tokens": 54887,
+      "cache_read_input_tokens": 7529176,
+      "cache_creation_input_tokens": 189839
+    }
+  },
+  "tools": {
+    "Bash": 63,
+    "Write": 3
+  },
+  "files_touched": [
+    "llm-dlc/loops/in-the-loop-preservation-and-unexamined-bytecode-brief-setup.md",
+    "verification/setups/preservation-bytecode/case_task.sh",
+    "verification/setups/preservation-bytecode/junit-one.xml"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-11-29T02:34:15.293Z",
+      "ended": "2026-11-29T02:45:18.108Z",
+      "turns": 1,
+      "api_calls": 63,
+      "usage": {
+        "input_tokens": 126,
+        "output_tokens": 54887,
+        "cache_read_input_tokens": 7529176,
+        "cache_creation_input_tokens": 189839
+      },
+      "peak_context_tokens": 203492
+    }
+  ],
+  "log": {
+    "sha256": "cd09db054763964ec9b74c818919deaf73cf6c0c47b793158b00c0bc6da751c1",
+    "bytes": 1493808,
+    "lines": 452,
+    "gzip_bytes": 271176,
+    "path": "llm-dlc/traces/f4c83eba-3d3a-4a51-b783-084ed5b7e703/logs/cd09db054763964ec9b74c818919deaf73cf6c0c47b793158b00c0bc6da751c1.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "wzlvzqmxnmuqnsnzklrlryxptmpulwsr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for the preservation and unexamined bytecode brief's setup, and pin its inputs (verification pending)",
+      "body": "One setup request (verification/setups/preservation-bytecode/request.json) for the brief's outside inputs: the pins of its five real-world cases (451 libgdx, 457 spring-framework, 538 eclipse-collections, 539 commons-collections, 551 fastutil), each with a tests-run task that runs the landed regression at the fix and the fix's test files over the parent; the Wire and Log4j pins its replays bind; JDKs 8 to 25, Maven 3.10.0, Ant 1.10.15, Gradle 8.4 and 9.8.0. Each base is the cache of the campaign that first set the case up, served by a door, and Central and the Gradle Plugin Portal beyond it. The constructed examples and committed plans the brief also uses need nothing outside the checkout. The judgment calls (no Petclinic setup, the MySQL sidecar left to the domain work, the keys folder) are in judgments.json and the setup page.\n\nPin job: 20261129-024500-preservation-bytecod-pin-7e330a62 (batch preservation-bytecode-pin). Checked with setup.py check; nothing was fetched or built in the session.",
+      "log_sha256": "cd09db054763964ec9b74c818919deaf73cf6c0c47b793158b00c0bc6da751c1"
+    }
+  ],
+  "logs": {
+    "cd09db054763964ec9b74c818919deaf73cf6c0c47b793158b00c0bc6da751c1": {
+      "bytes": 1493808,
+      "lines": 452,
+      "gzip_bytes": 271176,
+      "url": null
+    }
+  },
+  "redaction_policy": 7,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}
