@@ -1,0 +1,904 @@
+transplanted unit-tests-java8/src/test/java/org/eclipse/collections/test/map/mutable/MutableMapIterableTestCase.java
+transplanted unit-tests/src/test/java/org/eclipse/collections/impl/bimap/mutable/UnmodifiableBiMapTest.java
+transplanted unit-tests/src/test/java/org/eclipse/collections/impl/map/mutable/MutableMapIterableTestCase.java
+transplanted unit-tests/src/test/java/org/eclipse/collections/impl/map/mutable/UnmodifiableMutableMapTest.java
+transplanted unit-tests/src/test/java/org/eclipse/collections/impl/map/sorted/mutable/UnmodifiableTreeMapTest.java
+case=538 step=parent revision=3b3c55a47406ca11ece6c077b96c9564f73dfc53 door=http://127.0.0.1:18480/ phase=offline
+Apache Maven 3.10.0 (c43a36b8d67be7e0805a411bc0898af1a51f5472)
+Maven home: /home/filip/.sdkman/candidates/maven/3.10.0
+Java version: 17.0.21, vendor: Eclipse Adoptium, runtime: /home/filip/.sdkman/candidates/java/17.0.21.0+9-tem
+Default locale: en_US, platform encoding: UTF-8, time zone: Etc/UTC
+OS name: "linux", version: "7.0.0-43-generic", arch: "amd64", family: "unix"
+03:34:40:872 [INFO] Error stacktraces are turned on.
+03:34:40:907 [INFO] Scanning for projects...
+03:34:45:292 [WARNING] 
+03:34:45:296 [WARNING] Some problems were encountered while building the effective model for org.eclipse.collections:jcstress-tests:jar:14.0.0-SNAPSHOT
+03:34:45:296 [WARNING] 'build.plugins.plugin.version' for org.apache.maven.plugins:maven-enforcer-plugin is missing. @ line 85, column 21
+03:34:45:296 [WARNING] 
+03:34:45:296 [WARNING] It is highly recommended to fix these problems because they threaten the stability of your build.
+03:34:45:296 [WARNING] 
+03:34:45:296 [WARNING] For this reason, future Maven versions might no longer support building such malformed projects.
+03:34:45:296 [WARNING] 
+03:34:45:301 [INFO] ------------------------------------------------------------------------
+03:34:45:301 [INFO] Reactor Build Order:
+03:34:45:301 [INFO] 
+03:34:45:302 [INFO] Eclipse Collections Code Generator                                 [jar]
+03:34:45:302 [INFO] Eclipse Collections Code Generator Maven Plugin           [maven-plugin]
+03:34:45:304 [INFO] 
+03:34:45:304 [INFO] -----< org.eclipse.collections:eclipse-collections-code-generator >-----
+03:34:45:304 [INFO] Building Eclipse Collections Code Generator 14.0.0-SNAPSHOT        [1/2]
+03:34:45:304 [INFO]   from pom.xml
+03:34:45:304 [INFO] --------------------------------[ jar ]---------------------------------
+03:34:47:657 [INFO] 
+03:34:47:658 [INFO] --- resources:3.3.1:resources (default-resources) @ eclipse-collections-code-generator ---
+03:34:48:261 [INFO] Copying 383 resources from src/main/resources to target/classes
+03:34:48:286 [INFO] 
+03:34:48:287 [INFO] --- compiler:3.13.0:compile (default-compile) @ eclipse-collections-code-generator ---
+03:34:48:973 [INFO] Recompiling the module because of changed source code.
+03:34:48:982 [INFO] Compiling 9 source files with javac [forked debug target 17] to target/classes
+03:34:49:621 [INFO] 
+03:34:49:621 [INFO] --- resources:3.3.1:testResources (default-testResources) @ eclipse-collections-code-generator ---
+03:34:49:624 [INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections-code-generator/src/test/resources
+03:34:49:624 [INFO] 
+03:34:49:624 [INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ eclipse-collections-code-generator ---
+03:34:49:638 [INFO] Recompiling the module because of changed dependency.
+03:34:49:638 [INFO] Compiling 1 source file with javac [forked debug target 17] to target/test-classes
+03:34:50:040 [INFO] 
+03:34:50:040 [INFO] --- surefire:3.5.0:test (default-test) @ eclipse-collections-code-generator ---
+03:34:50:949 [INFO] Tests are skipped.
+03:34:50:949 [INFO] 
+03:34:50:949 [INFO] --- jar:3.3.0:jar (default-jar) @ eclipse-collections-code-generator ---
+03:34:51:815 [INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections-code-generator/target/eclipse-collections-code-generator-14.0.0-SNAPSHOT.jar
+03:34:51:856 [INFO] 
+03:34:51:856 [INFO] --- install:3.1.3:install (default-install) @ eclipse-collections-code-generator ---
+03:34:52:199 [INFO] Installing /home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections-code-generator/pom.xml to /home/filip/.m2/repository/org/eclipse/collections/eclipse-collections-code-generator/14.0.0-SNAPSHOT/eclipse-collections-code-generator-14.0.0-SNAPSHOT.pom
+03:34:52:199 [INFO] Installing /home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections-code-generator/target/eclipse-collections-code-generator-14.0.0-SNAPSHOT.jar to /home/filip/.m2/repository/org/eclipse/collections/eclipse-collections-code-generator/14.0.0-SNAPSHOT/eclipse-collections-code-generator-14.0.0-SNAPSHOT.jar
+03:34:52:203 [INFO] 
+03:34:52:203 [INFO] --< org.eclipse.collections:eclipse-collections-code-generator-maven-plugin >--
+03:34:52:203 [INFO] Building Eclipse Collections Code Generator Maven Plugin 14.0.0-SNAPSHOT [2/2]
+03:34:52:203 [INFO]   from /home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections-code-generator-maven-plugin/pom.xml
+03:34:52:203 [INFO] ----------------------------[ maven-plugin ]----------------------------
+03:34:53:856 [INFO] 
+03:34:53:856 [INFO] --- plugin:3.15.0:helpmojo (help-goal) @ eclipse-collections-code-generator-maven-plugin ---
+03:34:55:771 [INFO] 
+03:34:55:771 [INFO] --- resources:3.3.1:resources (default-resources) @ eclipse-collections-code-generator-maven-plugin ---
+03:34:55:773 [INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections-code-generator-maven-plugin/src/main/resources
+03:34:55:773 [INFO] 
+03:34:55:773 [INFO] --- compiler:3.13.0:compile (default-compile) @ eclipse-collections-code-generator-maven-plugin ---
+03:34:55:777 [INFO] Recompiling the module because of changed dependency.
+03:34:55:777 [INFO] Compiling 5 source files with javac [forked debug target 17] to target/classes
+03:34:56:309 [INFO] 
+03:34:56:309 [INFO] --- plugin:3.15.0:descriptor (default-descriptor) @ eclipse-collections-code-generator-maven-plugin ---
+03:34:56:313 [INFO] Using 'UTF-8' encoding to read mojo source files.
+03:34:56:549 [INFO] java-annotations mojo extractor found 3 mojo descriptors.
+03:34:56:555 [INFO] java-javadoc mojo extractor found 0 mojo descriptor.
+03:34:56:556 [INFO] ant mojo extractor found 0 mojo descriptor.
+03:34:56:556 [INFO] bsh mojo extractor found 0 mojo descriptor.
+03:34:56:563 [INFO] 
+03:34:56:564 [INFO] --- plugin:3.15.0:descriptor (mojo-descriptor) @ eclipse-collections-code-generator-maven-plugin ---
+03:34:56:565 [INFO] Using 'UTF-8' encoding to read mojo source files.
+03:34:56:712 [INFO] java-annotations mojo extractor found 3 mojo descriptors.
+03:34:56:717 [INFO] java-javadoc mojo extractor found 0 mojo descriptor.
+03:34:56:717 [INFO] ant mojo extractor found 0 mojo descriptor.
+03:34:56:717 [INFO] bsh mojo extractor found 0 mojo descriptor.
+03:34:56:720 [INFO] 
+03:34:56:720 [INFO] --- resources:3.3.1:testResources (default-testResources) @ eclipse-collections-code-generator-maven-plugin ---
+03:34:56:722 [INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections-code-generator-maven-plugin/src/test/resources
+03:34:56:722 [INFO] 
+03:34:56:723 [INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ eclipse-collections-code-generator-maven-plugin ---
+03:34:56:724 [INFO] No sources to compile
+03:34:56:724 [INFO] 
+03:34:56:724 [INFO] --- surefire:3.5.0:test (default-test) @ eclipse-collections-code-generator-maven-plugin ---
+03:34:56:726 [INFO] Tests are skipped.
+03:34:56:727 [INFO] 
+03:34:56:727 [INFO] --- jar:3.3.0:jar (default-jar) @ eclipse-collections-code-generator-maven-plugin ---
+03:34:56:730 [INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections-code-generator-maven-plugin/target/eclipse-collections-code-generator-maven-plugin-14.0.0-SNAPSHOT.jar
+03:34:56:734 [INFO] 
+03:34:56:734 [INFO] --- install:3.1.3:install (default-install) @ eclipse-collections-code-generator-maven-plugin ---
+03:34:56:736 [INFO] Installing /home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections-code-generator-maven-plugin/pom.xml to /home/filip/.m2/repository/org/eclipse/collections/eclipse-collections-code-generator-maven-plugin/14.0.0-SNAPSHOT/eclipse-collections-code-generator-maven-plugin-14.0.0-SNAPSHOT.pom
+03:34:56:736 [INFO] Installing /home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections-code-generator-maven-plugin/target/eclipse-collections-code-generator-maven-plugin-14.0.0-SNAPSHOT.jar to /home/filip/.m2/repository/org/eclipse/collections/eclipse-collections-code-generator-maven-plugin/14.0.0-SNAPSHOT/eclipse-collections-code-generator-maven-plugin-14.0.0-SNAPSHOT.jar
+03:34:56:740 [INFO] ------------------------------------------------------------------------
+03:34:56:740 [INFO] Reactor Summary for Eclipse Collections Code Generator 14.0.0-SNAPSHOT:
+03:34:56:740 [INFO] 
+03:34:56:740 [INFO] Eclipse Collections Code Generator ................. SUCCESS [  6.899 s]
+03:34:56:740 [INFO] Eclipse Collections Code Generator Maven Plugin .... SUCCESS [  4.536 s]
+03:34:56:740 [INFO] ------------------------------------------------------------------------
+03:34:56:740 [INFO] BUILD SUCCESS
+03:34:56:740 [INFO] ------------------------------------------------------------------------
+03:34:56:740 [INFO] Total time:  15.855 s
+03:34:56:740 [INFO] Finished at: 2026-11-29T03:34:56Z
+03:34:56:740 [INFO] ------------------------------------------------------------------------
+Apache Maven 3.10.0 (c43a36b8d67be7e0805a411bc0898af1a51f5472)
+Maven home: /home/filip/.sdkman/candidates/maven/3.10.0
+Java version: 17.0.21, vendor: Eclipse Adoptium, runtime: /home/filip/.sdkman/candidates/java/17.0.21.0+9-tem
+Default locale: en_US, platform encoding: UTF-8, time zone: Etc/UTC
+OS name: "linux", version: "7.0.0-43-generic", arch: "amd64", family: "unix"
+03:34:57:473 [INFO] Error stacktraces are turned on.
+03:34:57:507 [INFO] Scanning for projects...
+03:34:58:179 [WARNING] 
+03:34:58:179 [WARNING] Some problems were encountered while building the effective model for org.eclipse.collections:jcstress-tests:jar:14.0.0-SNAPSHOT
+03:34:58:179 [WARNING] 'build.plugins.plugin.version' for org.apache.maven.plugins:maven-enforcer-plugin is missing. @ line 85, column 21
+03:34:58:179 [WARNING] 
+03:34:58:179 [WARNING] It is highly recommended to fix these problems because they threaten the stability of your build.
+03:34:58:179 [WARNING] 
+03:34:58:179 [WARNING] For this reason, future Maven versions might no longer support building such malformed projects.
+03:34:58:179 [WARNING] 
+03:34:58:189 [INFO] ------------------------------------------------------------------------
+03:34:58:189 [INFO] Reactor Build Order:
+03:34:58:189 [INFO] 
+03:34:58:190 [INFO] Eclipse Collections Parent Project                                 [pom]
+03:34:58:190 [INFO] Eclipse Collections Code Generator                                 [jar]
+03:34:58:190 [INFO] Eclipse Collections Code Generator Maven Plugin           [maven-plugin]
+03:34:58:190 [INFO] Eclipse Collections API                                            [jar]
+03:34:58:190 [INFO] Eclipse Collections Main Library                                   [jar]
+03:34:58:190 [INFO] Eclipse Collections Test Utilities                                 [jar]
+03:34:58:190 [INFO] Eclipse Collections Unit Test Suite                                [jar]
+03:34:58:190 [INFO] Eclipse Collections Java 8 Unit Test Suite                         [jar]
+03:34:58:193 [INFO] 
+03:34:58:193 [INFO] ---------< org.eclipse.collections:eclipse-collections-parent >---------
+03:34:58:193 [INFO] Building Eclipse Collections Parent Project 14.0.0-SNAPSHOT        [1/8]
+03:34:58:194 [INFO]   from pom.xml
+03:34:58:194 [INFO] --------------------------------[ pom ]---------------------------------
+03:34:58:195 [INFO] 
+03:34:58:195 [INFO] -----< org.eclipse.collections:eclipse-collections-code-generator >-----
+03:34:58:195 [INFO] Building Eclipse Collections Code Generator 14.0.0-SNAPSHOT        [2/8]
+03:34:58:195 [INFO]   from eclipse-collections-code-generator/pom.xml
+03:34:58:195 [INFO] --------------------------------[ jar ]---------------------------------
+03:34:58:265 [INFO] 
+03:34:58:265 [INFO] --- resources:3.3.1:resources (default-resources) @ eclipse-collections-code-generator ---
+03:34:58:329 [INFO] Copying 383 resources from src/main/resources to target/classes
+03:34:58:343 [INFO] 
+03:34:58:343 [INFO] --- compiler:3.13.0:compile (default-compile) @ eclipse-collections-code-generator ---
+03:34:58:407 [INFO] Nothing to compile - all classes are up to date.
+03:34:58:408 [INFO] 
+03:34:58:408 [INFO] --- resources:3.3.1:testResources (default-testResources) @ eclipse-collections-code-generator ---
+03:34:58:409 [INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections-code-generator/src/test/resources
+03:34:58:409 [INFO] 
+03:34:58:410 [INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ eclipse-collections-code-generator ---
+03:34:58:425 [INFO] Nothing to compile - all classes are up to date.
+03:34:58:425 [INFO] 
+03:34:58:426 [INFO] --- surefire:3.5.0:test (default-test) @ eclipse-collections-code-generator ---
+03:34:58:502 [INFO] Tests will run in random order. To reproduce ordering use flag -Dsurefire.runOrder.random.seed=346735040718079
+03:34:58:507 [INFO] 
+03:34:58:508 [INFO] --< org.eclipse.collections:eclipse-collections-code-generator-maven-plugin >--
+03:34:58:508 [INFO] Building Eclipse Collections Code Generator Maven Plugin 14.0.0-SNAPSHOT [3/8]
+03:34:58:508 [INFO]   from eclipse-collections-code-generator-maven-plugin/pom.xml
+03:34:58:508 [INFO] ----------------------------[ maven-plugin ]----------------------------
+03:34:58:548 [INFO] 
+03:34:58:548 [INFO] --- plugin:3.15.0:helpmojo (help-goal) @ eclipse-collections-code-generator-maven-plugin ---
+03:34:58:759 [INFO] 
+03:34:58:759 [INFO] --- resources:3.3.1:resources (default-resources) @ eclipse-collections-code-generator-maven-plugin ---
+03:34:58:761 [INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections-code-generator-maven-plugin/src/main/resources
+03:34:58:761 [INFO] 
+03:34:58:761 [INFO] --- compiler:3.13.0:compile (default-compile) @ eclipse-collections-code-generator-maven-plugin ---
+03:34:58:772 [INFO] Nothing to compile - all classes are up to date.
+03:34:58:772 [INFO] 
+03:34:58:773 [INFO] --- plugin:3.15.0:descriptor (default-descriptor) @ eclipse-collections-code-generator-maven-plugin ---
+03:34:58:776 [INFO] Using 'UTF-8' encoding to read mojo source files.
+03:34:59:021 [INFO] java-annotations mojo extractor found 3 mojo descriptors.
+03:34:59:026 [INFO] java-javadoc mojo extractor found 0 mojo descriptor.
+03:34:59:027 [INFO] ant mojo extractor found 0 mojo descriptor.
+03:34:59:027 [INFO] bsh mojo extractor found 0 mojo descriptor.
+03:34:59:037 [INFO] 
+03:34:59:037 [INFO] --- plugin:3.15.0:descriptor (mojo-descriptor) @ eclipse-collections-code-generator-maven-plugin ---
+03:34:59:039 [INFO] Using 'UTF-8' encoding to read mojo source files.
+03:34:59:183 [INFO] java-annotations mojo extractor found 3 mojo descriptors.
+03:34:59:187 [INFO] java-javadoc mojo extractor found 0 mojo descriptor.
+03:34:59:187 [INFO] ant mojo extractor found 0 mojo descriptor.
+03:34:59:187 [INFO] bsh mojo extractor found 0 mojo descriptor.
+03:34:59:190 [INFO] 
+03:34:59:190 [INFO] --- resources:3.3.1:testResources (default-testResources) @ eclipse-collections-code-generator-maven-plugin ---
+03:34:59:192 [INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections-code-generator-maven-plugin/src/test/resources
+03:34:59:192 [INFO] 
+03:34:59:192 [INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ eclipse-collections-code-generator-maven-plugin ---
+03:34:59:194 [INFO] No sources to compile
+03:34:59:194 [INFO] 
+03:34:59:194 [INFO] --- surefire:3.5.0:test (default-test) @ eclipse-collections-code-generator-maven-plugin ---
+03:34:59:195 [INFO] No tests to run.
+03:34:59:196 [INFO] 
+03:34:59:196 [INFO] ----------< org.eclipse.collections:eclipse-collections-api >-----------
+03:34:59:196 [INFO] Building Eclipse Collections API 14.0.0-SNAPSHOT                   [4/8]
+03:34:59:196 [INFO]   from eclipse-collections-api/pom.xml
+03:34:59:196 [INFO] --------------------------------[ jar ]---------------------------------
+03:34:59:643 [INFO] 
+03:34:59:643 [INFO] --- eclipse-collections-code-generator:14.0.0-SNAPSHOT:generate-sources (default) @ eclipse-collections-api ---
+03:34:59:658 [INFO] Generating sources in eclipse-collections-api to /home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections-api/target/generated-sources/java
+03:35:00:317 [INFO] Generated 1370 files
+03:35:00:318 [INFO] 
+03:35:00:318 [INFO] --- resources:3.3.1:resources (default-resources) @ eclipse-collections-api ---
+03:35:00:320 [INFO] Copying 3 resources from src/main/resources to target/classes
+03:35:00:321 [INFO] 
+03:35:00:321 [INFO] --- compiler:3.13.0:compile (default-compile) @ eclipse-collections-api ---
+03:35:00:405 [INFO] Recompiling the module because of changed source code.
+03:35:00:411 [INFO] Compiling 1592 source files with javac [forked debug target 17] to target/classes
+03:35:04:071 [INFO] 
+03:35:04:071 [INFO] --- resources:3.3.1:testResources (default-testResources) @ eclipse-collections-api ---
+03:35:04:072 [INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections-api/src/test/resources
+03:35:04:072 [INFO] 
+03:35:04:073 [INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ eclipse-collections-api ---
+03:35:04:074 [INFO] No sources to compile
+03:35:04:074 [INFO] 
+03:35:04:074 [INFO] --- surefire:3.5.0:test (default-test) @ eclipse-collections-api ---
+03:35:04:076 [INFO] No tests to run.
+03:35:04:077 [INFO] 
+03:35:04:077 [INFO] ------------< org.eclipse.collections:eclipse-collections >-------------
+03:35:04:077 [INFO] Building Eclipse Collections Main Library 14.0.0-SNAPSHOT          [5/8]
+03:35:04:077 [INFO]   from eclipse-collections/pom.xml
+03:35:04:077 [INFO] --------------------------------[ jar ]---------------------------------
+03:35:04:082 [INFO] 
+03:35:04:082 [INFO] --- eclipse-collections-code-generator:14.0.0-SNAPSHOT:generate-sources (generate-sources) @ eclipse-collections ---
+03:35:04:082 [INFO] Generating sources in eclipse-collections to /home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections/target/generated-sources/java
+03:35:06:044 [INFO] Generated 1478 files
+03:35:06:045 [INFO] 
+03:35:06:045 [INFO] --- resources:3.3.1:resources (default-resources) @ eclipse-collections ---
+03:35:06:047 [INFO] Copying 3 resources from src/main/resources to target/classes
+03:35:06:048 [INFO] 
+03:35:06:048 [INFO] --- compiler:3.13.0:compile (default-compile) @ eclipse-collections ---
+03:35:06:130 [INFO] Recompiling the module because of changed dependency.
+03:35:06:131 [INFO] Compiling 2134 source files with javac [forked debug target 17] to target/classes
+03:35:21:375 [WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections/src/main/java/org/eclipse/collections/impl/map/mutable/ConcurrentHashMapUnsafe.java:[55,15] Unsafe is internal proprietary API and may be removed in a future release
+03:35:21:375 [WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections/src/main/java/org/eclipse/collections/impl/map/mutable/ConcurrentHashMapUnsafe.java:[80,25] Unsafe is internal proprietary API and may be removed in a future release
+03:35:21:375 [WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections/src/main/java/org/eclipse/collections/impl/map/mutable/ConcurrentHashMapUnsafe.java:[2276,19] Unsafe is internal proprietary API and may be removed in a future release
+03:35:21:375 [WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections/src/main/java/org/eclipse/collections/impl/map/mutable/ConcurrentHashMapUnsafe.java:[2280,19] Unsafe is internal proprietary API and may be removed in a future release
+03:35:21:375 [WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections/src/main/java/org/eclipse/collections/impl/map/mutable/ConcurrentHashMapUnsafe.java:[2286,83] Unsafe is internal proprietary API and may be removed in a future release
+03:35:21:375 [WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections/src/main/java/org/eclipse/collections/impl/map/mutable/ConcurrentHashMapUnsafe.java:[2288,27] Unsafe is internal proprietary API and may be removed in a future release
+03:35:21:375 [WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections/src/main/java/org/eclipse/collections/impl/map/mutable/ConcurrentHashMapUnsafe.java:[2290,34] Unsafe is internal proprietary API and may be removed in a future release
+03:35:21:375 [WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections/src/main/java/org/eclipse/collections/impl/map/mutable/ConcurrentHashMapUnsafe.java:[2292,32] Unsafe is internal proprietary API and may be removed in a future release
+03:35:21:375 [WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections/src/main/java/org/eclipse/collections/impl/map/mutable/ConcurrentHashMapUnsafe.java:[2286,23] [removal] AccessController in java.security has been deprecated and marked for removal
+03:35:21:375 [WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections/src/main/java/org/eclipse/collections/impl/parallel/CollectionsThreadFactory.java:[27,8] [removal] SecurityManager in java.lang has been deprecated and marked for removal
+03:35:21:375 [WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections/src/main/java/org/eclipse/collections/impl/parallel/CollectionsThreadFactory.java:[27,48] [removal] getSecurityManager() in System has been deprecated and marked for removal
+03:35:21:375 [INFO] 
+03:35:21:375 [INFO] --- resources:3.3.1:testResources (default-testResources) @ eclipse-collections ---
+03:35:21:377 [INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections/src/test/resources
+03:35:21:377 [INFO] 
+03:35:21:377 [INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ eclipse-collections ---
+03:35:21:378 [INFO] No sources to compile
+03:35:21:378 [INFO] 
+03:35:21:378 [INFO] --- surefire:3.5.0:test (default-test) @ eclipse-collections ---
+03:35:21:380 [INFO] No tests to run.
+03:35:21:380 [INFO] 
+03:35:21:380 [INFO] -------< org.eclipse.collections:eclipse-collections-testutils >--------
+03:35:21:380 [INFO] Building Eclipse Collections Test Utilities 14.0.0-SNAPSHOT        [6/8]
+03:35:21:380 [INFO]   from eclipse-collections-testutils/pom.xml
+03:35:21:381 [INFO] --------------------------------[ jar ]---------------------------------
+03:35:21:626 [INFO] 
+03:35:21:626 [INFO] --- resources:3.3.1:resources (default-resources) @ eclipse-collections-testutils ---
+03:35:21:628 [INFO] Copying 3 resources from src/main/resources to target/classes
+03:35:21:628 [INFO] 
+03:35:21:628 [INFO] --- compiler:3.13.0:compile (default-compile) @ eclipse-collections-testutils ---
+03:35:21:630 [INFO] Recompiling the module because of changed dependency.
+03:35:21:630 [INFO] Compiling 4 source files with javac [forked debug target 17] to target/classes
+03:35:22:313 [INFO] 
+03:35:22:313 [INFO] --- resources:3.3.1:testResources (default-testResources) @ eclipse-collections-testutils ---
+03:35:22:315 [INFO] Copying 1 resource from src/test/resources to target/test-classes
+03:35:22:315 [INFO] 
+03:35:22:315 [INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ eclipse-collections-testutils ---
+03:35:22:317 [INFO] Recompiling the module because of changed dependency.
+03:35:22:317 [INFO] Compiling 5 source files with javac [forked debug target 17] to target/test-classes
+03:35:23:218 [INFO] 
+03:35:23:218 [INFO] --- surefire:3.5.0:test (default-test) @ eclipse-collections-testutils ---
+03:35:23:220 [INFO] Tests will run in random order. To reproduce ordering use flag -Dsurefire.runOrder.random.seed=346759758604785
+03:35:23:221 [INFO] 
+03:35:23:221 [INFO] -----------------< org.eclipse.collections:unit-tests >-----------------
+03:35:23:221 [INFO] Building Eclipse Collections Unit Test Suite 14.0.0-SNAPSHOT       [7/8]
+03:35:23:221 [INFO]   from unit-tests/pom.xml
+03:35:23:221 [INFO] --------------------------------[ jar ]---------------------------------
+03:35:23:361 [INFO] 
+03:35:23:361 [INFO] --- resources:3.3.1:resources (default-resources) @ unit-tests ---
+03:35:23:362 [INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/unit-tests/src/main/resources
+03:35:23:362 [INFO] 
+03:35:23:362 [INFO] --- compiler:3.13.0:compile (default-compile) @ unit-tests ---
+03:35:23:363 [INFO] No sources to compile
+03:35:23:363 [INFO] 
+03:35:23:363 [INFO] --- eclipse-collections-code-generator:14.0.0-SNAPSHOT:generate-test-sources (default) @ unit-tests ---
+03:35:23:364 [INFO] Generating sources in unit-tests to /home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/unit-tests/target/generated-test-sources/java
+03:35:28:154 [ERROR] String template run time error while processing [/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections-code-generator/target/classes/impl/set/mutable/primitiveHashSet.stg]: context [/class /body] 46:41 no such template: /no matching literal
+03:35:28:155 [ERROR] String template run time error while processing [/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections-code-generator/target/classes/impl/set/mutable/primitiveHashSet.stg]: context [/class /body] 46:41 internal error: java.lang.RuntimeException: String template run time error while processing [/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections-code-generator/target/classes/impl/set/mutable/primitiveHashSet.stg]: context [/class /body] 46:41 no such template: /no matching literal
+	at org.eclipse.collections.codegenerator.LoggingErrorListener.logError(LoggingErrorListener.java:37)
+	at org.eclipse.collections.codegenerator.LoggingErrorListener.runTimeError(LoggingErrorListener.java:49)
+	at org.stringtemplate.v4.misc.ErrorManager.runTimeError(ErrorManager.java:126)
+	at org.stringtemplate.v4.STGroup.getEmbeddedInstanceOf(STGroup.java:233)
+	at org.stringtemplate.v4.Interpreter._exec(Interpreter.java:241)
+	at org.stringtemplate.v4.Interpreter.exec(Interpreter.java:151)
+	at org.stringtemplate.v4.Interpreter.writeObject(Interpreter.java:755)
+	at org.stringtemplate.v4.Interpreter.writeObjectNoOptions(Interpreter.java:687)
+	at org.stringtemplate.v4.Interpreter._exec(Interpreter.java:291)
+	at org.stringtemplate.v4.Interpreter.exec(Interpreter.java:151)
+	at org.stringtemplate.v4.ST.write(ST.java:424)
+	at org.stringtemplate.v4.ST.render(ST.java:494)
+	at org.stringtemplate.v4.ST.render(ST.java:488)
+	at org.stringtemplate.v4.ST.render(ST.java:484)
+	at org.eclipse.collections.codegenerator.EclipseCollectionsCodeGenerator.executeTemplate(EclipseCollectionsCodeGenerator.java:182)
+	at org.eclipse.collections.codegenerator.EclipseCollectionsCodeGenerator.generateFiles(EclipseCollectionsCodeGenerator.java:126)
+	at org.eclipse.collections.codegenerator.maven.AbstractGenerateMojo.execute(AbstractGenerateMojo.java:61)
+	at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo(DefaultBuildPluginManager.java:127)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2(MojoExecutor.java:336)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute(MojoExecutor.java:324)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:220)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:181)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.access$000(MojoExecutor.java:79)
+	at org.apache.maven.lifecycle.internal.MojoExecutor$1.run(MojoExecutor.java:169)
+	at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute(DefaultMojosExecutionStrategy.java:39)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:166)
+	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:106)
+	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:74)
+	at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:56)
+	at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:121)
+	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:267)
+	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:179)
+	at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:105)
+	at org.apache.maven.cli.MavenCli.execute(MavenCli.java:1017)
+	at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:299)
+	at org.apache.maven.cli.MavenCli.main(MavenCli.java:219)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:255)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:201)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:362)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:314)
+
+03:35:28:155 [ERROR] String template run time error while processing [/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections-code-generator/target/classes/impl/set/mutable/primitiveHashSet.stg]: context [/class] 1:0 internal error: java.lang.RuntimeException: String template run time error while processing [/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections-code-generator/target/classes/impl/set/mutable/primitiveHashSet.stg]: context [/class /body] 46:41 internal error: java.lang.RuntimeException: String template run time error while processing [/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections-code-generator/target/classes/impl/set/mutable/primitiveHashSet.stg]: context [/class /body] 46:41 no such template: /no matching literal
+	at org.eclipse.collections.codegenerator.LoggingErrorListener.logError(LoggingErrorListener.java:37)
+	at org.eclipse.collections.codegenerator.LoggingErrorListener.runTimeError(LoggingErrorListener.java:49)
+	at org.stringtemplate.v4.misc.ErrorManager.runTimeError(ErrorManager.java:126)
+	at org.stringtemplate.v4.STGroup.getEmbeddedInstanceOf(STGroup.java:233)
+	at org.stringtemplate.v4.Interpreter._exec(Interpreter.java:241)
+	at org.stringtemplate.v4.Interpreter.exec(Interpreter.java:151)
+	at org.stringtemplate.v4.Interpreter.writeObject(Interpreter.java:755)
+	at org.stringtemplate.v4.Interpreter.writeObjectNoOptions(Interpreter.java:687)
+	at org.stringtemplate.v4.Interpreter._exec(Interpreter.java:291)
+	at org.stringtemplate.v4.Interpreter.exec(Interpreter.java:151)
+	at org.stringtemplate.v4.ST.write(ST.java:424)
+	at org.stringtemplate.v4.ST.render(ST.java:494)
+	at org.stringtemplate.v4.ST.render(ST.java:488)
+	at org.stringtemplate.v4.ST.render(ST.java:484)
+	at org.eclipse.collections.codegenerator.EclipseCollectionsCodeGenerator.executeTemplate(EclipseCollectionsCodeGenerator.java:182)
+	at org.eclipse.collections.codegenerator.EclipseCollectionsCodeGenerator.generateFiles(EclipseCollectionsCodeGenerator.java:126)
+	at org.eclipse.collections.codegenerator.maven.AbstractGenerateMojo.execute(AbstractGenerateMojo.java:61)
+	at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo(DefaultBuildPluginManager.java:127)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2(MojoExecutor.java:336)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute(MojoExecutor.java:324)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:220)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:181)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.access$000(MojoExecutor.java:79)
+	at org.apache.maven.lifecycle.internal.MojoExecutor$1.run(MojoExecutor.java:169)
+	at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute(DefaultMojosExecutionStrategy.java:39)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:166)
+	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:106)
+	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:74)
+	at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:56)
+	at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:121)
+	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:267)
+	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:179)
+	at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:105)
+	at org.apache.maven.cli.MavenCli.execute(MavenCli.java:1017)
+	at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:299)
+	at org.apache.maven.cli.MavenCli.main(MavenCli.java:219)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:255)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:201)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:362)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:314)
+
+	at org.eclipse.collections.codegenerator.LoggingErrorListener.logError(LoggingErrorListener.java:37)
+	at org.eclipse.collections.codegenerator.LoggingErrorListener.runTimeError(LoggingErrorListener.java:49)
+	at org.stringtemplate.v4.misc.ErrorManager.runTimeError(ErrorManager.java:126)
+	at org.stringtemplate.v4.Interpreter.exec(Interpreter.java:158)
+	at org.stringtemplate.v4.Interpreter.writeObject(Interpreter.java:755)
+	at org.stringtemplate.v4.Interpreter.writeObjectNoOptions(Interpreter.java:687)
+	at org.stringtemplate.v4.Interpreter._exec(Interpreter.java:291)
+	at org.stringtemplate.v4.Interpreter.exec(Interpreter.java:151)
+	at org.stringtemplate.v4.ST.write(ST.java:424)
+	at org.stringtemplate.v4.ST.render(ST.java:494)
+	at org.stringtemplate.v4.ST.render(ST.java:488)
+	at org.stringtemplate.v4.ST.render(ST.java:484)
+	at org.eclipse.collections.codegenerator.EclipseCollectionsCodeGenerator.executeTemplate(EclipseCollectionsCodeGenerator.java:182)
+	at org.eclipse.collections.codegenerator.EclipseCollectionsCodeGenerator.generateFiles(EclipseCollectionsCodeGenerator.java:126)
+	at org.eclipse.collections.codegenerator.maven.AbstractGenerateMojo.execute(AbstractGenerateMojo.java:61)
+	at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo(DefaultBuildPluginManager.java:127)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2(MojoExecutor.java:336)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute(MojoExecutor.java:324)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:220)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:181)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.access$000(MojoExecutor.java:79)
+	at org.apache.maven.lifecycle.internal.MojoExecutor$1.run(MojoExecutor.java:169)
+	at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute(DefaultMojosExecutionStrategy.java:39)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:166)
+	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:106)
+	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:74)
+	at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:56)
+	at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:121)
+	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:267)
+	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:179)
+	at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:105)
+	at org.apache.maven.cli.MavenCli.execute(MavenCli.java:1017)
+	at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:299)
+	at org.apache.maven.cli.MavenCli.main(MavenCli.java:219)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:255)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:201)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:362)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:314)
+
+03:35:28:158 [INFO] ------------------------------------------------------------------------
+03:35:28:158 [INFO] Reactor Summary for Eclipse Collections Parent Project 14.0.0-SNAPSHOT:
+03:35:28:158 [INFO] 
+03:35:28:159 [INFO] Eclipse Collections Java 8 Unit Test Suite ......... SKIPPED
+03:35:28:159 [INFO] Eclipse Collections Parent Project ................. SUCCESS [  0.002 s]
+03:35:28:159 [INFO] Eclipse Collections Code Generator ................. SUCCESS [  0.312 s]
+03:35:28:159 [INFO] Eclipse Collections Code Generator Maven Plugin .... SUCCESS [  0.689 s]
+03:35:28:159 [INFO] Eclipse Collections API ............................ SUCCESS [  4.880 s]
+03:35:28:159 [INFO] Eclipse Collections Main Library ................... SUCCESS [ 17.304 s]
+03:35:28:159 [INFO] Eclipse Collections Test Utilities ................. SUCCESS [  1.841 s]
+03:35:28:159 [ERROR] Eclipse Collections Unit Test Suite ................ FAILURE [  4.937 s]
+03:35:28:159 [INFO] ------------------------------------------------------------------------
+03:35:28:159 [ERROR] BUILD FAILURE
+03:35:28:159 [INFO] ------------------------------------------------------------------------
+03:35:28:159 [INFO] Total time:  30.673 s
+03:35:28:160 [INFO] Finished at: 2026-11-29T03:35:28Z
+03:35:28:160 [INFO] ------------------------------------------------------------------------
+03:35:28:162 [ERROR] Failed to execute goal org.eclipse.collections:eclipse-collections-code-generator-maven-plugin:14.0.0-SNAPSHOT:generate-test-sources (default) on project unit-tests: Execution default of goal org.eclipse.collections:eclipse-collections-code-generator-maven-plugin:14.0.0-SNAPSHOT:generate-test-sources failed: String template run time error while processing [/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections-code-generator/target/classes/impl/set/mutable/primitiveHashSet.stg]: context [/class] 1:0 internal error: java.lang.RuntimeException: String template run time error while processing [/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections-code-generator/target/classes/impl/set/mutable/primitiveHashSet.stg]: context [/class /body] 46:41 internal error: java.lang.RuntimeException: String template run time error while processing [/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections-code-generator/target/classes/impl/set/mutable/primitiveHashSet.stg]: context [/class /body] 46:41 no such template: /no matching literal
+03:35:28:162 [ERROR] 	at org.eclipse.collections.codegenerator.LoggingErrorListener.logError(LoggingErrorListener.java:37)
+03:35:28:162 [ERROR] 	at org.eclipse.collections.codegenerator.LoggingErrorListener.runTimeError(LoggingErrorListener.java:49)
+03:35:28:162 [ERROR] 	at org.stringtemplate.v4.misc.ErrorManager.runTimeError(ErrorManager.java:126)
+03:35:28:162 [ERROR] 	at org.stringtemplate.v4.STGroup.getEmbeddedInstanceOf(STGroup.java:233)
+03:35:28:162 [ERROR] 	at org.stringtemplate.v4.Interpreter._exec(Interpreter.java:241)
+03:35:28:162 [ERROR] 	at org.stringtemplate.v4.Interpreter.exec(Interpreter.java:151)
+03:35:28:162 [ERROR] 	at org.stringtemplate.v4.Interpreter.writeObject(Interpreter.java:755)
+03:35:28:162 [ERROR] 	at org.stringtemplate.v4.Interpreter.writeObjectNoOptions(Interpreter.java:687)
+03:35:28:162 [ERROR] 	at org.stringtemplate.v4.Interpreter._exec(Interpreter.java:291)
+03:35:28:162 [ERROR] 	at org.stringtemplate.v4.Interpreter.exec(Interpreter.java:151)
+03:35:28:162 [ERROR] 	at org.stringtemplate.v4.ST.write(ST.java:424)
+03:35:28:162 [ERROR] 	at org.stringtemplate.v4.ST.render(ST.java:494)
+03:35:28:162 [ERROR] 	at org.stringtemplate.v4.ST.render(ST.java:488)
+03:35:28:162 [ERROR] 	at org.stringtemplate.v4.ST.render(ST.java:484)
+03:35:28:162 [ERROR] 	at org.eclipse.collections.codegenerator.EclipseCollectionsCodeGenerator.executeTemplate(EclipseCollectionsCodeGenerator.java:182)
+03:35:28:162 [ERROR] 	at org.eclipse.collections.codegenerator.EclipseCollectionsCodeGenerator.generateFiles(EclipseCollectionsCodeGenerator.java:126)
+03:35:28:162 [ERROR] 	at org.eclipse.collections.codegenerator.maven.AbstractGenerateMojo.execute(AbstractGenerateMojo.java:61)
+03:35:28:162 [ERROR] 	at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo(DefaultBuildPluginManager.java:127)
+03:35:28:162 [ERROR] 	at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2(MojoExecutor.java:336)
+03:35:28:162 [ERROR] 	at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute(MojoExecutor.java:324)
+03:35:28:162 [ERROR] 	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:220)
+03:35:28:162 [ERROR] 	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:181)
+03:35:28:162 [ERROR] 	at org.apache.maven.lifecycle.internal.MojoExecutor.access$000(MojoExecutor.java:79)
+03:35:28:162 [ERROR] 	at org.apache.maven.lifecycle.internal.MojoExecutor$1.run(MojoExecutor.java:169)
+03:35:28:162 [ERROR] 	at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute(DefaultMojosExecutionStrategy.java:39)
+03:35:28:162 [ERROR] 	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:166)
+03:35:28:162 [ERROR] 	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:106)
+03:35:28:162 [ERROR] 	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:74)
+03:35:28:162 [ERROR] 	at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:56)
+03:35:28:162 [ERROR] 	at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:121)
+03:35:28:162 [ERROR] 	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:267)
+03:35:28:162 [ERROR] 	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:179)
+03:35:28:162 [ERROR] 	at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:105)
+03:35:28:162 [ERROR] 	at org.apache.maven.cli.MavenCli.execute(MavenCli.java:1017)
+03:35:28:162 [ERROR] 	at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:299)
+03:35:28:162 [ERROR] 	at org.apache.maven.cli.MavenCli.main(MavenCli.java:219)
+03:35:28:162 [ERROR] 	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+03:35:28:162 [ERROR] 	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+03:35:28:162 [ERROR] 	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+03:35:28:162 [ERROR] 	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+03:35:28:162 [ERROR] 	at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:255)
+03:35:28:162 [ERROR] 	at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:201)
+03:35:28:162 [ERROR] 	at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:362)
+03:35:28:162 [ERROR] 	at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:314)
+03:35:28:162 [ERROR] 
+03:35:28:162 [ERROR] 	at org.eclipse.collections.codegenerator.LoggingErrorListener.logError(LoggingErrorListener.java:37)
+03:35:28:162 [ERROR] 	at org.eclipse.collections.codegenerator.LoggingErrorListener.runTimeError(LoggingErrorListener.java:49)
+03:35:28:162 [ERROR] 	at org.stringtemplate.v4.misc.ErrorManager.runTimeError(ErrorManager.java:126)
+03:35:28:162 [ERROR] 	at org.stringtemplate.v4.Interpreter.exec(Interpreter.java:158)
+03:35:28:162 [ERROR] 	at org.stringtemplate.v4.Interpreter.writeObject(Interpreter.java:755)
+03:35:28:162 [ERROR] 	at org.stringtemplate.v4.Interpreter.writeObjectNoOptions(Interpreter.java:687)
+03:35:28:162 [ERROR] 	at org.stringtemplate.v4.Interpreter._exec(Interpreter.java:291)
+03:35:28:162 [ERROR] 	at org.stringtemplate.v4.Interpreter.exec(Interpreter.java:151)
+03:35:28:162 [ERROR] 	at org.stringtemplate.v4.ST.write(ST.java:424)
+03:35:28:162 [ERROR] 	at org.stringtemplate.v4.ST.render(ST.java:494)
+03:35:28:162 [ERROR] 	at org.stringtemplate.v4.ST.render(ST.java:488)
+03:35:28:162 [ERROR] 	at org.stringtemplate.v4.ST.render(ST.java:484)
+03:35:28:162 [ERROR] 	at org.eclipse.collections.codegenerator.EclipseCollectionsCodeGenerator.executeTemplate(EclipseCollectionsCodeGenerator.java:182)
+03:35:28:162 [ERROR] 	at org.eclipse.collections.codegenerator.EclipseCollectionsCodeGenerator.generateFiles(EclipseCollectionsCodeGenerator.java:126)
+03:35:28:162 [ERROR] 	at org.eclipse.collections.codegenerator.maven.AbstractGenerateMojo.execute(AbstractGenerateMojo.java:61)
+03:35:28:162 [ERROR] 	at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo(DefaultBuildPluginManager.java:127)
+03:35:28:162 [ERROR] 	at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2(MojoExecutor.java:336)
+03:35:28:162 [ERROR] 	at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute(MojoExecutor.java:324)
+03:35:28:162 [ERROR] 	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:220)
+03:35:28:162 [ERROR] 	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:181)
+03:35:28:162 [ERROR] 	at org.apache.maven.lifecycle.internal.MojoExecutor.access$000(MojoExecutor.java:79)
+03:35:28:162 [ERROR] 	at org.apache.maven.lifecycle.internal.MojoExecutor$1.run(MojoExecutor.java:169)
+03:35:28:162 [ERROR] 	at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute(DefaultMojosExecutionStrategy.java:39)
+03:35:28:162 [ERROR] 	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:166)
+03:35:28:162 [ERROR] 	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:106)
+03:35:28:162 [ERROR] 	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:74)
+03:35:28:162 [ERROR] 	at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:56)
+03:35:28:162 [ERROR] 	at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:121)
+03:35:28:162 [ERROR] 	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:267)
+03:35:28:162 [ERROR] 	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:179)
+03:35:28:162 [ERROR] 	at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:105)
+03:35:28:162 [ERROR] 	at org.apache.maven.cli.MavenCli.execute(MavenCli.java:1017)
+03:35:28:162 [ERROR] 	at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:299)
+03:35:28:162 [ERROR] 	at org.apache.maven.cli.MavenCli.main(MavenCli.java:219)
+03:35:28:162 [ERROR] 	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+03:35:28:162 [ERROR] 	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+03:35:28:162 [ERROR] 	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+03:35:28:162 [ERROR] 	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+03:35:28:162 [ERROR] 	at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:255)
+03:35:28:162 [ERROR] 	at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:201)
+03:35:28:162 [ERROR] 	at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:362)
+03:35:28:162 [ERROR] 	at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:314)
+03:35:28:162 [ERROR] -> [Help 1]
+org.apache.maven.lifecycle.LifecycleExecutionException: Failed to execute goal org.eclipse.collections:eclipse-collections-code-generator-maven-plugin:14.0.0-SNAPSHOT:generate-test-sources (default) on project unit-tests: Execution default of goal org.eclipse.collections:eclipse-collections-code-generator-maven-plugin:14.0.0-SNAPSHOT:generate-test-sources failed: String template run time error while processing [/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections-code-generator/target/classes/impl/set/mutable/primitiveHashSet.stg]: context [/class] 1:0 internal error: java.lang.RuntimeException: String template run time error while processing [/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections-code-generator/target/classes/impl/set/mutable/primitiveHashSet.stg]: context [/class /body] 46:41 internal error: java.lang.RuntimeException: String template run time error while processing [/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections-code-generator/target/classes/impl/set/mutable/primitiveHashSet.stg]: context [/class /body] 46:41 no such template: /no matching literal
+	at org.eclipse.collections.codegenerator.LoggingErrorListener.logError(LoggingErrorListener.java:37)
+	at org.eclipse.collections.codegenerator.LoggingErrorListener.runTimeError(LoggingErrorListener.java:49)
+	at org.stringtemplate.v4.misc.ErrorManager.runTimeError(ErrorManager.java:126)
+	at org.stringtemplate.v4.STGroup.getEmbeddedInstanceOf(STGroup.java:233)
+	at org.stringtemplate.v4.Interpreter._exec(Interpreter.java:241)
+	at org.stringtemplate.v4.Interpreter.exec(Interpreter.java:151)
+	at org.stringtemplate.v4.Interpreter.writeObject(Interpreter.java:755)
+	at org.stringtemplate.v4.Interpreter.writeObjectNoOptions(Interpreter.java:687)
+	at org.stringtemplate.v4.Interpreter._exec(Interpreter.java:291)
+	at org.stringtemplate.v4.Interpreter.exec(Interpreter.java:151)
+	at org.stringtemplate.v4.ST.write(ST.java:424)
+	at org.stringtemplate.v4.ST.render(ST.java:494)
+	at org.stringtemplate.v4.ST.render(ST.java:488)
+	at org.stringtemplate.v4.ST.render(ST.java:484)
+	at org.eclipse.collections.codegenerator.EclipseCollectionsCodeGenerator.executeTemplate(EclipseCollectionsCodeGenerator.java:182)
+	at org.eclipse.collections.codegenerator.EclipseCollectionsCodeGenerator.generateFiles(EclipseCollectionsCodeGenerator.java:126)
+	at org.eclipse.collections.codegenerator.maven.AbstractGenerateMojo.execute(AbstractGenerateMojo.java:61)
+	at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo(DefaultBuildPluginManager.java:127)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2(MojoExecutor.java:336)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute(MojoExecutor.java:324)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:220)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:181)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.access$000(MojoExecutor.java:79)
+	at org.apache.maven.lifecycle.internal.MojoExecutor$1.run(MojoExecutor.java:169)
+	at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute(DefaultMojosExecutionStrategy.java:39)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:166)
+	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:106)
+	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:74)
+	at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:56)
+	at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:121)
+	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:267)
+	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:179)
+	at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:105)
+	at org.apache.maven.cli.MavenCli.execute(MavenCli.java:1017)
+	at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:299)
+	at org.apache.maven.cli.MavenCli.main(MavenCli.java:219)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:255)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:201)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:362)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:314)
+
+	at org.eclipse.collections.codegenerator.LoggingErrorListener.logError(LoggingErrorListener.java:37)
+	at org.eclipse.collections.codegenerator.LoggingErrorListener.runTimeError(LoggingErrorListener.java:49)
+	at org.stringtemplate.v4.misc.ErrorManager.runTimeError(ErrorManager.java:126)
+	at org.stringtemplate.v4.Interpreter.exec(Interpreter.java:158)
+	at org.stringtemplate.v4.Interpreter.writeObject(Interpreter.java:755)
+	at org.stringtemplate.v4.Interpreter.writeObjectNoOptions(Interpreter.java:687)
+	at org.stringtemplate.v4.Interpreter._exec(Interpreter.java:291)
+	at org.stringtemplate.v4.Interpreter.exec(Interpreter.java:151)
+	at org.stringtemplate.v4.ST.write(ST.java:424)
+	at org.stringtemplate.v4.ST.render(ST.java:494)
+	at org.stringtemplate.v4.ST.render(ST.java:488)
+	at org.stringtemplate.v4.ST.render(ST.java:484)
+	at org.eclipse.collections.codegenerator.EclipseCollectionsCodeGenerator.executeTemplate(EclipseCollectionsCodeGenerator.java:182)
+	at org.eclipse.collections.codegenerator.EclipseCollectionsCodeGenerator.generateFiles(EclipseCollectionsCodeGenerator.java:126)
+	at org.eclipse.collections.codegenerator.maven.AbstractGenerateMojo.execute(AbstractGenerateMojo.java:61)
+	at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo(DefaultBuildPluginManager.java:127)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2(MojoExecutor.java:336)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute(MojoExecutor.java:324)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:220)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:181)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.access$000(MojoExecutor.java:79)
+	at org.apache.maven.lifecycle.internal.MojoExecutor$1.run(MojoExecutor.java:169)
+	at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute(DefaultMojosExecutionStrategy.java:39)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:166)
+	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:106)
+	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:74)
+	at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:56)
+	at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:121)
+	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:267)
+	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:179)
+	at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:105)
+	at org.apache.maven.cli.MavenCli.execute(MavenCli.java:1017)
+	at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:299)
+	at org.apache.maven.cli.MavenCli.main(MavenCli.java:219)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:255)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:201)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:362)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:314)
+
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:342)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:324)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:220)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:181)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:79)
+    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:169)
+    at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute (DefaultMojosExecutionStrategy.java:39)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:166)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:106)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:74)
+    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)
+    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:121)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:267)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:179)
+    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1017)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)
+    at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0 (Native Method)
+    at jdk.internal.reflect.NativeMethodAccessorImpl.invoke (NativeMethodAccessorImpl.java:77)
+    at jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke (DelegatingMethodAccessorImpl.java:43)
+    at java.lang.reflect.Method.invoke (Method.java:569)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)
+Caused by: org.apache.maven.plugin.PluginExecutionException: Execution default of goal org.eclipse.collections:eclipse-collections-code-generator-maven-plugin:14.0.0-SNAPSHOT:generate-test-sources failed: String template run time error while processing [/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections-code-generator/target/classes/impl/set/mutable/primitiveHashSet.stg]: context [/class] 1:0 internal error: java.lang.RuntimeException: String template run time error while processing [/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections-code-generator/target/classes/impl/set/mutable/primitiveHashSet.stg]: context [/class /body] 46:41 internal error: java.lang.RuntimeException: String template run time error while processing [/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections-code-generator/target/classes/impl/set/mutable/primitiveHashSet.stg]: context [/class /body] 46:41 no such template: /no matching literal
+	at org.eclipse.collections.codegenerator.LoggingErrorListener.logError(LoggingErrorListener.java:37)
+	at org.eclipse.collections.codegenerator.LoggingErrorListener.runTimeError(LoggingErrorListener.java:49)
+	at org.stringtemplate.v4.misc.ErrorManager.runTimeError(ErrorManager.java:126)
+	at org.stringtemplate.v4.STGroup.getEmbeddedInstanceOf(STGroup.java:233)
+	at org.stringtemplate.v4.Interpreter._exec(Interpreter.java:241)
+	at org.stringtemplate.v4.Interpreter.exec(Interpreter.java:151)
+	at org.stringtemplate.v4.Interpreter.writeObject(Interpreter.java:755)
+	at org.stringtemplate.v4.Interpreter.writeObjectNoOptions(Interpreter.java:687)
+	at org.stringtemplate.v4.Interpreter._exec(Interpreter.java:291)
+	at org.stringtemplate.v4.Interpreter.exec(Interpreter.java:151)
+	at org.stringtemplate.v4.ST.write(ST.java:424)
+	at org.stringtemplate.v4.ST.render(ST.java:494)
+	at org.stringtemplate.v4.ST.render(ST.java:488)
+	at org.stringtemplate.v4.ST.render(ST.java:484)
+	at org.eclipse.collections.codegenerator.EclipseCollectionsCodeGenerator.executeTemplate(EclipseCollectionsCodeGenerator.java:182)
+	at org.eclipse.collections.codegenerator.EclipseCollectionsCodeGenerator.generateFiles(EclipseCollectionsCodeGenerator.java:126)
+	at org.eclipse.collections.codegenerator.maven.AbstractGenerateMojo.execute(AbstractGenerateMojo.java:61)
+	at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo(DefaultBuildPluginManager.java:127)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2(MojoExecutor.java:336)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute(MojoExecutor.java:324)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:220)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:181)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.access$000(MojoExecutor.java:79)
+	at org.apache.maven.lifecycle.internal.MojoExecutor$1.run(MojoExecutor.java:169)
+	at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute(DefaultMojosExecutionStrategy.java:39)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:166)
+	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:106)
+	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:74)
+	at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:56)
+	at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:121)
+	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:267)
+	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:179)
+	at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:105)
+	at org.apache.maven.cli.MavenCli.execute(MavenCli.java:1017)
+	at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:299)
+	at org.apache.maven.cli.MavenCli.main(MavenCli.java:219)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:255)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:201)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:362)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:314)
+
+	at org.eclipse.collections.codegenerator.LoggingErrorListener.logError(LoggingErrorListener.java:37)
+	at org.eclipse.collections.codegenerator.LoggingErrorListener.runTimeError(LoggingErrorListener.java:49)
+	at org.stringtemplate.v4.misc.ErrorManager.runTimeError(ErrorManager.java:126)
+	at org.stringtemplate.v4.Interpreter.exec(Interpreter.java:158)
+	at org.stringtemplate.v4.Interpreter.writeObject(Interpreter.java:755)
+	at org.stringtemplate.v4.Interpreter.writeObjectNoOptions(Interpreter.java:687)
+	at org.stringtemplate.v4.Interpreter._exec(Interpreter.java:291)
+	at org.stringtemplate.v4.Interpreter.exec(Interpreter.java:151)
+	at org.stringtemplate.v4.ST.write(ST.java:424)
+	at org.stringtemplate.v4.ST.render(ST.java:494)
+	at org.stringtemplate.v4.ST.render(ST.java:488)
+	at org.stringtemplate.v4.ST.render(ST.java:484)
+	at org.eclipse.collections.codegenerator.EclipseCollectionsCodeGenerator.executeTemplate(EclipseCollectionsCodeGenerator.java:182)
+	at org.eclipse.collections.codegenerator.EclipseCollectionsCodeGenerator.generateFiles(EclipseCollectionsCodeGenerator.java:126)
+	at org.eclipse.collections.codegenerator.maven.AbstractGenerateMojo.execute(AbstractGenerateMojo.java:61)
+	at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo(DefaultBuildPluginManager.java:127)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2(MojoExecutor.java:336)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute(MojoExecutor.java:324)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:220)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:181)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.access$000(MojoExecutor.java:79)
+	at org.apache.maven.lifecycle.internal.MojoExecutor$1.run(MojoExecutor.java:169)
+	at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute(DefaultMojosExecutionStrategy.java:39)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:166)
+	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:106)
+	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:74)
+	at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:56)
+	at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:121)
+	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:267)
+	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:179)
+	at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:105)
+	at org.apache.maven.cli.MavenCli.execute(MavenCli.java:1017)
+	at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:299)
+	at org.apache.maven.cli.MavenCli.main(MavenCli.java:219)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:255)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:201)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:362)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:314)
+
+    at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo (DefaultBuildPluginManager.java:134)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:336)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:324)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:220)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:181)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:79)
+    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:169)
+    at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute (DefaultMojosExecutionStrategy.java:39)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:166)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:106)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:74)
+    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)
+    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:121)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:267)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:179)
+    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1017)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)
+    at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0 (Native Method)
+    at jdk.internal.reflect.NativeMethodAccessorImpl.invoke (NativeMethodAccessorImpl.java:77)
+    at jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke (DelegatingMethodAccessorImpl.java:43)
+    at java.lang.reflect.Method.invoke (Method.java:569)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)
+Caused by: java.lang.RuntimeException: String template run time error while processing [/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections-code-generator/target/classes/impl/set/mutable/primitiveHashSet.stg]: context [/class] 1:0 internal error: java.lang.RuntimeException: String template run time error while processing [/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections-code-generator/target/classes/impl/set/mutable/primitiveHashSet.stg]: context [/class /body] 46:41 internal error: java.lang.RuntimeException: String template run time error while processing [/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work/verification/setups/preservation-bytecode/out/538/landed-tests/.build-parent-1SSxYb/tree/eclipse-collections-code-generator/target/classes/impl/set/mutable/primitiveHashSet.stg]: context [/class /body] 46:41 no such template: /no matching literal
+	at org.eclipse.collections.codegenerator.LoggingErrorListener.logError(LoggingErrorListener.java:37)
+	at org.eclipse.collections.codegenerator.LoggingErrorListener.runTimeError(LoggingErrorListener.java:49)
+	at org.stringtemplate.v4.misc.ErrorManager.runTimeError(ErrorManager.java:126)
+	at org.stringtemplate.v4.STGroup.getEmbeddedInstanceOf(STGroup.java:233)
+	at org.stringtemplate.v4.Interpreter._exec(Interpreter.java:241)
+	at org.stringtemplate.v4.Interpreter.exec(Interpreter.java:151)
+	at org.stringtemplate.v4.Interpreter.writeObject(Interpreter.java:755)
+	at org.stringtemplate.v4.Interpreter.writeObjectNoOptions(Interpreter.java:687)
+	at org.stringtemplate.v4.Interpreter._exec(Interpreter.java:291)
+	at org.stringtemplate.v4.Interpreter.exec(Interpreter.java:151)
+	at org.stringtemplate.v4.ST.write(ST.java:424)
+	at org.stringtemplate.v4.ST.render(ST.java:494)
+	at org.stringtemplate.v4.ST.render(ST.java:488)
+	at org.stringtemplate.v4.ST.render(ST.java:484)
+	at org.eclipse.collections.codegenerator.EclipseCollectionsCodeGenerator.executeTemplate(EclipseCollectionsCodeGenerator.java:182)
+	at org.eclipse.collections.codegenerator.EclipseCollectionsCodeGenerator.generateFiles(EclipseCollectionsCodeGenerator.java:126)
+	at org.eclipse.collections.codegenerator.maven.AbstractGenerateMojo.execute(AbstractGenerateMojo.java:61)
+	at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo(DefaultBuildPluginManager.java:127)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2(MojoExecutor.java:336)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute(MojoExecutor.java:324)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:220)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:181)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.access$000(MojoExecutor.java:79)
+	at org.apache.maven.lifecycle.internal.MojoExecutor$1.run(MojoExecutor.java:169)
+	at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute(DefaultMojosExecutionStrategy.java:39)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:166)
+	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:106)
+	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:74)
+	at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:56)
+	at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:121)
+	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:267)
+	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:179)
+	at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:105)
+	at org.apache.maven.cli.MavenCli.execute(MavenCli.java:1017)
+	at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:299)
+	at org.apache.maven.cli.MavenCli.main(MavenCli.java:219)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:255)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:201)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:362)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:314)
+
+	at org.eclipse.collections.codegenerator.LoggingErrorListener.logError(LoggingErrorListener.java:37)
+	at org.eclipse.collections.codegenerator.LoggingErrorListener.runTimeError(LoggingErrorListener.java:49)
+	at org.stringtemplate.v4.misc.ErrorManager.runTimeError(ErrorManager.java:126)
+	at org.stringtemplate.v4.Interpreter.exec(Interpreter.java:158)
+	at org.stringtemplate.v4.Interpreter.writeObject(Interpreter.java:755)
+	at org.stringtemplate.v4.Interpreter.writeObjectNoOptions(Interpreter.java:687)
+	at org.stringtemplate.v4.Interpreter._exec(Interpreter.java:291)
+	at org.stringtemplate.v4.Interpreter.exec(Interpreter.java:151)
+	at org.stringtemplate.v4.ST.write(ST.java:424)
+	at org.stringtemplate.v4.ST.render(ST.java:494)
+	at org.stringtemplate.v4.ST.render(ST.java:488)
+	at org.stringtemplate.v4.ST.render(ST.java:484)
+	at org.eclipse.collections.codegenerator.EclipseCollectionsCodeGenerator.executeTemplate(EclipseCollectionsCodeGenerator.java:182)
+	at org.eclipse.collections.codegenerator.EclipseCollectionsCodeGenerator.generateFiles(EclipseCollectionsCodeGenerator.java:126)
+	at org.eclipse.collections.codegenerator.maven.AbstractGenerateMojo.execute(AbstractGenerateMojo.java:61)
+	at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo(DefaultBuildPluginManager.java:127)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2(MojoExecutor.java:336)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute(MojoExecutor.java:324)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:220)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:181)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.access$000(MojoExecutor.java:79)
+	at org.apache.maven.lifecycle.internal.MojoExecutor$1.run(MojoExecutor.java:169)
+	at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute(DefaultMojosExecutionStrategy.java:39)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:166)
+	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:106)
+	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:74)
+	at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:56)
+	at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:121)
+	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:267)
+	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:179)
+	at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:105)
+	at org.apache.maven.cli.MavenCli.execute(MavenCli.java:1017)
+	at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:299)
+	at org.apache.maven.cli.MavenCli.main(MavenCli.java:219)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:255)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:201)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:362)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:314)
+
+    at org.eclipse.collections.codegenerator.LoggingErrorListener.logError (LoggingErrorListener.java:37)
+    at org.eclipse.collections.codegenerator.LoggingErrorListener.runTimeError (LoggingErrorListener.java:49)
+    at org.stringtemplate.v4.misc.ErrorManager.runTimeError (ErrorManager.java:126)
+    at org.stringtemplate.v4.Interpreter.exec (Interpreter.java:158)
+    at org.stringtemplate.v4.ST.write (ST.java:424)
+    at org.stringtemplate.v4.ST.render (ST.java:494)
+    at org.stringtemplate.v4.ST.render (ST.java:488)
+    at org.stringtemplate.v4.ST.render (ST.java:484)
+    at org.eclipse.collections.codegenerator.EclipseCollectionsCodeGenerator.executeTemplate (EclipseCollectionsCodeGenerator.java:182)
+    at org.eclipse.collections.codegenerator.EclipseCollectionsCodeGenerator.generateFiles (EclipseCollectionsCodeGenerator.java:126)
+    at org.eclipse.collections.codegenerator.maven.AbstractGenerateMojo.execute (AbstractGenerateMojo.java:61)
+    at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo (DefaultBuildPluginManager.java:127)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:336)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:324)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:220)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:181)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:79)
+    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:169)
+    at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute (DefaultMojosExecutionStrategy.java:39)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:166)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:106)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:74)
+    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)
+    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:121)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:267)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:179)
+    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1017)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)
+    at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0 (Native Method)
+    at jdk.internal.reflect.NativeMethodAccessorImpl.invoke (NativeMethodAccessorImpl.java:77)
+    at jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke (DelegatingMethodAccessorImpl.java:43)
+    at java.lang.reflect.Method.invoke (Method.java:569)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)
+03:35:28:165 [ERROR] 
+03:35:28:165 [ERROR] Re-run Maven using the -X switch to enable full debug logging.
+03:35:28:165 [ERROR] 
+03:35:28:165 [ERROR] For more information about the errors and possible solutions, please read the following articles:
+03:35:28:165 [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/PluginExecutionException
+03:35:28:165 [ERROR] 
+03:35:28:165 [ERROR] After correcting the problems, you can resume the build with the command
+03:35:28:165 [ERROR]   mvn <args> -rf :unit-tests
+build-exit=1
+{"buildExit": 1, "case": "538", "errors": 0, "failing": [], "failures": 0, "reports": 0, "revision": "3b3c55a47406ca11ece6c077b96c9564f73dfc53", "skipped": 0, "step": "parent", "tests": 0}

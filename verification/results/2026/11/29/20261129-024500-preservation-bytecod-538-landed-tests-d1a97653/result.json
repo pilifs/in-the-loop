@@ -1,0 +1,556 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261129-024500-preservation-bytecod-538-landed-tests-d1a97653",
+  "title": "538: landed-tests on the prepared inputs",
+  "status": "failed",
+  "summary": "failed: 2 failed step(s) in 1m39s, peak 2.3 GiB (estimated 1h00m, 8.0 GiB); 2 output file(s) changed",
+  "attention": [
+    "step 1 (fix) exited 1, expected 0",
+    "step 2 (parent) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/11/29/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653.json",
+    "sha256": "f05d67bdc2479482d7932ff31d2f16e5dfb5de6514c2ae6f87110fd00b0d4e81",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261129-024500-preservation-bytecod-538-landed-tests-d1a97653",
+      "title": "538: landed-tests on the prepared inputs",
+      "description": "A task of the setup preservation-bytecode (request verification/setups/preservation-bytecode/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/ce4c8ba9c42efcebdfe94f37021f85f0244add759dd0e5cc7ae9138e2e9196fa.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "preservation-bytecode"
+        ]
+      },
+      "expected": "each side runs with no network on the prepared inputs: the fix's landed tests pass at the fix, and on the parent the failures are those the task names",
+      "case": "538",
+      "batch": {
+        "id": "preservation-bytecode",
+        "row": "538-landed-tests",
+        "work": "d1a9765358e732fe9e6632e4b88cf8bddf3523aa408a370f9f6e9db1191a88fe"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/in-the-loop-preservation-and-unexamined-bytecode-brief.md, following the /run-setup skill's steps",
+        "at": "2026-11-29T02:45:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "ce4c8ba9c42efcebdfe94f37021f85f0244add759dd0e5cc7ae9138e2e9196fa"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "8G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "mkdir -p verification/setups/preservation-bytecode/out/538/landed-tests && export ITL_READINESS_OUT=\"$PWD/verification/setups/preservation-bytecode/out/538/landed-tests\" && CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/eclipse-collections.git\" CASE_FIX=4af700cda608e6817d7d17ab340b91442278cf14 CASE_PARENT=3b3c55a47406ca11ece6c077b96c9564f73dfc53 bash verification/setups/preservation-bytecode/case_task.sh 538 fix \"$ITL_READINESS_OUT\"",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "reports": [
+                "verification/setups/preservation-bytecode/out/538/landed-tests/reports/fix/**/TEST-*.xml"
+              ],
+              "min": 500
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "mkdir -p verification/setups/preservation-bytecode/out/538/landed-tests && export ITL_READINESS_OUT=\"$PWD/verification/setups/preservation-bytecode/out/538/landed-tests\" && CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/eclipse-collections.git\" CASE_FIX=4af700cda608e6817d7d17ab340b91442278cf14 CASE_PARENT=3b3c55a47406ca11ece6c077b96c9564f73dfc53 bash verification/setups/preservation-bytecode/case_task.sh 538 parent \"$ITL_READINESS_OUT\"",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "reports": [
+                "verification/setups/preservation-bytecode/out/538/landed-tests/reports/parent/**/TEST-*.xml"
+              ],
+              "min": 500,
+              "failing": [
+                "updateValue",
+                "updateValueWith",
+                "MutableMapIterable_updateValue"
+              ]
+            }
+          }
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/preservation-bytecode/out/538/landed-tests/tests-fix.json",
+        "verification/setups/preservation-bytecode/out/538/landed-tests/tests-parent.json"
+      ],
+      "supersedes": "20261129-024500-preservation-bytecod-538-landed-tests-53bfbbce"
+    }
+  },
+  "sourceCommit": "781edeec2d5c8ab59fdbb9683dd55d795a164b88",
+  "startedAt": "2026-11-29T03:33:38+00:00",
+  "finishedAt": "2026-11-29T03:35:28+00:00",
+  "wallSeconds": 110.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3448963,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 12884901888,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 8589934592,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 2515513344,
+    "wallSeconds": 99.3,
+    "cpuSeconds": 210.7,
+    "memoryOfEstimate": 0.29,
+    "durationOfEstimate": 0.03
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "mkdir -p verification/setups/preservation-bytecode/out/538/landed-tests && export ITL_READINESS_OUT=\"$PWD/verification/setups/preservation-bytecode/out/538/landed-tests\" && CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/eclipse-collections.git\" CASE_FIX=4af700cda608e6817d7d17ab340b91442278cf14 CASE_PARENT=3b3c55a47406ca11ece6c077b96c9564f73dfc53 bash verification/setups/preservation-bytecode/case_task.sh 538 fix \"$ITL_READINESS_OUT\"",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 50.55,
+      "cpuSeconds": 108.423,
+      "cpuThrottledSeconds": 0.991,
+      "peakMemoryBytes": 2515513344,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 899,
+        "bytes": 90087,
+        "sha256": "56028d8350a4fb9563337a95dbd6fc4fd1daaa59fd7258beb72100b5cd78ddaa",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "    at org.eclipse.collections.codegenerator.EclipseCollectionsCodeGenerator.executeTemplate (EclipseCollectionsCodeGenerator.java:182)",
+        "    at org.eclipse.collections.codegenerator.EclipseCollectionsCodeGenerator.generateFiles (EclipseCollectionsCodeGenerator.java:126)",
+        "    at org.eclipse.collections.codegenerator.maven.AbstractGenerateMojo.execute (AbstractGenerateMojo.java:61)",
+        "    at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo (DefaultBuildPluginManager.java:127)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:336)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:324)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:220)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:181)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:79)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:169)",
+        "    at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute (DefaultMojosExecutionStrategy.java:39)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:166)",
+        "    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:106)",
+        "    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:74)",
+        "    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)",
+        "    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:121)",
+        "    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:267)",
+        "    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:179)",
+        "    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)",
+        "    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1017)",
+        "    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)",
+        "    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)",
+        "    at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0 (Native Method)",
+        "    at jdk.internal.reflect.NativeMethodAccessorImpl.invoke (NativeMethodAccessorImpl.java:77)",
+        "    at jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke (DelegatingMethodAccessorImpl.java:43)",
+        "    at java.lang.reflect.Method.invoke (Method.java:569)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)",
+        "03:34:39:211 [ERROR] ",
+        "03:34:39:211 [ERROR] Re-run Maven using the -X switch to enable full debug logging.",
+        "03:34:39:211 [ERROR] ",
+        "03:34:39:211 [ERROR] For more information about the errors and possible solutions, please read the following articles:",
+        "03:34:39:211 [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/PluginExecutionException",
+        "03:34:39:211 [ERROR] ",
+        "03:34:39:211 [ERROR] After correcting the problems, you can resume the build with the command",
+        "03:34:39:211 [ERROR]   mvn <args> -rf :unit-tests",
+        "build-exit=1",
+        "{\"buildExit\": 1, \"case\": \"538\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"reports\": 0, \"revision\": \"4af700cda608e6817d7d17ab340b91442278cf14\", \"skipped\": 0, \"step\": \"fix\", \"tests\": 0}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "mkdir -p verification/setups/preservation-bytecode/out/538/landed-tests && export ITL_READINESS_OUT=\"$PWD/verification/setups/preservation-bytecode/out/538/landed-tests\" && CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/eclipse-collections.git\" CASE_FIX=4af700cda608e6817d7d17ab340b91442278cf14 CASE_PARENT=3b3c55a47406ca11ece6c077b96c9564f73dfc53 bash verification/setups/preservation-bytecode/case_task.sh 538 parent \"$ITL_READINESS_OUT\"",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 48.73,
+      "cpuSeconds": 102.237,
+      "cpuThrottledSeconds": 0.651,
+      "peakMemoryBytes": 2486046720,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 904,
+        "bytes": 90799,
+        "sha256": "a57b0339f903ab8d599ee298ff41ffaadc5414afebf6034f081363207dd124a9",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "    at org.eclipse.collections.codegenerator.EclipseCollectionsCodeGenerator.executeTemplate (EclipseCollectionsCodeGenerator.java:182)",
+        "    at org.eclipse.collections.codegenerator.EclipseCollectionsCodeGenerator.generateFiles (EclipseCollectionsCodeGenerator.java:126)",
+        "    at org.eclipse.collections.codegenerator.maven.AbstractGenerateMojo.execute (AbstractGenerateMojo.java:61)",
+        "    at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo (DefaultBuildPluginManager.java:127)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:336)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:324)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:220)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:181)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:79)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:169)",
+        "    at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute (DefaultMojosExecutionStrategy.java:39)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:166)",
+        "    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:106)",
+        "    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:74)",
+        "    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)",
+        "    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:121)",
+        "    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:267)",
+        "    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:179)",
+        "    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)",
+        "    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1017)",
+        "    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)",
+        "    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)",
+        "    at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0 (Native Method)",
+        "    at jdk.internal.reflect.NativeMethodAccessorImpl.invoke (NativeMethodAccessorImpl.java:77)",
+        "    at jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke (DelegatingMethodAccessorImpl.java:43)",
+        "    at java.lang.reflect.Method.invoke (Method.java:569)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)",
+        "03:35:28:165 [ERROR] ",
+        "03:35:28:165 [ERROR] Re-run Maven using the -X switch to enable full debug logging.",
+        "03:35:28:165 [ERROR] ",
+        "03:35:28:165 [ERROR] For more information about the errors and possible solutions, please read the following articles:",
+        "03:35:28:165 [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/PluginExecutionException",
+        "03:35:28:165 [ERROR] ",
+        "03:35:28:165 [ERROR] After correcting the problems, you can resume the build with the command",
+        "03:35:28:165 [ERROR]   mvn <args> -rf :unit-tests",
+        "build-exit=1",
+        "{\"buildExit\": 1, \"case\": \"538\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"reports\": 0, \"revision\": \"3b3c55a47406ca11ece6c077b96c9564f73dfc53\", \"skipped\": 0, \"step\": \"parent\", \"tests\": 0}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/preservation-bytecode/out/538/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 186,
+      "sha256": "472eef2b8363ec2b976b7a5605d535f7f9875b81aa53718aa761e02ec87ebe13",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/preservation-bytecode/out/538/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 189,
+      "sha256": "41f533fa5eaed85c3ced68c3af43b8485772537502be68cd1d764dec808659db",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-11-29T03:35:45+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/setups/preservation-bytecode/out/538/landed-tests/tests-fix.json",
+      "verification/setups/preservation-bytecode/out/538/landed-tests/tests-parent.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "e07d3ac6c9776ca06e2ef73fb0611d918dddb3f7eca6c82d9e68d14a322bde7c"
+  },
+  "attempt": {
+    "id": "20261129-024500-preservation-bytecod-538-landed-tests-d1a97653.001.da3157",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "ce4c8ba9c42efcebdfe94f37021f85f0244add759dd0e5cc7ae9138e2e9196fa",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/readiness/ce4c8ba9c42efceb",
+      "env": "PRESERVATION_BASE",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/readiness/ce4c8ba9c42efceb/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/readiness/ce4c8ba9c42efceb/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/readiness/ce4c8ba9c42efceb/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-11-29T03:33:32+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/eclipse-collections.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+          "verified": true,
+          "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7",
+          "files": 407,
+          "bytes": 205694412
+        },
+        {
+          "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+          "verified": true,
+          "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
+          "files": 488,
+          "bytes": 325799546
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261129-032330-resolve-ce4c8ba9c42e-538-eclipse-collect",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 10.0,
+  "declared": [
+    {
+      "path": "verification/setups/preservation-bytecode/out/538/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261129-024500-preservation-bytecod-538-landed-tests-d1a97653.001.da3157"
+    },
+    {
+      "path": "verification/setups/preservation-bytecode/out/538/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261129-024500-preservation-bytecod-538-landed-tests-d1a97653.001.da3157"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "fix",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      },
+      {
+        "kind": "step",
+        "step": 2,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2918.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 110.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 10.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 99.3,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 210.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 99.2
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261129T033528Z-752575dbd3a0a0c8",
+      "outputs": "20261129T033528Z-7754680eeb73a9ea",
+      "diff": "20261129T033528Z-796348aa1cf3d71d",
+      "workdir": "20261129T033533Z-474406d3afa76502"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-d1a97653/001-da3157/work"
+}
