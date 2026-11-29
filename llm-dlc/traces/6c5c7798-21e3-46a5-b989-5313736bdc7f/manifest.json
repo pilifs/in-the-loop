@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-11-29T06:14:27.458Z",
-  "duration_seconds": 1169221,
+  "ended": "2026-11-29T14:20:40.852Z",
+  "duration_seconds": 1198394,
   "stats": {
     "turns": 2023,
-    "api_calls": 8499,
-    "tool_calls": 7409,
+    "api_calls": 8506,
+    "tool_calls": 7418,
     "tool_errors": 79,
     "compactions": 19,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 21204,
-      "output_tokens": 3360742,
-      "cache_read_input_tokens": 2710544738,
-      "cache_creation_input_tokens": 11017383
+      "input_tokens": 21220,
+      "output_tokens": 3364816,
+      "cache_read_input_tokens": 2713958491,
+      "cache_creation_input_tokens": 11561819
     }
   },
   "tools": {
-    "Bash": 7101,
-    "SendMessage": 143,
+    "Bash": 7109,
+    "SendMessage": 144,
     "Edit": 44,
     "ToolSearch": 28,
     "Write": 24,
@@ -354,24 +354,24 @@
     {
       "index": 19,
       "started": "2026-11-27T20:35:39.144Z",
-      "ended": "2026-11-29T06:14:27.458Z",
+      "ended": "2026-11-29T14:20:40.852Z",
       "turns": 152,
-      "api_calls": 693,
+      "api_calls": 700,
       "usage": {
-        "input_tokens": 1730,
-        "output_tokens": 207679,
-        "cache_read_input_tokens": 216530725,
-        "cache_creation_input_tokens": 828249
+        "input_tokens": 1746,
+        "output_tokens": 211753,
+        "cache_read_input_tokens": 219944478,
+        "cache_creation_input_tokens": 1372685
       },
-      "peak_context_tokens": 562081
+      "peak_context_tokens": 567946
     }
   ],
   "log": {
-    "sha256": "51753d13847f2bb3878e56fb3ca335a72359b9de8268d78653c747747a527486",
-    "bytes": 126422886,
-    "lines": 74908,
-    "gzip_bytes": 19329262,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/51753d13847f2bb3878e56fb3ca335a72359b9de8268d78653c747747a527486.jsonl.gz"
+    "sha256": "a5ce097fb6094c05785306d1425abfb2d28cf2cf072f1cec4932bcb6dbfa9953",
+    "bytes": 126529345,
+    "lines": 74974,
+    "gzip_bytes": 19346853,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/a5ce097fb6094c05785306d1425abfb2d28cf2cf072f1cec4932bcb6dbfa9953.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -19441,67 +19441,75 @@
     },
     {
       "change_id": "kovquwpukswynsqzvrxzmouvllnspzws",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d2655b2759e063375728e47b850053ad844dce17",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
       "log_sha256": "c7772bb5237b418a33f5d28462821a786485fa6a3cdd603ffaad7fd40c904bc8"
     },
     {
       "change_id": "xoxnuyuwqntvvklvsqmyzvtrnwkqtqww",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b334ef31ba32f3ebb3a01e29b4636caaf9081625",
+      "immutable": true,
       "summary": "Allow list: agent proposed d60b976d, d7035de1, d728570e, a8b5fb84, 9580510f, ceb12aa1, 7bd180eb, 685e7e20 and 9 more",
       "body": "agent proposed 17 value(s) with sync.py allow propose; the command committed the proposal itself. A proposal waives nothing until a person approves it.\n\nd60b976d  auth-header  coo…); (64 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\nd7035de1  auth-header  coo…); (53 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\nd728570e  auth-header  coo…); (55 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\na8b5fb84  auth-header  coo…); (53 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\n9580510f  auth-header  coo…); (64 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\nceb12aa1  auth-header  coo…); (60 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\n7bd180eb  auth-header  coo…); (85 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\n685e7e20  auth-header  coo…e) (34 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\ncf874841  auth-header  coo…); (61 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\n30e7ebec  auth-header  coo…); (54 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\na430ea08  auth-header  coo…); (63 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\nb5972f5b  auth-header  coo…); (59 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\neb5def05  auth-header  coo…); (57 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\nacac86f1  auth-header  coo…er (97 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\na17ec195  auth-header  coo…e) (518 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\n47529bce  auth-header  coo…r) (147 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\n685113db  auth-header  coo…(\\ (548 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.",
       "log_sha256": "c257ee7dcab69e2d2f58ee771a13d905ac85934af6131b37973154bf3bc9a5f4"
     },
     {
       "change_id": "lqlkxnyvrxzxrzvpswxulnomysvkstvt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3b4d17ebc8ba2daf7f9f3a3acb43224f528170e8",
+      "immutable": true,
       "summary": "Allow list: agent proposed 45c332ce, 4699c553, 4b9a637a, 1831d958, cc97181a",
       "body": "agent proposed 5 value(s) with sync.py allow propose; the command committed the proposal itself. A proposal waives nothing until a person approves it.\n\n45c332ce  long-token  sho…ed (70 chars): False positive: JUnit test method names in Spring Boot source code read by the Codex session of the overnight T01-T10 brief generation. Shown masked, the match is a long camel-case name followed by '() {' and '.run((context) ->' (review show 45c332ce), the shouldXWhenYIsConfigured naming of Spring Boot's tests; the long-token rule takes the long identifier for a token. The watcher read them masked only.\n4699c553  long-token  sho…ed (59 chars): False positive: JUnit test method names in Spring Boot source code read by the Codex session of the overnight T01-T10 brief generation. Shown masked, the match is a long camel-case name followed by '() {' and '.run((context) ->' (review show 45c332ce), the shouldXWhenYIsConfigured naming of Spring Boot's tests; the long-token rule takes the long identifier for a token. The watcher read them masked only.\n4b9a637a  long-token  sho…ed (67 chars): False positive: JUnit test method names in Spring Boot source code read by the Codex session of the overnight T01-T10 brief generation. Shown masked, the match is a long camel-case name followed by '() {' and '.run((context) ->' (review show 45c332ce), the shouldXWhenYIsConfigured naming of Spring Boot's tests; the long-token rule takes the long identifier for a token. The watcher read them masked only.\n1831d958  long-token  sho…lt (46 chars): False positive: JUnit test method names in Spring Boot source code read by the Codex session of the overnight T01-T10 brief generation. Shown masked, the match is a long camel-case name followed by '() {' and '.run((context) ->' (review show 45c332ce), the shouldXWhenYIsConfigured naming of Spring Boot's tests; the long-token rule takes the long identifier for a token. The watcher read them masked only.\ncc97181a  long-token  sho…ed (52 chars): False positive: JUnit test method names in Spring Boot source code read by the Codex session of the overnight T01-T10 brief generation. Shown masked, the match is a long camel-case name followed by '() {' and '.run((context) ->' (review show 45c332ce), the shouldXWhenYIsConfigured naming of Spring Boot's tests; the long-token rule takes the long identifier for a token. The watcher read them masked only.",
       "log_sha256": "fb10db51d642dfb59dba98f07b3adddb339d2f9ff160cbad654d1dcd1abef7f0"
     },
     {
       "change_id": "oxsstrvtyxlvkxwupymokpormrwksnkx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b786ea33d439b8d9fa3b29d4962ab2ff1c17dd2e",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261129-063000-spring-boot-t01-t10-pin-07b807ed: failed: 1 failed step(s) in 1.6s, peak 493.5 MiB (estimated 30m00s, 2.0 GiB); 1 output file(s) changed Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "5e87a68c1c87c6312b9de63aa5b462d6827bc645d0bb9750cdd86ddb9c83b1d7"
     },
     {
       "change_id": "snwpqsvxznpupxyouyvlrmpsplswssll",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "122980d0bc7110f5a81234e87e145893839381a5",
+      "immutable": true,
       "summary": "VF-087: the T01-T10 brief can't be pinned without GitHub as a source, and the queue holds",
       "body": "The setup of spring-boot-merged-pr-links-t01-t10-brief wrote its request (nkzlzlzu) and its pin job was blocked on 26 entries: none of the 20 pinned Spring Boot commits is on this machine in full (the usual mirror is shallow; another clone is partial), and fetching them needs https://github.com/spring-projects/spring-boot.git, which is not an allowed source. Allowing it is the user's. The watcher stopped the setup (D001), held the queue before the brief's domain run, and records what to do after the decision.",
       "log_sha256": "0a2c03b39a064c883afba6104f7a847c659876238ee892705f7b36178f862080"
     },
     {
       "change_id": "vlkzuvwrsruoptynzztvmpyqstmvmvvk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9944b5d2602ddcbff4fc2a96c3930f6913da32d7",
+      "immutable": true,
       "summary": "Record the watcher's stop of the T01-T10 brief's setup",
       "body": "The watcher stopped spring-boot-merged-pr-links-t01-t10-brief-setup (D001): its pin needs GitHub as a source, which is the user's to allow (VF-087).",
       "log_sha256": "51753d13847f2bb3878e56fb3ca335a72359b9de8268d78653c747747a527486"
     },
     {
       "change_id": "nkzlzlzuyqmsnkqntsozzyzmwlysnlks",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "742d6918e05dc17c0d948329ef3dd080d63479f0",
+      "immutable": true,
       "summary": "Request the setup of the Spring Boot T01-T10 brief and pin its inputs (verification pending)",
       "body": "One setup request (verification/setups/spring-boot-t01-t10/request.json) for the ten cases of llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md: both pins of each merged pull request, five JDKs, and one landed-tests task a case at the level tests-run (jar projects built, the merge's changed test classes run at the fix and at the parent, and laid over the parent by the case's own job). Resolution goes through a Gradle door to the S batch's full mirror on this machine first, then Central, the plugin portal and repo.spring.io. The pin job spring-boot-t01-t10-pin is submitted. None of the 20 commits is in the machine's Spring Boot mirror (it is shallow; a partial clone elsewhere lacks the trees), so the pin asks github.com, which is not an allowed source: allowing it is the user's. The page llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief-setup.md says what was asked and found. Verified with setup.py check (no problems).",
       "log_sha256": "51753d13847f2bb3878e56fb3ca335a72359b9de8268d78653c747747a527486"
     },
     {
       "change_id": "xklumxrtxxqpovqmslnpsrrwnwttyqvo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b310169cc79a66e39525553b19e372643a4f707f",
+      "immutable": true,
       "summary": "Merge the single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup into the line",
       "body": "The single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup (session 3c31f380-f285-48c4-857c-a3512aac5263) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "51753d13847f2bb3878e56fb3ca335a72359b9de8268d78653c747747a527486"
+    },
+    {
+      "change_id": "rkwtnloszwqyzuqppqkxpxspxnwmwnnw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Resume the brief queue: GitHub's spring-projects is now an allowed source",
+      "body": "The user allowed https://github.com/spring-projects/ as a source at 14:19 UTC (VF-087), so the queue's hold before the T01-T10 brief ends and its setup run continues from its committed request (nkzlzlzu), whose pin can now fetch the 20 Spring Boot commits.",
+      "log_sha256": "a5ce097fb6094c05785306d1425abfb2d28cf2cf072f1cec4932bcb6dbfa9953"
     }
   ],
   "logs": {
@@ -24165,6 +24173,12 @@
       "bytes": 119080735,
       "lines": 69583,
       "gzip_bytes": 18327644,
+      "url": null
+    },
+    "a5ce097fb6094c05785306d1425abfb2d28cf2cf072f1cec4932bcb6dbfa9953": {
+      "bytes": 126529345,
+      "lines": 74974,
+      "gzip_bytes": 19346853,
       "url": null
     },
     "a5f1c89a112534151f972e0b04678d91eb9048b36c41ae60a72b83587aa43a8f": {

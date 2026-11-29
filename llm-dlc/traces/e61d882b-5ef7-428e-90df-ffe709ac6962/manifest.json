@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-11-29T05:53:54.046Z",
-  "duration_seconds": 1012571,
+  "ended": "2026-11-29T14:20:09.463Z",
+  "duration_seconds": 1042946,
   "stats": {
-    "turns": 383,
-    "api_calls": 3763,
-    "tool_calls": 3297,
+    "turns": 385,
+    "api_calls": 3823,
+    "tool_calls": 3340,
     "tool_errors": 30,
     "compactions": 12,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 108415,
-      "output_tokens": 2373426,
-      "cache_read_input_tokens": 1265162217,
-      "cache_creation_input_tokens": 7957836
+      "input_tokens": 108571,
+      "output_tokens": 2392325,
+      "cache_read_input_tokens": 1296955142,
+      "cache_creation_input_tokens": 7994973
     }
   },
   "tools": {
-    "Bash": 2919,
-    "SendMessage": 127,
+    "Bash": 2961,
+    "SendMessage": 128,
     "Edit": 83,
     "Read": 59,
     "Write": 44,
@@ -288,24 +288,24 @@
     {
       "index": 12,
       "started": "2026-11-28T14:42:05.996Z",
-      "ended": "2026-11-29T05:53:54.046Z",
-      "turns": 29,
-      "api_calls": 367,
+      "ended": "2026-11-29T14:20:09.463Z",
+      "turns": 31,
+      "api_calls": 427,
       "usage": {
-        "input_tokens": 872,
-        "output_tokens": 207180,
-        "cache_read_input_tokens": 118493005,
-        "cache_creation_input_tokens": 481225
+        "input_tokens": 1028,
+        "output_tokens": 226079,
+        "cache_read_input_tokens": 150285930,
+        "cache_creation_input_tokens": 518362
       },
-      "peak_context_tokens": 511008
+      "peak_context_tokens": 548145
     }
   ],
   "log": {
-    "sha256": "acebd0a0549bead20fdbcfce1c7da1a696cb95de1a5d9f069be7d2976705d872",
-    "bytes": 63597172,
-    "lines": 31023,
-    "gzip_bytes": 10609511,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/acebd0a0549bead20fdbcfce1c7da1a696cb95de1a5d9f069be7d2976705d872.jsonl.gz"
+    "sha256": "5ee5c2d5365bfdccd1671a8a654d20a06944dfa1d103a1cd7385da6bd81c4727",
+    "bytes": 64156313,
+    "lines": 31457,
+    "gzip_bytes": 10665947,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/5ee5c2d5365bfdccd1671a8a654d20a06944dfa1d103a1cd7385da6bd81c4727.jsonl.gz"
   },
   "subagents": [
     {
@@ -17133,11 +17133,19 @@
     },
     {
       "change_id": "kovquwpukswynsqzvrxzmouvllnspzws",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d2655b2759e063375728e47b850053ad844dce17",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
       "log_sha256": "acebd0a0549bead20fdbcfce1c7da1a696cb95de1a5d9f069be7d2976705d872"
+    },
+    {
+      "change_id": "rkwtnloszwqyzuqppqkxpxspxnwmwnnw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Resume the brief queue: GitHub's spring-projects is now an allowed source",
+      "body": "The user allowed https://github.com/spring-projects/ as a source at 14:19 UTC (VF-087), so the queue's hold before the T01-T10 brief ends and its setup run continues from its committed request (nkzlzlzu), whose pin can now fetch the 20 Spring Boot commits.",
+      "log_sha256": "5ee5c2d5365bfdccd1671a8a654d20a06944dfa1d103a1cd7385da6bd81c4727"
     }
   ],
   "logs": {
@@ -18016,6 +18024,12 @@
       "lines": 8153,
       "gzip_bytes": 3897467,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/5ec5671335d5ad3fdce93a1437c66db2de43c2c733871b73b0d84fe25b1ef24d.jsonl.gz"
+    },
+    "5ee5c2d5365bfdccd1671a8a654d20a06944dfa1d103a1cd7385da6bd81c4727": {
+      "bytes": 64156313,
+      "lines": 31457,
+      "gzip_bytes": 10665947,
+      "url": null
     },
     "5f74fdd9169302f86bffe9769784bff4a78fb537f3ae17cd06acc40ec5944e5f": {
       "bytes": 37187285,
