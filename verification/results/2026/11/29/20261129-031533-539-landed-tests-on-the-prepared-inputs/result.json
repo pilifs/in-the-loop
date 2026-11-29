@@ -1,0 +1,499 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261129-031533-539-landed-tests-on-the-prepared-inputs",
+  "title": "539: landed-tests on the prepared inputs",
+  "status": "failed",
+  "summary": "failed: 1 failed, 1 skipped step(s) in 35.1s, peak 1.1 GiB (estimated 20m00s, 4.0 GiB); 1 output file(s) changed; not fulfilled: 33 test(s) executed, and the step promised at least 60 (read from log: maven surefire) (and 2 more)",
+  "attention": [
+    "declared output verification/setups/preservation-bytecode/out/539/landed-tests/tests-parent.json was not produced",
+    "step 1 (fix) exited as expected and did not keep what it promised: 33 test(s) executed, and the step promised at least 60 (read from log: maven surefire); the step names tests it expects to fail, and only a report names the tests that did: give `reports`",
+    "required output verification/setups/preservation-bytecode/out/539/landed-tests/tests-parent.json is not there (never-reached): the job is not fulfilled without it"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/11/29/20261129-031533-539-landed-tests-on-the-prepared-inputs.json",
+    "sha256": "2b4005651f267f23924ad7d80e1d005f034e0f7e2abcbc61ed42efbfec7101dd",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261129-031533-539-landed-tests-on-the-prepared-inputs",
+      "title": "539: landed-tests on the prepared inputs",
+      "description": "A task of the setup preservation-bytecode (request verification/setups/preservation-bytecode/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/d9150ed9847a326281d40c67c39ce8ed1818a203af5c2e927cad841ddd11d1f2.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "preservation-bytecode"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "539",
+      "batch": {
+        "id": "preservation-bytecode",
+        "row": "539-landed-tests",
+        "work": "443eaccc3fd6c1ee94789f4aaf3cebf1a5f8e1ad44ccb6f6f7da0ad6edc92b5c"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/in-the-loop-preservation-and-unexamined-bytecode-brief.md, following the /run-setup skill's steps",
+        "at": "2026-11-29T03:15:33+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
+      },
+      "needs": [
+        {
+          "readiness": "d9150ed9847a326281d40c67c39ce8ed1818a203af5c2e927cad841ddd11d1f2"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "4G",
+        "duration": "20m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "mkdir -p verification/setups/preservation-bytecode/out/539/landed-tests && export ITL_READINESS_OUT=\"$PWD/verification/setups/preservation-bytecode/out/539/landed-tests\" && CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" CASE_FIX=ca83f8699e10403be6987b92fb1a877743df8262 CASE_PARENT=dad2ff61e516a601da8179708959263e38af8d68 bash verification/setups/preservation-bytecode/case_task.sh 539 fix \"$ITL_READINESS_OUT\"",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "reports": [
+                "reports/**/TEST-*.xml"
+              ],
+              "min": 60,
+              "failing": [
+                "testFailedUniqueAddDoesNotPolluteDecoratedCollection"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "mkdir -p verification/setups/preservation-bytecode/out/539/landed-tests && export ITL_READINESS_OUT=\"$PWD/verification/setups/preservation-bytecode/out/539/landed-tests\" && CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" CASE_FIX=ca83f8699e10403be6987b92fb1a877743df8262 CASE_PARENT=dad2ff61e516a601da8179708959263e38af8d68 bash verification/setups/preservation-bytecode/case_task.sh 539 parent \"$ITL_READINESS_OUT\"",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "reports": [
+                "reports/**/TEST-*.xml"
+              ],
+              "min": 60,
+              "failing": [
+                "testFailedUniqueAddDoesNotPolluteDecoratedCollection"
+              ]
+            }
+          }
+        }
+      ],
+      "outputs": [
+        "verification/setups/preservation-bytecode/out/539/landed-tests/tests-fix.json",
+        "verification/setups/preservation-bytecode/out/539/landed-tests/tests-parent.json"
+      ],
+      "supersedes": "20261129-024500-preservation-bytecod-539-landed-tests-443eaccc",
+      "source": {
+        "revision": "d0822b55214c"
+      }
+    }
+  },
+  "sourceCommit": "d0822b55214ca30efcf349e100eb69e193163fba",
+  "startedAt": "2026-11-29T03:15:59+00:00",
+  "finishedAt": "2026-11-29T03:16:50+00:00",
+  "wallSeconds": 51.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3295890,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 4800.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1200.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1136361472,
+    "wallSeconds": 35.1,
+    "cpuSeconds": 39.8,
+    "memoryOfEstimate": 0.26,
+    "durationOfEstimate": 0.03
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "mkdir -p verification/setups/preservation-bytecode/out/539/landed-tests && export ITL_READINESS_OUT=\"$PWD/verification/setups/preservation-bytecode/out/539/landed-tests\" && CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" CASE_FIX=ca83f8699e10403be6987b92fb1a877743df8262 CASE_PARENT=dad2ff61e516a601da8179708959263e38af8d68 bash verification/setups/preservation-bytecode/case_task.sh 539 fix \"$ITL_READINESS_OUT\"",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 35.135,
+      "cpuSeconds": 39.845,
+      "cpuThrottledSeconds": 5.637,
+      "peakMemoryBytes": 1136361472,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 1687,
+        "bytes": 234991,
+        "sha256": "339af0021f1075a83fab6bc94b1e4d98b3a47a1fab56731055009a479ad599e1",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Downloaded from itl-readiness-door: http://127.0.0.1:18480/org/apache/maven/surefire/surefire-junit-platform/3.5.6/surefire-junit-platform-3.5.6.pom (5.2 kB at 115 kB/s)",
+        "[INFO] Downloading from itl-readiness-door: http://127.0.0.1:18480/org/apache/maven/surefire/surefire-providers/3.5.6/surefire-providers-3.5.6.pom",
+        "[INFO] Downloaded from itl-readiness-door: http://127.0.0.1:18480/org/apache/maven/surefire/surefire-providers/3.5.6/surefire-providers-3.5.6.pom (2.5 kB at 29 kB/s)",
+        "[INFO] Downloading from itl-readiness-door: http://127.0.0.1:18480/org/apache/maven/surefire/common-java5/3.5.6/common-java5-3.5.6.pom",
+        "[INFO] Downloading from itl-readiness-door: http://127.0.0.1:18480/org/junit/platform/junit-platform-engine/1.12.2/junit-platform-engine-1.12.2.pom",
+        "[INFO] Downloading from itl-readiness-door: http://127.0.0.1:18480/org/junit/platform/junit-platform-launcher/1.12.2/junit-platform-launcher-1.12.2.pom",
+        "[INFO] Downloaded from itl-readiness-door: http://127.0.0.1:18480/org/junit/platform/junit-platform-engine/1.12.2/junit-platform-engine-1.12.2.pom (3.2 kB at 73 kB/s)",
+        "[INFO] Downloaded from itl-readiness-door: http://127.0.0.1:18480/org/junit/platform/junit-platform-launcher/1.12.2/junit-platform-launcher-1.12.2.pom (3.0 kB at 69 kB/s)",
+        "[INFO] Downloaded from itl-readiness-door: http://127.0.0.1:18480/org/apache/maven/surefire/common-java5/3.5.6/common-java5-3.5.6.pom (3.1 kB at 35 kB/s)",
+        "[INFO] Downloading from itl-readiness-door: http://127.0.0.1:18480/org/junit/platform/junit-platform-commons/1.12.2/junit-platform-commons-1.12.2.pom",
+        "[INFO] Downloaded from itl-readiness-door: http://127.0.0.1:18480/org/junit/platform/junit-platform-commons/1.12.2/junit-platform-commons-1.12.2.pom (2.8 kB at 33 kB/s)",
+        "[INFO] Downloading from itl-readiness-door: http://127.0.0.1:18480/org/apache/maven/surefire/surefire-junit-platform/3.5.6/surefire-junit-platform-3.5.6.jar",
+        "[INFO] Downloaded from itl-readiness-door: http://127.0.0.1:18480/org/apache/maven/surefire/surefire-junit-platform/3.5.6/surefire-junit-platform-3.5.6.jar (35 kB at 412 kB/s)",
+        "[INFO] Downloading from itl-readiness-door: http://127.0.0.1:18480/org/apache/maven/surefire/common-java5/3.5.6/common-java5-3.5.6.jar",
+        "[INFO] Downloading from itl-readiness-door: http://127.0.0.1:18480/org/junit/platform/junit-platform-engine/1.12.2/junit-platform-engine-1.12.2.jar",
+        "[INFO] Downloading from itl-readiness-door: http://127.0.0.1:18480/org/junit/platform/junit-platform-launcher/1.12.2/junit-platform-launcher-1.12.2.jar",
+        "[INFO] Downloading from itl-readiness-door: http://127.0.0.1:18480/org/junit/platform/junit-platform-commons/1.12.2/junit-platform-commons-1.12.2.jar",
+        "[INFO] Downloaded from itl-readiness-door: http://127.0.0.1:18480/org/junit/platform/junit-platform-launcher/1.12.2/junit-platform-launcher-1.12.2.jar (208 kB at 4.5 MB/s)",
+        "[INFO] Downloaded from itl-readiness-door: http://127.0.0.1:18480/org/junit/platform/junit-platform-commons/1.12.2/junit-platform-commons-1.12.2.jar (152 kB at 3.3 MB/s)",
+        "[INFO] Downloaded from itl-readiness-door: http://127.0.0.1:18480/org/junit/platform/junit-platform-engine/1.12.2/junit-platform-engine-1.12.2.jar (256 kB at 5.4 MB/s)",
+        "[INFO] Downloaded from itl-readiness-door: http://127.0.0.1:18480/org/apache/maven/surefire/common-java5/3.5.6/common-java5-3.5.6.jar (18 kB at 210 kB/s)",
+        "[INFO] ",
+        "[INFO] -------------------------------------------------------",
+        "[INFO]  T E S T S",
+        "[INFO] -------------------------------------------------------",
+        "[INFO] Running org.apache.commons.collections4.collection.IndexedCollectionTest",
+        "[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.184 s -- in org.apache.commons.collections4.collection.IndexedCollectionTest",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  33.593 s",
+        "[INFO] Finished at: 2026-11-29T03:16:49Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"539\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"reports\": 1, \"revision\": \"ca83f8699e10403be6987b92fb1a877743df8262\", \"skipped\": 0, \"step\": \"fix\", \"tests\": 33}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "log: maven surefire",
+          "runs": 1,
+          "suites": [],
+          "executed": 33,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 60,
+            "failing": [
+              "testFailedUniqueAddDoesNotPolluteDecoratedCollection"
+            ]
+          },
+          "unmet": [
+            "33 test(s) executed, and the step promised at least 60 (read from log: maven surefire)",
+            "the step names tests it expects to fail, and only a report names the tests that did: give `reports`"
+          ]
+        }
+      ],
+      "unmet": [
+        "33 test(s) executed, and the step promised at least 60 (read from log: maven surefire)",
+        "the step names tests it expects to fail, and only a report names the tests that did: give `reports`"
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "mkdir -p verification/setups/preservation-bytecode/out/539/landed-tests && export ITL_READINESS_OUT=\"$PWD/verification/setups/preservation-bytecode/out/539/landed-tests\" && CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" CASE_FIX=ca83f8699e10403be6987b92fb1a877743df8262 CASE_PARENT=dad2ff61e516a601da8179708959263e38af8d68 bash verification/setups/preservation-bytecode/case_task.sh 539 parent \"$ITL_READINESS_OUT\"",
+      "cwd": ".",
+      "status": "skipped",
+      "why": "an earlier step failed"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/preservation-bytecode/out/539/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 187,
+      "sha256": "7f8bd0b97ffc047d6f66a7cc75d0da548f17366be7571ca811e38d70b7c922af",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-11-29T03:18:07+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/setups/preservation-bytecode/out/539/landed-tests/tests-fix.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "4f78657281a948371a0acee720fe56dd6cd2acd4f87a79fa426d03e20e8a2101"
+  },
+  "attempt": {
+    "id": "20261129-031533-539-landed-tests-on-the-prepared-inputs.001.2acc3a",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-031533-539-landed-tests-on-the-prepared-inputs/001-2acc3a",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "d9150ed9847a326281d40c67c39ce8ed1818a203af5c2e927cad841ddd11d1f2",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-031533-539-landed-tests-on-the-prepared-inputs/001-2acc3a/readiness/d9150ed9847a3262",
+      "env": "PRESERVATION_BASE",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-031533-539-landed-tests-on-the-prepared-inputs/001-2acc3a/readiness/d9150ed9847a3262/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-031533-539-landed-tests-on-the-prepared-inputs/001-2acc3a/readiness/d9150ed9847a3262/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-031533-539-landed-tests-on-the-prepared-inputs/001-2acc3a/readiness/d9150ed9847a3262/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "cc78e451652404ff485ecf95d937acb79e92d41fda67e0c4e4cac888da2ea665",
+      "receiptAt": "2026-11-29T03:12:56+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-collections.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+          "verified": true,
+          "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7",
+          "files": 407,
+          "bytes": 205694412
+        },
+        {
+          "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+          "verified": true,
+          "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
+          "files": 488,
+          "bytes": 325799546
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261129-031025-resolve-d9150ed9847a-539-commons-collect",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 14.8,
+  "declared": [
+    {
+      "path": "verification/setups/preservation-bytecode/out/539/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261129-031533-539-landed-tests-on-the-prepared-inputs.001.2acc3a"
+    },
+    {
+      "path": "verification/setups/preservation-bytecode/out/539/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "never-reached",
+      "files": {},
+      "producer": "20261129-031533-539-landed-tests-on-the-prepared-inputs.001.2acc3a"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 1
+    },
+    "skipped": [
+      {
+        "step": 2,
+        "why": "an earlier step failed"
+      }
+    ],
+    "stopped": {
+      "step": 1,
+      "name": "fix",
+      "reason": "unmet-promise",
+      "exitCode": 0
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "promise",
+        "step": 1,
+        "why": "33 test(s) executed, and the step promised at least 60 (read from log: maven surefire)"
+      },
+      {
+        "kind": "promise",
+        "step": 1,
+        "why": "the step names tests it expects to fail, and only a report names the tests that did: give `reports`"
+      },
+      {
+        "kind": "skipped",
+        "steps": [
+          2
+        ],
+        "why": "an earlier step failed"
+      },
+      {
+        "kind": "output",
+        "path": "verification/setups/preservation-bytecode/out/539/landed-tests/tests-parent.json",
+        "state": "never-reached",
+        "why": "required output verification/setups/preservation-bytecode/out/539/landed-tests/tests-parent.json is not there (never-reached)"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 26.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 51.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 14.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 35.1,
+      "state": "partial",
+      "ran": 1,
+      "planned": 2
+    },
+    "cpuSeconds": 39.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 35.1
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261129T031650Z-037707e190d26ada",
+      "outputs": "20261129T031650Z-05987071ad9e34bf",
+      "diff": "20261129T031650Z-0762866c0981d62d",
+      "workdir": "20261129T031655Z-332764138b0bb062"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-031533-539-landed-tests-on-the-prepared-inputs/001-2acc3a/work"
+}
