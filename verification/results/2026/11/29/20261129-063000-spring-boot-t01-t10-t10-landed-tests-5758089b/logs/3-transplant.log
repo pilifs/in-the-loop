@@ -1,0 +1,173 @@
+transplanted build-plugin/spring-boot-gradle-plugin/src/test/java/org/springframework/boot/gradle/docs/PackagingDocumentationTests.java
+transplanted build-plugin/spring-boot-gradle-plugin/src/test/java/org/springframework/boot/gradle/tasks/bundling/BootBuildImageTests.java
+transplanted build-plugin/spring-boot-maven-plugin/src/test/java/org/springframework/boot/maven/ImageTests.java
+transplanted buildpack/spring-boot-buildpack-platform/src/test/java/org/springframework/boot/buildpack/platform/build/BuildRequestTests.java
+transplanted buildpack/spring-boot-buildpack-platform/src/test/java/org/springframework/boot/buildpack/platform/build/LifecycleTests.java
+transplanted buildpack/spring-boot-buildpack-platform/src/test/java/org/springframework/boot/buildpack/platform/build/PhaseTests.java
+transplanted buildpack/spring-boot-buildpack-platform/src/test/resources/org/springframework/boot/buildpack/platform/build/lifecycle-analyzer-image-cache.json
+transplanted buildpack/spring-boot-buildpack-platform/src/test/resources/org/springframework/boot/buildpack/platform/build/lifecycle-creator-image-cache.json
+transplanted buildpack/spring-boot-buildpack-platform/src/test/resources/org/springframework/boot/buildpack/platform/build/lifecycle-exporter-image-cache.json
+transplanted buildpack/spring-boot-buildpack-platform/src/test/resources/org/springframework/boot/buildpack/platform/build/lifecycle-restorer-image-cache.json
+landed test build-plugin/spring-boot-gradle-plugin/src/test/java/org/springframework/boot/gradle/docs/PackagingDocumentationTests.java is left out (CASE_LEAVE_OUT): not run here
+landed test build-plugin/spring-boot-maven-plugin/src/test/java/org/springframework/boot/maven/ImageTests.java is left out (CASE_LEAVE_OUT): not run here
+case=T10 step=transplant revision=c539367ea2e7cad05519627205615d00058d07bb gradle=9.6.1 launcher=25.0.5.0+8-tem door=http://127.0.0.1:18480/ phase=offline tasks= :buildpack:spring-boot-buildpack-platform:test --tests org.springframework.boot.buildpack.platform.build.BuildRequestTests --tests org.springframework.boot.buildpack.platform.build.LifecycleTests --tests org.springframework.boot.buildpack.platform.build.PhaseTests :build-plugin:spring-boot-gradle-plugin:test --tests org.springframework.boot.gradle.tasks.bundling.BootBuildImageTests
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :plugins:cycle-detection-plugin:compileJava
+> Task :plugins:cycle-detection-plugin:pluginDescriptors
+> Task :plugins:cycle-detection-plugin:processResources
+> Task :plugins:cycle-detection-plugin:classes
+> Task :plugins:cycle-detection-plugin:jar
+
+> Task :buildSrc:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :build-plugin:spring-boot-gradle-plugin:pluginDescriptors
+> Task :build-plugin:spring-boot-gradle-plugin:processResources
+
+> Task :loader:spring-boot-loader-tools:compileJava
+/home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-t10-landed-tests-5758089b/001-d027ed/work/verification/setups/spring-boot-t01-t10/out/T10/landed-tests/.build-transplant-i0RxJp/tree/loader/spring-boot-loader-tools/src/main/java/org/springframework/boot/loader/tools/SignalUtils.java:19: warning: Signal is internal proprietary API and may be removed in a future release
+import sun.misc.Signal;
+               ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-t10-landed-tests-5758089b/001-d027ed/work/verification/setups/spring-boot-t01-t10/out/T10/landed-tests/.build-transplant-i0RxJp/tree/loader/spring-boot-loader-tools/src/main/java/org/springframework/boot/loader/tools/SignalUtils.java:29: warning: Signal is internal proprietary API and may be removed in a future release
+	private static final Signal SIG_INT = new Signal("INT");
+	                     ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-t10-landed-tests-5758089b/001-d027ed/work/verification/setups/spring-boot-t01-t10/out/T10/landed-tests/.build-transplant-i0RxJp/tree/loader/spring-boot-loader-tools/src/main/java/org/springframework/boot/loader/tools/SignalUtils.java:29: warning: Signal is internal proprietary API and may be removed in a future release
+	private static final Signal SIG_INT = new Signal("INT");
+	                                          ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-t10-landed-tests-5758089b/001-d027ed/work/verification/setups/spring-boot-t01-t10/out/T10/landed-tests/.build-transplant-i0RxJp/tree/loader/spring-boot-loader-tools/src/main/java/org/springframework/boot/loader/tools/SignalUtils.java:39: warning: Signal is internal proprietary API and may be removed in a future release
+		Signal.handle(SIG_INT, (signal) -> runnable.run());
+		^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-t10-landed-tests-5758089b/001-d027ed/work/verification/setups/spring-boot-t01-t10/out/T10/landed-tests/.build-transplant-i0RxJp/tree/loader/spring-boot-loader-tools/src/main/java/org/springframework/boot/loader/tools/SignalUtils.java:39: warning: Signal is internal proprietary API and may be removed in a future release
+		Signal.handle(SIG_INT, (signal) -> runnable.run());
+		                        ^
+5 warnings
+
+> Task :test-support:spring-boot-test-support:compileJava
+> Task :test-support:spring-boot-test-support:processResources NO-SOURCE
+> Task :test-support:spring-boot-test-support:classes
+> Task :test-support:spring-boot-test-support:extractLegalResources
+> Task :test-support:spring-boot-test-support:jar
+> Task :loader:spring-boot-loader-tools:extractLegalResources
+> Task :loader:spring-boot-loader-tools:processResources NO-SOURCE
+> Task :loader:spring-boot-jarmode-tools:processResources
+> Task :loader:spring-boot-jarmode-tools:extractLegalResources
+> Task :build-plugin:spring-boot-gradle-plugin:processTestResources
+> Task :loader:spring-boot-loader:compileJava
+> Task :loader:spring-boot-loader:processResources
+> Task :loader:spring-boot-loader:classes
+> Task :loader:spring-boot-loader:extractLegalResources
+> Task :loader:spring-boot-loader:jar
+> Task :loader:spring-boot-loader-tools:loaderJar
+> Task :test-support:spring-boot-gradle-test-support:compileJava
+> Task :test-support:spring-boot-gradle-test-support:processResources NO-SOURCE
+> Task :test-support:spring-boot-gradle-test-support:classes
+> Task :test-support:spring-boot-gradle-test-support:extractLegalResources
+> Task :test-support:spring-boot-gradle-test-support:jar
+> Task :loader:spring-boot-jarmode-tools:compileJava
+> Task :loader:spring-boot-jarmode-tools:classes
+> Task :loader:spring-boot-jarmode-tools:jar
+> Task :loader:spring-boot-loader-tools:toolsJar
+> Task :loader:spring-boot-loader-tools:classes
+> Task :loader:spring-boot-loader-tools:jar
+> Task :buildpack:spring-boot-buildpack-platform:compileJava
+> Task :buildpack:spring-boot-buildpack-platform:processResources NO-SOURCE
+> Task :buildpack:spring-boot-buildpack-platform:classes
+> Task :buildpack:spring-boot-buildpack-platform:extractLegalResources
+> Task :buildpack:spring-boot-buildpack-platform:jar
+
+> Task :buildpack:spring-boot-buildpack-platform:compileTestJava
+/home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-t10-landed-tests-5758089b/001-d027ed/work/verification/setups/spring-boot-t01-t10/out/T10/landed-tests/.build-transplant-i0RxJp/tree/buildpack/spring-boot-buildpack-platform/src/test/java/org/springframework/boot/buildpack/platform/build/LifecycleTests.java:300: error: cannot find symbol
+		BuildRequest request = getTestRequest(trustBuilder).withBuildCache(Cache.image("my-cache-image"));
+		                                                                        ^
+  symbol:   method image(String)
+  location: class Cache
+/home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-t10-landed-tests-5758089b/001-d027ed/work/verification/setups/spring-boot-t01-t10/out/T10/landed-tests/.build-transplant-i0RxJp/tree/buildpack/spring-boot-buildpack-platform/src/test/java/org/springframework/boot/buildpack/platform/build/BuildRequestTests.java:331: error: cannot find symbol
+		BuildRequest withCache = request.withBuildCache(Cache.image("build-cache-image"));
+		                                                     ^
+  symbol:   method image(String)
+  location: class Cache
+/home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-t10-landed-tests-5758089b/001-d027ed/work/verification/setups/spring-boot-t01-t10/out/T10/landed-tests/.build-transplant-i0RxJp/tree/buildpack/spring-boot-buildpack-platform/src/test/java/org/springframework/boot/buildpack/platform/build/BuildRequestTests.java:333: error: cannot find symbol
+		assertThat(withCache.getBuildCache()).isEqualTo(Cache.image("build-cache-image"));
+		                                                     ^
+  symbol:   method image(String)
+  location: class Cache
+/home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-t10-landed-tests-5758089b/001-d027ed/work/verification/setups/spring-boot-t01-t10/out/T10/landed-tests/.build-transplant-i0RxJp/tree/buildpack/spring-boot-buildpack-platform/src/test/java/org/springframework/boot/buildpack/platform/build/PhaseTests.java:108: error: method withBuildCache in class Phase cannot be applied to given types;
+		phase.withBuildCache("my-cache-image");
+		     ^
+  required: String,Binding
+  found:    String
+  reason: actual and formal argument lists differ in length
+4 errors
+
+> Task :buildpack:spring-boot-buildpack-platform:compileTestJava FAILED
+> Task :buildpack:spring-boot-buildpack-platform:processTestResources
+> Task :build-plugin:spring-boot-gradle-plugin:compileJava
+> Task :build-plugin:spring-boot-gradle-plugin:classes
+
+> Task :build-plugin:spring-boot-gradle-plugin:compileTestJava FAILED
+/home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-t10-landed-tests-5758089b/001-d027ed/work/verification/setups/spring-boot-t01-t10/out/T10/landed-tests/.build-transplant-i0RxJp/tree/build-plugin/spring-boot-gradle-plugin/src/test/java/org/springframework/boot/gradle/tasks/bundling/BootBuildImageTests.java:375: error: cannot find symbol
+		this.buildImage.buildCache((cache) -> cache.image((image) -> image.getName().set("build-cache-image")));
+		                                           ^
+  symbol:   method image((image)->i[...]age"))
+  location: variable cache of type CacheSpec
+/home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-t10-landed-tests-5758089b/001-d027ed/work/verification/setups/spring-boot-t01-t10/out/T10/landed-tests/.build-transplant-i0RxJp/tree/build-plugin/spring-boot-gradle-plugin/src/test/java/org/springframework/boot/gradle/tasks/bundling/BootBuildImageTests.java:376: error: cannot find symbol
+		assertThat(this.buildImage.createRequest().getBuildCache()).isEqualTo(Cache.image("build-cache-image"));
+		                                                                           ^
+  symbol:   method image(String)
+  location: class Cache
+2 errors
+
+> Task :build-plugin:spring-boot-gradle-plugin:pluginUnderTestMetadata
+
+[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-t10-landed-tests-5758089b/001-d027ed/work/verification/setups/spring-boot-t01-t10/out/T10/landed-tests/.build-transplant-i0RxJp/tree/build/reports/problems/problems-report.html
+
+FAILURE: Build completed with 2 failures.
+
+1: Task failed with an exception.
+-----------
+* What went wrong:
+Execution failed for task ':buildpack:spring-boot-buildpack-platform:compileTestJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
+> Compilation failed; see the compiler output below.
+  /home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-t10-landed-tests-5758089b/001-d027ed/work/verification/setups/spring-boot-t01-t10/out/T10/landed-tests/.build-transplant-i0RxJp/tree/buildpack/spring-boot-buildpack-platform/src/test/java/org/springframework/boot/buildpack/platform/build/LifecycleTests.java:300: error: cannot find symbol
+  		BuildRequest request = getTestRequest(trustBuilder).withBuildCache(Cache.image("my-cache-image"));
+  		                                                                        ^
+    symbol:   method image(String)
+    location: class Cache
+  4 errors
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+==============================================================================
+
+2: Task failed with an exception.
+-----------
+* What went wrong:
+Execution failed for task ':build-plugin:spring-boot-gradle-plugin:compileTestJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
+> Compilation failed; see the compiler output below.
+==============================================================================
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.6.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 39s
+39 actionable tasks: 39 executed
+gradle-exit=1
+{"case": "T10", "classes": [{"class": "org.springframework.boot.buildpack.platform.build.BuildRequestTests", "errors": 0, "failures": 0, "skipped": 0, "suites": 0, "tests": 0}, {"class": "org.springframework.boot.buildpack.platform.build.LifecycleTests", "errors": 0, "failures": 0, "skipped": 0, "suites": 0, "tests": 0}, {"class": "org.springframework.boot.buildpack.platform.build.PhaseTests", "errors": 0, "failures": 0, "skipped": 0, "suites": 0, "tests": 0}, {"class": "org.springframework.boot.gradle.tasks.bundling.BootBuildImageTests", "errors": 0, "failures": 0, "skipped": 0, "suites": 0, "tests": 0}], "gradle": "9.6.1", "gradleExit": 1, "revision": "c539367ea2e7cad05519627205615d00058d07bb", "step": "transplant"}
+/home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-t10-landed-tests-5758089b/001-d027ed/work/verification/setups/spring-boot-t01-t10/out/T10/landed-tests/.build-transplant-i0RxJp/tree/buildpack/spring-boot-buildpack-platform/src/test/java/org/springframework/boot/buildpack/platform/build/LifecycleTests.java:300: error: cannot find symbol
+/home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-t10-landed-tests-5758089b/001-d027ed/work/verification/setups/spring-boot-t01-t10/out/T10/landed-tests/.build-transplant-i0RxJp/tree/buildpack/spring-boot-buildpack-platform/src/test/java/org/springframework/boot/buildpack/platform/build/BuildRequestTests.java:331: error: cannot find symbol
+/home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-t10-landed-tests-5758089b/001-d027ed/work/verification/setups/spring-boot-t01-t10/out/T10/landed-tests/.build-transplant-i0RxJp/tree/buildpack/spring-boot-buildpack-platform/src/test/java/org/springframework/boot/buildpack/platform/build/BuildRequestTests.java:333: error: cannot find symbol
+/home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-t10-landed-tests-5758089b/001-d027ed/work/verification/setups/spring-boot-t01-t10/out/T10/landed-tests/.build-transplant-i0RxJp/tree/buildpack/spring-boot-buildpack-platform/src/test/java/org/springframework/boot/buildpack/platform/build/PhaseTests.java:108: error: method withBuildCache in class Phase cannot be applied to given types;
+/home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-t10-landed-tests-5758089b/001-d027ed/work/verification/setups/spring-boot-t01-t10/out/T10/landed-tests/.build-transplant-i0RxJp/tree/build-plugin/spring-boot-gradle-plugin/src/test/java/org/springframework/boot/gradle/tasks/bundling/BootBuildImageTests.java:375: error: cannot find symbol
+TRANSPLANT-DOES-NOT-COMPILE-AS-EXPECTED
