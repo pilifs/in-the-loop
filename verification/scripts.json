@@ -1657,7 +1657,7 @@
    "owner": "merged-pr-links",
    "jobs": 1,
    "lastJob": "20261129-011510-read-s48-s-upstream-maven-plugin-wars-on",
-   "lastJobStatus": null,
+   "lastJobStatus": "failed",
    "lastWorkedAt": null,
    "replayCheck": {
     "kind": "none",
@@ -1807,18 +1807,19 @@
   {
    "script": "verification/merged-pr-links/s01-s50/maven-war/replay.py",
    "class": "supported campaign replay",
-   "why": "other code or a live page names it, beside the jobs that ran it",
+   "why": "a test names it, and the default test run runs that test",
    "owner": "merged-pr-links",
    "jobs": 7,
    "lastJob": "20261127-145103-read-both-original-maven-wars-with-a-pin",
    "lastJobStatus": "passed",
    "lastWorkedAt": "ac3239d19d9c77e30049f444d2aba5e93fd17e57",
    "replayCheck": {
-    "kind": "job",
-    "by": "20261127-145103-read-both-original-maven-wars-with-a-pin",
-    "at": "ac3239d19d9c77e30049f444d2aba5e93fd17e57"
+    "kind": "test",
+    "by": "verification/merged-pr-links/s01-s50/maven-war/test_replay.py"
    },
-   "tests": [],
+   "tests": [
+    "verification/merged-pr-links/s01-s50/maven-war/test_replay.py"
+   ],
    "code": [
     "verification/merged-pr-links/s01-s50/door-maven-war/gate.py",
     "verification/merged-pr-links/s01-s50/maven-war/readiness_gate.py"
@@ -1831,13 +1832,35 @@
     "verification/merged-pr-links/s01-s50/maven-war/readiness-operation.json",
     "verification/readiness/48822672963fc61eaf40fd1835b0642e4e4238f1d796bb5c1d8ca6d2e3d24066.json"
    ],
-   "pagesCount": 6,
+   "pagesCount": 7,
    "records": [
     "llm-dlc/loops/in-the-loop-door-online-follow-up-results.md",
     "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief.md",
     "llm-dlc/loops/spring-boot-merged-pr-links-s01-s50-brief-results.md"
    ],
    "recordsCount": 3
+  },
+  {
+   "script": "verification/merged-pr-links/s01-s50/maven-war/test_replay.py",
+   "class": "test",
+   "why": "run by the default test run",
+   "owner": "merged-pr-links",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/merged-pr-links/s01-s50/maven-war/test_replay.py"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "lib/tests/costs.json"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
   },
   {
    "script": "verification/merged-pr-links/s01-s50/native-flyway/replay.py",
@@ -2636,11 +2659,11 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 105,
+  "of": 106,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
-   "test": 4,
+   "test": 5,
    "supported campaign replay": 45,
    "historical-only tool": 41,
    "orphan candidate": 12

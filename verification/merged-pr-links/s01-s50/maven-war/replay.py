@@ -74,6 +74,17 @@ def install_order_goal(work, destination, maven_home, jdk):
         "<version>1</version><packaging>maven-plugin</packaging></project>")
 
 
+def temp_folder(given, cache):
+    """Where the build's temporary tree goes: TMPDIR, unless it is unset or under /tmp (memory on this machine), and
+    then the cache's tmp/. Any other TMPDIR is taken as given. A job's step names a folder of its own work tree, and a
+    step run on a readiness bundle has to: the view holds the cache read-only and without its tmp/. The rule before
+    2026-11-29 took only a TMPDIR under ~/.cache/in-the-loop, and so sent the door-online run's first consumer, whose
+    TMPDIR was its attempt's work tree, to the view's read-only tmp/."""
+    if given and not Path(given).resolve().is_relative_to("/tmp"):
+        return Path(given)
+    return cache / "tmp"
+
+
 def run(side, preflight, fetch=False):
     cache = Path(os.environ.get("SPRING_BOOT_S_CACHE", Path.home()/".cache/in-the-loop/spring-boot-pr-links-s01-s50"))
     source = cache / ("worktrees/S48-" + side)
@@ -88,9 +99,7 @@ def run(side, preflight, fetch=False):
     maven = maven_distribution(cache,fetch)
     if preflight:
         return {"revision":ref,"gradle":gradle.parent.parent.name,"mavenSha512":MAVEN_SHA512}
-    temp_root = Path(os.environ.get("TMPDIR") or cache / "tmp")
-    if not temp_root.resolve().is_relative_to(Path.home()/".cache/in-the-loop"):
-        temp_root = cache / "tmp"
+    temp_root = temp_folder(os.environ.get("TMPDIR"), cache)
     with tempfile.TemporaryDirectory(prefix="boot-maven-war-",dir=temp_root) as tmp:
         work = Path(tmp)
         tree = work / "tree"
