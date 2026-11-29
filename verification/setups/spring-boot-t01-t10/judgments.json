@@ -1,0 +1,37 @@
+[
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "No mirror on this machine is named for the pins: the 20 commits are fetched from https://github.com/spring-projects/spring-boot.git into the shared bare mirror (pinNetwork: fetch), and the partial clone example-targets-negative/spring-boot.git is not used.",
+    "why": "The shared mirror was shallow and held none of the 20 commits. The partial clone (tree:0) held the commit objects but lacked 8,000 to 11,000 objects at each pin, read with lazy fetching off, so it cannot serve a tree; naming it would have let a task fetch lazily outside the door. The user allowed https://github.com/spring-projects/ on 2026-11-29 at 14:19, and the pin then put all 20 commits in the mirror.",
+    "rely": "may",
+    "at": "2026-11-29T14:29:21+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Each pin's Gradle is the version its own wrapper names (fix and parent agree in every case): 9.4.0 (T01), 9.4.1 (T03, T07), 9.6.1 (T02, T06, T09, T10), 9.7.0 (T04, T05), 7.6.1 (T08). 9.6.1 and 9.7.0 are taken from the S cache's unpacked trees, pinned by the publisher checksums that cache kept; 9.4.0, 9.4.1 and 7.6.1 are pinned as the wrapper's distribution (wrapperOf) and laid in each task's view at downloads/gradle-V-bin.zip. Gradle 9 runs on JDK 25, Gradle 7.6.1 on JDK 17 (case_task.sh), with all five JDKs offered as toolchains.",
+    "why": "The wrappers do not pin their distributions (no distributionSha256Sum), so the request does. A tree the S setup already unpacked and the lock pins needs no download; the other three versions are not held on this machine, and services.gradle.org/distributions/ is an allowed source. Gradle 7.6 does not run on Java 25, and Spring Boot 3.1 (T08) builds with Java 17.",
+    "rely": "may",
+    "at": "2026-11-29T14:29:37+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Test source sets that need Docker or the network are not asked for: T03's SessionDataRedisAutoConfigurationTests and T07's ElasticsearchDockerComposeConnectionDetailsFactoryIntegrationTests (dockerTest), and any intTest. *IntegrationTests classes are left out of the landed tests generally.",
+    "why": "A readiness operation's offline proof has no Docker daemon and no network, and the brief's claims for T03 and T07 are about in-memory contexts and factory selection, not about a live Redis or Elasticsearch. *IntegrationTests in these projects start Gradle TestKit or a container. A domain agent may not rely on these tests having run at either pin.",
+    "rely": "may-not",
+    "at": "2026-11-29T14:29:37+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "The landed tests are every *Test/*Tests file (Java or Kotlin) the merge changed under a project's src/test/, at the fix and at the parent (where the parent has the class); the case's consuming job adds a third step that lays the fix's changed test files over the parent and expects them to fail or not compile.",
+    "why": "The landed regression is the brief's evidence for each change (its 'Evidence and limits' cite those test classes); running it on both sides and over the parent shows the pins build and that the tests discriminate the two revisions, without writing any of the brief's own claims.",
+    "rely": "may",
+    "at": "2026-11-29T14:29:37+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "The level asked for every task is tests-run, with the build of the jar projects the brief's technical notes name.",
+    "why": "Every claim in the brief is a public-API observation on the built jars of one or two modules, run in an in-memory JVM fixture; a receipt showing those modules built and their landed tests ran offline on the prepared inputs is what a domain agent needs to compile and run its own drivers on both pins. No claim needs a packaged application, a server, Docker or a network.",
+    "rely": "may",
+    "at": "2026-11-29T14:29:37+00:00"
+  }
+]
