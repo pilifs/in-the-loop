@@ -1,0 +1,738 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9",
+  "title": "junit-5839: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 8m26s, peak 5.7 GiB (estimated 45m00s, 8.0 GiB); 5 output file(s) changed",
+  "attention": [
+    "step 1 (fix) was held back 4m09s by its 4-CPU quota in 2m50s: it would run faster with more CPUs (a JVM needs 2)",
+    "step 2 (parent) was held back 4m09s by its 4-CPU quota in 2m47s: it would run faster with more CPUs (a JVM needs 2)",
+    "step 3 (transplant) was held back 4m06s by its 4-CPU quota in 2m48s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/11/29/20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9.json",
+    "sha256": "1f5e4bf3270a80f891eba97e9fa0f3aafc21d8f0ef4b8a1d3b095e3d0760f83c",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9",
+      "title": "junit-5839: landed-tests on the prepared inputs",
+      "description": "A task of the setup pr-proof-workflow (request verification/setups/pr-proof-workflow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "pr-proof-workflow"
+        ]
+      },
+      "expected": "fix and parent build their jars and run their landed test classes with no network on the prepared inputs, and pass; the fix's changed test files laid over the parent fail (the transplant step exits 0 when they do)",
+      "case": "junit-5839",
+      "batch": {
+        "id": "pr-proof-workflow",
+        "row": "junit-5839-landed-tests",
+        "work": "f21612e986aff76a493103e532bf77d23b0e0f090f1a1f5296f67d2bf43100c6"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/in-the-loop-project-pr-proof-workflow-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-11-29T23:15:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "8G",
+        "duration": "45m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=7e7183fe2989400b98c8ef06981ab0ae3e62d6d8 CASE_PARENT=f8686f1e6482e41bd40548fd08c5340f414b968f bash verification/setups/pr-proof-workflow/case_task.sh junit-5839 fix verification/setups/pr-proof-workflow/out/junit-5839/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 20,
+              "reports": [
+                "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/reports/fix/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=7e7183fe2989400b98c8ef06981ab0ae3e62d6d8 CASE_PARENT=f8686f1e6482e41bd40548fd08c5340f414b968f bash verification/setups/pr-proof-workflow/case_task.sh junit-5839 parent verification/setups/pr-proof-workflow/out/junit-5839/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 20,
+              "reports": [
+                "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/reports/parent/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=7e7183fe2989400b98c8ef06981ab0ae3e62d6d8 CASE_PARENT=f8686f1e6482e41bd40548fd08c5340f414b968f bash verification/setups/pr-proof-workflow/case_task.sh junit-5839 transplant verification/setups/pr-proof-workflow/out/junit-5839/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/tests-fix.json",
+        "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/tests-parent.json",
+        "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/artifacts-fix.json",
+        "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/artifacts-parent.json",
+        {
+          "path": "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/tests-transplant.json",
+          "required": false
+        }
+      ]
+    }
+  },
+  "sourceCommit": "00a480dfd4d929a7b5854efb270e7e9421813aa4",
+  "startedAt": "2026-11-29T23:44:09+00:00",
+  "finishedAt": "2026-11-29T23:52:47+00:00",
+  "wallSeconds": 518.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2264030,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 12884901888,
+    "timeoutSeconds": 10800.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 8589934592,
+    "durationSeconds": 2700.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 6149009408,
+    "wallSeconds": 506.3,
+    "cpuSeconds": 1652.6,
+    "memoryOfEstimate": 0.72,
+    "durationOfEstimate": 0.19
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=7e7183fe2989400b98c8ef06981ab0ae3e62d6d8 CASE_PARENT=f8686f1e6482e41bd40548fd08c5340f414b968f bash verification/setups/pr-proof-workflow/case_task.sh junit-5839 fix verification/setups/pr-proof-workflow/out/junit-5839/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 10800.0,
+      "cancelled": false,
+      "wallSeconds": 170.051,
+      "cpuSeconds": 548.053,
+      "cpuThrottledSeconds": 249.324,
+      "peakMemoryBytes": 6137671680,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 245,
+        "bytes": 13050,
+        "sha256": "dfc3ccfd02a7b99b80b2a3822e4c88225c3b0598e1cdfc44e886fa243290abe6",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :junit-jupiter-params:jar SKIPPED",
+        "> Task :junit-jupiter-params:compileTestFixturesKotlin NO-SOURCE",
+        "> Task :junit-jupiter-engine:compileJava",
+        "> Task :junit-jupiter-engine:classes",
+        "> Task :junit-jupiter-engine:jar",
+        "> Task :junit-jupiter-params:compileTestFixturesJava",
+        "> Task :junit-jupiter-params:testFixturesClasses",
+        "> Task :junit-jupiter-params:testFixturesJar",
+        "> Task :junit-jupiter-engine:compileTestFixturesJava",
+        "> Task :junit-jupiter-engine:testFixturesClasses",
+        "> Task :junit-jupiter-engine:testFixturesJar",
+        "> Task :junit-jupiter:compileJava",
+        "> Task :junit-jupiter:classes",
+        "> Task :junit-jupiter:jar",
+        "> Task :junit-start:compileJava",
+        "> Task :junit-start:classes",
+        "> Task :junit-start:jar",
+        "> Task :platform-tests:compileTestKotlin",
+        "> Task :platform-tests:compileTestJava",
+        "> Task :platform-tests:testClasses",
+        "2026-11-29T23:47:07.011443247Z main WARN Ignoring call to `j.u.l.Logger.addHandler(org.slf4j.bridge.SLF4JBridgeHandler@118ffcfd)`, since the Log4j API does not provide methods to modify the underlying implementation.",
+        "To modify the configuration using JUL, use an `AbstractLoggerAdapter` appropriate for your logging implementation.",
+        "See https://logging.apache.org/log4j/3.x/log4j-jul.html#log4j.jul.loggerAdapter for more information.",
+        "> Task :platform-tests:test",
+        "> Task :platform-tests:generateOpenTestHtmlReport",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9/001-5db8fe/work/verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/.build-fix-8gXI5h/tree/build/reports/proble",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.6.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 2m 48s",
+        "129 actionable tasks: 129 executed",
+        "Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.1/userguide/configuration_cache_enabling.html",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"junit-5839\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"org.junit.platform.suite.engine.BeforeAndAfterSuiteTests\", \"org.junit.platform.suite.engine.SuiteEngineTests\"], \"reports\": 2, \"revision\": \"7e7183fe2989400b98c8ef06981ab0ae3e62d6d8\", \"skipped\": 0, \"st",
+        "8 jar(s) kept; changed classes found: 4"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 2,
+          "suites": [
+            "org.junit.platform.suite.engine.BeforeAndAfterSuiteTests",
+            "org.junit.platform.suite.engine.SuiteEngineTests"
+          ],
+          "executed": 59,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 20
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=7e7183fe2989400b98c8ef06981ab0ae3e62d6d8 CASE_PARENT=f8686f1e6482e41bd40548fd08c5340f414b968f bash verification/setups/pr-proof-workflow/case_task.sh junit-5839 parent verification/setups/pr-proof-workflow/out/junit-5839/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 10800.0,
+      "cancelled": false,
+      "wallSeconds": 167.649,
+      "cpuSeconds": 548.685,
+      "cpuThrottledSeconds": 249.333,
+      "peakMemoryBytes": 6149009408,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 245,
+        "bytes": 13059,
+        "sha256": "6cb640ab46a79c2ad443665b2a740c458f41313ad3b78a38d9edcf2f34c65505",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :junit-jupiter-params:jar SKIPPED",
+        "> Task :junit-jupiter-params:compileTestFixturesKotlin NO-SOURCE",
+        "> Task :junit-jupiter-params:compileTestFixturesJava",
+        "> Task :junit-jupiter-params:testFixturesClasses",
+        "> Task :junit-jupiter-params:testFixturesJar",
+        "> Task :junit-jupiter-engine:compileJava",
+        "> Task :junit-jupiter-engine:classes",
+        "> Task :junit-jupiter-engine:jar",
+        "> Task :junit-jupiter-engine:compileTestFixturesJava",
+        "> Task :junit-jupiter-engine:testFixturesClasses",
+        "> Task :junit-jupiter-engine:testFixturesJar",
+        "> Task :junit-jupiter:compileJava",
+        "> Task :junit-jupiter:classes",
+        "> Task :junit-jupiter:jar",
+        "> Task :junit-start:compileJava",
+        "> Task :junit-start:classes",
+        "> Task :junit-start:jar",
+        "> Task :platform-tests:compileTestKotlin",
+        "> Task :platform-tests:compileTestJava",
+        "> Task :platform-tests:testClasses",
+        "2026-11-29T23:49:54.876126696Z main WARN Ignoring call to `j.u.l.Logger.addHandler(org.slf4j.bridge.SLF4JBridgeHandler@118ffcfd)`, since the Log4j API does not provide methods to modify the underlying implementation.",
+        "To modify the configuration using JUL, use an `AbstractLoggerAdapter` appropriate for your logging implementation.",
+        "See https://logging.apache.org/log4j/3.x/log4j-jul.html#log4j.jul.loggerAdapter for more information.",
+        "> Task :platform-tests:test",
+        "> Task :platform-tests:generateOpenTestHtmlReport",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9/001-5db8fe/work/verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/.build-parent-JxvQlR/tree/build/reports/pro",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.6.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 2m 46s",
+        "129 actionable tasks: 129 executed",
+        "Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.1/userguide/configuration_cache_enabling.html",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"junit-5839\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"org.junit.platform.suite.engine.BeforeAndAfterSuiteTests\", \"org.junit.platform.suite.engine.SuiteEngineTests\"], \"reports\": 2, \"revision\": \"f8686f1e6482e41bd40548fd08c5340f414b968f\", \"skipped\": 0, \"st",
+        "8 jar(s) kept; changed classes found: 4"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 2,
+          "suites": [
+            "org.junit.platform.suite.engine.BeforeAndAfterSuiteTests",
+            "org.junit.platform.suite.engine.SuiteEngineTests"
+          ],
+          "executed": 59,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 20
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=7e7183fe2989400b98c8ef06981ab0ae3e62d6d8 CASE_PARENT=f8686f1e6482e41bd40548fd08c5340f414b968f bash verification/setups/pr-proof-workflow/case_task.sh junit-5839 transplant verification/setups/pr-proof-workflow/out/junit-5839/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 10800.0,
+      "cancelled": false,
+      "wallSeconds": 168.645,
+      "cpuSeconds": 555.851,
+      "cpuThrottledSeconds": 246.783,
+      "peakMemoryBytes": 6062432256,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 288,
+        "bytes": 19724,
+        "sha256": "0270fe53ad2efe5eca21259b88cecaf31b53e308af735fd7916baa89c1626599",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "        Event [type = FINISHED, testDescriptor = TestFactoryTestDescriptor: [engine:junit-platform-suite]/[suite:org.junit.platform.suite.engine.testsuites.DynamicSuite]/[engine:junit-jupiter]/[class:org.junit.platform.suite.engine.testcases.DynamicTestsTestCase]/[test-factory:dynamicTests()], times",
+        "        Event [type = FINISHED, testDescriptor = ClassTestDescriptor: [engine:junit-platform-suite]/[suite:org.junit.platform.suite.engine.testsuites.DynamicSuite]/[engine:junit-jupiter]/[class:org.junit.platform.suite.engine.testcases.DynamicTestsTestCase], timestamp = 2026-11-29T23:52:44.683486711",
+        "        Event [type = FINISHED, testDescriptor = JupiterEngineDescriptor: [engine:junit-platform-suite]/[suite:org.junit.platform.suite.engine.testsuites.DynamicSuite]/[engine:junit-jupiter], timestamp = 2026-11-29T23:52:44.683504625Z, payload = TestExecutionResult [status = SUCCESSFUL, throwable = ",
+        "        Event [type = FINISHED, testDescriptor = SuiteTestDescriptor: [engine:junit-platform-suite]/[suite:org.junit.platform.suite.engine.testsuites.DynamicSuite], timestamp = 2026-11-29T23:52:44.683689916Z, payload = TestExecutionResult [status = FAILED, throwable = org.junit.platform.suite.engine",
+        "        Event [type = FINISHED, testDescriptor = SuiteEngineDescriptor: [engine:junit-platform-suite], timestamp = 2026-11-29T23:52:44.683705756Z, payload = TestExecutionResult [status = SUCCESSFUL, throwable = null]]]",
+        "    to have exactly 1 times all of:[",
+        "       all of:[",
+        "          is a container,",
+        "          descriptor with uniqueId last segment equals 'suite:org.junit.platform.suite.engine.testsuites.DynamicSuite'",
+        "       ],",
+        "       all of:[",
+        "          type is FINISHED,",
+        "          event with result where status is SUCCESSFUL",
+        "       ]",
+        "    ]",
+        "        at org.junit.platform.suite.engine.SuiteEngineTests.dynamicSuite(SuiteEngineTests.java:315)",
+        "",
+        "59 tests completed, 1 failed",
+        "",
+        "> Task :platform-tests:test FAILED",
+        "> Task :platform-tests:generateOpenTestHtmlReport",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9/001-5db8fe/work/verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/.build-transplant-MzRba7/tree/build/reports",
+        "",
+        "FAILURE: Build failed with an exception.",
+        "",
+        "* What went wrong:",
+        "Execution failed for task ':platform-tests:test'.",
+        "> There were failing tests. See the report at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9/001-5db8fe/work/verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/.build-transplant-MzRba7/tree/platform-tes",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.6.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD FAILED in 2m 47s",
+        "129 actionable tasks: 129 executed",
+        "build-exit=1",
+        "{\"buildExit\": 1, \"case\": \"junit-5839\", \"errors\": 0, \"failing\": [\"org.junit.platform.suite.engine.SuiteEngineTests.dynamicSuite()\"], \"failures\": 1, \"landedClasses\": [\"org.junit.platform.suite.engine.BeforeAndAfterSuiteTests\", \"org.junit.platform.suite.engine.SuiteEngineTests\"], \"reports\": 2, \"revisio"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 325,
+      "sha256": "233b4d4b58536e4f627a0fd4e3e57531130ae1283f5d41a1a77403f8767c928c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 328,
+      "sha256": "06d3dea3f44db5c90a2c5e3d633acbdcec7e9c1543d8c52ee1342820f5b9566c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 2326,
+      "sha256": "2f5b9bb874a29329d78b9be2c1bbaa3e18cfc4efc70694b0b1dc345521d763e0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 2329,
+      "sha256": "50a9c75b8ec508e71469064befd19d8d92d5d988a54d564ce05cbf4ec2bf28d1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 397,
+      "sha256": "6c3e0b997b64d6fae41a50f01dc1e42cf17754e08f2d8471012c26f376c6b5ec",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-11-29T23:53:13+00:00",
+    "applied": [
+      "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/tests-fix.json",
+      "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/tests-parent.json",
+      "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/artifacts-fix.json",
+      "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/artifacts-parent.json",
+      "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "306513dc77371c3662119792262e808405226d67ca7f9614f3fb8c808546aba7"
+  },
+  "attempt": {
+    "id": "20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9.001.5db8fe",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9/001-5db8fe",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9/001-5db8fe/readiness/bc9d931e70f7415a",
+      "env": "PR_BASE",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9/001-5db8fe/readiness/bc9d931e70f7415a/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9/001-5db8fe/readiness/bc9d931e70f7415a/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9/001-5db8fe/readiness/bc9d931e70f7415a/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "7ca890c0fbfcf343bd254a30e244c8f35204c94403ff3f6e9b4598912ab8a622",
+      "receiptAt": "2026-11-29T23:43:59+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/junit-framework.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.cache/in-the-loop/merged-pr-links/tools/jdk-24.0.2+12",
+          "verified": true,
+          "sha256": "edba122561645bff05eb9cc52e6627d45ee7676500a9f9b651a455fb7e50dfe6",
+          "files": 369,
+          "bytes": 310934554
+        },
+        {
+          "path": "~/.cache/in-the-loop/merged-pr-links-r01-r50/tools/gradle-9.6.1",
+          "verified": true,
+          "sha256": "c7a837887902af0c94f4f1f358fb2d86c40848e3070a507a0e5df04a770e4f8e",
+          "files": 701,
+          "bytes": 156462363
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261129-232505-resolve-bc9d931e70f7-junit-5839-junit-58",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 10.6,
+  "declared": [
+    {
+      "path": "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9.001.5db8fe"
+    },
+    {
+      "path": "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9.001.5db8fe"
+    },
+    {
+      "path": "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9.001.5db8fe"
+    },
+    {
+      "path": "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9.001.5db8fe"
+    },
+    {
+      "path": "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/tests-transplant.json",
+      "required": false,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9.001.5db8fe"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1749.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 518.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 10.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 506.3,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 1652.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 506.3
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261129T235247Z-4351830dfc8b8a62",
+      "outputs": "20261129T235247Z-454413a92818ca82",
+      "diff": "20261129T235247Z-4688293a23838202"
+    }
+  }
+}
