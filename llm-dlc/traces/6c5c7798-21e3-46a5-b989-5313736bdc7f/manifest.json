@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-11-29T20:26:48.538Z",
-  "duration_seconds": 1220362,
+  "ended": "2026-11-29T20:27:34.750Z",
+  "duration_seconds": 1220408,
   "stats": {
     "turns": 2076,
-    "api_calls": 8799,
-    "tool_calls": 7701,
+    "api_calls": 8801,
+    "tool_calls": 7702,
     "tool_errors": 89,
     "compactions": 20,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 21934,
-      "output_tokens": 3522334,
-      "cache_read_input_tokens": 2834435044,
-      "cache_creation_input_tokens": 12146499
+      "input_tokens": 21938,
+      "output_tokens": 3522785,
+      "cache_read_input_tokens": 2835142531,
+      "cache_creation_input_tokens": 12147788
     }
   },
   "tools": {
-    "Bash": 7349,
+    "Bash": 7350,
     "SendMessage": 156,
     "Edit": 59,
     "ToolSearch": 30,
@@ -371,24 +371,24 @@
     {
       "index": 20,
       "started": "2026-11-29T15:39:21.966Z",
-      "ended": "2026-11-29T20:26:48.538Z",
+      "ended": "2026-11-29T20:27:34.750Z",
       "turns": 23,
-      "api_calls": 167,
+      "api_calls": 169,
       "usage": {
-        "input_tokens": 388,
-        "output_tokens": 103144,
-        "cache_read_input_tokens": 42970031,
-        "cache_creation_input_tokens": 486403
+        "input_tokens": 392,
+        "output_tokens": 103595,
+        "cache_read_input_tokens": 43677518,
+        "cache_creation_input_tokens": 487692
       },
-      "peak_context_tokens": 353266
+      "peak_context_tokens": 354555
     }
   ],
   "log": {
-    "sha256": "60ffe4fee7ab9a45232c6156e2f445c8dd98dd8b838fbac068fbc5e566cf88fe",
-    "bytes": 132630304,
-    "lines": 78080,
-    "gzip_bytes": 20400352,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/60ffe4fee7ab9a45232c6156e2f445c8dd98dd8b838fbac068fbc5e566cf88fe.jsonl.gz"
+    "sha256": "bb3883674a9a2194afbdc8a1ae0e3bf2403bbdd46c06b2376c22bde402b75e49",
+    "bytes": 132656606,
+    "lines": 78101,
+    "gzip_bytes": 20403922,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/bb3883674a9a2194afbdc8a1ae0e3bf2403bbdd46c06b2376c22bde402b75e49.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -20063,6 +20063,14 @@
       "summary": "Admit T08's and T10's resolutions again on the line that holds their task script (verification pending)",
       "body": "Both were withheld because they ran on trees without the case_task.sh change their steps rely on: T10's on d9d25b3872, before its test filter, and T08's on rtlxywyn, before CASE_INIT_IN_HOME (Gradle 7 does not pass an -I init script to buildSrc, so the init script goes into the step's Gradle home). The setup's commits are now landed (qxswnxur), so the watcher admits the two keys again; each job, committed with its operation on this line, runs on a tree that holds the script.",
       "log_sha256": "60ffe4fee7ab9a45232c6156e2f445c8dd98dd8b838fbac068fbc5e566cf88fe"
+    },
+    {
+      "change_id": "pxqvvmmrylnrlnxztknkvumlwxqnvsun",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261129-202654-resolve-4b611c8a93a4-t08-spring-boot-349: failed: 1 failed step(s) in 36.3s, peak 1.2 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "bb3883674a9a2194afbdc8a1ae0e3bf2403bbdd46c06b2376c22bde402b75e49"
     }
   ],
   "logs": {
@@ -25575,6 +25583,12 @@
       "lines": 52620,
       "gzip_bytes": 15038514,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/bb2f708f1f21cd807ad0107127b8f4cc6e6c23e12496b99c29c1623b6a5366d1.jsonl.gz"
+    },
+    "bb3883674a9a2194afbdc8a1ae0e3bf2403bbdd46c06b2376c22bde402b75e49": {
+      "bytes": 132656606,
+      "lines": 78101,
+      "gzip_bytes": 20403922,
+      "url": null
     },
     "bb550fea34dadbc18dfe63962882b994356be749cdeabc823a4a7705624d2656": {
       "bytes": 45388245,

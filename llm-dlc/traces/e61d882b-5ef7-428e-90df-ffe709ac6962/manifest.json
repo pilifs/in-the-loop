@@ -17688,6 +17688,14 @@
       "summary": "Admit T08's and T10's resolutions again on the line that holds their task script (verification pending)",
       "body": "Both were withheld because they ran on trees without the case_task.sh change their steps rely on: T10's on d9d25b3872, before its test filter, and T08's on rtlxywyn, before CASE_INIT_IN_HOME (Gradle 7 does not pass an -I init script to buildSrc, so the init script goes into the step's Gradle home). The setup's commits are now landed (qxswnxur), so the watcher admits the two keys again; each job, committed with its operation on this line, runs on a tree that holds the script.",
       "log_sha256": "3a4f01bbf2a7028acf50015bdf68fd6d55fd632393e7b009cc7e7c003f71d42c"
+    },
+    {
+      "change_id": "pxqvvmmrylnrlnxztknkvumlwxqnvsun",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261129-202654-resolve-4b611c8a93a4-t08-spring-boot-349: failed: 1 failed step(s) in 36.3s, peak 1.2 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "3a4f01bbf2a7028acf50015bdf68fd6d55fd632393e7b009cc7e7c003f71d42c"
     }
   ],
   "logs": {
