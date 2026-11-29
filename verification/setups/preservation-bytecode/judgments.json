@@ -1,0 +1,63 @@
+[
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Ask for tests-run tasks only for the five real-world cases (451, 457, 538, 539, 551): the fix's landed test class at the fix, and the fix's changed test files laid over the parent, with the parent's expected failures named in tests.failing",
+    "why": "The brief asks to keep which revision contained the defect (538, 539) and to attribute a failure to the PR only with matching parent evidence (451); the landed regression at both pins is that evidence. The constructed examples, the shop fixture and the committed plans need nothing from outside the checkout.",
+    "rely": "may",
+    "at": "2026-11-29T02:45:03+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Build configuration: each case as its first campaign built it (R01: code generator installed first, then the map and bimap tests of unit-tests and unit-tests-java8 on Maven 3.10.0 and JDK 17; R02: IndexedCollectionTest; R14: make sources, Ant on JDK 17, the landed class by Ant's junit task; M09: Gradle 8.4 on JDK 17, :gdx alone with --configure-on-demand; N05: Gradle 9.8.0 on JDK 25 with toolchains 17 and 25), behind a door over that campaign's own dependency cache",
+    "why": "These configurations ran at both pins in the R, M and N setups (logs and job 20261125-225459 recorded there), so the task asks for nothing new. Each tree is taken from the bare mirror by commit id, and the bases leave out the earlier worktrees, builds and the projects' own installed modules.",
+    "at": "2026-11-29T02:45:03+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Pin Retrofit's Wire revisions (b8d593cf, 577716be) with no task",
+    "why": "wire_matrix.py replays the deployments the change-verification setup built in ~/.cache/in-the-loop/change-verification and checks their checkouts against these commits itself; the replay is the brief's measurement, not setup.",
+    "case": "wire",
+    "at": "2026-11-29T02:45:03+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Pin the Log4j #1173 revisions the saved first ranking binds, with no task",
+    "why": "The audit fixture reproduces counts from verification/classpath-entry-discovery/log4j-first-ranking.json and the two log4j-core jars of ~/.cache/in-the-loop/organic-composition-ff, both on this machine; the brief names no Log4j regression to run.",
+    "case": "log4j",
+    "at": "2026-11-29T02:45:03+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Do not set up Spring Petclinic",
+    "why": "The brief's Petclinic figures come from the committed plan, including 'unavailable from this run' for the changed-method denominator; a fresh inventory is optional, and this machine has no spring-petclinic mirror and may not clone one from GitHub (not an allowed source).",
+    "rely": "may-not",
+    "at": "2026-11-29T02:45:04+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Leave 457's MySQL 9.1.0 sidecar out of the readiness tasks",
+    "why": "A readiness task runs with an empty /run and reaches no container engine; the authentic MySQL rerun is the domain work's own job. The image the N05 setup pinned (mysql@sha256:0255b469f0135a0236d672d60e3154ae2f4538b146744966d96440318cc822c6) is in the local Docker.",
+    "case": "457",
+    "rely": "may-not",
+    "at": "2026-11-29T02:45:04+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Keys: the S batch's retained folder (~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys, with GitHub's web-flow key)",
+    "why": "Five of the six real-world fix pins are signed, most by GitHub's merge key; a signer not in the folder is recorded as not checked and does not block, and no key is looked up anywhere else.",
+    "at": "2026-11-29T02:45:04+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Do not pin the real-world deployments again in the lock",
+    "why": "Every file the runtime.json of 451, 457, 538, 539 and 551 names was read on 2026-11-29 and matches its recorded sha256; the case readers check those digests on each run.",
+    "rely": "may",
+    "at": "2026-11-29T02:45:04+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Correction to the keys judgment: all five real-world fix pins carry a signature and the Wire pin carries none; which key signed each is what the pin job reports, not something this setup checked",
+    "why": "The earlier line said five of six and 'most by GitHub's merge key', which went beyond what was read (a gpgsig header on each commit, nothing about its signer).",
+    "at": "2026-11-29T02:45:18+00:00"
+  }
+]

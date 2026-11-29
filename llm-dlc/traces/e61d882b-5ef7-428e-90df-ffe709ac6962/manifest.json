@@ -16714,6 +16714,38 @@
       "summary": "Record the watcher's answers to preservation's setup run",
       "body": "The watcher's decision record for preservation-and-unexamined-bytecode-setup: two stops while only its pin jobs were left, as the setup page says, each followed by a collection and a continuation.",
       "log_sha256": "d5a1a58a03b7856087b7fc33a72c187ea55884202da25bff818868ca30727522"
+    },
+    {
+      "change_id": "wzlvzqmxnmuqnsnzklrlryxptmpulwsr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for the preservation and unexamined bytecode brief's setup, and pin its inputs (verification pending)",
+      "body": "One setup request (verification/setups/preservation-bytecode/request.json) for the brief's outside inputs: the pins of its five real-world cases (451 libgdx, 457 spring-framework, 538 eclipse-collections, 539 commons-collections, 551 fastutil), each with a tests-run task that runs the landed regression at the fix and the fix's test files over the parent; the Wire and Log4j pins its replays bind; JDKs 8 to 25, Maven 3.10.0, Ant 1.10.15, Gradle 8.4 and 9.8.0. Each base is the cache of the campaign that first set the case up, served by a door, and Central and the Gradle Plugin Portal beyond it. The constructed examples and committed plans the brief also uses need nothing outside the checkout. The judgment calls (no Petclinic setup, the MySQL sidecar left to the domain work, the keys folder) are in judgments.json and the setup page.\n\nPin job: 20261129-024500-preservation-bytecod-pin-7e330a62 (batch preservation-bytecode-pin). Checked with setup.py check; nothing was fetched or built in the session.",
+      "log_sha256": "d5a1a58a03b7856087b7fc33a72c187ea55884202da25bff818868ca30727522"
+    },
+    {
+      "change_id": "kkosswyomkuospturuvnzosowvmwyrom",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin the preservation and unexamined bytecode setup's inputs again, with Ant's digest named as a sha512 (verification pending)",
+      "body": "The first pin job (20261129-024500-preservation-bytecod-pin-7e330a62) was blocked on one problem of the request's: Ant 1.10.15's kept publisher checksum is a .sha512, and a tool's digest kind is taken from its sha256/sha512 key, which the request did not give, so it was read as a sha256. Every revision was found in its mirror and no signature failed. The request now names the publisher's sha512 (the value the R campaign kept beside the archive), and the pin is submitted again as job 20261129-024500-preservation-bytecod-pin-0da53727, which supersedes the first. setup.py check accepts the request.",
+      "log_sha256": "d5a1a58a03b7856087b7fc33a72c187ea55884202da25bff818868ca30727522"
+    },
+    {
+      "change_id": "qzmozuuxywqxtnqoyoqolyvvoywxvptl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say on the preservation setup page what the first pin job found of each signature, and why it was pinned again",
+      "body": "Nine revisions (all five real-world fix pins) verify by GitHub's web-flow key, commons-collections' parent is signed by a key outside the batch's folder, and fastutil's parent and the Wire and Log4j revisions are unsigned; the first pin was blocked only by the request's Ant digest, now named as a sha512. Page text only.",
+      "log_sha256": "d5a1a58a03b7856087b7fc33a72c187ea55884202da25bff818868ca30727522"
+    },
+    {
+      "change_id": "stzrzzmyznnvtxssmsxkzonwzonxosxy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run preservation-and-unexamined-bytecode-setup into the line",
+      "body": "The single-agent run preservation-and-unexamined-bytecode-setup (session f4c83eba-3d3a-4a51-b783-084ed5b7e703) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "d5a1a58a03b7856087b7fc33a72c187ea55884202da25bff818868ca30727522"
     }
   ],
   "logs": {

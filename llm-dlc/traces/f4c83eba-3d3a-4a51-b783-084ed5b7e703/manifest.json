@@ -1,0 +1,130 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "f4c83eba-3d3a-4a51-b783-084ed5b7e703",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `llm-dlc/loops/in-the-loop-preservation-and-unexamined-bytecode-brief.md`. Your role is strictly limited to setup, and you do it through the `/run-setup` skill (`.claude/sk",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.332"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T02:34:15.293Z",
+  "ended": "2026-11-29T02:51:17.528Z",
+  "duration_seconds": 1022,
+  "stats": {
+    "turns": 6,
+    "api_calls": 85,
+    "tool_calls": 90,
+    "tool_errors": 3,
+    "compactions": 1,
+    "peak_context_tokens": 207995,
+    "usage": {
+      "input_tokens": 172,
+      "output_tokens": 66836,
+      "cache_read_input_tokens": 9575745,
+      "cache_creation_input_tokens": 267614
+    }
+  },
+  "tools": {
+    "Bash": 82,
+    "Read": 3,
+    "Write": 3,
+    "Edit": 2
+  },
+  "files_touched": [
+    "llm-dlc/loops/in-the-loop-preservation-and-unexamined-bytecode-brief-setup.md",
+    "verification/setups/preservation-bytecode/case_task.sh",
+    "verification/setups/preservation-bytecode/junit-one.xml",
+    "verification/setups/preservation-bytecode/request.json"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-11-29T02:34:15.293Z",
+      "ended": "2026-11-29T02:46:57.453Z",
+      "turns": 1,
+      "api_calls": 67,
+      "usage": {
+        "input_tokens": 134,
+        "output_tokens": 57049,
+        "cache_read_input_tokens": 8354368,
+        "cache_creation_input_tokens": 194342
+      },
+      "peak_context_tokens": 207995
+    },
+    {
+      "index": 1,
+      "started": "2026-11-29T02:47:58.361Z",
+      "ended": "2026-11-29T02:51:17.528Z",
+      "turns": 5,
+      "api_calls": 18,
+      "usage": {
+        "input_tokens": 38,
+        "output_tokens": 9787,
+        "cache_read_input_tokens": 1221377,
+        "cache_creation_input_tokens": 73272
+      },
+      "peak_context_tokens": 86925
+    }
+  ],
+  "log": {
+    "sha256": "6b93e786f3a062111a5ef8e811eb1e05cd83be83d3324823983dcbf70549c7c6",
+    "bytes": 2335912,
+    "lines": 704,
+    "gzip_bytes": 472155,
+    "path": "llm-dlc/traces/f4c83eba-3d3a-4a51-b783-084ed5b7e703/logs/6b93e786f3a062111a5ef8e811eb1e05cd83be83d3324823983dcbf70549c7c6.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "wzlvzqmxnmuqnsnzklrlryxptmpulwsr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for the preservation and unexamined bytecode brief's setup, and pin its inputs (verification pending)",
+      "body": "One setup request (verification/setups/preservation-bytecode/request.json) for the brief's outside inputs: the pins of its five real-world cases (451 libgdx, 457 spring-framework, 538 eclipse-collections, 539 commons-collections, 551 fastutil), each with a tests-run task that runs the landed regression at the fix and the fix's test files over the parent; the Wire and Log4j pins its replays bind; JDKs 8 to 25, Maven 3.10.0, Ant 1.10.15, Gradle 8.4 and 9.8.0. Each base is the cache of the campaign that first set the case up, served by a door, and Central and the Gradle Plugin Portal beyond it. The constructed examples and committed plans the brief also uses need nothing outside the checkout. The judgment calls (no Petclinic setup, the MySQL sidecar left to the domain work, the keys folder) are in judgments.json and the setup page.\n\nPin job: 20261129-024500-preservation-bytecod-pin-7e330a62 (batch preservation-bytecode-pin). Checked with setup.py check; nothing was fetched or built in the session.",
+      "log_sha256": "cd09db054763964ec9b74c818919deaf73cf6c0c47b793158b00c0bc6da751c1"
+    },
+    {
+      "change_id": "kkosswyomkuospturuvnzosowvmwyrom",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin the preservation and unexamined bytecode setup's inputs again, with Ant's digest named as a sha512 (verification pending)",
+      "body": "The first pin job (20261129-024500-preservation-bytecod-pin-7e330a62) was blocked on one problem of the request's: Ant 1.10.15's kept publisher checksum is a .sha512, and a tool's digest kind is taken from its sha256/sha512 key, which the request did not give, so it was read as a sha256. Every revision was found in its mirror and no signature failed. The request now names the publisher's sha512 (the value the R campaign kept beside the archive), and the pin is submitted again as job 20261129-024500-preservation-bytecod-pin-0da53727, which supersedes the first. setup.py check accepts the request.",
+      "log_sha256": "a1804fa17930b44bd308b3af9053a7e43ddd3ee139972803d9de1bfbea128890"
+    },
+    {
+      "change_id": "qzmozuuxywqxtnqoyoqolyvvoywxvptl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say on the preservation setup page what the first pin job found of each signature, and why it was pinned again",
+      "body": "Nine revisions (all five real-world fix pins) verify by GitHub's web-flow key, commons-collections' parent is signed by a key outside the batch's folder, and fastutil's parent and the Wire and Log4j revisions are unsigned; the first pin was blocked only by the request's Ant digest, now named as a sha512. Page text only.",
+      "log_sha256": "6b93e786f3a062111a5ef8e811eb1e05cd83be83d3324823983dcbf70549c7c6"
+    }
+  ],
+  "logs": {
+    "6b93e786f3a062111a5ef8e811eb1e05cd83be83d3324823983dcbf70549c7c6": {
+      "bytes": 2335912,
+      "lines": 704,
+      "gzip_bytes": 472155,
+      "url": null
+    },
+    "a1804fa17930b44bd308b3af9053a7e43ddd3ee139972803d9de1bfbea128890": {
+      "bytes": 2301461,
+      "lines": 688,
+      "gzip_bytes": 466676,
+      "url": null
+    },
+    "cd09db054763964ec9b74c818919deaf73cf6c0c47b793158b00c0bc6da751c1": {
+      "bytes": 1493808,
+      "lines": 452,
+      "gzip_bytes": 271176,
+      "url": null
+    }
+  },
+  "redaction_policy": 7,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}

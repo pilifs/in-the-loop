@@ -1,0 +1,180 @@
+{
+  "schema": "itl-setup-request/v1",
+  "batch": "preservation-bytecode",
+  "created": "2026-11-29T02:45:00+00:00",
+  "title": "Setup for the preservation and unexamined bytecode brief: the landed regressions of its five real-world cases at both pins, and the Wire and Log4j pins",
+  "askedBy": "the setup agent of llm-dlc/loops/in-the-loop-preservation-and-unexamined-bytecode-brief.md, following the /run-setup skill's steps",
+  "sources": [
+    {"name": "eclipse-collections", "mirror": "~/.cache/in-the-loop/git-mirrors/eclipse-collections.git", "url": "https://github.com/eclipse-collections/eclipse-collections.git"},
+    {"name": "commons-collections", "mirror": "~/.cache/in-the-loop/git-mirrors/commons-collections.git", "url": "https://github.com/apache/commons-collections.git"},
+    {"name": "fastutil", "mirror": "~/.cache/in-the-loop/git-mirrors/fastutil.git", "url": "https://github.com/vigna/fastutil.git"},
+    {"name": "libgdx", "mirror": "~/.cache/in-the-loop/git-mirrors/libgdx.git", "url": "https://github.com/libgdx/libgdx.git"},
+    {"name": "spring-framework", "mirror": "~/.cache/in-the-loop/git-mirrors/spring-framework.git", "url": "https://github.com/spring-projects/spring-framework.git"},
+    {"name": "retrofit", "mirror": "~/.cache/in-the-loop/git-mirrors/retrofit.git", "url": "https://github.com/square/retrofit.git"},
+    {"name": "logging-log4j2", "mirror": "~/.cache/in-the-loop/git-mirrors/logging-log4j2.git", "url": "https://github.com/apache/logging-log4j2.git"}
+  ],
+  "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
+  "resolveFrom": ["https://repo.maven.apache.org/maven2/", "https://plugins.gradle.org/m2/"],
+  "tools": [
+    {"id": "jdk-8", "kind": "jdk", "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem"},
+    {"id": "jdk-11", "kind": "jdk", "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem"},
+    {"id": "jdk-17", "kind": "jdk", "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem"},
+    {"id": "jdk-21", "kind": "jdk", "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"},
+    {"id": "jdk-25", "kind": "jdk", "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem"},
+    {"id": "maven-3.10.0", "kind": "tree", "path": "~/.sdkman/candidates/maven/3.10.0"},
+    {"id": "ant-1.10.15", "kind": "file", "url": "https://archive.apache.org/dist/ant/binaries/apache-ant-1.10.15-bin.tar.gz",
+     "path": "~/.cache/in-the-loop/merged-pr-links-r01-r50/dl/ant/apache-ant-1.10.15-bin.tar.gz",
+     "sha512": "d78427aff207592c024ff1552dc04f7b57065a195c42d398fcffe7a0145e8d00cd46786f5aa52e77ab0fdf81334f065eb8011eecd2b48f7228e97ff4cb20d16c",
+     "checksumFile": "~/.cache/in-the-loop/merged-pr-links-r01-r50/dl/ant/apache-ant-1.10.15-bin.tar.gz.sha512",
+     "tree": "~/.cache/in-the-loop/merged-pr-links-r01-r50/tools/apache-ant-1.10.15"},
+    {"id": "gradle-8.4", "kind": "gradle-distribution", "wrapperOf": {"source": "libgdx", "revision": "7bed7d3666d3b343aebeb1c3f733eae63380dd10"},
+     "path": "~/.cache/in-the-loop/merged-pr-links-m01-m10/dl/gradle/gradle-8.4-bin.zip",
+     "checksumFile": "~/.cache/in-the-loop/merged-pr-links-m01-m10/dl/gradle/gradle-8.4-bin.zip.sha256",
+     "tree": "~/.cache/in-the-loop/merged-pr-links-m01-m10/tools/gradle-8.4"},
+    {"id": "gradle-9.8.0", "kind": "gradle-distribution", "wrapperOf": {"source": "spring-framework", "revision": "f96403da2a821f9b8281161847e32a1c4e35e470"},
+     "path": "~/.cache/in-the-loop/merged-pr-links-n01-n05/dl/gradle/gradle-9.8.0-bin.zip",
+     "checksumFile": "~/.cache/in-the-loop/merged-pr-links-n01-n05/dl/gradle/gradle-9.8.0-bin.zip.sha256",
+     "tree": "~/.cache/in-the-loop/merged-pr-links-n01-n05/tools/gradle-9.8.0"}
+  ],
+  "operation": {
+    "view": {"env": "PRESERVATION_BASE"},
+    "layout": {"maven": "m2"},
+    "rounds": 6,
+    "describes": {"platform": "linux-x86_64"}
+  },
+  "cases": [
+    {
+      "case": "538", "source": "eclipse-collections",
+      "pullRequest": "https://github.com/eclipse-collections/eclipse-collections/pull/1786",
+      "revisions": {"fix": "4af700cda608e6817d7d17ab340b91442278cf14", "parent": "3b3c55a47406ca11ece6c077b96c9564f73dfc53"},
+      "jdk": "jdk-17", "tools": ["jdk-8", "jdk-11", "jdk-21", "jdk-25", "maven-3.10.0"],
+      "operation": {
+        "base": {"path": "~/.cache/in-the-loop/merged-pr-links-r01-r50",
+                 "without": ["artifacts", "build", "dl", "gnupg-A", "gnupg-B", "gnupg-C", "gnupg-D", "gradle-home", "keys", "keys-A", "keys-B", "keys-C", "keys-D",
+                             "logs", "notes", "releases", "resolve", "scripts", "slices", "tmp", "upstream", "worktrees", "m2/org/eclipse/collections"],
+                 "why": "The R01-R50 campaign's cache: its Maven repository (what the campaign resolved for R01, R02 and the rest), without eclipse-collections' own modules that campaign built and installed, and without its worktrees, builds, logs and scripts. Each pin's tree comes from the bare mirror by its commit id."},
+        "door": {"tools": ["maven"], "held": [{"layout": "maven", "path": "m2"}]}
+      },
+      "tasks": [{
+        "name": "landed-tests", "level": "tests-run", "independent": true, "timeout": 3600,
+        "title": "538 (eclipse-collections #1786): the map and bimap tests at the fix, and the fix's test files on the parent",
+        "steps": [
+          {"name": "fix", "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/eclipse-collections.git\" CASE_FIX=4af700cda608e6817d7d17ab340b91442278cf14 CASE_PARENT=3b3c55a47406ca11ece6c077b96c9564f73dfc53 bash verification/setups/preservation-bytecode/case_task.sh 538 fix \"$ITL_READINESS_OUT\""},
+          {"name": "parent", "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/eclipse-collections.git\" CASE_FIX=4af700cda608e6817d7d17ab340b91442278cf14 CASE_PARENT=3b3c55a47406ca11ece6c077b96c9564f73dfc53 bash verification/setups/preservation-bytecode/case_task.sh 538 parent \"$ITL_READINESS_OUT\""}
+        ],
+        "tests": {"reports": ["reports/**/TEST-*.xml"], "min": 1000, "failing": ["updateValue", "updateValueWith"]},
+        "outputs": [{"path": "tests-fix.json"}, {"path": "tests-parent.json"}],
+        "resources": {"cpus": 4, "memory": "8G", "duration": "60m"},
+        "describes": {"build": "Maven 3.10.0 on JDK 17", "landedTests": "map and bimap *Test of unit-tests and unit-tests-java8", "expectedOnParent": "the throwing-callback assertions of updateValue and updateValueWith fail (15 in the R01 setup)"}
+      }]
+    },
+    {
+      "case": "539", "source": "commons-collections",
+      "pullRequest": "https://github.com/apache/commons-collections/pull/688",
+      "revisions": {"fix": "ca83f8699e10403be6987b92fb1a877743df8262", "parent": "dad2ff61e516a601da8179708959263e38af8d68"},
+      "jdk": "jdk-17", "tools": ["jdk-8", "jdk-11", "jdk-21", "jdk-25", "maven-3.10.0"],
+      "operation": {
+        "base": {"path": "~/.cache/in-the-loop/merged-pr-links-r01-r50",
+                 "without": ["artifacts", "build", "dl", "gnupg-A", "gnupg-B", "gnupg-C", "gnupg-D", "gradle-home", "keys", "keys-A", "keys-B", "keys-C", "keys-D",
+                             "logs", "notes", "releases", "resolve", "scripts", "slices", "tmp", "upstream", "worktrees", "m2/org/apache/commons/commons-collections4"],
+                 "why": "The R01-R50 campaign's cache: its Maven repository, without commons-collections4 itself, and without its worktrees, builds, logs and scripts. Each pin's tree comes from the bare mirror by its commit id."},
+        "door": {"tools": ["maven"], "held": [{"layout": "maven", "path": "m2"}]}
+      },
+      "tasks": [{
+        "name": "landed-tests", "level": "tests-run", "independent": true, "timeout": 1800,
+        "title": "539 (commons-collections #688): IndexedCollectionTest at the fix, and the fix's test file on the parent",
+        "steps": [
+          {"name": "fix", "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" CASE_FIX=ca83f8699e10403be6987b92fb1a877743df8262 CASE_PARENT=dad2ff61e516a601da8179708959263e38af8d68 bash verification/setups/preservation-bytecode/case_task.sh 539 fix \"$ITL_READINESS_OUT\""},
+          {"name": "parent", "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" CASE_FIX=ca83f8699e10403be6987b92fb1a877743df8262 CASE_PARENT=dad2ff61e516a601da8179708959263e38af8d68 bash verification/setups/preservation-bytecode/case_task.sh 539 parent \"$ITL_READINESS_OUT\""}
+        ],
+        "tests": {"reports": ["reports/**/TEST-*.xml"], "min": 60, "failing": ["testFailedUniqueAddDoesNotPolluteDecoratedCollection"]},
+        "outputs": [{"path": "tests-fix.json"}, {"path": "tests-parent.json"}],
+        "resources": {"cpus": 2, "memory": "4G", "duration": "20m"},
+        "describes": {"build": "Maven 3.10.0 on JDK 17", "landedTests": "org.apache.commons.collections4.collection.IndexedCollectionTest", "expectedOnParent": "testFailedUniqueAddDoesNotPolluteDecoratedCollection fails (the decorated collection gains the rejected element)"}
+      }]
+    },
+    {
+      "case": "551", "source": "fastutil",
+      "pullRequest": "https://github.com/vigna/fastutil/pull/384",
+      "revisions": {"fix": "cbf3c2ec706d16c56e6896b13ef0b5361be981c8", "parent": "a3d44187dca3deb185455274bb877703f2f541fe"},
+      "jdk": "jdk-17", "tools": ["ant-1.10.15"],
+      "operation": {
+        "base": {"path": "~/.cache/in-the-loop/merged-pr-links-r01-r50",
+                 "without": ["artifacts", "build", "dl", "gnupg-A", "gnupg-B", "gnupg-C", "gnupg-D", "gradle-home", "keys", "keys-A", "keys-B", "keys-C", "keys-D",
+                             "logs", "m2", "notes", "releases", "resolve", "scripts", "slices", "tmp", "upstream", "worktrees"],
+                 "why": "The R01-R50 campaign's cache laid with its unpacked tools alone (Ant 1.10.15, which the lock pins): fastutil's build resolves nothing, its JUnit and Hamcrest jars are in its own tree (lib/), and each pin's tree comes from the bare mirror by its commit id."}
+      },
+      "tasks": [{
+        "name": "landed-tests", "level": "tests-run", "independent": true, "timeout": 1800,
+        "title": "551 (fastutil #384): FastByteArrayOutputStreamTest at the fix, and the fix's test file on the parent",
+        "steps": [
+          {"name": "fix", "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/fastutil.git\" CASE_FIX=cbf3c2ec706d16c56e6896b13ef0b5361be981c8 CASE_PARENT=a3d44187dca3deb185455274bb877703f2f541fe bash verification/setups/preservation-bytecode/case_task.sh 551 fix \"$ITL_READINESS_OUT\""},
+          {"name": "parent", "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/fastutil.git\" CASE_FIX=cbf3c2ec706d16c56e6896b13ef0b5361be981c8 CASE_PARENT=a3d44187dca3deb185455274bb877703f2f541fe bash verification/setups/preservation-bytecode/case_task.sh 551 parent \"$ITL_READINESS_OUT\""}
+        ],
+        "tests": {"reports": ["reports/**/TEST-*.xml"], "min": 10, "failing": ["bugWriteArray0"]},
+        "outputs": [{"path": "tests-fix.json"}, {"path": "tests-parent.json"}],
+        "resources": {"cpus": 4, "memory": "6G", "duration": "20m"},
+        "describes": {"build": "make sources and Ant 1.10.15 on JDK 17 (javac release 8)", "landedTests": "it.unimi.dsi.fastutil.io.FastByteArrayOutputStreamTest", "expectedOnParent": "bugWriteArray0 fails (position 0 where 3 is expected)"}
+      }]
+    },
+    {
+      "case": "451", "source": "libgdx",
+      "pullRequest": "https://github.com/libgdx/libgdx/pull/7278",
+      "revisions": {"fix": "7bed7d3666d3b343aebeb1c3f733eae63380dd10", "parent": "0de4d893abc4d02d8e1bf949edda4a9d5c547e18"},
+      "jdk": "jdk-17", "tools": ["jdk-25", "gradle-8.4"],
+      "operation": {
+        "base": {"path": "~/.cache/in-the-loop/merged-pr-links-m01-m10",
+                 "without": ["artifacts", "build", "dl", "logs", "m2", "notes", "releases", "resolve", "scripts", "tmp", "upstream", "worktrees"],
+                 "why": "The M01-M10 campaign's cache: its Gradle cache (what the campaign resolved for M09's :gdx build), served by the door as held, and its unpacked Gradle distributions, without its worktrees, builds, logs and scripts. Each pin's tree comes from the bare mirror by its commit id."},
+        "door": {"tools": ["gradle"], "held": [{"layout": "gradle-files", "path": "gradle-home/caches/modules-2/files-2.1"}]}
+      },
+      "tasks": [{
+        "name": "landed-tests", "level": "tests-run", "independent": true, "timeout": 2400,
+        "title": "451 (libgdx #7278): IntersectorTest at the fix, and the fix's test file on the parent",
+        "steps": [
+          {"name": "fix", "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/libgdx.git\" CASE_FIX=7bed7d3666d3b343aebeb1c3f733eae63380dd10 CASE_PARENT=0de4d893abc4d02d8e1bf949edda4a9d5c547e18 bash verification/setups/preservation-bytecode/case_task.sh 451 fix \"$ITL_READINESS_OUT\""},
+          {"name": "parent", "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/libgdx.git\" CASE_FIX=7bed7d3666d3b343aebeb1c3f733eae63380dd10 CASE_PARENT=0de4d893abc4d02d8e1bf949edda4a9d5c547e18 bash verification/setups/preservation-bytecode/case_task.sh 451 parent \"$ITL_READINESS_OUT\""}
+        ],
+        "tests": {"reports": ["reports/**/TEST-*.xml"], "min": 12, "failing": ["testIntersectPolygons"]},
+        "outputs": [{"path": "tests-fix.json"}, {"path": "tests-parent.json"}],
+        "resources": {"cpus": 4, "memory": "6G", "duration": "30m"},
+        "describes": {"build": "Gradle 8.4 on JDK 17, :gdx alone with --configure-on-demand", "landedTests": "com.badlogic.gdx.math.IntersectorTest", "expectedOnParent": "testIntersectPolygons fails (IllegalArgumentException: polygons must contain at least 3 points)"}
+      }]
+    },
+    {
+      "case": "457", "source": "spring-framework",
+      "pullRequest": "https://github.com/spring-projects/spring-framework/pull/37322",
+      "revisions": {"fix": "f96403da2a821f9b8281161847e32a1c4e35e470", "parent": "eb9928f993fc650ba92a833ecfd28194c28afd3e"},
+      "jdk": "jdk-25", "tools": ["jdk-17", "gradle-9.8.0"],
+      "operation": {
+        "base": {"path": "~/.cache/in-the-loop/merged-pr-links-n01-n05",
+                 "without": ["artifacts", "build", "dl", "gnupg", "keys", "logs", "m2", "notes", "releases", "scripts", "tmp", "upstream", "worktrees"],
+                 "why": "The N01-N05 campaign's cache: its Gradle cache (what the campaign resolved for N05's spring-jdbc build), served by the door as held, and its unpacked Gradle 9.8.0, without its worktrees, builds, logs and scripts. Each pin's tree comes from the bare mirror by its commit id."},
+        "door": {"tools": ["gradle"], "held": [{"layout": "gradle-files", "path": "gradle-home/caches/modules-2/files-2.1"}]}
+      },
+      "tasks": [{
+        "name": "landed-tests", "level": "tests-run", "independent": true, "timeout": 3600,
+        "title": "457 (spring-framework #37322): DataFieldMaxValueIncrementerTests at the fix, and the fix's test file on the parent",
+        "steps": [
+          {"name": "fix", "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=f96403da2a821f9b8281161847e32a1c4e35e470 CASE_PARENT=eb9928f993fc650ba92a833ecfd28194c28afd3e bash verification/setups/preservation-bytecode/case_task.sh 457 fix \"$ITL_READINESS_OUT\""},
+          {"name": "parent", "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=f96403da2a821f9b8281161847e32a1c4e35e470 CASE_PARENT=eb9928f993fc650ba92a833ecfd28194c28afd3e bash verification/setups/preservation-bytecode/case_task.sh 457 parent \"$ITL_READINESS_OUT\""}
+        ],
+        "tests": {"reports": ["reports/**/TEST-*.xml"], "min": 20, "failing": ["mySQLMaxValueIncrementerWithCommitFailure()"]},
+        "outputs": [{"path": "tests-fix.json"}, {"path": "tests-parent.json"}],
+        "resources": {"cpus": 4, "memory": "8G", "duration": "45m"},
+        "describes": {"build": "Gradle 9.8.0 on JDK 25, toolchains 17 and 25", "landedTests": "org.springframework.jdbc.support.incrementer.DataFieldMaxValueIncrementerTests", "expectedOnParent": "mySQLMaxValueIncrementerWithCommitFailure fails (the cached ID is reused after a commit failure)"}
+      }]
+    },
+    {
+      "case": "wire", "source": "retrofit",
+      "revisions": {"old": "b8d593cf029652eb682434c0217ad92b5cbb005e", "new": "577716be23b960fe24b31b1edcdf6b01e88a692e"},
+      "jdk": "jdk-8", "tasks": []
+    },
+    {
+      "case": "log4j", "source": "logging-log4j2",
+      "pullRequest": "https://github.com/apache/logging-log4j2/pull/1173",
+      "revisions": {"fix": "7107cd655380d81dea72df930a832e598173971e", "parent": "e325de9abf771a4501bae7cd7910fcbce31f5663"},
+      "tasks": []
+    }
+  ]
+}
