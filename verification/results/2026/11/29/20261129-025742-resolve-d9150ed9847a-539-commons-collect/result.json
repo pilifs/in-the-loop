@@ -1,0 +1,296 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261129-025742-resolve-d9150ed9847a-539-commons-collect",
+  "title": "Resolve readiness d9150ed9847a: 539 (commons-collections #688): IndexedCollectionTest at the fix, and the fix's test file on the parent",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 2.8s, peak 538.4 MiB (estimated 20m00s, 4.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/11/29/20261129-025742-resolve-d9150ed9847a-539-commons-collect.json",
+    "sha256": "6c285c095bc47da74202c9baeb3a143fcf80f3c80ebbc8ef0a90249eb259450f",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261129-025742-resolve-d9150ed9847a-539-commons-collect",
+      "title": "Resolve readiness d9150ed9847a: 539 (commons-collections #688): IndexedCollectionTest at the fix, and the fix's test file on the parent",
+      "description": "Makes the operation in verification/readiness/d9150ed9847a326281d40c67c39ce8ed1818a203af5c2e927cad841ddd11d1f2.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261129-024500-preservation-bytecod-539-landed-tests-443eaccc.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "d9150ed9847a326281d40c67c39ce8ed1818a203af5c2e927cad841ddd11d1f2"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261129-024500-preservation-bytecod-539-landed-tests-443eaccc"
+        ],
+        "paths": [
+          "verification/readiness/d9150ed9847a326281d40c67c39ce8ed1818a203af5c2e927cad841ddd11d1f2.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "539",
+      "submitted": {
+        "at": "2026-11-29T02:57:42+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the preservation-and-unexamined-bytecode-setup run",
+        "phase": "watcher"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "20m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/d9150ed9847a326281d40c67c39ce8ed1818a203af5c2e927cad841ddd11d1f2.json --receipt verification/readiness/receipts/d9150ed9847a326281d40c67c39ce8ed1818a203af5c2e927cad841ddd11d1f2.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/d9150ed9847a326281d40c67c39ce8ed1818a203af5c2e927cad841ddd11d1f2.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "f6cabd347d3fb412cdf6b84a61f3d98e85a4761e",
+  "startedAt": "2026-11-29T02:58:57+00:00",
+  "finishedAt": "2026-11-29T02:59:20+00:00",
+  "wallSeconds": 23.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3246016,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 4800.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1200.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 564568064,
+    "wallSeconds": 2.8,
+    "cpuSeconds": 1.7,
+    "memoryOfEstimate": 0.13,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/d9150ed9847a326281d40c67c39ce8ed1818a203af5c2e927cad841ddd11d1f2.json --receipt verification/readiness/receipts/d9150ed9847a326281d40c67c39ce8ed1818a203af5c2e927cad841ddd11d1f2.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 2.828,
+      "cpuSeconds": 1.73,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 564568064,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 585,
+        "sha256": "3783e305502e0b8483e7e8588d8facfcd6b91c785e63d9e1387feb20cbac6a07",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness d9150ed9847a: failed after a fetch run and 1 round(s), 0 file(s) fetched; withheld at the consumer stage (undiagnosed): step fix exited 2 offline and named nothing it lacks: ax error near unexpected token `(' verification/setups/preservation-bytecode/case_task.sh: line 107: ` failing.appen"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/d9150ed9847a326281d40c67c39ce8ed1818a203af5c2e927cad841ddd11d1f2.json",
+      "change": "added",
+      "bytes": 14557,
+      "sha256": "285904a536d3059d9b093fa69374b1f0f76df5d06475f8c39a85bf1ec5dcbe56",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-11-29T03:00:57+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/readiness/receipts/d9150ed9847a326281d40c67c39ce8ed1818a203af5c2e927cad841ddd11d1f2.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "483153bd02b0f55fe849bd04781665b318006c2e50ede46dbd5fd3ccc200fba7"
+  },
+  "attempt": {
+    "id": "20261129-025742-resolve-d9150ed9847a-539-commons-collect.001.fa5847",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-025742-resolve-d9150ed9847a-539-commons-collect/001-fa5847",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 19.9,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/d9150ed9847a326281d40c67c39ce8ed1818a203af5c2e927cad841ddd11d1f2.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261129-025742-resolve-d9150ed9847a-539-commons-collect.001.fa5847"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 75.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 23.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 19.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 2.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 2.8
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "d9150ed9847a326281d40c67c39ce8ed1818a203af5c2e927cad841ddd11d1f2",
+        "verdict": "withheld",
+        "stage": "consumer",
+        "outcome": "undiagnosed",
+        "why": "step fix exited 2 offline and named nothing it lacks: ax error near unexpected token `(' verification/setups/preservation-bytecode/case_task.sh: line 107: ` failing.append(f\"{t.get('classname')}.{t.get('name')}\")' --- parent verification/setups/preservation-bytecode/case_task.sh: line 107: syntax error near unexpected token `(' verification/setups/preservation-bytecode/case_task.sh: line 107: ` failing.append(f\"{t.get('classname')}.{t.get('name')}\")'",
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 0,
+          "bytes": 0,
+          "seconds": 0,
+          "reused": 0,
+          "reusedBytes": 0,
+          "outside": {
+            "files": 0,
+            "bytes": 0
+          },
+          "doorAsked": {
+            "questions": 0,
+            "outside": 0
+          }
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261129T025920Z-48948209f52512b3",
+      "outputs": "20261129T025920Z-5246518f31ef57ff",
+      "diff": "20261129T025920Z-55274980301d9c8c",
+      "workdir": "20261129T030026Z-96628171e95179d9"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-025742-resolve-d9150ed9847a-539-commons-collect/001-fa5847/work"
+}

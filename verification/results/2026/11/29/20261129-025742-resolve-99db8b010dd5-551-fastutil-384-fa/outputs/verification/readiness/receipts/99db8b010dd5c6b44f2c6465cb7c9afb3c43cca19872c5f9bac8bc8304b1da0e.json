@@ -1,0 +1,266 @@
+{
+  "schema": "itl-readiness-receipt/v1",
+  "key": "99db8b010dd5c6b44f2c6465cb7c9afb3c43cca19872c5f9bac8bc8304b1da0e",
+  "operation": {
+    "view": {
+      "env": "PRESERVATION_BASE"
+    },
+    "layout": {
+      "maven": "m2"
+    },
+    "rounds": 6,
+    "base": {
+      "path": "~/.cache/in-the-loop/merged-pr-links-r01-r50",
+      "without": [
+        "artifacts",
+        "build",
+        "dl",
+        "gnupg-A",
+        "gnupg-B",
+        "gnupg-C",
+        "gnupg-D",
+        "gradle-home",
+        "keys",
+        "keys-A",
+        "keys-B",
+        "keys-C",
+        "keys-D",
+        "logs",
+        "m2",
+        "notes",
+        "releases",
+        "resolve",
+        "scripts",
+        "slices",
+        "tmp",
+        "upstream",
+        "worktrees"
+      ],
+      "why": "The R01-R50 campaign's cache laid with its unpacked tools alone (Ant 1.10.15, which the lock pins): fastutil's build resolves nothing, its JUnit and Hamcrest jars are in its own tree (lib/), and each pin's tree comes from the bare mirror by its commit id."
+    },
+    "schema": "itl-readiness-operation/v1",
+    "title": "551 (fastutil #384): FastByteArrayOutputStreamTest at the fix, and the fix's test file on the parent",
+    "consumer": "551",
+    "describes": {
+      "batch": "preservation-bytecode",
+      "case": "551",
+      "project": "https://github.com/vigna/fastutil.git",
+      "pullRequest": "https://github.com/vigna/fastutil/pull/384",
+      "revisions": {
+        "fix": "cbf3c2ec706d16c56e6896b13ef0b5361be981c8",
+        "parent": "a3d44187dca3deb185455274bb877703f2f541fe"
+      },
+      "task": "landed-tests",
+      "jdk": "jdk-17",
+      "platform": "linux-x86_64",
+      "build": "make sources and Ant 1.10.15 on JDK 17 (javac release 8)",
+      "landedTests": "it.unimi.dsi.fastutil.io.FastByteArrayOutputStreamTest",
+      "expectedOnParent": "bugWriteArray0 fails (position 0 where 3 is expected)"
+    },
+    "level": "tests-run",
+    "repositories": [
+      "https://repo.maven.apache.org/maven2/",
+      "https://plugins.gradle.org/m2/"
+    ],
+    "reads": [
+      "~/.cache/in-the-loop/git-mirrors/fastutil.git",
+      {
+        "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+        "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+      },
+      {
+        "path": "~/.cache/in-the-loop/merged-pr-links-r01-r50/tools/apache-ant-1.10.15",
+        "sha256": "3420ca4f7922db0880f0c1080674b2ab6e963a1cb76e377fc72a2ca08e2e3790"
+      }
+    ],
+    "lock": {
+      "file": "verification/setups/preservation-bytecode/input-lock.json",
+      "entries": [
+        "revision:fastutil@a3d44187dca3deb185455274bb877703f2f541fe",
+        "revision:fastutil@cbf3c2ec706d16c56e6896b13ef0b5361be981c8",
+        "tool:ant-1.10.15",
+        "tool:jdk-17"
+      ]
+    },
+    "task": {
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/fastutil.git\" CASE_FIX=cbf3c2ec706d16c56e6896b13ef0b5361be981c8 CASE_PARENT=a3d44187dca3deb185455274bb877703f2f541fe bash verification/setups/preservation-bytecode/case_task.sh 551 fix \"$ITL_READINESS_OUT\""
+        },
+        {
+          "name": "parent",
+          "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/fastutil.git\" CASE_FIX=cbf3c2ec706d16c56e6896b13ef0b5361be981c8 CASE_PARENT=a3d44187dca3deb185455274bb877703f2f541fe bash verification/setups/preservation-bytecode/case_task.sh 551 parent \"$ITL_READINESS_OUT\""
+        }
+      ],
+      "timeout": 1800,
+      "tests": {
+        "reports": [
+          "reports/**/TEST-*.xml"
+        ],
+        "min": 10,
+        "failing": [
+          "bugWriteArray0"
+        ]
+      },
+      "independent": true
+    },
+    "outputs": [
+      {
+        "path": "tests-fix.json"
+      },
+      {
+        "path": "tests-parent.json"
+      }
+    ],
+    "resources": {
+      "cpus": 4,
+      "memory": "6G",
+      "duration": "20m"
+    }
+  },
+  "level": "tests-run",
+  "state": "failed",
+  "stage": "consumer",
+  "outcome": "undiagnosed",
+  "why": "step fix exited 2 offline and named nothing it lacks: ax error near unexpected token `(' verification/setups/preservation-bytecode/case_task.sh: line 107: ` failing.append(f\"{t.get('classname')}.{t.get('name')}\")' --- parent verification/setups/preservation-bytecode/case_task.sh: line 107: syntax error near unexpected token `(' verification/setups/preservation-bytecode/case_task.sh: line 107: ` failing.append(f\"{t.get('classname')}.{t.get('name')}\")'",
+  "bundle": null,
+  "offline": {
+    "network": {
+      "mode": "none",
+      "enforced": true,
+      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+      "probe": {
+        "interfaces": [
+          "lo"
+        ],
+        "connect": "OSError: Network is unreachable",
+        "lookup": "gaierror: Temporary failure in name resolution",
+        "processes": 2,
+        "sockets": []
+      },
+      "alone": {
+        "home": "empty, of this run",
+        "tmp": "empty, of this run",
+        "reads": [
+          "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50",
+          "/home/filip/.cache/in-the-loop/readiness/staging/99db8b010dd5c6b4-cb81bf24",
+          "/home/filip/.cache/in-the-loop/git-mirrors/fastutil.git",
+          "/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/tools/apache-ant-1.10.15"
+        ],
+        "workTree": "the task's own, as each round leaves it for the next"
+      }
+    },
+    "steps": [
+      {
+        "name": "fix",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/fastutil.git\" CASE_FIX=cbf3c2ec706d16c56e6896b13ef0b5361be981c8 CASE_PARENT=a3d44187dca3deb185455274bb877703f2f541fe bash verification/setups/preservation-bytecode/case_task.sh 551 fix \"$ITL_READINESS_OUT\"",
+        "exitCode": 2,
+        "seconds": 0.0
+      },
+      {
+        "name": "parent",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/fastutil.git\" CASE_FIX=cbf3c2ec706d16c56e6896b13ef0b5361be981c8 CASE_PARENT=a3d44187dca3deb185455274bb877703f2f541fe bash verification/setups/preservation-bytecode/case_task.sh 551 parent \"$ITL_READINESS_OUT\"",
+        "exitCode": 2,
+        "seconds": 0.0
+      }
+    ],
+    "round": 1,
+    "log": "/home/filip/.cache/in-the-loop/readiness/work/99db8b010dd5c6b4-91b0679d/consumer-1.log"
+  },
+  "rounds": [
+    {
+      "n": 1,
+      "fetched": [],
+      "missing": [],
+      "result": "failed",
+      "offlineSeconds": 0.1
+    }
+  ],
+  "fetch": {
+    "files": 0,
+    "bytes": 0,
+    "seconds": 0,
+    "reused": 0,
+    "reusedBytes": 0,
+    "outside": {
+      "files": 0,
+      "bytes": 0
+    },
+    "doorAsked": {
+      "questions": 0,
+      "outside": 0
+    }
+  },
+  "base": {
+    "path": "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50",
+    "without": [
+      "artifacts",
+      "build",
+      "dl",
+      "gnupg-A",
+      "gnupg-B",
+      "gnupg-C",
+      "gnupg-D",
+      "gradle-home",
+      "keys",
+      "keys-A",
+      "keys-B",
+      "keys-C",
+      "keys-D",
+      "logs",
+      "m2",
+      "notes",
+      "releases",
+      "resolve",
+      "scripts",
+      "slices",
+      "tmp",
+      "upstream",
+      "worktrees"
+    ],
+    "reconstructed": true,
+    "why": "The R01-R50 campaign's cache laid with its unpacked tools alone (Ant 1.10.15, which the lock pins): fastutil's build resolves nothing, its JUnit and Hamcrest jars are in its own tree (lib/), and each pin's tree comes from the bare mirror by its commit id."
+  },
+  "reads": [
+    {
+      "path": "~/.cache/in-the-loop/git-mirrors/fastutil.git",
+      "verified": false
+    },
+    {
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "verified": true,
+      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+      "files": 454,
+      "bytes": 332654293
+    },
+    {
+      "path": "~/.cache/in-the-loop/merged-pr-links-r01-r50/tools/apache-ant-1.10.15",
+      "verified": true,
+      "sha256": "3420ca4f7922db0880f0c1080674b2ab6e963a1cb76e377fc72a2ca08e2e3790",
+      "files": 1661,
+      "bytes": 46564079
+    }
+  ],
+  "resolvedBy": {
+    "job": "20261129-025742-resolve-99db8b010dd5-551-fastutil-384-fa",
+    "host": "claude-vm"
+  },
+  "startedAt": "2026-11-29T02:59:17+00:00",
+  "at": "2026-11-29T02:59:19+00:00",
+  "attempts": [],
+  "lock": {
+    "file": "verification/setups/preservation-bytecode/input-lock.json",
+    "entries": [
+      "revision:fastutil@a3d44187dca3deb185455274bb877703f2f541fe",
+      "revision:fastutil@cbf3c2ec706d16c56e6896b13ef0b5361be981c8",
+      "tool:ant-1.10.15",
+      "tool:jdk-17"
+    ]
+  },
+  "starts": {
+    "fetchRun": 0,
+    "offline": 1
+  }
+}

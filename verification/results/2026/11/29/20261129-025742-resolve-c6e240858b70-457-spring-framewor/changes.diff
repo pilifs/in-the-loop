@@ -1,0 +1,376 @@
+--- /dev/null
++++ b/verification/readiness/receipts/c6e240858b70587d91268134d64cb50c0301f0fc9aae540ec1fcd609cc1adbf1.json
+@@ -0,0 +1,373 @@
++{
++  "schema": "itl-readiness-receipt/v1",
++  "key": "c6e240858b70587d91268134d64cb50c0301f0fc9aae540ec1fcd609cc1adbf1",
++  "operation": {
++    "view": {
++      "env": "PRESERVATION_BASE"
++    },
++    "layout": {
++      "maven": "m2"
++    },
++    "rounds": 6,
++    "base": {
++      "path": "~/.cache/in-the-loop/merged-pr-links-n01-n05",
++      "without": [
++        "artifacts",
++        "build",
++        "dl",
++        "gnupg",
++        "keys",
++        "logs",
++        "m2",
++        "notes",
++        "releases",
++        "scripts",
++        "tmp",
++        "upstream",
++        "worktrees"
++      ],
++      "why": "The N01-N05 campaign's cache: its Gradle cache (what the campaign resolved for N05's spring-jdbc build), served by the door as held, and its unpacked Gradle 9.8.0, without its worktrees, builds, logs and scripts. Each pin's tree comes from the bare mirror by its commit id."
++    },
++    "door": {
++      "tools": [
++        "gradle"
++      ],
++      "held": [
++        {
++          "layout": "gradle-files",
++          "path": "gradle-home/caches/modules-2/files-2.1"
++        }
++      ]
++    },
++    "schema": "itl-readiness-operation/v1",
++    "title": "457 (spring-framework #37322): DataFieldMaxValueIncrementerTests at the fix, and the fix's test file on the parent",
++    "consumer": "457",
++    "describes": {
++      "batch": "preservation-bytecode",
++      "case": "457",
++      "project": "https://github.com/spring-projects/spring-framework.git",
++      "pullRequest": "https://github.com/spring-projects/spring-framework/pull/37322",
++      "revisions": {
++        "fix": "f96403da2a821f9b8281161847e32a1c4e35e470",
++        "parent": "eb9928f993fc650ba92a833ecfd28194c28afd3e"
++      },
++      "task": "landed-tests",
++      "jdk": "jdk-25",
++      "platform": "linux-x86_64",
++      "build": "Gradle 9.8.0 on JDK 25, toolchains 17 and 25",
++      "landedTests": "org.springframework.jdbc.support.incrementer.DataFieldMaxValueIncrementerTests",
++      "expectedOnParent": "mySQLMaxValueIncrementerWithCommitFailure fails (the cached ID is reused after a commit failure)"
++    },
++    "level": "tests-run",
++    "repositories": [
++      "https://repo.maven.apache.org/maven2/",
++      "https://plugins.gradle.org/m2/"
++    ],
++    "reads": [
++      "~/.cache/in-the-loop/git-mirrors/spring-framework.git",
++      {
++        "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
++        "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++      },
++      {
++        "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
++        "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
++      },
++      {
++        "path": "~/.cache/in-the-loop/merged-pr-links-n01-n05/tools/gradle-9.8.0",
++        "sha256": "b2bd2d91457f9fb512ca2ec2ffae916f1735d9ed68ec06342b9a47c631c889e7"
++      }
++    ],
++    "lock": {
++      "file": "verification/setups/preservation-bytecode/input-lock.json",
++      "entries": [
++        "revision:spring-framework@eb9928f993fc650ba92a833ecfd28194c28afd3e",
++        "revision:spring-framework@f96403da2a821f9b8281161847e32a1c4e35e470",
++        "tool:gradle-9.8.0",
++        "tool:jdk-17",
++        "tool:jdk-25"
++      ]
++    },
++    "task": {
++      "steps": [
++        {
++          "name": "fix",
++          "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=f96403da2a821f9b8281161847e32a1c4e35e470 CASE_PARENT=eb9928f993fc650ba92a833ecfd28194c28afd3e bash verification/setups/preservation-bytecode/case_task.sh 457 fix \"$ITL_READINESS_OUT\""
++        },
++        {
++          "name": "parent",
++          "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=f96403da2a821f9b8281161847e32a1c4e35e470 CASE_PARENT=eb9928f993fc650ba92a833ecfd28194c28afd3e bash verification/setups/preservation-bytecode/case_task.sh 457 parent \"$ITL_READINESS_OUT\""
++        }
++      ],
++      "timeout": 3600,
++      "tests": {
++        "reports": [
++          "reports/**/TEST-*.xml"
++        ],
++        "min": 20,
++        "failing": [
++          "mySQLMaxValueIncrementerWithCommitFailure()"
++        ]
++      },
++      "independent": true
++    },
++    "outputs": [
++      {
++        "path": "tests-fix.json"
++      },
++      {
++        "path": "tests-parent.json"
++      }
++    ],
++    "resources": {
++      "cpus": 4,
++      "memory": "8G",
++      "duration": "45m"
++    }
++  },
++  "level": "tests-run",
++  "state": "failed",
++  "stage": "consumer",
++  "outcome": "undiagnosed",
++  "why": "step fix exited 2 offline and named nothing it lacks: ax error near unexpected token `(' verification/setups/preservation-bytecode/case_task.sh: line 107: ` failing.append(f\"{t.get('classname')}.{t.get('name')}\")' --- parent verification/setups/preservation-bytecode/case_task.sh: line 107: syntax error near unexpected token `(' verification/setups/preservation-bytecode/case_task.sh: line 107: ` failing.append(f\"{t.get('classname')}.{t.get('name')}\")'",
++  "bundle": null,
++  "offline": {
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/home/filip/.cache/in-the-loop/merged-pr-links-n01-n05",
++          "/home/filip/.cache/in-the-loop/readiness/staging/c6e240858b70587d-156e2727",
++          "/home/filip/.cache/in-the-loop/git-mirrors/spring-framework.git",
++          "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
++          "/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem",
++          "/home/filip/.cache/in-the-loop/merged-pr-links-n01-n05/tools/gradle-9.8.0"
++        ],
++        "workTree": "the task's own, as each round leaves it for the next"
++      },
++      "door": {
++        "state": "closed",
++        "address": "http://127.0.0.1:18480/",
++        "probe": {
++          "interfaces": [
++            "lo"
++          ],
++          "door": "closed",
++          "connect": "OSError: Network is unreachable"
++        },
++        "enforced": true
++      }
++    },
++    "steps": [
++      {
++        "name": "fix",
++        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=f96403da2a821f9b8281161847e32a1c4e35e470 CASE_PARENT=eb9928f993fc650ba92a833ecfd28194c28afd3e bash verification/setups/preservation-bytecode/case_task.sh 457 fix \"$ITL_READINESS_OUT\"",
++        "exitCode": 2,
++        "seconds": 0.1
++      },
++      {
++        "name": "parent",
++        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=f96403da2a821f9b8281161847e32a1c4e35e470 CASE_PARENT=eb9928f993fc650ba92a833ecfd28194c28afd3e bash verification/setups/preservation-bytecode/case_task.sh 457 parent \"$ITL_READINESS_OUT\"",
++        "exitCode": 2,
++        "seconds": 0.1
++      }
++    ],
++    "round": 1,
++    "log": "/home/filip/.cache/in-the-loop/readiness/work/c6e240858b70587d-46a74e5f/consumer-1.log"
++  },
++  "rounds": [
++    {
++      "n": 1,
++      "fetched": [],
++      "missing": [],
++      "result": "failed",
++      "offlineSeconds": 0.3,
++      "door": {
++        "paths": 0,
++        "held": 0,
++        "staged": 0,
++        "notFound": 0
++      }
++    }
++  ],
++  "fetch": {
++    "files": 0,
++    "bytes": 0,
++    "seconds": 0,
++    "reused": 0,
++    "reusedBytes": 0,
++    "outside": {
++      "files": 0,
++      "bytes": 0
++    },
++    "doorAsked": {
++      "questions": 0,
++      "outside": 0
++    }
++  },
++  "base": {
++    "path": "/home/filip/.cache/in-the-loop/merged-pr-links-n01-n05",
++    "without": [
++      "artifacts",
++      "build",
++      "dl",
++      "gnupg",
++      "keys",
++      "logs",
++      "m2",
++      "notes",
++      "releases",
++      "scripts",
++      "tmp",
++      "upstream",
++      "worktrees"
++    ],
++    "reconstructed": true,
++    "why": "The N01-N05 campaign's cache: its Gradle cache (what the campaign resolved for N05's spring-jdbc build), served by the door as held, and its unpacked Gradle 9.8.0, without its worktrees, builds, logs and scripts. Each pin's tree comes from the bare mirror by its commit id."
++  },
++  "reads": [
++    {
++      "path": "~/.cache/in-the-loop/git-mirrors/spring-framework.git",
++      "verified": false
++    },
++    {
++      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
++      "verified": true,
++      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
++      "files": 399,
++      "bytes": 316636509
++    },
++    {
++      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
++      "verified": true,
++      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
++      "files": 454,
++      "bytes": 332654293
++    },
++    {
++      "path": "~/.cache/in-the-loop/merged-pr-links-n01-n05/tools/gradle-9.8.0",
++      "verified": true,
++      "sha256": "b2bd2d91457f9fb512ca2ec2ffae916f1735d9ed68ec06342b9a47c631c889e7",
++      "files": 716,
++      "bytes": 170451591
++    }
++  ],
++  "resolvedBy": {
++    "job": "20261129-025742-resolve-c6e240858b70-457-spring-framewor",
++    "host": "claude-vm"
++  },
++  "startedAt": "2026-11-29T02:59:17+00:00",
++  "at": "2026-11-29T02:59:19+00:00",
++  "attempts": [],
++  "lock": {
++    "file": "verification/setups/preservation-bytecode/input-lock.json",
++    "entries": [
++      "revision:spring-framework@eb9928f993fc650ba92a833ecfd28194c28afd3e",
++      "revision:spring-framework@f96403da2a821f9b8281161847e32a1c4e35e470",
++      "tool:gradle-9.8.0",
++      "tool:jdk-17",
++      "tool:jdk-25"
++    ]
++  },
++  "fetchRun": {
++    "exitedZero": false,
++    "seconds": 0.6,
++    "slot": {
++      "slot": 2,
++      "of": 10,
++      "waitedSeconds": 0.0
++    },
++    "steps": [
++      {
++        "name": "fix",
++        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=f96403da2a821f9b8281161847e32a1c4e35e470 CASE_PARENT=eb9928f993fc650ba92a833ecfd28194c28afd3e bash verification/setups/preservation-bytecode/case_task.sh 457 fix \"$ITL_READINESS_OUT\"",
++        "exitCode": 2,
++        "seconds": 0.2
++      },
++      {
++        "name": "parent",
++        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=f96403da2a821f9b8281161847e32a1c4e35e470 CASE_PARENT=eb9928f993fc650ba92a833ecfd28194c28afd3e bash verification/setups/preservation-bytecode/case_task.sh 457 parent \"$ITL_READINESS_OUT\"",
++        "exitCode": 2,
++        "seconds": 0.2
++      }
++    ],
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/home/filip/.cache/in-the-loop/merged-pr-links-n01-n05",
++          "/home/filip/.cache/in-the-loop/readiness/staging/c6e240858b70587d-156e2727",
++          "/home/filip/.cache/in-the-loop/git-mirrors/spring-framework.git",
++          "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
++          "/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem",
++          "/home/filip/.cache/in-the-loop/merged-pr-links-n01-n05/tools/gradle-9.8.0"
++        ],
++        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away"
++      },
++      "door": {
++        "state": "open",
++        "address": "http://127.0.0.1:18480/",
++        "probe": {
++          "interfaces": [
++            "lo"
++          ],
++          "door": "open",
++          "connect": "OSError: Network is unreachable"
++        },
++        "enforced": true
++      }
++    },
++    "log": "/home/filip/.cache/in-the-loop/readiness/work/c6e240858b70587d-46a74e5f/consumer-fetch.log",
++    "door": {
++      "requests": 0,
++      "paths": 0,
++      "served": {
++        "held": 0,
++        "staged": 0,
++        "upstream": 0,
++        "unverified": 0
++      },
++      "unverifiable": [],
++      "refused": [],
++      "notFound": 0
++    },
++    "upstream": {
++      "asked": 0,
++      "fetched": 0,
++      "reused": 0,
++      "absent": 0,
++      "outside": []
++    },
++    "fetched": []
++  },
++  "starts": {
++    "fetchRun": 1,
++    "offline": 1
++  }
++}
