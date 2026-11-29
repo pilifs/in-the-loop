@@ -1,0 +1,128 @@
+{
+  "archivedRanking": "verification/classpath-entry-discovery/log4j-first-ranking.json",
+  "archivedSha256": "214123c34ac58afcecad6d8de0f829eb0b2a160c2e142f390a9096bf58382038",
+  "deployments": {
+    "old": {
+      "commit": "e325de9abf771a4501bae7cd7910fcbce31f5663",
+      "jdk": {
+        "release": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        },
+        "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
+      },
+      "classpath": [
+        "c9d2f400916a5346816deff5309f725069804a810e7d0492294d931a391d7582",
+        "da05ae3790513bb74285ce65a37e9b06829b82d9af2939df826a815176802b6f"
+      ]
+    },
+    "new": {
+      "commit": "7107cd655380d81dea72df930a832e598173971e",
+      "jdk": {
+        "release": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        },
+        "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
+      },
+      "classpath": [
+        "c9d2f400916a5346816deff5309f725069804a810e7d0492294d931a391d7582",
+        "c98f9f1dad7d5e81f893838971083cabe252e454c3568c11db0f47e4f3df9b60"
+      ]
+    }
+  },
+  "unit": "decoded JVM instructions in localized methods without a tied check",
+  "status": "partial",
+  "unexaminedBodyInstructions": {
+    "old": 371,
+    "new": 393
+  },
+  "methods": [
+    {
+      "entry": "org.apache.logging.log4j.core.appender.rolling.PatternProcessor#<init>(Ljava/lang/String;)V",
+      "change": "changed",
+      "role": "dependency",
+      "instructions": {
+        "old": 89,
+        "new": 93
+      }
+    },
+    {
+      "entry": "org.apache.logging.log4j.core.appender.rolling.PatternProcessor#getNextTime(JIZ)J",
+      "change": "changed",
+      "role": "dependency",
+      "instructions": {
+        "old": 282,
+        "new": 286
+      }
+    },
+    {
+      "entry": "org.apache.logging.log4j.core.pattern.DatePatternConverter#getTimeZone()Ljava/util/TimeZone;",
+      "change": "added",
+      "role": "dependency",
+      "instructions": {
+        "old": null,
+        "new": 4
+      }
+    },
+    {
+      "entry": "org.apache.logging.log4j.core.pattern.DatePatternConverter$FixedFormatter#getTimeZone()Ljava/util/TimeZone;",
+      "change": "added",
+      "role": "dependency",
+      "instructions": {
+        "old": null,
+        "new": 4
+      }
+    },
+    {
+      "entry": "org.apache.logging.log4j.core.pattern.DatePatternConverter$Formatter#getTimeZone()Ljava/util/TimeZone;",
+      "change": "added",
+      "role": "dependency",
+      "instructions": {
+        "old": null,
+        "new": 2
+      }
+    },
+    {
+      "entry": "org.apache.logging.log4j.core.pattern.DatePatternConverter$PatternFormatter#getTimeZone()Ljava/util/TimeZone;",
+      "change": "added",
+      "role": "dependency",
+      "instructions": {
+        "old": null,
+        "new": 4
+      }
+    }
+  ],
+  "effectiveChangedClasses": [
+    "org/apache/logging/log4j/core/appender/rolling/PatternProcessor",
+    "org/apache/logging/log4j/core/pattern/DatePatternConverter",
+    "org/apache/logging/log4j/core/pattern/DatePatternConverter$CachedTime",
+    "org/apache/logging/log4j/core/pattern/DatePatternConverter$FixedFormatter",
+    "org/apache/logging/log4j/core/pattern/DatePatternConverter$Formatter",
+    "org/apache/logging/log4j/core/pattern/DatePatternConverter$PatternFormatter",
+    "org/apache/logging/log4j/core/pattern/DatePatternConverter$UnixFormatter",
+    "org/apache/logging/log4j/core/pattern/DatePatternConverter$UnixMillisFormatter"
+  ],
+  "classLevelUncertainty": [
+    "org/apache/logging/log4j/core/pattern/DatePatternConverter",
+    "org/apache/logging/log4j/core/pattern/DatePatternConverter$CachedTime",
+    "org/apache/logging/log4j/core/pattern/DatePatternConverter$UnixFormatter",
+    "org/apache/logging/log4j/core/pattern/DatePatternConverter$UnixMillisFormatter"
+  ],
+  "changedResources": [],
+  "archivedRankedEntries": 22,
+  "freshRankedEntries": 26,
+  "addedCandidates": [
+    "org.apache.logging.log4j.core.appender.rolling.RollingFileManager$RollingFileManagerFactory#createManager(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;",
+    "org.apache.logging.log4j.core.appender.rolling.RollingFileManager$RollingFileManagerFactory#createManager(Ljava/lang/String;Lorg/apache/logging/log4j/core/appender/rolling/RollingFileManager$FactoryData;)Lorg/apache/logging/log4j/core/appender/rolling/RollingFileManager;",
+    "org.apache.logging.log4j.core.appender.rolling.RollingRandomAccessFileManager$RollingRandomAccessFileManagerFactory#createManager(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;",
+    "org.apache.logging.log4j.core.appender.rolling.RollingRandomAccessFileManager$RollingRandomAccessFileManagerFactory#createManager(Ljava/lang/String;Lorg/apache/logging/log4j/core/appender/rolling/RollingRandomAccessFileManager$FactoryData;)Lorg/apache/logging/log4j/core/appender/rolling/RollingRandomAccessFileManager;"
+  ],
+  "removedCandidates": []
+}

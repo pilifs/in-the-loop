@@ -162,6 +162,13 @@ class ChangePlanTest(unittest.TestCase):
         self.assertFalse(change_helpers.local_integral_body(bytes.fromhex("1201ac"), {1: (17, 42)}))
         with self.assertRaises(ValueError):
             list(change_inventory.instructions(bytes.fromhex("11ff")))
+        self.assertEqual(list(change_inventory.instructions(bytes.fromhex("c4840100ffffb1"))),
+                         [(0, 0xc4), (6, 0xb1)])
+        lookup = bytes.fromhex("ab000000 00000014 00000001 00000009 00000014 b1")
+        self.assertEqual(list(change_inventory.instructions(lookup)), [(0, 0xab), (20, 0xb1)])
+        for invalid in ("ca", "ff", "c4", "c4000000", "c4840000"):
+            with self.subTest(bytecode=invalid), self.assertRaises(ValueError):
+                list(change_inventory.instructions(bytes.fromhex(invalid)))
 
     def test_exception_needs_two_escaping_frames_on_the_declared_client(self):
         trial = self.report["sides"]["new"]["trials"][0]

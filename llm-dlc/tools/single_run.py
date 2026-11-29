@@ -394,7 +394,7 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
                base=data.get("base") or base, legs=legs, told=[], lastSummary=None, loop=None,
                # A new leg's commits are not landed yet, whatever an earlier leg's landing left here: the queue's
                # domain-land step reads this, and once skipped the leg's commits for a landing of the leg before.
-               landed=None,
+               landed=None, changePlan=getattr(a, "change_plan", None) or data.get("changePlan"),
                **({"compactAt": compact_at} if compact_at else {}),
                **({"interval": a.summary_interval} if a.summary_interval else {}), **(extra or {}))
     pid = run_common.detached([sys.executable, str(Path(__file__).resolve()), "--root", str(run.root), "loop", run.name],
@@ -545,12 +545,40 @@ def assessment(run: Run, event: dict) -> dict:
         hint += " It left files uncommitted: another cycle finishes and commits them, a stop leaves them where they are."
     return {"cycle": event.get("cycle"), "turn": {k: result.get(k) for k in ("subtype", "num_turns", "duration_ms")},
             "cost": costs.get(key), "commits": committed, "uncommitted": left[:20],
+            **watched_plan(folder, data),
             "report": report[:REPORT_LIMIT] + (f"\n[... {len(report) - REPORT_LIMIT} more characters, in the session's "
                                                 f"transcript: {run_common.transcript(folder, data['session'])}]"
                                                 if len(report) > REPORT_LIMIT else ""),
             "jobs": queue_counts(run.root), "nextCycleTakes": run.message.read_text().strip() if run.message.exists() else None,
             "hint": hint.strip() + " The next cycle takes the continue message as it stands, which is a person's to "
                                    "change and never yours: if the run should not go on as it reads, the answer is `stop`."}
+
+
+def preservation_summary(file: Path, *, details=False) -> str:
+    if str(REPO / "examples/tools") not in sys.path:
+        sys.path.insert(0, str(REPO / "examples/tools"))
+    from targets import preservation_review
+    try:
+        review = preservation_review.project(json.loads(file.read_bytes()), file.parent)
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        return f"Preservation review unavailable for {file}. {error}"
+    markdown = file.with_suffix(".preservation.md")
+    # An interrupted run may leave the previous plan's Markdown beside the current JSON.
+    inline = True
+    if not details:
+        try:
+            inline = markdown.read_bytes() != (preservation_review.render(review) + "\n").encode()
+        except OSError:
+            pass
+    return preservation_review.render(review, details=inline, evidence_base=file.resolve().parent,
+                                      source=None if inline else str(markdown.resolve()))
+
+
+def watched_plan(folder, data):
+    path = folder / (data.get("changePlan") or "change-plan.json")
+    if data.get("changePlan") or path.is_file():
+        return {"preservationReview": preservation_summary(path)}
+    return {}
 
 
 def state(run: Run) -> dict:
@@ -589,13 +617,15 @@ def state(run: Run) -> dict:
             "continueMessage": run.message.read_text().strip() if run.message.exists() else None,
             "messageSet": history[-1]["time"] if history else None, "messagesSet": len(history),
             "jobs": queue_counts(run.root), "verificationQueue": data.get("verification"),
-            "record": loop.get("record"), "output": loop.get("log"),
+            "record": loop.get("record"), "output": loop.get("log"), **watched_plan(folder, data),
             **({"landed": data["landed"]} if data.get("landed") else {})}
 
 
 def summary(s: dict) -> str:
     now = time.strftime("%H:%M", time.gmtime())
     lines = [f"### {now} UTC · single-agent run {s['name']} · {s['elapsed'] or 'not started'}{'' if s['running'] else ' · not running'}"]
+    if s.get("preservationReview"):
+        lines.append(s["preservationReview"])
     c = s["cycle"]
     if c:
         began = run_common.stamp(c["began"])
@@ -1118,6 +1148,7 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
         return p
 
     s = named("start", "start the run, or continue one that has stopped")
+    s.add_argument("--change-plan", help="application change plan in the run workspace for live and final summaries")
     u = named("setup", "start a brief's setup phase: a setup agent that only prepares what the brief needs, through jobs (/run-setup)")
     u.add_argument("--record", help="the setup's record, in the checkout (default llm-dlc/loops/BRIEF-setup.md)")
     g = named("generate", "start a brief's generation phase: a brief author that writes a brief from pull requests")
@@ -1158,7 +1189,8 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
     m.add_argument("text", nargs="?")
     m.add_argument("--file")
     named("status", "where the run stands, as data")
-    named("summary", "a summary now")
+    summary_parser = named("summary", "a summary now")
+    summary_parser.add_argument("--change-plan", type=Path, help="review this saved plan, including after a run ends")
     i = named("interval", "how often `wait` gives a summary")
     i.add_argument("seconds", type=float)
     c = named("cycles", "change how many cycles are left")
@@ -1208,6 +1240,9 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
             print(json.dumps(state(run), indent=1))
             return 0
         if args.command == "summary":
+            if args.change_plan:
+                print(preservation_summary(args.change_plan, details=True))
+                return 0
             print(summary(state(run)))
             run.update(lastSummary={"time": run_common.now()})
             return 0

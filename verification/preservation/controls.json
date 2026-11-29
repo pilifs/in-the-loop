@@ -1,0 +1,638 @@
+{
+  "counting": {
+    "impact": {
+      "claims": [
+        {
+          "id": "first return",
+          "target": "fixture.Methods#a(int,int[])",
+          "status": "invalidated",
+          "changes": [
+            {
+              "change": "changed",
+              "part": "method fixture/Methods.a(I[I)I"
+            },
+            {
+              "change": "changed",
+              "part": "method fixture/Methods.b(I)I"
+            }
+          ]
+        },
+        {
+          "id": "second return",
+          "target": "fixture.Methods#a(int,int[])",
+          "status": "invalidated",
+          "changes": [
+            {
+              "change": "changed",
+              "part": "method fixture/Methods.a(I[I)I"
+            },
+            {
+              "change": "changed",
+              "part": "method fixture/Methods.b(I)I"
+            }
+          ]
+        },
+        {
+          "id": "return",
+          "target": "fixture.Methods#c(int,java.util.function.IntConsumer)",
+          "status": "invalidated",
+          "changes": [
+            {
+              "change": "changed",
+              "part": "method fixture/Methods.c(ILjava/util/function/IntConsumer;)I"
+            }
+          ]
+        },
+        {
+          "id": "callback count",
+          "target": "fixture.Methods#c(int,java.util.function.IntConsumer)",
+          "status": "invalidated",
+          "changes": [
+            {
+              "change": "changed",
+              "part": "method fixture/Methods.c(ILjava/util/function/IntConsumer;)I"
+            }
+          ]
+        }
+      ]
+    },
+    "methodInventory": {
+      "status": "complete",
+      "scope": "pair-f740d4b25d2c3a7d611d3503",
+      "methods": [
+        {
+          "id": "method-853cd46ea2f4261b9723e21f",
+          "entry": "fixture.Methods#a(I[I)I",
+          "owner": "fixture/Methods",
+          "change": "changed",
+          "sides": {
+            "old": {
+              "bodyDigest": "769451e192a6c0230f21dffeb3e218aaf53bdc15fbefd6deb5f5ad319be20e0f",
+              "instructions": 5,
+              "access": 9,
+              "public": true,
+              "static": true,
+              "synthetic": false,
+              "bridge": false,
+              "origin": {
+                "index": 0,
+                "artifactSha256": "be81e88ed0730e7a85b320033132e7eaaf283bb722e41cd5a5a925350e838fb7",
+                "entry": "fixture/Methods.class",
+                "classSha256": "0ea44b4cbff3fbdcdb73dbfb7eb9ec5bfa55b16ebf2cf1d4185655267ba6ccc3",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              },
+              "role": "application"
+            },
+            "new": {
+              "bodyDigest": "1af6fe7e12b5352b4a43fa0ebc717e08a8821b9cf3798b97fb86dcdf25f8e72b",
+              "instructions": 12,
+              "access": 9,
+              "public": true,
+              "static": true,
+              "synthetic": false,
+              "bridge": false,
+              "origin": {
+                "index": 0,
+                "artifactSha256": "9f55143af14a5f85903921721a3bcac83ec097ddb6fb99ffd21ad5aaf02d49e4",
+                "entry": "fixture/Methods.class",
+                "classSha256": "7ff4db032a0f84a0c51e0ff7ab398d74ba5372b1e628d1f0f74a4a5ca15d7af8",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              },
+              "role": "application"
+            }
+          },
+          "staticClaims": [
+            "5f4b5933422ca1013df04e58f53981d59214658d7a1eb2148c781b013a26693a",
+            "e8b529d250d8cb7ab739540c69b51cd7095d28beb72174243dbfa0fd10908181"
+          ],
+          "bodyHits": {},
+          "checks": [
+            {
+              "claim": "e8b529d250d8cb7ab739540c69b51cd7095d28beb72174243dbfa0fd10908181",
+              "observation": [
+                "first return"
+              ],
+              "status": "established",
+              "tie": "original call with returned value or ordered callback readback",
+              "measurement": "1298a10679049040ceedb3ded641687e2b4b1f6b8667a093d6b5cb3ec4371dbc",
+              "scope": {
+                "domain": null,
+                "assumptions": null,
+                "pair": "pair-f740d4b25d2c3a7d611d3503"
+              }
+            },
+            {
+              "claim": "5f4b5933422ca1013df04e58f53981d59214658d7a1eb2148c781b013a26693a",
+              "observation": [
+                "second return"
+              ],
+              "status": "established",
+              "tie": "original call with returned value or ordered callback readback",
+              "measurement": "1298a10679049040ceedb3ded641687e2b4b1f6b8667a093d6b5cb3ec4371dbc",
+              "scope": {
+                "domain": null,
+                "assumptions": null,
+                "pair": "pair-f740d4b25d2c3a7d611d3503"
+              }
+            }
+          ],
+          "remaining": "caller-owned array post-state",
+          "role": "application",
+          "openObservations": [
+            "post-state of the caller-owned array arguments"
+          ]
+        },
+        {
+          "id": "method-0c492ae4d4d9fceffa894711",
+          "entry": "fixture.Methods#b(I)I",
+          "owner": "fixture/Methods",
+          "change": "changed",
+          "sides": {
+            "old": {
+              "bodyDigest": "fc7b5ced6087eba65d23ad2a51ee92bd152f0ad81f2fe996cba61433a478c8da",
+              "instructions": 5,
+              "access": 9,
+              "public": true,
+              "static": true,
+              "synthetic": false,
+              "bridge": false,
+              "origin": {
+                "index": 0,
+                "artifactSha256": "be81e88ed0730e7a85b320033132e7eaaf283bb722e41cd5a5a925350e838fb7",
+                "entry": "fixture/Methods.class",
+                "classSha256": "0ea44b4cbff3fbdcdb73dbfb7eb9ec5bfa55b16ebf2cf1d4185655267ba6ccc3",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              },
+              "role": "application"
+            },
+            "new": {
+              "bodyDigest": "8ae881fe2208c26d7f4ed9c366ce03978d9e8cd9e3e590def3e1c5d85af6d8b6",
+              "instructions": 7,
+              "access": 9,
+              "public": true,
+              "static": true,
+              "synthetic": false,
+              "bridge": false,
+              "origin": {
+                "index": 0,
+                "artifactSha256": "9f55143af14a5f85903921721a3bcac83ec097ddb6fb99ffd21ad5aaf02d49e4",
+                "entry": "fixture/Methods.class",
+                "classSha256": "7ff4db032a0f84a0c51e0ff7ab398d74ba5372b1e628d1f0f74a4a5ca15d7af8",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              },
+              "role": "application"
+            }
+          },
+          "staticClaims": [
+            "5f4b5933422ca1013df04e58f53981d59214658d7a1eb2148c781b013a26693a",
+            "e8b529d250d8cb7ab739540c69b51cd7095d28beb72174243dbfa0fd10908181"
+          ],
+          "bodyHits": {
+            "old": [
+              "four instrumented entries"
+            ],
+            "new": [
+              "four instrumented entries"
+            ]
+          },
+          "checks": [],
+          "remaining": "other observations, inputs and histories outside these checks",
+          "role": "application",
+          "openObservations": []
+        },
+        {
+          "id": "method-2531e13d7d69ec8fae34dcd3",
+          "entry": "fixture.Methods#c(ILjava/util/function/IntConsumer;)I",
+          "owner": "fixture/Methods",
+          "change": "changed",
+          "sides": {
+            "old": {
+              "bodyDigest": "c1ac06c5fcd96adec40552ad250833599433ca80e1af46a7489c5ffd99f82231",
+              "instructions": 5,
+              "access": 9,
+              "public": true,
+              "static": true,
+              "synthetic": false,
+              "bridge": false,
+              "origin": {
+                "index": 0,
+                "artifactSha256": "be81e88ed0730e7a85b320033132e7eaaf283bb722e41cd5a5a925350e838fb7",
+                "entry": "fixture/Methods.class",
+                "classSha256": "0ea44b4cbff3fbdcdb73dbfb7eb9ec5bfa55b16ebf2cf1d4185655267ba6ccc3",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              },
+              "role": "application"
+            },
+            "new": {
+              "bodyDigest": "9e1e0a19cc85edc10d81798bfec85790a60610cfc087a2f7a7000d66b5c7535e",
+              "instructions": 15,
+              "access": 9,
+              "public": true,
+              "static": true,
+              "synthetic": false,
+              "bridge": false,
+              "origin": {
+                "index": 0,
+                "artifactSha256": "9f55143af14a5f85903921721a3bcac83ec097ddb6fb99ffd21ad5aaf02d49e4",
+                "entry": "fixture/Methods.class",
+                "classSha256": "7ff4db032a0f84a0c51e0ff7ab398d74ba5372b1e628d1f0f74a4a5ca15d7af8",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              },
+              "role": "application"
+            }
+          },
+          "staticClaims": [
+            "0f3a295346bd3dcc55358dffc00efe958e5ec07087c236a28fc5abca22efa327",
+            "b4ea46652256fa90444f6c0674eccb51aee94634ec649e8c0a51d60189c270ac"
+          ],
+          "bodyHits": {},
+          "checks": [
+            {
+              "claim": "b4ea46652256fa90444f6c0674eccb51aee94634ec649e8c0a51d60189c270ac",
+              "observation": [
+                "return"
+              ],
+              "status": "refuted",
+              "tie": "original call with returned value or ordered callback readback",
+              "measurement": "1298a10679049040ceedb3ded641687e2b4b1f6b8667a093d6b5cb3ec4371dbc",
+              "scope": {
+                "domain": null,
+                "assumptions": null,
+                "pair": "pair-f740d4b25d2c3a7d611d3503"
+              }
+            },
+            {
+              "claim": "0f3a295346bd3dcc55358dffc00efe958e5ec07087c236a28fc5abca22efa327",
+              "observation": [
+                "callback count"
+              ],
+              "status": "refuted",
+              "tie": "original call with returned value or ordered callback readback",
+              "measurement": "1298a10679049040ceedb3ded641687e2b4b1f6b8667a093d6b5cb3ec4371dbc",
+              "scope": {
+                "domain": null,
+                "assumptions": null,
+                "pair": "pair-f740d4b25d2c3a7d611d3503"
+              }
+            }
+          ],
+          "remaining": "callback order, callback arguments, plus inputs and histories outside the recorded scopes",
+          "role": "application",
+          "openObservations": [
+            "callback order",
+            "callback arguments"
+          ]
+        },
+        {
+          "id": "method-873a67b92938def445a5fd83",
+          "entry": "fixture.Methods#d(I)I",
+          "owner": "fixture/Methods",
+          "change": "changed",
+          "sides": {
+            "old": {
+              "bodyDigest": "2c8adc47dd31a923e800f44e2135d6159fb681bd731397ddad54cc8706ccc33e",
+              "instructions": 2,
+              "access": 9,
+              "public": true,
+              "static": true,
+              "synthetic": false,
+              "bridge": false,
+              "origin": {
+                "index": 0,
+                "artifactSha256": "be81e88ed0730e7a85b320033132e7eaaf283bb722e41cd5a5a925350e838fb7",
+                "entry": "fixture/Methods.class",
+                "classSha256": "0ea44b4cbff3fbdcdb73dbfb7eb9ec5bfa55b16ebf2cf1d4185655267ba6ccc3",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              },
+              "role": "application"
+            },
+            "new": {
+              "bodyDigest": "c5cc2155d21776aeb0c8c3520ac54012b51737b7e044d0d49faf38e961888ab5",
+              "instructions": 4,
+              "access": 9,
+              "public": true,
+              "static": true,
+              "synthetic": false,
+              "bridge": false,
+              "origin": {
+                "index": 0,
+                "artifactSha256": "9f55143af14a5f85903921721a3bcac83ec097ddb6fb99ffd21ad5aaf02d49e4",
+                "entry": "fixture/Methods.class",
+                "classSha256": "7ff4db032a0f84a0c51e0ff7ab398d74ba5372b1e628d1f0f74a4a5ca15d7af8",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              },
+              "role": "application"
+            }
+          },
+          "staticClaims": [],
+          "bodyHits": {},
+          "checks": [],
+          "remaining": "other observations, inputs and histories outside these checks",
+          "role": "application",
+          "openObservations": []
+        }
+      ],
+      "byRole": {
+        "application": 4
+      },
+      "localized": 4,
+      "unexamined": 2,
+      "onlyStaticOrExecuted": 1,
+      "noEvidence": 1,
+      "changedClasses": [
+        "fixture/Methods"
+      ],
+      "uncertainClasses": [],
+      "changedResources": [],
+      "providerMoves": [],
+      "otherPhysicalChanges": [],
+      "unknown": {
+        "unknownEdges": "Static chains describe symbolic calls. Virtual dispatch, initialization, reflection, factory state and resource lookups require an original caller."
+      },
+      "limitations": [],
+      "unexaminedBodyInstructions": {
+        "old": 7,
+        "new": 11
+      }
+    },
+    "scopedAssessment": {
+      "schema": "preservation-assessment/v1",
+      "id": "a0023299cd63c345fbc9084756df2586af830cbd301a17d4fa46e15d6c101140",
+      "prior": [
+        {
+          "id": "e8b529d250d8cb7ab739540c69b51cd7095d28beb72174243dbfa0fd10908181",
+          "measurement": "1298a10679049040ceedb3ded641687e2b4b1f6b8667a093d6b5cb3ec4371dbc",
+          "name": "first return",
+          "fields": [
+            "first return"
+          ],
+          "quantifier": "all registered finite inputs",
+          "inputs": 2,
+          "status": "established",
+          "differences": 0,
+          "witnesses": []
+        },
+        {
+          "id": "5f4b5933422ca1013df04e58f53981d59214658d7a1eb2148c781b013a26693a",
+          "measurement": "1298a10679049040ceedb3ded641687e2b4b1f6b8667a093d6b5cb3ec4371dbc",
+          "name": "second return",
+          "fields": [
+            "second return"
+          ],
+          "quantifier": "all registered finite inputs",
+          "inputs": 2,
+          "status": "established",
+          "differences": 0,
+          "witnesses": []
+        },
+        {
+          "id": "b4ea46652256fa90444f6c0674eccb51aee94634ec649e8c0a51d60189c270ac",
+          "measurement": "1298a10679049040ceedb3ded641687e2b4b1f6b8667a093d6b5cb3ec4371dbc",
+          "name": "return",
+          "fields": [
+            "return"
+          ],
+          "quantifier": "all registered finite inputs",
+          "inputs": 2,
+          "status": "refuted",
+          "differences": 1,
+          "witnesses": [
+            {
+              "input": 1,
+              "old": [
+                1
+              ],
+              "new": [
+                2
+              ],
+              "classification": "observed difference pending review"
+            }
+          ]
+        },
+        {
+          "id": "0f3a295346bd3dcc55358dffc00efe958e5ec07087c236a28fc5abca22efa327",
+          "measurement": "1298a10679049040ceedb3ded641687e2b4b1f6b8667a093d6b5cb3ec4371dbc",
+          "name": "callback count",
+          "fields": [
+            "callback count"
+          ],
+          "quantifier": "all registered finite inputs",
+          "inputs": 2,
+          "status": "refuted",
+          "differences": 1,
+          "witnesses": [
+            {
+              "input": 1,
+              "old": [
+                1
+              ],
+              "new": [
+                2
+              ],
+              "classification": "observed difference pending review"
+            }
+          ]
+        }
+      ],
+      "decisions": [
+        {
+          "inputEquals": 1,
+          "field": "return",
+          "expectedNew": 2,
+          "decision": "fixture review approving only the return on input 1"
+        }
+      ],
+      "measurement": "1298a10679049040ceedb3ded641687e2b4b1f6b8667a093d6b5cb3ec4371dbc",
+      "claims": [
+        {
+          "prior": "e8b529d250d8cb7ab739540c69b51cd7095d28beb72174243dbfa0fd10908181",
+          "fields": [
+            "first return"
+          ],
+          "status": "established",
+          "unapprovedChecks": 2,
+          "witnesses": []
+        },
+        {
+          "prior": "5f4b5933422ca1013df04e58f53981d59214658d7a1eb2148c781b013a26693a",
+          "fields": [
+            "second return"
+          ],
+          "status": "established",
+          "unapprovedChecks": 2,
+          "witnesses": []
+        },
+        {
+          "prior": "b4ea46652256fa90444f6c0674eccb51aee94634ec649e8c0a51d60189c270ac",
+          "fields": [
+            "return"
+          ],
+          "status": "established",
+          "unapprovedChecks": 1,
+          "witnesses": []
+        },
+        {
+          "prior": "0f3a295346bd3dcc55358dffc00efe958e5ec07087c236a28fc5abca22efa327",
+          "fields": [
+            "callback count"
+          ],
+          "status": "refuted",
+          "unapprovedChecks": 2,
+          "witnesses": [
+            {
+              "input": 1,
+              "field": "callback count",
+              "old": 1,
+              "new": 2,
+              "expected": 1
+            }
+          ]
+        }
+      ]
+    },
+    "measurement": {
+      "basis": {
+        "caller": "1c8940cd73ce3937a45dd85241041e2baa079d73e79a59304157b218364dfd52",
+        "providers": {
+          "old": [
+            "be81e88ed0730e7a85b320033132e7eaaf283bb722e41cd5a5a925350e838fb7"
+          ],
+          "new": [
+            "9f55143af14a5f85903921721a3bcac83ec097ddb6fb99ffd21ad5aaf02d49e4"
+          ]
+        },
+        "domain": [
+          0,
+          1
+        ],
+        "columns": [
+          "input",
+          "first return",
+          "second return",
+          "return",
+          "callback count"
+        ],
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "17.0.21",
+            "JAVA_RUNTIME_VERSION": "17.0.21+9",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+        }
+      },
+      "identity": "1298a10679049040ceedb3ded641687e2b4b1f6b8667a093d6b5cb3ec4371dbc",
+      "columns": [
+        "input",
+        "first return",
+        "second return",
+        "return",
+        "callback count"
+      ],
+      "sha256": "439c6c66d9d0640654150e663f77fbdc9bcb0abb5046537a934cc4c76b723074",
+      "measurements": {
+        "old": {
+          "rows": [
+            [
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          ],
+          "domainSize": 2,
+          "replayDigest": "3783d346ea3573158cfc35f87588855b350dd79b582037acf5692c703144b5ce"
+        },
+        "new": {
+          "rows": [
+            [
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1,
+              2,
+              2
+            ]
+          ],
+          "domainSize": 2,
+          "replayDigest": "d85b46bd25c538481a7b7df2f4a52e0f1d36d40da9331a1b4ff9ff3270aab2bf"
+        }
+      }
+    }
+  },
+  "shop": {
+    "boundary": "modelled KafkaTemplate.send called with topic and payload",
+    "caller": "8c1e90ad05c363ddbcd3071f8f205251638897233bf6878918617a6d50a7cfc8",
+    "launches": 6,
+    "rows": {
+      "base": [
+        [
+          "1",
+          "125",
+          "quotes/125/1"
+        ],
+        [
+          "100",
+          "11250",
+          "quotes/11250/100"
+        ]
+      ],
+      "dropped-effect": [
+        [
+          "1",
+          "125",
+          "quotes/125/1"
+        ],
+        [
+          "100",
+          "11250",
+          ""
+        ]
+      ],
+      "duplicated-effect": [
+        [
+          "1",
+          "125",
+          "quotes/125/1"
+        ],
+        [
+          "100",
+          "11250",
+          "quotes/11250/100,quotes/11250/100"
+        ]
+      ]
+    }
+  }
+}

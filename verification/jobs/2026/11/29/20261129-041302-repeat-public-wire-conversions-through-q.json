@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261129-041302-repeat-public-wire-conversions-through-q",
+  "title": "Repeat public Wire conversions through qualified interface bridges",
+  "description": "Independently discover the two hidden converter implementations through their public interface. Match the interface, class bytes, bridge and concrete call, then compare the two original read/write inputs from cold and warm plans under both Okio orders. Includes a clean recomputation per scenario.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:replay",
+      "jvmcontract:observations"
+    ]
+  },
+  "expected": "Register response success, independently reproduce request linkage failure twice and restore both writes under the attribution control.",
+  "submitted": {
+    "at": "2026-11-29T04:13:02+00:00",
+    "session": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+    "run": "single-preservation-and-unexamined-bytecode"
+  },
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 3.0,
+    "memory": "2G",
+    "duration": "5m",
+    "timeout": "18m"
+  },
+  "steps": [
+    {
+      "name": "Run and score the six original deployment and reuse comparisons",
+      "run": "python3 lib/benchmark/change-verification/wire_matrix.py --output verification/preservation/wire/summary.json",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/preservation/wire"
+  ]
+}

@@ -1,0 +1,228 @@
+{
+  "schema": "preservation-experiment/v1",
+  "identity": "938a406c838fd88bce0dfe3e3adf30cf19e0c4b8b6b5b86355d9ef6250ca1854",
+  "basis": {
+    "entry": "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I",
+    "domain": {
+      "shape": "optional supplier",
+      "size": 4,
+      "values": [
+        null,
+        0,
+        1,
+        2
+      ]
+    },
+    "policy": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b",
+    "budget": 3,
+    "inputIdentities": "8e04a10218047770323daf0c4bdfeaa71a075b36f57c89a535b01b28eca1b75d",
+    "columns": [
+      "input",
+      "return",
+      "callback count"
+    ],
+    "source": "c0667b00c22ed63613a760f430cb86db0a99f3f57697fedc55e551885957c50e",
+    "support": "85a6417df6abb433636df5024c225792e3ed4c0b0181a3f87eb3d2a3209c91b6",
+    "launchFlags": [
+      "-Xmx192m",
+      "-XX:-UsePerfData",
+      "-Duser.timezone=UTC",
+      "-Duser.language=en",
+      "-Duser.country=US"
+    ],
+    "jdks": {
+      "old": {
+        "release": {
+          "JAVA_VERSION": "17.0.21",
+          "JAVA_RUNTIME_VERSION": "17.0.21+9",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+          "OS_ARCH": "x86_64"
+        },
+        "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+      },
+      "new": {
+        "release": {
+          "JAVA_VERSION": "17.0.21",
+          "JAVA_RUNTIME_VERSION": "17.0.21+9",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+          "OS_ARCH": "x86_64"
+        },
+        "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+      }
+    },
+    "providers": {
+      "old": [
+        "f3775f3218a3d4659fc8a6557b8af98ccd146198b9ad6d02e5ac1defb403a60d"
+      ],
+      "new": [
+        "26e6f7c0a502e98527136f43e8947775a137890c4cb7ccd7cd844fd8f165fd58"
+      ]
+    },
+    "reader": "3b3e04018a827b375ff9efbe001a57f316f71f443503ee53c19875bc5f2f6b39",
+    "context": null,
+    "registration": "159d830c60f88d96243f7bd9f276ea9f7d8b73c13220385b3e84a431c1a80302"
+  },
+  "registration": {
+    "policy": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b",
+    "budget": 3,
+    "candidates": [
+      {
+        "id": "1a398196fd6d121bf524c438a8ebb31a4c37e3caa92a0cf1239bcd0fd9ddefe1",
+        "method": "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I",
+        "observation": "callback count and order",
+        "oracle": "record callback invocations on the supplied object, including arguments",
+        "publicEntries": [
+          "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I"
+        ],
+        "registeredEntries": [
+          "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I"
+        ],
+        "sites": {
+          "old": [
+            [
+              2,
+              "java.util.Optional#orElseGet(Ljava/util/function/Supplier;)Ljava/lang/Object;"
+            ],
+            [
+              8,
+              "java.lang.Integer#intValue()I"
+            ]
+          ],
+          "new": [
+            [
+              2,
+              "optionalgrid.Fallback#get()Ljava/lang/Integer;"
+            ],
+            [
+              5,
+              "java.util.Optional#orElse(Ljava/lang/Object;)Ljava/lang/Object;"
+            ],
+            [
+              11,
+              "java.lang.Integer#intValue()I"
+            ]
+          ]
+        },
+        "costRank": 1,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      },
+      {
+        "id": "bbb552a31847764235f695592edd2f95e54f299e0f2ebe1e307d9aeffc03fa63",
+        "method": "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I",
+        "observation": "public linkage",
+        "oracle": "invoke the original public operation on both provider graphs",
+        "publicEntries": [
+          "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I"
+        ],
+        "registeredEntries": [
+          "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I"
+        ],
+        "sites": {
+          "old": [
+            [
+              2,
+              "java.util.Optional#orElseGet(Ljava/util/function/Supplier;)Ljava/lang/Object;"
+            ],
+            [
+              8,
+              "java.lang.Integer#intValue()I"
+            ]
+          ],
+          "new": [
+            [
+              2,
+              "optionalgrid.Fallback#get()Ljava/lang/Integer;"
+            ],
+            [
+              5,
+              "java.util.Optional#orElse(Ljava/lang/Object;)Ljava/lang/Object;"
+            ],
+            [
+              11,
+              "java.lang.Integer#intValue()I"
+            ]
+          ]
+        },
+        "costRank": 7,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      }
+    ],
+    "outsideRankedPublicPaths": []
+  },
+  "caller": {
+    "PreservationHistories.class": "830d49e630d0b5f7c29d2982acd9b714848bb6c93fa65be1b2ce7c240c607b27",
+    "PreservationProbe.class": "1ac37462834c9557628939a5d8721a9bdf1a465156271433ba300e8635c0ee7e"
+  },
+  "columns": [
+    "input",
+    "return",
+    "callback count"
+  ],
+  "measurements": {
+    "old": {
+      "rows": [
+        [
+          null,
+          7,
+          1
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          2,
+          2,
+          0
+        ]
+      ],
+      "replayDigest": "b08d06a8f7465380374ad757dd9d817b0453ce3cec96260917f185075892ae51",
+      "domainSize": 4,
+      "classSha256": "fcb5da6392f3cb6d84fbb5215dd0b5ab64dc9c2ce5fdae8aac52d9afdf4dc014",
+      "providerSha256": "f3775f3218a3d4659fc8a6557b8af98ccd146198b9ad6d02e5ac1defb403a60d"
+    },
+    "new": {
+      "rows": [
+        [
+          null,
+          7,
+          1
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          2,
+          2,
+          1
+        ]
+      ],
+      "replayDigest": "ddedf7c7a99f88b14a2b377b5e95ad5c34dd4fcbf66420c96ec8d85dd9dea2f3",
+      "domainSize": 4,
+      "classSha256": "6a9945a9841b47cb583d524c3571a06026ef791e3fe20c4b368d8738c044358a",
+      "providerSha256": "26e6f7c0a502e98527136f43e8947775a137890c4cb7ccd7cd844fd8f165fd58"
+    }
+  },
+  "sha256": "10f5442139de1ccea6b234e1dc6ac86d3411848cde3f21e3ba466990efedaeda",
+  "reuse": "executed",
+  "launches": 4
+}

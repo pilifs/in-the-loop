@@ -1,0 +1,1353 @@
+{
+  "schema": "java-change-plan/v1",
+  "change": "two integer array roots",
+  "executionState": "complete",
+  "launches": {
+    "old": {
+      "production": {
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "17.0.21",
+            "JAVA_RUNTIME_VERSION": "17.0.21+9",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+        },
+        "classpath": [
+          {
+            "sha256": "1dbc8f5ba6af05516990b7fa64a9b81b53b5daeb92f283f3d6a27f5e476e1a17"
+          }
+        ],
+        "clientIndex": 0
+      }
+    },
+    "new": {
+      "production": {
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "17.0.21",
+            "JAVA_RUNTIME_VERSION": "17.0.21+9",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+        },
+        "classpath": [
+          {
+            "sha256": "d550f8c422facbc1df5ac1508429b3adc5f982ea03ab76879bc5bb922886b01f"
+          }
+        ],
+        "clientIndex": 0
+      }
+    }
+  },
+  "inventory": {
+    "method": "Exact changed bytecode declarations and reverse invocation references on the effective owners",
+    "inputMode": "binary-only",
+    "changedDefinitions": [
+      {
+        "owner": "arrays/Update",
+        "old": [
+          {
+            "index": 0,
+            "artifactSha256": "1dbc8f5ba6af05516990b7fa64a9b81b53b5daeb92f283f3d6a27f5e476e1a17",
+            "entry": "arrays/Update.class",
+            "classSha256": "54bd955f27078df585ea01408d928078a165f33271c570c6cd9226c64c5ad348",
+            "release": null,
+            "selected": true,
+            "reason": "effective class in the first provider"
+          }
+        ],
+        "new": [
+          {
+            "index": 0,
+            "artifactSha256": "d550f8c422facbc1df5ac1508429b3adc5f982ea03ab76879bc5bb922886b01f",
+            "entry": "arrays/Update.class",
+            "classSha256": "30002afbf965da64f129c86093ac72b5dadff6be27ad49d063bf94e87ced87ad",
+            "release": null,
+            "selected": true,
+            "reason": "effective class in the first provider"
+          }
+        ],
+        "selectors": [
+          {
+            "entry": "arrays.Update#apply([I[I)I",
+            "change": "changed",
+            "sides": {
+              "old": {
+                "bodyDigest": "e6904226587b5aed7d1ff7758ebdfbff6b9d01b1b1d506e95d2f91cbe429ecad",
+                "access": 9,
+                "public": true,
+                "static": true,
+                "synthetic": false,
+                "bridge": false
+              },
+              "new": {
+                "bodyDigest": "b70779d191b60bd260ef5f0e3112d7cc8cfa9fb27ebc6153d0238e4b907f27e0",
+                "access": 9,
+                "public": true,
+                "static": true,
+                "synthetic": false,
+                "bridge": false
+              }
+            }
+          }
+        ],
+        "otherPhysicalChanges": [],
+        "providerMoved": false,
+        "effectiveBytesChanged": true
+      }
+    ],
+    "changedClasses": [
+      "arrays/Update"
+    ],
+    "classLevelCandidates": [],
+    "changedResources": [],
+    "candidates": [
+      {
+        "entry": "arrays.Update#apply([I[I)I",
+        "sides": {
+          "old": {
+            "chain": [
+              "arrays.Update#apply([I[I)I"
+            ],
+            "access": 9,
+            "candidateOrigins": [
+              {
+                "index": 0,
+                "artifactSha256": "1dbc8f5ba6af05516990b7fa64a9b81b53b5daeb92f283f3d6a27f5e476e1a17",
+                "entry": "arrays/Update.class",
+                "classSha256": "54bd955f27078df585ea01408d928078a165f33271c570c6cd9226c64c5ad348",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              }
+            ]
+          },
+          "new": {
+            "chain": [
+              "arrays.Update#apply([I[I)I"
+            ],
+            "access": 9,
+            "candidateOrigins": [
+              {
+                "index": 0,
+                "artifactSha256": "d550f8c422facbc1df5ac1508429b3adc5f982ea03ab76879bc5bb922886b01f",
+                "entry": "arrays/Update.class",
+                "classSha256": "30002afbf965da64f129c86093ac72b5dadff6be27ad49d063bf94e87ced87ad",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              }
+            ]
+          }
+        },
+        "independentlyDiscovered": true,
+        "rank": 1
+      }
+    ],
+    "candidateCount": 1,
+    "displayLimit": 64,
+    "truncated": false,
+    "classesExaminedForCalls": {
+      "old": 1,
+      "new": 1
+    },
+    "unreadable": {},
+    "discoveryMisses": [],
+    "intentQuestion": null,
+    "unknownEdges": "Static chains describe symbolic calls. Virtual dispatch, initialization, reflection, factory state and resource lookups require an original caller.",
+    "scopeLimit": "only the registered public owner was localized"
+  },
+  "claims": [
+    {
+      "preservationContract": {
+        "subject": "arrays.Update#apply([I[I)I",
+        "observable": [
+          "return"
+        ],
+        "domain": "e992c473f4de89e326f391fabe9048d1d465a7f92981b51a98371036bf40fcd8",
+        "exit": "normal return",
+        "depth": {
+          "history": "e430235774dbac387c121f41e98d1772bad25f6eae25b47259003f5350dd26b9"
+        },
+        "identity": "original receiver and caller-owned arguments",
+        "environment": {
+          "jdks": {
+            "old": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            },
+            "new": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            }
+          },
+          "providers": {
+            "old": [
+              "1dbc8f5ba6af05516990b7fa64a9b81b53b5daeb92f283f3d6a27f5e476e1a17"
+            ],
+            "new": [
+              "d550f8c422facbc1df5ac1508429b3adc5f982ea03ab76879bc5bb922886b01f"
+            ]
+          },
+          "flags": [
+            "-Xmx192m",
+            "-XX:-UsePerfData",
+            "-Duser.timezone=UTC",
+            "-Duser.language=en",
+            "-Duser.country=US"
+          ],
+          "context": null
+        },
+        "allowed": [],
+        "quantifier": "all registered finite inputs",
+        "bounds": {
+          "shape": "two integer array roots",
+          "size": 71,
+          "maxLength": 2,
+          "cells": [
+            0,
+            1
+          ],
+          "allowAlias": true
+        },
+        "assumptions": [
+          "deterministic sequential operations in a fresh JVM"
+        ],
+        "gaps": "no model substitutions"
+      },
+      "qualification": {
+        "requestId": "87b426eee9922714033f2fcb0b4deb83658c4ca11733796bff0c6d00594784e4",
+        "returnedId": "87b426eee9922714033f2fcb0b4deb83658c4ca11733796bff0c6d00594784e4",
+        "actual": {
+          "subject": "arrays.Update#apply([I[I)I",
+          "observable": [
+            "return"
+          ],
+          "domain": "e992c473f4de89e326f391fabe9048d1d465a7f92981b51a98371036bf40fcd8",
+          "exit": "normal return",
+          "depth": {
+            "history": "e430235774dbac387c121f41e98d1772bad25f6eae25b47259003f5350dd26b9"
+          },
+          "identity": "original receiver and caller-owned arguments",
+          "environment": {
+            "jdks": {
+              "old": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              },
+              "new": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              }
+            },
+            "providers": {
+              "old": [
+                "1dbc8f5ba6af05516990b7fa64a9b81b53b5daeb92f283f3d6a27f5e476e1a17"
+              ],
+              "new": [
+                "d550f8c422facbc1df5ac1508429b3adc5f982ea03ab76879bc5bb922886b01f"
+              ]
+            },
+            "flags": [
+              "-Xmx192m",
+              "-XX:-UsePerfData",
+              "-Duser.timezone=UTC",
+              "-Duser.language=en",
+              "-Duser.country=US"
+            ],
+            "context": null
+          },
+          "allowed": [],
+          "quantifier": "all registered finite inputs",
+          "bounds": {
+            "shape": "two integer array roots",
+            "size": 71,
+            "maxLength": 2,
+            "cells": [
+              0,
+              1
+            ],
+            "allowAlias": true
+          },
+          "assumptions": [
+            "deterministic sequential operations in a fresh JVM"
+          ],
+          "gaps": "no model substitutions"
+        },
+        "evidence": {
+          "path": "receipts/d0b724b785bc27cba1c06f4e9807bc548bf7764ccbb49b80ee47f1b100ee13c0.json",
+          "sha256": "e1870d741ee058a2271ae2f059eee90b072e88a62efe5dad3c23a33d8b45d070"
+        },
+        "status": "established",
+        "firstBlocker": null,
+        "vacuity": "non-vacuous",
+        "witness": null
+      },
+      "id": "returned value",
+      "claimKey": "f4bb3a0d9f89e7c6d1255ec818dd7ba8ef9c2344ae1a53f7d04d706a5c6f27c9",
+      "assessmentKey": "850b9b6afc6951138a0eab25d067585c229f6b23447a5acd3340fc5cab00271d",
+      "executionKey": "c9733855d50c2cfec9b63366b82555daece93abc0ac833e68db4fddd4f8792d7",
+      "entry": "arrays.Update#apply([I[I)I",
+      "cohort": "registered",
+      "statement": "return",
+      "domain": {
+        "shape": "two integer array roots",
+        "size": 71,
+        "maxLength": 2,
+        "cells": [
+          0,
+          1
+        ],
+        "allowAlias": true
+      },
+      "scope": "fresh receiver and original public JVM entry, finite admitted inputs",
+      "assumptions": [
+        "same serialized input history and isolated single-threaded JVM environment"
+      ],
+      "intent": "equal",
+      "intentSource": {
+        "kind": "selected claim",
+        "record": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836"
+      },
+      "rule": "all registered finite inputs",
+      "status": "established",
+      "firstOpenDependency": null,
+      "receipt": {
+        "path": "receipts/d0b724b785bc27cba1c06f4e9807bc548bf7764ccbb49b80ee47f1b100ee13c0.json",
+        "sha256": "e1870d741ee058a2271ae2f059eee90b072e88a62efe5dad3c23a33d8b45d070"
+      },
+      "preservationSpecification": {
+        "name": "returned value",
+        "fields": [
+          "return"
+        ],
+        "cohort": "registered"
+      },
+      "children": [],
+      "covered": 71,
+      "differences": 0
+    },
+    {
+      "preservationContract": {
+        "subject": "arrays.Update#apply([I[I)I",
+        "observable": [
+          "right root"
+        ],
+        "domain": "e992c473f4de89e326f391fabe9048d1d465a7f92981b51a98371036bf40fcd8",
+        "exit": "normal return",
+        "depth": {
+          "history": "e430235774dbac387c121f41e98d1772bad25f6eae25b47259003f5350dd26b9"
+        },
+        "identity": "original receiver and caller-owned arguments",
+        "environment": {
+          "jdks": {
+            "old": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            },
+            "new": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            }
+          },
+          "providers": {
+            "old": [
+              "1dbc8f5ba6af05516990b7fa64a9b81b53b5daeb92f283f3d6a27f5e476e1a17"
+            ],
+            "new": [
+              "d550f8c422facbc1df5ac1508429b3adc5f982ea03ab76879bc5bb922886b01f"
+            ]
+          },
+          "flags": [
+            "-Xmx192m",
+            "-XX:-UsePerfData",
+            "-Duser.timezone=UTC",
+            "-Duser.language=en",
+            "-Duser.country=US"
+          ],
+          "context": null
+        },
+        "allowed": [],
+        "quantifier": "all registered finite inputs",
+        "bounds": {
+          "shape": "two integer array roots",
+          "size": 71,
+          "maxLength": 2,
+          "cells": [
+            0,
+            1
+          ],
+          "allowAlias": true
+        },
+        "assumptions": [
+          "deterministic sequential operations in a fresh JVM"
+        ],
+        "gaps": "no model substitutions"
+      },
+      "qualification": {
+        "requestId": "28959f71c706a680c3fd3beb12c7fde5d0f69134e7de11216ba707d2a58cbcf7",
+        "returnedId": "28959f71c706a680c3fd3beb12c7fde5d0f69134e7de11216ba707d2a58cbcf7",
+        "actual": {
+          "subject": "arrays.Update#apply([I[I)I",
+          "observable": [
+            "right root"
+          ],
+          "domain": "e992c473f4de89e326f391fabe9048d1d465a7f92981b51a98371036bf40fcd8",
+          "exit": "normal return",
+          "depth": {
+            "history": "e430235774dbac387c121f41e98d1772bad25f6eae25b47259003f5350dd26b9"
+          },
+          "identity": "original receiver and caller-owned arguments",
+          "environment": {
+            "jdks": {
+              "old": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              },
+              "new": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              }
+            },
+            "providers": {
+              "old": [
+                "1dbc8f5ba6af05516990b7fa64a9b81b53b5daeb92f283f3d6a27f5e476e1a17"
+              ],
+              "new": [
+                "d550f8c422facbc1df5ac1508429b3adc5f982ea03ab76879bc5bb922886b01f"
+              ]
+            },
+            "flags": [
+              "-Xmx192m",
+              "-XX:-UsePerfData",
+              "-Duser.timezone=UTC",
+              "-Duser.language=en",
+              "-Duser.country=US"
+            ],
+            "context": null
+          },
+          "allowed": [],
+          "quantifier": "all registered finite inputs",
+          "bounds": {
+            "shape": "two integer array roots",
+            "size": 71,
+            "maxLength": 2,
+            "cells": [
+              0,
+              1
+            ],
+            "allowAlias": true
+          },
+          "assumptions": [
+            "deterministic sequential operations in a fresh JVM"
+          ],
+          "gaps": "no model substitutions"
+        },
+        "evidence": {
+          "path": "receipts/d0b724b785bc27cba1c06f4e9807bc548bf7764ccbb49b80ee47f1b100ee13c0.json",
+          "sha256": "e1870d741ee058a2271ae2f059eee90b072e88a62efe5dad3c23a33d8b45d070"
+        },
+        "status": "refuted",
+        "firstBlocker": null,
+        "vacuity": "non-vacuous",
+        "witness": {
+          "input": "[[0],[0],true]",
+          "old": [
+            [
+              1
+            ]
+          ],
+          "new": [
+            [
+              0
+            ]
+          ],
+          "classification": "observed difference pending review"
+        }
+      },
+      "id": "right root",
+      "claimKey": "cd9d7f020ad9428d915eae4ed9b1abc60726da1d98101738327cc8d868382bbc",
+      "assessmentKey": "82e8d8f3073815231329df91a83cd4062b03964bb23737c3decc8cd3049499b7",
+      "executionKey": "c9733855d50c2cfec9b63366b82555daece93abc0ac833e68db4fddd4f8792d7",
+      "entry": "arrays.Update#apply([I[I)I",
+      "cohort": "additional",
+      "statement": "right root",
+      "domain": {
+        "shape": "two integer array roots",
+        "size": 71,
+        "maxLength": 2,
+        "cells": [
+          0,
+          1
+        ],
+        "allowAlias": true
+      },
+      "scope": "fresh receiver and original public JVM entry, finite admitted inputs",
+      "assumptions": [
+        "same serialized input history and isolated single-threaded JVM environment"
+      ],
+      "intent": "equal",
+      "intentSource": {
+        "kind": "inferred default",
+        "record": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836"
+      },
+      "rule": "all registered finite inputs",
+      "status": "refuted",
+      "firstOpenDependency": null,
+      "receipt": {
+        "path": "receipts/d0b724b785bc27cba1c06f4e9807bc548bf7764ccbb49b80ee47f1b100ee13c0.json",
+        "sha256": "e1870d741ee058a2271ae2f059eee90b072e88a62efe5dad3c23a33d8b45d070"
+      },
+      "preservationSpecification": {
+        "name": "right root",
+        "fields": [
+          "right root"
+        ],
+        "cohort": "additional"
+      },
+      "children": [
+        {
+          "arguments": "[[0],[0],true]",
+          "old": [
+            [
+              1
+            ]
+          ],
+          "new": [
+            [
+              0
+            ]
+          ],
+          "status": "refuted",
+          "classification": "observed difference pending review"
+        }
+      ],
+      "covered": 71,
+      "differences": 3
+    },
+    {
+      "preservationContract": {
+        "subject": "arrays.Update#apply([I[I)I",
+        "observable": [
+          "left root",
+          "right root"
+        ],
+        "domain": "e992c473f4de89e326f391fabe9048d1d465a7f92981b51a98371036bf40fcd8",
+        "exit": "normal return",
+        "depth": {
+          "history": "e430235774dbac387c121f41e98d1772bad25f6eae25b47259003f5350dd26b9"
+        },
+        "identity": "original receiver and caller-owned arguments",
+        "environment": {
+          "jdks": {
+            "old": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            },
+            "new": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            }
+          },
+          "providers": {
+            "old": [
+              "1dbc8f5ba6af05516990b7fa64a9b81b53b5daeb92f283f3d6a27f5e476e1a17"
+            ],
+            "new": [
+              "d550f8c422facbc1df5ac1508429b3adc5f982ea03ab76879bc5bb922886b01f"
+            ]
+          },
+          "flags": [
+            "-Xmx192m",
+            "-XX:-UsePerfData",
+            "-Duser.timezone=UTC",
+            "-Duser.language=en",
+            "-Duser.country=US"
+          ],
+          "context": null
+        },
+        "allowed": [],
+        "quantifier": "all registered finite inputs",
+        "bounds": {
+          "shape": "two integer array roots",
+          "size": 71,
+          "maxLength": 2,
+          "cells": [
+            0,
+            1
+          ],
+          "allowAlias": true
+        },
+        "assumptions": [
+          "deterministic sequential operations in a fresh JVM"
+        ],
+        "gaps": "no model substitutions"
+      },
+      "qualification": {
+        "requestId": "e0331a710fea512123bbf69f39e31c57b3aa4b1bb58be8b056aee4b099558750",
+        "returnedId": "e0331a710fea512123bbf69f39e31c57b3aa4b1bb58be8b056aee4b099558750",
+        "actual": {
+          "subject": "arrays.Update#apply([I[I)I",
+          "observable": [
+            "left root",
+            "right root"
+          ],
+          "domain": "e992c473f4de89e326f391fabe9048d1d465a7f92981b51a98371036bf40fcd8",
+          "exit": "normal return",
+          "depth": {
+            "history": "e430235774dbac387c121f41e98d1772bad25f6eae25b47259003f5350dd26b9"
+          },
+          "identity": "original receiver and caller-owned arguments",
+          "environment": {
+            "jdks": {
+              "old": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              },
+              "new": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              }
+            },
+            "providers": {
+              "old": [
+                "1dbc8f5ba6af05516990b7fa64a9b81b53b5daeb92f283f3d6a27f5e476e1a17"
+              ],
+              "new": [
+                "d550f8c422facbc1df5ac1508429b3adc5f982ea03ab76879bc5bb922886b01f"
+              ]
+            },
+            "flags": [
+              "-Xmx192m",
+              "-XX:-UsePerfData",
+              "-Duser.timezone=UTC",
+              "-Duser.language=en",
+              "-Duser.country=US"
+            ],
+            "context": null
+          },
+          "allowed": [],
+          "quantifier": "all registered finite inputs",
+          "bounds": {
+            "shape": "two integer array roots",
+            "size": 71,
+            "maxLength": 2,
+            "cells": [
+              0,
+              1
+            ],
+            "allowAlias": true
+          },
+          "assumptions": [
+            "deterministic sequential operations in a fresh JVM"
+          ],
+          "gaps": "no model substitutions"
+        },
+        "evidence": {
+          "path": "receipts/d0b724b785bc27cba1c06f4e9807bc548bf7764ccbb49b80ee47f1b100ee13c0.json",
+          "sha256": "e1870d741ee058a2271ae2f059eee90b072e88a62efe5dad3c23a33d8b45d070"
+        },
+        "status": "refuted",
+        "firstBlocker": null,
+        "vacuity": "non-vacuous",
+        "witness": {
+          "input": "[[0],[0],false]",
+          "old": [
+            [
+              1
+            ],
+            [
+              0
+            ]
+          ],
+          "new": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "classification": "observed difference pending review"
+        }
+      },
+      "id": "both roots",
+      "claimKey": "d0954a277f9278432ad508906ab81436f90d44149291ca058ce6fdc1734e3cbe",
+      "assessmentKey": "b3ce0632f097f1b8d50b8bd8063d3d1c3f6eaa84ed1c82230845dd81357b4461",
+      "executionKey": "c9733855d50c2cfec9b63366b82555daece93abc0ac833e68db4fddd4f8792d7",
+      "entry": "arrays.Update#apply([I[I)I",
+      "cohort": "additional",
+      "statement": "left root, right root",
+      "domain": {
+        "shape": "two integer array roots",
+        "size": 71,
+        "maxLength": 2,
+        "cells": [
+          0,
+          1
+        ],
+        "allowAlias": true
+      },
+      "scope": "fresh receiver and original public JVM entry, finite admitted inputs",
+      "assumptions": [
+        "same serialized input history and isolated single-threaded JVM environment"
+      ],
+      "intent": "equal",
+      "intentSource": {
+        "kind": "inferred default",
+        "record": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836"
+      },
+      "rule": "all registered finite inputs",
+      "status": "refuted",
+      "firstOpenDependency": null,
+      "receipt": {
+        "path": "receipts/d0b724b785bc27cba1c06f4e9807bc548bf7764ccbb49b80ee47f1b100ee13c0.json",
+        "sha256": "e1870d741ee058a2271ae2f059eee90b072e88a62efe5dad3c23a33d8b45d070"
+      },
+      "preservationSpecification": {
+        "name": "both roots",
+        "fields": [
+          "left root",
+          "right root"
+        ],
+        "cohort": "additional"
+      },
+      "children": [
+        {
+          "arguments": "[[0],[0],false]",
+          "old": [
+            [
+              1
+            ],
+            [
+              0
+            ]
+          ],
+          "new": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "status": "refuted",
+          "classification": "observed difference pending review"
+        }
+      ],
+      "covered": 71,
+      "differences": 21
+    }
+  ],
+  "generatedProjections": [
+    {
+      "name": "returned value",
+      "fields": [
+        "return"
+      ],
+      "cohort": "registered"
+    },
+    {
+      "name": "right root",
+      "fields": [
+        "right root"
+      ],
+      "cohort": "additional"
+    },
+    {
+      "name": "left root and right root",
+      "fields": [
+        "left root",
+        "right root"
+      ],
+      "cohort": "additional"
+    }
+  ],
+  "preservationCandidates": {
+    "policy": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836",
+    "budget": 3,
+    "candidates": [
+      {
+        "id": "78032d9c7e19f101e0f685e2323aa34491bb961b718e74e5d0c98d5270cc9be4",
+        "method": "arrays.Update#apply([I[I)I",
+        "observation": "argument post-state",
+        "oracle": "read the original array roots, retaining aliases",
+        "publicEntries": [
+          "arrays.Update#apply([I[I)I"
+        ],
+        "registeredEntries": [
+          "arrays.Update#apply([I[I)I"
+        ],
+        "sites": {
+          "old": [
+            [
+              21,
+              "79"
+            ]
+          ],
+          "new": []
+        },
+        "costRank": 3,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      },
+      {
+        "id": "72274c4856f08c1873f2ec70ccb84dd605e0f7b7953c25542e858a0c75075e19",
+        "method": "arrays.Update#apply([I[I)I",
+        "observation": "reuse after a call",
+        "oracle": "read the same receiver and caller-owned views, then repeat a legal operation",
+        "publicEntries": [
+          "arrays.Update#apply([I[I)I"
+        ],
+        "registeredEntries": [
+          "arrays.Update#apply([I[I)I"
+        ],
+        "sites": {
+          "old": [
+            [
+              21,
+              "79"
+            ]
+          ],
+          "new": []
+        },
+        "costRank": 5,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      }
+    ],
+    "outsideRankedPublicPaths": []
+  },
+  "preservation": {
+    "schema": "preservation-review/v1",
+    "change": "two integer array roots",
+    "pair": "pair-719cd1287101c5b91aa9bf2c",
+    "phase": "complete",
+    "claims": [
+      {
+        "id": "claim-5088b069a884b0e28da60c2d",
+        "name": "returned value",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836"
+        },
+        "entry": "arrays.Update#apply([I[I)I",
+        "pair": "pair-719cd1287101c5b91aa9bf2c",
+        "claimKey": "f4bb3a0d9f89e7c6d1255ec818dd7ba8ef9c2344ae1a53f7d04d706a5c6f27c9",
+        "executionKey": "c9733855d50c2cfec9b63366b82555daece93abc0ac833e68db4fddd4f8792d7",
+        "domain": {
+          "shape": "two integer array roots",
+          "size": 71,
+          "maxLength": 2,
+          "cells": [
+            0,
+            1
+          ],
+          "allowAlias": true
+        },
+        "assumptions": [
+          "same serialized input history and isolated single-threaded JVM environment"
+        ],
+        "observation": "return",
+        "comparison": "all registered finite inputs",
+        "allowedDifference": "equal",
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/d0b724b785bc27cba1c06f4e9807bc548bf7764ccbb49b80ee47f1b100ee13c0.json",
+          "sha256": "e1870d741ee058a2271ae2f059eee90b072e88a62efe5dad3c23a33d8b45d070"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": []
+      },
+      {
+        "id": "claim-1ed25adf2805348941e513fb",
+        "name": "right root",
+        "cohort": "additional",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "inferred default",
+          "record": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836"
+        },
+        "entry": "arrays.Update#apply([I[I)I",
+        "pair": "pair-719cd1287101c5b91aa9bf2c",
+        "claimKey": "cd9d7f020ad9428d915eae4ed9b1abc60726da1d98101738327cc8d868382bbc",
+        "executionKey": "c9733855d50c2cfec9b63366b82555daece93abc0ac833e68db4fddd4f8792d7",
+        "domain": {
+          "shape": "two integer array roots",
+          "size": 71,
+          "maxLength": 2,
+          "cells": [
+            0,
+            1
+          ],
+          "allowAlias": true
+        },
+        "assumptions": [
+          "same serialized input history and isolated single-threaded JVM environment"
+        ],
+        "observation": "right root",
+        "comparison": "all registered finite inputs",
+        "allowedDifference": "equal",
+        "status": "refuted",
+        "recordedStatus": "refuted",
+        "evidence": {
+          "path": "receipts/d0b724b785bc27cba1c06f4e9807bc548bf7764ccbb49b80ee47f1b100ee13c0.json",
+          "sha256": "e1870d741ee058a2271ae2f059eee90b072e88a62efe5dad3c23a33d8b45d070"
+        },
+        "witness": {
+          "arguments": "[[0],[0],true]",
+          "old": [
+            [
+              1
+            ]
+          ],
+          "new": [
+            [
+              0
+            ]
+          ],
+          "status": "refuted",
+          "classification": "observed difference pending review"
+        },
+        "firstBlocker": null,
+        "observations": [
+          {
+            "arguments": "[[0],[0],true]",
+            "old": [
+              [
+                1
+              ]
+            ],
+            "new": [
+              [
+                0
+              ]
+            ],
+            "status": "refuted",
+            "classification": "observed difference pending review"
+          }
+        ]
+      },
+      {
+        "id": "claim-9c555a86f93f4ccacba06a17",
+        "name": "both roots",
+        "cohort": "additional",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "inferred default",
+          "record": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836"
+        },
+        "entry": "arrays.Update#apply([I[I)I",
+        "pair": "pair-719cd1287101c5b91aa9bf2c",
+        "claimKey": "d0954a277f9278432ad508906ab81436f90d44149291ca058ce6fdc1734e3cbe",
+        "executionKey": "c9733855d50c2cfec9b63366b82555daece93abc0ac833e68db4fddd4f8792d7",
+        "domain": {
+          "shape": "two integer array roots",
+          "size": 71,
+          "maxLength": 2,
+          "cells": [
+            0,
+            1
+          ],
+          "allowAlias": true
+        },
+        "assumptions": [
+          "same serialized input history and isolated single-threaded JVM environment"
+        ],
+        "observation": "left root, right root",
+        "comparison": "all registered finite inputs",
+        "allowedDifference": "equal",
+        "status": "refuted",
+        "recordedStatus": "refuted",
+        "evidence": {
+          "path": "receipts/d0b724b785bc27cba1c06f4e9807bc548bf7764ccbb49b80ee47f1b100ee13c0.json",
+          "sha256": "e1870d741ee058a2271ae2f059eee90b072e88a62efe5dad3c23a33d8b45d070"
+        },
+        "witness": {
+          "arguments": "[[0],[0],false]",
+          "old": [
+            [
+              1
+            ],
+            [
+              0
+            ]
+          ],
+          "new": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "status": "refuted",
+          "classification": "observed difference pending review"
+        },
+        "firstBlocker": null,
+        "observations": [
+          {
+            "arguments": "[[0],[0],false]",
+            "old": [
+              [
+                1
+              ],
+              [
+                0
+              ]
+            ],
+            "new": [
+              [
+                0
+              ],
+              [
+                0
+              ]
+            ],
+            "status": "refuted",
+            "classification": "observed difference pending review"
+          }
+        ]
+      }
+    ],
+    "frameworkObligations": [],
+    "entries": [
+      {
+        "entry": "arrays.Update#apply([I[I)I",
+        "workflows": [
+          "claim-5088b069a884b0e28da60c2d",
+          "claim-1ed25adf2805348941e513fb",
+          "claim-9c555a86f93f4ccacba06a17"
+        ],
+        "selected": true,
+        "reason": "public workflow",
+        "openFrameworkObligations": [],
+        "status": "in scope",
+        "id": "entry-8668476b7ee70c00aed024f8"
+      }
+    ],
+    "rankedEntries": 1,
+    "candidates": {
+      "policy": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836",
+      "budget": 3,
+      "candidates": [
+        {
+          "id": "78032d9c7e19f101e0f685e2323aa34491bb961b718e74e5d0c98d5270cc9be4",
+          "method": "arrays.Update#apply([I[I)I",
+          "observation": "argument post-state",
+          "oracle": "read the original array roots, retaining aliases",
+          "publicEntries": [
+            "arrays.Update#apply([I[I)I"
+          ],
+          "registeredEntries": [
+            "arrays.Update#apply([I[I)I"
+          ],
+          "sites": {
+            "old": [
+              [
+                21,
+                "79"
+              ]
+            ],
+            "new": []
+          },
+          "costRank": 3,
+          "control": "same public operation on an ordinary input or equivalent implementation",
+          "selected": true,
+          "reason": "changed operation on a public path"
+        },
+        {
+          "id": "72274c4856f08c1873f2ec70ccb84dd605e0f7b7953c25542e858a0c75075e19",
+          "method": "arrays.Update#apply([I[I)I",
+          "observation": "reuse after a call",
+          "oracle": "read the same receiver and caller-owned views, then repeat a legal operation",
+          "publicEntries": [
+            "arrays.Update#apply([I[I)I"
+          ],
+          "registeredEntries": [
+            "arrays.Update#apply([I[I)I"
+          ],
+          "sites": {
+            "old": [
+              [
+                21,
+                "79"
+              ]
+            ],
+            "new": []
+          },
+          "costRank": 5,
+          "control": "same public operation on an ordinary input or equivalent implementation",
+          "selected": true,
+          "reason": "changed operation on a public path"
+        }
+      ],
+      "outsideRankedPublicPaths": []
+    },
+    "disputes": [],
+    "bytecode": {
+      "status": "partial",
+      "scope": "pair-719cd1287101c5b91aa9bf2c",
+      "methods": [
+        {
+          "id": "method-8668476b7ee70c00aed024f8",
+          "entry": "arrays.Update#apply([I[I)I",
+          "owner": "arrays/Update",
+          "change": "changed",
+          "sides": {
+            "old": {
+              "bodyDigest": "e6904226587b5aed7d1ff7758ebdfbff6b9d01b1b1d506e95d2f91cbe429ecad",
+              "access": 9,
+              "public": true,
+              "static": true,
+              "synthetic": false,
+              "bridge": false,
+              "origin": {
+                "index": 0,
+                "artifactSha256": "1dbc8f5ba6af05516990b7fa64a9b81b53b5daeb92f283f3d6a27f5e476e1a17",
+                "entry": "arrays/Update.class",
+                "classSha256": "54bd955f27078df585ea01408d928078a165f33271c570c6cd9226c64c5ad348",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              },
+              "role": "application"
+            },
+            "new": {
+              "bodyDigest": "b70779d191b60bd260ef5f0e3112d7cc8cfa9fb27ebc6153d0238e4b907f27e0",
+              "access": 9,
+              "public": true,
+              "static": true,
+              "synthetic": false,
+              "bridge": false,
+              "origin": {
+                "index": 0,
+                "artifactSha256": "d550f8c422facbc1df5ac1508429b3adc5f982ea03ab76879bc5bb922886b01f",
+                "entry": "arrays/Update.class",
+                "classSha256": "30002afbf965da64f129c86093ac72b5dadff6be27ad49d063bf94e87ced87ad",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              },
+              "role": "application"
+            }
+          },
+          "staticClaims": [
+            "claim-1ed25adf2805348941e513fb",
+            "claim-5088b069a884b0e28da60c2d",
+            "claim-9c555a86f93f4ccacba06a17"
+          ],
+          "bodyHits": {},
+          "checks": [
+            {
+              "claim": "claim-5088b069a884b0e28da60c2d",
+              "observation": [
+                "return"
+              ],
+              "tie": "witnessed operation with validated readback",
+              "status": "established",
+              "inputs": 71,
+              "classSha256": {
+                "old": "54bd955f27078df585ea01408d928078a165f33271c570c6cd9226c64c5ad348",
+                "new": "30002afbf965da64f129c86093ac72b5dadff6be27ad49d063bf94e87ced87ad"
+              },
+              "receipt": {
+                "path": "receipts/d0b724b785bc27cba1c06f4e9807bc548bf7764ccbb49b80ee47f1b100ee13c0.json",
+                "sha256": "e1870d741ee058a2271ae2f059eee90b072e88a62efe5dad3c23a33d8b45d070"
+              },
+              "scope": {
+                "domain": {
+                  "shape": "two integer array roots",
+                  "size": 71,
+                  "maxLength": 2,
+                  "cells": [
+                    0,
+                    1
+                  ],
+                  "allowAlias": true
+                },
+                "assumptions": [
+                  "same serialized input history and isolated single-threaded JVM environment"
+                ],
+                "pair": "pair-719cd1287101c5b91aa9bf2c"
+              }
+            },
+            {
+              "claim": "claim-1ed25adf2805348941e513fb",
+              "observation": [
+                "right root"
+              ],
+              "tie": "witnessed operation with validated readback",
+              "status": "refuted",
+              "inputs": 71,
+              "classSha256": {
+                "old": "54bd955f27078df585ea01408d928078a165f33271c570c6cd9226c64c5ad348",
+                "new": "30002afbf965da64f129c86093ac72b5dadff6be27ad49d063bf94e87ced87ad"
+              },
+              "receipt": {
+                "path": "receipts/d0b724b785bc27cba1c06f4e9807bc548bf7764ccbb49b80ee47f1b100ee13c0.json",
+                "sha256": "e1870d741ee058a2271ae2f059eee90b072e88a62efe5dad3c23a33d8b45d070"
+              },
+              "scope": {
+                "domain": {
+                  "shape": "two integer array roots",
+                  "size": 71,
+                  "maxLength": 2,
+                  "cells": [
+                    0,
+                    1
+                  ],
+                  "allowAlias": true
+                },
+                "assumptions": [
+                  "same serialized input history and isolated single-threaded JVM environment"
+                ],
+                "pair": "pair-719cd1287101c5b91aa9bf2c"
+              }
+            },
+            {
+              "claim": "claim-9c555a86f93f4ccacba06a17",
+              "observation": [
+                "left root",
+                "right root"
+              ],
+              "tie": "witnessed operation with validated readback",
+              "status": "refuted",
+              "inputs": 71,
+              "classSha256": {
+                "old": "54bd955f27078df585ea01408d928078a165f33271c570c6cd9226c64c5ad348",
+                "new": "30002afbf965da64f129c86093ac72b5dadff6be27ad49d063bf94e87ced87ad"
+              },
+              "receipt": {
+                "path": "receipts/d0b724b785bc27cba1c06f4e9807bc548bf7764ccbb49b80ee47f1b100ee13c0.json",
+                "sha256": "e1870d741ee058a2271ae2f059eee90b072e88a62efe5dad3c23a33d8b45d070"
+              },
+              "scope": {
+                "domain": {
+                  "shape": "two integer array roots",
+                  "size": 71,
+                  "maxLength": 2,
+                  "cells": [
+                    0,
+                    1
+                  ],
+                  "allowAlias": true
+                },
+                "assumptions": [
+                  "same serialized input history and isolated single-threaded JVM environment"
+                ],
+                "pair": "pair-719cd1287101c5b91aa9bf2c"
+              }
+            }
+          ],
+          "remaining": "other observations, inputs and histories outside these checks",
+          "role": "application",
+          "openObservations": []
+        }
+      ],
+      "byRole": {
+        "application": 1
+      },
+      "localized": 1,
+      "unexamined": 0,
+      "onlyStaticOrExecuted": 0,
+      "noEvidence": 0,
+      "changedClasses": [
+        "arrays/Update"
+      ],
+      "uncertainClasses": [],
+      "changedResources": [],
+      "providerMoves": [],
+      "otherPhysicalChanges": [],
+      "unknown": {
+        "unknownEdges": "Static chains describe symbolic calls. Virtual dispatch, initialization, reflection, factory state and resource lookups require an original caller."
+      },
+      "limitations": [
+        "only the registered public owner was localized"
+      ]
+    }
+  }
+}

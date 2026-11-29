@@ -1,0 +1,1882 @@
+{
+  "schema": "preservation-route-audit/v1",
+  "rows": [
+    {
+      "task": "return-only",
+      "route": "explicit array roots",
+      "engine": "native",
+      "requestId": "8c7b574936657449438db44cff743ad2d5e112e57083798f3afa0a77dab8aeff",
+      "semanticId": "37507ce9bfae974d65139cfb605ff3a883ee6c5106f8d4e92c54e043c8f5a2eb",
+      "matchedStatement": "3ef70060d54cd9279359f2676b171c1a485cf06a171a4671fb339cadb9844c0d",
+      "status": "established",
+      "firstBlocker": null,
+      "actual": {
+        "statement": {
+          "kind": "regression",
+          "domain": {
+            "parameters": [
+              {
+                "name": "left",
+                "type": "int[]",
+                "kind": "array",
+                "null": true,
+                "max_length": 2
+              },
+              {
+                "name": "right",
+                "type": "int[]",
+                "kind": "array",
+                "null": true,
+                "max_length": 2
+              }
+            ],
+            "shared_arrays": true,
+            "may_alias": [
+              [
+                "left",
+                "right"
+              ]
+            ],
+            "text": "left: int[] of length \u2264 2, or null \u00d7 right: int[] of length \u2264 2, or null; left and right may be the same array"
+          },
+          "assumptions": [
+            {
+              "kind": "precondition",
+              "text": "(left == null || ((left.length < 1 || (left[0] >= 0 && left[0] <= 1)) && (left.length < 2 || (left[1] >= 0 && left[1] <= 1)))) && (right == null || ((right.length < 1 || (right[0] >= 0 && right[0] <= 1)) && (right.length < 2 || (right[1] >= 0 && right[1] <= 1))))",
+              "basis": "stated"
+            },
+            {
+              "kind": "initialization",
+              "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+              "basis": "engine"
+            }
+          ],
+          "observations": {
+            "result": "return value and whether one was returned",
+            "exceptions": "unselected"
+          },
+          "bounds": {
+            "unwind": 8,
+            "max_array_length": 2,
+            "complete": true
+          },
+          "models": {
+            "used": true,
+            "digest": "sha256:71ab1037806a455d2e2ae824f7e45fbb3d405b7f30e4d6bcf3aecd50156241f5",
+            "classes": 40,
+            "jdk": "21.0.13"
+          },
+          "checker": {
+            "engine": "native",
+            "name": "jvmcontract's own checker (CaDiCaL)",
+            "solver": "CaDiCaL 1.9.5 (bundled)",
+            "fallback": null,
+            "sat": {
+              "solver": "CaDiCaL",
+              "version": "1.9.5",
+              "source": "bundled by the Rust crate cadical 0.1.16",
+              "configuration": [
+                "CaDiCaL's default options",
+                "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+                "the run's deadline through CaDiCaL's terminate callback",
+                "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+              ]
+            }
+          },
+          "gap_mode": "strict",
+          "confirmation": null,
+          "vacuity": {
+            "status": "non-vacuous",
+            "basis": "probe",
+            "text": "Some input in the domain reaches the calls: the tool's own checker found agree(len0=0, cell0_0=20, cell0_1=20, len1=0, cell1_0=20, cell1_1=20, flag2=false, flag3=false, flag4=false).",
+            "witness": "agree(len0=0, cell0_0=20, cell0_1=20, len1=0, cell1_0=20, cell1_1=20, flag2=false, flag3=false, flag4=false)"
+          },
+          "spec": {
+            "contract": {
+              "subject": "arrays.Update#apply(int[], int[])",
+              "inputs": [
+                {
+                  "name": "left",
+                  "type": "int[]",
+                  "derivation": {
+                    "kind": "identity"
+                  }
+                },
+                {
+                  "name": "right",
+                  "type": "int[]",
+                  "derivation": {
+                    "kind": "identity"
+                  }
+                }
+              ],
+              "required": [
+                "result"
+              ]
+            },
+            "observations": [
+              {
+                "kind": "result"
+              }
+            ]
+          }
+        },
+        "quantifier": "all inputs admitted by the stated bounded harness",
+        "verdict": "verified",
+        "witness": null,
+        "replay": null,
+        "vacuity": "non-vacuous"
+      },
+      "evidence": {
+        "file": "examples/197-shared-int-array-poststates/receipts/return-only/20261120T215219Z-6d3e3b40/records/verifier.stdout",
+        "sha256": "e5e5395064746859089f6c58cc38d6f64dd572cf9cc671f4a469c7451de54708"
+      },
+      "request": {
+        "entry": "arrays.Update#apply([I[I)I",
+        "observations": [
+          {
+            "kind": "result"
+          }
+        ],
+        "precondition": "(left == null || ((left.length < 1 || (left[0] >= 0 && left[0] <= 1)) && (left.length < 2 || (left[1] >= 0 && left[1] <= 1)))) && (right == null || ((right.length < 1 || (right[0] >= 0 && right[0] <= 1)) && (right.length < 2 || (right[1] >= 0 && right[1] <= 1))))",
+        "nullable": [
+          "left",
+          "right"
+        ],
+        "aliases": [
+          "left,right"
+        ],
+        "bounds": {
+          "maxArrayLength": 2,
+          "unwind": 8
+        },
+        "environment": {},
+        "gaps": "strict",
+        "allowed": null,
+        "route": "explicit array roots",
+        "engine": "native",
+        "exit": null,
+        "depth": null,
+        "identity": null,
+        "admittedWitnesses": null
+      }
+    },
+    {
+      "task": "return-only",
+      "route": "generic paired execution",
+      "request": {
+        "entry": "arrays.Update#apply([I[I)I",
+        "observations": [
+          {
+            "kind": "result"
+          }
+        ],
+        "precondition": "(left == null || ((left.length < 1 || (left[0] >= 0 && left[0] <= 1)) && (left.length < 2 || (left[1] >= 0 && left[1] <= 1)))) && (right == null || ((right.length < 1 || (right[0] >= 0 && right[0] <= 1)) && (right.length < 2 || (right[1] >= 0 && right[1] <= 1))))",
+        "nullable": [
+          "left",
+          "right"
+        ],
+        "aliases": [
+          "left,right"
+        ],
+        "bounds": {
+          "maxArrayLength": 2,
+          "unwind": 8
+        },
+        "environment": {},
+        "gaps": "strict",
+        "allowed": null,
+        "route": "generic paired execution",
+        "engine": "native",
+        "exit": null,
+        "depth": null,
+        "identity": null,
+        "admittedWitnesses": null
+      },
+      "id": "cacb26fb311121acd9aaadec101b6d71e59f482e9117deb40c7d7aa584b30312",
+      "semanticId": "37507ce9bfae974d65139cfb605ff3a883ee6c5106f8d4e92c54e043c8f5a2eb",
+      "status": "unsupported",
+      "reason": "generic pairing does not compare selected post-state or qualify shared primitive array roots"
+    },
+    {
+      "task": "return-only",
+      "route": "ordinary equivalence",
+      "request": {
+        "entry": "arrays.Update#apply([I[I)I",
+        "observations": [
+          {
+            "kind": "result"
+          }
+        ],
+        "precondition": "(left == null || ((left.length < 1 || (left[0] >= 0 && left[0] <= 1)) && (left.length < 2 || (left[1] >= 0 && left[1] <= 1)))) && (right == null || ((right.length < 1 || (right[0] >= 0 && right[0] <= 1)) && (right.length < 2 || (right[1] >= 0 && right[1] <= 1))))",
+        "nullable": [
+          "left",
+          "right"
+        ],
+        "aliases": [
+          "left,right"
+        ],
+        "bounds": {
+          "maxArrayLength": 2,
+          "unwind": 8
+        },
+        "environment": {},
+        "gaps": "strict",
+        "allowed": null,
+        "route": "ordinary equivalence",
+        "engine": "native",
+        "exit": null,
+        "depth": null,
+        "identity": null,
+        "admittedWitnesses": null
+      },
+      "id": "8fc705749a97b671679a9ac40f909ab2f29fef5a0beca3c68be38ad72300f430",
+      "semanticId": "37507ce9bfae974d65139cfb605ff3a883ee6c5106f8d4e92c54e043c8f5a2eb",
+      "status": "unsupported",
+      "reason": "the requested precondition or explicit shared roots dispatch to a paired harness"
+    },
+    {
+      "task": "right-root",
+      "route": "explicit array roots",
+      "engine": "native",
+      "requestId": "6d1dae602a2cca5b752339ebc0da4c70989a7f625336eabacd9bffed7e54e5fd",
+      "semanticId": "ddf02bacf78cd832c20f62294f76967da4a443d7e87bb97e62f85174e1a3f6d9",
+      "matchedStatement": "352e51e00326e32a00641cb14a8df18f9ad9a3a0528160e94535af3c6900d3a5",
+      "status": "refuted",
+      "firstBlocker": null,
+      "actual": {
+        "statement": {
+          "kind": "regression",
+          "domain": {
+            "parameters": [
+              {
+                "name": "left",
+                "type": "int[]",
+                "kind": "array",
+                "null": true,
+                "max_length": 2
+              },
+              {
+                "name": "right",
+                "type": "int[]",
+                "kind": "array",
+                "null": true,
+                "max_length": 2
+              }
+            ],
+            "shared_arrays": true,
+            "may_alias": [
+              [
+                "left",
+                "right"
+              ]
+            ],
+            "text": "left: int[] of length \u2264 2, or null \u00d7 right: int[] of length \u2264 2, or null; left and right may be the same array"
+          },
+          "assumptions": [
+            {
+              "kind": "precondition",
+              "text": "(left == null || ((left.length < 1 || (left[0] >= 0 && left[0] <= 1)) && (left.length < 2 || (left[1] >= 0 && left[1] <= 1)))) && (right == null || ((right.length < 1 || (right[0] >= 0 && right[0] <= 1)) && (right.length < 2 || (right[1] >= 0 && right[1] <= 1))))",
+              "basis": "stated"
+            },
+            {
+              "kind": "initialization",
+              "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+              "basis": "engine"
+            }
+          ],
+          "observations": {
+            "result": "unselected",
+            "exceptions": "unselected",
+            "arrays": [
+              "right"
+            ]
+          },
+          "bounds": {
+            "unwind": 8,
+            "max_array_length": 2,
+            "complete": false
+          },
+          "models": {
+            "used": true,
+            "digest": "sha256:71ab1037806a455d2e2ae824f7e45fbb3d405b7f30e4d6bcf3aecd50156241f5",
+            "classes": 40,
+            "jdk": "21.0.13"
+          },
+          "checker": {
+            "engine": "native",
+            "name": "jvmcontract's own checker (CaDiCaL)",
+            "solver": "CaDiCaL 1.9.5 (bundled)",
+            "fallback": null,
+            "sat": {
+              "solver": "CaDiCaL",
+              "version": "1.9.5",
+              "source": "bundled by the Rust crate cadical 0.1.16",
+              "configuration": [
+                "CaDiCaL's default options",
+                "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+                "the run's deadline through CaDiCaL's terminate callback",
+                "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+              ]
+            }
+          },
+          "gap_mode": "strict",
+          "confirmation": null,
+          "spec": {
+            "contract": {
+              "subject": "arrays.Update#apply(int[], int[])",
+              "inputs": [
+                {
+                  "name": "left",
+                  "type": "int[]",
+                  "derivation": {
+                    "kind": "identity"
+                  }
+                },
+                {
+                  "name": "right",
+                  "type": "int[]",
+                  "derivation": {
+                    "kind": "identity"
+                  }
+                }
+              ],
+              "required": [
+                "array:right"
+              ]
+            },
+            "observations": [
+              {
+                "kind": "array-parameter",
+                "parameter": "right"
+              }
+            ]
+          }
+        },
+        "quantifier": "all inputs admitted by the stated bounded harness",
+        "verdict": "violation",
+        "witness": {
+          "input": "apply(left=[0], right={\"same\":0})",
+          "before": "array:right=[1]",
+          "after": "array:right=[0]",
+          "values": [
+            "left=[0]",
+            "right={\"same\":0}"
+          ],
+          "found": "agree(len0=2, cell0_0=0, cell0_1=0, len1=0, cell1_0=20, cell1_1=20, flag2=false, flag3=false, flag4=true)",
+          "shrink_runs": 8,
+          "inputs": [
+            {
+              "name": "left",
+              "type": "int[]",
+              "value": [
+                0
+              ]
+            },
+            {
+              "name": "right",
+              "type": "int[]",
+              "value": {
+                "same": 0
+              }
+            }
+          ],
+          "found_inputs": [
+            {
+              "name": "left",
+              "type": "int[]",
+              "value": [
+                0,
+                0
+              ]
+            },
+            {
+              "name": "right",
+              "type": "int[]",
+              "value": {
+                "same": 0
+              }
+            }
+          ],
+          "call": {
+            "class": "arrays.Update",
+            "class_file": "arrays/Update.class",
+            "classes": "after",
+            "method": "apply",
+            "descriptor": "([I[I)I",
+            "static": true,
+            "arguments": [
+              {
+                "name": "left",
+                "type": "int[]",
+                "value": [
+                  0
+                ]
+              },
+              {
+                "name": "right",
+                "type": "int[]",
+                "value": {
+                  "same": 0
+                }
+              }
+            ]
+          },
+          "previous_call": {
+            "class": "arrays.Update",
+            "class_file": "arrays/Update.class",
+            "classes": "before",
+            "method": "apply",
+            "descriptor": "([I[I)I",
+            "static": true,
+            "arguments": [
+              {
+                "name": "left",
+                "type": "int[]",
+                "value": [
+                  0
+                ]
+              },
+              {
+                "name": "right",
+                "type": "int[]",
+                "value": {
+                  "same": 0
+                }
+              }
+            ]
+          },
+          "differs": [
+            "array:right"
+          ],
+          "replay_observations": [
+            {
+              "kind": "array-parameter",
+              "parameter": "right"
+            }
+          ],
+          "jvm": "21.0.13"
+        },
+        "replay": {
+          "by": "jvm",
+          "reproduced": true
+        },
+        "vacuity": null
+      },
+      "evidence": {
+        "file": "examples/197-shared-int-array-poststates/receipts/right-root/20261120T215223Z-e6e3d4fe/records/verifier.stdout",
+        "sha256": "b17dd2ecd18ded675e0c4f2db70884d9547d2a08fb98d63c00643be5f098f11b"
+      },
+      "request": {
+        "entry": "arrays.Update#apply([I[I)I",
+        "observations": [
+          {
+            "kind": "array-parameter",
+            "parameter": "right"
+          }
+        ],
+        "precondition": "(left == null || ((left.length < 1 || (left[0] >= 0 && left[0] <= 1)) && (left.length < 2 || (left[1] >= 0 && left[1] <= 1)))) && (right == null || ((right.length < 1 || (right[0] >= 0 && right[0] <= 1)) && (right.length < 2 || (right[1] >= 0 && right[1] <= 1))))",
+        "nullable": [
+          "left",
+          "right"
+        ],
+        "aliases": [
+          "left,right"
+        ],
+        "bounds": {
+          "maxArrayLength": 2,
+          "unwind": 8
+        },
+        "environment": {},
+        "gaps": "strict",
+        "allowed": null,
+        "route": "explicit array roots",
+        "engine": "native",
+        "exit": null,
+        "depth": null,
+        "identity": null,
+        "admittedWitnesses": null
+      }
+    },
+    {
+      "task": "right-root",
+      "route": "generic paired execution",
+      "request": {
+        "entry": "arrays.Update#apply([I[I)I",
+        "observations": [
+          {
+            "kind": "array-parameter",
+            "parameter": "right"
+          }
+        ],
+        "precondition": "(left == null || ((left.length < 1 || (left[0] >= 0 && left[0] <= 1)) && (left.length < 2 || (left[1] >= 0 && left[1] <= 1)))) && (right == null || ((right.length < 1 || (right[0] >= 0 && right[0] <= 1)) && (right.length < 2 || (right[1] >= 0 && right[1] <= 1))))",
+        "nullable": [
+          "left",
+          "right"
+        ],
+        "aliases": [
+          "left,right"
+        ],
+        "bounds": {
+          "maxArrayLength": 2,
+          "unwind": 8
+        },
+        "environment": {},
+        "gaps": "strict",
+        "allowed": null,
+        "route": "generic paired execution",
+        "engine": "native",
+        "exit": null,
+        "depth": null,
+        "identity": null,
+        "admittedWitnesses": null
+      },
+      "id": "89ddd70453d333d1640167840b726ff9d7abf8fc22579c18d44bb0da48715fee",
+      "semanticId": "ddf02bacf78cd832c20f62294f76967da4a443d7e87bb97e62f85174e1a3f6d9",
+      "status": "unsupported",
+      "reason": "generic pairing does not compare selected post-state or qualify shared primitive array roots"
+    },
+    {
+      "task": "right-root",
+      "route": "ordinary equivalence",
+      "request": {
+        "entry": "arrays.Update#apply([I[I)I",
+        "observations": [
+          {
+            "kind": "array-parameter",
+            "parameter": "right"
+          }
+        ],
+        "precondition": "(left == null || ((left.length < 1 || (left[0] >= 0 && left[0] <= 1)) && (left.length < 2 || (left[1] >= 0 && left[1] <= 1)))) && (right == null || ((right.length < 1 || (right[0] >= 0 && right[0] <= 1)) && (right.length < 2 || (right[1] >= 0 && right[1] <= 1))))",
+        "nullable": [
+          "left",
+          "right"
+        ],
+        "aliases": [
+          "left,right"
+        ],
+        "bounds": {
+          "maxArrayLength": 2,
+          "unwind": 8
+        },
+        "environment": {},
+        "gaps": "strict",
+        "allowed": null,
+        "route": "ordinary equivalence",
+        "engine": "native",
+        "exit": null,
+        "depth": null,
+        "identity": null,
+        "admittedWitnesses": null
+      },
+      "id": "8d4e18b6e122e00119ee43efbcb7172606da04c30da28252c9977fbec0559790",
+      "semanticId": "ddf02bacf78cd832c20f62294f76967da4a443d7e87bb97e62f85174e1a3f6d9",
+      "status": "unsupported",
+      "reason": "the requested precondition or explicit shared roots dispatch to a paired harness"
+    },
+    {
+      "task": "right-root",
+      "pair": "controls/preserving",
+      "route": "explicit array roots",
+      "engine": "jbmc",
+      "requestId": "f8610ed6a7dc4069aa1b9e76c6773569e26f64a4349d1577d4f13a194e0485a5",
+      "semanticId": "ddf02bacf78cd832c20f62294f76967da4a443d7e87bb97e62f85174e1a3f6d9",
+      "matchedStatement": "76c1aaab0f6075c8ded6c20221ed4baff4a27fae2c274d27313edc6619dbfc0d",
+      "status": "established",
+      "firstBlocker": null,
+      "actual": {
+        "statement": {
+          "kind": "regression",
+          "domain": {
+            "parameters": [
+              {
+                "name": "left",
+                "type": "int[]",
+                "kind": "array",
+                "null": true,
+                "max_length": 2
+              },
+              {
+                "name": "right",
+                "type": "int[]",
+                "kind": "array",
+                "null": true,
+                "max_length": 2
+              }
+            ],
+            "shared_arrays": true,
+            "may_alias": [
+              [
+                "left",
+                "right"
+              ]
+            ],
+            "text": "left: int[] of length \u2264 2, or null \u00d7 right: int[] of length \u2264 2, or null; left and right may be the same array"
+          },
+          "assumptions": [
+            {
+              "kind": "precondition",
+              "text": "(left == null || ((left.length < 1 || (left[0] >= 0 && left[0] <= 1)) && (left.length < 2 || (left[1] >= 0 && left[1] <= 1)))) && (right == null || ((right.length < 1 || (right[0] >= 0 && right[0] <= 1)) && (right.length < 2 || (right[1] >= 0 && right[1] <= 1))))",
+              "basis": "stated"
+            },
+            {
+              "kind": "library",
+              "text": "a JDK class is initialized by its static initializer as JBMC runs it, where a JDK method it calls outside the tool's models and the JDK classes JBMC is given (java.lang.Math, java.lang.StrictMath, java.lang.Integer, java.lang.Long, java.lang.Short, java.lang.Byte) is JBMC's stub, which throws nothing and returns any value of its type",
+              "basis": "engine"
+            }
+          ],
+          "observations": {
+            "result": "unselected",
+            "exceptions": "unselected",
+            "arrays": [
+              "right"
+            ]
+          },
+          "bounds": {
+            "unwind": 8,
+            "max_array_length": 2,
+            "complete": true
+          },
+          "models": {
+            "used": true,
+            "digest": "sha256:9cdc1023dfdd0a61b652102a3720ee43ae8bdb967fd75786cf99517d73dd276a",
+            "classes": 38,
+            "jdk": "25.0.5"
+          },
+          "checker": {
+            "engine": "jbmc",
+            "name": "JBMC 6.11.0",
+            "solver": "cadical",
+            "fallback": null,
+            "sat": {
+              "solver": "CaDiCaL",
+              "version": "3.0.0",
+              "source": "linked into JBMC (/usr/bin/jbmc), the version as its signature there reads",
+              "configuration": [
+                "--trace",
+                "--throw-runtime-exceptions",
+                "--unwinding-assertions",
+                "--json-ui",
+                "--timestamp",
+                "monotonic",
+                "--no-refine-strings",
+                "--sat-solver",
+                "cadical"
+              ]
+            }
+          },
+          "gap_mode": "strict",
+          "confirmation": null,
+          "vacuity": {
+            "status": "non-vacuous",
+            "basis": "probe",
+            "text": "Some input in the domain reaches the calls: the tool's own checker found agree(len0=0, cell0_0=20, cell0_1=20, len1=0, cell1_0=20, cell1_1=20, flag2=false, flag3=false, flag4=false).",
+            "witness": "agree(len0=0, cell0_0=20, cell0_1=20, len1=0, cell1_0=20, cell1_1=20, flag2=false, flag3=false, flag4=false)"
+          },
+          "spec": {
+            "contract": {
+              "subject": "arrays.Update#apply",
+              "inputs": [
+                {
+                  "name": "left",
+                  "type": "int[]",
+                  "derivation": {
+                    "kind": "identity"
+                  }
+                },
+                {
+                  "name": "right",
+                  "type": "int[]",
+                  "derivation": {
+                    "kind": "identity"
+                  }
+                }
+              ],
+              "required": [
+                "array:right"
+              ]
+            },
+            "observations": [
+              {
+                "kind": "array-parameter",
+                "parameter": "right"
+              }
+            ]
+          }
+        },
+        "quantifier": "all inputs admitted by the stated bounded harness",
+        "verdict": "verified",
+        "witness": null,
+        "replay": null,
+        "vacuity": "non-vacuous"
+      },
+      "evidence": {
+        "file": "verification/qualified-array-projections/nullable-shared-binary-length-2-right-root-preserving.stdout",
+        "sha256": "4e1a4c704bf388fda78330d1f09da4a55a101b7b4b4f6f0ed2b8bb294b79c4bb"
+      },
+      "request": {
+        "entry": "arrays.Update#apply([I[I)I",
+        "observations": [
+          {
+            "kind": "array-parameter",
+            "parameter": "right"
+          }
+        ],
+        "precondition": "(left == null || ((left.length < 1 || (left[0] >= 0 && left[0] <= 1)) && (left.length < 2 || (left[1] >= 0 && left[1] <= 1)))) && (right == null || ((right.length < 1 || (right[0] >= 0 && right[0] <= 1)) && (right.length < 2 || (right[1] >= 0 && right[1] <= 1))))",
+        "nullable": [
+          "left",
+          "right"
+        ],
+        "aliases": [
+          "left,right"
+        ],
+        "bounds": {
+          "maxArrayLength": 2,
+          "unwind": 8
+        },
+        "environment": {},
+        "gaps": "strict",
+        "allowed": null,
+        "route": "explicit array roots",
+        "engine": "jbmc",
+        "exit": null,
+        "depth": null,
+        "identity": null,
+        "admittedWitnesses": null
+      }
+    },
+    {
+      "task": "right-root",
+      "pair": "alternative",
+      "route": "explicit array roots",
+      "engine": "jbmc",
+      "requestId": "f8610ed6a7dc4069aa1b9e76c6773569e26f64a4349d1577d4f13a194e0485a5",
+      "semanticId": "ddf02bacf78cd832c20f62294f76967da4a443d7e87bb97e62f85174e1a3f6d9",
+      "matchedStatement": "76c1aaab0f6075c8ded6c20221ed4baff4a27fae2c274d27313edc6619dbfc0d",
+      "status": "refuted",
+      "firstBlocker": null,
+      "actual": {
+        "statement": {
+          "kind": "regression",
+          "domain": {
+            "parameters": [
+              {
+                "name": "left",
+                "type": "int[]",
+                "kind": "array",
+                "null": true,
+                "max_length": 2
+              },
+              {
+                "name": "right",
+                "type": "int[]",
+                "kind": "array",
+                "null": true,
+                "max_length": 2
+              }
+            ],
+            "shared_arrays": true,
+            "may_alias": [
+              [
+                "left",
+                "right"
+              ]
+            ],
+            "text": "left: int[] of length \u2264 2, or null \u00d7 right: int[] of length \u2264 2, or null; left and right may be the same array"
+          },
+          "assumptions": [
+            {
+              "kind": "precondition",
+              "text": "(left == null || ((left.length < 1 || (left[0] >= 0 && left[0] <= 1)) && (left.length < 2 || (left[1] >= 0 && left[1] <= 1)))) && (right == null || ((right.length < 1 || (right[0] >= 0 && right[0] <= 1)) && (right.length < 2 || (right[1] >= 0 && right[1] <= 1))))",
+              "basis": "stated"
+            },
+            {
+              "kind": "library",
+              "text": "a JDK class is initialized by its static initializer as JBMC runs it, where a JDK method it calls outside the tool's models and the JDK classes JBMC is given (java.lang.Math, java.lang.StrictMath, java.lang.Integer, java.lang.Long, java.lang.Short, java.lang.Byte) is JBMC's stub, which throws nothing and returns any value of its type",
+              "basis": "engine"
+            }
+          ],
+          "observations": {
+            "result": "unselected",
+            "exceptions": "unselected",
+            "arrays": [
+              "right"
+            ]
+          },
+          "bounds": {
+            "unwind": 8,
+            "max_array_length": 2,
+            "complete": false
+          },
+          "models": {
+            "used": true,
+            "digest": "sha256:9cdc1023dfdd0a61b652102a3720ee43ae8bdb967fd75786cf99517d73dd276a",
+            "classes": 38,
+            "jdk": "25.0.5"
+          },
+          "checker": {
+            "engine": "jbmc",
+            "name": "JBMC 6.11.0",
+            "solver": "cadical",
+            "fallback": null,
+            "sat": {
+              "solver": "CaDiCaL",
+              "version": "3.0.0",
+              "source": "linked into JBMC (/usr/bin/jbmc), the version as its signature there reads",
+              "configuration": [
+                "--trace",
+                "--throw-runtime-exceptions",
+                "--unwinding-assertions",
+                "--json-ui",
+                "--timestamp",
+                "monotonic",
+                "--no-refine-strings",
+                "--sat-solver",
+                "cadical"
+              ]
+            }
+          },
+          "gap_mode": "strict",
+          "confirmation": null,
+          "spec": {
+            "contract": {
+              "subject": "arrays.Update#apply",
+              "inputs": [
+                {
+                  "name": "left",
+                  "type": "int[]",
+                  "derivation": {
+                    "kind": "identity"
+                  }
+                },
+                {
+                  "name": "right",
+                  "type": "int[]",
+                  "derivation": {
+                    "kind": "identity"
+                  }
+                }
+              ],
+              "required": [
+                "array:right"
+              ]
+            },
+            "observations": [
+              {
+                "kind": "array-parameter",
+                "parameter": "right"
+              }
+            ]
+          }
+        },
+        "quantifier": "all inputs admitted by the stated bounded harness",
+        "verdict": "violation",
+        "witness": {
+          "input": "apply(left=[0], right={\"same\":0})",
+          "before": "array:right=[1]",
+          "after": "array:right=[0]",
+          "values": [
+            "left=[0]",
+            "right={\"same\":0}"
+          ],
+          "found": "agree(len0=1, cell0_0=0, cell0_1=2, len1=1, cell1_0=0, cell1_1=0, flag2=false, flag3=false, flag4=true)",
+          "shrink_runs": 6,
+          "inputs": [
+            {
+              "name": "left",
+              "type": "int[]",
+              "value": [
+                0
+              ]
+            },
+            {
+              "name": "right",
+              "type": "int[]",
+              "value": {
+                "same": 0
+              }
+            }
+          ],
+          "found_inputs": [
+            {
+              "name": "left",
+              "type": "int[]",
+              "value": [
+                0
+              ]
+            },
+            {
+              "name": "right",
+              "type": "int[]",
+              "value": {
+                "same": 0
+              }
+            }
+          ],
+          "call": {
+            "class": "arrays.Update",
+            "class_file": "arrays/Update.class",
+            "classes": "after",
+            "method": "apply",
+            "descriptor": "([I[I)I",
+            "static": true,
+            "arguments": [
+              {
+                "name": "left",
+                "type": "int[]",
+                "value": [
+                  0
+                ]
+              },
+              {
+                "name": "right",
+                "type": "int[]",
+                "value": {
+                  "same": 0
+                }
+              }
+            ]
+          },
+          "previous_call": {
+            "class": "arrays.Update",
+            "class_file": "arrays/Update.class",
+            "classes": "before",
+            "method": "apply",
+            "descriptor": "([I[I)I",
+            "static": true,
+            "arguments": [
+              {
+                "name": "left",
+                "type": "int[]",
+                "value": [
+                  0
+                ]
+              },
+              {
+                "name": "right",
+                "type": "int[]",
+                "value": {
+                  "same": 0
+                }
+              }
+            ]
+          },
+          "differs": [
+            "array:right"
+          ],
+          "replay_observations": [
+            {
+              "kind": "array-parameter",
+              "parameter": "right"
+            }
+          ],
+          "jvm": "25.0.5"
+        },
+        "replay": {
+          "by": "jvm",
+          "reproduced": true
+        },
+        "vacuity": null
+      },
+      "evidence": {
+        "file": "verification/qualified-array-projections/nullable-shared-binary-length-2-right-root-alternative.stdout",
+        "sha256": "f6b4b481cf8c83cf1fa6bed5b9cbaed172d63b3a396bcb2c48eee8da608b64a3"
+      },
+      "request": {
+        "entry": "arrays.Update#apply([I[I)I",
+        "observations": [
+          {
+            "kind": "array-parameter",
+            "parameter": "right"
+          }
+        ],
+        "precondition": "(left == null || ((left.length < 1 || (left[0] >= 0 && left[0] <= 1)) && (left.length < 2 || (left[1] >= 0 && left[1] <= 1)))) && (right == null || ((right.length < 1 || (right[0] >= 0 && right[0] <= 1)) && (right.length < 2 || (right[1] >= 0 && right[1] <= 1))))",
+        "nullable": [
+          "left",
+          "right"
+        ],
+        "aliases": [
+          "left,right"
+        ],
+        "bounds": {
+          "maxArrayLength": 2,
+          "unwind": 8
+        },
+        "environment": {},
+        "gaps": "strict",
+        "allowed": null,
+        "route": "explicit array roots",
+        "engine": "jbmc",
+        "exit": null,
+        "depth": null,
+        "identity": null,
+        "admittedWitnesses": null
+      }
+    },
+    {
+      "task": "both-roots",
+      "route": "explicit array roots",
+      "engine": "native",
+      "requestId": "1152ea878afe23edf296a17aac3598ec951261ff7ce0748f5681010beb1ce47c",
+      "semanticId": "6e18c1fb5ee7ddec92f458c3ede0b82199fa9437775392a8e1f3e9f0e3448764",
+      "matchedStatement": "3320afe2fa4cac14af2c104c79a0561add32d052eb2fd70ae6500e4c536d39c1",
+      "status": "refuted",
+      "firstBlocker": null,
+      "actual": {
+        "statement": {
+          "kind": "regression",
+          "domain": {
+            "parameters": [
+              {
+                "name": "left",
+                "type": "int[]",
+                "kind": "array",
+                "null": true,
+                "max_length": 2
+              },
+              {
+                "name": "right",
+                "type": "int[]",
+                "kind": "array",
+                "null": true,
+                "max_length": 2
+              }
+            ],
+            "shared_arrays": true,
+            "may_alias": [
+              [
+                "left",
+                "right"
+              ]
+            ],
+            "text": "left: int[] of length \u2264 2, or null \u00d7 right: int[] of length \u2264 2, or null; left and right may be the same array"
+          },
+          "assumptions": [
+            {
+              "kind": "precondition",
+              "text": "(left == null || ((left.length < 1 || (left[0] >= 0 && left[0] <= 1)) && (left.length < 2 || (left[1] >= 0 && left[1] <= 1)))) && (right == null || ((right.length < 1 || (right[0] >= 0 && right[0] <= 1)) && (right.length < 2 || (right[1] >= 0 && right[1] <= 1))))",
+              "basis": "stated"
+            },
+            {
+              "kind": "initialization",
+              "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+              "basis": "engine"
+            }
+          ],
+          "observations": {
+            "result": "unselected",
+            "exceptions": "unselected",
+            "arrays": [
+              "left",
+              "right"
+            ]
+          },
+          "bounds": {
+            "unwind": 8,
+            "max_array_length": 2,
+            "complete": false
+          },
+          "models": {
+            "used": true,
+            "digest": "sha256:71ab1037806a455d2e2ae824f7e45fbb3d405b7f30e4d6bcf3aecd50156241f5",
+            "classes": 40,
+            "jdk": "21.0.13"
+          },
+          "checker": {
+            "engine": "native",
+            "name": "jvmcontract's own checker (CaDiCaL)",
+            "solver": "CaDiCaL 1.9.5 (bundled)",
+            "fallback": null,
+            "sat": {
+              "solver": "CaDiCaL",
+              "version": "1.9.5",
+              "source": "bundled by the Rust crate cadical 0.1.16",
+              "configuration": [
+                "CaDiCaL's default options",
+                "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+                "the run's deadline through CaDiCaL's terminate callback",
+                "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+              ]
+            }
+          },
+          "gap_mode": "strict",
+          "confirmation": null,
+          "spec": {
+            "contract": {
+              "subject": "arrays.Update#apply(int[], int[])",
+              "inputs": [
+                {
+                  "name": "left",
+                  "type": "int[]",
+                  "derivation": {
+                    "kind": "identity"
+                  }
+                },
+                {
+                  "name": "right",
+                  "type": "int[]",
+                  "derivation": {
+                    "kind": "identity"
+                  }
+                }
+              ],
+              "required": [
+                "array:left",
+                "array:right"
+              ]
+            },
+            "observations": [
+              {
+                "kind": "array-parameter",
+                "parameter": "left"
+              },
+              {
+                "kind": "array-parameter",
+                "parameter": "right"
+              }
+            ]
+          }
+        },
+        "quantifier": "all inputs admitted by the stated bounded harness",
+        "verdict": "violation",
+        "witness": {
+          "input": "apply(left=[0], right=[0])",
+          "before": "array:left=[1], array:right=[0]",
+          "after": "array:left=[0], array:right=[0]",
+          "values": [
+            "left=[0]",
+            "right=[0]"
+          ],
+          "found": "agree(len0=2, cell0_0=0, cell0_1=0, len1=2, cell1_0=0, cell1_1=0, flag2=false, flag3=false, flag4=false)",
+          "shrink_runs": 8,
+          "inputs": [
+            {
+              "name": "left",
+              "type": "int[]",
+              "value": [
+                0
+              ]
+            },
+            {
+              "name": "right",
+              "type": "int[]",
+              "value": [
+                0
+              ]
+            }
+          ],
+          "found_inputs": [
+            {
+              "name": "left",
+              "type": "int[]",
+              "value": [
+                0,
+                0
+              ]
+            },
+            {
+              "name": "right",
+              "type": "int[]",
+              "value": [
+                0,
+                0
+              ]
+            }
+          ],
+          "call": {
+            "class": "arrays.Update",
+            "class_file": "arrays/Update.class",
+            "classes": "after",
+            "method": "apply",
+            "descriptor": "([I[I)I",
+            "static": true,
+            "arguments": [
+              {
+                "name": "left",
+                "type": "int[]",
+                "value": [
+                  0
+                ]
+              },
+              {
+                "name": "right",
+                "type": "int[]",
+                "value": [
+                  0
+                ]
+              }
+            ]
+          },
+          "previous_call": {
+            "class": "arrays.Update",
+            "class_file": "arrays/Update.class",
+            "classes": "before",
+            "method": "apply",
+            "descriptor": "([I[I)I",
+            "static": true,
+            "arguments": [
+              {
+                "name": "left",
+                "type": "int[]",
+                "value": [
+                  0
+                ]
+              },
+              {
+                "name": "right",
+                "type": "int[]",
+                "value": [
+                  0
+                ]
+              }
+            ]
+          },
+          "differs": [
+            "array:left"
+          ],
+          "replay_observations": [
+            {
+              "kind": "array-parameter",
+              "parameter": "left"
+            },
+            {
+              "kind": "array-parameter",
+              "parameter": "right"
+            }
+          ],
+          "jvm": "21.0.13"
+        },
+        "replay": {
+          "by": "jvm",
+          "reproduced": true
+        },
+        "vacuity": null
+      },
+      "evidence": {
+        "file": "examples/197-shared-int-array-poststates/receipts/both-roots/20261120T215227Z-11803d9d/records/verifier.stdout",
+        "sha256": "6f0ac7765342194e9a140a817abb69e000b48ce9a746bd56d6d9815e9aba59e4"
+      },
+      "request": {
+        "entry": "arrays.Update#apply([I[I)I",
+        "observations": [
+          {
+            "kind": "array-parameter",
+            "parameter": "left"
+          },
+          {
+            "kind": "array-parameter",
+            "parameter": "right"
+          }
+        ],
+        "precondition": "(left == null || ((left.length < 1 || (left[0] >= 0 && left[0] <= 1)) && (left.length < 2 || (left[1] >= 0 && left[1] <= 1)))) && (right == null || ((right.length < 1 || (right[0] >= 0 && right[0] <= 1)) && (right.length < 2 || (right[1] >= 0 && right[1] <= 1))))",
+        "nullable": [
+          "left",
+          "right"
+        ],
+        "aliases": [
+          "left,right"
+        ],
+        "bounds": {
+          "maxArrayLength": 2,
+          "unwind": 8
+        },
+        "environment": {},
+        "gaps": "strict",
+        "allowed": null,
+        "route": "explicit array roots",
+        "engine": "native",
+        "exit": null,
+        "depth": null,
+        "identity": null,
+        "admittedWitnesses": null
+      }
+    },
+    {
+      "task": "both-roots",
+      "route": "generic paired execution",
+      "request": {
+        "entry": "arrays.Update#apply([I[I)I",
+        "observations": [
+          {
+            "kind": "array-parameter",
+            "parameter": "left"
+          },
+          {
+            "kind": "array-parameter",
+            "parameter": "right"
+          }
+        ],
+        "precondition": "(left == null || ((left.length < 1 || (left[0] >= 0 && left[0] <= 1)) && (left.length < 2 || (left[1] >= 0 && left[1] <= 1)))) && (right == null || ((right.length < 1 || (right[0] >= 0 && right[0] <= 1)) && (right.length < 2 || (right[1] >= 0 && right[1] <= 1))))",
+        "nullable": [
+          "left",
+          "right"
+        ],
+        "aliases": [
+          "left,right"
+        ],
+        "bounds": {
+          "maxArrayLength": 2,
+          "unwind": 8
+        },
+        "environment": {},
+        "gaps": "strict",
+        "allowed": null,
+        "route": "generic paired execution",
+        "engine": "native",
+        "exit": null,
+        "depth": null,
+        "identity": null,
+        "admittedWitnesses": null
+      },
+      "id": "b5db8c287f493f0becb75aa1cd6272f26474641215b361f8fd9904b0dc86b805",
+      "semanticId": "6e18c1fb5ee7ddec92f458c3ede0b82199fa9437775392a8e1f3e9f0e3448764",
+      "status": "unsupported",
+      "reason": "generic pairing does not compare selected post-state or qualify shared primitive array roots"
+    },
+    {
+      "task": "both-roots",
+      "route": "ordinary equivalence",
+      "request": {
+        "entry": "arrays.Update#apply([I[I)I",
+        "observations": [
+          {
+            "kind": "array-parameter",
+            "parameter": "left"
+          },
+          {
+            "kind": "array-parameter",
+            "parameter": "right"
+          }
+        ],
+        "precondition": "(left == null || ((left.length < 1 || (left[0] >= 0 && left[0] <= 1)) && (left.length < 2 || (left[1] >= 0 && left[1] <= 1)))) && (right == null || ((right.length < 1 || (right[0] >= 0 && right[0] <= 1)) && (right.length < 2 || (right[1] >= 0 && right[1] <= 1))))",
+        "nullable": [
+          "left",
+          "right"
+        ],
+        "aliases": [
+          "left,right"
+        ],
+        "bounds": {
+          "maxArrayLength": 2,
+          "unwind": 8
+        },
+        "environment": {},
+        "gaps": "strict",
+        "allowed": null,
+        "route": "ordinary equivalence",
+        "engine": "native",
+        "exit": null,
+        "depth": null,
+        "identity": null,
+        "admittedWitnesses": null
+      },
+      "id": "91321c1a0cfa26178004c4a8e0629f58b82a8d47c0e5a200d18fe8fb480b7347",
+      "semanticId": "6e18c1fb5ee7ddec92f458c3ede0b82199fa9437775392a8e1f3e9f0e3448764",
+      "status": "unsupported",
+      "reason": "the requested precondition or explicit shared roots dispatch to a paired harness"
+    },
+    {
+      "task": "both-roots",
+      "pair": "controls/preserving",
+      "route": "explicit array roots",
+      "engine": "jbmc",
+      "requestId": "c59e91dbbde36e9c7abee0f11927636a453820ac2508fa833a8bc0fdabbb2e26",
+      "semanticId": "6e18c1fb5ee7ddec92f458c3ede0b82199fa9437775392a8e1f3e9f0e3448764",
+      "matchedStatement": "6db91ce1fbf424e794ccf6fff6d71286b5fa585c7b28c2b98debba0101feba5f",
+      "status": "established",
+      "firstBlocker": null,
+      "actual": {
+        "statement": {
+          "kind": "regression",
+          "domain": {
+            "parameters": [
+              {
+                "name": "left",
+                "type": "int[]",
+                "kind": "array",
+                "null": true,
+                "max_length": 2
+              },
+              {
+                "name": "right",
+                "type": "int[]",
+                "kind": "array",
+                "null": true,
+                "max_length": 2
+              }
+            ],
+            "shared_arrays": true,
+            "may_alias": [
+              [
+                "left",
+                "right"
+              ]
+            ],
+            "text": "left: int[] of length \u2264 2, or null \u00d7 right: int[] of length \u2264 2, or null; left and right may be the same array"
+          },
+          "assumptions": [
+            {
+              "kind": "precondition",
+              "text": "(left == null || ((left.length < 1 || (left[0] >= 0 && left[0] <= 1)) && (left.length < 2 || (left[1] >= 0 && left[1] <= 1)))) && (right == null || ((right.length < 1 || (right[0] >= 0 && right[0] <= 1)) && (right.length < 2 || (right[1] >= 0 && right[1] <= 1))))",
+              "basis": "stated"
+            },
+            {
+              "kind": "library",
+              "text": "a JDK class is initialized by its static initializer as JBMC runs it, where a JDK method it calls outside the tool's models and the JDK classes JBMC is given (java.lang.Math, java.lang.StrictMath, java.lang.Integer, java.lang.Long, java.lang.Short, java.lang.Byte) is JBMC's stub, which throws nothing and returns any value of its type",
+              "basis": "engine"
+            }
+          ],
+          "observations": {
+            "result": "unselected",
+            "exceptions": "unselected",
+            "arrays": [
+              "left",
+              "right"
+            ]
+          },
+          "bounds": {
+            "unwind": 8,
+            "max_array_length": 2,
+            "complete": true
+          },
+          "models": {
+            "used": true,
+            "digest": "sha256:9cdc1023dfdd0a61b652102a3720ee43ae8bdb967fd75786cf99517d73dd276a",
+            "classes": 38,
+            "jdk": "25.0.5"
+          },
+          "checker": {
+            "engine": "jbmc",
+            "name": "JBMC 6.11.0",
+            "solver": "cadical",
+            "fallback": null,
+            "sat": {
+              "solver": "CaDiCaL",
+              "version": "3.0.0",
+              "source": "linked into JBMC (/usr/bin/jbmc), the version as its signature there reads",
+              "configuration": [
+                "--trace",
+                "--throw-runtime-exceptions",
+                "--unwinding-assertions",
+                "--json-ui",
+                "--timestamp",
+                "monotonic",
+                "--no-refine-strings",
+                "--sat-solver",
+                "cadical"
+              ]
+            }
+          },
+          "gap_mode": "strict",
+          "confirmation": null,
+          "vacuity": {
+            "status": "non-vacuous",
+            "basis": "probe",
+            "text": "Some input in the domain reaches the calls: the tool's own checker found agree(len0=0, cell0_0=20, cell0_1=20, len1=0, cell1_0=20, cell1_1=20, flag2=false, flag3=false, flag4=false).",
+            "witness": "agree(len0=0, cell0_0=20, cell0_1=20, len1=0, cell1_0=20, cell1_1=20, flag2=false, flag3=false, flag4=false)"
+          },
+          "spec": {
+            "contract": {
+              "subject": "arrays.Update#apply",
+              "inputs": [
+                {
+                  "name": "left",
+                  "type": "int[]",
+                  "derivation": {
+                    "kind": "identity"
+                  }
+                },
+                {
+                  "name": "right",
+                  "type": "int[]",
+                  "derivation": {
+                    "kind": "identity"
+                  }
+                }
+              ],
+              "required": [
+                "array:left",
+                "array:right"
+              ]
+            },
+            "observations": [
+              {
+                "kind": "array-parameter",
+                "parameter": "left"
+              },
+              {
+                "kind": "array-parameter",
+                "parameter": "right"
+              }
+            ]
+          }
+        },
+        "quantifier": "all inputs admitted by the stated bounded harness",
+        "verdict": "verified",
+        "witness": null,
+        "replay": null,
+        "vacuity": "non-vacuous"
+      },
+      "evidence": {
+        "file": "verification/wide-array-checks/nullable-shared-binary-length-2-preserving.stdout",
+        "sha256": "3932d40ce1eee038c505a43eae56aaff0385039bf600b1877c96b7404d85f928"
+      },
+      "request": {
+        "entry": "arrays.Update#apply([I[I)I",
+        "observations": [
+          {
+            "kind": "array-parameter",
+            "parameter": "left"
+          },
+          {
+            "kind": "array-parameter",
+            "parameter": "right"
+          }
+        ],
+        "precondition": "(left == null || ((left.length < 1 || (left[0] >= 0 && left[0] <= 1)) && (left.length < 2 || (left[1] >= 0 && left[1] <= 1)))) && (right == null || ((right.length < 1 || (right[0] >= 0 && right[0] <= 1)) && (right.length < 2 || (right[1] >= 0 && right[1] <= 1))))",
+        "nullable": [
+          "left",
+          "right"
+        ],
+        "aliases": [
+          "left,right"
+        ],
+        "bounds": {
+          "maxArrayLength": 2,
+          "unwind": 8
+        },
+        "environment": {},
+        "gaps": "strict",
+        "allowed": null,
+        "route": "explicit array roots",
+        "engine": "jbmc",
+        "exit": null,
+        "depth": null,
+        "identity": null,
+        "admittedWitnesses": null
+      }
+    },
+    {
+      "task": "both-roots",
+      "pair": "alternative",
+      "route": "explicit array roots",
+      "engine": "jbmc",
+      "requestId": "c59e91dbbde36e9c7abee0f11927636a453820ac2508fa833a8bc0fdabbb2e26",
+      "semanticId": "6e18c1fb5ee7ddec92f458c3ede0b82199fa9437775392a8e1f3e9f0e3448764",
+      "matchedStatement": "6db91ce1fbf424e794ccf6fff6d71286b5fa585c7b28c2b98debba0101feba5f",
+      "status": "refuted",
+      "firstBlocker": null,
+      "actual": {
+        "statement": {
+          "kind": "regression",
+          "domain": {
+            "parameters": [
+              {
+                "name": "left",
+                "type": "int[]",
+                "kind": "array",
+                "null": true,
+                "max_length": 2
+              },
+              {
+                "name": "right",
+                "type": "int[]",
+                "kind": "array",
+                "null": true,
+                "max_length": 2
+              }
+            ],
+            "shared_arrays": true,
+            "may_alias": [
+              [
+                "left",
+                "right"
+              ]
+            ],
+            "text": "left: int[] of length \u2264 2, or null \u00d7 right: int[] of length \u2264 2, or null; left and right may be the same array"
+          },
+          "assumptions": [
+            {
+              "kind": "precondition",
+              "text": "(left == null || ((left.length < 1 || (left[0] >= 0 && left[0] <= 1)) && (left.length < 2 || (left[1] >= 0 && left[1] <= 1)))) && (right == null || ((right.length < 1 || (right[0] >= 0 && right[0] <= 1)) && (right.length < 2 || (right[1] >= 0 && right[1] <= 1))))",
+              "basis": "stated"
+            },
+            {
+              "kind": "library",
+              "text": "a JDK class is initialized by its static initializer as JBMC runs it, where a JDK method it calls outside the tool's models and the JDK classes JBMC is given (java.lang.Math, java.lang.StrictMath, java.lang.Integer, java.lang.Long, java.lang.Short, java.lang.Byte) is JBMC's stub, which throws nothing and returns any value of its type",
+              "basis": "engine"
+            }
+          ],
+          "observations": {
+            "result": "unselected",
+            "exceptions": "unselected",
+            "arrays": [
+              "left",
+              "right"
+            ]
+          },
+          "bounds": {
+            "unwind": 8,
+            "max_array_length": 2,
+            "complete": false
+          },
+          "models": {
+            "used": true,
+            "digest": "sha256:9cdc1023dfdd0a61b652102a3720ee43ae8bdb967fd75786cf99517d73dd276a",
+            "classes": 38,
+            "jdk": "25.0.5"
+          },
+          "checker": {
+            "engine": "jbmc",
+            "name": "JBMC 6.11.0",
+            "solver": "cadical",
+            "fallback": null,
+            "sat": {
+              "solver": "CaDiCaL",
+              "version": "3.0.0",
+              "source": "linked into JBMC (/usr/bin/jbmc), the version as its signature there reads",
+              "configuration": [
+                "--trace",
+                "--throw-runtime-exceptions",
+                "--unwinding-assertions",
+                "--json-ui",
+                "--timestamp",
+                "monotonic",
+                "--no-refine-strings",
+                "--sat-solver",
+                "cadical"
+              ]
+            }
+          },
+          "gap_mode": "strict",
+          "confirmation": null,
+          "spec": {
+            "contract": {
+              "subject": "arrays.Update#apply",
+              "inputs": [
+                {
+                  "name": "left",
+                  "type": "int[]",
+                  "derivation": {
+                    "kind": "identity"
+                  }
+                },
+                {
+                  "name": "right",
+                  "type": "int[]",
+                  "derivation": {
+                    "kind": "identity"
+                  }
+                }
+              ],
+              "required": [
+                "array:left",
+                "array:right"
+              ]
+            },
+            "observations": [
+              {
+                "kind": "array-parameter",
+                "parameter": "left"
+              },
+              {
+                "kind": "array-parameter",
+                "parameter": "right"
+              }
+            ]
+          }
+        },
+        "quantifier": "all inputs admitted by the stated bounded harness",
+        "verdict": "violation",
+        "witness": {
+          "input": "apply(left=[0], right=[0])",
+          "before": "array:left=[1], array:right=[0]",
+          "after": "array:left=[0], array:right=[0]",
+          "values": [
+            "left=[0]",
+            "right=[0]"
+          ],
+          "found": "agree(len0=1, cell0_0=0, cell0_1=-2147483648, len1=1, cell1_0=0, cell1_1=0, flag2=false, flag3=false, flag4=false)",
+          "shrink_runs": 5,
+          "inputs": [
+            {
+              "name": "left",
+              "type": "int[]",
+              "value": [
+                0
+              ]
+            },
+            {
+              "name": "right",
+              "type": "int[]",
+              "value": [
+                0
+              ]
+            }
+          ],
+          "found_inputs": [
+            {
+              "name": "left",
+              "type": "int[]",
+              "value": [
+                0
+              ]
+            },
+            {
+              "name": "right",
+              "type": "int[]",
+              "value": [
+                0
+              ]
+            }
+          ],
+          "call": {
+            "class": "arrays.Update",
+            "class_file": "arrays/Update.class",
+            "classes": "after",
+            "method": "apply",
+            "descriptor": "([I[I)I",
+            "static": true,
+            "arguments": [
+              {
+                "name": "left",
+                "type": "int[]",
+                "value": [
+                  0
+                ]
+              },
+              {
+                "name": "right",
+                "type": "int[]",
+                "value": [
+                  0
+                ]
+              }
+            ]
+          },
+          "previous_call": {
+            "class": "arrays.Update",
+            "class_file": "arrays/Update.class",
+            "classes": "before",
+            "method": "apply",
+            "descriptor": "([I[I)I",
+            "static": true,
+            "arguments": [
+              {
+                "name": "left",
+                "type": "int[]",
+                "value": [
+                  0
+                ]
+              },
+              {
+                "name": "right",
+                "type": "int[]",
+                "value": [
+                  0
+                ]
+              }
+            ]
+          },
+          "differs": [
+            "array:left"
+          ],
+          "replay_observations": [
+            {
+              "kind": "array-parameter",
+              "parameter": "left"
+            },
+            {
+              "kind": "array-parameter",
+              "parameter": "right"
+            }
+          ],
+          "jvm": "25.0.5"
+        },
+        "replay": {
+          "by": "jvm",
+          "reproduced": true
+        },
+        "vacuity": null
+      },
+      "evidence": {
+        "file": "verification/wide-array-checks/nullable-shared-binary-length-2-alternative.stdout",
+        "sha256": "c6f1eb78c2e60aa5499886a16316416eb7ce62fd4a297247f606afb9d23a953f"
+      },
+      "request": {
+        "entry": "arrays.Update#apply([I[I)I",
+        "observations": [
+          {
+            "kind": "array-parameter",
+            "parameter": "left"
+          },
+          {
+            "kind": "array-parameter",
+            "parameter": "right"
+          }
+        ],
+        "precondition": "(left == null || ((left.length < 1 || (left[0] >= 0 && left[0] <= 1)) && (left.length < 2 || (left[1] >= 0 && left[1] <= 1)))) && (right == null || ((right.length < 1 || (right[0] >= 0 && right[0] <= 1)) && (right.length < 2 || (right[1] >= 0 && right[1] <= 1))))",
+        "nullable": [
+          "left",
+          "right"
+        ],
+        "aliases": [
+          "left,right"
+        ],
+        "bounds": {
+          "maxArrayLength": 2,
+          "unwind": 8
+        },
+        "environment": {},
+        "gaps": "strict",
+        "allowed": null,
+        "route": "explicit array roots",
+        "engine": "jbmc",
+        "exit": null,
+        "depth": null,
+        "identity": null,
+        "admittedWitnesses": null
+      }
+    },
+    {
+      "request": {
+        "entry": "arrays.Update#apply([I[I)I",
+        "observations": [
+          {
+            "kind": "array-parameter",
+            "parameter": "left"
+          },
+          {
+            "kind": "array-parameter",
+            "parameter": "right"
+          }
+        ],
+        "precondition": "(left == null || ((left.length < 1 || (left[0] >= 0 && left[0] <= 1)) && (left.length < 2 || (left[1] >= 0 && left[1] <= 1)))) && (right == null || ((right.length < 1 || (right[0] >= 0 && right[0] <= 1)) && (right.length < 2 || (right[1] >= 0 && right[1] <= 1))))",
+        "nullable": [
+          "left",
+          "right"
+        ],
+        "aliases": [
+          "left,right"
+        ],
+        "bounds": {
+          "maxArrayLength": 2,
+          "unwind": 8
+        },
+        "environment": {},
+        "gaps": "strict",
+        "allowed": "left != null",
+        "route": "explicit array roots",
+        "engine": "native",
+        "exit": null,
+        "depth": null,
+        "identity": null,
+        "admittedWitnesses": null
+      },
+      "id": "12d00e2922d5721c05f2d5bbd57e941b9daf1c89e5ed28203305e49678e5c1c7",
+      "semanticId": "389781cd2c0387f0879fd780e6752b54d0a501286607a4cfb513ad57b6fe7aba",
+      "status": "unsupported",
+      "reason": "selected array roots do not support --unchanged-unless"
+    }
+  ]
+}

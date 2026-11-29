@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261129-041249-check-all-three-197-observables-with-nat",
+  "title": "Check all three 197 observables with native and JBMC",
+  "description": "Compile both original array implementations in an isolated directory. Run six bounded comparisons at the frozen nullable shared-root domain and import each actual proof statement, witness and original-JVM replay against its requested observation.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:equivalence"
+    ]
+  },
+  "expected": "Both engines establish the return claim and refute each root projection on an admitted heap with independently replayed disagreement.",
+  "submitted": {
+    "at": "2026-11-29T04:12:49+00:00",
+    "session": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+    "run": "single-preservation-and-unexamined-bytecode"
+  },
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract",
+    "jbmc"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "2G",
+    "duration": "2m",
+    "timeout": "10m"
+  },
+  "steps": [
+    {
+      "name": "Run two checkers on return, right-root and both-root projections",
+      "run": "python3 verification/preservation/route_audit.py --rerun --output verification/preservation/checked-routes",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/preservation/checked-routes"
+  ]
+}

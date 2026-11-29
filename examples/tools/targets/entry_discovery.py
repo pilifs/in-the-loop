@@ -1,7 +1,8 @@
 """Index the physical artifacts once, then rank exact public callers in each ordered JVM view."""
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import hashlib
+from pathlib import Path
 import struct
 import sys
 import zipfile
@@ -41,7 +42,7 @@ def access(flags):
             "synthetic": bool(flags & 0x1000), "bridge": bool(flags & 0x40)}
 
 
-def fingerprints(definition):
+def fingerprints(definition, *, instruction_counts=None):
     """Instruction operands use resolved pool constants. Unmodelled bootstrap or handler changes stay class-level."""
     pool, methods, _ = runtime_jar._declarations(definition.data, with_code=True)
     resolved = {}
@@ -61,6 +62,11 @@ def fingerprints(definition):
     output = {}
     for key, (flags, code, handlers) in methods.items():
         normalized, uncertain = [], bool(handlers)
+        if flags & (0x0100 | 0x0400):
+            if code is not None:
+                raise ValueError("abstract or native method has a Code attribute")
+        elif not code:
+            raise ValueError("concrete method has no instruction body")
         code = code or b""
         positions = [*instructions(code), (len(code), 0)]
         for (pc, op), (end, _) in zip(positions, positions[1:]):
@@ -72,6 +78,8 @@ def fingerprints(definition):
                 operand = (ref, operand[width:])
             normalized.append((op, operand))
         output[key] = (hashlib.sha256(repr((flags, normalized)).encode()).hexdigest(), uncertain)
+        if instruction_counts is not None:
+            instruction_counts[key] = len(normalized)
     return output
 
 
@@ -151,6 +159,7 @@ class View:
     resources: dict
     hashes: list
     files: list
+    unreadable: dict = field(default_factory=dict)
 
     def origins(self, owner, member=None):
         winner = self.winners.get(owner)
@@ -164,7 +173,12 @@ class View:
                             "classSha256": definition.sha, "release": definition.release or None,
                             "selected": selected, "reason": reason})
             if member is not None:
-                methods = definition.methods()
+                try:
+                    methods = definition.methods()
+                except (ValueError, IndexError, KeyError, struct.error, UnicodeError) as error:
+                    self.unreadable[owner] = str(error)
+                    origins[-1]["member"] = {"name":member[0],"descriptor":member[1],"declared":None,"blocker":str(error)}
+                    continue
                 flags = methods[member][0] if member in methods else None
                 origins[-1]["member"] = {"name": member[0], "descriptor": member[1], "declared": flags is not None,
                                          "overloads": sorted(desc for name,desc in methods if name == member[0]),
@@ -178,19 +192,36 @@ def changes(old, new):
         before, after = old.winners.get(owner), new.winners.get(owner)
         old_defs = [(i, d.entry, d.sha) for i, d in old.physical.get(owner, ())]
         new_defs = [(i, d.entry, d.sha) for i, d in new.physical.get(owner, ())]
-        if old_defs == new_defs:
+        # The same multi-release JAR can select different bytes on two JDKs.
+        provider_moved = bool(before and after and (before[0] != after[0] or
+                                   Path(old.files[before[0]]).name != Path(new.files[after[0]]).name and before[1].sha == after[1].sha))
+        if old_defs == new_defs and not provider_moved and (before[1].sha if before else None) == (after[1].sha if after else None):
             continue
-        old_methods = fingerprints(before[1]) if before else {}
-        new_methods = fingerprints(after[1]) if after else {}
+        sizes = {"old":{}, "new":{}}
+        methods, errors = {}, {}
+        same_bytes = before and after and before[1].sha == after[1].sha
+        for side, view, selected in (("old",old,before), ("new",new,after)):
+            try:
+                methods[side] = fingerprints(selected[1], instruction_counts=sizes[side]) if selected and not same_bytes else {}
+            except (ValueError, IndexError, KeyError, struct.error, UnicodeError) as error:
+                errors[side] = view.unreadable[owner] = str(error)
+        if errors:
+            class_only.append(owner)
+            rows.append({"owner":owner,"old":old.origins(owner),"new":new.origins(owner),"selectors":[],
+                         "otherPhysicalChanges":[],"providerMoved":provider_moved,"localizationBlocker":errors,
+                         "effectiveBytesChanged":(before[1].sha if before else None)!=(after[1].sha if after else None)})
+            continue
+        old_methods, new_methods = methods["old"], methods["new"]
         differences = []
         for name, desc in sorted(old_methods.keys() | new_methods.keys()):
             a, b = old_methods.get((name, desc)), new_methods.get((name, desc))
-            if a == b:
+            if a and b and a[0] == b[0]:
                 continue
             member = selector(owner, name, desc)
             targets.add(member)
             differences.append({"entry": entry_name(member), "change": "added" if a is None else "removed" if b is None else "changed",
-                                "sides": {s: {"bodyDigest": fp[0], **access(item[1].methods()[name, desc][0])}
+                                "sides": {s: {"bodyDigest": fp[0], "instructions":sizes[s][name, desc],
+                                              **access(item[1].methods()[name, desc][0])}
                                           for s, fp, item in (("old", a, before), ("new", b, after)) if fp}})
         if before and after and before[1].sha != after[1].sha and (
                 not differences or any(f[1] for f in [*old_methods.values(), *new_methods.values()])):
@@ -203,9 +234,20 @@ def changes(old, new):
             if a and b and a.sha == b.sha:
                 continue
             # Winners are detailed above. Preserve selector-level evidence for changes confined to a shadow.
-            if (a is None or before and a is before[1]) and (b is None or after and b is after[1]):
+            if (a is None or before and slot[0] == before[0] and a is before[1]) and (
+                    b is None or after and slot[0] == after[0] and b is after[1]):
                 continue
-            sides = [(s, definition, fingerprints(definition)) for s,definition in (("old",a),("new",b)) if definition]
+            sides, blockers = [], {}
+            for side, definition in (("old",a), ("new",b)):
+                if definition:
+                    try:
+                        sides.append((side, definition, fingerprints(definition)))
+                    except (ValueError, IndexError, KeyError, struct.error, UnicodeError) as error:
+                        blockers[side] = str(error)
+            if blockers:
+                physical_changes.append({"index":slot[0], "physicalEntry":slot[1], "selectors":[],
+                                         "localizationBlocker":blockers})
+                continue
             signatures = sorted(set().union(*(fp.keys() for _,_,fp in sides)))
             selectors = []
             for key in signatures:
@@ -215,16 +257,37 @@ def changes(old, new):
             physical_changes.append({"index": slot[0], "physicalEntry": slot[1], "selectors": selectors})
         rows.append({"owner": owner, "old": old.origins(owner), "new": new.origins(owner), "selectors": differences,
                      "otherPhysicalChanges": physical_changes,
-                     "providerMoved": bool(before and after and before[0] != after[0]),
+                     "providerMoved": provider_moved,
                      "effectiveBytesChanged": (before[1].sha if before else None) != (after[1].sha if after else None)})
     return rows, targets, class_only
+
+
+def interface_routes(view, member):
+    """Accessible interface declarations that dispatch to this member, including a javac bridge."""
+    owner, name, descriptor = member
+    if name.startswith("<"):
+        return []
+    definition = view.winners[owner][1]
+    methods = definition.methods()
+    routes = []
+    for interface in runtime_jar.interfaces(definition.data):
+        winner = view.winners.get(interface)
+        if not winner or not runtime_jar.class_flags(winner[1].data) & 1:
+            continue
+        for signature, (flags, _) in winner[1].methods().items():
+            implementation = methods.get(signature)
+            if signature[0] != name or not flags & 1 or not implementation or not implementation[0] & 1:
+                continue
+            if signature == (name, descriptor) or (implementation[0] & 0x40 and implementation[1] == (member,)):
+                routes.append(entry_name((interface, *signature)))
+    return sorted(routes)
 
 
 def callers(view, targets):
     # Examine only classes whose constant pool can name a reachable owner. The exact opcode, owner and descriptor
     # must then match. This avoids building a graph of all unrelated methods on a large deployment.
     routes = {}
-    frontier = {m: (m,) for m in targets if m[0] in view.winners and m[1:] in view.winners[m[0]][1].methods()}
+    frontier = {m: (m,) for m in targets if m[0] in view.winners and m[0] not in view.unreadable and m[1:] in view.winners[m[0]][1].methods()}
     seen = set(frontier)
     reverse = defaultdict(set)
     scanned = set()
@@ -232,10 +295,15 @@ def callers(view, targets):
         owners = {m[0] for m in frontier}
         encoded = [o.encode() for o in owners]
         for owner, (_, definition) in view.winners.items():
-            if owner in scanned or not (owner in owners or any(name in definition.data for name in encoded)):
+            if owner in scanned or owner in view.unreadable or not (owner in owners or any(name in definition.data for name in encoded)):
                 continue
             scanned.add(owner)
-            for (name, desc), (_, calls) in definition.methods().items():
+            try:
+                methods = definition.methods()
+            except (ValueError, IndexError, KeyError, struct.error, UnicodeError) as error:
+                view.unreadable[owner] = str(error)
+                continue
+            for (name, desc), (_, calls) in methods.items():
                 member = selector(owner, name, desc)
                 for callee in calls:
                     reverse[callee].add(member)
@@ -243,7 +311,8 @@ def callers(view, targets):
         for member, chain in sorted(frontier.items()):
             definition = view.winners[member[0]][1]
             flags = definition.methods()[member[1:]][0]
-            if flags & 1 and member[1] != "<clinit>" and runtime_jar.class_flags(definition.data) & 1:
+            if flags & 1 and member[1] != "<clinit>" and (
+                    runtime_jar.class_flags(definition.data) & 1 or interface_routes(view, member)):
                 routes[member] = (chain, flags)
             for caller in sorted(reverse[member] - seen):
                 next_frontier.setdefault(caller, (caller, *chain))
@@ -259,7 +328,7 @@ def construction(view, owner):
     result = ")L" + owner + ";"
     factories = []
     for name, (_, candidate) in view.winners.items():
-        if result.encode() not in candidate.data or not runtime_jar.class_flags(candidate.data) & 1:
+        if name in view.unreadable or result.encode() not in candidate.data or not runtime_jar.class_flags(candidate.data) & 1:
             continue
         for (method, descriptor), (flags, _) in candidate.methods().items():
             if flags & 9 == 9 and descriptor.endswith(result):
@@ -283,6 +352,8 @@ def discover(views, declared=(), changed=(), limit=64):
             candidate = ranking.setdefault(name, {"entry": name, "sides": {}, "independentlyDiscovered": True})
             candidate["sides"][side] = {"chain": list(map(entry_name, chain)), "access": access,
                                         "candidateOrigins": view.origins(member[0])}
+            if not runtime_jar.class_flags(view.winners[member[0]][1].data) & 1:
+                candidate["sides"][side]["publicInterfaceRoutes"] = interface_routes(view, member)
     ordered = sorted(ranking.values(), key=lambda r: (min(len(s["chain"]) for s in r["sides"].values()),
                                                         -len(r["sides"]), r["entry"]))
     for rank, row in enumerate(ordered, 1):
@@ -308,9 +379,10 @@ def discover(views, declared=(), changed=(), limit=64):
                     f"Which of the {len(ordered)} public observations is intended, including {first} and {second}?")
     return {"method": "Exact changed bytecode declarations and reverse invocation references on the effective owners",
             "inputMode": "changed selectors supplied" if changed else "binary-only", "changedDefinitions": rows,
+            "methodSizeUnit": "decoded JVM instructions",
             "changedClasses": [r["owner"] for r in rows if r["effectiveBytesChanged"]], "classLevelCandidates": class_only,
             "changedResources": sorted(k for k in old.resources.keys() | new.resources.keys() if old.resources.get(k) != new.resources.get(k)),
             "candidates": retained, "candidateCount": len(ordered), "displayLimit": limit, "truncated": len(ordered) > limit,
-            "classesExaminedForCalls": scanned, "discoveryMisses": missing,
+            "classesExaminedForCalls": scanned, "unreadable": {s:v.unreadable for s,v in views.items() if v.unreadable}, "discoveryMisses": missing,
             "intentQuestion": question,
             "unknownEdges": "Static chains describe symbolic calls. Virtual dispatch, initialization, reflection, factory state and resource lookups require an original caller."}

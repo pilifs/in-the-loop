@@ -1,0 +1,1258 @@
+{
+  "schema": "java-change-plan/v1",
+  "change": "seekable output",
+  "executionState": "complete",
+  "launches": {
+    "old": {
+      "production": {
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "17.0.21",
+            "JAVA_RUNTIME_VERSION": "17.0.21+9",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+        },
+        "classpath": [
+          {
+            "sha256": "39192ea4f289399af2dceb8c1b4210e4903d936c293411b479087396cb6011ba"
+          }
+        ],
+        "clientIndex": 0
+      }
+    },
+    "new": {
+      "production": {
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "17.0.21",
+            "JAVA_RUNTIME_VERSION": "17.0.21+9",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+        },
+        "classpath": [
+          {
+            "sha256": "7cc54ed66ebdf7f122bdccf42de453146ee588a12497fccf4c4a8b5e1e10d2f1"
+          }
+        ],
+        "clientIndex": 0
+      }
+    }
+  },
+  "inventory": {
+    "method": "Exact changed bytecode declarations and reverse invocation references on the effective owners",
+    "inputMode": "binary-only",
+    "changedDefinitions": [
+      {
+        "owner": "it/unimi/dsi/fastutil/io/FastByteArrayOutputStream",
+        "old": [
+          {
+            "index": 0,
+            "artifactSha256": "39192ea4f289399af2dceb8c1b4210e4903d936c293411b479087396cb6011ba",
+            "entry": "it/unimi/dsi/fastutil/io/FastByteArrayOutputStream.class",
+            "classSha256": "b0ff1b98a957e282215987ab2beb11de0eba785f6f4a53342596f9bf9600a26f",
+            "release": null,
+            "selected": true,
+            "reason": "effective class in the first provider"
+          }
+        ],
+        "new": [
+          {
+            "index": 0,
+            "artifactSha256": "7cc54ed66ebdf7f122bdccf42de453146ee588a12497fccf4c4a8b5e1e10d2f1",
+            "entry": "it/unimi/dsi/fastutil/io/FastByteArrayOutputStream.class",
+            "classSha256": "ec6e4cf7f6cc79ebf956b84303d4587cfdc47f21182b9cdc0c5133f7e24f9dc8",
+            "release": null,
+            "selected": true,
+            "reason": "effective class in the first provider"
+          }
+        ],
+        "selectors": [
+          {
+            "entry": "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V",
+            "change": "changed",
+            "sides": {
+              "old": {
+                "bodyDigest": "ca67ab9b1bccb76e288e0675ed2d51ddc7d99da8ad26a1240dec26bf127fa253",
+                "access": 1,
+                "public": true,
+                "static": false,
+                "synthetic": false,
+                "bridge": false
+              },
+              "new": {
+                "bodyDigest": "bc2dcbaea1efd8a0f54db6a4c112a90103a1baacd4051f942e9f8b83e398dae4",
+                "access": 1,
+                "public": true,
+                "static": false,
+                "synthetic": false,
+                "bridge": false
+              }
+            }
+          }
+        ],
+        "otherPhysicalChanges": [],
+        "providerMoved": false,
+        "effectiveBytesChanged": true
+      }
+    ],
+    "changedClasses": [
+      "it/unimi/dsi/fastutil/io/FastByteArrayOutputStream"
+    ],
+    "classLevelCandidates": [
+      "it/unimi/dsi/fastutil/io/FastByteArrayOutputStream"
+    ],
+    "changedResources": [],
+    "candidates": [
+      {
+        "entry": "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V",
+        "sides": {
+          "old": {
+            "chain": [
+              "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V"
+            ],
+            "access": 1,
+            "candidateOrigins": [
+              {
+                "index": 0,
+                "artifactSha256": "39192ea4f289399af2dceb8c1b4210e4903d936c293411b479087396cb6011ba",
+                "entry": "it/unimi/dsi/fastutil/io/FastByteArrayOutputStream.class",
+                "classSha256": "b0ff1b98a957e282215987ab2beb11de0eba785f6f4a53342596f9bf9600a26f",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              }
+            ],
+            "construction": {
+              "publicConstructors": [
+                "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#<init>()V",
+                "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#<init>(I)V",
+                "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#<init>([B)V"
+              ],
+              "publicFactories": [],
+              "evidence": "declared return type; construction and receiver still need a caller"
+            }
+          },
+          "new": {
+            "chain": [
+              "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V"
+            ],
+            "access": 1,
+            "candidateOrigins": [
+              {
+                "index": 0,
+                "artifactSha256": "7cc54ed66ebdf7f122bdccf42de453146ee588a12497fccf4c4a8b5e1e10d2f1",
+                "entry": "it/unimi/dsi/fastutil/io/FastByteArrayOutputStream.class",
+                "classSha256": "ec6e4cf7f6cc79ebf956b84303d4587cfdc47f21182b9cdc0c5133f7e24f9dc8",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              }
+            ],
+            "construction": {
+              "publicConstructors": [
+                "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#<init>()V",
+                "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#<init>(I)V",
+                "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#<init>([B)V"
+              ],
+              "publicFactories": [],
+              "evidence": "declared return type; construction and receiver still need a caller"
+            }
+          }
+        },
+        "independentlyDiscovered": true,
+        "rank": 1
+      },
+      {
+        "entry": "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([B)V",
+        "sides": {
+          "old": {
+            "chain": [
+              "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([B)V",
+              "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V"
+            ],
+            "access": 1,
+            "candidateOrigins": [
+              {
+                "index": 0,
+                "artifactSha256": "39192ea4f289399af2dceb8c1b4210e4903d936c293411b479087396cb6011ba",
+                "entry": "it/unimi/dsi/fastutil/io/FastByteArrayOutputStream.class",
+                "classSha256": "b0ff1b98a957e282215987ab2beb11de0eba785f6f4a53342596f9bf9600a26f",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              }
+            ],
+            "construction": {
+              "publicConstructors": [
+                "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#<init>()V",
+                "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#<init>(I)V",
+                "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#<init>([B)V"
+              ],
+              "publicFactories": [],
+              "evidence": "declared return type; construction and receiver still need a caller"
+            }
+          },
+          "new": {
+            "chain": [
+              "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([B)V",
+              "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V"
+            ],
+            "access": 1,
+            "candidateOrigins": [
+              {
+                "index": 0,
+                "artifactSha256": "7cc54ed66ebdf7f122bdccf42de453146ee588a12497fccf4c4a8b5e1e10d2f1",
+                "entry": "it/unimi/dsi/fastutil/io/FastByteArrayOutputStream.class",
+                "classSha256": "ec6e4cf7f6cc79ebf956b84303d4587cfdc47f21182b9cdc0c5133f7e24f9dc8",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              }
+            ],
+            "construction": {
+              "publicConstructors": [
+                "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#<init>()V",
+                "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#<init>(I)V",
+                "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#<init>([B)V"
+              ],
+              "publicFactories": [],
+              "evidence": "declared return type; construction and receiver still need a caller"
+            }
+          }
+        },
+        "independentlyDiscovered": true,
+        "rank": 2
+      }
+    ],
+    "candidateCount": 2,
+    "displayLimit": 64,
+    "truncated": false,
+    "classesExaminedForCalls": {
+      "old": 1,
+      "new": 1
+    },
+    "unreadable": {},
+    "discoveryMisses": [],
+    "intentQuestion": null,
+    "unknownEdges": "Static chains describe symbolic calls. Virtual dispatch, initialization, reflection, factory state and resource lookups require an original caller.",
+    "scopeLimit": "only the registered public owner was localized"
+  },
+  "claims": [
+    {
+      "preservationContract": {
+        "subject": "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V",
+        "observable": [
+          "bytes"
+        ],
+        "domain": "5ee011e57aa5953bc2fe919717603d51642835954a883d4b522041770df579b8",
+        "exit": "normal return",
+        "depth": {
+          "history": "66dc35d3736a9d1428c6a2182b0f6c25c03ee647215c2e89415937dfd3d22cfd"
+        },
+        "identity": "original receiver and caller-owned arguments",
+        "environment": {
+          "jdks": {
+            "old": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            },
+            "new": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            }
+          },
+          "providers": {
+            "old": [
+              "39192ea4f289399af2dceb8c1b4210e4903d936c293411b479087396cb6011ba"
+            ],
+            "new": [
+              "7cc54ed66ebdf7f122bdccf42de453146ee588a12497fccf4c4a8b5e1e10d2f1"
+            ]
+          },
+          "flags": [
+            "-Xmx192m",
+            "-XX:-UsePerfData",
+            "-Duser.timezone=UTC",
+            "-Duser.language=en",
+            "-Duser.country=US"
+          ],
+          "context": null
+        },
+        "allowed": [],
+        "quantifier": "all registered finite inputs",
+        "bounds": {
+          "shape": "seekable output",
+          "size": 2
+        },
+        "assumptions": [
+          "deterministic sequential operations in a fresh JVM"
+        ],
+        "gaps": "no model substitutions"
+      },
+      "qualification": {
+        "requestId": "0a9209ca6683f71e5153f87c3a8e543d722254678362841acc41c00088155a25",
+        "returnedId": "0a9209ca6683f71e5153f87c3a8e543d722254678362841acc41c00088155a25",
+        "actual": {
+          "subject": "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V",
+          "observable": [
+            "bytes"
+          ],
+          "domain": "5ee011e57aa5953bc2fe919717603d51642835954a883d4b522041770df579b8",
+          "exit": "normal return",
+          "depth": {
+            "history": "66dc35d3736a9d1428c6a2182b0f6c25c03ee647215c2e89415937dfd3d22cfd"
+          },
+          "identity": "original receiver and caller-owned arguments",
+          "environment": {
+            "jdks": {
+              "old": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              },
+              "new": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              }
+            },
+            "providers": {
+              "old": [
+                "39192ea4f289399af2dceb8c1b4210e4903d936c293411b479087396cb6011ba"
+              ],
+              "new": [
+                "7cc54ed66ebdf7f122bdccf42de453146ee588a12497fccf4c4a8b5e1e10d2f1"
+              ]
+            },
+            "flags": [
+              "-Xmx192m",
+              "-XX:-UsePerfData",
+              "-Duser.timezone=UTC",
+              "-Duser.language=en",
+              "-Duser.country=US"
+            ],
+            "context": null
+          },
+          "allowed": [],
+          "quantifier": "all registered finite inputs",
+          "bounds": {
+            "shape": "seekable output",
+            "size": 2
+          },
+          "assumptions": [
+            "deterministic sequential operations in a fresh JVM"
+          ],
+          "gaps": "no model substitutions"
+        },
+        "evidence": {
+          "path": "receipts/6af664c1edc1ebd5339763b751e229a46d2b01409f598c3eb1963310c3911365.json",
+          "sha256": "d5dc3fa4b66907c960c4f54dd4b1e2464fd93fa3e6e5e88f5a2039eb7a680b63"
+        },
+        "status": "established",
+        "firstBlocker": null,
+        "vacuity": "non-vacuous",
+        "witness": null
+      },
+      "id": "immediate bytes",
+      "claimKey": "9e4c225a43b60ff0678c158e952ae6fd3a6a293ae5d639362c7f3a58e6c21986",
+      "assessmentKey": "9eb4d62428a96e6b56beb67e37f523504381c62c1418bf565b501dd8a1885e14",
+      "executionKey": "fa1766fcc498087bfe75a1d95ad788aa4a66366ed765469c1142e7d0a56e1581",
+      "entry": "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V",
+      "cohort": "registered",
+      "statement": "bytes",
+      "domain": {
+        "shape": "seekable output",
+        "size": 2
+      },
+      "scope": "fresh receiver and original public JVM entry, finite admitted inputs",
+      "assumptions": [
+        "same serialized input history and isolated single-threaded JVM environment"
+      ],
+      "intent": "equal",
+      "intentSource": {
+        "kind": "selected claim",
+        "record": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836"
+      },
+      "rule": "all registered finite inputs",
+      "status": "established",
+      "firstOpenDependency": null,
+      "receipt": {
+        "path": "receipts/6af664c1edc1ebd5339763b751e229a46d2b01409f598c3eb1963310c3911365.json",
+        "sha256": "d5dc3fa4b66907c960c4f54dd4b1e2464fd93fa3e6e5e88f5a2039eb7a680b63"
+      },
+      "preservationSpecification": {
+        "name": "immediate bytes",
+        "fields": [
+          "bytes"
+        ],
+        "cohort": "registered"
+      },
+      "children": [],
+      "covered": 2,
+      "differences": 0
+    },
+    {
+      "preservationContract": {
+        "subject": "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V",
+        "observable": [
+          "cursor",
+          "bytes after following write"
+        ],
+        "domain": "5ee011e57aa5953bc2fe919717603d51642835954a883d4b522041770df579b8",
+        "exit": "normal return",
+        "depth": {
+          "history": "66dc35d3736a9d1428c6a2182b0f6c25c03ee647215c2e89415937dfd3d22cfd"
+        },
+        "identity": "original receiver and caller-owned arguments",
+        "environment": {
+          "jdks": {
+            "old": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            },
+            "new": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            }
+          },
+          "providers": {
+            "old": [
+              "39192ea4f289399af2dceb8c1b4210e4903d936c293411b479087396cb6011ba"
+            ],
+            "new": [
+              "7cc54ed66ebdf7f122bdccf42de453146ee588a12497fccf4c4a8b5e1e10d2f1"
+            ]
+          },
+          "flags": [
+            "-Xmx192m",
+            "-XX:-UsePerfData",
+            "-Duser.timezone=UTC",
+            "-Duser.language=en",
+            "-Duser.country=US"
+          ],
+          "context": null
+        },
+        "allowed": [],
+        "quantifier": "all registered finite inputs",
+        "bounds": {
+          "shape": "seekable output",
+          "size": 2
+        },
+        "assumptions": [
+          "deterministic sequential operations in a fresh JVM"
+        ],
+        "gaps": "no model substitutions"
+      },
+      "qualification": {
+        "requestId": "bc50aba4f9df680c9bee445c8ecb7fc68ae58b050e9002557d01a3a8a5e03b90",
+        "returnedId": "bc50aba4f9df680c9bee445c8ecb7fc68ae58b050e9002557d01a3a8a5e03b90",
+        "actual": {
+          "subject": "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V",
+          "observable": [
+            "cursor",
+            "bytes after following write"
+          ],
+          "domain": "5ee011e57aa5953bc2fe919717603d51642835954a883d4b522041770df579b8",
+          "exit": "normal return",
+          "depth": {
+            "history": "66dc35d3736a9d1428c6a2182b0f6c25c03ee647215c2e89415937dfd3d22cfd"
+          },
+          "identity": "original receiver and caller-owned arguments",
+          "environment": {
+            "jdks": {
+              "old": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              },
+              "new": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              }
+            },
+            "providers": {
+              "old": [
+                "39192ea4f289399af2dceb8c1b4210e4903d936c293411b479087396cb6011ba"
+              ],
+              "new": [
+                "7cc54ed66ebdf7f122bdccf42de453146ee588a12497fccf4c4a8b5e1e10d2f1"
+              ]
+            },
+            "flags": [
+              "-Xmx192m",
+              "-XX:-UsePerfData",
+              "-Duser.timezone=UTC",
+              "-Duser.language=en",
+              "-Duser.country=US"
+            ],
+            "context": null
+          },
+          "allowed": [],
+          "quantifier": "all registered finite inputs",
+          "bounds": {
+            "shape": "seekable output",
+            "size": 2
+          },
+          "assumptions": [
+            "deterministic sequential operations in a fresh JVM"
+          ],
+          "gaps": "no model substitutions"
+        },
+        "evidence": {
+          "path": "receipts/6af664c1edc1ebd5339763b751e229a46d2b01409f598c3eb1963310c3911365.json",
+          "sha256": "d5dc3fa4b66907c960c4f54dd4b1e2464fd93fa3e6e5e88f5a2039eb7a680b63"
+        },
+        "status": "refuted",
+        "firstBlocker": null,
+        "vacuity": "non-vacuous",
+        "witness": {
+          "input": true,
+          "old": [
+            0,
+            [
+              6,
+              9,
+              7,
+              4,
+              5
+            ]
+          ],
+          "new": [
+            3,
+            [
+              8,
+              9,
+              7,
+              6,
+              5
+            ]
+          ],
+          "classification": "observed difference pending review"
+        }
+      },
+      "id": "cursor and next write",
+      "claimKey": "ee13bf18bb647f71afa4b0f43af81125d4246522c747f5a519a3acae467bf4f0",
+      "assessmentKey": "df35b5261d9a56ccce24ce1ed2fd3c3fac05264da51eea4e3a66f93861df441a",
+      "executionKey": "fa1766fcc498087bfe75a1d95ad788aa4a66366ed765469c1142e7d0a56e1581",
+      "entry": "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V",
+      "cohort": "additional",
+      "statement": "cursor, bytes after following write",
+      "domain": {
+        "shape": "seekable output",
+        "size": 2
+      },
+      "scope": "fresh receiver and original public JVM entry, finite admitted inputs",
+      "assumptions": [
+        "same serialized input history and isolated single-threaded JVM environment"
+      ],
+      "intent": "equal",
+      "intentSource": {
+        "kind": "inferred default",
+        "record": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836"
+      },
+      "rule": "all registered finite inputs",
+      "status": "refuted",
+      "firstOpenDependency": null,
+      "receipt": {
+        "path": "receipts/6af664c1edc1ebd5339763b751e229a46d2b01409f598c3eb1963310c3911365.json",
+        "sha256": "d5dc3fa4b66907c960c4f54dd4b1e2464fd93fa3e6e5e88f5a2039eb7a680b63"
+      },
+      "preservationSpecification": {
+        "name": "cursor and next write",
+        "fields": [
+          "cursor",
+          "bytes after following write"
+        ],
+        "cohort": "additional"
+      },
+      "children": [
+        {
+          "arguments": true,
+          "old": [
+            0,
+            [
+              6,
+              9,
+              7,
+              4,
+              5
+            ]
+          ],
+          "new": [
+            3,
+            [
+              8,
+              9,
+              7,
+              6,
+              5
+            ]
+          ],
+          "status": "refuted",
+          "classification": "observed difference pending review"
+        }
+      ],
+      "covered": 2,
+      "differences": 1
+    }
+  ],
+  "generatedProjections": [
+    {
+      "name": "immediate bytes",
+      "fields": [
+        "bytes"
+      ],
+      "cohort": "registered"
+    },
+    {
+      "name": "cursor and bytes after following write",
+      "fields": [
+        "cursor",
+        "bytes after following write"
+      ],
+      "cohort": "additional"
+    }
+  ],
+  "preservationCandidates": {
+    "policy": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836",
+    "budget": 3,
+    "candidates": [
+      {
+        "id": "e04ea9c3e46ef19a7dae3de0d2e3d735e028822f1f4d0d984b98e092ddd71cc6",
+        "method": "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V",
+        "observation": "argument post-state",
+        "oracle": "read the original array roots, retaining aliases",
+        "publicEntries": [
+          "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([B)V",
+          "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V"
+        ],
+        "registeredEntries": [
+          "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V"
+        ],
+        "sites": {
+          "old": [
+            [
+              3,
+              "it.unimi.dsi.fastutil.bytes.ByteArrays#ensureOffsetLength([BII)V"
+            ],
+            [
+              35,
+              "it.unimi.dsi.fastutil.bytes.ByteArrays#grow([BII)[B"
+            ],
+            [
+              52,
+              "java.lang.System#arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V"
+            ]
+          ],
+          "new": [
+            [
+              3,
+              "it.unimi.dsi.fastutil.bytes.ByteArrays#ensureOffsetLength([BII)V"
+            ],
+            [
+              35,
+              "it.unimi.dsi.fastutil.bytes.ByteArrays#grow([BII)[B"
+            ],
+            [
+              52,
+              "java.lang.System#arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V"
+            ]
+          ]
+        },
+        "costRank": 3,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      },
+      {
+        "id": "534cb9e07b62cdd4ba29c251c5fe858333c448fde119e448e17a2b32c20d5dc4",
+        "method": "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V",
+        "observation": "reuse after a call",
+        "oracle": "read the same receiver and caller-owned views, then repeat a legal operation",
+        "publicEntries": [
+          "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([B)V",
+          "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V"
+        ],
+        "registeredEntries": [
+          "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V"
+        ],
+        "sites": {
+          "old": [
+            [
+              38,
+              "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#array[B"
+            ],
+            [
+              77,
+              "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#positionI"
+            ],
+            [
+              80,
+              "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#lengthI"
+            ]
+          ],
+          "new": [
+            [
+              38,
+              "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#array[B"
+            ],
+            [
+              62,
+              "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#positionI"
+            ],
+            [
+              81,
+              "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#lengthI"
+            ]
+          ]
+        },
+        "costRank": 5,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      },
+      {
+        "id": "e7df8273478acf255fc3488d55f83f9db7a5548c15d5554fafa76b5f15342f76",
+        "method": "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V",
+        "observation": "boundary invariant",
+        "oracle": "compare the result with a separately registered bound or reference",
+        "publicEntries": [
+          "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([B)V",
+          "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V"
+        ],
+        "registeredEntries": [
+          "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V"
+        ],
+        "sites": {
+          "old": [
+            [
+              11,
+              "96"
+            ],
+            [
+              30,
+              "96"
+            ],
+            [
+              60,
+              "96"
+            ],
+            [
+              75,
+              "96"
+            ]
+          ],
+          "new": [
+            [
+              11,
+              "96"
+            ],
+            [
+              30,
+              "96"
+            ],
+            [
+              61,
+              "96"
+            ]
+          ]
+        },
+        "costRank": 6,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      }
+    ],
+    "outsideRankedPublicPaths": []
+  },
+  "preservation": {
+    "schema": "preservation-review/v1",
+    "change": "seekable output",
+    "pair": "pair-64d4d8dd52f1d762d7d3c44f",
+    "phase": "complete",
+    "claims": [
+      {
+        "id": "claim-6cfd7a7b04d32e6c759a3720",
+        "name": "immediate bytes",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836"
+        },
+        "entry": "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V",
+        "pair": "pair-64d4d8dd52f1d762d7d3c44f",
+        "claimKey": "9e4c225a43b60ff0678c158e952ae6fd3a6a293ae5d639362c7f3a58e6c21986",
+        "executionKey": "fa1766fcc498087bfe75a1d95ad788aa4a66366ed765469c1142e7d0a56e1581",
+        "domain": {
+          "shape": "seekable output",
+          "size": 2
+        },
+        "assumptions": [
+          "same serialized input history and isolated single-threaded JVM environment"
+        ],
+        "observation": "bytes",
+        "comparison": "all registered finite inputs",
+        "allowedDifference": "equal",
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/6af664c1edc1ebd5339763b751e229a46d2b01409f598c3eb1963310c3911365.json",
+          "sha256": "d5dc3fa4b66907c960c4f54dd4b1e2464fd93fa3e6e5e88f5a2039eb7a680b63"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": []
+      },
+      {
+        "id": "claim-c5efb1ac41044568a6768efb",
+        "name": "cursor and next write",
+        "cohort": "additional",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "inferred default",
+          "record": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836"
+        },
+        "entry": "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V",
+        "pair": "pair-64d4d8dd52f1d762d7d3c44f",
+        "claimKey": "ee13bf18bb647f71afa4b0f43af81125d4246522c747f5a519a3acae467bf4f0",
+        "executionKey": "fa1766fcc498087bfe75a1d95ad788aa4a66366ed765469c1142e7d0a56e1581",
+        "domain": {
+          "shape": "seekable output",
+          "size": 2
+        },
+        "assumptions": [
+          "same serialized input history and isolated single-threaded JVM environment"
+        ],
+        "observation": "cursor, bytes after following write",
+        "comparison": "all registered finite inputs",
+        "allowedDifference": "equal",
+        "status": "refuted",
+        "recordedStatus": "refuted",
+        "evidence": {
+          "path": "receipts/6af664c1edc1ebd5339763b751e229a46d2b01409f598c3eb1963310c3911365.json",
+          "sha256": "d5dc3fa4b66907c960c4f54dd4b1e2464fd93fa3e6e5e88f5a2039eb7a680b63"
+        },
+        "witness": {
+          "arguments": true,
+          "old": [
+            0,
+            [
+              6,
+              9,
+              7,
+              4,
+              5
+            ]
+          ],
+          "new": [
+            3,
+            [
+              8,
+              9,
+              7,
+              6,
+              5
+            ]
+          ],
+          "status": "refuted",
+          "classification": "observed difference pending review"
+        },
+        "firstBlocker": null,
+        "observations": [
+          {
+            "arguments": true,
+            "old": [
+              0,
+              [
+                6,
+                9,
+                7,
+                4,
+                5
+              ]
+            ],
+            "new": [
+              3,
+              [
+                8,
+                9,
+                7,
+                6,
+                5
+              ]
+            ],
+            "status": "refuted",
+            "classification": "observed difference pending review"
+          }
+        ]
+      }
+    ],
+    "frameworkObligations": [],
+    "entries": [
+      {
+        "entry": "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V",
+        "workflows": [
+          "claim-6cfd7a7b04d32e6c759a3720",
+          "claim-c5efb1ac41044568a6768efb"
+        ],
+        "selected": true,
+        "reason": "public workflow",
+        "openFrameworkObligations": [],
+        "status": "in scope",
+        "id": "entry-7ed04dd4b394c1f85bd4a83a"
+      },
+      {
+        "entry": "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([B)V",
+        "workflows": [],
+        "selected": false,
+        "reason": "choose a public receiver, input and readback",
+        "openFrameworkObligations": [],
+        "status": "not selected",
+        "id": "entry-ec6d27400c0b2ec0777451df"
+      }
+    ],
+    "rankedEntries": 2,
+    "candidates": {
+      "policy": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836",
+      "budget": 3,
+      "candidates": [
+        {
+          "id": "e04ea9c3e46ef19a7dae3de0d2e3d735e028822f1f4d0d984b98e092ddd71cc6",
+          "method": "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V",
+          "observation": "argument post-state",
+          "oracle": "read the original array roots, retaining aliases",
+          "publicEntries": [
+            "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([B)V",
+            "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V"
+          ],
+          "registeredEntries": [
+            "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V"
+          ],
+          "sites": {
+            "old": [
+              [
+                3,
+                "it.unimi.dsi.fastutil.bytes.ByteArrays#ensureOffsetLength([BII)V"
+              ],
+              [
+                35,
+                "it.unimi.dsi.fastutil.bytes.ByteArrays#grow([BII)[B"
+              ],
+              [
+                52,
+                "java.lang.System#arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V"
+              ]
+            ],
+            "new": [
+              [
+                3,
+                "it.unimi.dsi.fastutil.bytes.ByteArrays#ensureOffsetLength([BII)V"
+              ],
+              [
+                35,
+                "it.unimi.dsi.fastutil.bytes.ByteArrays#grow([BII)[B"
+              ],
+              [
+                52,
+                "java.lang.System#arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V"
+              ]
+            ]
+          },
+          "costRank": 3,
+          "control": "same public operation on an ordinary input or equivalent implementation",
+          "selected": true,
+          "reason": "changed operation on a public path"
+        },
+        {
+          "id": "534cb9e07b62cdd4ba29c251c5fe858333c448fde119e448e17a2b32c20d5dc4",
+          "method": "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V",
+          "observation": "reuse after a call",
+          "oracle": "read the same receiver and caller-owned views, then repeat a legal operation",
+          "publicEntries": [
+            "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([B)V",
+            "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V"
+          ],
+          "registeredEntries": [
+            "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V"
+          ],
+          "sites": {
+            "old": [
+              [
+                38,
+                "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#array[B"
+              ],
+              [
+                77,
+                "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#positionI"
+              ],
+              [
+                80,
+                "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#lengthI"
+              ]
+            ],
+            "new": [
+              [
+                38,
+                "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#array[B"
+              ],
+              [
+                62,
+                "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#positionI"
+              ],
+              [
+                81,
+                "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#lengthI"
+              ]
+            ]
+          },
+          "costRank": 5,
+          "control": "same public operation on an ordinary input or equivalent implementation",
+          "selected": true,
+          "reason": "changed operation on a public path"
+        },
+        {
+          "id": "e7df8273478acf255fc3488d55f83f9db7a5548c15d5554fafa76b5f15342f76",
+          "method": "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V",
+          "observation": "boundary invariant",
+          "oracle": "compare the result with a separately registered bound or reference",
+          "publicEntries": [
+            "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([B)V",
+            "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V"
+          ],
+          "registeredEntries": [
+            "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V"
+          ],
+          "sites": {
+            "old": [
+              [
+                11,
+                "96"
+              ],
+              [
+                30,
+                "96"
+              ],
+              [
+                60,
+                "96"
+              ],
+              [
+                75,
+                "96"
+              ]
+            ],
+            "new": [
+              [
+                11,
+                "96"
+              ],
+              [
+                30,
+                "96"
+              ],
+              [
+                61,
+                "96"
+              ]
+            ]
+          },
+          "costRank": 6,
+          "control": "same public operation on an ordinary input or equivalent implementation",
+          "selected": true,
+          "reason": "changed operation on a public path"
+        }
+      ],
+      "outsideRankedPublicPaths": []
+    },
+    "disputes": [],
+    "bytecode": {
+      "status": "partial",
+      "scope": "pair-64d4d8dd52f1d762d7d3c44f",
+      "methods": [
+        {
+          "id": "method-7ed04dd4b394c1f85bd4a83a",
+          "entry": "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V",
+          "owner": "it/unimi/dsi/fastutil/io/FastByteArrayOutputStream",
+          "change": "changed",
+          "sides": {
+            "old": {
+              "bodyDigest": "ca67ab9b1bccb76e288e0675ed2d51ddc7d99da8ad26a1240dec26bf127fa253",
+              "access": 1,
+              "public": true,
+              "static": false,
+              "synthetic": false,
+              "bridge": false,
+              "origin": {
+                "index": 0,
+                "artifactSha256": "39192ea4f289399af2dceb8c1b4210e4903d936c293411b479087396cb6011ba",
+                "entry": "it/unimi/dsi/fastutil/io/FastByteArrayOutputStream.class",
+                "classSha256": "b0ff1b98a957e282215987ab2beb11de0eba785f6f4a53342596f9bf9600a26f",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              },
+              "role": "application"
+            },
+            "new": {
+              "bodyDigest": "bc2dcbaea1efd8a0f54db6a4c112a90103a1baacd4051f942e9f8b83e398dae4",
+              "access": 1,
+              "public": true,
+              "static": false,
+              "synthetic": false,
+              "bridge": false,
+              "origin": {
+                "index": 0,
+                "artifactSha256": "7cc54ed66ebdf7f122bdccf42de453146ee588a12497fccf4c4a8b5e1e10d2f1",
+                "entry": "it/unimi/dsi/fastutil/io/FastByteArrayOutputStream.class",
+                "classSha256": "ec6e4cf7f6cc79ebf956b84303d4587cfdc47f21182b9cdc0c5133f7e24f9dc8",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              },
+              "role": "application"
+            }
+          },
+          "staticClaims": [
+            "claim-6cfd7a7b04d32e6c759a3720",
+            "claim-c5efb1ac41044568a6768efb"
+          ],
+          "bodyHits": {},
+          "checks": [
+            {
+              "claim": "claim-6cfd7a7b04d32e6c759a3720",
+              "observation": [
+                "bytes"
+              ],
+              "tie": "witnessed operation with validated readback",
+              "status": "established",
+              "inputs": 2,
+              "classSha256": {
+                "old": "b0ff1b98a957e282215987ab2beb11de0eba785f6f4a53342596f9bf9600a26f",
+                "new": "ec6e4cf7f6cc79ebf956b84303d4587cfdc47f21182b9cdc0c5133f7e24f9dc8"
+              },
+              "receipt": {
+                "path": "receipts/6af664c1edc1ebd5339763b751e229a46d2b01409f598c3eb1963310c3911365.json",
+                "sha256": "d5dc3fa4b66907c960c4f54dd4b1e2464fd93fa3e6e5e88f5a2039eb7a680b63"
+              },
+              "scope": {
+                "domain": {
+                  "shape": "seekable output",
+                  "size": 2
+                },
+                "assumptions": [
+                  "same serialized input history and isolated single-threaded JVM environment"
+                ],
+                "pair": "pair-64d4d8dd52f1d762d7d3c44f"
+              }
+            },
+            {
+              "claim": "claim-c5efb1ac41044568a6768efb",
+              "observation": [
+                "cursor",
+                "bytes after following write"
+              ],
+              "tie": "witnessed operation with validated readback",
+              "status": "refuted",
+              "inputs": 2,
+              "classSha256": {
+                "old": "b0ff1b98a957e282215987ab2beb11de0eba785f6f4a53342596f9bf9600a26f",
+                "new": "ec6e4cf7f6cc79ebf956b84303d4587cfdc47f21182b9cdc0c5133f7e24f9dc8"
+              },
+              "receipt": {
+                "path": "receipts/6af664c1edc1ebd5339763b751e229a46d2b01409f598c3eb1963310c3911365.json",
+                "sha256": "d5dc3fa4b66907c960c4f54dd4b1e2464fd93fa3e6e5e88f5a2039eb7a680b63"
+              },
+              "scope": {
+                "domain": {
+                  "shape": "seekable output",
+                  "size": 2
+                },
+                "assumptions": [
+                  "same serialized input history and isolated single-threaded JVM environment"
+                ],
+                "pair": "pair-64d4d8dd52f1d762d7d3c44f"
+              }
+            }
+          ],
+          "remaining": "other observations, inputs and histories outside these checks",
+          "role": "application",
+          "openObservations": []
+        }
+      ],
+      "byRole": {
+        "application": 1
+      },
+      "localized": 1,
+      "unexamined": 0,
+      "onlyStaticOrExecuted": 0,
+      "noEvidence": 0,
+      "changedClasses": [
+        "it/unimi/dsi/fastutil/io/FastByteArrayOutputStream"
+      ],
+      "uncertainClasses": [
+        "it/unimi/dsi/fastutil/io/FastByteArrayOutputStream"
+      ],
+      "changedResources": [],
+      "providerMoves": [],
+      "otherPhysicalChanges": [],
+      "unknown": {
+        "unknownEdges": "Static chains describe symbolic calls. Virtual dispatch, initialization, reflection, factory state and resource lookups require an original caller."
+      },
+      "limitations": [
+        "only the registered public owner was localized"
+      ]
+    }
+  }
+}

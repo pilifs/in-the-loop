@@ -105,6 +105,20 @@ def scaffold(number: str, plan_path: Path, write: bool, root: Path = REPO) -> di
     if out["refused"]:
         out["wrote"], out["added"] = [], []
         return out
+    if entry.get("preservationObligations"):
+        from targets import preservation_review
+        registrations = entry["preservationObligations"]
+        if len({r["id"] for r in registrations}) != len(registrations):
+            out["refused"].append("duplicate preservation obligation identity")
+            return out
+        record = {"schema":"prove-plan/v1","request":plan["request"], "order":[number],"examples":[entry]}
+        review = preservation_review.project(record)
+        out["preservation"] = review
+        if write:
+            from targets.change_evidence import write_json
+            # Keep earlier reviewed questions beside later decisions.
+            from targets.change_inventory import digest
+            write_json(folder / "records/preservation" / (digest(record)+".json"), record)
     candidate = {**target, "tasks": tasks}
     if not public_bundle_only:
         try:

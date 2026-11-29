@@ -1,0 +1,1547 @@
+{
+  "schema": "java-change-plan/v1",
+  "change": "resource masks",
+  "executionState": "complete",
+  "launches": {
+    "old": {
+      "production": {
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "17.0.21",
+            "JAVA_RUNTIME_VERSION": "17.0.21+9",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+        },
+        "classpath": [
+          {
+            "sha256": "0337308bc741a6ae8195eba6002ba736ef2be1f9b19b242048943240efb3079c"
+          }
+        ],
+        "clientIndex": 0
+      }
+    },
+    "new": {
+      "production": {
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "17.0.21",
+            "JAVA_RUNTIME_VERSION": "17.0.21+9",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+        },
+        "classpath": [
+          {
+            "sha256": "1f8ed2448e9e09a4a449d19e6b9c45b93b516856ca097d94483264eb210c0ed9"
+          }
+        ],
+        "clientIndex": 0
+      }
+    }
+  },
+  "inventory": {
+    "method": "Exact changed bytecode declarations and reverse invocation references on the effective owners",
+    "inputMode": "binary-only",
+    "changedDefinitions": [
+      {
+        "owner": "paint/Paint",
+        "old": [
+          {
+            "index": 0,
+            "artifactSha256": "0337308bc741a6ae8195eba6002ba736ef2be1f9b19b242048943240efb3079c",
+            "entry": "paint/Paint.class",
+            "classSha256": "a0ac17ff9132afb2aa40e5d2976d8f444763f193bd4d60c360e09a2c14b92e6a",
+            "release": null,
+            "selected": true,
+            "reason": "effective class in the first provider"
+          }
+        ],
+        "new": [
+          {
+            "index": 0,
+            "artifactSha256": "1f8ed2448e9e09a4a449d19e6b9c45b93b516856ca097d94483264eb210c0ed9",
+            "entry": "paint/Paint.class",
+            "classSha256": "272ae2e850debbdc3d7d67112fa593c7203b7fa2a1885405bc7d53fb591d3cc6",
+            "release": null,
+            "selected": true,
+            "reason": "effective class in the first provider"
+          }
+        ],
+        "selectors": [
+          {
+            "entry": "paint.Paint#run(I)Lpaint/Outcome;",
+            "change": "changed",
+            "sides": {
+              "old": {
+                "bodyDigest": "8746aabc0deed5943a1ee91d4ce1bfd02d96a88c18339624cac2d9c11fd7eea2",
+                "access": 9,
+                "public": true,
+                "static": true,
+                "synthetic": false,
+                "bridge": false
+              },
+              "new": {
+                "bodyDigest": "2f5cf88f150c2f3698daebac97cadd8f7d05593807e12dbb14705980ab5b8d6b",
+                "access": 9,
+                "public": true,
+                "static": true,
+                "synthetic": false,
+                "bridge": false
+              }
+            }
+          }
+        ],
+        "otherPhysicalChanges": [],
+        "providerMoved": false,
+        "effectiveBytesChanged": true
+      }
+    ],
+    "changedClasses": [
+      "paint/Paint"
+    ],
+    "classLevelCandidates": [
+      "paint/Paint"
+    ],
+    "changedResources": [],
+    "candidates": [
+      {
+        "entry": "paint.Paint#run(I)Lpaint/Outcome;",
+        "sides": {
+          "old": {
+            "chain": [
+              "paint.Paint#run(I)Lpaint/Outcome;"
+            ],
+            "access": 9,
+            "candidateOrigins": [
+              {
+                "index": 0,
+                "artifactSha256": "0337308bc741a6ae8195eba6002ba736ef2be1f9b19b242048943240efb3079c",
+                "entry": "paint/Paint.class",
+                "classSha256": "a0ac17ff9132afb2aa40e5d2976d8f444763f193bd4d60c360e09a2c14b92e6a",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              }
+            ]
+          },
+          "new": {
+            "chain": [
+              "paint.Paint#run(I)Lpaint/Outcome;"
+            ],
+            "access": 9,
+            "candidateOrigins": [
+              {
+                "index": 0,
+                "artifactSha256": "1f8ed2448e9e09a4a449d19e6b9c45b93b516856ca097d94483264eb210c0ed9",
+                "entry": "paint/Paint.class",
+                "classSha256": "272ae2e850debbdc3d7d67112fa593c7203b7fa2a1885405bc7d53fb591d3cc6",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              }
+            ]
+          }
+        },
+        "independentlyDiscovered": true,
+        "rank": 1
+      }
+    ],
+    "candidateCount": 1,
+    "displayLimit": 64,
+    "truncated": false,
+    "classesExaminedForCalls": {
+      "old": 1,
+      "new": 1
+    },
+    "unreadable": {},
+    "discoveryMisses": [],
+    "intentQuestion": null,
+    "unknownEdges": "Static chains describe symbolic calls. Virtual dispatch, initialization, reflection, factory state and resource lookups require an original caller.",
+    "scopeLimit": "only the registered public owner was localized"
+  },
+  "claims": [
+    {
+      "preservationContract": {
+        "subject": "paint.Paint#run(I)Lpaint/Outcome;",
+        "observable": [
+          "exception class"
+        ],
+        "domain": "b04f3ec3eecaf0be754d1a2214407f3b3e0b6c7d90fd331c76907f9bc6f5fa90",
+        "exit": "normal return",
+        "depth": {
+          "history": "40408cc2f049e8c4c294127228c65ffd511619ad9e0287c662a41e271033ab69"
+        },
+        "identity": "original receiver and caller-owned arguments",
+        "environment": {
+          "jdks": {
+            "old": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            },
+            "new": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            }
+          },
+          "providers": {
+            "old": [
+              "0337308bc741a6ae8195eba6002ba736ef2be1f9b19b242048943240efb3079c"
+            ],
+            "new": [
+              "1f8ed2448e9e09a4a449d19e6b9c45b93b516856ca097d94483264eb210c0ed9"
+            ]
+          },
+          "flags": [
+            "-Xmx192m",
+            "-XX:-UsePerfData",
+            "-Duser.timezone=UTC",
+            "-Duser.language=en",
+            "-Duser.country=US"
+          ],
+          "context": null
+        },
+        "allowed": [],
+        "quantifier": "all registered finite inputs",
+        "bounds": {
+          "shape": "resource masks",
+          "size": 8,
+          "masks": 8,
+          "events": "trace",
+          "exception": "primary"
+        },
+        "assumptions": [
+          "deterministic sequential operations in a fresh JVM"
+        ],
+        "gaps": "no model substitutions"
+      },
+      "qualification": {
+        "requestId": "a0794f35b956e9f038cbefe2cc9317e98b81fe606d3757ee1ab7f01d0340ef48",
+        "returnedId": "a0794f35b956e9f038cbefe2cc9317e98b81fe606d3757ee1ab7f01d0340ef48",
+        "actual": {
+          "subject": "paint.Paint#run(I)Lpaint/Outcome;",
+          "observable": [
+            "exception class"
+          ],
+          "domain": "b04f3ec3eecaf0be754d1a2214407f3b3e0b6c7d90fd331c76907f9bc6f5fa90",
+          "exit": "normal return",
+          "depth": {
+            "history": "40408cc2f049e8c4c294127228c65ffd511619ad9e0287c662a41e271033ab69"
+          },
+          "identity": "original receiver and caller-owned arguments",
+          "environment": {
+            "jdks": {
+              "old": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              },
+              "new": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              }
+            },
+            "providers": {
+              "old": [
+                "0337308bc741a6ae8195eba6002ba736ef2be1f9b19b242048943240efb3079c"
+              ],
+              "new": [
+                "1f8ed2448e9e09a4a449d19e6b9c45b93b516856ca097d94483264eb210c0ed9"
+              ]
+            },
+            "flags": [
+              "-Xmx192m",
+              "-XX:-UsePerfData",
+              "-Duser.timezone=UTC",
+              "-Duser.language=en",
+              "-Duser.country=US"
+            ],
+            "context": null
+          },
+          "allowed": [],
+          "quantifier": "all registered finite inputs",
+          "bounds": {
+            "shape": "resource masks",
+            "size": 8,
+            "masks": 8,
+            "events": "trace",
+            "exception": "primary"
+          },
+          "assumptions": [
+            "deterministic sequential operations in a fresh JVM"
+          ],
+          "gaps": "no model substitutions"
+        },
+        "evidence": {
+          "path": "receipts/37c877fc764b6e360f35e90d088aaea49d77a091171ae4ae4aed5ebfef9c938d.json",
+          "sha256": "717d9214207f33dd19949e580de8b5e3726e5f819578b03aa08ca388d34751fa"
+        },
+        "status": "established",
+        "firstBlocker": null,
+        "vacuity": "non-vacuous",
+        "witness": null
+      },
+      "id": "escaping category",
+      "claimKey": "8737f72ccf23ef6c8ddddacabf5394c1171f4784c0d82a94c8169f4b6aa69d77",
+      "assessmentKey": "73f063ef8102a98c1b2366d64d32048b75d86430ea5458454587531758aae3e5",
+      "executionKey": "cc90ec6b442a5336354e3438eab20ab4815ace0254b671b3dc731b70190ebb73",
+      "entry": "paint.Paint#run(I)Lpaint/Outcome;",
+      "cohort": "registered",
+      "statement": "exception class",
+      "domain": {
+        "shape": "resource masks",
+        "size": 8,
+        "masks": 8,
+        "events": "trace",
+        "exception": "primary"
+      },
+      "scope": "fresh receiver and original public JVM entry, finite admitted inputs",
+      "assumptions": [
+        "same serialized input history and isolated single-threaded JVM environment"
+      ],
+      "intent": "equal",
+      "intentSource": {
+        "kind": "selected claim",
+        "record": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836"
+      },
+      "rule": "all registered finite inputs",
+      "status": "established",
+      "firstOpenDependency": null,
+      "receipt": {
+        "path": "receipts/37c877fc764b6e360f35e90d088aaea49d77a091171ae4ae4aed5ebfef9c938d.json",
+        "sha256": "717d9214207f33dd19949e580de8b5e3726e5f819578b03aa08ca388d34751fa"
+      },
+      "preservationSpecification": {
+        "name": "escaping category",
+        "fields": [
+          "exception class"
+        ],
+        "cohort": "registered"
+      },
+      "children": [],
+      "covered": 8,
+      "differences": 0
+    },
+    {
+      "preservationContract": {
+        "subject": "paint.Paint#run(I)Lpaint/Outcome;",
+        "observable": [
+          "close order"
+        ],
+        "domain": "b04f3ec3eecaf0be754d1a2214407f3b3e0b6c7d90fd331c76907f9bc6f5fa90",
+        "exit": "normal return",
+        "depth": {
+          "history": "40408cc2f049e8c4c294127228c65ffd511619ad9e0287c662a41e271033ab69"
+        },
+        "identity": "original receiver and caller-owned arguments",
+        "environment": {
+          "jdks": {
+            "old": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            },
+            "new": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            }
+          },
+          "providers": {
+            "old": [
+              "0337308bc741a6ae8195eba6002ba736ef2be1f9b19b242048943240efb3079c"
+            ],
+            "new": [
+              "1f8ed2448e9e09a4a449d19e6b9c45b93b516856ca097d94483264eb210c0ed9"
+            ]
+          },
+          "flags": [
+            "-Xmx192m",
+            "-XX:-UsePerfData",
+            "-Duser.timezone=UTC",
+            "-Duser.language=en",
+            "-Duser.country=US"
+          ],
+          "context": null
+        },
+        "allowed": [],
+        "quantifier": "all registered finite inputs",
+        "bounds": {
+          "shape": "resource masks",
+          "size": 8,
+          "masks": 8,
+          "events": "trace",
+          "exception": "primary"
+        },
+        "assumptions": [
+          "deterministic sequential operations in a fresh JVM"
+        ],
+        "gaps": "no model substitutions"
+      },
+      "qualification": {
+        "requestId": "9b49185939d00d12e5fa57065673737783fba23767e0cd999e24c3fce8bdc8f2",
+        "returnedId": "9b49185939d00d12e5fa57065673737783fba23767e0cd999e24c3fce8bdc8f2",
+        "actual": {
+          "subject": "paint.Paint#run(I)Lpaint/Outcome;",
+          "observable": [
+            "close order"
+          ],
+          "domain": "b04f3ec3eecaf0be754d1a2214407f3b3e0b6c7d90fd331c76907f9bc6f5fa90",
+          "exit": "normal return",
+          "depth": {
+            "history": "40408cc2f049e8c4c294127228c65ffd511619ad9e0287c662a41e271033ab69"
+          },
+          "identity": "original receiver and caller-owned arguments",
+          "environment": {
+            "jdks": {
+              "old": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              },
+              "new": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              }
+            },
+            "providers": {
+              "old": [
+                "0337308bc741a6ae8195eba6002ba736ef2be1f9b19b242048943240efb3079c"
+              ],
+              "new": [
+                "1f8ed2448e9e09a4a449d19e6b9c45b93b516856ca097d94483264eb210c0ed9"
+              ]
+            },
+            "flags": [
+              "-Xmx192m",
+              "-XX:-UsePerfData",
+              "-Duser.timezone=UTC",
+              "-Duser.language=en",
+              "-Duser.country=US"
+            ],
+            "context": null
+          },
+          "allowed": [],
+          "quantifier": "all registered finite inputs",
+          "bounds": {
+            "shape": "resource masks",
+            "size": 8,
+            "masks": 8,
+            "events": "trace",
+            "exception": "primary"
+          },
+          "assumptions": [
+            "deterministic sequential operations in a fresh JVM"
+          ],
+          "gaps": "no model substitutions"
+        },
+        "evidence": {
+          "path": "receipts/37c877fc764b6e360f35e90d088aaea49d77a091171ae4ae4aed5ebfef9c938d.json",
+          "sha256": "717d9214207f33dd19949e580de8b5e3726e5f819578b03aa08ca388d34751fa"
+        },
+        "status": "refuted",
+        "firstBlocker": null,
+        "vacuity": "non-vacuous",
+        "witness": {
+          "input": 0,
+          "old": [
+            [
+              "R",
+              "L"
+            ]
+          ],
+          "new": [
+            [
+              "L",
+              "R"
+            ]
+          ],
+          "classification": "observed difference pending review"
+        }
+      },
+      "id": "close events",
+      "claimKey": "2b3f60d4c8a57652dd60c31750c1e92588d83d667c52af59522de5873f8f2676",
+      "assessmentKey": "34d0c8358c68603a71978173e9681399c4eae1424d52d473f575df3b4fe7146b",
+      "executionKey": "cc90ec6b442a5336354e3438eab20ab4815ace0254b671b3dc731b70190ebb73",
+      "entry": "paint.Paint#run(I)Lpaint/Outcome;",
+      "cohort": "additional",
+      "statement": "close order",
+      "domain": {
+        "shape": "resource masks",
+        "size": 8,
+        "masks": 8,
+        "events": "trace",
+        "exception": "primary"
+      },
+      "scope": "fresh receiver and original public JVM entry, finite admitted inputs",
+      "assumptions": [
+        "same serialized input history and isolated single-threaded JVM environment"
+      ],
+      "intent": "equal",
+      "intentSource": {
+        "kind": "inferred default",
+        "record": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836"
+      },
+      "rule": "all registered finite inputs",
+      "status": "refuted",
+      "firstOpenDependency": null,
+      "receipt": {
+        "path": "receipts/37c877fc764b6e360f35e90d088aaea49d77a091171ae4ae4aed5ebfef9c938d.json",
+        "sha256": "717d9214207f33dd19949e580de8b5e3726e5f819578b03aa08ca388d34751fa"
+      },
+      "preservationSpecification": {
+        "name": "close events",
+        "fields": [
+          "close order"
+        ],
+        "cohort": "additional"
+      },
+      "children": [
+        {
+          "arguments": 0,
+          "old": [
+            [
+              "R",
+              "L"
+            ]
+          ],
+          "new": [
+            [
+              "L",
+              "R"
+            ]
+          ],
+          "status": "refuted",
+          "classification": "observed difference pending review"
+        }
+      ],
+      "covered": 8,
+      "differences": 8
+    },
+    {
+      "preservationContract": {
+        "subject": "paint.Paint#run(I)Lpaint/Outcome;",
+        "observable": [
+          "suppressed order"
+        ],
+        "domain": "b04f3ec3eecaf0be754d1a2214407f3b3e0b6c7d90fd331c76907f9bc6f5fa90",
+        "exit": "normal return",
+        "depth": {
+          "history": "40408cc2f049e8c4c294127228c65ffd511619ad9e0287c662a41e271033ab69"
+        },
+        "identity": "original receiver and caller-owned arguments",
+        "environment": {
+          "jdks": {
+            "old": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            },
+            "new": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            }
+          },
+          "providers": {
+            "old": [
+              "0337308bc741a6ae8195eba6002ba736ef2be1f9b19b242048943240efb3079c"
+            ],
+            "new": [
+              "1f8ed2448e9e09a4a449d19e6b9c45b93b516856ca097d94483264eb210c0ed9"
+            ]
+          },
+          "flags": [
+            "-Xmx192m",
+            "-XX:-UsePerfData",
+            "-Duser.timezone=UTC",
+            "-Duser.language=en",
+            "-Duser.country=US"
+          ],
+          "context": null
+        },
+        "allowed": [],
+        "quantifier": "all registered finite inputs",
+        "bounds": {
+          "shape": "resource masks",
+          "size": 8,
+          "masks": 8,
+          "events": "trace",
+          "exception": "primary"
+        },
+        "assumptions": [
+          "deterministic sequential operations in a fresh JVM"
+        ],
+        "gaps": "no model substitutions"
+      },
+      "qualification": {
+        "requestId": "65f6dc5254dee348a8e14d82da8483ec0e3a8c109f7da12973d153d40420f532",
+        "returnedId": "65f6dc5254dee348a8e14d82da8483ec0e3a8c109f7da12973d153d40420f532",
+        "actual": {
+          "subject": "paint.Paint#run(I)Lpaint/Outcome;",
+          "observable": [
+            "suppressed order"
+          ],
+          "domain": "b04f3ec3eecaf0be754d1a2214407f3b3e0b6c7d90fd331c76907f9bc6f5fa90",
+          "exit": "normal return",
+          "depth": {
+            "history": "40408cc2f049e8c4c294127228c65ffd511619ad9e0287c662a41e271033ab69"
+          },
+          "identity": "original receiver and caller-owned arguments",
+          "environment": {
+            "jdks": {
+              "old": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              },
+              "new": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              }
+            },
+            "providers": {
+              "old": [
+                "0337308bc741a6ae8195eba6002ba736ef2be1f9b19b242048943240efb3079c"
+              ],
+              "new": [
+                "1f8ed2448e9e09a4a449d19e6b9c45b93b516856ca097d94483264eb210c0ed9"
+              ]
+            },
+            "flags": [
+              "-Xmx192m",
+              "-XX:-UsePerfData",
+              "-Duser.timezone=UTC",
+              "-Duser.language=en",
+              "-Duser.country=US"
+            ],
+            "context": null
+          },
+          "allowed": [],
+          "quantifier": "all registered finite inputs",
+          "bounds": {
+            "shape": "resource masks",
+            "size": 8,
+            "masks": 8,
+            "events": "trace",
+            "exception": "primary"
+          },
+          "assumptions": [
+            "deterministic sequential operations in a fresh JVM"
+          ],
+          "gaps": "no model substitutions"
+        },
+        "evidence": {
+          "path": "receipts/37c877fc764b6e360f35e90d088aaea49d77a091171ae4ae4aed5ebfef9c938d.json",
+          "sha256": "717d9214207f33dd19949e580de8b5e3726e5f819578b03aa08ca388d34751fa"
+        },
+        "status": "refuted",
+        "firstBlocker": null,
+        "vacuity": "non-vacuous",
+        "witness": {
+          "input": 3,
+          "old": [
+            [
+              "L"
+            ]
+          ],
+          "new": [
+            [
+              "R"
+            ]
+          ],
+          "classification": "observed difference pending review"
+        }
+      },
+      "id": "suppressed sequence",
+      "claimKey": "faaf6226cbbac4e15371367bc1bcc5f13fa32db7f4d30e60deef68bd24b4dfc2",
+      "assessmentKey": "3bda9c10c0356ef5277fe731c040b829b5f25d0a0a11844430537629f1c21ad5",
+      "executionKey": "cc90ec6b442a5336354e3438eab20ab4815ace0254b671b3dc731b70190ebb73",
+      "entry": "paint.Paint#run(I)Lpaint/Outcome;",
+      "cohort": "additional",
+      "statement": "suppressed order",
+      "domain": {
+        "shape": "resource masks",
+        "size": 8,
+        "masks": 8,
+        "events": "trace",
+        "exception": "primary"
+      },
+      "scope": "fresh receiver and original public JVM entry, finite admitted inputs",
+      "assumptions": [
+        "same serialized input history and isolated single-threaded JVM environment"
+      ],
+      "intent": "equal",
+      "intentSource": {
+        "kind": "inferred default",
+        "record": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836"
+      },
+      "rule": "all registered finite inputs",
+      "status": "refuted",
+      "firstOpenDependency": null,
+      "receipt": {
+        "path": "receipts/37c877fc764b6e360f35e90d088aaea49d77a091171ae4ae4aed5ebfef9c938d.json",
+        "sha256": "717d9214207f33dd19949e580de8b5e3726e5f819578b03aa08ca388d34751fa"
+      },
+      "preservationSpecification": {
+        "name": "suppressed sequence",
+        "fields": [
+          "suppressed order"
+        ],
+        "cohort": "additional"
+      },
+      "children": [
+        {
+          "arguments": 3,
+          "old": [
+            [
+              "L"
+            ]
+          ],
+          "new": [
+            [
+              "R"
+            ]
+          ],
+          "status": "refuted",
+          "classification": "observed difference pending review"
+        }
+      ],
+      "covered": 8,
+      "differences": 2
+    }
+  ],
+  "generatedProjections": [
+    {
+      "name": "escaping category",
+      "fields": [
+        "exception class"
+      ],
+      "cohort": "registered"
+    },
+    {
+      "name": "close order",
+      "fields": [
+        "close order"
+      ],
+      "cohort": "additional"
+    },
+    {
+      "name": "suppressed order",
+      "fields": [
+        "suppressed order"
+      ],
+      "cohort": "additional"
+    }
+  ],
+  "preservationCandidates": {
+    "policy": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836",
+    "budget": 3,
+    "candidates": [
+      {
+        "id": "46b6266c8c3c2a1272f17c9cab5c9838df6ddd127b851e57ea3cb6bb5f98b1a8",
+        "method": "paint.Paint#run(I)Lpaint/Outcome;",
+        "observation": "exceptional post-state",
+        "oracle": "catch the escaping exception and inspect the same destination or receiver",
+        "publicEntries": [
+          "paint.Paint#run(I)Lpaint/Outcome;"
+        ],
+        "registeredEntries": [
+          "paint.Paint#run(I)Lpaint/Outcome;"
+        ],
+        "sites": {
+          "old": [
+            [
+              67,
+              "athrow"
+            ],
+            [
+              95,
+              "athrow"
+            ],
+            [
+              120,
+              "athrow"
+            ]
+          ],
+          "new": [
+            [
+              67,
+              "athrow"
+            ],
+            [
+              95,
+              "athrow"
+            ],
+            [
+              120,
+              "athrow"
+            ]
+          ]
+        },
+        "costRank": 2,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      },
+      {
+        "id": "dba5c83d45f13ebb73d8564bdb2b284ffd2f555d9ada58dcf235f6fba3e470a7",
+        "method": "paint.Paint#run(I)Lpaint/Outcome;",
+        "observation": "ordered effects",
+        "oracle": "record the operation order and payload when each call occurs",
+        "publicEntries": [
+          "paint.Paint#run(I)Lpaint/Outcome;"
+        ],
+        "registeredEntries": [
+          "paint.Paint#run(I)Lpaint/Outcome;"
+        ],
+        "sites": {
+          "old": [
+            [
+              4,
+              "paint.Outcome#<init>()V"
+            ],
+            [
+              26,
+              "paint.Layer#<init>(Ljava/lang/String;ZLpaint/Outcome;)V"
+            ],
+            [
+              48,
+              "paint.Layer#<init>(Ljava/lang/String;ZLpaint/Outcome;)V"
+            ],
+            [
+              64,
+              "paint.Tagged#<init>(Ljava/lang/String;)V"
+            ],
+            [
+              69,
+              "paint.Layer#close()V"
+            ],
+            [
+              78,
+              "paint.Layer#close()V"
+            ],
+            [
+              90,
+              "java.lang.Throwable#addSuppressed(Ljava/lang/Throwable;)V"
+            ],
+            [
+              97,
+              "paint.Layer#close()V"
+            ],
+            [
+              105,
+              "paint.Layer#close()V"
+            ],
+            [
+              116,
+              "java.lang.Throwable#addSuppressed(Ljava/lang/Throwable;)V"
+            ]
+          ],
+          "new": [
+            [
+              4,
+              "paint.Outcome#<init>()V"
+            ],
+            [
+              26,
+              "paint.Layer#<init>(Ljava/lang/String;ZLpaint/Outcome;)V"
+            ],
+            [
+              48,
+              "paint.Layer#<init>(Ljava/lang/String;ZLpaint/Outcome;)V"
+            ],
+            [
+              64,
+              "paint.Tagged#<init>(Ljava/lang/String;)V"
+            ],
+            [
+              69,
+              "paint.Layer#close()V"
+            ],
+            [
+              78,
+              "paint.Layer#close()V"
+            ],
+            [
+              90,
+              "java.lang.Throwable#addSuppressed(Ljava/lang/Throwable;)V"
+            ],
+            [
+              97,
+              "paint.Layer#close()V"
+            ],
+            [
+              105,
+              "paint.Layer#close()V"
+            ],
+            [
+              116,
+              "java.lang.Throwable#addSuppressed(Ljava/lang/Throwable;)V"
+            ]
+          ]
+        },
+        "costRank": 4,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      },
+      {
+        "id": "363c12b24c8f38106c47e0c6d25c6ea62de405ce26e4797527ab295a3da79020",
+        "method": "paint.Paint#run(I)Lpaint/Outcome;",
+        "observation": "reuse after a call",
+        "oracle": "read the same receiver and caller-owned views, then repeat a legal operation",
+        "publicEntries": [
+          "paint.Paint#run(I)Lpaint/Outcome;"
+        ],
+        "registeredEntries": [
+          "paint.Paint#run(I)Lpaint/Outcome;"
+        ],
+        "sites": {
+          "old": [
+            [
+              127,
+              "paint.Outcome#primaryLpaint/Tagged;"
+            ]
+          ],
+          "new": [
+            [
+              127,
+              "paint.Outcome#primaryLpaint/Tagged;"
+            ]
+          ]
+        },
+        "costRank": 5,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      }
+    ],
+    "outsideRankedPublicPaths": []
+  },
+  "preservation": {
+    "schema": "preservation-review/v1",
+    "change": "resource masks",
+    "pair": "pair-0e633cbc06a8c6dec504374e",
+    "phase": "complete",
+    "claims": [
+      {
+        "id": "claim-abac568d0541ddaa0b53ca7e",
+        "name": "escaping category",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836"
+        },
+        "entry": "paint.Paint#run(I)Lpaint/Outcome;",
+        "pair": "pair-0e633cbc06a8c6dec504374e",
+        "claimKey": "8737f72ccf23ef6c8ddddacabf5394c1171f4784c0d82a94c8169f4b6aa69d77",
+        "executionKey": "cc90ec6b442a5336354e3438eab20ab4815ace0254b671b3dc731b70190ebb73",
+        "domain": {
+          "shape": "resource masks",
+          "size": 8,
+          "masks": 8,
+          "events": "trace",
+          "exception": "primary"
+        },
+        "assumptions": [
+          "same serialized input history and isolated single-threaded JVM environment"
+        ],
+        "observation": "exception class",
+        "comparison": "all registered finite inputs",
+        "allowedDifference": "equal",
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/37c877fc764b6e360f35e90d088aaea49d77a091171ae4ae4aed5ebfef9c938d.json",
+          "sha256": "717d9214207f33dd19949e580de8b5e3726e5f819578b03aa08ca388d34751fa"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": []
+      },
+      {
+        "id": "claim-41ced5d362ee0f95e0fef4c7",
+        "name": "close events",
+        "cohort": "additional",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "inferred default",
+          "record": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836"
+        },
+        "entry": "paint.Paint#run(I)Lpaint/Outcome;",
+        "pair": "pair-0e633cbc06a8c6dec504374e",
+        "claimKey": "2b3f60d4c8a57652dd60c31750c1e92588d83d667c52af59522de5873f8f2676",
+        "executionKey": "cc90ec6b442a5336354e3438eab20ab4815ace0254b671b3dc731b70190ebb73",
+        "domain": {
+          "shape": "resource masks",
+          "size": 8,
+          "masks": 8,
+          "events": "trace",
+          "exception": "primary"
+        },
+        "assumptions": [
+          "same serialized input history and isolated single-threaded JVM environment"
+        ],
+        "observation": "close order",
+        "comparison": "all registered finite inputs",
+        "allowedDifference": "equal",
+        "status": "refuted",
+        "recordedStatus": "refuted",
+        "evidence": {
+          "path": "receipts/37c877fc764b6e360f35e90d088aaea49d77a091171ae4ae4aed5ebfef9c938d.json",
+          "sha256": "717d9214207f33dd19949e580de8b5e3726e5f819578b03aa08ca388d34751fa"
+        },
+        "witness": {
+          "arguments": 0,
+          "old": [
+            [
+              "R",
+              "L"
+            ]
+          ],
+          "new": [
+            [
+              "L",
+              "R"
+            ]
+          ],
+          "status": "refuted",
+          "classification": "observed difference pending review"
+        },
+        "firstBlocker": null,
+        "observations": [
+          {
+            "arguments": 0,
+            "old": [
+              [
+                "R",
+                "L"
+              ]
+            ],
+            "new": [
+              [
+                "L",
+                "R"
+              ]
+            ],
+            "status": "refuted",
+            "classification": "observed difference pending review"
+          }
+        ]
+      },
+      {
+        "id": "claim-53e249dd5918a98280b3330a",
+        "name": "suppressed sequence",
+        "cohort": "additional",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "inferred default",
+          "record": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836"
+        },
+        "entry": "paint.Paint#run(I)Lpaint/Outcome;",
+        "pair": "pair-0e633cbc06a8c6dec504374e",
+        "claimKey": "faaf6226cbbac4e15371367bc1bcc5f13fa32db7f4d30e60deef68bd24b4dfc2",
+        "executionKey": "cc90ec6b442a5336354e3438eab20ab4815ace0254b671b3dc731b70190ebb73",
+        "domain": {
+          "shape": "resource masks",
+          "size": 8,
+          "masks": 8,
+          "events": "trace",
+          "exception": "primary"
+        },
+        "assumptions": [
+          "same serialized input history and isolated single-threaded JVM environment"
+        ],
+        "observation": "suppressed order",
+        "comparison": "all registered finite inputs",
+        "allowedDifference": "equal",
+        "status": "refuted",
+        "recordedStatus": "refuted",
+        "evidence": {
+          "path": "receipts/37c877fc764b6e360f35e90d088aaea49d77a091171ae4ae4aed5ebfef9c938d.json",
+          "sha256": "717d9214207f33dd19949e580de8b5e3726e5f819578b03aa08ca388d34751fa"
+        },
+        "witness": {
+          "arguments": 3,
+          "old": [
+            [
+              "L"
+            ]
+          ],
+          "new": [
+            [
+              "R"
+            ]
+          ],
+          "status": "refuted",
+          "classification": "observed difference pending review"
+        },
+        "firstBlocker": null,
+        "observations": [
+          {
+            "arguments": 3,
+            "old": [
+              [
+                "L"
+              ]
+            ],
+            "new": [
+              [
+                "R"
+              ]
+            ],
+            "status": "refuted",
+            "classification": "observed difference pending review"
+          }
+        ]
+      }
+    ],
+    "frameworkObligations": [],
+    "entries": [
+      {
+        "entry": "paint.Paint#run(I)Lpaint/Outcome;",
+        "workflows": [
+          "claim-abac568d0541ddaa0b53ca7e",
+          "claim-41ced5d362ee0f95e0fef4c7",
+          "claim-53e249dd5918a98280b3330a"
+        ],
+        "selected": true,
+        "reason": "public workflow",
+        "openFrameworkObligations": [],
+        "status": "in scope",
+        "id": "entry-14adce29756a298612079b2e"
+      }
+    ],
+    "rankedEntries": 1,
+    "candidates": {
+      "policy": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836",
+      "budget": 3,
+      "candidates": [
+        {
+          "id": "46b6266c8c3c2a1272f17c9cab5c9838df6ddd127b851e57ea3cb6bb5f98b1a8",
+          "method": "paint.Paint#run(I)Lpaint/Outcome;",
+          "observation": "exceptional post-state",
+          "oracle": "catch the escaping exception and inspect the same destination or receiver",
+          "publicEntries": [
+            "paint.Paint#run(I)Lpaint/Outcome;"
+          ],
+          "registeredEntries": [
+            "paint.Paint#run(I)Lpaint/Outcome;"
+          ],
+          "sites": {
+            "old": [
+              [
+                67,
+                "athrow"
+              ],
+              [
+                95,
+                "athrow"
+              ],
+              [
+                120,
+                "athrow"
+              ]
+            ],
+            "new": [
+              [
+                67,
+                "athrow"
+              ],
+              [
+                95,
+                "athrow"
+              ],
+              [
+                120,
+                "athrow"
+              ]
+            ]
+          },
+          "costRank": 2,
+          "control": "same public operation on an ordinary input or equivalent implementation",
+          "selected": true,
+          "reason": "changed operation on a public path"
+        },
+        {
+          "id": "dba5c83d45f13ebb73d8564bdb2b284ffd2f555d9ada58dcf235f6fba3e470a7",
+          "method": "paint.Paint#run(I)Lpaint/Outcome;",
+          "observation": "ordered effects",
+          "oracle": "record the operation order and payload when each call occurs",
+          "publicEntries": [
+            "paint.Paint#run(I)Lpaint/Outcome;"
+          ],
+          "registeredEntries": [
+            "paint.Paint#run(I)Lpaint/Outcome;"
+          ],
+          "sites": {
+            "old": [
+              [
+                4,
+                "paint.Outcome#<init>()V"
+              ],
+              [
+                26,
+                "paint.Layer#<init>(Ljava/lang/String;ZLpaint/Outcome;)V"
+              ],
+              [
+                48,
+                "paint.Layer#<init>(Ljava/lang/String;ZLpaint/Outcome;)V"
+              ],
+              [
+                64,
+                "paint.Tagged#<init>(Ljava/lang/String;)V"
+              ],
+              [
+                69,
+                "paint.Layer#close()V"
+              ],
+              [
+                78,
+                "paint.Layer#close()V"
+              ],
+              [
+                90,
+                "java.lang.Throwable#addSuppressed(Ljava/lang/Throwable;)V"
+              ],
+              [
+                97,
+                "paint.Layer#close()V"
+              ],
+              [
+                105,
+                "paint.Layer#close()V"
+              ],
+              [
+                116,
+                "java.lang.Throwable#addSuppressed(Ljava/lang/Throwable;)V"
+              ]
+            ],
+            "new": [
+              [
+                4,
+                "paint.Outcome#<init>()V"
+              ],
+              [
+                26,
+                "paint.Layer#<init>(Ljava/lang/String;ZLpaint/Outcome;)V"
+              ],
+              [
+                48,
+                "paint.Layer#<init>(Ljava/lang/String;ZLpaint/Outcome;)V"
+              ],
+              [
+                64,
+                "paint.Tagged#<init>(Ljava/lang/String;)V"
+              ],
+              [
+                69,
+                "paint.Layer#close()V"
+              ],
+              [
+                78,
+                "paint.Layer#close()V"
+              ],
+              [
+                90,
+                "java.lang.Throwable#addSuppressed(Ljava/lang/Throwable;)V"
+              ],
+              [
+                97,
+                "paint.Layer#close()V"
+              ],
+              [
+                105,
+                "paint.Layer#close()V"
+              ],
+              [
+                116,
+                "java.lang.Throwable#addSuppressed(Ljava/lang/Throwable;)V"
+              ]
+            ]
+          },
+          "costRank": 4,
+          "control": "same public operation on an ordinary input or equivalent implementation",
+          "selected": true,
+          "reason": "changed operation on a public path"
+        },
+        {
+          "id": "363c12b24c8f38106c47e0c6d25c6ea62de405ce26e4797527ab295a3da79020",
+          "method": "paint.Paint#run(I)Lpaint/Outcome;",
+          "observation": "reuse after a call",
+          "oracle": "read the same receiver and caller-owned views, then repeat a legal operation",
+          "publicEntries": [
+            "paint.Paint#run(I)Lpaint/Outcome;"
+          ],
+          "registeredEntries": [
+            "paint.Paint#run(I)Lpaint/Outcome;"
+          ],
+          "sites": {
+            "old": [
+              [
+                127,
+                "paint.Outcome#primaryLpaint/Tagged;"
+              ]
+            ],
+            "new": [
+              [
+                127,
+                "paint.Outcome#primaryLpaint/Tagged;"
+              ]
+            ]
+          },
+          "costRank": 5,
+          "control": "same public operation on an ordinary input or equivalent implementation",
+          "selected": true,
+          "reason": "changed operation on a public path"
+        }
+      ],
+      "outsideRankedPublicPaths": []
+    },
+    "disputes": [],
+    "bytecode": {
+      "status": "partial",
+      "scope": "pair-0e633cbc06a8c6dec504374e",
+      "methods": [
+        {
+          "id": "method-14adce29756a298612079b2e",
+          "entry": "paint.Paint#run(I)Lpaint/Outcome;",
+          "owner": "paint/Paint",
+          "change": "changed",
+          "sides": {
+            "old": {
+              "bodyDigest": "8746aabc0deed5943a1ee91d4ce1bfd02d96a88c18339624cac2d9c11fd7eea2",
+              "access": 9,
+              "public": true,
+              "static": true,
+              "synthetic": false,
+              "bridge": false,
+              "origin": {
+                "index": 0,
+                "artifactSha256": "0337308bc741a6ae8195eba6002ba736ef2be1f9b19b242048943240efb3079c",
+                "entry": "paint/Paint.class",
+                "classSha256": "a0ac17ff9132afb2aa40e5d2976d8f444763f193bd4d60c360e09a2c14b92e6a",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              },
+              "role": "application"
+            },
+            "new": {
+              "bodyDigest": "2f5cf88f150c2f3698daebac97cadd8f7d05593807e12dbb14705980ab5b8d6b",
+              "access": 9,
+              "public": true,
+              "static": true,
+              "synthetic": false,
+              "bridge": false,
+              "origin": {
+                "index": 0,
+                "artifactSha256": "1f8ed2448e9e09a4a449d19e6b9c45b93b516856ca097d94483264eb210c0ed9",
+                "entry": "paint/Paint.class",
+                "classSha256": "272ae2e850debbdc3d7d67112fa593c7203b7fa2a1885405bc7d53fb591d3cc6",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              },
+              "role": "application"
+            }
+          },
+          "staticClaims": [
+            "claim-41ced5d362ee0f95e0fef4c7",
+            "claim-53e249dd5918a98280b3330a",
+            "claim-abac568d0541ddaa0b53ca7e"
+          ],
+          "bodyHits": {},
+          "checks": [
+            {
+              "claim": "claim-abac568d0541ddaa0b53ca7e",
+              "observation": [
+                "exception class"
+              ],
+              "tie": "witnessed operation with validated readback",
+              "status": "established",
+              "inputs": 8,
+              "classSha256": {
+                "old": "a0ac17ff9132afb2aa40e5d2976d8f444763f193bd4d60c360e09a2c14b92e6a",
+                "new": "272ae2e850debbdc3d7d67112fa593c7203b7fa2a1885405bc7d53fb591d3cc6"
+              },
+              "receipt": {
+                "path": "receipts/37c877fc764b6e360f35e90d088aaea49d77a091171ae4ae4aed5ebfef9c938d.json",
+                "sha256": "717d9214207f33dd19949e580de8b5e3726e5f819578b03aa08ca388d34751fa"
+              },
+              "scope": {
+                "domain": {
+                  "shape": "resource masks",
+                  "size": 8,
+                  "masks": 8,
+                  "events": "trace",
+                  "exception": "primary"
+                },
+                "assumptions": [
+                  "same serialized input history and isolated single-threaded JVM environment"
+                ],
+                "pair": "pair-0e633cbc06a8c6dec504374e"
+              }
+            },
+            {
+              "claim": "claim-41ced5d362ee0f95e0fef4c7",
+              "observation": [
+                "close order"
+              ],
+              "tie": "witnessed operation with validated readback",
+              "status": "refuted",
+              "inputs": 8,
+              "classSha256": {
+                "old": "a0ac17ff9132afb2aa40e5d2976d8f444763f193bd4d60c360e09a2c14b92e6a",
+                "new": "272ae2e850debbdc3d7d67112fa593c7203b7fa2a1885405bc7d53fb591d3cc6"
+              },
+              "receipt": {
+                "path": "receipts/37c877fc764b6e360f35e90d088aaea49d77a091171ae4ae4aed5ebfef9c938d.json",
+                "sha256": "717d9214207f33dd19949e580de8b5e3726e5f819578b03aa08ca388d34751fa"
+              },
+              "scope": {
+                "domain": {
+                  "shape": "resource masks",
+                  "size": 8,
+                  "masks": 8,
+                  "events": "trace",
+                  "exception": "primary"
+                },
+                "assumptions": [
+                  "same serialized input history and isolated single-threaded JVM environment"
+                ],
+                "pair": "pair-0e633cbc06a8c6dec504374e"
+              }
+            },
+            {
+              "claim": "claim-53e249dd5918a98280b3330a",
+              "observation": [
+                "suppressed order"
+              ],
+              "tie": "witnessed operation with validated readback",
+              "status": "refuted",
+              "inputs": 8,
+              "classSha256": {
+                "old": "a0ac17ff9132afb2aa40e5d2976d8f444763f193bd4d60c360e09a2c14b92e6a",
+                "new": "272ae2e850debbdc3d7d67112fa593c7203b7fa2a1885405bc7d53fb591d3cc6"
+              },
+              "receipt": {
+                "path": "receipts/37c877fc764b6e360f35e90d088aaea49d77a091171ae4ae4aed5ebfef9c938d.json",
+                "sha256": "717d9214207f33dd19949e580de8b5e3726e5f819578b03aa08ca388d34751fa"
+              },
+              "scope": {
+                "domain": {
+                  "shape": "resource masks",
+                  "size": 8,
+                  "masks": 8,
+                  "events": "trace",
+                  "exception": "primary"
+                },
+                "assumptions": [
+                  "same serialized input history and isolated single-threaded JVM environment"
+                ],
+                "pair": "pair-0e633cbc06a8c6dec504374e"
+              }
+            }
+          ],
+          "remaining": "other observations, inputs and histories outside these checks",
+          "role": "application",
+          "openObservations": []
+        }
+      ],
+      "byRole": {
+        "application": 1
+      },
+      "localized": 1,
+      "unexamined": 0,
+      "onlyStaticOrExecuted": 0,
+      "noEvidence": 0,
+      "changedClasses": [
+        "paint/Paint"
+      ],
+      "uncertainClasses": [
+        "paint/Paint"
+      ],
+      "changedResources": [],
+      "providerMoves": [],
+      "otherPhysicalChanges": [],
+      "unknown": {
+        "unknownEdges": "Static chains describe symbolic calls. Virtual dispatch, initialization, reflection, factory state and resource lookups require an original caller."
+      },
+      "limitations": [
+        "only the registered public owner was localized"
+      ]
+    }
+  }
+}

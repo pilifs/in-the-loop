@@ -1,0 +1,1195 @@
+{
+  "schema": "preservation-experiment/v1",
+  "identity": "88fc4fdf0350d55b4ff8b1708447f076d57b5956a5f754c673954f05997ea802",
+  "basis": {
+    "entry": "copy.Copy#transfer([Ljava/lang/Object;[Ljava/lang/String;)V",
+    "domain": {
+      "shape": "reference array copy",
+      "size": 40,
+      "maxLength": 3,
+      "cells": [
+        null,
+        "A",
+        1
+      ]
+    },
+    "policy": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836",
+    "budget": 3,
+    "inputIdentities": "e5293657c4f156bfbd6bb2f441b734aadbad315bfbd9450a97d64db6a515ad51",
+    "columns": [
+      "input",
+      "exit",
+      "destination"
+    ],
+    "source": "a985136f9161fecd0ec67aece187fa105144db981a40e6cfece162d03ddc3892",
+    "support": "85a6417df6abb433636df5024c225792e3ed4c0b0181a3f87eb3d2a3209c91b6",
+    "launchFlags": [
+      "-Xmx192m",
+      "-XX:-UsePerfData",
+      "-Duser.timezone=UTC",
+      "-Duser.language=en",
+      "-Duser.country=US"
+    ],
+    "jdks": {
+      "old": {
+        "release": {
+          "JAVA_VERSION": "17.0.21",
+          "JAVA_RUNTIME_VERSION": "17.0.21+9",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+          "OS_ARCH": "x86_64"
+        },
+        "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+      },
+      "new": {
+        "release": {
+          "JAVA_VERSION": "17.0.21",
+          "JAVA_RUNTIME_VERSION": "17.0.21+9",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+          "OS_ARCH": "x86_64"
+        },
+        "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+      }
+    },
+    "providers": {
+      "old": [
+        "109dceb2376f577799b735699c7f67f32ac6ae69f245e89edf59b22afaa676b5"
+      ],
+      "new": [
+        "c838e4b99d0ea6e11a63eb2c43141abd07f36c6935e45c046be3775007c4e7e6"
+      ]
+    },
+    "reader": "0c946a944bf06a4925b0680bc162fc401c21e432835e26489e28541a240fa133",
+    "context": null,
+    "registration": "85a070d38652b78255d5ba4f66bd96b7e904aba25cea4981b41811ebacc99e3a"
+  },
+  "registration": {
+    "policy": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836",
+    "budget": 3,
+    "candidates": [
+      {
+        "id": "3228c478bd80cd74297dee0691a38b6b2e59b9d083ef5b1041224647c5b63573",
+        "method": "copy.Copy#transfer([Ljava/lang/Object;[Ljava/lang/String;)V",
+        "observation": "callback count and order",
+        "oracle": "record callback invocations on the supplied object, including arguments",
+        "publicEntries": [
+          "copy.Copy#transfer([Ljava/lang/Object;[Ljava/lang/String;)V"
+        ],
+        "registeredEntries": [
+          "copy.Copy#transfer([Ljava/lang/Object;[Ljava/lang/String;)V"
+        ],
+        "sites": {
+          "old": [
+            [
+              6,
+              "java.lang.System#arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V"
+            ]
+          ],
+          "new": [
+            [
+              37,
+              "java.lang.ArrayStoreException#<init>()V"
+            ],
+            [
+              53,
+              "java.lang.System#arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V"
+            ]
+          ]
+        },
+        "costRank": 1,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      },
+      {
+        "id": "66b0e23baac4f168a9279efe358fd2d914261f318777201bbfebb41948e5f436",
+        "method": "copy.Copy#transfer([Ljava/lang/Object;[Ljava/lang/String;)V",
+        "observation": "exceptional post-state",
+        "oracle": "catch the escaping exception and inspect the same destination or receiver",
+        "publicEntries": [
+          "copy.Copy#transfer([Ljava/lang/Object;[Ljava/lang/String;)V"
+        ],
+        "registeredEntries": [
+          "copy.Copy#transfer([Ljava/lang/Object;[Ljava/lang/String;)V"
+        ],
+        "sites": {
+          "old": [],
+          "new": [
+            [
+              40,
+              "athrow"
+            ]
+          ]
+        },
+        "costRank": 2,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      },
+      {
+        "id": "655d5c5d8c1e37e51acc0ea68435997fe25ba6566e3f6f225407d32aad6b1f31",
+        "method": "copy.Copy#transfer([Ljava/lang/Object;[Ljava/lang/String;)V",
+        "observation": "argument post-state",
+        "oracle": "read the original array roots, retaining aliases",
+        "publicEntries": [
+          "copy.Copy#transfer([Ljava/lang/Object;[Ljava/lang/String;)V"
+        ],
+        "registeredEntries": [
+          "copy.Copy#transfer([Ljava/lang/Object;[Ljava/lang/String;)V"
+        ],
+        "sites": {
+          "old": [
+            [
+              6,
+              "java.lang.System#arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V"
+            ]
+          ],
+          "new": [
+            [
+              37,
+              "java.lang.ArrayStoreException#<init>()V"
+            ],
+            [
+              53,
+              "java.lang.System#arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V"
+            ]
+          ]
+        },
+        "costRank": 3,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      },
+      {
+        "id": "80fc82b3f5ab2e1f0a350fa6eea5d3df67bd983451264a23ed32ceb99b261ad3",
+        "method": "copy.Copy#transfer([Ljava/lang/Object;[Ljava/lang/String;)V",
+        "observation": "public linkage",
+        "oracle": "invoke the original public operation on both provider graphs",
+        "publicEntries": [
+          "copy.Copy#transfer([Ljava/lang/Object;[Ljava/lang/String;)V"
+        ],
+        "registeredEntries": [
+          "copy.Copy#transfer([Ljava/lang/Object;[Ljava/lang/String;)V"
+        ],
+        "sites": {
+          "old": [
+            [
+              6,
+              "java.lang.System#arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V"
+            ]
+          ],
+          "new": [
+            [
+              37,
+              "java.lang.ArrayStoreException#<init>()V"
+            ],
+            [
+              53,
+              "java.lang.System#arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V"
+            ]
+          ]
+        },
+        "costRank": 7,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": false,
+        "reason": "additional-obligation budget exhausted"
+      }
+    ],
+    "outsideRankedPublicPaths": []
+  },
+  "caller": {
+    "PreservationHistories.class": "830d49e630d0b5f7c29d2982acd9b714848bb6c93fa65be1b2ce7c240c607b27",
+    "PreservationProbe.class": "998e70f6ee70302212efaa44d197574922b418f412eadf63faaf6fdee42d019a"
+  },
+  "columns": [
+    "input",
+    "exit",
+    "destination"
+  ],
+  "measurements": {
+    "old": {
+      "rows": [
+        [
+          [],
+          "normal",
+          []
+        ],
+        [
+          [
+            null
+          ],
+          "normal",
+          [
+            null
+          ]
+        ],
+        [
+          [
+            "A"
+          ],
+          "normal",
+          [
+            "A"
+          ]
+        ],
+        [
+          [
+            1
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x"
+          ]
+        ],
+        [
+          [
+            null,
+            null
+          ],
+          "normal",
+          [
+            null,
+            null
+          ]
+        ],
+        [
+          [
+            "A",
+            null
+          ],
+          "normal",
+          [
+            "A",
+            null
+          ]
+        ],
+        [
+          [
+            1,
+            null
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            null,
+            "A"
+          ],
+          "normal",
+          [
+            null,
+            "A"
+          ]
+        ],
+        [
+          [
+            "A",
+            "A"
+          ],
+          "normal",
+          [
+            "A",
+            "A"
+          ]
+        ],
+        [
+          [
+            1,
+            "A"
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            null,
+            1
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            null,
+            "x"
+          ]
+        ],
+        [
+          [
+            "A",
+            1
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "A",
+            "x"
+          ]
+        ],
+        [
+          [
+            1,
+            1
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            null,
+            null,
+            null
+          ],
+          "normal",
+          [
+            null,
+            null,
+            null
+          ]
+        ],
+        [
+          [
+            "A",
+            null,
+            null
+          ],
+          "normal",
+          [
+            "A",
+            null,
+            null
+          ]
+        ],
+        [
+          [
+            1,
+            null,
+            null
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            null,
+            "A",
+            null
+          ],
+          "normal",
+          [
+            null,
+            "A",
+            null
+          ]
+        ],
+        [
+          [
+            "A",
+            "A",
+            null
+          ],
+          "normal",
+          [
+            "A",
+            "A",
+            null
+          ]
+        ],
+        [
+          [
+            1,
+            "A",
+            null
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            null,
+            1,
+            null
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            null,
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            "A",
+            1,
+            null
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "A",
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            1,
+            1,
+            null
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            null,
+            null,
+            "A"
+          ],
+          "normal",
+          [
+            null,
+            null,
+            "A"
+          ]
+        ],
+        [
+          [
+            "A",
+            null,
+            "A"
+          ],
+          "normal",
+          [
+            "A",
+            null,
+            "A"
+          ]
+        ],
+        [
+          [
+            1,
+            null,
+            "A"
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            null,
+            "A",
+            "A"
+          ],
+          "normal",
+          [
+            null,
+            "A",
+            "A"
+          ]
+        ],
+        [
+          [
+            "A",
+            "A",
+            "A"
+          ],
+          "normal",
+          [
+            "A",
+            "A",
+            "A"
+          ]
+        ],
+        [
+          [
+            1,
+            "A",
+            "A"
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            null,
+            1,
+            "A"
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            null,
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            "A",
+            1,
+            "A"
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "A",
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            1,
+            1,
+            "A"
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            null,
+            null,
+            1
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            null,
+            null,
+            "x"
+          ]
+        ],
+        [
+          [
+            "A",
+            null,
+            1
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "A",
+            null,
+            "x"
+          ]
+        ],
+        [
+          [
+            1,
+            null,
+            1
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            null,
+            "A",
+            1
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            null,
+            "A",
+            "x"
+          ]
+        ],
+        [
+          [
+            "A",
+            "A",
+            1
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "A",
+            "A",
+            "x"
+          ]
+        ],
+        [
+          [
+            1,
+            "A",
+            1
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            null,
+            1,
+            1
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            null,
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            "A",
+            1,
+            1
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "A",
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            1,
+            1,
+            1
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x",
+            "x"
+          ]
+        ]
+      ],
+      "replayDigest": "cf605195f6ca5d87b3b2c34334b90f6b3c62d8dc95676aea028668f3ddc235b1",
+      "domainSize": 40,
+      "classSha256": "64e90efeef7edaf62c87315a049bd5d17998c386cdfaf15f6b7a08454b449d98",
+      "providerSha256": "109dceb2376f577799b735699c7f67f32ac6ae69f245e89edf59b22afaa676b5"
+    },
+    "new": {
+      "rows": [
+        [
+          [],
+          "normal",
+          []
+        ],
+        [
+          [
+            null
+          ],
+          "normal",
+          [
+            null
+          ]
+        ],
+        [
+          [
+            "A"
+          ],
+          "normal",
+          [
+            "A"
+          ]
+        ],
+        [
+          [
+            1
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x"
+          ]
+        ],
+        [
+          [
+            null,
+            null
+          ],
+          "normal",
+          [
+            null,
+            null
+          ]
+        ],
+        [
+          [
+            "A",
+            null
+          ],
+          "normal",
+          [
+            "A",
+            null
+          ]
+        ],
+        [
+          [
+            1,
+            null
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            null,
+            "A"
+          ],
+          "normal",
+          [
+            null,
+            "A"
+          ]
+        ],
+        [
+          [
+            "A",
+            "A"
+          ],
+          "normal",
+          [
+            "A",
+            "A"
+          ]
+        ],
+        [
+          [
+            1,
+            "A"
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            null,
+            1
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            "A",
+            1
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            1,
+            1
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            null,
+            null,
+            null
+          ],
+          "normal",
+          [
+            null,
+            null,
+            null
+          ]
+        ],
+        [
+          [
+            "A",
+            null,
+            null
+          ],
+          "normal",
+          [
+            "A",
+            null,
+            null
+          ]
+        ],
+        [
+          [
+            1,
+            null,
+            null
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            null,
+            "A",
+            null
+          ],
+          "normal",
+          [
+            null,
+            "A",
+            null
+          ]
+        ],
+        [
+          [
+            "A",
+            "A",
+            null
+          ],
+          "normal",
+          [
+            "A",
+            "A",
+            null
+          ]
+        ],
+        [
+          [
+            1,
+            "A",
+            null
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            null,
+            1,
+            null
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            "A",
+            1,
+            null
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            1,
+            1,
+            null
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            null,
+            null,
+            "A"
+          ],
+          "normal",
+          [
+            null,
+            null,
+            "A"
+          ]
+        ],
+        [
+          [
+            "A",
+            null,
+            "A"
+          ],
+          "normal",
+          [
+            "A",
+            null,
+            "A"
+          ]
+        ],
+        [
+          [
+            1,
+            null,
+            "A"
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            null,
+            "A",
+            "A"
+          ],
+          "normal",
+          [
+            null,
+            "A",
+            "A"
+          ]
+        ],
+        [
+          [
+            "A",
+            "A",
+            "A"
+          ],
+          "normal",
+          [
+            "A",
+            "A",
+            "A"
+          ]
+        ],
+        [
+          [
+            1,
+            "A",
+            "A"
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            null,
+            1,
+            "A"
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            "A",
+            1,
+            "A"
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            1,
+            1,
+            "A"
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            null,
+            null,
+            1
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            "A",
+            null,
+            1
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            1,
+            null,
+            1
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            null,
+            "A",
+            1
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            "A",
+            "A",
+            1
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            1,
+            "A",
+            1
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            null,
+            1,
+            1
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            "A",
+            1,
+            1
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x",
+            "x"
+          ]
+        ],
+        [
+          [
+            1,
+            1,
+            1
+          ],
+          "java.lang.ArrayStoreException",
+          [
+            "x",
+            "x",
+            "x"
+          ]
+        ]
+      ],
+      "replayDigest": "d66daf2aa313b35c6093ce39b9c54a5733f397ab82c062d10335c06940a21b25",
+      "domainSize": 40,
+      "classSha256": "07697af7d959b761b264613172801f9024efbe63b4884998ab071d9682b831e2",
+      "providerSha256": "c838e4b99d0ea6e11a63eb2c43141abd07f36c6935e45c046be3775007c4e7e6"
+    }
+  },
+  "sha256": "5fbee1a91c24deacccb1f4841f712c484eebd02832256c7eb8b4ed4287ef2b34",
+  "reuse": "executed",
+  "launches": 4
+}

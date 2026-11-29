@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261129-044357-check-preservation-discovery-and-live-wa",
+  "title": "Check preservation discovery and live watcher from a fresh checkout",
+  "description": "Repeat all ten historical exercises in a clean directory, including source-blind public-signature selection and the two transfer cases. Exercise plan-only, execution, warm resume, field approval, and watcher summary on the Optional fixture with only its return question. Check direct proof binding at the original class digests, weaker-scope refusals and the archived application reports.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:replay",
+      "jvmcontract:observations"
+    ]
+  },
+  "expected": "Ten measured cases, no adverse clean control, unchanged claim IDs through plan and resume, and the same first-screen facts in the live and final watcher.",
+  "submitted": {
+    "at": "2026-11-29T04:43:57+00:00",
+    "session": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+    "run": "single-preservation-and-unexamined-bytecode"
+  },
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "1G",
+    "duration": "3m",
+    "timeout": "9m"
+  },
+  "steps": [
+    {
+      "name": "Run and score every release acceptance case",
+      "run": "python3 verification/preservation/release.py --output verification/preservation/release-gate.json",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/preservation/release-gate.json"
+  ]
+}

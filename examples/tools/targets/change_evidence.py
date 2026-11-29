@@ -175,7 +175,11 @@ def compose(spec, report, intent="preserve"):
                 "firstOpenDependency":missing[0] if missing else "a registered prediction" if paired == "observe-only" else None,
                 "witness":difference}
     children = []
-    changes = {c["input"]: c["expectedNew"] for c in intent["allowedChanges"]} if isinstance(intent, dict) else {}
+    changes = {c["input"]: c["expectedNew"] for c in intent.get("allowedChanges", [])} if isinstance(intent, dict) else {}
+    field_changes = None
+    if isinstance(intent, dict) and "fieldChanges" in intent:
+        from targets import preservation_scope
+        field_changes = preservation_scope.changes(spec, intent)
     for i, case in enumerate(cases):
         values, startup = {}, {}
         for side in ("old", "new"):
@@ -197,17 +201,24 @@ def compose(spec, report, intent="preserve"):
                       "established" if agrees(measured, case["expected"]) else "refuted")
         elif old is None or new is None or not agrees(old, case["expected"]) or intent == "undecided":
             status = "open"
+        elif field_changes is not None:
+            status = "established" if preservation_scope.field_outcome(old, new, field_changes.get(i, [])) else "refuted"
         else:
             status = "established" if agrees(new, target) else "refuted"
         children.append({"input": i, "arguments": case["args"], "expected": case["expected"], **values,
                          **({"intendedChange": target} if i in changes else {}),
+                         **({"fieldDecisions": field_changes[i]} if field_changes and i in field_changes else {}),
                          "status": status, **({"beforeEntry": startup} if startup else {})})
     witness = next((c for c in children if c["status"] == "refuted"), None)
     missing = [c["input"] for c in children if c["status"] == "open"]
     rule = ("check both intended observations on the union of all enumerated singleton inputs" if len(asserted) == 2
             else f"check only the registered {asserted[0]} prediction over the enumerated inputs")
+    vacuous = field_changes is not None and not missing and not witness and not any(
+        set(c["old"]) != {"return"} or preservation_scope.has_complement(json.loads(c["old"]["return"]), field_changes.get(c["input"],[]))
+        for c in children)
     return {"rule": rule,
-            "status": "refuted" if witness else "open" if missing else "established",
+            "status": "refuted" if witness else "open" if missing or vacuous else "established",
+            **({"vacuous":True} if vacuous else {}),
             "inputs": len(cases), "covered": len(cases) - len(missing), "children": children,
-            "firstOpenDependency": missing[0] if missing else None,
+            "firstOpenDependency": missing[0] if missing else "all registered fields were approved on all inputs" if vacuous else None,
             "witness": None if witness is None else witness["input"]}

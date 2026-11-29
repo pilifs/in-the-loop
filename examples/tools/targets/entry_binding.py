@@ -142,3 +142,37 @@ def qualify(checker, graphs, entries, *, measurements=None, resolve_inherited=Tr
                 record.update(defining, entry=entry, resolvedEntry=member, symbolicOwner=symbolic_owner)
                 record.pop("firstOpenDependency", None)
     return records
+
+
+def qualify_interfaces(checker, graphs, records, via_by_entry, views):
+    """A package-private receiver can be invoked through an accessible interface. Keep both bindings."""
+    needed = {s:{via for entry,via in via_by_entry.items() if
+                 records.get(s,{}).get(entry,{}).get("jvm",{}).get("status") == "java.lang.IllegalAccessException"}
+              for s in views}
+    if not any(needed.values()):
+        return {}
+    counts = {}
+    interfaces = qualify(checker,{s:graphs[s] for s in views},needed,measurements=counts)
+    for side,view in views.items():
+        for entry, via in via_by_entry.items():
+            iface = interfaces[side].get(via)
+            item = records[side].get(entry)
+            if not iface or iface["status"] != "bound" or not item or item["status"] == "bound":
+                continue
+            owner, name, desc = runtime_jar.parse_target(entry)
+            member = (runtime_jar.internal(owner),name,desc)
+            if member[0] not in view.winners or via not in entry_discovery.interface_routes(view,member):
+                continue
+            jvm, selected = item.get("jvm",{}),item.get("checker",{})
+            if jvm.get("status")!="java.lang.IllegalAccessException" or not selected.get("method",{}).get("declared"):
+                continue
+            provider = Path(unquote(urlsplit(jvm["codeSource"]).path))
+            if (selected.get("entry") != jvm.get("physicalEntry") or
+                class_binding.disagreement(owner,selected,provider,jvm.get("sha256")) or
+                provider != graphs[side][0][selected["index"]]):
+                continue
+            item.update(status="bound",invocationVia=iface,provider=str(provider),providerIndex=selected["index"],
+                        artifactSha256=graphs[side][1]["classpath"][selected["index"]]["sha256"],
+                        physicalEntry=jvm["physicalEntry"],classSha256=jvm["sha256"])
+            item.pop("firstOpenDependency",None)
+    return counts

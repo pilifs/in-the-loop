@@ -1,0 +1,276 @@
+{
+  "schema": "preservation-experiment/v1",
+  "identity": "319f339395e9f58aca44014058818c9355ec27ca4e35c73f2030235852f550fd",
+  "basis": {
+    "entry": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
+    "domain": {
+      "shape": "bounded delay",
+      "size": 8
+    },
+    "policy": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836",
+    "budget": 3,
+    "inputIdentities": "a0f009cf8b06775e10878ac88b9a6a55bfad635196c71be2ab484cff789fd059",
+    "columns": [
+      "input",
+      "return",
+      "within declared bounds"
+    ],
+    "source": "1f790ae4d1da46c4a1ba473620f982a8b9cb5d679a4d65f5de2da111b9b0cf0c",
+    "support": "85a6417df6abb433636df5024c225792e3ed4c0b0181a3f87eb3d2a3209c91b6",
+    "launchFlags": [
+      "-Xmx192m",
+      "-XX:-UsePerfData",
+      "-Duser.timezone=UTC",
+      "-Duser.language=en",
+      "-Duser.country=US"
+    ],
+    "jdks": {
+      "old": {
+        "release": {
+          "JAVA_VERSION": "17.0.21",
+          "JAVA_RUNTIME_VERSION": "17.0.21+9",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+          "OS_ARCH": "x86_64"
+        },
+        "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+      },
+      "new": {
+        "release": {
+          "JAVA_VERSION": "17.0.21",
+          "JAVA_RUNTIME_VERSION": "17.0.21+9",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+          "OS_ARCH": "x86_64"
+        },
+        "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+      }
+    },
+    "providers": {
+      "old": [
+        "0397f71b3cb3e58ef297cc064b4e34d1150faa1eacaee4af2ff171c93e6d8b64"
+      ],
+      "new": [
+        "861fd09056095ff091a3b172f0ec7c38b0663fd91ebfff7fadb7bcebdd9ec682"
+      ]
+    },
+    "reader": "0c946a944bf06a4925b0680bc162fc401c21e432835e26489e28541a240fa133",
+    "context": null,
+    "registration": "b8d1b681feb1b7e81a574c69877fe0e0d54b28afe9c57bdf6a080f4bfbd82c41"
+  },
+  "registration": {
+    "policy": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836",
+    "budget": 3,
+    "candidates": [
+      {
+        "id": "4a9c5a821c5bd070713bd311c12a29118b038c97081a79bcd4261b26d2829699",
+        "method": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
+        "observation": "exceptional post-state",
+        "oracle": "catch the escaping exception and inspect the same destination or receiver",
+        "publicEntries": [
+          "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J"
+        ],
+        "registeredEntries": [
+          "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J"
+        ],
+        "sites": {
+          "old": [
+            [
+              25,
+              "athrow"
+            ]
+          ],
+          "new": [
+            [
+              25,
+              "athrow"
+            ]
+          ]
+        },
+        "costRank": 2,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      },
+      {
+        "id": "1828f3d397c882b51d6d0ac7e16336aee96dc205c76021f6232866f3d8b5ce50",
+        "method": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
+        "observation": "boundary invariant",
+        "oracle": "compare the result with a separately registered bound or reference",
+        "publicEntries": [
+          "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J"
+        ],
+        "registeredEntries": [
+          "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J"
+        ],
+        "sites": {
+          "old": [
+            [
+              35,
+              "123"
+            ],
+            [
+              44,
+              "121"
+            ]
+          ],
+          "new": [
+            [
+              29,
+              "121"
+            ]
+          ]
+        },
+        "costRank": 6,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      },
+      {
+        "id": "2625eb7d69d768e2698b11e4f5b776ba4dfd2e5d4804f62f738d7ac581e79a09",
+        "method": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
+        "observation": "public linkage",
+        "oracle": "invoke the original public operation on both provider graphs",
+        "publicEntries": [
+          "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J"
+        ],
+        "registeredEntries": [
+          "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J"
+        ],
+        "sites": {
+          "old": [
+            [
+              22,
+              "java.lang.IllegalArgumentException#<init>(Ljava/lang/String;)V"
+            ]
+          ],
+          "new": [
+            [
+              22,
+              "java.lang.IllegalArgumentException#<init>(Ljava/lang/String;)V"
+            ],
+            [
+              30,
+              "java.lang.Math#min(JJ)J"
+            ]
+          ]
+        },
+        "costRank": 7,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      }
+    ],
+    "outsideRankedPublicPaths": []
+  },
+  "caller": {
+    "PreservationHistories.class": "830d49e630d0b5f7c29d2982acd9b714848bb6c93fa65be1b2ce7c240c607b27",
+    "PreservationProbe.class": "5aabd994833eba97caab067c246f30b984b9896908e552ed0023b8815c0a6b61"
+  },
+  "columns": [
+    "input",
+    "return",
+    "within declared bounds"
+  ],
+  "measurements": {
+    "old": {
+      "rows": [
+        [
+          0,
+          1,
+          true
+        ],
+        [
+          1,
+          2,
+          true
+        ],
+        [
+          30,
+          1073741824,
+          true
+        ],
+        [
+          31,
+          2147483648,
+          true
+        ],
+        [
+          32,
+          4294967296,
+          true
+        ],
+        [
+          62,
+          9223372036854775807,
+          true
+        ],
+        [
+          63,
+          9223372036854775807,
+          true
+        ],
+        [
+          64,
+          9223372036854775807,
+          true
+        ]
+      ],
+      "replayDigest": "7c674bf8d38ad0a602c70d6918c1391d38446a8eaa844503daf0841041cdc6a6",
+      "domainSize": 8,
+      "classSha256": "a38aac8a37dfa3aea19e8f58643c821865fe31df476ad8dd285207895b89dad6",
+      "providerSha256": "0397f71b3cb3e58ef297cc064b4e34d1150faa1eacaee4af2ff171c93e6d8b64"
+    },
+    "new": {
+      "rows": [
+        [
+          0,
+          1,
+          true
+        ],
+        [
+          1,
+          2,
+          true
+        ],
+        [
+          30,
+          1073741824,
+          true
+        ],
+        [
+          31,
+          2147483648,
+          true
+        ],
+        [
+          32,
+          4294967296,
+          true
+        ],
+        [
+          62,
+          4611686018427387904,
+          true
+        ],
+        [
+          63,
+          -9223372036854775808,
+          false
+        ],
+        [
+          64,
+          1,
+          true
+        ]
+      ],
+      "replayDigest": "5d3e2b4a12621c5214ea88455d55009cb455c6e0812799a463c9cd856785f7c3",
+      "domainSize": 8,
+      "classSha256": "b512e2ca31a0679eb708a040c06ee4bf868552a9d328cc0c0f767df1a9983360",
+      "providerSha256": "861fd09056095ff091a3b172f0ec7c38b0663fd91ebfff7fadb7bcebdd9ec682"
+    }
+  },
+  "sha256": "905a6ad89a7f250731a34d1486dc185824a6ddd1310c7b448265a9fc0f6fdddd",
+  "reuse": "executed",
+  "launches": 4
+}

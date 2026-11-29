@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "Review and implement `~/code/scripts/analysis/beyond-jbmc-java-change-verification-campaign.md`. The last few runs have gone quite well, so be aspirational with how you approach the work to maximize q",
   "client": {
@@ -12,34 +12,35 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-11-27T15:11:26.038Z",
-  "duration_seconds": 291635,
+  "ended": "2026-11-29T05:33:30.099Z",
+  "duration_seconds": 429759,
   "stats": {
-    "turns": 44,
-    "api_calls": 7471,
-    "tool_calls": 18346,
-    "tool_errors": 390,
-    "compactions": 32,
+    "turns": 46,
+    "api_calls": 7878,
+    "tool_calls": 19312,
+    "tool_errors": 412,
+    "compactions": 33,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 9877361,
-      "output_tokens": 4449219,
-      "cache_read_input_tokens": 2052598400,
+      "input_tokens": 10312311,
+      "output_tokens": 4674709,
+      "cache_read_input_tokens": 2155619840,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 10025,
-    "exec": 7073,
-    "apply_patch": 976,
+    "Bash": 10561,
+    "exec": 7472,
+    "apply_patch": 1001,
     "wait": 128,
-    "sleep": 98,
+    "sleep": 103,
     "send_message": 35,
-    "send_message_to_user_async": 7,
+    "send_message_to_user_async": 8,
     "request_user_input_async": 2,
     "spawn_agent": 2
   },
   "files_touched": [
+    "ARCHITECTURE.md",
     "examples/403-lucene-sorted-range/caller/PublicCaller.java",
     "examples/404-jts-endpoint-projection/caller/PublicCaller.java",
     "examples/405-roaring-subtype-union/caller/PublicCaller.java",
@@ -192,6 +193,8 @@
     "examples/tools/targets/observer_scalar.py",
     "examples/tools/targets/observer_state.py",
     "examples/tools/targets/observer_structures.py",
+    "examples/tools/targets/preservation_review.py",
+    "examples/tools/targets/preservation_scope.py",
     "examples/tools/targets/property_reads.py",
     "examples/tools/targets/public_comparison.py",
     "examples/tools/targets/public_histories.py",
@@ -207,6 +210,7 @@
     "examples/tools/targets/test_change_plan.py",
     "examples/tools/targets/test_observer_generation.py",
     "examples/tools/targets/test_observer_review.py",
+    "examples/tools/targets/test_preservation_review.py",
     "examples/tools/targets/test_recipes.py",
     "examples/tools/targets/upgrade_replay.py",
     "examples/tools/targets/workflow.py",
@@ -284,6 +288,7 @@
     "lib/benchmark/beyond-jbmc/wire_assurance.py",
     "lib/benchmark/beyond-jbmc/wire_campaign.py",
     "lib/benchmark/beyond-jbmc/zone_reuse.py",
+    "lib/benchmark/change-verification/README.md",
     "lib/benchmark/organic-composition/README.md",
     "lib/benchmark/organic-composition/collections-628/effort.json",
     "lib/benchmark/organic-composition/collections-755/effort.json",
@@ -379,6 +384,7 @@
     "llm-dlc/loops/in-the-loop-blind-caller-and-pr-verification-brief-results.md",
     "llm-dlc/loops/in-the-loop-generated-observers-and-callers-brief-results.md",
     "llm-dlc/loops/in-the-loop-jvm-startup-facts-brief-results.md",
+    "llm-dlc/loops/in-the-loop-preservation-and-unexamined-bytecode-brief-results.md",
     "llm-dlc/loops/organic-java-merged-pr-links-brief-results.md",
     "llm-dlc/loops/organic-java-merged-pr-links-l01-l20-brief-results.md",
     "llm-dlc/loops/organic-java-merged-pr-links-l01-l20-brief-setup.md",
@@ -393,6 +399,7 @@
     "llm-dlc/prove-plan.schema.json",
     "llm-dlc/runtime.md",
     "llm-dlc/tools/changes.py",
+    "llm-dlc/tools/single_run.py",
     "llm-dlc/tools/watch.py",
     "verification/beyond-jbmc/integer-codecs/RESULTS.md",
     "verification/beyond-jbmc/resource-postconditions/RESULTS.md",
@@ -462,6 +469,14 @@
     "verification/merged-pr-links/upstream/JacksonWrapping.java",
     "verification/merged-pr-links/upstream/README.md",
     "verification/merged-pr-links/upstream/recheck.py",
+    "verification/preservation/collect.py",
+    "verification/preservation/controls.py",
+    "verification/preservation/entrypoint.py",
+    "verification/preservation/inventory_control.py",
+    "verification/preservation/log4j_inventory.py",
+    "verification/preservation/proof_binding.py",
+    "verification/preservation/release.py",
+    "verification/preservation/watcher_check.py",
     "verification/product-behaviour/audit.py",
     "verification/product-behaviour/cases/J02/UpgradeProbe.java",
     "verification/product-behaviour/cases/J02/case.json",
@@ -1208,24 +1223,38 @@
     {
       "index": 32,
       "started": "2026-11-27T15:06:52.671Z",
-      "ended": "2026-11-27T15:11:26.038Z",
-      "turns": 1,
-      "api_calls": 10,
+      "ended": "2026-11-29T05:03:15.506Z",
+      "turns": 2,
+      "api_calls": 279,
       "usage": {
-        "input_tokens": 49759,
-        "output_tokens": 9694,
-        "cache_read_input_tokens": 532480,
+        "input_tokens": 308281,
+        "output_tokens": 175216,
+        "cache_read_input_tokens": 79339776,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 68708
+      "peak_context_tokens": 416938
+    },
+    {
+      "index": 33,
+      "started": "2026-11-29T05:03:15.514Z",
+      "ended": "2026-11-29T05:33:30.099Z",
+      "turns": 1,
+      "api_calls": 138,
+      "usage": {
+        "input_tokens": 176428,
+        "output_tokens": 59968,
+        "cache_read_input_tokens": 24214144,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 239698
     }
   ],
   "log": {
-    "sha256": "0fee745b16b862db2a9157683c482f8d57ba3514a93b7b778137bbe72cb102c6",
-    "bytes": 120117872,
-    "lines": 59029,
-    "gzip_bytes": 21858638,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/0fee745b16b862db2a9157683c482f8d57ba3514a93b7b778137bbe72cb102c6.jsonl.gz"
+    "sha256": "08ddd18ab51b232a7d4849b44c8d4b6d32be1d66e3e0229e424ec99d19178cf5",
+    "bytes": 126815340,
+    "lines": 62172,
+    "gzip_bytes": 23011753,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/08ddd18ab51b232a7d4849b44c8d4b6d32be1d66e3e0229e424ec99d19178cf5.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4428,6 +4457,78 @@
       "summary": "Record the verified Spring Boot S01–S50 results",
       "body": "Publish a 50-row review with all 150 predictions, the four refutations, four open public histories and the dependency limits. Attach the independently collected Maven results for both original revisions and the six isolated Gradle layer builds. On four actual Maven WARs the parent omitted both attributes and the merge selected the intended CycloneDX bytes even when the decoy was physically first. Audit the role counts, WAR contents, SHA-checked SQL and challenge-only third class.\n\nThe concluding jobs 20261127-143936-recheck-spring-boot-services-deployments, 20261127-145103-read-both-original-maven-wars-with-a-pin and 20261127-145111-isolate-the-third-class-in-the-gradle-bo all passed. Nine jobs passed across the campaign and the five superseded Maven preparation failures remain visible. The canonical queue has zero pending or running jobs. All nine selected suites passed again, all four updated examples passed validation with replay, and the campaign audit, both repaired bytecode guards, 14 independent job records, seven retained outputs, all 50 manifest schemas and 77 report links checked out.",
       "log_sha256": "ca1ad1aba69fde3fa05f8b7efb5bcffbb6cac474baa546f4a28cdc3929c34ecf"
+    },
+    {
+      "change_id": "nvztlmpowrzkuqttyyompkmvuskuqktw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show preservation and unexamined methods (verification pending)",
+      "body": "The change plan and ordinary watcher now project selected claims, additional findings, public entries, open framework obligations and changed method evidence. The saved Petclinic plan yields 4 of 17 routes and 61 open obligations. Wire keeps its passing reads beside the failing writes and the provider-order control. Log4j yields eight classes, six localized methods, four class uncertainties and 22 ranked entries. A four-method counting control leaves two unexamined even after a third return check is added.\n\nAll 68 affected suites passed. Jobs 20261129-035222-replay-retrofit-wire-preservation-on-the and 20261129-035222-read-durable-reservation-state-on-both-s rerun the original Wire deployments and the separate MySQL readbacks.",
+      "log_sha256": "6d0e1a45cc3a2a511385370ba46cd27186ec7e54f5f7c2eb7a49a4364632c9b1"
+    },
+    {
+      "change_id": "nxukupomntywxnmtyklmvmqlzltvzpus",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Generate and replay bounded preservation observations",
+      "body": "Rank additional observations from changed bytecode on admitted public paths. Generate a caller against the original classes, reuse its exact compiled bytes, check the loaded provider, and repeat each measurement in a fresh JVM. Retain raw fields separately from the prediction. Freeze the producer and record every first-pass result, including the two stops.\n\nAll 65 affected suites passed. Eight of ten initial exercises reached measurements, including both masked transfers. Return equality on all four Optional inputs hid three extra callbacks. The original 197 arrays produced zero, three and 21 differences across the three scopes, and both libGDX revisions failed the independent bounds invariant. The first-pass queue domain and the nested close control stopped before a conclusion.",
+      "log_sha256": "a7ae49f0d8b5182eceefbaf9ce364c72ce9eae8f422e0911857535fabc1bb38f"
+    },
+    {
+      "change_id": "myzotxzmkuzkvopzoyzxqryxwlozrwqv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Qualify preservation scopes and witnesses (verification pending)",
+      "body": "Bind original public interface calls through verified compiler bridges, preserve field-specific decisions alongside the original finding, compare an imported checker statement with its requested domain, and report changed methods separately from their observable checks. Ten masked historical exercises now measure 180 public histories with 52 original JVM launches, zero launches on warm reuse and no false finding on 14 named controls. Two initially blocked fixtures retain their first outcomes.\n\nAll 69 affected suites passed. The physical classpath control distinguishes two versus three effective methods after a JAR reordering. Real planted bodies yield two of four without an observable check, and an approved return still exposes a doubled callback. Original proof bytes, the scope importer, independent finite scorecard and cache controls passed locally. Jobs 20261129-041249-check-all-three-197-observables-with-nat, 20261129-041302-repeat-public-wire-conversions-through-q, 20261129-042341-independently-repeat-ten-generated-publi and 20261129-042341-run-exceptional-and-aliased-frame-counte repeat the checker routes, original deployments, controls and exceptional frame tests.",
+      "log_sha256": "1fe34d3fd2c332a28bb3a7f44880e91dbb92e6e25d23acab7fc311973b74a952"
+    },
+    {
+      "change_id": "mloqpokqxqswwuzykywozkkuoszymytz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Discover sibling checks from the public entry (verification pending)",
+      "body": "A return-only registration now suffices for the ordinary application planner to produce the Optional callback observer. The same obligations survive preview, both original executions and warm resume. Record the evaluated finite domains, earlier misses, remaining observations and independent contracts through the normal watcher. Field decisions retain the original finding and can select a finite input region. The proof importer checks the actual domain, witnesses and class identity.\n\nAll 80 affected suites passed, the release scorecard reconciled 180 histories and 14 clean controls, and 213 local links and anchors resolved across the review pages. Fresh jobs have already reproduced all six native and JBMC array verdicts, both Wire directions under six configurations, ten generated comparisons and the MySQL and exceptional-frame controls. Job 20261129-044357-check-preservation-discovery-and-live-wa exercises the final return-only path, full cold and warm comparisons, provenance and the live and final watcher in a fresh checkout.",
+      "log_sha256": "d7ec58b3a7ef773b717d1ef06c0b49ebeab6847df98d2f92206b009c1c0229f3"
+    },
+    {
+      "change_id": "nqpltwykytvnsmuqzqounvlulyqpwtkp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Select durable and attempted effects separately (verification pending)",
+      "body": "From the effective deployed classes, follow the inherited public allocator on the concrete MySQL receiver. Its changed transaction nominates a separate committed-row readback. Both shop edits nominate attempted sends, including call order, topic and payload. Freeze the nominations before opening the original evaluators and keep missing provider order out of the qualified method denominator.\n\nAll 66 affected suites passed. The bytecode nominated all three external comparisons before scoring, the shop controls reproduced in fresh processes, and the authentic database receipt distinguished 98 from 100 after the two failure histories. The earlier fresh-checkout release gate passed. Job 20261129-045105-select-external-readbacks-blind-then-rep repeats the full selection before launching the real sidecar and live recorders.",
+      "log_sha256": "ca9075c724b9407fb12e7251d939cbe3127c420095a74273705457f96c4dbb6a"
+    },
+    {
+      "change_id": "vonrtppmoulxmwurvqtowtnmtyozovwr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the independently verified preservation results",
+      "body": "Retain the original output of job 20261129-045105-select-external-readbacks-blind-then-rep. The live JDBC readbacks and the two recorded send histories match the separately frozen nominations and controls. Seven of eight jobs passed, including the replacement for the earlier Wire binding failure.\n\nVerified the immutable job definitions, eight collected receipts and the sizes and SHA-256 digests of twelve outputs at their collector revisions. The 180-history scorecard, normal watcher acceptance cases and architecture checks passed again. The changed-file selector found no additional suites for these four evidence and reporting files.",
+      "log_sha256": "be6c0521e1f98252fb7f84d5572abb254f7d22a86373383df9f714ac7c53b6a5"
+    },
+    {
+      "change_id": "wkpouvnnouxwpvslyuzkkzympzllxpxx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind reviewed field decisions to the original preservation evidence",
+      "body": "Opening a field decision now verifies the source plan, original deployments, admitted input identities and measured receipt. The review keeps the original claim IDs, cohorts, bytecode inventory and other claims. It adds a decision row only for a comparison the approval changed.\n\nOn the ordinary Optional planner, all three original callback witnesses remained visible. Approving input 0 left witnesses at 1 and 2 with the same one-method inventory and no new measurement JVMs. Missing or altered evidence blocked the decision. All 66 affected test files passed and the archived campaign reconciled 180 histories and 14 clean controls.",
+      "log_sha256": "bf8654f5a00ad461323c75235a56ff41a5804e9c68102d416082528b47b29218"
+    },
+    {
+      "change_id": "pukpnuvxszoqwluzkxtrszkrywwkmkzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show unchecked method bodies during verification (verification pending)",
+      "body": "The live planner freezes generated observations before the first original measurement. Its watcher links effective classes, resource changes, provider moves and shadowed definitions, shows the next missing readback and displays direct checker witnesses. New inventories count old and new instructions only in localized methods without a qualified observable. An unreadable shadow keeps its own diagnostic.\n\nOn the pinned Log4j releases JDK 21 javap independently counted 371 old and 393 new instructions across the six uncovered methods. The four-method control counted B and D once at seven old and eleven new instructions. During Optional replay both questions were pending before either had a verdict. All 69 affected test files passed. The 14 Markdown reports resolved 286 local links and anchors.\n\nJob 20261129-052436-verify-live-preservation-scope-and-resid repeats the ten historical exercises, scope controls, direct witness, ordinary live and final watcher, and independent Log4j disassembly in a fresh checkout.",
+      "log_sha256": "5a07a9eb9174dba20c130f903e6306514a9e808e017d8e050d46b413e7df4775"
+    },
+    {
+      "change_id": "xspouwswvyzqtqqszuonzqrkvkzqoquv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the independent live review and method-size checks",
+      "body": "The fresh-checkout job fulfilled its declaration at f08a8e6df42f. Its 40.3-second verification step reproduced ten historical cases over 180 histories, kept all 14 clean controls, and counted the six unchecked Log4j methods at 371 old and 393 new instructions. Missing measurement evidence reopened the method, and changing the saved field verdict blocked the decision.\n\nThe collector verified the immutable job definitions, result receipts, and all 13 output files by byte size and SHA-256. The campaign now records eight fulfilled jobs and the superseded first Wire failure. The repository test selector found no additional suites for these four evidence and collector files.",
+      "log_sha256": "08ddd18ab51b232a7d4849b44c8d4b6d32be1d66e3e0229e424ec99d19178cf5"
     }
   ],
   "logs": {
@@ -4467,17 +4568,17 @@
       "gzip_bytes": 6745137,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/0760133b10628372d290b03a1daaa0b749f58f38af0946808e5222db3919b99f.jsonl.gz"
     },
+    "08ddd18ab51b232a7d4849b44c8d4b6d32be1d66e3e0229e424ec99d19178cf5": {
+      "bytes": 126815340,
+      "lines": 62172,
+      "gzip_bytes": 23011753,
+      "url": null
+    },
     "0c13bd0cd746502aa8d68d6c9a680e0a4c01afcc631aab471a7cddf57bbd6d91": {
       "bytes": 115998704,
       "lines": 56958,
       "gzip_bytes": 21131842,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/0c13bd0cd746502aa8d68d6c9a680e0a4c01afcc631aab471a7cddf57bbd6d91.jsonl.gz"
-    },
-    "0fee745b16b862db2a9157683c482f8d57ba3514a93b7b778137bbe72cb102c6": {
-      "bytes": 120117872,
-      "lines": 59029,
-      "gzip_bytes": 21858638,
-      "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/0fee745b16b862db2a9157683c482f8d57ba3514a93b7b778137bbe72cb102c6.jsonl.gz"
     },
     "11a3d39f9071659253d9e0d890f6c5ccf0b02d0755f76e581e5a5ab0613caccf": {
       "bytes": 110041328,
@@ -4538,6 +4639,12 @@
       "lines": 45842,
       "gzip_bytes": 16859693,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/1fbe306f42fcc8a66153ee264865a9cbfd620213436c9d8f5378a10205deabc0.jsonl.gz"
+    },
+    "1fe34d3fd2c332a28bb3a7f44880e91dbb92e6e25d23acab7fc311973b74a952": {
+      "bytes": 123146606,
+      "lines": 60182,
+      "gzip_bytes": 22380945,
+      "url": null
     },
     "201140fc885374d35369111d30899b813f5d91e11935c8bc0cea822a1a3529e1": {
       "bytes": 78197334,
@@ -4875,6 +4982,12 @@
       "gzip_bytes": 18430211,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/5833b6c91596e7b85f8e2cd8ab90a1025b7d20b17d3213198ba31d02a9bf742c.jsonl.gz"
     },
+    "5a07a9eb9174dba20c130f903e6306514a9e808e017d8e050d46b413e7df4775": {
+      "bytes": 126543129,
+      "lines": 61929,
+      "gzip_bytes": 22972786,
+      "url": null
+    },
     "5a886e3a43be5d40944015de10b4e595505793250994e30e9f00d1631f46ce11": {
       "bytes": 109099880,
       "lines": 54014,
@@ -4940,6 +5053,12 @@
       "lines": 14194,
       "gzip_bytes": 4429665,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/6a30f77b02d19b3a8cff59ae96a281990dda9148ffc2f58418aeb65209aa0f8f.jsonl.gz"
+    },
+    "6d0e1a45cc3a2a511385370ba46cd27186ec7e54f5f7c2eb7a49a4364632c9b1": {
+      "bytes": 121490631,
+      "lines": 59372,
+      "gzip_bytes": 22143285,
+      "url": null
     },
     "6d128727333261a868d73d07573fba39801d82a3822472aaea1a0e3fd7e196d5": {
       "bytes": 93853815,
@@ -5217,6 +5336,12 @@
       "gzip_bytes": 20662246,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/a626aa186a674cd0a340b7eb70a14566c2c2381245339bbd0afd3bee7406674c.jsonl.gz"
     },
+    "a7ae49f0d8b5182eceefbaf9ce364c72ce9eae8f422e0911857535fabc1bb38f": {
+      "bytes": 122137284,
+      "lines": 59671,
+      "gzip_bytes": 22241909,
+      "url": null
+    },
     "acca976df5f1a5d28244790c46b91017d072bb22396a30d839d6563159e15fda": {
       "bytes": 67358050,
       "lines": 35440,
@@ -5301,6 +5426,18 @@
       "gzip_bytes": 18531885,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/bd7265a203eb649abb6fb5325fcf413de3e25105fc17f13eb0e32be924f10a1a.jsonl.gz"
     },
+    "be6c0521e1f98252fb7f84d5572abb254f7d22a86373383df9f714ac7c53b6a5": {
+      "bytes": 124269336,
+      "lines": 60980,
+      "gzip_bytes": 22529480,
+      "url": null
+    },
+    "bf8654f5a00ad461323c75235a56ff41a5804e9c68102d416082528b47b29218": {
+      "bytes": 125922111,
+      "lines": 61503,
+      "gzip_bytes": 22881731,
+      "url": null
+    },
     "bfb8ffb75873cc6968cc2fd0137f0c9f04a8877d8f707b8458ae26d2c6b16da5": {
       "bytes": 28337168,
       "lines": 15806,
@@ -5343,6 +5480,12 @@
       "gzip_bytes": 21720435,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/ca1ad1aba69fde3fa05f8b7efb5bcffbb6cac474baa546f4a28cdc3929c34ecf.jsonl.gz"
     },
+    "ca9075c724b9407fb12e7251d939cbe3127c420095a74273705457f96c4dbb6a": {
+      "bytes": 124190560,
+      "lines": 60887,
+      "gzip_bytes": 22519289,
+      "url": null
+    },
     "cae5cd96503ca6c481daffb1e8badc47df103c1ddee0c3ee89382d2309b795f8": {
       "bytes": 39537982,
       "lines": 21574,
@@ -5360,6 +5503,12 @@
       "lines": 43829,
       "gzip_bytes": 16087930,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/d5477a83b3cf942b2d87aa9f4acf88b2fb00cec8de44af0ea65da617588161b4.jsonl.gz"
+    },
+    "d7ec58b3a7ef773b717d1ef06c0b49ebeab6847df98d2f92206b009c1c0229f3": {
+      "bytes": 123891217,
+      "lines": 60647,
+      "gzip_bytes": 22482061,
+      "url": null
     },
     "d84f323750d9bd7f2c4e4551452b06c43d57d7fcd327d1cf37847b994b7da118": {
       "bytes": 98447113,
