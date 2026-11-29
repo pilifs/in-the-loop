@@ -1,0 +1,257 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261129-010000-s16-online-pin-released-s16-579b49a8",
+  "title": "Match released inputs for S16 of the setup s16-online",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 0.6s, peak 51.0 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (match) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/11/29/20261129-010000-s16-online-pin-released-s16-579b49a8.json",
+    "sha256": "c216e53d1d64894ac9679ccd4306fcd75d319c9eeedc1d0f2a386344fb736df8",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261129-010000-s16-online-pin-released-s16-579b49a8",
+      "title": "Match released inputs for S16 of the setup s16-online",
+      "description": "A released-input job of the setup request verification/setups/s16-online/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "s16-online"
+        ]
+      },
+      "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin",
+      "case": "S16",
+      "batch": {
+        "id": "s16-online-pin",
+        "row": "released-S16",
+        "work": "579b49a857c2a93fe3cbec4ec62d9dcfe06503284bd2ba1c0732cdd4e4d133c7"
+      },
+      "submitted": {
+        "by": "the agent of the door-online-follow-up run (llm-dlc/loops/in-the-loop-door-online-follow-up.md, case 2), following the /run-setup skill's steps",
+        "at": "2026-11-29T01:00:00+00:00"
+      },
+      "needs": [
+        {
+          "job": "20261129-010000-s16-online-pin-pin-9d6ac008"
+        }
+      ],
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "1G",
+        "duration": "5m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "match",
+          "phase": "prepare",
+          "run": "python3 jobs/setup.py released verification/setups/s16-online/request.json --case S16 --run --out verification/setups/s16-online/released-S16.json --inputs af50c264f9806b5245ac6776ee76c4bb62b061d197ade8f2da34f973b91d01a5"
+        }
+      ],
+      "outputs": [
+        "verification/setups/s16-online/released-S16.json"
+      ]
+    }
+  },
+  "sourceCommit": "a49bab3711b382ad79d000729f110e647981b74f",
+  "startedAt": "2026-11-29T02:15:20+00:00",
+  "finishedAt": "2026-11-29T02:15:29+00:00",
+  "wallSeconds": 9.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2892112,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 1610612736,
+    "timeoutSeconds": 1200.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 53460992,
+    "wallSeconds": 0.6,
+    "cpuSeconds": 0.2,
+    "memoryOfEstimate": 0.05,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "match",
+      "run": "python3 jobs/setup.py released verification/setups/s16-online/request.json --case S16 --run --out verification/setups/s16-online/released-S16.json --inputs af50c264f9806b5245ac6776ee76c4bb62b061d197ade8f2da34f973b91d01a5",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1200.0,
+      "cancelled": false,
+      "wallSeconds": 0.602,
+      "cpuSeconds": 0.21,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 53460992,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-match.log",
+        "lines": 1,
+        "bytes": 430,
+        "sha256": "0af5888b12ef54f1f4f1667e69db9086f1b1999d9200355764e931dc53d0a6fb",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "no-match: org.springframework.boot:spring-boot,spring-boot-autoconfigure,spring-boot-test,spring-boot-test-autoconfigure:2.0.0.M4 unreadable (0 of 11); org.springframework.boot:spring-boot,spring-boot-autoconfigure,spring-boot-test,spring-boot-test-autoconfigure:2.0.0.M3 partial (3 of 11); org.sprin"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "prepare",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/s16-online/released-S16.json",
+      "change": "added",
+      "bytes": 19505,
+      "sha256": "01e2ff28a0a21a4f5d612a862bd4f12e7f22a0601a3df7411b8b4863297b9f6a",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-11-29T02:15:41+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/setups/s16-online/released-S16.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "d1f5bcfd681b7588322541f4edb2f64fba158264a8d1a1b0d3655d83a61ff66c"
+  },
+  "attempt": {
+    "id": "20261129-010000-s16-online-pin-released-s16-579b49a8.001.05f0a8",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-010000-s16-online-pin-released-s16-579b49a8/001-05f0a8",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 9.0,
+  "declared": [
+    {
+      "path": "verification/setups/s16-online/released-S16.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261129-010000-s16-online-pin-released-s16-579b49a8.001.05f0a8"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "match",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 4520.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 9.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 9.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "prepare": 0.6
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261129T021529Z-7917971a71177cca",
+      "outputs": "20261129T021529Z-810189b11cf31241",
+      "diff": "20261129T021529Z-825985f54c69099b",
+      "workdir": "20261129T021535Z-283626b5d5d921b8"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-010000-s16-online-pin-released-s16-579b49a8/001-05f0a8/work"
+}
