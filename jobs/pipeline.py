@@ -2265,7 +2265,11 @@ def cmd_resolve(args):
     """Admit a resolution job for each readiness request that nothing answers: no ready receipt, no failed one, no
     job on its way. One job a key, however many jobs ask for it. With keys (or their first characters) and
     --again, resolve those once more, a failed one after its cause was put right. The jobs are written, not
-    committed: whoever keeps the queue commits them (the watcher), and that is the admission."""
+    committed: whoever keeps the queue commits them (the watcher), and that is the admission. Each row written names
+    the job's file and the operation's (`operation`), and the admission commits both: a job that asks may have been
+    committed in another workspace, and its operation only there, so the operation is written here from that commit,
+    and a resolution job committed without it runs on a tree that has no operation to resolve (it did, 2026-11-29:
+    `FileNotFoundError` in its first step)."""
     view, config = view_of(args), load_config(args)
     wanted = lambda r: (not args.keys or any(r["key"].startswith(k) for k in args.keys)) and (r["unanswered"] or (args.again and args.keys))
     written, skipped = [], []
@@ -2342,7 +2346,8 @@ def cmd_resolve(args):
         target = layout.new_job(ROOT, job["id"])
         if not args.dry_run:
             write_json(target, ordered({"$schema": schema_ref(target, "job.schema.json", True), **job}))
-        written.append({"key": key, "job": job["id"], "path": target.relative_to(ROOT).as_posix(), "wantedBy": request["wantedBy"]})
+        written.append({"key": key, "job": job["id"], "path": target.relative_to(ROOT).as_posix(),
+                        "operation": path.relative_to(ROOT).as_posix(), "wantedBy": request["wantedBy"]})
         uncommitted_resolvers[key] = written[-1]["path"]
     if args.json:
         print(json.dumps({"schema": "itl-job-resolve/v1", "written": written, "skipped": skipped}, indent=2))
@@ -2354,7 +2359,8 @@ def cmd_resolve(args):
     if not written and not skipped:
         print("no readiness request is unanswered")
     elif written:
-        print(f"Commit {JOBS} to admit " + ("it" if len(written) == 1 else "them") + ".")
+        print(f"Commit {JOBS} and " + " ".join(sorted({row['operation'] for row in written})) + " to admit " +
+              ("it" if len(written) == 1 else "them") + ": the resolution job runs on the tree of its commit, which has to hold its operation.")
     return 0
 
 

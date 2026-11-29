@@ -49,7 +49,11 @@ FAKE_PIPELINE = textwrap.dedent('''\
                 job = "20260101-000100-resolve-" + request["key"][:12]
                 Path("verification/jobs").mkdir(parents=True, exist_ok=True)
                 Path(f"verification/jobs/{job}.json").write_text("{}\\n")
-                written.append({"key": request["key"], "job": job, "wantedBy": request["wantedBy"]})
+                # As the pipeline does when the job that asks was committed on another line: the operation is written here.
+                operation = f"verification/readiness/{request['key']}.json"
+                Path(operation).parent.mkdir(parents=True, exist_ok=True)
+                Path(operation).write_text("{}\\n")
+                written.append({"key": request["key"], "job": job, "operation": operation, "wantedBy": request["wantedBy"]})
                 request["unanswered"], request["resolvers"] = False, [job]
         (state / "requests").write_text(json.dumps(asked))
         (state / "pending").write_text("".join(f"{row['job']} queued\\n" for row in written))
@@ -182,7 +186,9 @@ class KeepingTheQueue(test_landing.Fixture):
         job = "20260101-000100-resolve-" + key[:12]
         self.assertEqual((thing["kind"], thing["jobs"]), ("resolution", [job]))
         self.assertIn("Queue the resolution of 1 readiness request(s) (verification pending)", self.head("description"))
-        self.assertEqual(self.jj(self.root, "diff", "-r", "@-", "--name-only").split(), [f"verification/jobs/{job}.json"])
+        # The admission carries the operation with the job: the job runs on that commit's tree, and has to find it there.
+        self.assertEqual(sorted(self.jj(self.root, "diff", "-r", "@-", "--name-only").split()),
+                         [f"verification/jobs/{job}.json", f"verification/readiness/{key}.json"])
         # It is on its way now: the next look admits nothing more, and starts the runner for it.
         thing = queue_keeping.tend(self.run)
         self.assertEqual((thing["kind"], thing["jobs"]), ("verification", [job]))

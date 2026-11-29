@@ -483,7 +483,11 @@ claims about the released classes whose sources are the revision's changed files
 revision's build, its other modules or its tests. The evidence says how the files were chosen (`chosen`): by the
 revision's own diff, or by the request's own list, and then how many main source files the revision changed and
 which of them the list leaves out, which the record repeats under what may not be relied on. A candidate may be a
-release's several modules (`sources` as a list), and each file is then matched in whichever holds it. A JAR's
+release's several modules (`sources` as a list), and each file is then matched in whichever holds it. A file a
+candidate names by its address in a repository is fetched under the fetcher's rule (one queue, the allowed
+sources) and held to the `.sha1` beside it, as a door holds what it stages: one with none is `unverifiable` and
+never read, and one that is not what it says is `digest-mismatch`, which blocks the lock. A file on this machine
+is held to the `.sha1` beside it where there is one; each file's `verifiedBy` says which. A JAR's
 signature (`.asc` beside it) is checked as a revision's is: one that fails blocks the lock
 (`signature-failed`), and such a release is not used on anyone's judgment. Where no release holds the files, the
 job fails, the case is withheld, and the record says
@@ -515,7 +519,8 @@ identity.
 **What it does not do.** It starts no session, run or model call, so a run's agent may use it. It decides no
 readiness: a receipt does. It allows no source and approves no stand-in. It does not resolve a pull request on
 its host. It verifies no signature of a Maven artifact fetched through the door: the door verifies by the
-repository's checksum, and a `.asc` is checked only for a released input that names its JAR. A tool tree the
+repository's checksum, as a released-input job does each file it fetches, and a `.asc` is checked only for a
+released input that names its JAR. A tool tree the
 machine holds unpacked is pinned by its tree's digest, which is the distribution's only where the archive is held
 too and was compared.
 

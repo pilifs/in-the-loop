@@ -16,7 +16,7 @@
     "from": {"description": "The jobs whose outputs the lock was composed from: the pin job, and each released-input job.", "type": "array",
              "items": {"type": "object", "required": ["row", "job"], "properties": {"row": {"type": "string"}, "job": {"type": "string"}, "status": {"type": ["string", "null"]},
                        "sha256": {"description": "The digest of the output the lock was composed from: the one the job's own result recorded.", "$ref": "#/$defs/sha256"},
-                       "matched": {"description": "A released-input job's finding: `matched`, `no-match`, or `signature-failed`, which blocks the lock.", "type": "string"},
+                       "matched": {"description": "A released-input job's finding: `matched`, `no-match`, or `signature-failed` or `digest-mismatch` (a file not what its repository's checksum says), which block the lock.", "type": "string"},
                        "chosen": {"$ref": "#/$defs/chosen"},
                        "candidates": {"description": "Each candidate release with its state (`matched`, `partial`, `no-match`, `unreadable`, `no-jar`, `signature-failed`) and how many of the files it holds.", "type": "array",
                                       "items": {"type": "object", "required": ["coordinates", "matched", "of"]}}}}},
@@ -62,8 +62,8 @@
           "unpacked": {"description": "The unpacked distribution a task reads (the request's `tree`), by its tree's digest, and whether it was compared with the pinned archive: `comparedWithArchive` is true when this machine holds the archive (the request's `path`), it has the pinned digest and it unpacks to the same tree, and false with `why` when no archive was held to compare with.",
                        "type": "object", "properties": {"comparedWithArchive": {"type": "boolean"}, "why": {"type": "string"}}}}}},
         {"if": {"properties": {"kind": {"const": "released-input"}}}, "then": {"required": ["case", "coordinates", "sources", "jars", "evidence", "supports", "doesNotSupport"], "properties": {
-          "sources": {"description": "The sources artifacts of the release that were read, each with its digest.", "type": "array", "minItems": 1, "items": {"type": "object", "required": ["path", "sha256"]}},
-          "jars": {"description": "The released JARs, each with its digest and the state of the signature beside it (`.asc`). A release with no JAR here is no released input (`no-jar`), and one whose signature fails blocks the lock.", "type": "array", "minItems": 1,
+          "sources": {"description": "The sources artifacts of the release that were read, each with its digest and what vouched for its bytes (`verifiedBy`: the repository's own SHA-1 for a fetched file, the `.sha1` beside a file on this machine, or nothing).", "type": "array", "minItems": 1, "items": {"type": "object", "required": ["path", "sha256"]}},
+          "jars": {"description": "The released JARs, each with its digest, what vouched for its bytes (`verifiedBy`, as for its sources) and the state of the signature beside it (`.asc`). A release with no JAR here is no released input (`no-jar`), and one whose signature fails blocks the lock.", "type": "array", "minItems": 1,
                    "items": {"type": "object", "required": ["path", "sha256", "signature"], "properties": {"signature": {"$ref": "#/$defs/signature"}}}},
           "evidence": {"description": "The match: the revision, how the files were chosen, how many of them the release's sources artifacts hold byte for byte (by git blob id), and each file with its blob and the artifact that holds it (a file the revision deleted has `absentAtRevision`, and matches when no artifact holds it).",
                        "type": "object", "required": ["revision", "matched", "of", "files", "chosen"], "properties": {"chosen": {"$ref": "#/$defs/chosen"}, "how": {"type": "string"}}}}}}
