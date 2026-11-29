@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-11-29T03:36:52.122Z",
-  "duration_seconds": 1159765,
+  "ended": "2026-11-29T03:44:44.113Z",
+  "duration_seconds": 1160237,
   "stats": {
-    "turns": 1992,
-    "api_calls": 8386,
-    "tool_calls": 7315,
+    "turns": 1995,
+    "api_calls": 8395,
+    "tool_calls": 7322,
     "tool_errors": 77,
     "compactions": 19,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 20914,
-      "output_tokens": 3326397,
-      "cache_read_input_tokens": 2651903841,
-      "cache_creation_input_tokens": 10939013
+      "input_tokens": 20938,
+      "output_tokens": 3329130,
+      "cache_read_input_tokens": 2656288482,
+      "cache_creation_input_tokens": 10947217
     }
   },
   "tools": {
-    "Bash": 7009,
+    "Bash": 7016,
     "SendMessage": 142,
     "Edit": 44,
     "ToolSearch": 28,
@@ -354,24 +354,24 @@
     {
       "index": 19,
       "started": "2026-11-27T20:35:39.144Z",
-      "ended": "2026-11-29T03:36:52.122Z",
-      "turns": 121,
-      "api_calls": 580,
+      "ended": "2026-11-29T03:44:44.113Z",
+      "turns": 124,
+      "api_calls": 589,
       "usage": {
-        "input_tokens": 1440,
-        "output_tokens": 173334,
-        "cache_read_input_tokens": 157889828,
-        "cache_creation_input_tokens": 749879
+        "input_tokens": 1464,
+        "output_tokens": 176067,
+        "cache_read_input_tokens": 162274469,
+        "cache_creation_input_tokens": 758083
       },
-      "peak_context_tokens": 483709
+      "peak_context_tokens": 491913
     }
   ],
   "log": {
-    "sha256": "75ecb5f019e78cd0cea418f2db0bbc7f62a54779fb084a7add62260a5decd0e2",
-    "bytes": 124974959,
-    "lines": 73922,
-    "gzip_bytes": 19120104,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/75ecb5f019e78cd0cea418f2db0bbc7f62a54779fb084a7add62260a5decd0e2.jsonl.gz"
+    "sha256": "847da6880fec00b6b276f7dc33d6887af11ca6789ed75c95c8b36b6bd5c98a0d",
+    "bytes": 125126573,
+    "lines": 74003,
+    "gzip_bytes": 19146023,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/847da6880fec00b6b276f7dc33d6887af11ca6789ed75c95c8b36b6bd5c98a0d.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -19072,6 +19072,14 @@
       "log_sha256": "d8b78c59f72fcf261fe18989969a2aed0b9e9e78f2e38787aabf407671a67e48"
     },
     {
+      "change_id": "mnxwsmqxxqqsusmnontmoynnmozoxxpk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give preservation's landed-test tasks jobs that hold each side to its own tests, and declare 538's third failing name (verification pending)",
+      "body": "The second resolutions of preservation-bytecode made 539, 551, 451 and 457 ready at tests-run (receipts d9150ed9847a, 99db8b010dd5, 23afc523d7cd, c6e240858b70: 66, 10, 12 and 24 tests from JUnit XML reports, the named failures alone failing on the parent). Their task jobs still failed, because the job setup.py writes by default gives each step the task's whole test promise, so the fix step alone was held to both sides' total and to the parent's failures, and it looked for reports at the root of the checkout rather than in the task's output folder. Each task now has a consumer (a request key that is not part of the operation, so the four receipts stand) with each side held to half the task's minimum, the named failures on the parent alone, the reports read in the task's output folder, and the parent run even when the fix fails.\n\n538's second resolution (8f5a7287f6fa) ran both sides offline, 241,388 tests with the fix side clean, and was withheld as tests-not-as-declared. It failed the same 15 tests on the parent as the R01 setup did, but three are the updateValue assertion under the name unit-tests-java8 gives it (MutableMapIterable_updateValue), which the declared names did not match. Declaring it gives 538 a new operation, ce4c8ba9c42e, which the queue resolves as a new one. Both decisions are recorded with setup.py judge, and setup.py record --into rewrote the setup page's record: 5 asked, 4 ready, 1 (538) not resolved yet. setup.py check passes on the request, and setup.py tasks left the other four keys unchanged.",
+      "log_sha256": "75ecb5f019e78cd0cea418f2db0bbc7f62a54779fb084a7add62260a5decd0e2"
+    },
+    {
       "change_id": "ynltzkprpwsktzywwryqxtrutvlzmwro",
       "commit_id": null,
       "immutable": false,
@@ -19152,20 +19160,20 @@
       "log_sha256": "75ecb5f019e78cd0cea418f2db0bbc7f62a54779fb084a7add62260a5decd0e2"
     },
     {
-      "change_id": "mnxwsmqxxqqsusmnontmoynnmozoxxpk",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Give preservation's landed-test tasks jobs that hold each side to its own tests, and declare 538's third failing name (verification pending)",
-      "body": "The second resolutions of preservation-bytecode made 539, 551, 451 and 457 ready at tests-run (receipts d9150ed9847a, 99db8b010dd5, 23afc523d7cd, c6e240858b70: 66, 10, 12 and 24 tests from JUnit XML reports, the named failures alone failing on the parent). Their task jobs still failed, because the job setup.py writes by default gives each step the task's whole test promise, so the fix step alone was held to both sides' total and to the parent's failures, and it looked for reports at the root of the checkout rather than in the task's output folder. Each task now has a consumer (a request key that is not part of the operation, so the four receipts stand) with each side held to half the task's minimum, the named failures on the parent alone, the reports read in the task's output folder, and the parent run even when the fix fails.\n\n538's second resolution (8f5a7287f6fa) ran both sides offline, 241,388 tests with the fix side clean, and was withheld as tests-not-as-declared. It failed the same 15 tests on the parent as the R01 setup did, but three are the updateValue assertion under the name unit-tests-java8 gives it (MutableMapIterable_updateValue), which the declared names did not match. Declaring it gives 538 a new operation, ce4c8ba9c42e, which the queue resolves as a new one. Both decisions are recorded with setup.py judge, and setup.py record --into rewrote the setup page's record: 5 asked, 4 ready, 1 (538) not resolved yet. setup.py check passes on the request, and setup.py tasks left the other four keys unchanged.",
-      "log_sha256": "75ecb5f019e78cd0cea418f2db0bbc7f62a54779fb084a7add62260a5decd0e2"
-    },
-    {
       "change_id": "rmtmqqztmtwkyyqsrvknyzozvyynlsxz",
       "commit_id": null,
       "immutable": false,
       "summary": "Merge the single-agent run preservation-and-unexamined-bytecode-setup into the line",
       "body": "The single-agent run preservation-and-unexamined-bytecode-setup (session f4c83eba-3d3a-4a51-b783-084ed5b7e703) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "75ecb5f019e78cd0cea418f2db0bbc7f62a54779fb084a7add62260a5decd0e2"
+    },
+    {
+      "change_id": "rwonkxvrpstmlwsqmvmyruzzrkltsmzu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's decisions on preservation-and-unexamined-bytecode-setup",
+      "body": "The watcher's verdicts on the single-agent run preservation-and-unexamined-bytecode-setup (llm-dlc/decisions/single-preservation-and-unexamined-bytecode-setup.jsonl), committed before the run lands, with the brief queue's log.",
+      "log_sha256": "847da6880fec00b6b276f7dc33d6887af11ca6789ed75c95c8b36b6bd5c98a0d"
     }
   ],
   "logs": {
@@ -22869,6 +22877,12 @@
       "bytes": 124257481,
       "lines": 73440,
       "gzip_bytes": 19025857,
+      "url": null
+    },
+    "847da6880fec00b6b276f7dc33d6887af11ca6789ed75c95c8b36b6bd5c98a0d": {
+      "bytes": 125126573,
+      "lines": 74003,
+      "gzip_bytes": 19146023,
       "url": null
     },
     "8481d8912521b7e2d2d92138ef19bfb0b655c666c3b6556fbcd002c65d3f6896": {
