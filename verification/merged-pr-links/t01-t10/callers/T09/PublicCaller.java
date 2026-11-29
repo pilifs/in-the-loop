@@ -1,13 +1,11 @@
 package campaign;
 
-import java.util.Collections;
 import java.util.ArrayList;
 import java.util.List;
 import java.math.BigInteger;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicLong;
 import jakarta.jms.Connection;
 import jakarta.jms.ConnectionFactory;
 import jakarta.jms.ConnectionMetaData;
@@ -15,7 +13,7 @@ import jakarta.jms.JMSException;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.spi.ILoggingEvent;
-import ch.qos.logback.core.read.ListAppender;
+import ch.qos.logback.core.AppenderBase;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.convert.DurationStyle;
@@ -26,6 +24,22 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import static org.mockito.Mockito.*;
 
 public class PublicCaller {
+    record Event(String name, long time, String thread) {}
+
+    static class Timeline {
+        private final List<Event> events = new ArrayList<>();
+
+        synchronized void add(String name) {
+            events.add(new Event(name, System.nanoTime(), Thread.currentThread().getName()));
+        }
+
+        synchronized List<Event> snapshot() { return List.copyOf(events); }
+    }
+
+    static boolean providerEvent(Event e) {
+        return !e.name().equals("timeout-warning") && !e.name().equals("health-returned");
+    }
+
     public static void observe(int id) throws Exception {
         var factory = mock(ConnectionFactory.class);
         var connection = mock(Connection.class);
@@ -34,35 +48,33 @@ public class PublicCaller {
         var secondClose = new CountDownLatch(1);
         var closeCount = new AtomicInteger();
         var connections = new AtomicInteger();
-        var entered = new AtomicLong();
-        var resolvedMs = new AtomicLong();
-        List<String> order = Collections.synchronizedList(new ArrayList<>());
-        List<String> closeThreads = Collections.synchronizedList(new ArrayList<>());
+        var timeline = new Timeline();
         when(factory.createConnection()).thenAnswer(i -> { connections.incrementAndGet(); return connection; });
-        when(connection.getMetaData()).thenAnswer(i -> { order.add("metadata"); return metadata; });
+        when(connection.getMetaData()).thenAnswer(i -> { timeline.add("metadata"); return metadata; });
         when(metadata.getJMSProviderName()).thenReturn("probe");
         doAnswer(i -> {
-            order.add("start");
-            entered.set(System.nanoTime());
+            timeline.add("start");
             if (id == 5) throw new JMSException("early");
             if (id != 2 && closed.await(1000, TimeUnit.MILLISECONDS)) {
-                resolvedMs.set(TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - entered.get()));
-                order.add("start-threw");
+                timeline.add("start-threw");
                 throw new JMSException("Connection closed");
             }
-            resolvedMs.set(TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - entered.get()));
-            order.add("ready");
+            timeline.add("ready");
             return null;
         }).when(connection).start();
         doAnswer(i -> {
-            order.add("close");
-            closeThreads.add(Thread.currentThread().getName());
+            timeline.add("close");
             if (closeCount.incrementAndGet() == 2) secondClose.countDown();
             closed.countDown();
             return null;
         }).when(connection).close();
         Logger log = (Logger) LoggerFactory.getLogger(JmsHealthIndicator.class);
-        var warnings = new ListAppender<ILoggingEvent>();
+        var warnings = new AppenderBase<ILoggingEvent>() {
+            @Override protected void append(ILoggingEvent e) {
+                if (e.getLevel() == Level.WARN && e.getFormattedMessage().startsWith("Connection failed to start within"))
+                    timeline.add("timeout-warning");
+            }
+        };
         warnings.start();
         log.addAppender(warnings);
         try {
@@ -93,21 +105,35 @@ public class PublicCaller {
                     return;
                 }
                 var health = ctx.getBean(JmsHealthIndicator.class).health();
+                timeline.add("health-returned");
                 Evidence.field("status", health.getStatus().getCode());
                 Evidence.field("provider", health.getDetails().get("provider"));
                 String error = String.valueOf(health.getDetails().get("error"));
                 Evidence.field("error", error);
                 if (id == 5) {
                     Evidence.field("earlyError", error.contains("early"));
-                    Evidence.field("initialClose", closeCount.get());
                     secondClose.await(7, TimeUnit.SECONDS);
-                    Evidence.field("totalClose", closeCount.get());
-                    Evidence.field("laterCloseOnWatchdog", closeThreads.size() > 1 && "jms-health-indicator".equals(closeThreads.get(1)));
-                    Evidence.field("timeoutWarnings", warnings.list.stream().filter(e -> e.getLevel() == Level.WARN
-                            && e.getFormattedMessage().startsWith("Connection failed to start within")).count());
+                }
+                var events = timeline.snapshot();
+                long start = events.stream().filter(e -> e.name().equals("start")).findFirst().orElseThrow().time();
+                Evidence.field("eventCount", events.size());
+                for (int i = 0; i < events.size(); i++) {
+                    var event = events.get(i);
+                    Evidence.field("event." + i, event.name() + "\t" + (event.time() - start) + "\t" + event.thread());
+                }
+                var order = events.stream().filter(PublicCaller::providerEvent).map(Event::name).toList();
+                if (id == 5) {
+                    var closes = events.stream().filter(e -> e.name().equals("close")).toList();
+                    Evidence.field("initialClose", events.stream().takeWhile(e -> !e.name().equals("health-returned"))
+                            .filter(e -> e.name().equals("close")).count());
+                    Evidence.field("totalClose", closes.size());
+                    Evidence.field("laterCloseOnWatchdog", closes.size() > 1 && "jms-health-indicator".equals(closes.get(1).thread()));
+                    Evidence.field("timeoutWarnings", events.stream().filter(e -> e.name().equals("timeout-warning")).count());
                 }
                 else {
-                    long ms = resolvedMs.get();
+                    long end = events.stream().filter(e -> e.name().equals("ready") || e.name().equals("start-threw"))
+                            .findFirst().orElseThrow().time();
+                    long ms = TimeUnit.NANOSECONDS.toMillis(end - start);
                     // A scheduling overrun makes this sample inconclusive on either pin.
                     if (id == 2 ? ms >= 90 : order.contains("start-threw") ? ms < 25 || ms > 750 : ms < 900 || ms > 3000)
                         throw new IllegalStateException("Invalid start schedule at " + ms + "ms");

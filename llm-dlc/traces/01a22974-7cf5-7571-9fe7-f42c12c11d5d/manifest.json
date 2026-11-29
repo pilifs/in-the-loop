@@ -1,0 +1,76 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a22974-7cf5-7571-9fe7-f42c12c11d5d",
+  "status": "open",
+  "title": null,
+  "first_prompt": null,
+  "client": {
+    "tool": "codex",
+    "version": "0.172.0"
+  },
+  "models": [],
+  "started": "2026-11-29T22:37:09.774Z",
+  "ended": "2026-11-29T22:37:09.780Z",
+  "duration_seconds": 0,
+  "stats": {
+    "turns": 0,
+    "api_calls": 0,
+    "tool_calls": 0,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 0,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {},
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-11-29T22:37:09.774Z",
+      "ended": "2026-11-29T22:37:09.780Z",
+      "turns": 0,
+      "api_calls": 0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 0
+    }
+  ],
+  "log": {
+    "sha256": "099bbeec45eef5895002273f56af0c29eeb83a12c78e38379721aaa6f24b3fad",
+    "bytes": 22206,
+    "lines": 3,
+    "gzip_bytes": 7531,
+    "path": "llm-dlc/traces/01a22974-7cf5-7571-9fe7-f42c12c11d5d/logs/099bbeec45eef5895002273f56af0c29eeb83a12c78e38379721aaa6f24b3fad.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "xzmqmovloppyntwtytpzpwkywuwuovnt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Time JMS warnings and connection closes (verification pending)",
+      "body": "The prior run timed the return or exception from Connection.start(). Capture the instant and thread of each close, timeout warning, metadata read and health return on a shared monotonic clock. This lets a reader distinguish the 100 ms deadline from the one-second provider delay and locate the second close after an early failure. Keep the six original predictions and the configuration-only scope of the oversized duration.\n\nAll 46 tests across the five affected suites passed. The JDK parsed the revised caller. The manifest selected only T09 and emitted job 20261129-214500-boot-t-public-t09-878376f3 to compare both original deployments offline.",
+      "log_sha256": "099bbeec45eef5895002273f56af0c29eeb83a12c78e38379721aaa6f24b3fad"
+    }
+  ],
+  "logs": {
+    "099bbeec45eef5895002273f56af0c29eeb83a12c78e38379721aaa6f24b3fad": {
+      "bytes": 22206,
+      "lines": 3,
+      "gzip_bytes": 7531,
+      "url": null
+    }
+  },
+  "redaction_policy": 8,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}
