@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261129-011510-read-s48-s-upstream-maven-plugin-wars-on",
+  "title": "Read S48's upstream Maven plugin WARs on a bundle whose closure came from Maven Central",
+  "description": "Case 1 of the door-online run (llm-dlc/loops/in-the-loop-door-online-follow-up.md): the consumer of S48's operation whose door asks this machine's mirror and then Maven Central. It waits for the resolution, reads the upstream Maven plugin's WARs on both pins with no network on the bundle, and compares its readbacks with the committed ones.",
+  "purpose": "test",
+  "case": "S48",
+  "submitted": {
+    "at": "2026-11-29T01:15:10+00:00",
+    "session": "faa70e82-49e6-4950-bacf-afb041c47c7a",
+    "run": "single-in-the-loop-door-online-follow-up"
+  },
+  "needs": [
+    {
+      "readiness": "48822672963fc61eaf40fd1835b0642e4e4238f1d796bb5c1d8ca6d2e3d24066"
+    }
+  ],
+  "resources": {
+    "cpus": 6.0,
+    "memory": "6G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "parent",
+      "run": "mkdir -p tmp verification/merged-pr-links/s01-s50/door-online/readbacks && TMPDIR=\"$PWD/tmp\" python3 verification/merged-pr-links/s01-s50/maven-war/replay.py parent --output verification/merged-pr-links/s01-s50/door-online/readbacks/parent.json",
+      "cwd": ".",
+      "phase": "test"
+    },
+    {
+      "name": "fix",
+      "run": "mkdir -p tmp verification/merged-pr-links/s01-s50/door-online/readbacks && TMPDIR=\"$PWD/tmp\" python3 verification/merged-pr-links/s01-s50/maven-war/replay.py fix --output verification/merged-pr-links/s01-s50/door-online/readbacks/fix.json",
+      "cwd": ".",
+      "phase": "test"
+    },
+    {
+      "name": "compare",
+      "run": "python3 verification/merged-pr-links/s01-s50/door-online/check.py readbacks verification/merged-pr-links/s01-s50/door-online/readbacks",
+      "cwd": ".",
+      "phase": "test"
+    }
+  ],
+  "outputs": [
+    "verification/merged-pr-links/s01-s50/door-online/readbacks/parent.json",
+    "verification/merged-pr-links/s01-s50/door-online/readbacks/fix.json"
+  ]
+}

@@ -10,8 +10,8 @@ request of this run left the machine, and nothing of the run is submitted until 
 
 | Step | State | What is in the repository |
 |---|---|---|
-| 1. The two requests and the forecast | **written, waiting for the watcher's approval** | Case 1's two operations, case 2's setup request and its manifest (not submitted), the forecast as data ([`forecast.json`](../../verification/merged-pr-links/s01-s50/door-online/forecast.json)), the checker that holds a receipt to it ([`check.py`](../../verification/merged-pr-links/s01-s50/door-online/check.py)), and this page. One change to the product, so that case 2 is held to the brief's own stop rule (see *What changed before the run*) |
-| 2. Case 1: S48's closure from Maven Central | not started | |
+| 1. The two requests and the forecast | **approved** by the watcher, 2026-11-29 01:25 UTC (below) | Case 1's two operations, case 2's setup request and its manifest (not submitted), the forecast as data ([`forecast.json`](../../verification/merged-pr-links/s01-s50/door-online/forecast.json)), the checker that holds a receipt to it ([`check.py`](../../verification/merged-pr-links/s01-s50/door-online/check.py)), and this page. One change to the product, so that case 2 is held to the brief's own stop rule (see *What changed before the run*) |
+| 2. Case 1: S48's closure from Maven Central | **submitted**: its consumer waits for its resolution, which the keeper admits | consumer job `20261129-011510-read-s48-s-upstream-maven-plugin-wars-on`; the operation's record `verification/readiness/48822672963f….json` |
 | 3. Case 2: S16's released inputs from M4 | not started | |
 | 4. The setup-as-a-tool page, VF-076, and what the forecast did not say | not started | |
 
