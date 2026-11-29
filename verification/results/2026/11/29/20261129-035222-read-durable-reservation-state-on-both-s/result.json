@@ -1,0 +1,241 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261129-035222-read-durable-reservation-state-on-both-s",
+  "title": "Read durable reservation state on both Spring MySQL deployments",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 3m27s, peak 262.0 MiB (estimated 40.0s, 1.0 GiB)",
+  "attention": [
+    "step 1 (Recompile the identical original caller and repeat all six database histories) ran past its 3m00s timeout while still working and was left to finish, in 3m27s: the estimate is far off",
+    "took 3m27s, 5.18× the estimate"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/11/29/20261129-035222-read-durable-reservation-state-on-both-s.json",
+    "sha256": "6eff2baf8140eabaab505bd13cc821b286f9b5d39cbffc9f33f639902679adc0",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261129-035222-read-durable-reservation-state-on-both-s",
+      "title": "Read durable reservation state on both Spring MySQL deployments",
+      "description": "Replay the original Spring JDBC ID reservations on a fresh digest-pinned MySQL sidecar. Compare original public failures, subsequent allocations and durable rows from another physical connection on each revision against the registered histories.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "target:replay"
+        ]
+      },
+      "expected": "Six stored histories agree with independent durable row observations, including 98 after rollback and 100 after commit with failed restoration.",
+      "submitted": {
+        "at": "2026-11-29T03:52:22+00:00",
+        "session": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+        "run": "single-preservation-and-unexamined-bytecode"
+      },
+      "requires": [
+        "docker",
+        "javac",
+        "java"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "1G",
+        "duration": "40s",
+        "timeout": "3m"
+      },
+      "steps": [
+        {
+          "name": "Recompile the identical original caller and repeat all six database histories",
+          "run": "python3 examples/tools/validate_example.py --replay 457",
+          "cwd": "."
+        }
+      ]
+    }
+  },
+  "sourceCommit": "36295292c3851b213000320359cf837ca52853fa",
+  "startedAt": "2026-11-29T03:59:05+00:00",
+  "finishedAt": "2026-11-29T04:02:43+00:00",
+  "wallSeconds": 218.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3777935,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 1610612736,
+    "timeoutSeconds": 180.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 40.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 274722816,
+    "wallSeconds": 207.2,
+    "cpuSeconds": 214.7,
+    "memoryOfEstimate": 0.26,
+    "durationOfEstimate": 5.18
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Recompile the identical original caller and repeat all six database histories",
+      "run": "python3 examples/tools/validate_example.py --replay 457",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": true,
+      "timeoutSeconds": 180.0,
+      "cancelled": false,
+      "wallSeconds": 207.157,
+      "cpuSeconds": 214.674,
+      "cpuThrottledSeconds": 1.262,
+      "peakMemoryBytes": 274722816,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-recompile-the-identical-origin.log",
+        "lines": 10,
+        "bytes": 822,
+        "sha256": "aff68078fe5e8b9c9933606965850ce5c29888575f2f118a7404f145d5e5d71b",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "ok   457 form: unknown",
+        "ok   457 plans: 3 public questions",
+        "ok   457 public comparison on both JVM deployments: 14 s; pins fix spring-projects/spring-framework#37322.2 {'return': 'initial=98/[] first=none afterFirst=98/[] steps=[99:inserted:100/[99], 100:inserted:100/[99, 100], 101:inserted:102/[99, 100, 101]] reservations=[100, 102] fault=none'}",
+        "pins fix spring-projects/spring-framework#37322.3 {'return': 'initial=98/[] first=DataAccessResourceFailureException afterFirst=100/[] steps=[101:inserted:102/[101], 102:inserted:102/[101, 102], 103:inserted:104/[101, 102, 103]] reservations=[100, 102, 104] fault=restore'}",
+        "ok   router: examples/index.json and examples/README.md regenerated",
+        "ok   test_packets.py: 1 s",
+        "ok   test_acceptance.py: 148 s",
+        "ok   test_targets_contract.py: 18 s",
+        "ok   test_gap_inventory.py: 17 s",
+        "passed"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [],
+  "collected": {
+    "at": "2026-11-29T04:03:50+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "ee75232a82a6677f49d135d2177d1d7fdb6fac021ff035a95b38f6d5d2e5f3dd"
+  },
+  "attempt": {
+    "id": "20261129-035222-read-durable-reservation-state-on-both-s.001.e42c80",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-035222-read-durable-reservation-state-on-both-s/001-e42c80",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 10.6,
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 403.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 218.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 10.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 207.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 214.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 207.2
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261129T040243Z-840974efcef08774"
+    }
+  }
+}
