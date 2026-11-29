@@ -1,0 +1,149 @@
+{
+  "view": {
+    "env": "PRESERVATION_BASE"
+  },
+  "layout": {
+    "maven": "m2"
+  },
+  "rounds": 6,
+  "base": {
+    "path": "~/.cache/in-the-loop/merged-pr-links-r01-r50",
+    "without": [
+      "artifacts",
+      "build",
+      "dl",
+      "gnupg-A",
+      "gnupg-B",
+      "gnupg-C",
+      "gnupg-D",
+      "gradle-home",
+      "keys",
+      "keys-A",
+      "keys-B",
+      "keys-C",
+      "keys-D",
+      "logs",
+      "notes",
+      "releases",
+      "resolve",
+      "scripts",
+      "slices",
+      "tmp",
+      "upstream",
+      "worktrees",
+      "m2/org/apache/commons/commons-collections4"
+    ],
+    "why": "The R01-R50 campaign's cache: its Maven repository, without commons-collections4 itself, and without its worktrees, builds, logs and scripts. Each pin's tree comes from the bare mirror by its commit id."
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ],
+    "held": [
+      {
+        "layout": "maven",
+        "path": "m2"
+      }
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "539 (commons-collections #688): IndexedCollectionTest at the fix, and the fix's test file on the parent",
+  "consumer": "539",
+  "describes": {
+    "batch": "preservation-bytecode",
+    "case": "539",
+    "project": "https://github.com/apache/commons-collections.git",
+    "pullRequest": "https://github.com/apache/commons-collections/pull/688",
+    "revisions": {
+      "fix": "ca83f8699e10403be6987b92fb1a877743df8262",
+      "parent": "dad2ff61e516a601da8179708959263e38af8d68"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-17",
+    "platform": "linux-x86_64",
+    "build": "Maven 3.10.0 on JDK 17",
+    "landedTests": "org.apache.commons.collections4.collection.IndexedCollectionTest",
+    "expectedOnParent": "testFailedUniqueAddDoesNotPolluteDecoratedCollection fails (the decorated collection gains the rejected element)"
+  },
+  "level": "tests-run",
+  "repositories": [
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/commons-collections.git",
+    {
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+      "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+      "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/preservation-bytecode/input-lock.json",
+    "entries": [
+      "revision:commons-collections@ca83f8699e10403be6987b92fb1a877743df8262",
+      "revision:commons-collections@dad2ff61e516a601da8179708959263e38af8d68",
+      "tool:jdk-11",
+      "tool:jdk-17",
+      "tool:jdk-21",
+      "tool:jdk-25",
+      "tool:jdk-8",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" CASE_FIX=ca83f8699e10403be6987b92fb1a877743df8262 CASE_PARENT=dad2ff61e516a601da8179708959263e38af8d68 bash verification/setups/preservation-bytecode/case_task.sh 539 fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" CASE_FIX=ca83f8699e10403be6987b92fb1a877743df8262 CASE_PARENT=dad2ff61e516a601da8179708959263e38af8d68 bash verification/setups/preservation-bytecode/case_task.sh 539 parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 1800,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 60,
+      "failing": [
+        "testFailedUniqueAddDoesNotPolluteDecoratedCollection"
+      ]
+    },
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "tests-parent.json"
+    }
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "20m"
+  }
+}

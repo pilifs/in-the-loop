@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261129-025742-resolve-8f5a7287f6fa-538-eclipse-collect",
+  "title": "Resolve readiness 8f5a7287f6fa: 538 (eclipse-collections #1786): the map and bimap tests at the fix, and the fix's test files on the parent",
+  "description": "Makes the operation in verification/readiness/8f5a7287f6faf393131c95cbab17f71c216fd03b9dcd35713046ce6a2dc4503b.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261129-024500-preservation-bytecod-538-landed-tests-53bfbbce.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "8f5a7287f6faf393131c95cbab17f71c216fd03b9dcd35713046ce6a2dc4503b"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261129-024500-preservation-bytecod-538-landed-tests-53bfbbce"
+    ],
+    "paths": [
+      "verification/readiness/8f5a7287f6faf393131c95cbab17f71c216fd03b9dcd35713046ce6a2dc4503b.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "538",
+  "submitted": {
+    "at": "2026-11-29T02:57:42+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the preservation-and-unexamined-bytecode-setup run",
+    "phase": "watcher"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/8f5a7287f6faf393131c95cbab17f71c216fd03b9dcd35713046ce6a2dc4503b.json --receipt verification/readiness/receipts/8f5a7287f6faf393131c95cbab17f71c216fd03b9dcd35713046ce6a2dc4503b.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/8f5a7287f6faf393131c95cbab17f71c216fd03b9dcd35713046ce6a2dc4503b.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

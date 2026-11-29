@@ -1,0 +1,123 @@
+{
+  "view": {
+    "env": "PRESERVATION_BASE"
+  },
+  "layout": {
+    "maven": "m2"
+  },
+  "rounds": 6,
+  "base": {
+    "path": "~/.cache/in-the-loop/merged-pr-links-m01-m10",
+    "without": [
+      "artifacts",
+      "build",
+      "dl",
+      "logs",
+      "m2",
+      "notes",
+      "releases",
+      "resolve",
+      "scripts",
+      "tmp",
+      "upstream",
+      "worktrees"
+    ],
+    "why": "The M01-M10 campaign's cache: its Gradle cache (what the campaign resolved for M09's :gdx build), served by the door as held, and its unpacked Gradle distributions, without its worktrees, builds, logs and scripts. Each pin's tree comes from the bare mirror by its commit id."
+  },
+  "door": {
+    "tools": [
+      "gradle"
+    ],
+    "held": [
+      {
+        "layout": "gradle-files",
+        "path": "gradle-home/caches/modules-2/files-2.1"
+      }
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "451 (libgdx #7278): IntersectorTest at the fix, and the fix's test file on the parent",
+  "consumer": "451",
+  "describes": {
+    "batch": "preservation-bytecode",
+    "case": "451",
+    "project": "https://github.com/libgdx/libgdx.git",
+    "pullRequest": "https://github.com/libgdx/libgdx/pull/7278",
+    "revisions": {
+      "fix": "7bed7d3666d3b343aebeb1c3f733eae63380dd10",
+      "parent": "0de4d893abc4d02d8e1bf949edda4a9d5c547e18"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-17",
+    "platform": "linux-x86_64",
+    "build": "Gradle 8.4 on JDK 17, :gdx alone with --configure-on-demand",
+    "landedTests": "com.badlogic.gdx.math.IntersectorTest",
+    "expectedOnParent": "testIntersectPolygons fails (IllegalArgumentException: polygons must contain at least 3 points)"
+  },
+  "level": "tests-run",
+  "repositories": [
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/libgdx.git",
+    {
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    {
+      "path": "~/.cache/in-the-loop/merged-pr-links-m01-m10/tools/gradle-8.4",
+      "sha256": "01d3af1bee96c7e3c59cb484df3f6a715e7a5ccebc4ac9c9d7b5497837e396a1"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/preservation-bytecode/input-lock.json",
+    "entries": [
+      "revision:libgdx@0de4d893abc4d02d8e1bf949edda4a9d5c547e18",
+      "revision:libgdx@7bed7d3666d3b343aebeb1c3f733eae63380dd10",
+      "tool:gradle-8.4",
+      "tool:jdk-17",
+      "tool:jdk-25"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/libgdx.git\" CASE_FIX=7bed7d3666d3b343aebeb1c3f733eae63380dd10 CASE_PARENT=0de4d893abc4d02d8e1bf949edda4a9d5c547e18 bash verification/setups/preservation-bytecode/case_task.sh 451 fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/libgdx.git\" CASE_FIX=7bed7d3666d3b343aebeb1c3f733eae63380dd10 CASE_PARENT=0de4d893abc4d02d8e1bf949edda4a9d5c547e18 bash verification/setups/preservation-bytecode/case_task.sh 451 parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 2400,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 12,
+      "failing": [
+        "testIntersectPolygons"
+      ]
+    },
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "tests-parent.json"
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "30m"
+  }
+}

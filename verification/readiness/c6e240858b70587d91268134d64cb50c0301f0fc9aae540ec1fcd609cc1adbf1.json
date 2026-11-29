@@ -1,0 +1,124 @@
+{
+  "view": {
+    "env": "PRESERVATION_BASE"
+  },
+  "layout": {
+    "maven": "m2"
+  },
+  "rounds": 6,
+  "base": {
+    "path": "~/.cache/in-the-loop/merged-pr-links-n01-n05",
+    "without": [
+      "artifacts",
+      "build",
+      "dl",
+      "gnupg",
+      "keys",
+      "logs",
+      "m2",
+      "notes",
+      "releases",
+      "scripts",
+      "tmp",
+      "upstream",
+      "worktrees"
+    ],
+    "why": "The N01-N05 campaign's cache: its Gradle cache (what the campaign resolved for N05's spring-jdbc build), served by the door as held, and its unpacked Gradle 9.8.0, without its worktrees, builds, logs and scripts. Each pin's tree comes from the bare mirror by its commit id."
+  },
+  "door": {
+    "tools": [
+      "gradle"
+    ],
+    "held": [
+      {
+        "layout": "gradle-files",
+        "path": "gradle-home/caches/modules-2/files-2.1"
+      }
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "457 (spring-framework #37322): DataFieldMaxValueIncrementerTests at the fix, and the fix's test file on the parent",
+  "consumer": "457",
+  "describes": {
+    "batch": "preservation-bytecode",
+    "case": "457",
+    "project": "https://github.com/spring-projects/spring-framework.git",
+    "pullRequest": "https://github.com/spring-projects/spring-framework/pull/37322",
+    "revisions": {
+      "fix": "f96403da2a821f9b8281161847e32a1c4e35e470",
+      "parent": "eb9928f993fc650ba92a833ecfd28194c28afd3e"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-25",
+    "platform": "linux-x86_64",
+    "build": "Gradle 9.8.0 on JDK 25, toolchains 17 and 25",
+    "landedTests": "org.springframework.jdbc.support.incrementer.DataFieldMaxValueIncrementerTests",
+    "expectedOnParent": "mySQLMaxValueIncrementerWithCommitFailure fails (the cached ID is reused after a commit failure)"
+  },
+  "level": "tests-run",
+  "repositories": [
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/spring-framework.git",
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+    },
+    {
+      "path": "~/.cache/in-the-loop/merged-pr-links-n01-n05/tools/gradle-9.8.0",
+      "sha256": "b2bd2d91457f9fb512ca2ec2ffae916f1735d9ed68ec06342b9a47c631c889e7"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/preservation-bytecode/input-lock.json",
+    "entries": [
+      "revision:spring-framework@eb9928f993fc650ba92a833ecfd28194c28afd3e",
+      "revision:spring-framework@f96403da2a821f9b8281161847e32a1c4e35e470",
+      "tool:gradle-9.8.0",
+      "tool:jdk-17",
+      "tool:jdk-25"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=f96403da2a821f9b8281161847e32a1c4e35e470 CASE_PARENT=eb9928f993fc650ba92a833ecfd28194c28afd3e bash verification/setups/preservation-bytecode/case_task.sh 457 fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=f96403da2a821f9b8281161847e32a1c4e35e470 CASE_PARENT=eb9928f993fc650ba92a833ecfd28194c28afd3e bash verification/setups/preservation-bytecode/case_task.sh 457 parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 20,
+      "failing": [
+        "mySQLMaxValueIncrementerWithCommitFailure()"
+      ]
+    },
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "tests-parent.json"
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "45m"
+  }
+}
