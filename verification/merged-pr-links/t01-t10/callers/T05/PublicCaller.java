@@ -46,10 +46,13 @@ public class PublicCaller {
         var urls = new ArrayList<URL>();
         urls.add(archive.toUri().toURL());
         for (String p : System.getProperty("java.class.path").split(File.pathSeparator)) urls.add(Path.of(p).toUri().toURL());
-        byte[] expected;
-        try (var reader = new JarFile(archive.toFile()); var stream = reader.getInputStream(reader.getJarEntry(location))) {
-            expected = stream.readAllBytes();
+        byte[] beforeA, beforeB;
+        try (var reader = new JarFile(archive.toFile()); var a = reader.getInputStream(reader.getJarEntry(A));
+             var b = reader.getInputStream(reader.getJarEntry(B))) {
+            beforeA = a.readAllBytes();
+            beforeB = b.readAllBytes();
         }
+        byte[] expected = location.equals(A) ? beforeA : beforeB;
         var bytes = new ByteArrayOutputStream();
         var digest = MessageDigest.getInstance("SHA-256");
         byte[] originalBytes = digest.digest(Files.readAllBytes(archive));
@@ -90,8 +93,10 @@ public class PublicCaller {
             Evidence.field("matchesArchive", Arrays.equals(expected, actual));
             if (id == 5) {
                 Evidence.field("sourceBytesPreserved", Arrays.equals(originalBytes, digest.digest(Files.readAllBytes(archive))));
-                try (var after = new JarFile(archive.toFile())) {
-                    Evidence.field("bothEntriesReadable", after.getJarEntry(A) != null && after.getJarEntry(B) != null);
+                try (var after = new JarFile(archive.toFile()); var a = after.getInputStream(after.getJarEntry(A));
+                     var b = after.getInputStream(after.getJarEntry(B))) {
+                    Evidence.field("bothEntriesReadable", Arrays.equals(beforeA, a.readAllBytes())
+                            && Arrays.equals(beforeB, b.readAllBytes()));
                 }
             }
         }

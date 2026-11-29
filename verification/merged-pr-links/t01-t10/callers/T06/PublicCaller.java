@@ -55,9 +55,12 @@ public class PublicCaller {
             catch (NoSuchMethodException ignored) {}
         }
         else if (id == 5) {
+            if (!Files.notExists(sentinel)) throw new IllegalStateException("Sentinel must start absent");
             var dir = new LegacyTemp().getDir();
             Evidence.field("atSentinel", dir.toPath().equals(sentinel));
-            Evidence.field("exists", dir.isDirectory());
+            Evidence.field("exists", Files.exists(dir.toPath()));
+            Evidence.field("isDirectory", Files.isDirectory(dir.toPath()));
+            Evidence.field("sentinelStillAbsent", Files.notExists(sentinel));
         }
         else {
             var overridden = new LegacyHome();

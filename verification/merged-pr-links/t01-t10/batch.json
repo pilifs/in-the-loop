@@ -121,9 +121,9 @@
         ],
         "steps": [
           {
-            "name": "Check revised public caller",
+            "name": "Verify the classpath exporter and caller inputs",
             "phase": "prepare",
-            "run": "echo 'efdafad9f31a2cb0a0383f53575e90456dd0e98439cc8a3d9cf2bd32e48e6707  verification/merged-pr-links/t01-t10/callers/T05/PublicCaller.java' | sha256sum -c -"
+            "run": "echo 'c93ce1a2351afc24dbe439688adb1d7c5c583f173148d316331d3009efb1950c  verification/merged-pr-links/t01-t10/callers/T05/PublicCaller.java' | sha256sum -c - && echo '8afe895b8c72b726f7cfc0e823751dd7c6a637b8bc8d11216ba80aa946eb790f  verification/merged-pr-links/t01-t10/classpath.gradle' | sha256sum -c - && echo '79dbb58beab8e382298a7d695750e1cce1ff480541f232c6897b2d279c3c8b2f  verification/setups/spring-boot-t01-t10/case_task.sh' | sha256sum -c -"
           },
           {
             "name": "Compare original public callers",
@@ -143,6 +143,18 @@
         "needs": [
           {
             "readiness": "f6c072aecbbf5f43b8462183f10cdf3c3a6bc96021873b1e700a7d46f310a610"
+          }
+        ],
+        "steps": [
+          {
+            "name": "Verify the classpath exporter and caller inputs",
+            "phase": "prepare",
+            "run": "echo 'e050835b9df38e7def2515578f16373535d0f072cb1cb12302432920a2cd69c7  verification/merged-pr-links/t01-t10/callers/T06/PublicCaller.java' | sha256sum -c - && echo '8afe895b8c72b726f7cfc0e823751dd7c6a637b8bc8d11216ba80aa946eb790f  verification/merged-pr-links/t01-t10/classpath.gradle' | sha256sum -c - && echo '79dbb58beab8e382298a7d695750e1cce1ff480541f232c6897b2d279c3c8b2f  verification/setups/spring-boot-t01-t10/case_task.sh' | sha256sum -c -"
+          },
+          {
+            "name": "Compare original public callers",
+            "phase": "other",
+            "run": "python3 verification/merged-pr-links/t01-t10/replay.py T06"
           }
         ]
       }
