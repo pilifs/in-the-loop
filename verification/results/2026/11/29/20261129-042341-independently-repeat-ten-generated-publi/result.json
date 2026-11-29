@@ -1,0 +1,270 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261129-042341-independently-repeat-ten-generated-publi",
+  "title": "Independently repeat ten generated public preservation comparisons",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 26.7s, peak 114.5 MiB (estimated 2m00s, 900.0 MiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/11/29/20261129-042341-independently-repeat-ten-generated-publi.json",
+    "sha256": "a4436af72dabb3a8fe8a563641aba5da813bf682fbf54f07c565df32feccf790",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261129-042341-independently-repeat-ten-generated-publi",
+      "title": "Independently repeat ten generated public preservation comparisons",
+      "description": "Generate new callers in a clean work directory from the admitted types and domains. Measure both original revisions a second time, including the two frozen transfer exercises. Compare qualified scores and raw receipt digests, then repeat the planted method count, scoped approval, ordered shop effects, physical inventory and historical native/JBMC statement audit.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "target:replay"
+        ]
+      },
+      "expected": "Ten of ten historical cases, all independent originals and known controls match their admitted domains and preserved receipt digests.",
+      "submitted": {
+        "at": "2026-11-29T04:23:41+00:00",
+        "session": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+        "run": "single-preservation-and-unexamined-bytecode"
+      },
+      "requires": [
+        "javac",
+        "java",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "900M",
+        "duration": "2m",
+        "timeout": "7m"
+      },
+      "steps": [
+        {
+          "name": "Repeat all ten finite comparisons, controls and independent scoring",
+          "run": "python3 verification/preservation/replay.py --output verification/preservation/independent-scorecard.json",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/preservation/independent-scorecard.json"
+      ]
+    }
+  },
+  "sourceCommit": "6d9c82f8d7177e57585a89b578e417788fc364d0",
+  "startedAt": "2026-11-29T04:29:14+00:00",
+  "finishedAt": "2026-11-29T04:33:10+00:00",
+  "wallSeconds": 236.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 4151731,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 1415577600,
+    "timeoutSeconds": 420.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 943718400,
+    "durationSeconds": 120.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 120033280,
+    "wallSeconds": 26.7,
+    "cpuSeconds": 40.5,
+    "memoryOfEstimate": 0.13,
+    "durationOfEstimate": 0.22
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Repeat all ten finite comparisons, controls and independent scoring",
+      "run": "python3 verification/preservation/replay.py --output verification/preservation/independent-scorecard.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 420.0,
+      "cancelled": false,
+      "wallSeconds": 26.679,
+      "cpuSeconds": 40.528,
+      "cpuThrottledSeconds": 1.766,
+      "peakMemoryBytes": 120033280,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-repeat-all-ten-finite-comparis.log",
+        "lines": 10,
+        "bytes": 9096,
+        "sha256": "ada7174bb5b74033dd0a022a2f718488b229eb68b3dd9dcc6f598792e1e3ca00",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "{\"additionalLaunches\": 4, \"case\": \"016\", \"controlLaunches\": 0, \"generatedCaller\": {\"PreservationHistories.class\": \"830d49e630d0b5f7c29d2982acd9b714848bb6c93fa65be1b2ce7c240c607b27\", \"PreservationProbe.class\": \"5aabd994833eba97caab067c246f30b984b9896908e552ed0023b8815c0a6b61\"}, \"measurements\": [{\"cla",
+        "{\"additionalLaunches\": 4, \"case\": \"197\", \"controlLaunches\": 4, \"generatedCaller\": {\"PreservationHistories.class\": \"830d49e630d0b5f7c29d2982acd9b714848bb6c93fa65be1b2ce7c240c607b27\", \"PreservationProbe.class\": \"f2a5ff5bfe19868886ac846e84e0da3a19dc710aaae143d60622b1eb46e8a301\"}, \"measurements\": [{\"cla",
+        "{\"additionalLaunches\": 4, \"case\": \"314\", \"controlLaunches\": 0, \"generatedCaller\": {\"PreservationHistories.class\": \"830d49e630d0b5f7c29d2982acd9b714848bb6c93fa65be1b2ce7c240c607b27\", \"PreservationProbe.class\": \"998e70f6ee70302212efaa44d197574922b418f412eadf63faaf6fdee42d019a\"}, \"measurements\": [{\"cla",
+        "{\"additionalLaunches\": 4, \"case\": \"318\", \"controlLaunches\": 0, \"generatedCaller\": {\"PreservationHistories.class\": \"830d49e630d0b5f7c29d2982acd9b714848bb6c93fa65be1b2ce7c240c607b27\", \"PreservationProbe.class\": \"842ae3376e18d1172b4067ef467b349acbdad328a3ab01ae2897a7e2cc763079\"}, \"measurements\": [{\"cla",
+        "{\"additionalLaunches\": 4, \"case\": \"322\", \"controlLaunches\": 4, \"generatedCaller\": {\"PreservationHistories.class\": \"830d49e630d0b5f7c29d2982acd9b714848bb6c93fa65be1b2ce7c240c607b27\", \"PreservationProbe.class\": \"2d2207b487681a6ec4b1e5224c00ddf6f348e9d4bdee11fdc2c3ef092d3c584a\"}, \"measurements\": [{\"cla",
+        "{\"additionalLaunches\": 4, \"case\": \"324\", \"controlLaunches\": 4, \"generatedCaller\": {\"PreservationHistories.class\": \"830d49e630d0b5f7c29d2982acd9b714848bb6c93fa65be1b2ce7c240c607b27\", \"PreservationProbe.class\": \"1ac37462834c9557628939a5d8721a9bdf1a465156271433ba300e8635c0ee7e\"}, \"measurements\": [{\"cla",
+        "{\"additionalLaunches\": 4, \"case\": \"451\", \"controlLaunches\": 0, \"generatedCaller\": {\"PreservationHistories.class\": \"830d49e630d0b5f7c29d2982acd9b714848bb6c93fa65be1b2ce7c240c607b27\", \"PreservationProbe.class\": \"4081037e8c209982451d4e22f0924e01ab0599fe88875203b2498e5857a38081\"}, \"measurements\": [{\"cla",
+        "{\"additionalLaunches\": 4, \"case\": \"538\", \"controlLaunches\": 0, \"generatedCaller\": {\"PreservationHistories.class\": \"830d49e630d0b5f7c29d2982acd9b714848bb6c93fa65be1b2ce7c240c607b27\", \"PreservationProbe.class\": \"672c3afa37607cf75576cc70ad29854ad5a8b8604342ea1015219070edd3fe6e\"}, \"measurements\": [{\"cla",
+        "{\"additionalLaunches\": 4, \"case\": \"539\", \"controlLaunches\": 0, \"generatedCaller\": {\"PreservationHistories.class\": \"830d49e630d0b5f7c29d2982acd9b714848bb6c93fa65be1b2ce7c240c607b27\", \"PreservationProbe.class\": \"3935776444a3a43e3fbfc51f6ada8334670389844d370398b8fe6d984d1ee4e3\"}, \"measurements\": [{\"cla",
+        "{\"additionalLaunches\": 4, \"case\": \"551\", \"controlLaunches\": 0, \"generatedCaller\": {\"PreservationHistories.class\": \"830d49e630d0b5f7c29d2982acd9b714848bb6c93fa65be1b2ce7c240c607b27\", \"PreservationProbe.class\": \"d52f486adc142b2d8d24f6e4818a5d7ef47d9a87f32c16b605bed6fcd61c660e\"}, \"measurements\": [{\"cla"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/preservation/independent-scorecard.json",
+      "change": "added",
+      "bytes": 6641,
+      "sha256": "517d6f6ba2e5e08568f463125297c983da2079291d1836234565c7b76e1e2703",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-11-29T04:33:27+00:00",
+    "applied": [
+      "verification/preservation/independent-scorecard.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "66527622124889b3eddc630914dd6c52978ac7514099c84b9d94ec7274754be3"
+  },
+  "attempt": {
+    "id": "20261129-042341-independently-repeat-ten-generated-publi.001.bacb87",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-042341-independently-repeat-ten-generated-publi/001-bacb87",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "47b8c5d98d64730e41edbc1b5b6f2a70d4e72d15",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/47b8c5d98d64730e41edbc1b5b6f2a70d4e72d15/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 209.5,
+  "declared": [
+    {
+      "path": "verification/preservation/independent-scorecard.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261129-042341-independently-repeat-ten-generated-publi.001.bacb87"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 333.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 236.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 209.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 26.7,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 40.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 26.7
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261129T043310Z-372240d212d7b409",
+      "outputs": "20261129T043310Z-3932763a3d5c5079",
+      "diff": "20261129T043310Z-411563f0835ec71c"
+    }
+  }
+}
