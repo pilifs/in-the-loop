@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-11-29T15:29:37.487Z",
-  "duration_seconds": 1202531,
+  "ended": "2026-11-29T15:30:36.525Z",
+  "duration_seconds": 1202590,
   "stats": {
     "turns": 2050,
-    "api_calls": 8615,
-    "tool_calls": 7518,
+    "api_calls": 8617,
+    "tool_calls": 7522,
     "tool_errors": 79,
     "compactions": 19,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 21502,
-      "output_tokens": 3410026,
-      "cache_read_input_tokens": 2780243530,
-      "cache_creation_input_tokens": 11643917
+      "input_tokens": 21506,
+      "output_tokens": 3413138,
+      "cache_read_input_tokens": 2781546503,
+      "cache_creation_input_tokens": 11647901
     }
   },
   "tools": {
-    "Bash": 7204,
-    "SendMessage": 149,
+    "Bash": 7207,
+    "SendMessage": 150,
     "Edit": 44,
     "ToolSearch": 28,
     "Write": 24,
@@ -354,24 +354,24 @@
     {
       "index": 19,
       "started": "2026-11-27T20:35:39.144Z",
-      "ended": "2026-11-29T15:29:37.487Z",
+      "ended": "2026-11-29T15:30:36.525Z",
       "turns": 179,
-      "api_calls": 809,
+      "api_calls": 811,
       "usage": {
-        "input_tokens": 2028,
-        "output_tokens": 256963,
-        "cache_read_input_tokens": 286229517,
-        "cache_creation_input_tokens": 1454783
+        "input_tokens": 2032,
+        "output_tokens": 260075,
+        "cache_read_input_tokens": 287532490,
+        "cache_creation_input_tokens": 1458767
       },
-      "peak_context_tokens": 650044
+      "peak_context_tokens": 654028
     }
   ],
   "log": {
-    "sha256": "f38dfe201a451cd065dc981e48e526bda4a37c3b13cea3b8ec3224d701b1b592",
-    "bytes": 128044012,
-    "lines": 76031,
-    "gzip_bytes": 19563635,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/f38dfe201a451cd065dc981e48e526bda4a37c3b13cea3b8ec3224d701b1b592.jsonl.gz"
+    "sha256": "e63120012a5859d4b562cba8e0507fbb2f5ca2f3d20c2dc4ce279638066462ea",
+    "bytes": 128092111,
+    "lines": 76056,
+    "gzip_bytes": 19568019,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/e63120012a5859d4b562cba8e0507fbb2f5ca2f3d20c2dc4ce279638066462ea.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -19806,6 +19806,22 @@
       "summary": "VF-088: S3 presigned URLs pass redaction with their security token",
       "body": "The T01-T10 setup agent found that pipeline.py status printed an S3 presigned address in full, with its X-Amz-Security-Token, and check did not flag it. The watcher counted (without printing) 4 such token values in the setup session's transcript and 2 in its own. No rule in redaction_rules.py covers X-Amz-* parameters. Nothing has been uploaded (checkpoints carry no logs); the finding asks for a redaction rule and a stamp before any upload, and for the fetcher to record redirect targets without their query.",
       "log_sha256": "f38dfe201a451cd065dc981e48e526bda4a37c3b13cea3b8ec3224d701b1b592"
+    },
+    {
+      "change_id": "smuqqwnptyountnkknsvxlllpylnkokx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "e63120012a5859d4b562cba8e0507fbb2f5ca2f3d20c2dc4ce279638066462ea"
+    },
+    {
+      "change_id": "xqlowxplxlknuonkuuolmmskkryyxowy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "VF-088: the S3 tokens are also in three committed job results, already on develop",
+      "body": "The watcher counted, printing nothing, 78 X-Amz-Security-Token values in 12 committed files of the T01, T02 and T07 resolutions withheld on 2026-11-29 (changes.diff, logs, the receipt copies under outputs/, result.json); those commits went to origin/develop with the day's checkpoints, whose scan has no rule for them. The committed receipts hold none. They are JFrog's anonymous ten-minute download credentials, long expired. The watcher holds further checkpoints until the user decides.",
+      "log_sha256": "e63120012a5859d4b562cba8e0507fbb2f5ca2f3d20c2dc4ce279638066462ea"
     }
   ],
   "logs": {
@@ -26474,6 +26490,12 @@
       "lines": 56301,
       "gzip_bytes": 15618667,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/e60418589f27a90ad6143b1dc0ff4f094947e33e795af807a289f8c238979f33.jsonl.gz"
+    },
+    "e63120012a5859d4b562cba8e0507fbb2f5ca2f3d20c2dc4ce279638066462ea": {
+      "bytes": 128092111,
+      "lines": 76056,
+      "gzip_bytes": 19568019,
+      "url": null
     },
     "e6644a6c98e7cba3e7b2a1c05ce499c9482ad116af207573819ab70309b028d5": {
       "bytes": 127484541,

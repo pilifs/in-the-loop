@@ -20,7 +20,7 @@ Each entry has an id (`VF-NNN`, never reused), and these fields:
 
 ### VF-088: S3 presigned URLs pass the redaction rules with their security token, and two transcripts hold them
 
-- **Status**: open, before the next upload. Nothing has left the machine: checkpoints upload no logs, and the logs in question are pending. A promotion would upload them.
+- **Status**: open, and **partly pushed**. The transcripts' logs are pending, since checkpoints upload no logs. But three job results committed on 2026-11-29 hold the token, and they went to `origin/develop` with that day's checkpoints. The watcher holds further checkpoints until the user decides.
 - **Raised**: 2026-11-29 by the watcher, after the T01-T10 setup agent (session `3c31f380…`) said `jobs/pipeline.py status` had printed T01's old withheld S3 address in full and `sync.py check` had not flagged it.
 - **Found**:
   - **The address.** `repo.spring.io` answers a download with a redirect to its storage, `jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com`, as a presigned URL. Its query carries `X-Amz-Credential`, `X-Amz-Signature` and an `X-Amz-Security-Token`.
@@ -30,6 +30,7 @@ Each entry has an id (`VF-NNN`, never reused), and these fields:
     - the watcher's `6c5c7798…` holds 2, read from tool output.
 
     The values were counted with a pattern, never printed. Receipts committed since the fetch-judgment change also record redirects in `fetch.redirects`, and whether those keep the query is not yet checked.
+  - **In committed results, now on develop.** The watcher counted with a pattern, printing nothing. 78 token values in 12 files of the three withheld resolutions: T01 `20261129-144748-resolve-124e28c83817-…`, T02 `…-f8edd86766f3-…` and T07 `…-3cc3ec92999c-…`. Each has them in its `changes.diff`, `logs/1-resolve.log`, its copy of the receipt under `outputs/`, and `result.json`. The committed receipts in `verification/readiness/receipts/` hold none. The checkpoint's scan let them through, because no rule matches.
   - **Why check is silent.** `llm-dlc/tools/redaction_rules.py` has no rule for `X-Amz-*` query parameters, nor for presigned URLs in general.
 - **Needs**:
   - **Product, before any upload:**
@@ -37,7 +38,9 @@ Each entry has an id (`VF-NNN`, never reused), and these fields:
     - then `sync.py stamp`, so the stored logs are redacted again;
     - and the fetcher should record a redirect target without its query string, in receipts, results and status alike.
   - **The watcher:** check the committed receipts' `fetch.redirects` for query strings, by count only.
-  - **The user:** nothing to decide unless they would rather drop these logs than redact them.
+  - **The user:**
+    - whether the tokens already on `origin/develop` need more than expiry. They are JFrog's anonymous, roughly ten-minute download credentials, long expired. Rewriting develop's history is the user's call.
+    - whether to redact or drop the pending logs.
 - **Closes when**: the rule is in, the stamp has run, `check` finds no presigned token in any log, and the fetcher no longer records the query.
 
 ### VF-087: the T01-T10 Spring Boot brief can't be set up: its 20 pinned commits aren't on this machine, and GitHub isn't an allowed source
