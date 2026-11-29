@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-11-29T06:12:07.766Z",
-  "duration_seconds": 1169081,
+  "ended": "2026-11-29T06:14:27.458Z",
+  "duration_seconds": 1169221,
   "stats": {
-    "turns": 2022,
-    "api_calls": 8496,
-    "tool_calls": 7407,
+    "turns": 2023,
+    "api_calls": 8499,
+    "tool_calls": 7409,
     "tool_errors": 79,
     "compactions": 19,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 21196,
-      "output_tokens": 3359519,
-      "cache_read_input_tokens": 2708863619,
-      "cache_creation_input_tokens": 11014261
+      "input_tokens": 21204,
+      "output_tokens": 3360742,
+      "cache_read_input_tokens": 2710544738,
+      "cache_creation_input_tokens": 11017383
     }
   },
   "tools": {
-    "Bash": 7099,
+    "Bash": 7101,
     "SendMessage": 143,
     "Edit": 44,
     "ToolSearch": 28,
@@ -354,24 +354,24 @@
     {
       "index": 19,
       "started": "2026-11-27T20:35:39.144Z",
-      "ended": "2026-11-29T06:12:07.766Z",
-      "turns": 151,
-      "api_calls": 690,
+      "ended": "2026-11-29T06:14:27.458Z",
+      "turns": 152,
+      "api_calls": 693,
       "usage": {
-        "input_tokens": 1722,
-        "output_tokens": 206456,
-        "cache_read_input_tokens": 214849606,
-        "cache_creation_input_tokens": 825127
+        "input_tokens": 1730,
+        "output_tokens": 207679,
+        "cache_read_input_tokens": 216530725,
+        "cache_creation_input_tokens": 828249
       },
-      "peak_context_tokens": 558957
+      "peak_context_tokens": 562081
     }
   ],
   "log": {
-    "sha256": "0a2c03b39a064c883afba6104f7a847c659876238ee892705f7b36178f862080",
-    "bytes": 126387360,
-    "lines": 74881,
-    "gzip_bytes": 19324941,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/0a2c03b39a064c883afba6104f7a847c659876238ee892705f7b36178f862080.jsonl.gz"
+    "sha256": "51753d13847f2bb3878e56fb3ca335a72359b9de8268d78653c747747a527486",
+    "bytes": 126422886,
+    "lines": 74908,
+    "gzip_bytes": 19329262,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/51753d13847f2bb3878e56fb3ca335a72359b9de8268d78653c747747a527486.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -19478,6 +19478,14 @@
       "summary": "VF-087: the T01-T10 brief can't be pinned without GitHub as a source, and the queue holds",
       "body": "The setup of spring-boot-merged-pr-links-t01-t10-brief wrote its request (nkzlzlzu) and its pin job was blocked on 26 entries: none of the 20 pinned Spring Boot commits is on this machine in full (the usual mirror is shallow; another clone is partial), and fetching them needs https://github.com/spring-projects/spring-boot.git, which is not an allowed source. Allowing it is the user's. The watcher stopped the setup (D001), held the queue before the brief's domain run, and records what to do after the decision.",
       "log_sha256": "0a2c03b39a064c883afba6104f7a847c659876238ee892705f7b36178f862080"
+    },
+    {
+      "change_id": "vlkzuvwrsruoptynzztvmpyqstmvmvvk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's stop of the T01-T10 brief's setup",
+      "body": "The watcher stopped spring-boot-merged-pr-links-t01-t10-brief-setup (D001): its pin needs GitHub as a source, which is the user's to allow (VF-087).",
+      "log_sha256": "51753d13847f2bb3878e56fb3ca335a72359b9de8268d78653c747747a527486"
     }
   ],
   "logs": {
@@ -21790,6 +21798,12 @@
       "lines": 38975,
       "gzip_bytes": 11552173,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/513700dcdc6f3b7ecdfd1f5faca5bc00166d012b6f321a39ae477fec1795367a.jsonl.gz"
+    },
+    "51753d13847f2bb3878e56fb3ca335a72359b9de8268d78653c747747a527486": {
+      "bytes": 126422886,
+      "lines": 74908,
+      "gzip_bytes": 19329262,
+      "url": null
     },
     "517cf455d92655d6c8ba580ebb2178320971330d4e1a953ab3919a6e4c3b8e7b": {
       "bytes": 74992508,
