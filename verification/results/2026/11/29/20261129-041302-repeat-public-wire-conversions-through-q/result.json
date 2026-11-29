@@ -1,0 +1,278 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261129-041302-repeat-public-wire-conversions-through-q",
+  "title": "Repeat public Wire conversions through qualified interface bridges",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 3m52s, peak 481.9 MiB (estimated 5m00s, 2.0 GiB); 3 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/11/29/20261129-041302-repeat-public-wire-conversions-through-q.json",
+    "sha256": "b3bea0dd5b281e4e2affbc2534b34cfd89126166dea69a78c716cad2374ece40",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261129-041302-repeat-public-wire-conversions-through-q",
+      "title": "Repeat public Wire conversions through qualified interface bridges",
+      "description": "Independently discover the two hidden converter implementations through their public interface. Match the interface, class bytes, bridge and concrete call, then compare the two original read/write inputs from cold and warm plans under both Okio orders. Includes a clean recomputation per scenario.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "target:replay",
+          "jvmcontract:observations"
+        ]
+      },
+      "expected": "Register response success, independently reproduce request linkage failure twice and restore both writes under the attribution control.",
+      "submitted": {
+        "at": "2026-11-29T04:13:02+00:00",
+        "session": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+        "run": "single-preservation-and-unexamined-bytecode"
+      },
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 3.0,
+        "memory": "2G",
+        "duration": "5m",
+        "timeout": "18m"
+      },
+      "steps": [
+        {
+          "name": "Run and score the six original deployment and reuse comparisons",
+          "run": "python3 lib/benchmark/change-verification/wire_matrix.py --output verification/preservation/wire/summary.json",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/preservation/wire"
+      ]
+    }
+  },
+  "sourceCommit": "6d9c82f8d7177e57585a89b578e417788fc364d0",
+  "startedAt": "2026-11-29T04:29:14+00:00",
+  "finishedAt": "2026-11-29T04:36:36+00:00",
+  "wallSeconds": 442.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 4151731,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 1080.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 505335808,
+    "wallSeconds": 232.4,
+    "cpuSeconds": 285.1,
+    "memoryOfEstimate": 0.24,
+    "durationOfEstimate": 0.77
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Run and score the six original deployment and reuse comparisons",
+      "run": "python3 lib/benchmark/change-verification/wire_matrix.py --output verification/preservation/wire/summary.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1080.0,
+      "cancelled": false,
+      "wallSeconds": 232.379,
+      "cpuSeconds": 285.079,
+      "cpuThrottledSeconds": 0.157,
+      "peakMemoryBytes": 505335808,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-and-score-the-six-original.log",
+        "lines": 1,
+        "bytes": 40,
+        "sha256": "a616a8948f994f4f27799a2bf9337ab882b7597552e8f37c73b90f276ed11df7",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "clean-equivalent Wire configurations: 6"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/preservation/wire/request.json",
+      "change": "added",
+      "bytes": 18170,
+      "sha256": "d7417d529fdf8c74f0cc84b9ded3d027c6a7145b9d8501573dd177e1e0a663da",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/preservation/wire/response.json",
+      "change": "added",
+      "bytes": 15906,
+      "sha256": "72961259dc9089ee78fb8887f8df6d07468e8d69f3734dc9b5dadb4f9e48e012",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/preservation/wire/summary.json",
+      "change": "added",
+      "bytes": 4791691,
+      "sha256": "70670af888bdd02857bf65de12c28a9716492c05a948e7fb62406369715dc7e9",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-11-29T04:37:14+00:00",
+    "applied": [
+      "verification/preservation/wire/request.json",
+      "verification/preservation/wire/response.json",
+      "verification/preservation/wire/summary.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "8e9cfae950d5babab2c7de0ecbcb4500cb97caceba040b11fdcfbb6a039cc78c"
+  },
+  "attempt": {
+    "id": "20261129-041302-repeat-public-wire-conversions-through-q.001.e3ce27",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-041302-repeat-public-wire-conversions-through-q/001-e3ce27",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "47b8c5d98d64730e41edbc1b5b6f2a70d4e72d15",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/47b8c5d98d64730e41edbc1b5b6f2a70d4e72d15/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 209.4,
+  "declared": [
+    {
+      "path": "verification/preservation/wire",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 3
+      },
+      "producer": "20261129-041302-repeat-public-wire-conversions-through-q.001.e3ce27"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 972.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 442.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 209.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 232.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 285.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 232.4
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261129T043636Z-093593408c36a713",
+      "outputs": "20261129T043636Z-1922623080049a2c",
+      "diff": "20261129T043636Z-246940ed10eb2de2"
+    }
+  }
+}
