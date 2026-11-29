@@ -1,0 +1,87 @@
+transplanted loader/spring-boot-jarmode-tools/src/test/java/org/springframework/boot/jarmode/tools/SbomCommandTests.java
+transplanted loader/spring-boot-jarmode-tools/src/test/java/org/springframework/boot/jarmode/tools/ToolsJarModeTests.java
+transplanted loader/spring-boot-jarmode-tools/src/test/resources/jar-contents/application.cdx.json
+transplanted loader/spring-boot-jarmode-tools/src/test/resources/org/springframework/boot/jarmode/tools/tools-error-command-unknown-output.txt
+transplanted loader/spring-boot-jarmode-tools/src/test/resources/org/springframework/boot/jarmode/tools/tools-help-output.txt
+transplanted loader/spring-boot-jarmode-tools/src/test/resources/org/springframework/boot/jarmode/tools/tools-help-sbom-output.txt
+transplanted loader/spring-boot-jarmode-tools/src/test/resources/org/springframework/boot/jarmode/tools/tools-help-unknown-command-output.txt
+case=T05 step=transplant revision=a2869a0c6b38b37bc15a84a2388013ef68599986 gradle=9.7.0 launcher=25.0.5.0+8-tem door=http://127.0.0.1:18480/ phase=offline tasks= :loader:spring-boot-jarmode-tools:test --tests org.springframework.boot.jarmode.tools.SbomCommandTests --tests org.springframework.boot.jarmode.tools.ToolsJarModeTests
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :plugins:cycle-detection-plugin:compileJava
+> Task :plugins:cycle-detection-plugin:pluginDescriptors
+> Task :plugins:cycle-detection-plugin:processResources
+> Task :plugins:cycle-detection-plugin:classes
+> Task :plugins:cycle-detection-plugin:jar
+
+> Task :buildSrc:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :loader:spring-boot-jarmode-tools:processResources
+> Task :loader:spring-boot-jarmode-tools:processTestResources
+> Task :loader:spring-boot-loader:compileJava
+> Task :loader:spring-boot-loader:processResources
+> Task :loader:spring-boot-loader:classes
+> Task :loader:spring-boot-loader:extractLegalResources
+> Task :loader:spring-boot-loader:jar
+> Task :loader:spring-boot-jarmode-tools:compileJava
+> Task :loader:spring-boot-jarmode-tools:classes
+
+> Task :loader:spring-boot-jarmode-tools:compileTestJava FAILED
+/home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-t05-landed-tests-e171f20c/001-089759/work/verification/setups/spring-boot-t01-t10/out/T05/landed-tests/.build-transplant-Rt3a22/tree/loader/spring-boot-jarmode-tools/src/test/java/org/springframework/boot/jarmode/tools/SbomCommandTests.java:94: error: cannot find symbol
+		SbomCommand command = new SbomCommand(new Context(createDefaultArchive(), this.tempDir));
+		^
+  symbol:   class SbomCommand
+  location: class SbomCommandTests
+/home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-t05-landed-tests-e171f20c/001-089759/work/verification/setups/spring-boot-t01-t10/out/T05/landed-tests/.build-transplant-Rt3a22/tree/loader/spring-boot-jarmode-tools/src/test/java/org/springframework/boot/jarmode/tools/SbomCommandTests.java:94: error: cannot find symbol
+		SbomCommand command = new SbomCommand(new Context(createDefaultArchive(), this.tempDir));
+		                          ^
+  symbol:   class SbomCommand
+  location: class SbomCommandTests
+/home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-t05-landed-tests-e171f20c/001-089759/work/verification/setups/spring-boot-t01-t10/out/T05/landed-tests/.build-transplant-Rt3a22/tree/loader/spring-boot-jarmode-tools/src/test/java/org/springframework/boot/jarmode/tools/SbomCommandTests.java:163: error: cannot find symbol
+		return runCommand(SbomCommand::new, archive, arguments);
+		                  ^
+  symbol:   class SbomCommand
+  location: class SbomCommandTests
+3 errors
+
+[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-t05-landed-tests-e171f20c/001-089759/work/verification/setups/spring-boot-t01-t10/out/T05/landed-tests/.build-transplant-Rt3a22/tree/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':loader:spring-boot-jarmode-tools:compileTestJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
+> Compilation failed; see the compiler output below.
+  /home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-t05-landed-tests-e171f20c/001-089759/work/verification/setups/spring-boot-t01-t10/out/T05/landed-tests/.build-transplant-Rt3a22/tree/loader/spring-boot-jarmode-tools/src/test/java/org/springframework/boot/jarmode/tools/SbomCommandTests.java:94: error: cannot find symbol
+  		SbomCommand command = new SbomCommand(new Context(createDefaultArchive(), this.tempDir));
+  		^
+    symbol:   class SbomCommand
+    location: class SbomCommandTests
+  3 errors
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.7.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 38s
+17 actionable tasks: 17 executed
+gradle-exit=1
+{"case": "T05", "classes": [{"class": "org.springframework.boot.jarmode.tools.SbomCommandTests", "errors": 0, "failures": 0, "skipped": 0, "suites": 0, "tests": 0}, {"class": "org.springframework.boot.jarmode.tools.ToolsJarModeTests", "errors": 0, "failures": 0, "skipped": 0, "suites": 0, "tests": 0}], "gradle": "9.7.0", "gradleExit": 1, "revision": "a2869a0c6b38b37bc15a84a2388013ef68599986", "step": "transplant"}
+/home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-t05-landed-tests-e171f20c/001-089759/work/verification/setups/spring-boot-t01-t10/out/T05/landed-tests/.build-transplant-Rt3a22/tree/loader/spring-boot-jarmode-tools/src/test/java/org/springframework/boot/jarmode/tools/SbomCommandTests.java:94: error: cannot find symbol
+/home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-t05-landed-tests-e171f20c/001-089759/work/verification/setups/spring-boot-t01-t10/out/T05/landed-tests/.build-transplant-Rt3a22/tree/loader/spring-boot-jarmode-tools/src/test/java/org/springframework/boot/jarmode/tools/SbomCommandTests.java:94: error: cannot find symbol
+/home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-t05-landed-tests-e171f20c/001-089759/work/verification/setups/spring-boot-t01-t10/out/T05/landed-tests/.build-transplant-Rt3a22/tree/loader/spring-boot-jarmode-tools/src/test/java/org/springframework/boot/jarmode/tools/SbomCommandTests.java:163: error: cannot find symbol
+  /home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-t05-landed-tests-e171f20c/001-089759/work/verification/setups/spring-boot-t01-t10/out/T05/landed-tests/.build-transplant-Rt3a22/tree/loader/spring-boot-jarmode-tools/src/test/java/org/springframework/boot/jarmode/tools/SbomCommandTests.java:94: error: cannot find symbol
+TRANSPLANT-DOES-NOT-COMPILE-AS-EXPECTED

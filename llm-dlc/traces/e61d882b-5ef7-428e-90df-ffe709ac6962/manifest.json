@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-11-29T15:04:47.924Z",
-  "duration_seconds": 1045624,
+  "ended": "2026-11-29T15:07:05.665Z",
+  "duration_seconds": 1045762,
   "stats": {
     "turns": 394,
-    "api_calls": 3925,
-    "tool_calls": 3443,
+    "api_calls": 3929,
+    "tool_calls": 3446,
     "tool_errors": 31,
     "compactions": 13,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 108793,
-      "output_tokens": 2468209,
-      "cache_read_input_tokens": 1352954027,
-      "cache_creation_input_tokens": 8276874
+      "input_tokens": 108803,
+      "output_tokens": 2472662,
+      "cache_read_input_tokens": 1353736217,
+      "cache_creation_input_tokens": 8282931
     }
   },
   "tools": {
-    "Bash": 3059,
-    "SendMessage": 132,
+    "Bash": 3061,
+    "SendMessage": 133,
     "Edit": 83,
     "Read": 59,
     "Write": 44,
@@ -302,24 +302,24 @@
     {
       "index": 13,
       "started": "2026-11-29T14:53:46.770Z",
-      "ended": "2026-11-29T15:04:47.924Z",
+      "ended": "2026-11-29T15:07:05.665Z",
       "turns": 3,
-      "api_calls": 15,
+      "api_calls": 19,
       "usage": {
-        "input_tokens": 34,
-        "output_tokens": 10673,
-        "cache_read_input_tokens": 2609401,
-        "cache_creation_input_tokens": 165052
+        "input_tokens": 44,
+        "output_tokens": 15126,
+        "cache_read_input_tokens": 3391591,
+        "cache_creation_input_tokens": 171109
       },
-      "peak_context_tokens": 193448
+      "peak_context_tokens": 199505
     }
   ],
   "log": {
-    "sha256": "3da22c73eb045ae0916ed5303694e16b0ad34e6e54ba980df2c3d2c7423c9165",
-    "bytes": 66888009,
-    "lines": 32481,
-    "gzip_bytes": 11216479,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/3da22c73eb045ae0916ed5303694e16b0ad34e6e54ba980df2c3d2c7423c9165.jsonl.gz"
+    "sha256": "64d5acaffe8cd0e753d85e5d39360a1be4be5d762a9311e2534c02b46fc983c1",
+    "bytes": 66940483,
+    "lines": 32518,
+    "gzip_bytes": 11224199,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/64d5acaffe8cd0e753d85e5d39360a1be4be5d762a9311e2534c02b46fc983c1.jsonl.gz"
   },
   "subagents": [
     {
@@ -17155,211 +17155,219 @@
     },
     {
       "change_id": "soumtoztrmnxsyoxylxnyzrkotumolnr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d48abd556c83dc85fa5de76499bccb35516d7b44",
+      "immutable": true,
       "summary": "Compose the T01-T10 setup's blocked lock and pin again now that GitHub is allowed (verification pending)",
       "body": "The first pin job of the Spring Boot T01-T10 setup (20261129-063000-spring-boot-t01-t10-pin-07b807ed) was blocked on 21 problems: https://github.com/spring-projects/spring-boot.git was not an allowed source, so none of the 20 pinned commits reached the shallow mirror. setup.py lock composed that blocked lock from the job's output (input-lock.json). The user has since allowed https://github.com/spring-projects/, so the same pin, with unchanged inputs, is resubmitted with room for the fetch (1 CPU, 4G, 30m).",
       "log_sha256": "581f74d212892239d70fe28272b32ab7a15e70ca8b267e6d16c143dc89a8a1a9"
     },
     {
       "change_id": "rkwtnloszwqyzuqppqkxpxspxnwmwnnw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "107230b1f492729dbc439a7ac81e6e3afea94ef6",
+      "immutable": true,
       "summary": "Resume the brief queue: GitHub's spring-projects is now an allowed source",
       "body": "The user allowed https://github.com/spring-projects/ as a source at 14:19 UTC (VF-087), so the queue's hold before the T01-T10 brief ends and its setup run continues from its committed request (nkzlzlzu), whose pin can now fetch the 20 Spring Boot commits.",
       "log_sha256": "5ee5c2d5365bfdccd1671a8a654d20a06944dfa1d103a1cd7385da6bd81c4727"
     },
     {
       "change_id": "kqxuqmnumonkwnkkrstlzopvwwqtwnpv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a2c92798bf374cbb761721eb98b66b06aa0e65f7",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261129-142200-pin-the-inputs-of-the-setup-spring-boot: passed: 1 passed step(s) in 41.9s, peak 514.6 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "a4b353ea2c1ce994241aba2a197e38a0813dc054a5c45f02f2b9ff6ff3ffeeb8"
     },
     {
       "change_id": "zsrmttllnznukqvmzvlytrmouuyzxwuk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "dd5907af8ee2d7dd2dec75f178fc549774adab7e",
+      "immutable": true,
       "summary": "Record the watcher's second stop of the T01-T10 setup",
       "body": "The watcher stopped spring-boot-merged-pr-links-t01-t10-brief-setup while its pin job ran (D002), as the setup page says; the pin then passed with all 26 entries.",
       "log_sha256": "078dc2e30224a5cac8c925f0f34568b86fd7fdbc6c7918604968bba6cc4d08ef"
     },
     {
       "change_id": "rvwvpmxwtwvwqmxtmnkytlpuvosqwqkv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "51ae2ed34d8f988c079154564518d4b292855084",
+      "immutable": true,
       "summary": "Merge the single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup into the line",
       "body": "The single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup (session 3c31f380-f285-48c4-857c-a3512aac5263) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "581f74d212892239d70fe28272b32ab7a15e70ca8b267e6d16c143dc89a8a1a9"
     },
     {
       "change_id": "wxozoqmrsktyrmruutkwxsmxtsknslot",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7446f6abcf00784ec52a2cc6e38384e0b55a9686",
+      "immutable": true,
       "summary": "Pin the T01-T10 setup again with each pin's Gradle as a tool, and record the setup's judgment calls (verification pending)",
       "body": "The pin job 20261129-142200 passed: all 20 Spring Boot commits of the T01-T10 brief are now in the shared bare mirror, and setup.py lock composed a pinned lock (26 entries, no problems). Reading each revision's gradle/wrapper/gradle-wrapper.properties from that mirror gave Gradle 9.4.0 (T01), 9.4.1 (T03, T07), 9.6.1 (T02, T06, T09, T10), 9.7.0 (T04, T05) and 7.6.1 (T08); no wrapper pins its distribution. The request (regenerated by make_request.py) now names the five as gradle-distribution tools: 9.6.1 and 9.7.0 by the S cache's unpacked trees and kept checksums, the other three by wrapperOf, laid in each task's view at downloads/gradle-V-bin.zip. setup.py check accepts it.\n\nSince that changes what is pinned, the request is pinned again: job 20261129-063000-spring-boot-t01-t10-pin-f0f26338 (row pin of batch spring-boot-t01-t10-pin). Five judgment calls are recorded with setup.py judge (judgments.json): the mirror, the Gradle choices, leaving out the Docker test sets, the landed-test rule with its transplant step, and the tests-run level. The setup page says so. Nothing was fetched or built in this session.",
       "log_sha256": "4b8ccf80601bad9c26f610e0ff6b1b263e7b87bec36f60aee573642bebe9335b"
     },
     {
       "change_id": "qomnrnmtzqnwxoznuorlmwwwqxqrsmpz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a26ca90e9a958731416f0053af50a0ecf8c96c73",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261129-063000-spring-boot-t01-t10-pin-f0f26338: failed: 1 failed step(s) in 3.0s, peak 738.2 MiB (estimated 30m00s, 2.0 GiB); 1 output file(s) changed Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "ea96fc0b88e23b37c6c948056216f9ef3312d6b4838437f0cc2ca57359df66f3"
     },
     {
       "change_id": "qrrlsouzmsppkokmwzwlvylykpvxqxun",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "324b3f26ab4ea530251011b01b52d19c34faffad",
+      "immutable": true,
       "summary": "Record the watcher's third stop of the T01-T10 setup",
       "body": "The watcher stopped spring-boot-merged-pr-links-t01-t10-brief-setup while its second pin job ran (D003).",
       "log_sha256": "b3568955fd45669fa3d9deecba87cd4f9a9d30573f35244fe18bd5643f0673e8"
     },
     {
       "change_id": "zrllzmzosmzvvyrmryslrowwkzmmwxpx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c052fc35ba5c8851d8fcc5a996f594e5c48b3132",
+      "immutable": true,
       "summary": "Merge the single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup into the line",
       "body": "The single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup (session 3c31f380-f285-48c4-857c-a3512aac5263) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "4b8ccf80601bad9c26f610e0ff6b1b263e7b87bec36f60aee573642bebe9335b"
     },
     {
       "change_id": "kmqktqnmvzyvnnxqzlnwsxrwylospwzy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4c3509dc7a158d50b9359f5f67f5bc195a5c8ef1",
+      "immutable": true,
       "summary": "Pin the T01-T10 setup a third time with Gradle this machine holds, after services.gradle.org's checksums were refused (verification pending)",
       "body": "The second pin job, 20261129-063000-spring-boot-t01-t10-pin-f0f26338, was blocked on Gradle 9.4.0, 9.4.1 and 7.6.1: asking services.gradle.org for each publisher .sha256 came back unauthorized-source, the redirect guard refusing the host it sends on to. Every case's Gradle is now an unpacked distribution already on this machine, pinned by the publisher checksum kept beside it and read by the task as a tree: 9.4.1 from the P batch's cache (T03, T07, and T01 in place of 9.4.0), 9.6.1 and 9.7.0 from the S cache, and 7.6 from the R batch's cache (T08, in place of 7.6.1, with the held zip compared to the tree). case_task.sh takes the tree a step names (CASE_GRADLE) and logs any substitution; make_request.py writes it per case. Three judgment calls are recorded, the two substitutions with rely may-not on the wrapper's own version.\n\nsetup.py check accepts the regenerated request; bash -n passes on case_task.sh. The new pin job is 20261129-063000-spring-boot-t01-t10-pin-6dc1cecb (batch spring-boot-t01-t10-pin).",
       "log_sha256": "7650a2816fc14d5101e60a028950c05e7de1f41f2bcafbed7cce168e1eed4a14"
     },
     {
       "change_id": "xxynozvrtkpyyqqysunrsqxmlrtvqyvq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d84a7bb7f4752a04c437fb77b1a536d2cc33ad9a",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261129-063000-spring-boot-t01-t10-pin-6dc1cecb: passed: 1 passed step(s) in 3.8s, peak 1.2 GiB (estimated 30m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "05040275b4337de0b8bdd104ab0125704e96fedee7f7c851bcec1db181b92f7f"
     },
     {
       "change_id": "zptvmpmvltzxzwrslxkwrsoxmtlzqmtv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4965d24776e9bfce9fe5f0bdbc62377b17f6dcf3",
+      "immutable": true,
       "summary": "Record the watcher's fourth stop of the T01-T10 setup",
       "body": "The watcher stopped spring-boot-merged-pr-links-t01-t10-brief-setup while its third pin job ran (D004); the pin passed.",
       "log_sha256": "7650a2816fc14d5101e60a028950c05e7de1f41f2bcafbed7cce168e1eed4a14"
     },
     {
       "change_id": "xznunztvsursvkntmuslqultvwupvmnw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2378274a92f54e1574efcbd25b2f0f26e894da10",
+      "immutable": true,
       "summary": "Merge the single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup into the line",
       "body": "The single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup (session 3c31f380-f285-48c4-857c-a3512aac5263) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "7650a2816fc14d5101e60a028950c05e7de1f41f2bcafbed7cce168e1eed4a14"
     },
     {
       "change_id": "nwkmutkmxkvplsvotrzlrlsvwnqspxyw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b9f0899126640a0746cc0a91b80393f6c4a32f09",
+      "immutable": true,
       "summary": "Add the T01-T10 setup's two scripts to the script inventory",
       "body": "The setup of the T01-T10 brief added verification/setups/spring-boot-t01-t10/make_request.py and case_task.sh without an inventory row, so test_script_inventory failed on develop (the advisor saw it). The watcher regenerated the inventory with jobs/script_inventory.py --write (125 scripts) and the test passes.",
       "log_sha256": "177a2f4f5a19ac783c8f0e7a10cff906a36a0a1f26db689e7dfd6a6834dec7f0"
     },
     {
       "change_id": "rnvltvwoownrzxlxnuqkvntpxkxysxqq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ee6b86b9d768a848ee59f9b66aab78cd854cb203",
+      "immutable": true,
       "summary": "Queue the resolution of 10 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "1b67d5664bdff400dab92044d1d3ff2479b1a922ff05994838a5c799e5e830c5"
     },
     {
       "change_id": "nwluttxnnolkxtxuysuwyxmlutkykmqu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "aced7bc1883ea183c4f0e9da7e8cf5e59846883c",
+      "immutable": true,
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 1 of the 2 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261129-144748-resolve-124e28c83817-t01-spring-boot-492: failed: 1 failed step(s) in 3m30s, peak 1.7 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed 20261129-144748-resolve-1e015abb7d98-t05-spring-boot-515: passed: 1 passed step(s) in 4m20s, peak 4.4 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "a9c445ebf494fa1be6cb859b65c7d492fd0f8ff3f1626aa5373d1f24e9b3ee56"
     },
     {
       "change_id": "utnsyyxsnzrptqwzmonuorzxoytzznmr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "890c88130b25f782454077b6d72d8297bfcbbf55",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261129-144748-resolve-d309f386a818-t08-spring-boot-349: failed: 1 failed step(s) in 23.7s, peak 859.3 MiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "a9c445ebf494fa1be6cb859b65c7d492fd0f8ff3f1626aa5373d1f24e9b3ee56"
     },
     {
       "change_id": "nzssszvqwuonwzopupxxqzxmmovzxkkn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4cae5ae2959411f804b8ea5fb5e0c397277fe2ab",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261129-144748-resolve-3cc3ec92999c-t07-spring-boot-501: failed: 1 failed step(s) in 6m08s, peak 5.6 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "a9c445ebf494fa1be6cb859b65c7d492fd0f8ff3f1626aa5373d1f24e9b3ee56"
     },
     {
       "change_id": "muztmuxxsttmpuxomqqusowqpwynzlpr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "cb2bbcef0d7af01672d53f376bf9622eaca77bce",
+      "immutable": true,
       "summary": "Hold the brief queue until the fetch-judgment change lands",
       "body": "At the user's word, the T01-T10 brief's domain run waits for the advisor's fetch-judgment change, which follows redirects from an allowed source; three of the brief's setup resolutions were withheld on such redirects, and setup may be restarted once it lands.",
       "log_sha256": "a1c731bac45b2794cd854581bef44e688672d745996ddde6bf54bded3c4b8cf8"
     },
     {
       "change_id": "orswkwzvustmwxqmykwvxpxpsxvqzvpx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4621c8c1395446fd3d95600cb97ee8bf07247237",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261129-144748-resolve-f8edd86766f3-t02-spring-boot-508: failed: 1 failed step(s) in 1m35s, peak 2.1 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "a1c731bac45b2794cd854581bef44e688672d745996ddde6bf54bded3c4b8cf8"
     },
     {
       "change_id": "mtxrrzpwwozrqssnowolxyrmknsulnol",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f923f74f0c0bad7ab5630349f7b7bfccabbd0ed9",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261129-144748-resolve-0c086776ae79-t10-spring-boot-508: failed: 1 failed step(s) in 9m09s, peak 5.7 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "a1c731bac45b2794cd854581bef44e688672d745996ddde6bf54bded3c4b8cf8"
     },
     {
       "change_id": "vzxmptxyzlsovmrwmvzyvrnxyztnlvmt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d684e0783fdb27f4dcea3fba72bdf9f9bc05edd3",
+      "immutable": true,
       "summary": "Record the watcher's fifth stop of the T01-T10 setup",
       "body": "The watcher stopped spring-boot-merged-pr-links-t01-t10-brief-setup while its batch of twenty jobs ran (D005).",
       "log_sha256": "87d0526aba5fb8a350228f1c9912e97c18ff140cdae38aff1e2f82a7b08384da"
     },
     {
       "change_id": "putxkxtqszolpzrstlmkwyrnlnpwuopp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "73c13a3c3f971f6447e2d9033ddd31f562e3e221",
+      "immutable": true,
       "summary": "Let an agent fetch from a source outside the allow list with a warning and a proposal, instead of a refusal",
       "body": "The user's direction of 2026-11-29: agents use their judgment when fetching from the internet. The allow list is what the user vouches for, not the edge of what may be fetched, and trusted sources can be compromised too, so hard restrictions slow the work and give false confidence. Under the runner's new fetch_unlisted = \"warn\", the default, an https source outside the list is fetched when an operation names it. It takes its turn in the machine's queue as before. The receipt records it under fetch.unlisted, by the folder that would allow it (https://github.com/ORG/, https://host/FIRST/), with the first address and the number of requests, and warns in words. A pin job that clones or fetches outside the list says the same in its pins.json. pipeline.py sources lists each such folder no one has allowed since, with the resolutions that used it; status has a line while one waits, and sync.py check warns for each. Adding a source stays the user's alone (sources allow, refused from an agent's session). A listed source's redirect to another outside https host (repo.spring.io or services.gradle.org to their storage) is followed and noted in fetch.redirects, not warned: the door run's S16 case and the T01-T10 setup's Gradle checksums were refused for exactly this. What no mode allows: an unlisted source that is not https, a path that leads out of a folder or is encoded twice, a user part in an address, and an answer from outside that sends the request back into this machine, its loopback, or a private, link-local or reserved address written as a number (a new check, _internal). Strict mode stays: fetch_unlisted = \"refuse\", or an operation's own fetch.unlisted: \"refuse\", withholds unlisted sources as unauthorized-source and holds their jobs back as before. The offline gates' tests keep their refusal assertions under it. A pin's refused checksum fetch now names the address it was refused at. Docs: CLAUDE.md, ARCHITECTURE.md (who may do what), the operating notes, jobs/README.md, the run-setup and run-verification skills, the orchestrate-run setup page and the setup template; VF-083 records the decision. Verified: new unit tests for the verdicts per mode, noting by folder, redirects followed or refused (into loopback, private and metadata addresses, from a local mirror outward), proposals read from receipts and dropped once allowed, and check's reading of them. The four tests that asserted the old refusal assert it under strict mode, with the warn-mode result beside it. test_costs.py run --changed passed 76 of 77 files; the one failure, jobs/test_script_inventory.py, is on develop already (the T01-T10 setup's two new scripts have no inventory rows). An end-to-end check with a made-up receipt showed the proposal in sources, status and check.",
       "log_sha256": "87d0526aba5fb8a350228f1c9912e97c18ff140cdae38aff1e2f82a7b08384da"
     },
     {
       "change_id": "nsqnzvlztykpkzsszuztukpmuvuomknw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a494b91a9429c90de5482e592af5f36828cda978",
+      "immutable": true,
       "summary": "Let a setup's judgment call be replaced, and the replaced one withdrawn from what may be relied on",
       "body": "setup.py judge only appended, so a call that a later one replaced still appeared under 'may rely on' in the setup record. The T01-T10 setup hit this: its 'use each wrapper's own Gradle from services.gradle.org' judgment stayed beside the one that replaced it. Judgments are now numbered J1, J2, ... by their place in judgments.json, which is still only ever appended to. judge --supersedes N records a call that replaces JN. The record keeps both: the old one is marked 'withdrawn, replaced by JM' and is no longer counted under may or may not rely on, and the new one says 'Replaces JN.'. A call can be superseded once (supersede its replacement instead), and a number that does not exist is refused. Docs: the run-setup skill's step 5 and jobs/README's command list. Verified: jobs/test_setup.py's record test now supersedes a call and checks the page's judgments and rely sections and both refusals; test_costs.py run --changed passed 13 of 13 files.",
       "log_sha256": "87d0526aba5fb8a350228f1c9912e97c18ff140cdae38aff1e2f82a7b08384da"
     },
     {
       "change_id": "wvoklnulrlslzpwqvqnwmsrqkxtxwlzv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "cdfd278a8857b049b312c7ab49f0b53be6de1eea",
+      "immutable": true,
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 2 of the 2 job(s). 20261129-144748-resolve-7c90bd1e6c48-t04-spring-boot-516: passed: 1 passed step(s) in 8m30s, peak 7.1 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261129-144748-resolve-f6c072aecbbf-t06-spring-boot-501: passed: 1 passed step(s) in 6m58s, peak 5.1 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "87d0526aba5fb8a350228f1c9912e97c18ff140cdae38aff1e2f82a7b08384da"
     },
     {
       "change_id": "qltpkoqluvnknltluxonymzmnrvnnsoq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "84e1a5a2f9a502d146f6d1c31d69e0596eb63b18",
+      "immutable": true,
       "summary": "Merge the fetch-judgment change into the line",
       "body": "Lands the advisor's workspace fetch-judgment at the user's word, after they reviewed it. putxkxtq makes fetch_unlisted = \"warn\" the default: an unlisted https source is fetched with a warning and a proposal instead of a refusal, and a listed source's redirect to another outside https host (services.gradle.org, repo.spring.io to its storage) is followed and noted in fetch.redirects; a non-https source, path tricks, a user part and a redirect into this machine or a private or metadata address stay refused in every mode, and \"refuse\" is kept as a strict mode. nsqnzvlz adds setup.py judge --supersedes N, which withdraws a replaced judgment from what may be relied on. Their selected tests passed in the workspace; the merge had no conflict, and only the generated trace files were regenerated.",
       "log_sha256": "3da22c73eb045ae0916ed5303694e16b0ad34e6e54ba980df2c3d2c7423c9165"
+    },
+    {
+      "change_id": "mumuxwwsllrosruktvynwvmrvsmromlq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 3 job(s)",
+      "body": "Outputs applied for 3 of the 3 job(s). 20261129-063000-spring-boot-t01-t10-t05-landed-tests-e171f20c: passed: 3 passed step(s) in 3m06s, peak 3.4 GiB (estimated 45m00s, 8.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261129-144748-resolve-2a9c3460984b-t03-spring-boot-498: passed: 1 passed step(s) in 12m45s, peak 5.9 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261129-144748-resolve-fc415a510af1-t09-spring-boot-509: passed: 1 passed step(s) in 7m41s, peak 4.6 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "64d5acaffe8cd0e753d85e5d39360a1be4be5d762a9311e2534c02b46fc983c1"
     }
   ],
   "logs": {
@@ -18364,6 +18372,12 @@
       "lines": 2811,
       "gzip_bytes": 1243574,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/64bc1004e98b7404245a0b2257d225356a31be6448954a35d02f566cb570abdd.jsonl.gz"
+    },
+    "64d5acaffe8cd0e753d85e5d39360a1be4be5d762a9311e2534c02b46fc983c1": {
+      "bytes": 66940483,
+      "lines": 32518,
+      "gzip_bytes": 11224199,
+      "url": null
     },
     "64e0bf5112d6764e7ac0d87ec1f62aaac18abee62d21f5c7a4f23e6ec7a313c5": {
       "bytes": 10156333,
