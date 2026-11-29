@@ -1,0 +1,146 @@
+--- /dev/null
++++ b/verification/preservation/review-follow-up.json
+@@ -0,0 +1,143 @@
++{
++  "cohort": {
++    "attempted": 10,
++    "detected": 10,
++    "inputHistories": 180,
++    "jvmLaunches": 52,
++    "warmLaunches": 0,
++    "falseFindings": 0
++  },
++  "planner": {
++    "preview": [
++      "pending",
++      "pending"
++    ],
++    "original": [
++      "established",
++      "refuted"
++    ],
++    "stableObligationIds": true,
++    "unexaminedToChecked": 1,
++    "coldJvms": 4,
++    "duringMeasurement": {
++      "phase": "running",
++      "statuses": [
++        "pending",
++        "pending"
++      ],
++      "unexamined": 1
++    },
++    "previousCoverageRecomputed": true,
++    "alteredDecision": "blocked",
++    "unexaminedWithReceiptMissing": 1,
++    "warmJvms": 0,
++    "originalWitnesses": 3,
++    "afterApproval": 2,
++    "reviewedLocalized": 1,
++    "reviewedUnexamined": 0,
++    "producerInput": {
++      "publicEntry": "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I",
++      "selected": [
++        "return"
++      ],
++      "values": [
++        null,
++        0,
++        1,
++        2
++      ]
++    }
++  },
++  "resume": {
++    "coldLaunches": 4,
++    "emptyCacheLaunches": 4,
++    "warmLaunches": 0,
++    "rescoredWithoutLaunch": "093db26bfa04ce7ff67b8d5627f493cf60cf8e3066c3e44cd45cf6a338c4c7d8",
++    "preservedOriginalFindings": 3,
++    "remainingAfterApproval": 2,
++    "unsupported": {
++      "getter": "unimplemented input or observation profile for optional supplier: ['getter']",
++      "receiverIdentity": "unimplemented input or observation profile for optional supplier: ['receiverIdentity']",
++      "history": "unimplemented input or observation profile for optional supplier: ['history']"
++    },
++    "newLaunches": {
++      "input bound": 4,
++      "model": 4,
++      "fixture": 4,
++      "provider bytes": 4
++    },
++    "contextControls": "model and fixture identity substitutions on the in-process caller",
++    "retainedReceipt": "10f5442139de1ccea6b234e1dc6ac86d3411848cde3f21e3ba466990efedaeda"
++  },
++  "directProof": {
++    "directCheck": "refuted",
++    "methodsWithoutCheck": 0,
++    "afterGraphChange": "proof artifacts differ from the effective deployment pair",
++    "runtimeHits": {}
++  },
++  "weakerScopesRefused": 5,
++  "scopedSibling": "refuted",
++  "watcher": {
++    "petclinic": {
++      "input": "verification/change-verification/petclinic-plan.json",
++      "checkedOn": [
++        "plan review",
++        "live summary",
++        "final cycle assessment"
++      ],
++      "facts": [
++        "6 established",
++        "61 open",
++        "4 of 17",
++        "unavailable from this run"
++      ]
++    },
++    "wire": {
++      "input": "verification/change-verification/wire/summary.json",
++      "checkedOn": [
++        "plan review",
++        "live summary",
++        "final cycle assessment"
++      ],
++      "facts": [
++        "response",
++        "NoSuchMethodError",
++        "new provider first",
++        "3 outside"
++      ]
++    },
++    "log4j": {
++      "input": "verification/classpath-entry-discovery/log4j-first-ranking.json",
++      "checkedOn": [
++        "plan review",
++        "live summary",
++        "final cycle assessment"
++      ],
++      "facts": [
++        "6 of 6",
++        "8 effective changed classes",
++        "4 class-level uncertainties",
++        "22 ranked entries"
++      ],
++      "staleMarkdown": "inline inventory until the sibling matches the source"
++    },
++    "optional": {
++      "input": "verification/preservation/cases/324/plan.json",
++      "checkedOn": [
++        "plan review",
++        "live summary",
++        "final cycle assessment"
++      ],
++      "facts": [
++        "3 established",
++        "supplier invocations",
++        "Input 0",
++        "0 of 1"
++      ]
++    }
++  },
++  "log4jBodyInstructions": {
++    "old": 371,
++    "new": 393
++  }
++}
