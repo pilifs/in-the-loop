@@ -17,6 +17,8 @@
 # by its commit id with `git archive`, and the landed tests are the mirror's own diff of the two: every changed file
 # under a project's src/test/ named *Test or *Tests (java or kotlin), *IntegrationTests left out (they start Gradle
 # TestKit or a container). Test source sets that need Docker or the network (dockerTest, intTest) are not run.
+# CASE_LEAVE_OUT, where a step gives it, is an extended regular expression over those paths: a landed test it matches
+# is not run either, and the step says so (T10's task, by the setup record's judgment). Unset, nothing changes.
 #
 # The base ($T_BASE, the operation's view) is the S batch's cache laid with its scripts and its unpacked Gradle
 # distributions alone. The Gradle is CASE_GRADLE where the step gives it (a pinned unpacked distribution, which may
@@ -61,6 +63,7 @@ tasks="" results="" classes="" prev=""
 while read -r f; do
   test -n "$f" || continue
   test -f "$tree/$f" || { echo "landed test $f is not at this pin: not run here"; continue; }
+  if test -n "${CASE_LEAVE_OUT:-}" && printf '%s\n' "$f" | grep -qE "$CASE_LEAVE_OUT"; then echo "landed test $f is left out (CASE_LEAVE_OUT): not run here"; continue; fi
   project=${f%%/src/test/*}; rest=${f#*/src/test/}; rest=${rest#*/}; cl=$(echo "${rest%.*}" | tr / .)
   m=$(echo "$project" | tr / :)
   test "$m" = "$prev" || tasks="$tasks :$m:test"

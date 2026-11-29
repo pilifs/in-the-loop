@@ -19,11 +19,11 @@
       "override": {
         "title": "T01: landed-tests on the prepared inputs",
         "case": "T01",
-        "description": "A task of the setup spring-boot-t01-t10 (request verification/setups/spring-boot-t01-t10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/124e28c8381730637702640c9e9c37d3f7a3c6c2afcdcfcf34fe97a496aaf6ce.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "description": "A task of the setup spring-boot-t01-t10 (request verification/setups/spring-boot-t01-t10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/3d5c8752acf627ad6ddf9adb032183cb56dc049b920c7a8aba98d6c7d09bdf1b.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
         "purpose": "test",
         "needs": [
           {
-            "readiness": "124e28c8381730637702640c9e9c37d3f7a3c6c2afcdcfcf34fe97a496aaf6ce"
+            "readiness": "3d5c8752acf627ad6ddf9adb032183cb56dc049b920c7a8aba98d6c7d09bdf1b"
           }
         ],
         "environment": {
@@ -32,7 +32,7 @@
         "steps": [
           {
             "name": "fix",
-            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=bf1b0f6e32a91f2e56c8f6ea6a8aabae0bfe889a CASE_PARENT=bd663c155165ee58550ce67c93d1cff287a712a5 CASE_GRADLE=\"$HOME/.cache/in-the-loop/spring-pr-links-p01-p30/tools/gradle-9.4.1\" bash verification/setups/spring-boot-t01-t10/case_task.sh T01 fix verification/setups/spring-boot-t01-t10/out/T01/landed-tests",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=bf1b0f6e32a91f2e56c8f6ea6a8aabae0bfe889a CASE_PARENT=bd663c155165ee58550ce67c93d1cff287a712a5 bash verification/setups/spring-boot-t01-t10/case_task.sh T01 fix verification/setups/spring-boot-t01-t10/out/T01/landed-tests",
             "phase": "test",
             "promises": {
               "tests": {
@@ -45,12 +45,12 @@
           },
           {
             "name": "parent",
-            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=bf1b0f6e32a91f2e56c8f6ea6a8aabae0bfe889a CASE_PARENT=bd663c155165ee58550ce67c93d1cff287a712a5 CASE_GRADLE=\"$HOME/.cache/in-the-loop/spring-pr-links-p01-p30/tools/gradle-9.4.1\" bash verification/setups/spring-boot-t01-t10/case_task.sh T01 parent verification/setups/spring-boot-t01-t10/out/T01/landed-tests",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=bf1b0f6e32a91f2e56c8f6ea6a8aabae0bfe889a CASE_PARENT=bd663c155165ee58550ce67c93d1cff287a712a5 bash verification/setups/spring-boot-t01-t10/case_task.sh T01 parent verification/setups/spring-boot-t01-t10/out/T01/landed-tests",
             "phase": "test"
           },
           {
             "name": "transplant",
-            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=bf1b0f6e32a91f2e56c8f6ea6a8aabae0bfe889a CASE_PARENT=bd663c155165ee58550ce67c93d1cff287a712a5 CASE_GRADLE=\"$HOME/.cache/in-the-loop/spring-pr-links-p01-p30/tools/gradle-9.4.1\" bash verification/setups/spring-boot-t01-t10/case_task.sh T01 transplant verification/setups/spring-boot-t01-t10/out/T01/landed-tests",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=bf1b0f6e32a91f2e56c8f6ea6a8aabae0bfe889a CASE_PARENT=bd663c155165ee58550ce67c93d1cff287a712a5 bash verification/setups/spring-boot-t01-t10/case_task.sh T01 transplant verification/setups/spring-boot-t01-t10/out/T01/landed-tests",
             "phase": "test"
           }
         ],
@@ -425,11 +425,11 @@
       "override": {
         "title": "T08: landed-tests on the prepared inputs",
         "case": "T08",
-        "description": "A task of the setup spring-boot-t01-t10 (request verification/setups/spring-boot-t01-t10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/d309f386a818344124d685e9574c6184c7c6e16b2bed3b5384626a91de95c881.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "description": "A task of the setup spring-boot-t01-t10 (request verification/setups/spring-boot-t01-t10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/f869b164bf21acf7ae3bfffda0185d092626cbe42e0f7e9bbbdead4b89a4306f.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
         "purpose": "test",
         "needs": [
           {
-            "readiness": "d309f386a818344124d685e9574c6184c7c6e16b2bed3b5384626a91de95c881"
+            "readiness": "f869b164bf21acf7ae3bfffda0185d092626cbe42e0f7e9bbbdead4b89a4306f"
           }
         ],
         "environment": {
@@ -438,7 +438,7 @@
         "steps": [
           {
             "name": "fix",
-            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=5d49889bfde45ec0cf1d73b96ae61096add9dae7 CASE_PARENT=d4980ea9931c6f48641dd0316d1b1737a50a4a7a CASE_GRADLE=\"$HOME/.cache/in-the-loop/merged-pr-links-r01-r50/tools/gradle-7.6\" bash verification/setups/spring-boot-t01-t10/case_task.sh T08 fix verification/setups/spring-boot-t01-t10/out/T08/landed-tests",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=5d49889bfde45ec0cf1d73b96ae61096add9dae7 CASE_PARENT=d4980ea9931c6f48641dd0316d1b1737a50a4a7a bash verification/setups/spring-boot-t01-t10/case_task.sh T08 fix verification/setups/spring-boot-t01-t10/out/T08/landed-tests",
             "phase": "test",
             "promises": {
               "tests": {
@@ -451,12 +451,12 @@
           },
           {
             "name": "parent",
-            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=5d49889bfde45ec0cf1d73b96ae61096add9dae7 CASE_PARENT=d4980ea9931c6f48641dd0316d1b1737a50a4a7a CASE_GRADLE=\"$HOME/.cache/in-the-loop/merged-pr-links-r01-r50/tools/gradle-7.6\" bash verification/setups/spring-boot-t01-t10/case_task.sh T08 parent verification/setups/spring-boot-t01-t10/out/T08/landed-tests",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=5d49889bfde45ec0cf1d73b96ae61096add9dae7 CASE_PARENT=d4980ea9931c6f48641dd0316d1b1737a50a4a7a bash verification/setups/spring-boot-t01-t10/case_task.sh T08 parent verification/setups/spring-boot-t01-t10/out/T08/landed-tests",
             "phase": "test"
           },
           {
             "name": "transplant",
-            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=5d49889bfde45ec0cf1d73b96ae61096add9dae7 CASE_PARENT=d4980ea9931c6f48641dd0316d1b1737a50a4a7a CASE_GRADLE=\"$HOME/.cache/in-the-loop/merged-pr-links-r01-r50/tools/gradle-7.6\" bash verification/setups/spring-boot-t01-t10/case_task.sh T08 transplant verification/setups/spring-boot-t01-t10/out/T08/landed-tests",
+            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=5d49889bfde45ec0cf1d73b96ae61096add9dae7 CASE_PARENT=d4980ea9931c6f48641dd0316d1b1737a50a4a7a bash verification/setups/spring-boot-t01-t10/case_task.sh T08 transplant verification/setups/spring-boot-t01-t10/out/T08/landed-tests",
             "phase": "test"
           }
         ],
@@ -541,11 +541,11 @@
       "override": {
         "title": "T10: landed-tests on the prepared inputs",
         "case": "T10",
-        "description": "A task of the setup spring-boot-t01-t10 (request verification/setups/spring-boot-t01-t10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/0c086776ae79d1edb8a2dcd97adc6fd67962af065b7770bde6362a0227a47f17.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "description": "A task of the setup spring-boot-t01-t10 (request verification/setups/spring-boot-t01-t10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/2346e8f94aa8914900c1409ff8854795244797a615632adbdccfbd15ff08731a.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
         "purpose": "test",
         "needs": [
           {
-            "readiness": "0c086776ae79d1edb8a2dcd97adc6fd67962af065b7770bde6362a0227a47f17"
+            "readiness": "2346e8f94aa8914900c1409ff8854795244797a615632adbdccfbd15ff08731a"
           }
         ],
         "environment": {
@@ -554,7 +554,7 @@
         "steps": [
           {
             "name": "fix",
-            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=ccf6767e00f63475292a142fb74ccd8c479ab406 CASE_PARENT=c539367ea2e7cad05519627205615d00058d07bb bash verification/setups/spring-boot-t01-t10/case_task.sh T10 fix verification/setups/spring-boot-t01-t10/out/T10/landed-tests",
+            "run": "CASE_LEAVE_OUT='^build-plugin/spring-boot-maven-plugin/|/PackagingDocumentationTests\\.(java|kt)$' CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=ccf6767e00f63475292a142fb74ccd8c479ab406 CASE_PARENT=c539367ea2e7cad05519627205615d00058d07bb bash verification/setups/spring-boot-t01-t10/case_task.sh T10 fix verification/setups/spring-boot-t01-t10/out/T10/landed-tests",
             "phase": "test",
             "promises": {
               "tests": {
@@ -567,12 +567,12 @@
           },
           {
             "name": "parent",
-            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=ccf6767e00f63475292a142fb74ccd8c479ab406 CASE_PARENT=c539367ea2e7cad05519627205615d00058d07bb bash verification/setups/spring-boot-t01-t10/case_task.sh T10 parent verification/setups/spring-boot-t01-t10/out/T10/landed-tests",
+            "run": "CASE_LEAVE_OUT='^build-plugin/spring-boot-maven-plugin/|/PackagingDocumentationTests\\.(java|kt)$' CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=ccf6767e00f63475292a142fb74ccd8c479ab406 CASE_PARENT=c539367ea2e7cad05519627205615d00058d07bb bash verification/setups/spring-boot-t01-t10/case_task.sh T10 parent verification/setups/spring-boot-t01-t10/out/T10/landed-tests",
             "phase": "test"
           },
           {
             "name": "transplant",
-            "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=ccf6767e00f63475292a142fb74ccd8c479ab406 CASE_PARENT=c539367ea2e7cad05519627205615d00058d07bb bash verification/setups/spring-boot-t01-t10/case_task.sh T10 transplant verification/setups/spring-boot-t01-t10/out/T10/landed-tests",
+            "run": "CASE_LEAVE_OUT='^build-plugin/spring-boot-maven-plugin/|/PackagingDocumentationTests\\.(java|kt)$' CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=ccf6767e00f63475292a142fb74ccd8c479ab406 CASE_PARENT=c539367ea2e7cad05519627205615d00058d07bb bash verification/setups/spring-boot-t01-t10/case_task.sh T10 transplant verification/setups/spring-boot-t01-t10/out/T10/landed-tests",
             "phase": "test"
           }
         ],

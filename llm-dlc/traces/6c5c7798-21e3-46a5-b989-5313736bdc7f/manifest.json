@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-11-29T20:10:10.482Z",
-  "duration_seconds": 1219364,
+  "ended": "2026-11-29T20:10:52.228Z",
+  "duration_seconds": 1219406,
   "stats": {
     "turns": 2071,
-    "api_calls": 8774,
-    "tool_calls": 7682,
+    "api_calls": 8775,
+    "tool_calls": 7683,
     "tool_errors": 89,
     "compactions": 20,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 21872,
-      "output_tokens": 3512143,
-      "cache_read_input_tokens": 2825829738,
-      "cache_creation_input_tokens": 12129400
+      "input_tokens": 21874,
+      "output_tokens": 3512540,
+      "cache_read_input_tokens": 2826165903,
+      "cache_creation_input_tokens": 12129968
     }
   },
   "tools": {
-    "Bash": 7331,
+    "Bash": 7332,
     "SendMessage": 155,
     "Edit": 59,
     "ToolSearch": 30,
@@ -371,24 +371,24 @@
     {
       "index": 20,
       "started": "2026-11-29T15:39:21.966Z",
-      "ended": "2026-11-29T20:10:10.482Z",
+      "ended": "2026-11-29T20:10:52.228Z",
       "turns": 18,
-      "api_calls": 142,
+      "api_calls": 143,
       "usage": {
-        "input_tokens": 326,
-        "output_tokens": 92953,
-        "cache_read_input_tokens": 34364725,
-        "cache_creation_input_tokens": 469304
+        "input_tokens": 328,
+        "output_tokens": 93350,
+        "cache_read_input_tokens": 34700890,
+        "cache_creation_input_tokens": 469872
       },
-      "peak_context_tokens": 336167
+      "peak_context_tokens": 336735
     }
   ],
   "log": {
-    "sha256": "04b2f5bc7e4bbdc86df8cec4d59d290cfbede338c02a136a7f222a7ed5c13b5b",
-    "bytes": 132224896,
-    "lines": 77858,
-    "gzip_bytes": 20337367,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/04b2f5bc7e4bbdc86df8cec4d59d290cfbede338c02a136a7f222a7ed5c13b5b.jsonl.gz"
+    "sha256": "b6a6c05538a3c8d90301eb2f03c51952b8ba5da5145cbd0eba57e0e8a4bfa52a",
+    "bytes": 132240096,
+    "lines": 77866,
+    "gzip_bytes": 20339414,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/b6a6c05538a3c8d90301eb2f03c51952b8ba5da5145cbd0eba57e0e8a4bfa52a.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -19967,6 +19967,38 @@
       "summary": "Resume the brief queue after VF-088",
       "body": "At the user's word the queue is released: the VF-088 fix is landed, the user's publication decisions and stamp are recorded, VF-088 is closed without a history rewrite, and develop is checkpointed at 0eb5f996a6af. Entry 34's setup (T01-T10) continues next.",
       "log_sha256": "04b2f5bc7e4bbdc86df8cec4d59d290cfbede338c02a136a7f222a7ed5c13b5b"
+    },
+    {
+      "change_id": "kozlzxpusoxzoplkqvnptyykywyqpxqt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin the T01-T10 setup again with T01's and T08's own Gradle, and correct T10's task (verification pending)",
+      "body": "Since the fetch-judgment change landed (redirects from an allowed source to another https host are followed and noted), the request names T01's Gradle 9.4.0 and T08's 7.6.1, the versions their wrappers name, as wrapperOf distributions laid in each task's view at downloads/gradle-V-bin.zip, instead of the held 9.4.1 and 7.6 trees; the unused 7.6 tool is gone. The other eight rows are unchanged, so their operations keep their keys. Pin job: 20261129-063000-spring-boot-t01-t10-pin-03df1022 (batch spring-boot-t01-t10-pin).\n\nT10's readiness 0c086776ae79 was withheld at the consumer stage as no-progress: the spring-boot-maven-plugin's generateHelpMojo runs an embedded Maven that never reads the prepared m2/, and PackagingDocumentationTests start Gradle TestKit, which fails offline. Its task is replaced with setup.py add --replace by one that leaves both out through a new CASE_LEAVE_OUT filter in case_task.sh (which changes nothing for a step that does not set it), recorded as J9. J10 records that T03's readiness stands although its landed JDBC test also passes when laid over the parent, so it does not tell the revisions apart. setup.py check accepts the request; nothing was fetched or built in this session.",
+      "log_sha256": "b6a6c05538a3c8d90301eb2f03c51952b8ba5da5145cbd0eba57e0e8a4bfa52a"
+    },
+    {
+      "change_id": "spkvklqlpoozmzlutmmzvnwoxwvqrpln",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Allow list: agent proposed 8d9c7310",
+      "body": "agent proposed 1 value(s) with sync.py allow propose; the command committed the proposal itself. A proposal waives nothing until a person approves it.\n\n8d9c7310  long-token  202…s- (53 chars): The 53-character match is the prefix of this setup's job ids, 20261129-063000-spring-boot-t01-t10-tNN-landed-tests- (date, time, batch name, case and task), quoted in this session's summary; no secret",
+      "log_sha256": "b6a6c05538a3c8d90301eb2f03c51952b8ba5da5145cbd0eba57e0e8a4bfa52a"
+    },
+    {
+      "change_id": "kmrnwvopzovrkkyxktxrrookqlosywns",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the re-pinned T01-T10 inputs and submit T01's, T08's and T10's new readiness tasks (verification pending)",
+      "body": "Pin job 20261129-063000-spring-boot-t01-t10-pin-03df1022 passed, and setup.py lock composed a pinned lock of 31 entries with no problems. It pins Gradle 9.4.0 (T01) and 7.6.1 (T08), the versions their wrappers name, by the publisher's checksums at services.gradle.org, whose redirect the fetch-judgment rule now follows. setup.py tasks wrote three new readiness operations: T01 3d5c8752, T08 f869b164 and T10 2346e8f9 (T10's corrected task). The other seven kept their keys. Their jobs are 20261129-063000-spring-boot-t01-t10-t01-landed-tests-9f4618ae, -t08-landed-tests-de6122f7 and -t10-landed-tests-5758089b, in batch spring-boot-t01-t10.\n\nJ11 replaces J2 with the final Gradle route: every case is built with its wrapper's own Gradle, 9.4.0 and 7.6.1 from services.gradle.org, and the others from unpacked copies this machine holds. J12 replaces J6, which said no distribution came from there. J7 and J8 (T01 on 9.4.1, T08 on 7.6) stay until T01 and T08 are ready on their exact versions. T02 and T07 resolved under the new rule (receipts f8edd867 and 3cc3ec92 ready, with no unlisted source, and redirects from plugins.gradle.org to Central and from repo.spring.io to its S3 store). The setup record, written into the setup page, now has 7 of 10 tasks ready.",
+      "log_sha256": "b6a6c05538a3c8d90301eb2f03c51952b8ba5da5145cbd0eba57e0e8a4bfa52a"
+    },
+    {
+      "change_id": "lnzlmwzkmoxyvklxtxxqvuvqzwpzxrwq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup into the line",
+      "body": "The single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup (session 3c31f380-f285-48c4-857c-a3512aac5263) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "b6a6c05538a3c8d90301eb2f03c51952b8ba5da5145cbd0eba57e0e8a4bfa52a"
     }
   ],
   "logs": {
@@ -25311,6 +25343,12 @@
       "lines": 64105,
       "gzip_bytes": 16896148,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/b6950a12802c567c6fd79933a00ac00fda21c6f84873f144da94e3630f0f7ce3.jsonl.gz"
+    },
+    "b6a6c05538a3c8d90301eb2f03c51952b8ba5da5145cbd0eba57e0e8a4bfa52a": {
+      "bytes": 132240096,
+      "lines": 77866,
+      "gzip_bytes": 20339414,
+      "url": null
     },
     "b6b0a09d69f706b5da0541b18f702cc2d1809c880549cfde52dbb31317704b44": {
       "bytes": 14014807,
