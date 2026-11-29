@@ -41,23 +41,6 @@ Each entry has an id (`VF-NNN`, never reused), and these fields:
 - **Tracked in**: this entry; the proof-assembly-line brief (queue entry 36), whose admission rules name it.
 - **Closes when**: a setup's resolution can no longer run on a tree without that setup's own commits, shown by a test or by a setup that changes its task script mid-run and needs no hand re-admission.
 
-### VF-087: the T01-T10 Spring Boot brief can't be set up: its 20 pinned commits aren't on this machine, and GitHub isn't an allowed source
-
-- **Status**: open, waits for the user. The queue is held before this brief's domain run.
-- **Raised**: 2026-11-29 by the watcher, from the setup of `spring-boot-merged-pr-links-t01-t10-brief` (session `3c31f380…`, request `nkzlzlzu`, pin job `20261129-063000-spring-boot-t01-t10-pin-07b807ed`).
-- **Found**:
-  - **The pin job is blocked on 26 entries:** the source itself, and each fix and parent revision of T01–T10. Each one "is not in the mirror ~/.cache/in-the-loop/git-mirrors/spring-boot.git".
-  - **Why the local copies fall short:**
-    - the usual mirror is shallow, and holds only the earlier S batch's commits;
-    - `example-targets-negative/spring-boot.git` has all 20 commits, but 8,000 to 11,000 files are missing at each pin, so it can't make a complete pin. The setup agent read it with automatic fetching off, so nothing was downloaded.
-  - **What would fix it:** fetching the commits from `https://github.com/spring-projects/spring-boot.git`, which is not in `fetch_allow` (`jobs/pipeline.py sources`).
-  - **Risks after that:** most pins date from March to September 2026 and were built against snapshot versions, which may be neither in the local mirror nor still on `repo.spring.io`. On 2026-11-29 `repo.spring.io/milestone` also redirected to a storage host that is not allowed (`jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com`, the door-online run's case 2). A case caught by either is withheld, and set up from released inputs instead, from evidence.
-- **Needs**:
-  - **The user:** decide whether to allow the source, with `python3 jobs/pipeline.py sources allow https://github.com/spring-projects/spring-boot.git` in their own terminal, then `brief_queue.py resume`.
-  - **The watcher:** continue the setup run (`single_run.py setup spring-boot-merged-pr-links-t01-t10-brief-setup`), which pins again from its committed request.
-  - **Product, separately:** a source for git history is the first need of every PR-list brief. Generation could check that a list's revisions are reachable before the brief is queued.
-- **Closes when**: the source is allowed and the pin passes, or the user drops or changes the brief.
-
 ### VF-086: setup.py's default task job holds each step to the whole task's test promise, and looks for reports in the wrong place
 
 - **Status**: open, product work in `jobs/setup.py`. Preservation's setup works round it in its own request, so nothing waits on it.
@@ -2003,6 +1986,23 @@ that did not execute can also cause refusal.
   through `run()`; then resubmit 147 and 148 unchanged. VF-002 stays open.
 
 ## Decided and closed
+
+### VF-087: the T01-T10 Spring Boot brief can't be set up: its 20 pinned commits aren't on this machine, and GitHub isn't an allowed source
+
+- **Status**: closed 2026-11-29. The user allowed GitHub's `spring-projects` organisation and 13 others as sources; the next pin (`20261129-142200`) fetched the 20 commits into the machine's mirror and passed with 26 entries, and the setup completed with all ten tasks ready at `tests-run` (`nkmqzmnk`). The redirect risks noted below were met by the fetch-judgment change (VF-088's fix line), and T08's two door gaps are VF-090. The brief's domain run started 2026-11-29 21:41 UTC.
+- **Raised**: 2026-11-29 by the watcher, from the setup of `spring-boot-merged-pr-links-t01-t10-brief` (session `3c31f380…`, request `nkzlzlzu`, pin job `20261129-063000-spring-boot-t01-t10-pin-07b807ed`).
+- **Found**:
+  - **The pin job is blocked on 26 entries:** the source itself, and each fix and parent revision of T01–T10. Each one "is not in the mirror ~/.cache/in-the-loop/git-mirrors/spring-boot.git".
+  - **Why the local copies fall short:**
+    - the usual mirror is shallow, and holds only the earlier S batch's commits;
+    - `example-targets-negative/spring-boot.git` has all 20 commits, but 8,000 to 11,000 files are missing at each pin, so it can't make a complete pin. The setup agent read it with automatic fetching off, so nothing was downloaded.
+  - **What would fix it:** fetching the commits from `https://github.com/spring-projects/spring-boot.git`, which is not in `fetch_allow` (`jobs/pipeline.py sources`).
+  - **Risks after that:** most pins date from March to September 2026 and were built against snapshot versions, which may be neither in the local mirror nor still on `repo.spring.io`. On 2026-11-29 `repo.spring.io/milestone` also redirected to a storage host that is not allowed (`jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com`, the door-online run's case 2). A case caught by either is withheld, and set up from released inputs instead, from evidence.
+- **Needs**:
+  - **The user:** decide whether to allow the source, with `python3 jobs/pipeline.py sources allow https://github.com/spring-projects/spring-boot.git` in their own terminal, then `brief_queue.py resume`.
+  - **The watcher:** continue the setup run (`single_run.py setup spring-boot-merged-pr-links-t01-t10-brief-setup`), which pins again from its committed request.
+  - **Product, separately:** a source for git history is the first need of every PR-list brief. Generation could check that a list's revisions are reachable before the brief is queued.
+- **Closes when**: the source is allowed and the pin passes, or the user drops or changes the brief.
 
 ### VF-088: S3 presigned URLs pass the redaction rules with their security token, and two transcripts hold them
 
