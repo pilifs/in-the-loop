@@ -18,6 +18,18 @@ Each entry has an id (`VF-NNN`, never reused), and these fields:
 
 ## Open
 
+### VF-086: setup.py's default task job holds each step to the whole task's test promise, and looks for reports in the wrong place
+
+- **Status**: open, product work in `jobs/setup.py`. Preservation's setup works round it in its own request, so nothing waits on it.
+- **Raised**: 2026-11-29 by the watcher, from preservation's setup run (session `f4c83eba…`, commit `mnxwsmqx`), which found it.
+- **Found**:
+  - **Where:** `tasks_manifest` (`jobs/setup.py`, near line 1164) writes one job a task at the level `tests-run`. It gives every step the task's whole promise, `{"promises": {"tests": task["tests"]}}`. A task of two steps, the fix and the transplant on the parent, so has its fix step held to both sides' total, and to the parent's expected failure.
+  - **Reports:** the job names no place for its test reports. The evidence check falls back to `reports/**/TEST-*.xml` at the checkout's root, while the task's script writes them under the task's output folder (`verification/setups/BATCH/out/CASE/TASK/`).
+  - **What happened:** the four ready cases of preservation's setup (451, 539, 551, 457) all had passing builds and receipts. Their task jobs still failed: "0 test(s) executed, and the step promised at least 12 (no file matches reports/**/TEST-*.xml …)". For 451 the fix step ran 6 tests, all passing.
+  - **The work-round:** the setup agent gave each task a `consumer` block in its request. Each side is held to half the minimum, the named failures are expected on the parent only, and the parent runs even if the fix fails. That leaves the operations, and so the receipts, unchanged.
+- **Needs**: `tasks_manifest` should split a task's promise by step (each side's own tests, the expected failures on the side that declares them), and name where each step's reports are. A unit test should cover a two-step task at `tests-run`.
+- **Closes when**: a setup request with a two-step `tests-run` task and no `consumer` block gets task jobs that pass when its receipts do.
+
 ### VF-085: two JBMC stand-in tests are flaky in the default run while a run works beside it
 
 - **Status**: open, watch. Each failed once and passed on its retry. The default run counts them as flaky, and both runs still passed.

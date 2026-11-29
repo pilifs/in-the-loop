@@ -16898,6 +16898,14 @@
       "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "ab42f8bc1b34f2a4bfee16adb081e1ca5bd97546395d4affa1af13b466e081e2"
+    },
+    {
+      "change_id": "xkrukyntpwqpmoqzurzoqxwmqqoqxnys",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "VF-086: setup.py's default task job holds each step to the whole task's promise",
+      "body": "Opened by the watcher from preservation's setup, whose agent found it and worked round it in its own request (mnxwsmqx). tasks_manifest gives every step of a tests-run task the task's whole test promise, and names no place for its reports, so the evidence check looks at the checkout's root: four ready cases had passing builds and receipts and task jobs that failed with 0 tests counted. The finding names the fix and its test.",
+      "log_sha256": "ab42f8bc1b34f2a4bfee16adb081e1ca5bd97546395d4affa1af13b466e081e2"
     }
   ],
   "logs": {
