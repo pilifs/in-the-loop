@@ -20183,6 +20183,14 @@
       "summary": "Merge the single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup into the line",
       "body": "The single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup (session 3c31f380-f285-48c4-857c-a3512aac5263) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "a7c1e894cf480f84c8ef0ce3613aba4bd4bf1e5294c12f0ec488e7b5c09aa231"
+    },
+    {
+      "change_id": "klxkrzxvlrkvnuuwrzunvynzlmokrqnv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record VF-090, two door gaps an older Gradle build meets, and name it in queued brief 35",
+      "body": "The T01-T10 setup agent flagged two gaps for the owner of jobs/readiness.py while resolving T08 (Spring Boot #34958, Gradle 7.6.1). (1) The door answers a version-list request from the first repository that has one, and when that is a partial local mirror it hides versions a range needs. json-smart [1.3.3,2.4.8] found none, and the case was worked round with its own repository order, Maven Central first (J20). (2) The door's init script, named with -I, does not reach buildSrc before Gradle 8, so buildSrc never asked the door for its plugin. That was worked round by laying the script in the Gradle home's init.d/ (J14, J19). The user asked for a finding for an upcoming workflow brief: VF-090 states both, what fixing them in readiness.py takes, and when it closes. Brief 35 (the Proof Workflow) gains one sentence in its project-knowledge section: a workaround that only fixes how the door serves a build is shared product work for jobs/readiness.py, not project knowledge, citing VF-090. The analysis-folder original was edited identically. Text only: no test reads these files.",
+      "log_sha256": "a7c1e894cf480f84c8ef0ce3613aba4bd4bf1e5294c12f0ec488e7b5c09aa231"
     }
   ],
   "logs": {
