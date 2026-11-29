@@ -1,0 +1,394 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261129-024500-preservation-bytecod-451-landed-tests-0186f8df",
+  "title": "451: landed-tests on the prepared inputs",
+  "status": "failed",
+  "summary": "failed: 1 failed, 1 skipped step(s) in 0.2s, peak 17.2 MiB (estimated 30m00s, 6.0 GiB); not fulfilled: required output verification/setups/preservation-bytecode/out/451/landed-tests/tests-fix.json is not there (never-reached) (and 1 more)",
+  "attention": [
+    "declared output verification/setups/preservation-bytecode/out/451/landed-tests/tests-fix.json was not produced",
+    "declared output verification/setups/preservation-bytecode/out/451/landed-tests/tests-parent.json was not produced",
+    "step 1 (fix) exited 2, expected 0",
+    "required output verification/setups/preservation-bytecode/out/451/landed-tests/tests-fix.json is not there (never-reached): the job is not fulfilled without it",
+    "required output verification/setups/preservation-bytecode/out/451/landed-tests/tests-parent.json is not there (never-reached): the job is not fulfilled without it"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/11/29/20261129-024500-preservation-bytecod-451-landed-tests-0186f8df.json",
+    "sha256": "19cf98f668d7c4f0e97797f7ac11d37f3d69a5ddd98024179c8cbca9648b58c3",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261129-024500-preservation-bytecod-451-landed-tests-0186f8df",
+      "title": "451: landed-tests on the prepared inputs",
+      "description": "A task of the setup preservation-bytecode (request verification/setups/preservation-bytecode/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/23afc523d7cd43e682a1517f5f224c80a90afd2901323e875227352edc7bed32.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "preservation-bytecode"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "451",
+      "batch": {
+        "id": "preservation-bytecode",
+        "row": "451-landed-tests",
+        "work": "0186f8df86180e81ac3fc0e2e8fffac0d3196d29256fafe5b8b241903798212f"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/in-the-loop-preservation-and-unexamined-bytecode-brief.md, following the /run-setup skill's steps",
+        "at": "2026-11-29T02:45:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "23afc523d7cd43e682a1517f5f224c80a90afd2901323e875227352edc7bed32"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "mkdir -p verification/setups/preservation-bytecode/out/451/landed-tests && export ITL_READINESS_OUT=\"$PWD/verification/setups/preservation-bytecode/out/451/landed-tests\" && CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/libgdx.git\" CASE_FIX=7bed7d3666d3b343aebeb1c3f733eae63380dd10 CASE_PARENT=0de4d893abc4d02d8e1bf949edda4a9d5c547e18 bash verification/setups/preservation-bytecode/case_task.sh 451 fix \"$ITL_READINESS_OUT\"",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "reports": [
+                "reports/**/TEST-*.xml"
+              ],
+              "min": 12,
+              "failing": [
+                "testIntersectPolygons"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "mkdir -p verification/setups/preservation-bytecode/out/451/landed-tests && export ITL_READINESS_OUT=\"$PWD/verification/setups/preservation-bytecode/out/451/landed-tests\" && CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/libgdx.git\" CASE_FIX=7bed7d3666d3b343aebeb1c3f733eae63380dd10 CASE_PARENT=0de4d893abc4d02d8e1bf949edda4a9d5c547e18 bash verification/setups/preservation-bytecode/case_task.sh 451 parent \"$ITL_READINESS_OUT\"",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "reports": [
+                "reports/**/TEST-*.xml"
+              ],
+              "min": 12,
+              "failing": [
+                "testIntersectPolygons"
+              ]
+            }
+          }
+        }
+      ],
+      "outputs": [
+        "verification/setups/preservation-bytecode/out/451/landed-tests/tests-fix.json",
+        "verification/setups/preservation-bytecode/out/451/landed-tests/tests-parent.json"
+      ]
+    }
+  },
+  "sourceCommit": "f112a25ab2392f74b70dfd7fcb196608f6c1400c",
+  "startedAt": "2026-11-29T03:12:25+00:00",
+  "finishedAt": "2026-11-29T03:12:37+00:00",
+  "wallSeconds": 12.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3295890,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 18046976,
+    "wallSeconds": 0.2,
+    "cpuSeconds": 0.1,
+    "memoryOfEstimate": 0.0,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "mkdir -p verification/setups/preservation-bytecode/out/451/landed-tests && export ITL_READINESS_OUT=\"$PWD/verification/setups/preservation-bytecode/out/451/landed-tests\" && CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/libgdx.git\" CASE_FIX=7bed7d3666d3b343aebeb1c3f733eae63380dd10 CASE_PARENT=0de4d893abc4d02d8e1bf949edda4a9d5c547e18 bash verification/setups/preservation-bytecode/case_task.sh 451 fix \"$ITL_READINESS_OUT\"",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 2,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 0.201,
+      "cpuSeconds": 0.065,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 18046976,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 2,
+        "bytes": 241,
+        "sha256": "65d39dccdd29d54e273b17123082be9ba4651f0c00429b0ccc5e096f656ee807",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "verification/setups/preservation-bytecode/case_task.sh: line 107: syntax error near unexpected token `('",
+        "verification/setups/preservation-bytecode/case_task.sh: line 107: `            failing.append(f\"{t.get('classname')}.{t.get('name')}\")'"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "mkdir -p verification/setups/preservation-bytecode/out/451/landed-tests && export ITL_READINESS_OUT=\"$PWD/verification/setups/preservation-bytecode/out/451/landed-tests\" && CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/libgdx.git\" CASE_FIX=7bed7d3666d3b343aebeb1c3f733eae63380dd10 CASE_PARENT=0de4d893abc4d02d8e1bf949edda4a9d5c547e18 bash verification/setups/preservation-bytecode/case_task.sh 451 parent \"$ITL_READINESS_OUT\"",
+      "cwd": ".",
+      "status": "skipped",
+      "why": "an earlier step failed"
+    }
+  ],
+  "outputs": [],
+  "collected": {
+    "at": "2026-11-29T03:13:03+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [],
+    "why": "not applied: the job failed",
+    "staged": "f71daedb3409f27255f0c6b55efc0284b774aad59b3eecfd0fc995f86966fd65"
+  },
+  "attempt": {
+    "id": "20261129-024500-preservation-bytecod-451-landed-tests-0186f8df.001.e1863a",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-451-landed-tests-0186f8df/001-e1863a",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "23afc523d7cd43e682a1517f5f224c80a90afd2901323e875227352edc7bed32",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-451-landed-tests-0186f8df/001-e1863a/readiness/23afc523d7cd43e6",
+      "env": "PRESERVATION_BASE",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-451-landed-tests-0186f8df/001-e1863a/readiness/23afc523d7cd43e6/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-451-landed-tests-0186f8df/001-e1863a/readiness/23afc523d7cd43e6/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-451-landed-tests-0186f8df/001-e1863a/readiness/23afc523d7cd43e6/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-11-29T03:12:18+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/libgdx.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.cache/in-the-loop/merged-pr-links-m01-m10/tools/gradle-8.4",
+          "verified": true,
+          "sha256": "01d3af1bee96c7e3c59cb484df3f6a715e7a5ccebc4ac9c9d7b5497837e396a1",
+          "files": 251,
+          "bytes": 145167816
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261129-031025-resolve-23afc523d7cd-451-libgdx-7278-int",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 10.8,
+  "declared": [
+    {
+      "path": "verification/setups/preservation-bytecode/out/451/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "never-reached",
+      "files": {},
+      "producer": "20261129-024500-preservation-bytecod-451-landed-tests-0186f8df.001.e1863a"
+    },
+    {
+      "path": "verification/setups/preservation-bytecode/out/451/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "never-reached",
+      "files": {},
+      "producer": "20261129-024500-preservation-bytecod-451-landed-tests-0186f8df.001.e1863a"
+    }
+  ],
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 1
+    },
+    "skipped": [
+      {
+        "step": 2,
+        "why": "an earlier step failed"
+      }
+    ],
+    "stopped": {
+      "step": 1,
+      "name": "fix",
+      "reason": "exit",
+      "exitCode": 2
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 2, expected 0"
+      },
+      {
+        "kind": "skipped",
+        "steps": [
+          2
+        ],
+        "why": "an earlier step failed"
+      },
+      {
+        "kind": "output",
+        "path": "verification/setups/preservation-bytecode/out/451/landed-tests/tests-fix.json",
+        "state": "never-reached",
+        "why": "required output verification/setups/preservation-bytecode/out/451/landed-tests/tests-fix.json is not there (never-reached)"
+      },
+      {
+        "kind": "output",
+        "path": "verification/setups/preservation-bytecode/out/451/landed-tests/tests-parent.json",
+        "state": "never-reached",
+        "why": "required output verification/setups/preservation-bytecode/out/451/landed-tests/tests-parent.json is not there (never-reached)"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1645.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 12.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 10.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.2,
+      "state": "partial",
+      "ran": 1,
+      "planned": 2
+    },
+    "cpuSeconds": 0.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 0.2
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261129T031237Z-173072facd38c101",
+      "outputs": "20261129T031237Z-18666452fc4cfa9b",
+      "workdir": "20261129T031242Z-68769170f7598f9d"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-451-landed-tests-0186f8df/001-e1863a/work"
+}

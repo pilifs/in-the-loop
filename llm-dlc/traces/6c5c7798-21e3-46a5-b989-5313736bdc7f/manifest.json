@@ -12,20 +12,20 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-11-29T03:10:20.017Z",
-  "duration_seconds": 1158173,
+  "ended": "2026-11-29T03:13:04.372Z",
+  "duration_seconds": 1158338,
   "stats": {
     "turns": 1983,
-    "api_calls": 8343,
+    "api_calls": 8344,
     "tool_calls": 7273,
     "tool_errors": 77,
     "compactions": 19,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 20810,
-      "output_tokens": 3310310,
-      "cache_read_input_tokens": 2631913821,
-      "cache_creation_input_tokens": 10904047
+      "input_tokens": 20812,
+      "output_tokens": 3310447,
+      "cache_read_input_tokens": 2632362562,
+      "cache_creation_input_tokens": 10905031
     }
   },
   "tools": {
@@ -354,24 +354,24 @@
     {
       "index": 19,
       "started": "2026-11-27T20:35:39.144Z",
-      "ended": "2026-11-29T03:10:20.017Z",
+      "ended": "2026-11-29T03:13:04.372Z",
       "turns": 112,
-      "api_calls": 537,
+      "api_calls": 538,
       "usage": {
-        "input_tokens": 1336,
-        "output_tokens": 157247,
-        "cache_read_input_tokens": 137899808,
-        "cache_creation_input_tokens": 714913
+        "input_tokens": 1338,
+        "output_tokens": 157384,
+        "cache_read_input_tokens": 138348549,
+        "cache_creation_input_tokens": 715897
       },
-      "peak_context_tokens": 448743
+      "peak_context_tokens": 449727
     }
   ],
   "log": {
-    "sha256": "4bdeb8c17b1794191c7fa9a19990f40e1ccb7b8f3cb6502d1b387d8e3f26b2db",
-    "bytes": 124432859,
-    "lines": 73519,
-    "gzip_bytes": 19056088,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/4bdeb8c17b1794191c7fa9a19990f40e1ccb7b8f3cb6502d1b387d8e3f26b2db.jsonl.gz"
+    "sha256": "f64a06c744b06f8572f34034597e4095091e14d06ea0cf138f0b7e49f541d6c8",
+    "bytes": 124460671,
+    "lines": 73535,
+    "gzip_bytes": 19059016,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/f64a06c744b06f8572f34034597e4095091e14d06ea0cf138f0b7e49f541d6c8.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -19030,6 +19030,14 @@
       "summary": "Admit preservation's five task resolutions again, now that the task script parses (verification pending)",
       "body": "Preservation's setup batch had all five resolutions fail in about 2 s on a bash parse error in its own case_task.sh (an apostrophe in a message), with nothing fetched or built. The setup agent fixed the script (xvkzlspw, landed in nuknqyxu) and left the operations unchanged, so the watcher admits the same five keys again with pipeline.py resolve --again: 538, 539, 551, 451, 457. Each committed with its operation, so the job finds what it resolves.",
       "log_sha256": "4bdeb8c17b1794191c7fa9a19990f40e1ccb7b8f3cb6502d1b387d8e3f26b2db"
+    },
+    {
+      "change_id": "mnvzysropllnmlrsqvsrywpwptvmumvt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 3 job(s)",
+      "body": "Outputs applied for 2 of the 3 job(s); 1 declared or produced none. 20261129-024500-preservation-bytecod-451-landed-tests-0186f8df: failed: 1 failed, 1 skipped step(s) in 0.2s, peak 17.2 MiB (estimated 30m00s, 6.0 GiB); not fulfilled: required output verification/setups/preservation-bytecode/out/451/landed-tests/tests-fix.json is not there (never-reached) (and 1 more) 20261129-031025-resolve-23afc523d7cd-451-libgdx-7278-int: passed: 1 passed step(s) in 1m05s, peak 1.8 GiB (estimated 30m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261129-031025-resolve-99db8b010dd5-551-fastutil-384-fa: passed: 1 passed step(s) in 1m32s, peak 1.9 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the preservation-and-unexamined-bytecode-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "f64a06c744b06f8572f34034597e4095091e14d06ea0cf138f0b7e49f541d6c8"
     }
   ],
   "logs": {
@@ -25800,6 +25808,12 @@
       "lines": 64364,
       "gzip_bytes": 16931480,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/f60a84d7410e5d086417461d81b39e0c24d7e8e65772b72814e1784f3cb135bb.jsonl.gz"
+    },
+    "f64a06c744b06f8572f34034597e4095091e14d06ea0cf138f0b7e49f541d6c8": {
+      "bytes": 124460671,
+      "lines": 73535,
+      "gzip_bytes": 19059016,
+      "url": null
     },
     "f65b828f3471daa8ab257a860697ef7762f3f4cf3f214f766a1c56cc06d9654c": {
       "bytes": 96525377,

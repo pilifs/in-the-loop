@@ -1,0 +1,423 @@
+{
+  "schema": "itl-readiness-receipt/v1",
+  "key": "23afc523d7cd43e682a1517f5f224c80a90afd2901323e875227352edc7bed32",
+  "operation": {
+    "view": {
+      "env": "PRESERVATION_BASE"
+    },
+    "layout": {
+      "maven": "m2"
+    },
+    "rounds": 6,
+    "base": {
+      "path": "~/.cache/in-the-loop/merged-pr-links-m01-m10",
+      "without": [
+        "artifacts",
+        "build",
+        "dl",
+        "logs",
+        "m2",
+        "notes",
+        "releases",
+        "resolve",
+        "scripts",
+        "tmp",
+        "upstream",
+        "worktrees"
+      ],
+      "why": "The M01-M10 campaign's cache: its Gradle cache (what the campaign resolved for M09's :gdx build), served by the door as held, and its unpacked Gradle distributions, without its worktrees, builds, logs and scripts. Each pin's tree comes from the bare mirror by its commit id."
+    },
+    "door": {
+      "tools": [
+        "gradle"
+      ],
+      "held": [
+        {
+          "layout": "gradle-files",
+          "path": "gradle-home/caches/modules-2/files-2.1"
+        }
+      ]
+    },
+    "schema": "itl-readiness-operation/v1",
+    "title": "451 (libgdx #7278): IntersectorTest at the fix, and the fix's test file on the parent",
+    "consumer": "451",
+    "describes": {
+      "batch": "preservation-bytecode",
+      "case": "451",
+      "project": "https://github.com/libgdx/libgdx.git",
+      "pullRequest": "https://github.com/libgdx/libgdx/pull/7278",
+      "revisions": {
+        "fix": "7bed7d3666d3b343aebeb1c3f733eae63380dd10",
+        "parent": "0de4d893abc4d02d8e1bf949edda4a9d5c547e18"
+      },
+      "task": "landed-tests",
+      "jdk": "jdk-17",
+      "platform": "linux-x86_64",
+      "build": "Gradle 8.4 on JDK 17, :gdx alone with --configure-on-demand",
+      "landedTests": "com.badlogic.gdx.math.IntersectorTest",
+      "expectedOnParent": "testIntersectPolygons fails (IllegalArgumentException: polygons must contain at least 3 points)"
+    },
+    "level": "tests-run",
+    "repositories": [
+      "https://repo.maven.apache.org/maven2/",
+      "https://plugins.gradle.org/m2/"
+    ],
+    "reads": [
+      "~/.cache/in-the-loop/git-mirrors/libgdx.git",
+      {
+        "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+        "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+      },
+      {
+        "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+        "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+      },
+      {
+        "path": "~/.cache/in-the-loop/merged-pr-links-m01-m10/tools/gradle-8.4",
+        "sha256": "01d3af1bee96c7e3c59cb484df3f6a715e7a5ccebc4ac9c9d7b5497837e396a1"
+      }
+    ],
+    "lock": {
+      "file": "verification/setups/preservation-bytecode/input-lock.json",
+      "entries": [
+        "revision:libgdx@0de4d893abc4d02d8e1bf949edda4a9d5c547e18",
+        "revision:libgdx@7bed7d3666d3b343aebeb1c3f733eae63380dd10",
+        "tool:gradle-8.4",
+        "tool:jdk-17",
+        "tool:jdk-25"
+      ]
+    },
+    "task": {
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/libgdx.git\" CASE_FIX=7bed7d3666d3b343aebeb1c3f733eae63380dd10 CASE_PARENT=0de4d893abc4d02d8e1bf949edda4a9d5c547e18 bash verification/setups/preservation-bytecode/case_task.sh 451 fix \"$ITL_READINESS_OUT\""
+        },
+        {
+          "name": "parent",
+          "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/libgdx.git\" CASE_FIX=7bed7d3666d3b343aebeb1c3f733eae63380dd10 CASE_PARENT=0de4d893abc4d02d8e1bf949edda4a9d5c547e18 bash verification/setups/preservation-bytecode/case_task.sh 451 parent \"$ITL_READINESS_OUT\""
+        }
+      ],
+      "timeout": 2400,
+      "tests": {
+        "reports": [
+          "reports/**/TEST-*.xml"
+        ],
+        "min": 12,
+        "failing": [
+          "testIntersectPolygons"
+        ]
+      },
+      "independent": true
+    },
+    "outputs": [
+      {
+        "path": "tests-fix.json"
+      },
+      {
+        "path": "tests-parent.json"
+      }
+    ],
+    "resources": {
+      "cpus": 4,
+      "memory": "6G",
+      "duration": "30m"
+    }
+  },
+  "level": "tests-run",
+  "state": "ready",
+  "stage": null,
+  "outcome": "ready",
+  "why": null,
+  "bundle": {
+    "path": "/home/filip/.cache/in-the-loop/readiness/bundles/23afc523d7cd43e682a1517f5f224c80a90afd2901323e875227352edc7bed32",
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "files": []
+  },
+  "offline": {
+    "network": {
+      "mode": "none",
+      "enforced": true,
+      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+      "probe": {
+        "interfaces": [
+          "lo"
+        ],
+        "connect": "OSError: Network is unreachable",
+        "lookup": "gaierror: Temporary failure in name resolution",
+        "processes": 2,
+        "sockets": []
+      },
+      "alone": {
+        "home": "empty, of this run",
+        "tmp": "empty, of this run",
+        "reads": [
+          "/home/filip/.cache/in-the-loop/merged-pr-links-m01-m10",
+          "/home/filip/.cache/in-the-loop/readiness/staging/23afc523d7cd43e6-261f9934",
+          "/home/filip/.cache/in-the-loop/git-mirrors/libgdx.git",
+          "/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "/home/filip/.cache/in-the-loop/merged-pr-links-m01-m10/tools/gradle-8.4"
+        ],
+        "workTree": "the task's own, as each round leaves it for the next"
+      },
+      "door": {
+        "state": "closed",
+        "address": "http://127.0.0.1:18480/",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "door": "closed",
+          "connect": "OSError: Network is unreachable"
+        },
+        "enforced": true
+      }
+    },
+    "steps": [
+      {
+        "name": "fix",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/libgdx.git\" CASE_FIX=7bed7d3666d3b343aebeb1c3f733eae63380dd10 CASE_PARENT=0de4d893abc4d02d8e1bf949edda4a9d5c547e18 bash verification/setups/preservation-bytecode/case_task.sh 451 fix \"$ITL_READINESS_OUT\"",
+        "exitCode": 0,
+        "seconds": 18.7
+      },
+      {
+        "name": "parent",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/libgdx.git\" CASE_FIX=7bed7d3666d3b343aebeb1c3f733eae63380dd10 CASE_PARENT=0de4d893abc4d02d8e1bf949edda4a9d5c547e18 bash verification/setups/preservation-bytecode/case_task.sh 451 parent \"$ITL_READINESS_OUT\"",
+        "exitCode": 0,
+        "seconds": 13.3
+      }
+    ],
+    "round": 1,
+    "log": "/home/filip/.cache/in-the-loop/readiness/work/23afc523d7cd43e6-a1d140c8/consumer-1.log",
+    "outputs": [
+      {
+        "path": "tests-fix.json",
+        "sha256": "280a71710a03f7a9779e9cb2fcf4fd1fda821414e98edc1e15d5fca0db444912"
+      },
+      {
+        "path": "tests-parent.json",
+        "sha256": "a2150211e13d371a6e988bcc4f2006d72f3586d4e6d3a78484babb3968ecc5ca"
+      }
+    ],
+    "evidence": {
+      "source": "junit-xml",
+      "reports": 2,
+      "executed": 12,
+      "failed": 1,
+      "errors": 0,
+      "skipped": 0,
+      "suites": [
+        "com.badlogic.gdx.math.IntersectorTest"
+      ],
+      "promised": {
+        "min": 12,
+        "failing": [
+          "testIntersectPolygons"
+        ]
+      },
+      "unmet": []
+    }
+  },
+  "rounds": [
+    {
+      "n": 1,
+      "fetched": [],
+      "missing": [],
+      "result": "passed",
+      "offlineSeconds": 32.2,
+      "door": {
+        "paths": 52,
+        "held": 51,
+        "staged": 0,
+        "notFound": 1
+      }
+    }
+  ],
+  "fetch": {
+    "files": 0,
+    "bytes": 0,
+    "seconds": 0,
+    "reused": 0,
+    "reusedBytes": 0,
+    "outside": {
+      "files": 0,
+      "bytes": 0
+    },
+    "doorAsked": {
+      "questions": 2,
+      "outside": 2
+    }
+  },
+  "base": {
+    "path": "/home/filip/.cache/in-the-loop/merged-pr-links-m01-m10",
+    "without": [
+      "artifacts",
+      "build",
+      "dl",
+      "logs",
+      "m2",
+      "notes",
+      "releases",
+      "resolve",
+      "scripts",
+      "tmp",
+      "upstream",
+      "worktrees"
+    ],
+    "reconstructed": true,
+    "why": "The M01-M10 campaign's cache: its Gradle cache (what the campaign resolved for M09's :gdx build), served by the door as held, and its unpacked Gradle distributions, without its worktrees, builds, logs and scripts. Each pin's tree comes from the bare mirror by its commit id."
+  },
+  "reads": [
+    {
+      "path": "~/.cache/in-the-loop/git-mirrors/libgdx.git",
+      "verified": false
+    },
+    {
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "verified": true,
+      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+      "files": 454,
+      "bytes": 332654293
+    },
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "verified": true,
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "files": 399,
+      "bytes": 316636509
+    },
+    {
+      "path": "~/.cache/in-the-loop/merged-pr-links-m01-m10/tools/gradle-8.4",
+      "verified": true,
+      "sha256": "01d3af1bee96c7e3c59cb484df3f6a715e7a5ccebc4ac9c9d7b5497837e396a1",
+      "files": 251,
+      "bytes": 145167816
+    }
+  ],
+  "resolvedBy": {
+    "job": "20261129-031025-resolve-23afc523d7cd-451-libgdx-7278-int",
+    "host": "claude-vm"
+  },
+  "startedAt": "2026-11-29T03:11:13+00:00",
+  "at": "2026-11-29T03:12:18+00:00",
+  "attempts": [
+    {
+      "state": "failed",
+      "stage": "consumer",
+      "outcome": "undiagnosed",
+      "at": "2026-11-29T02:59:19+00:00",
+      "resolvedBy": {
+        "job": "20261129-025742-resolve-23afc523d7cd-451-libgdx-7278-int",
+        "host": "claude-vm"
+      }
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/preservation-bytecode/input-lock.json",
+    "entries": [
+      "revision:libgdx@0de4d893abc4d02d8e1bf949edda4a9d5c547e18",
+      "revision:libgdx@7bed7d3666d3b343aebeb1c3f733eae63380dd10",
+      "tool:gradle-8.4",
+      "tool:jdk-17",
+      "tool:jdk-25"
+    ]
+  },
+  "fetchRun": {
+    "exitedZero": true,
+    "seconds": 32.4,
+    "slot": {
+      "slot": 1,
+      "of": 10,
+      "waitedSeconds": 0.0
+    },
+    "steps": [
+      {
+        "name": "fix",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/libgdx.git\" CASE_FIX=7bed7d3666d3b343aebeb1c3f733eae63380dd10 CASE_PARENT=0de4d893abc4d02d8e1bf949edda4a9d5c547e18 bash verification/setups/preservation-bytecode/case_task.sh 451 fix \"$ITL_READINESS_OUT\"",
+        "exitCode": 0,
+        "seconds": 19.5
+      },
+      {
+        "name": "parent",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/libgdx.git\" CASE_FIX=7bed7d3666d3b343aebeb1c3f733eae63380dd10 CASE_PARENT=0de4d893abc4d02d8e1bf949edda4a9d5c547e18 bash verification/setups/preservation-bytecode/case_task.sh 451 parent \"$ITL_READINESS_OUT\"",
+        "exitCode": 0,
+        "seconds": 12.7
+      }
+    ],
+    "network": {
+      "mode": "none",
+      "enforced": true,
+      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+      "probe": {
+        "interfaces": [
+          "lo"
+        ],
+        "connect": "OSError: Network is unreachable",
+        "lookup": "gaierror: Temporary failure in name resolution",
+        "processes": 2,
+        "sockets": []
+      },
+      "alone": {
+        "home": "empty, of this run",
+        "tmp": "empty, of this run",
+        "reads": [
+          "/home/filip/.cache/in-the-loop/merged-pr-links-m01-m10",
+          "/home/filip/.cache/in-the-loop/readiness/staging/23afc523d7cd43e6-261f9934",
+          "/home/filip/.cache/in-the-loop/git-mirrors/libgdx.git",
+          "/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "/home/filip/.cache/in-the-loop/merged-pr-links-m01-m10/tools/gradle-8.4"
+        ],
+        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away"
+      },
+      "door": {
+        "state": "open",
+        "address": "http://127.0.0.1:18480/",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "door": "open",
+          "connect": "OSError: Network is unreachable"
+        },
+        "enforced": true
+      }
+    },
+    "log": "/home/filip/.cache/in-the-loop/readiness/work/23afc523d7cd43e6-a1d140c8/consumer-fetch.log",
+    "door": {
+      "requests": 154,
+      "paths": 52,
+      "served": {
+        "held": 51,
+        "staged": 0,
+        "upstream": 0,
+        "unverified": 0
+      },
+      "unverifiable": [],
+      "refused": [],
+      "notFound": 1
+    },
+    "upstream": {
+      "asked": 2,
+      "fetched": 0,
+      "reused": 0,
+      "absent": 2,
+      "outside": [
+        {
+          "url": "https://repo.maven.apache.org/maven2/de/undercouch/download/de.undercouch.download.gradle.plugin/5.0.1/de.undercouch.download.gradle.plugin-5.0.1.jar",
+          "outcome": "absent"
+        },
+        {
+          "url": "https://plugins.gradle.org/m2/de/undercouch/download/de.undercouch.download.gradle.plugin/5.0.1/de.undercouch.download.gradle.plugin-5.0.1.jar",
+          "outcome": "absent"
+        }
+      ]
+    },
+    "fetched": []
+  },
+  "starts": {
+    "fetchRun": 1,
+    "offline": 1
+  }
+}
