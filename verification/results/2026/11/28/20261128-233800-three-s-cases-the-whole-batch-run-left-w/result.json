@@ -1,0 +1,276 @@
+{
+  "$schema": "../../../../../schema/result.schema.json",
+  "schema": "verification-result/v1",
+  "id": "20261128-233800-three-s-cases-the-whole-batch-run-left-w",
+  "title": "Three S cases the whole-batch run left withheld, again from their pins after two repairs to the gate's own stand-ins",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 14m28s, peak 24.0 GiB (estimated 25m00s, 18.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (python3 verification/merged-pr-links/s01-s50/setup-sample/ga) was held back 27m48s by its 12-CPU quota in 14m28s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/11/28/20261128-233800-three-s-cases-the-whole-batch-run-left-w.json",
+    "sha256": "25b9f381880e1927c666b8525bc77f3b5c4d63edac65ba377d8a242aa6a7eb00",
+    "spec": {
+      "$schema": "../../../../schema/job.schema.json",
+      "schema": "verification-job/v1",
+      "id": "20261128-233800-three-s-cases-the-whole-batch-run-left-w",
+      "title": "Three S cases the whole-batch run left withheld, again from their pins after two repairs to the gate's own stand-ins",
+      "description": "The whole-batch run of gate 4 (job 20261128-213300) left four of its 47 cases withheld at the stage consumer, undiagnosed: the task failed in the fetch run and in the offline run alike and named nothing it lacks. Read from the runs' own logs, three of them are faults of the gate's stand-ins and not of the door or the setup tool, and this job runs those three again. S23 and S26: a test classpath names org.glassfish.jaxb:jaxb-runtime by the range [2.2,3), for which Gradle asks a repository's index of versions (maven-metadata.xml); the gate's folder had none, though it holds a version in the range. The folder now has, for each artifact, the index of the versions laid in it. S20: its landed tests are four methods (givenARestartedServer*) that the fix added to two abstract test classes, so at the parent no such method exists; the gate's task asked for them there all the same, Gradle ran no test and succeeded, and the task's own rule (every landed class present at a pin runs a test) failed it. The task now counts a class asked for by a method that no source of the pin has as not present there, as it does a class the pin lacks; on 2026-11-27 that step passed with no test and nothing said so. The fourth, S19, is not run again: its smoke test resolves an OAuth2 issuer at https://api.login.yahoo.com at test time, so it passed on 2026-11-27 only because that job had the network, and it stays withheld. This is also the first run in which the gate's workers are how many builds run at a time (each build's limit is named, equal to its estimate), and in which the record says how many were at work at once.",
+      "kind": "real-world",
+      "capabilities": [
+        "jobs:readiness",
+        "jobs:resolution",
+        "jobs:setup"
+      ],
+      "links": {
+        "paths": [
+          "verification/merged-pr-links/s01-s50/setup-sample/gate.py",
+          "verification/merged-pr-links/s01-s50/setup-control/gate.py",
+          "verification/merged-pr-links/s01-s50/setup-control/case_task.sh"
+        ]
+      },
+      "expected": "exit 0: every check of the gate passed (batch-rerun.json): S20, S23 and S26 each ready after one fetch run and one offline run, nothing asked outside, and each case's job ending as its last job of 2026-11-27 did (all three passed then). A case still withheld fails the gate and is named with what it lacks.",
+      "submitted": {
+        "at": "2026-11-28T23:38:00+00:00",
+        "session": "43b290ac-3fdc-4f32-8f05-45e7bcb78ce2",
+        "run": "single-setup-as-a-tool"
+      },
+      "requires": [
+        "java",
+        "javac",
+        "git",
+        "bwrap"
+      ],
+      "resources": {
+        "cpus": 12.0,
+        "memory": "18G",
+        "duration": "25m",
+        "memoryLimit": "24G",
+        "timeout": "120m",
+        "notes": "Three builds at a time, for real this time: about 4.7 GB a build by the pilot's sample, so about 14 GB in processes. A resolution took six to ten minutes in the whole-batch run and a case's job four to five."
+      },
+      "steps": [
+        {
+          "name": "python3 verification/merged-pr-links/s01-s50/setup-sample/ga",
+          "run": "python3 verification/merged-pr-links/s01-s50/setup-sample/gate.py --pins S20,S23,S26 --released none --first-pass none --name batch-rerun --workers 3 --job-memory 5 --wait 7200 --output verification/merged-pr-links/s01-s50/setup-sample/batch-rerun.json",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/merged-pr-links/s01-s50/setup-sample/batch-rerun.json"
+      ]
+    }
+  },
+  "sourceCommit": "1592815635d8c96c39c05d5172dbd4d59be124de",
+  "startedAt": "2026-11-29T00:16:08+00:00",
+  "finishedAt": "2026-11-29T00:30:45+00:00",
+  "wallSeconds": 877.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3887814,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 12.0,
+    "memoryLimitBytes": 25769803776,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 12.0,
+    "memoryBytes": 19327352832,
+    "durationSeconds": 1500.0,
+    "notes": "Three builds at a time, for real this time: about 4.7 GB a build by the pilot's sample, so about 14 GB in processes. A resolution took six to ten minutes in the whole-batch run and a case's job four to five."
+  },
+  "usage": {
+    "peakMemoryBytes": 25769910272,
+    "wallSeconds": 868.2,
+    "cpuSeconds": 7410.3,
+    "memoryOfEstimate": 1.33,
+    "durationOfEstimate": 0.58
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "python3 verification/merged-pr-links/s01-s50/setup-sample/ga",
+      "run": "python3 verification/merged-pr-links/s01-s50/setup-sample/gate.py --pins S20,S23,S26 --released none --first-pass none --name batch-rerun --workers 3 --job-memory 5 --wait 7200 --output verification/merged-pr-links/s01-s50/setup-sample/batch-rerun.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 868.188,
+      "cpuSeconds": 7410.274,
+      "cpuThrottledSeconds": 1668.273,
+      "peakMemoryBytes": 25769910272,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 675,
+      "log": {
+        "path": "logs/1-python3-verification-merged-pr.log",
+        "lines": 19,
+        "bytes": 1750,
+        "sha256": "00d184e0b438b3991e6da3c86ab02dca56ded4cdb43d6ed7d29ede9807a2f85c",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "ok    the upstream of the cases from the pins is every module version the S cache holds, each file under the SHA-1 Gradle filed it by",
+        "ok    pins: every input is pinned, and the lock is composed from what the pin job wrote",
+        "ok    every case's job waits, and nothing is fetched before the admission",
+        "ok    one admission writes one resolution job for each case's request",
+        "      admitted 3 resolution job(s)",
+        "ok    pins: the setup record has its five sections, and accounts for every case something was asked for",
+        "ok    pins: no revision's signature fails, and each Gradle distribution a pin's wrapper names is pinned by a digest, with who says it",
+        "ok    S49: the batch's one signed pin verifies with the keys its setup retained, and says by whom",
+        "ok    every case's row was read from its receipt and its jobs' results",
+        "ok    every case asked to be built comes ready from what the machine holds: none is withheld",
+        "ok    pins: a case came ready, and its job ran its tests on the prepared inputs (the gate exercised something)",
+        "ok    pins: every case is ready, or withheld with a stage and an outcome that names what it lacks",
+        "ok    pins: two starts of the build tool for each pin of a ready case (one fetch run, one offline run)",
+        "ok    nothing was asked of a repository outside the machine, by any case: no file, and no question a door's upstream put",
+        "ok    each ready case's runs were alone: the fetch run's work tree thrown away, both doors shown by a probe, no process or socket of the host's in sight",
+        "ok    no case's job failed for want of an input: a job that failed, failed on the transplant alone, whose own Gradle ran through",
+        "ok    each ready case's job ends as its last job of 2026-11-27 did: passed, or failed on the transplant alone",
+        "",
+        "16 of 16 checks passed"
+      ],
+      "expectExit": [
+        0
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/merged-pr-links/s01-s50/setup-sample/batch-rerun.json",
+      "change": "added",
+      "bytes": 33755,
+      "sha256": "96fd39d0e9b3249f3149ad3006e280ecfaa430f1178707d952f6675c3eb59fb1",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-11-29T00:31:19+00:00",
+    "applied": [
+      "verification/merged-pr-links/s01-s50/setup-sample/batch-rerun.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "38b1df6fefab6aea036eb18911013c6871fc72ac59b1359efcc288663bf3c119"
+  },
+  "attempt": {
+    "id": "20261128-233800-three-s-cases-the-whole-batch-run-left-w.001.53d72b",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261128-233800-three-s-cases-the-whole-batch-run-left-w/001-53d72b",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 9.2,
+  "declared": [
+    {
+      "path": "verification/merged-pr-links/s01-s50/setup-sample/batch-rerun.json",
+      "required": false,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261128-233800-three-s-cases-the-whole-batch-run-left-w.001.53d72b"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2288.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 877.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 9.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 868.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 7410.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)"
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261129T003045Z-536031f69da3c127",
+      "outputs": "20261129T003045Z-56065973fc34a650",
+      "diff": "20261129T003045Z-580393134448b4c1"
+    }
+  }
+}

@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "ended",
+  "status": "open",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-11-29T00:05:19.440Z",
-  "duration_seconds": 1147073,
+  "ended": "2026-11-29T00:17:53.536Z",
+  "duration_seconds": 1147827,
   "stats": {
-    "turns": 1947,
-    "api_calls": 8167,
-    "tool_calls": 7110,
+    "turns": 1948,
+    "api_calls": 8170,
+    "tool_calls": 7113,
     "tool_errors": 75,
     "compactions": 19,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 20384,
-      "output_tokens": 3253483,
-      "cache_read_input_tokens": 2564473639,
-      "cache_creation_input_tokens": 10768017
+      "input_tokens": 20392,
+      "output_tokens": 3254416,
+      "cache_read_input_tokens": 2565413548,
+      "cache_creation_input_tokens": 10770021
     }
   },
   "tools": {
-    "Bash": 6809,
+    "Bash": 6812,
     "SendMessage": 141,
     "Edit": 42,
     "ToolSearch": 28,
@@ -352,24 +352,24 @@
     {
       "index": 19,
       "started": "2026-11-27T20:35:39.144Z",
-      "ended": "2026-11-29T00:05:19.440Z",
-      "turns": 76,
-      "api_calls": 361,
+      "ended": "2026-11-29T00:17:53.536Z",
+      "turns": 77,
+      "api_calls": 364,
       "usage": {
-        "input_tokens": 910,
-        "output_tokens": 100420,
-        "cache_read_input_tokens": 70459626,
-        "cache_creation_input_tokens": 578883
+        "input_tokens": 918,
+        "output_tokens": 101353,
+        "cache_read_input_tokens": 71399535,
+        "cache_creation_input_tokens": 580887
       },
-      "peak_context_tokens": 312713
+      "peak_context_tokens": 314717
     }
   ],
   "log": {
-    "sha256": "964fdff52fe94877bdc7a79fb076d9496142869387f6abb8c228af538a393c55",
-    "bytes": 122254591,
-    "lines": 71965,
-    "gzip_bytes": 18757836,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/964fdff52fe94877bdc7a79fb076d9496142869387f6abb8c228af538a393c55.jsonl.gz"
+    "sha256": "e52c99c6aa6c40d87c4bddc53204b8e4052c22907bcfe627e184a9d16e7c1262",
+    "bytes": 122287095,
+    "lines": 71993,
+    "gzip_bytes": 18761449,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/e52c99c6aa6c40d87c4bddc53204b8e4052c22907bcfe627e184a9d16e7c1262.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -18470,20 +18470,28 @@
       "log_sha256": "7be22319f75f1e9f624c986cfcc22d6625eb4932a0ddf541ca59571df7a9b7ec"
     },
     {
-      "change_id": "lnxqruxxwzwtxlvkrlmyzoysszyonvrw",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "964fdff52fe94877bdc7a79fb076d9496142869387f6abb8c228af538a393c55"
-    },
-    {
       "change_id": "orqyymrmrzuusruorlpuwkywqwtszwll",
       "commit_id": null,
       "immutable": false,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261128-213300-the-s-batch-set-up-as-a-tool-its-47-offl: failed: 1 failed step(s) in 2h41m, peak 24.0 GiB (estimated 1h50m, 20.0 GiB); 1 output file(s) changed Collected by the watcher of the setup-as-a-tool run, which keeps the queue while the run is under way.",
       "log_sha256": "964fdff52fe94877bdc7a79fb076d9496142869387f6abb8c228af538a393c55"
+    },
+    {
+      "change_id": "zmzoomyupkuxvkpqxymzlzwyyoltqkqm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "e52c99c6aa6c40d87c4bddc53204b8e4052c22907bcfe627e184a9d16e7c1262"
+    },
+    {
+      "change_id": "uvwowpuqsqqzpxpozrvkymowtrnvxvsn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261128-233800-three-s-cases-the-whole-batch-run-left-w: passed: 1 passed step(s) in 14m28s, peak 24.0 GiB (estimated 25m00s, 18.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the setup-as-a-tool run, which keeps the queue while the run is under way.",
+      "log_sha256": "e52c99c6aa6c40d87c4bddc53204b8e4052c22907bcfe627e184a9d16e7c1262"
     }
   ],
   "logs": {
@@ -24696,6 +24704,12 @@
       "lines": 40912,
       "gzip_bytes": 11922957,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/e526b01c9cfeb3d9c73616c4de76fe4301e600d3c338a6a0340152e56c9ccedc.jsonl.gz"
+    },
+    "e52c99c6aa6c40d87c4bddc53204b8e4052c22907bcfe627e184a9d16e7c1262": {
+      "bytes": 122287095,
+      "lines": 71993,
+      "gzip_bytes": 18761449,
+      "url": null
     },
     "e56a5fee18ce94a9dab44a0682b1fdfbe4bcf71792f91821de580bf20fd93ea0": {
       "bytes": 95882467,
