@@ -411,6 +411,23 @@ class AttemptsTest(Captured):
         self.assertFalse(second.work_dir.exists())
         self.assertEqual(self.restored(second.record["capture"]["occurrences"]["workdir"], "second-work")["scratch.txt"], unsealed)
 
+    def test_work_directories_a_runner_is_told_to_keep_outlive_a_collect(self):
+        """Review finding C14: `keep_workdirs = "always"` kept a job's work directory until the next collect, whose
+        own prune removed it once its original was verified in the store."""
+        for keep, stays in (("failed", False), ("always", True)):
+            self.repo.close()
+            self.repo = self.new_repo(keep_workdirs=keep)
+            job_id = self.repo.submit("Fails, and leaves something to look at", "--run", "echo half way > scratch.txt; exit 3")
+            self.repo.commit("job")
+            self.repo.pipeline("run", "--rev", "HEAD")
+            self.archive().upload()                          # its original is read back from the store
+            (attempt,) = attempts.of(self.state(), job_id)
+            said = self.repo.pipeline("collect").stdout      # a collect prunes when it is done
+            self.assertEqual((attempt.work_dir.exists(), "removed 1 kept work directory" in said), (stays, not stays), keep)
+        # A person's own prune is another matter: collected, and verified in the store, it goes.
+        self.assertEqual([r["id"] for r in json.loads(self.repo.pipeline("prune", "--json").stdout)["removed"]], [attempt.id])
+        self.assertFalse(attempt.work_dir.exists())
+
     def test_prune_keeps_a_work_directory_that_changed_since_it_was_sealed(self):
         self.repo.close()
         self.repo = self.new_repo(keep_workdirs="failed")

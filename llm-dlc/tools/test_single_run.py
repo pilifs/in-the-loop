@@ -624,16 +624,26 @@ class SingleRunTest(unittest.TestCase):
         status, _, err = self.tool("notes", "prep", ok=False)
         self.assertIn("has not written it", err)
         record = self.root / "llm-dlc/loops/brief-setup.md"
-        record.write_text("# Setup\n\nDetail.\n\n## Setup Agent Notes\n\n- Everything is cached.\n")
+        # The free-form notes of setups before 2026-11-28 are not a record: with those alone, nothing is handed over.
+        record.write_text("# Setup\n\nDetail.\n\n## Setup Agent Notes\n\n- Everything is ready, trust me.\n")
+        status, _, err = self.tool("notes", "prep", ok=False)
+        self.assertEqual(status, 1)
+        self.assertIn("has the free-form `## Setup Agent Notes` of setups before 2026-11-28 and no `## Setup record`", err)
+        self.assertEqual((self.root / "notes/brief.md").read_text(), "# The made-up thing\n\nIt should work.\n")
+        whole = "## Setup record\n\n" + "\n\n".join(f"### {title}\n\n- Everything is cached." for title in single_run.SETUP_SECTIONS)
+        record.write_text("# Setup\n\nDetail.\n\n" + whole.replace("### What was withheld, and why\n\n- Everything is cached.\n\n", "") + "\n")
+        status, _, err = self.tool("notes", "prep", ok=False)
+        self.assertIn("lacks, or has empty: What was withheld, and why. It is written whole by `python3 jobs/setup.py record REQUEST --into llm-dlc/loops/brief-setup.md`", err)
+        record.write_text("# Setup\n\nDetail.\n\n" + whole + "\n")
         original = self.tmp / "original-brief.md"
         original.write_text("# The made-up thing\n\nIt should work.\n")
         out = json.loads(self.tool("notes", "prep", "--to", original)[1])
         self.assertEqual(out["changed"], [str(self.root / "notes/brief.md"), str(original)])
         self.assertEqual(out["next"], "commit notes/brief.md with `sync.py commit --only`")
         for path in (self.root / "notes/brief.md", original):
-            self.assertEqual(path.read_text(), "# The made-up thing\n\nIt should work.\n\n## Setup Agent Notes\n\n- Everything is cached.\n")
+            self.assertEqual(path.read_text(), "# The made-up thing\n\nIt should work.\n\n" + whole + "\n")
         self.assertEqual(json.loads(self.tool("notes", "prep", "--to", original)[1])["changed"], [], "a second time changes nothing")
-        record.write_text("# Setup\n\n## Setup Agent Notes\n\n- Now verified too.\n")
+        record.write_text("# Setup\n\n" + whole.replace("Everything is cached", "Now verified too") + "\n")
         self.tool("notes", "prep")
         self.assertIn("- Now verified too.", (self.root / "notes/brief.md").read_text())
         self.assertNotIn("Everything is cached", (self.root / "notes/brief.md").read_text(), "replaced, not added again")
@@ -790,7 +800,8 @@ class TheSetupPhase(unittest.TestCase):
         for text in (first, cont):
             self.assertNotIn("{", text)
             self.assertIn("`llm-dlc/loops/spring-briefs-setup.md`", text)
-            self.assertIn(single_run.SETUP_NOTES, text)
+            self.assertIn(single_run.SETUP_RECORD, text)
+            self.assertIn("jobs/setup.py record", text)
         self.assertNotIn("# Setup agent template", first, "the template's explanation is not a text")
         self.assertIn("Do not look for a way around it", first)
         with self.assertRaisesRegex(single_run.Problem, "needs two sections"):
@@ -809,6 +820,26 @@ class TheSetupPhase(unittest.TestCase):
         self.assertEqual(again.count(single_run.SETUP_NOTES), 1)
         self.assertIn("- all ready", again)
 
+    def test_a_setup_record_is_read_by_its_five_sections_and_one_that_lacks_any_is_said(self):
+        """The record `jobs/setup.py record` writes: the notes step takes the whole section, and says which of its
+        five sections is missing or empty rather than hand a domain agent a record with a hole in it."""
+        body = "".join(f"### {title}\n\n- something\n\n" for title in single_run.SETUP_SECTIONS)
+        record = f"# Setup\n\nWhat the agent did.\n\n## Setup Agent Notes\n\n- older prose\n\n{single_run.SETUP_RECORD}\n\nWritten by a command.\n\n{body}## Afterwards\n\ny\n"
+        notes = single_run.notes_of(record)
+        self.assertTrue(notes.startswith(single_run.SETUP_RECORD) and notes.endswith("- something") and "Afterwards" not in notes and "older prose" not in notes)
+        self.assertEqual(single_run.record_gaps(notes), [])
+        cut = notes.replace("### What was withheld, and why\n\n- something\n\n", "").replace("### The judgment calls, and by whom\n\n- something", "### The judgment calls, and by whom\n")
+        self.assertEqual(single_run.record_gaps(cut), ["What was withheld, and why", "The judgment calls, and by whom"])
+        self.assertEqual(single_run.record_gaps("## Setup Agent Notes\n\n- free prose\n"), [])       # an older record had no fixed sections
+        # A brief that carries the older notes takes the record in their place, once.
+        brief = "# Brief\n\nBody.\n\n## Setup Agent Notes\n\n- from an earlier setup\n"
+        once = single_run.with_notes(brief, notes)
+        self.assertEqual((once.count(single_run.SETUP_RECORD), "from an earlier setup" in once, single_run.with_notes(once, notes) == once), (1, False, True))
+        # What jobs/setup.py writes is what this reads: the two name the same heading and the same five sections.
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "jobs"))
+        import setup as job_setup
+        self.assertEqual((job_setup.HEADING, tuple(title for _, title in job_setup.SECTIONS)), (single_run.SETUP_RECORD, single_run.SETUP_SECTIONS))
+
 class TheGenerationPhase(unittest.TestCase):
     TEMPLATE = (TOOLS.parent / "loops/brief-generation-template.md").read_text()
 
@@ -821,7 +852,7 @@ class TheGenerationPhase(unittest.TestCase):
             for value in fills.values():
                 self.assertIn(value, text)
         self.assertNotIn("# Brief generation template", first, "the template's explanation is not a text")
-        self.assertIn("Setup Agent Notes", first, "the author leaves the setup notes to the setup agent")
+        self.assertIn("`Setup record` section", first, "the author leaves the setup record to the setup phase")
         self.assertTrue((TOOLS.parent / "loops/brief-generation-handoff.md").read_text().startswith(
             "# Generate a verification brief from a Java pull request"), "the user's handoff, as they wrote it")
         with self.assertRaisesRegex(single_run.Problem, "brief-generation-template.md needs two sections"):

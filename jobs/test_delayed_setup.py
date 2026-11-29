@@ -10,9 +10,11 @@ and running offline on the prepared inputs, an identical request sharing the one
 readiness blocking its consumer with the outcome's name until the cause is put right and it is resolved again.
 """
 
+import contextlib
 import functools
 import hashlib
 import http.server
+import io
 import json
 import os
 import shutil
@@ -32,12 +34,14 @@ os.environ["VERIFY_MACHINE_CONFIG"] = ""
 os.environ.setdefault("ITL_ORIGINALS_OFF", "1")
 import readiness  # noqa: E402
 import sandbox  # noqa: E402
+import test_door  # noqa: E402
 import test_formats  # noqa: E402
 import test_readiness  # noqa: E402
+from test_door import TOOL  # noqa: E402
 from test_formats import Repo  # noqa: E402
 from test_readiness import BUILD, Quiet  # noqa: E402
 
-del test_formats, test_readiness   # their tests are their own: only the helpers are used here
+del test_door, test_formats, test_readiness   # their tests are their own: only the helpers are used here
 
 sys.path.append(str(HERE.parent / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -45,6 +49,28 @@ sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
 CONSUME = 'ITL_READINESS_OUT="$PWD" bash build.sh && mv built.txt read.txt'
+
+
+class APersonsAnswer(unittest.TestCase):
+    def test_a_person_is_at_a_terminal_and_an_agents_shell_is_told_from_one_by_either_of_two_signs(self):
+        """What `sources allow` and `sources replace` ask before they record anything. Each sign is enough to
+        refuse: a shell with no terminal, and a terminal inside a session that marks its commands. It is a check
+        against a slip, and not a lock: a process that gives itself a terminal and drops the marks passes it."""
+        import pipeline
+        terminal, pipe = mock.Mock(isatty=lambda: True), mock.Mock(isatty=lambda: False)
+        marks = ("CLAUDECODE", "CODEX_THREAD_ID", "CODEX_SESSION_ID")
+        with mock.patch.dict(os.environ, {k: v for k, v in os.environ.items() if k not in marks}, clear=True):
+            with mock.patch.object(sys, "stdin", terminal), mock.patch.object(sys, "stdout", terminal):
+                at_terminal = bool(pipeline.person_at_terminal())
+                with_each = []
+                for mark in marks:
+                    with mock.patch.dict(os.environ, {mark: "1"}):
+                        with_each.append(bool(pipeline.person_at_terminal()))
+            without = []
+            for stdin, stdout in ((pipe, terminal), (terminal, pipe), (pipe, pipe)):
+                with mock.patch.object(sys, "stdin", stdin), mock.patch.object(sys, "stdout", stdout):
+                    without.append(bool(pipeline.person_at_terminal()))
+        self.assertEqual((at_terminal, with_each, without), (True, [False] * 3, [False] * 3))
 
 
 @cost("tool")
@@ -253,6 +279,19 @@ class DelayedSetup(unittest.TestCase):
         self.assertIn(f"readiness {key[:12]} could not be handed over: {declared} is not what the operation says its task reads", " ".join(result["attention"]))
         self.assertIn(f"the operation names {named}", " ".join(result["attention"]))
 
+    def as_a_person(self, machine, *argv):
+        """A `sources` answer as a person gives it at their own terminal: the command itself, in process, with the one
+        check an agent's shell fails answered as a terminal answers it. What it prints, or the words it exits with."""
+        import pipeline
+        said = io.StringIO()
+        with mock.patch.object(pipeline, "person_at_terminal", return_value=True), mock.patch.dict(os.environ, {"VERIFY_MACHINE_CONFIG": str(machine)}), \
+                contextlib.redirect_stdout(said), contextlib.redirect_stderr(said):
+            try:
+                code = pipeline.main(["sources", *argv])
+            except SystemExit as e:
+                return 1, str(e.code)
+        return code, said.getvalue()
+
     def test_a_request_for_a_source_the_machine_has_not_allowed_waits_for_a_person_and_is_admitted_once_they_allow_it(self):
         import pipeline                      # for the grant as the person's command records it; nothing of this checkout's queue
         config = self.repo.dir / "verification/pipeline.toml"
@@ -285,8 +324,14 @@ class DelayedSetup(unittest.TestCase):
         self.assertEqual(refused.returncode, 1, refused.stdout)
         self.assertIn("refused: a person allows a source, from their own terminal", refused.stderr)
         self.assertEqual((pipeline.fetch_grants(machine.with_name(pipeline.GRANTS)), machine.parent.exists()), ([], False))
-        # The person allows the repository's folder, which holds the tool distribution too: one answer for both.
-        self.assertIsNotNone(pipeline.grant_source(machine.with_name(pipeline.GRANTS), self.url, "the made-up repository", pipeline.now()))
+        # The person allows the repository's folder, which holds the tool distribution too: one answer for both. What
+        # cannot be a source is refused to them as well, and nothing is recorded for it.
+        for wrong, why in (("https://user@repo.example.org/", "it carries a user or a password"), ("https://repo.example.org/maven2/?x=1", "it carries a query")):
+            self.assertEqual((self.as_a_person(machine, "allow", wrong)[0], pipeline.fetch_grants(machine.with_name(pipeline.GRANTS))), (1, []), wrong)
+            self.assertIn(why, self.as_a_person(machine, "allow", wrong)[1])
+        code, said = self.as_a_person(machine, "allow", self.url.rstrip("/"), "--reason", "the made-up repository")
+        self.assertEqual(code, 0, said)
+        self.assertIn(f"allowed {self.url}: recorded in {machine.with_name(pipeline.GRANTS)}", said)
         self.assertIsNone(pipeline.grant_source(machine.with_name(pipeline.GRANTS), self.url, "again", pipeline.now()))
         listed = json.loads(self.repo.pipeline("sources", "--json", env=env).stdout)
         self.assertEqual(([(a["url"], a["granted"]["reason"]) for a in listed["allowed"]], listed["asked"]), ([(self.url, "the made-up repository")], []))
@@ -300,6 +345,73 @@ class DelayedSetup(unittest.TestCase):
                            ("https://repo.example.org/a/../b/", "`..`"), ("https://repo.example.org/maven2/?x=1", "a query")):
             self.assertIn(why, pipeline.source_problem(wrong) or "", wrong)
         self.assertIsNone(pipeline.source_problem("https://repo.example.org/maven2/"))
+
+    @cost("tool")
+    def test_a_repository_that_is_gone_is_asked_for_at_the_stand_in_a_person_approved_and_no_agent_approves_one(self):
+        """A4: the operation names the repository its build names, which is gone. The machine may not fetch from
+        it, so the request waits and names it; a person approves a stand-in, and the resolution asks that in its
+        place: the gone repository is never asked, and the receipt says which stood in."""
+        import pipeline
+        # The repository that is gone is one this test can see being asked: a second address on loopback, which
+        # counts as outside here and which nothing allowed. Whatever reaches it is written down.
+        asked_of_gone = []
+
+        class Gone(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_GET(self):
+                asked_of_gone.append(self.path)
+                self.send_error(404)
+            do_HEAD = do_GET
+        elsewhere = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Gone)
+        threading.Thread(target=elsewhere.serve_forever, daemon=True).start()
+        self.addCleanup(elsewhere.server_close)
+        self.addCleanup(elsewhere.shutdown)
+        gone = f"http://127.0.0.1:{elsewhere.server_address[1]}/libs-release/"
+        machine = self.dir / "machine/pipeline.local.toml"
+        env = {**self.env, "VERIFY_MACHINE_CONFIG": str(machine)}
+        key = self.operation(repositories=[gone])
+        consumer = self.repo.submit2("Build and read the module", "build", "--case", "T01", "--needs-readiness", "op.json", "--network", "none",
+                                     "--output", "read.txt", "--run", CONSUME, env=env)
+        self.repo.commit("the case, whose build names a repository that is gone")
+        view = json.loads(self.repo.pipeline("view", env=env).stdout)
+        self.assertEqual([(a["url"], a["for"]) for a in view["sources"]["asked"]], [(gone, "a repository")])
+        self.assertEqual(json.loads(self.repo.pipeline("resolve", "--json", env=env).stdout)["written"], [])
+        # An agent's shell cannot approve a stand-in, any more than it can allow a source. Nothing is recorded.
+        refused = self.repo.pipeline("sources", "replace", gone, self.url, env=env, check=False)
+        self.assertEqual(refused.returncode, 1, refused.stdout)
+        self.assertIn("refused: a person approves a stand-in for a repository, from their own terminal", refused.stderr)
+        grants = machine.with_name(pipeline.GRANTS)
+        self.assertEqual((pipeline.fetch_replacements(grants), machine.parent.exists()), ([], False))
+        # The person approves one. It is kept with the grants, which it leaves as they were, and one repository has one stand-in.
+        pipeline.grant_source(grants, "https://repo.example.org/maven2/", "another source", pipeline.now())
+        pipeline.replace_source(grants, gone, "https://first.example.org/", "a first thought", pipeline.now())
+        # The person's own command, as they run it: it wants the two repositories, each one that can be a source, and not the same one twice.
+        for wrong, why in (((gone,), "name the repository that is gone and the one that stands in for it"), ((gone, gone), "a repository does not stand in for itself"),
+                           ((gone, "ftp://mirror.example.org/libs/"), "its scheme is not https, http or file")):
+            code, said = self.as_a_person(machine, "replace", *wrong)
+            self.assertEqual(code, 1, said)
+            self.assertIn(why, said)
+        self.assertEqual([r["standIn"] for r in pipeline.fetch_replacements(grants)], ["https://first.example.org/"])
+        code, said = self.as_a_person(machine, "replace", gone, self.url, "--reason", "the project's repository moved")
+        self.assertEqual(code, 0, said)
+        self.assertIn(f"{self.url} stands in for {gone}: recorded in {grants}", said)
+        self.assertEqual([g["url"] for g in pipeline.fetch_grants(grants)], ["https://repo.example.org/maven2/"])
+        listed = json.loads(self.repo.pipeline("sources", "--json", env=env).stdout)
+        self.assertEqual(([(r["dead"], r["standIn"], r["reason"]) for r in listed["replaced"]], listed["asked"]),
+                         ([(gone, self.url, "the project's repository moved")], []))
+        self.assertIn(f"in place of {gone} it asks {self.url}", self.repo.pipeline("sources", env=env).stdout)
+        resolver = json.loads(self.repo.pipeline("resolve", "--json", env=env).stdout)["written"][0]["job"]
+        self.repo.commit("admit the resolution, now that the repository has a stand-in")
+        out = self.repo.pipeline("run", "--rev", "HEAD", env=env).stdout
+        self.assertIn(f"{resolver}: passed", out)
+        self.assertIn(f"{consumer}: passed", out)
+        receipt = self.store.receipt(key)
+        self.assertEqual((receipt["state"], receipt["replaced"]), ("ready", [{"repository": gone, "by": self.url}]))
+        fetched = [f["source"] for r in receipt["rounds"] for f in r["fetched"]]
+        self.assertTrue(fetched and all(source.startswith(self.url) for source in fetched), fetched)
+        self.assertEqual(asked_of_gone, [])       # the gone repository was never asked: not by the view, the admission or the resolution
 
     def test_a_bundle_changed_after_its_receipt_is_handed_to_nobody_and_a_runner_that_may_not_fetch_resolves_nothing(self):
         key = self.operation()
@@ -324,6 +436,38 @@ class DelayedSetup(unittest.TestCase):
         self.assertIn(f"{resolver}: failed", out)
         self.assertEqual((self.store.receipt(key)["stage"], self.store.receipt(key)["outcome"]), ("fetch", "unauthorized-source"))
         self.assertIn(f"{consumer}: blocked: readiness {key[:12]} was withheld at the fetch stage (unauthorized-source)", out)
+
+    def test_a_job_on_an_operation_with_a_door_runs_behind_the_same_door_closed(self):
+        # A tool that resolves at the address it is given (jobs/test_door.py), as the resolution's task and as the job's step.
+        (self.repo.dir / "tool.py").write_text(TOOL)
+        self.publish("g/nested-tool/2.0/nested-tool-2.0.module", b'{"formatVersion": "1.1"}\n')
+        key = self.operation(door={"tools": ["maven"]}, task={"steps": [{"name": "build", "run": "python3 tool.py nested"}], "env": {"FIXTURE_SETTINGS": "1"}})
+        consumer = self.repo.submit2("Build and read the module, behind its door", "build", "--case", "T01", "--needs-readiness", "op.json", "--network", "none",
+                                     "--output", "read.txt", "--run", 'ITL_READINESS_OUT="$PWD" FIXTURE_SETTINGS=1 python3 tool.py nested && mv built.txt read.txt',
+                                     env=self.env)
+        self.repo.commit("the case, whose tool resolves at a door")
+        resolver = json.loads(self.repo.pipeline("resolve", "--json", env=self.env).stdout)["written"][0]["job"]
+        self.repo.commit("admit the resolution")
+        out = self.repo.pipeline("run", "--rev", "HEAD", env=self.env).stdout
+        self.assertIn(f"{resolver}: passed", out)
+        self.assertIn(f"{consumer}: passed", out)
+        # One start behind the open door and one behind the closed one made it ready; what left the machine was counted.
+        receipt = self.store.receipt(key)
+        self.assertEqual((receipt["starts"], receipt["fetch"]["files"], receipt["fetch"]["outside"]["files"]), ({"fetchRun": 1, "offline": 1}, 5, 5))
+        # The repository counts as outside here: the fetch run took one of the machine's fetch slots, as many as the runner's settings say.
+        self.assertEqual((receipt["fetchRun"]["slot"]["slot"], receipt["fetchRun"]["slot"]["of"]), (1, 10))
+        # The job's step: no network, an empty home with Maven's settings for the door, and the door closed beside it,
+        # answering from the bundle. The repository was asked nothing after the resolution.
+        result = self.staged(consumer)
+        self.assertEqual(result["readiness"][0]["door"], {"address": "http://127.0.0.1:18480/", "tools": ["maven"], "state": "closed"})
+        step = result["steps"][-1]
+        # The door is shown, as the offline condition is, by a probe in the step's own sandbox, which asked it what it is.
+        seen = step["network"]["door"]
+        self.assertEqual((step["status"], step["network"]["enforced"], seen["state"], seen["address"], seen["enforced"], seen["probe"]["door"], seen["probe"]["interfaces"]),
+                         ("passed", True, "closed", "http://127.0.0.1:18480/", True, "closed", ["lo"]))
+        self.assertNotEqual(seen["probe"]["connect"], "connected")
+        self.assertIn("phase=offline door=http://127.0.0.1:18480/ repository-unreachable=yes", "\n".join(step.get("tail") or []))
+        self.assertEqual(len(Quiet.seen), 1 + 4 * 2)        # the pinned tool, and each of the four files with its checksum, once
 
     def test_a_mirror_on_this_machine_is_resolved_from_where_no_outside_source_is_allowed(self):
         # The settings a machine has by default: its loopback is itself, and no outside source is allowed.

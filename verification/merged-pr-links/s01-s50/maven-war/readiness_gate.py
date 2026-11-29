@@ -197,7 +197,8 @@ class Gate:
             return out
         concluded = (resolved.get("conclusion") or {}).get("readiness") or [{}]
         receipt = json.loads((self.store / "receipts" / f"{key}.json").read_text()) if (self.store / "receipts" / f"{key}.json").exists() else {}
-        out["receipt"] = {k: receipt.get(k) for k in ("state", "stage", "outcome", "why", "level", "rounds", "fetch", "base", "reads", "offline", "at")}
+        out["receipt"] = {k: receipt.get(k) for k in ("state", "stage", "outcome", "why", "level", "rounds", "fetch", "base", "reads", "offline", "at",
+                                                      *(k for k in ("fetchRun", "starts", "replaced", "warnings") if k in receipt))}
         out["receipt"]["bundle"] = {k: (receipt.get("bundle") or {}).get(k) for k in ("digest", "files")}
         self.check("readiness is established by one resolution job", resolved["status"] == "passed" and concluded[0].get("verdict") == "ready",
                    {"status": resolved["status"], "summary": resolved["summary"], "conclusion": concluded[0], "tail": resolved["steps"][-1].get("tail", [])[-12:]})
@@ -247,7 +248,7 @@ class Gate:
 
     # ----- the controls: a resolution that must be withheld, with nothing published
 
-    def control(self, name: str, change, stage: str, outcome: str, allow: list) -> dict:
+    def control(self, name: str, change, stage: str, outcome: str, allow: list, also=()) -> dict:
         operation = copy.deepcopy(self.operation)
         change(operation)
         path = self.work / f"control-{name}.json"
@@ -265,7 +266,7 @@ class Gate:
                 "why": receipt.get("why"), "rounds": [{k: r.get(k) for k in ("n", "missing", "result", "offlineSeconds")} for r in receipt.get("rounds") or []],
                 "said": proc.stdout.strip()[-600:]}
         self.check(f"control {name}: readiness is withheld at the {stage} stage ({outcome}), and nothing is published",
-                   proc.returncode == 1 and (receipt.get("state"), receipt.get("stage"), receipt.get("outcome")) == ("failed", stage, outcome)
+                   proc.returncode == 1 and receipt.get("state") == "failed" and (receipt.get("stage"), receipt.get("outcome")) in [(stage, outcome), *also]
                    and not (self.store / "bundles" / key).exists(), seen)
         return {"control": name, "key": key, **seen}
 

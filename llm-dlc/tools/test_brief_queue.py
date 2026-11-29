@@ -25,7 +25,10 @@ sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
 TOOLS = Path(__file__).resolve().parent
-NOTES = "## Setup Agent Notes\n\n- Everything the brief names is cached under ~/.cache/in-the-loop/made-up.\n"
+# A setup record as `jobs/setup.py record` writes it into a setup run's page: one heading and its five sections.
+NOTES = "## Setup record\n\n" + "\n\n".join(f"### {title}\n\n- Everything the brief names is ready under ~/.cache/in-the-loop/made-up."
+                                             for title in ("What was asked", "What is ready, at which level, by which receipt", "What was withheld, and why",
+                                                           "The judgment calls, and by whom", "What a domain agent may and may not rely on")) + "\n"
 
 
 def a_case(ident: str, url: str, *rows: tuple[str, str]) -> str:

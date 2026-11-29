@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../schema/job.schema.json",
+  "schema": "verification-job/v1",
+  "id": "20261128-174738-s48-with-no-copy-in-its-reads-a-maven-pl",
+  "title": "S48 with no copy in its reads: a Maven plugin's closure comes through a readiness door in one fetch run",
+  "description": "Gate 2 of the setup-as-a-tool brief. S48's delayed setup passes today only with a copy of the home's Maven repository declared under the operation's reads (maven-plugin-plugin 3.6.1 and what it needs, 282 artifacts), which each step lays into its empty home: no resolution fetched it, and by rounds none could, since Maven names one artifact a failure. Here the operation reads no such folder and copies nothing. It has a door for both tools of the task: the Gradle build resolves there, and the Maven that the build starts for its plugin's descriptor reads the door's settings in its home and asks there too. What stands for Maven Central is the same copy, read in full against its recorded digest and then served by the gate as a repository on the machine's loopback, with the pinned Maven distribution at its path; the second repository is a folder with every module the retained S cache holds, which has the BOM the base is laid without. One request in a throwaway repository with this checkout's pipeline: one fetch run, one offline run behind the closed door, then a consumer job that reads the four WARs with no network in an empty home, whose readbacks must be the committed ones. Three controls must be withheld with nothing published: a wrong digest for the pinned distribution, a plugin POM that is not what its checksum says, and the closure in no source. No outside source is allowed and none is asked. What it does not show: that Maven Central serves these bytes; the record lists every path the door would have asked it for.",
+  "kind": "real-world",
+  "capabilities": [
+    "jobs:readiness",
+    "jobs:resolution"
+  ],
+  "links": {
+    "examples": [
+      "635"
+    ],
+    "paths": [
+      "verification/merged-pr-links/s01-s50/door-maven-war/gate.py",
+      "verification/merged-pr-links/s01-s50/maven-war/replay.py",
+      "jobs/door.py",
+      "jobs/readiness.py"
+    ]
+  },
+  "expected": "exit 0: every check of the gate passed (gate.json lists each with what was seen): the stand-in is the recorded copy, the operation and the receipt name no folder of the home's Maven repository, ready after one fetch run and one offline run, the plugin and its closure fetched through the door each against its checksum, the BOM from the folder, nothing asked outside, the consumer's readbacks equal to the committed ones, and the three controls withheld",
+  "submitted": {
+    "at": "2026-11-28T17:47:38+00:00",
+    "session": "43b290ac-3fdc-4f32-8f05-45e7bcb78ce2",
+    "run": "single-setup-as-a-tool"
+  },
+  "requires": [
+    "java",
+    "javac",
+    "git",
+    "bwrap"
+  ],
+  "resources": {
+    "cpus": 4.0,
+    "memory": "10G",
+    "duration": "40m",
+    "timeout": "150m",
+    "notes": "The gate by rounds with the copy (20261128-134250) took 12m44s and 5.2 GiB: two rounds of 61 s and 262 s and a consumer. Here: a fetch run, an offline run and a consumer of about 262 s each, and three controls, two of which start the build."
+  },
+  "steps": [
+    {
+      "name": "python3 verification/merged-pr-links/s01-s50/door-maven-war/",
+      "run": "python3 verification/merged-pr-links/s01-s50/door-maven-war/gate.py --output verification/merged-pr-links/s01-s50/door-maven-war/gate.json",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/merged-pr-links/s01-s50/door-maven-war/gate.json"
+  ]
+}

@@ -27,7 +27,12 @@ def step_env(runner, job, result, work, env) -> None:
     env["ITL_FETCH_ALLOW"] = json.dumps(runner.runner["fetch_allow"])
     # How it asks: the gap between two requests to one host, and above what a resolution warns (readiness.FETCH_RULE).
     env["ITL_FETCH_RULE"] = json.dumps({"gap": runner.runner["fetch_gap"], "warnFiles": runner.runner["fetch_warn_files"],
-                                        "warnBytes": runner.runner["fetch_warn_bytes"], "local": runner.runner["fetch_local"]})
+                                        "warnBytes": runner.runner["fetch_warn_bytes"], "local": runner.runner["fetch_local"],
+                                        "slots": runner.runner["fetch_slots"]})
+    # The stand-ins a person approved for repositories that are gone (`pipeline.py sources replace`), by the address
+    # an operation names: the resolver and the door ask them in the repository's place (readiness.replacements).
+    if runner.runner.get("fetch_replace"):
+        env["ITL_FETCH_REPLACE"] = json.dumps(runner.runner["fetch_replace"])
     if os.environ.get("ITL_FETCH_QUEUE"):      # another queue than the machine's own (a test's)
         env["ITL_FETCH_QUEUE"] = os.environ["ITL_FETCH_QUEUE"]
 

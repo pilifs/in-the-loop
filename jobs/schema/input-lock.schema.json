@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "itl-input-lock/v1",
+  "title": "The input lock of a setup",
+  "description": "What a setup pinned, written by jobs/setup.py from the output of its pin job and of its released-input jobs: the sources and their revisions, each by its commit id and with the state of its signature; the tool distributions, JDKs and other folders, each by a digest; and the released inputs, each with the evidence that matched it. It generalises the release-inputs.json files of the batches O to R. A readiness operation names the entries it uses (`lock.entries`), and so does its receipt.",
+  "type": "object",
+  "required": ["schema", "batch", "state", "entries", "problems"],
+  "properties": {
+    "schema": {"const": "itl-input-lock/v1"},
+    "batch": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,60}$"},
+    "state": {"description": "`pinned`: every input is pinned. `blocked`: something stands in the way, named under `problems`, and no operation is written from this lock.", "enum": ["pinned", "blocked"]},
+    "request": {"description": "The request the lock is of, and the digest of what it asks to have pinned (its sources, keys, tools, and each case's revisions and released candidates). A request whose inputs have another digest is pinned again, by another job; one that only gained a task is not.",
+                "type": "object", "required": ["path", "inputs"], "properties": {"path": {"type": "string"}, "inputs": {"$ref": "#/$defs/sha256"}}},
+    "pinnedAt": {"type": ["string", "null"]},
+    "keys": {"description": "The folder of public keys the batch's setup retained, by which signatures were checked. No key is looked up anywhere else.", "type": ["string", "null"]},
+    "from": {"description": "The jobs whose outputs the lock was composed from: the pin job, and each released-input job.", "type": "array",
+             "items": {"type": "object", "required": ["row", "job"], "properties": {"row": {"type": "string"}, "job": {"type": "string"}, "status": {"type": ["string", "null"]},
+                       "sha256": {"description": "The digest of the output the lock was composed from: the one the job's own result recorded.", "$ref": "#/$defs/sha256"},
+                       "matched": {"description": "A released-input job's finding: `matched`, `no-match`, or `signature-failed`, which blocks the lock.", "type": "string"},
+                       "chosen": {"$ref": "#/$defs/chosen"},
+                       "candidates": {"description": "Each candidate release with its state (`matched`, `partial`, `no-match`, `unreadable`, `no-jar`, `signature-failed`) and how many of the files it holds.", "type": "array",
+                                      "items": {"type": "object", "required": ["coordinates", "matched", "of"]}}}}},
+    "problems": {"description": "What blocks the pin, each in a sentence: a revision the mirror lacks, a signature that fails to verify, a tool nothing pins, digests that disagree.", "type": "array", "items": {"type": "string"}},
+    "entries": {"type": "array", "items": {"$ref": "#/$defs/entry"}}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "signature": {
+      "description": "`verified`: good, by a key among the batch's keys. `failed`: not this content's, or there and given no verdict by the verifier (cut short, not a signature, an algorithm it lacks); either blocks the pin. `not-checked`: its key is not among the batch's keys, or it has expired or was revoked, or no verifier is on the machine: recorded with the key's id, and it does not block. `missing`: there is none (a lightweight tag has no object to sign), which is recorded and does not block.",
+      "type": "object", "required": ["state"],
+      "properties": {"state": {"enum": ["verified", "failed", "not-checked", "missing"]}, "kind": {"enum": ["openpgp", "ssh"]}, "key": {"type": "string"},
+                     "fingerprint": {"type": "string"}, "signer": {"type": "string"}, "by": {"type": "string"}, "why": {"type": "string"}}
+    },
+    "chosen": {"description": "How the files a release was matched on were chosen: by the revision's own diff, or by the request's own list, and then how many changed main source files the diff has and which of them the list does not name.",
+               "type": "object", "required": ["by"], "properties": {"by": {"type": "string"}, "changedMainFiles": {"type": "integer"}, "notNamed": {"type": "array", "items": {"type": "string"}}}},
+    "tree": {"type": "object", "required": ["sha256", "files", "bytes"], "properties": {"sha256": {"$ref": "#/$defs/sha256"}, "files": {"type": "integer"}, "bytes": {"type": "integer"}}},
+    "entry": {
+      "type": "object", "required": ["id", "kind"],
+      "properties": {
+        "id": {"description": "What an operation's `lock.entries` names: `source:NAME`, `revision:NAME@COMMIT`, `tag:NAME@TAG`, `tool:ID`, `released:CASE:COORDINATES`.", "type": "string"},
+        "kind": {"enum": ["git-mirror", "revision", "tag", "jdk", "tree", "gradle-distribution", "maven-distribution", "file", "released-input"]}
+      },
+      "allOf": [
+        {"if": {"properties": {"kind": {"const": "git-mirror"}}}, "then": {"required": ["name", "mirror", "how"], "properties": {
+          "mirror": {"description": "The bare mirror on the runner.", "type": "string"}, "url": {"type": "string"},
+          "how": {"description": "`held`: the machine had it. `cloned` or `fetched`: the pin job took it from `url`, a source the machine allows.", "enum": ["held", "cloned", "fetched"]}}}},
+        {"if": {"properties": {"kind": {"const": "revision"}}}, "then": {"required": ["source", "commit", "inMirror", "cases"], "properties": {
+          "commit": {"$ref": "#/$defs/commit"}, "tree": {"$ref": "#/$defs/commit"}, "inMirror": {"type": "boolean"}, "signature": {"$ref": "#/$defs/signature"},
+          "wrapper": {"description": "The distribution the revision's own Gradle wrapper would download, whether the build pins it by a digest itself, and the tool entry of this lock that pins it (null when none does: a task that lets the wrapper run then takes what it is given, and the record says so).",
+                      "type": "object", "required": ["distributionUrl", "buildPins", "pinnedAs"]},
+          "cases": {"type": "array", "items": {"type": "object", "required": ["case", "as"]}}}}},
+        {"if": {"properties": {"kind": {"const": "tag"}}}, "then": {"required": ["source", "tag", "inMirror"], "properties": {"signature": {"$ref": "#/$defs/signature"}}}},
+        {"if": {"properties": {"kind": {"enum": ["jdk", "tree"]}}}, "then": {"required": ["path"], "properties": {
+          "tree": {"description": "The digest of the folder as readiness.read_digest makes it: an operation's `reads` carries it, and the folder is read against it before each run.", "$ref": "#/$defs/tree"}}}},
+        {"if": {"properties": {"kind": {"enum": ["gradle-distribution", "maven-distribution", "file"]}}}, "then": {"required": ["url"], "properties": {
+          "sha256": {"$ref": "#/$defs/sha256"}, "sha512": {"type": "string", "pattern": "^[0-9a-f]{128}$"},
+          "pinnedBy": {"description": "Who says the digest, each in words: the build's own wrapper properties, the request, the publisher's checksum (kept, or asked for), the file this machine holds.", "type": "array", "items": {"type": "string"}, "minItems": 1},
+          "as": {"description": "Where a task finds the file, relative to its view: an operation that uses the entry carries it under `pinned`, with this digest.", "type": "string"},
+          "wrapperOf": {"description": "The revision whose Gradle wrapper names this distribution, and whether the build pins it itself.", "type": "object", "required": ["source", "revision", "buildPins"]},
+          "held": {"type": "object"},
+          "unpacked": {"description": "The unpacked distribution a task reads (the request's `tree`), by its tree's digest, and whether it was compared with the pinned archive: `comparedWithArchive` is true when this machine holds the archive (the request's `path`), it has the pinned digest and it unpacks to the same tree, and false with `why` when no archive was held to compare with.",
+                       "type": "object", "properties": {"comparedWithArchive": {"type": "boolean"}, "why": {"type": "string"}}}}}},
+        {"if": {"properties": {"kind": {"const": "released-input"}}}, "then": {"required": ["case", "coordinates", "sources", "jars", "evidence", "supports", "doesNotSupport"], "properties": {
+          "sources": {"description": "The sources artifacts of the release that were read, each with its digest.", "type": "array", "minItems": 1, "items": {"type": "object", "required": ["path", "sha256"]}},
+          "jars": {"description": "The released JARs, each with its digest and the state of the signature beside it (`.asc`). A release with no JAR here is no released input (`no-jar`), and one whose signature fails blocks the lock.", "type": "array", "minItems": 1,
+                   "items": {"type": "object", "required": ["path", "sha256", "signature"], "properties": {"signature": {"$ref": "#/$defs/signature"}}}},
+          "evidence": {"description": "The match: the revision, how the files were chosen, how many of them the release's sources artifacts hold byte for byte (by git blob id), and each file with its blob and the artifact that holds it (a file the revision deleted has `absentAtRevision`, and matches when no artifact holds it).",
+                       "type": "object", "required": ["revision", "matched", "of", "files", "chosen"], "properties": {"chosen": {"$ref": "#/$defs/chosen"}, "how": {"type": "string"}}}}}}
+      ]
+    }
+  }
+}

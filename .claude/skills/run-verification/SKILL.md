@@ -33,6 +33,12 @@ commands by hand to see: the runner is how they run, under limits.
    command that is theirs alone to run (`python3 jobs/pipeline.py sources allow URL`, refused from an agent's
    session). The job waits until they decide; once they have, `resolve` admits it. A readiness that was withheld blocks its job with the
    outcome's name; once its cause is put right, `python3 jobs/pipeline.py resolve KEY --again`.
+   **A setup is jobs like any others.** The [`/run-setup`](../run-setup/SKILL.md) skill submits a pin job (batch
+   `NAME-pin`) and then one job a task (batch `NAME`), each task waiting for a readiness you admit as above. A
+   pin job that failed says why in its output (`pins.json`: a revision the mirror lacks, a signature that fails
+   to verify, a tool nothing pins): that is its submitter's to put right, and a failing signature is reported,
+   never worked round. A repository that is gone has a stand-in only a person approves (`python3
+   jobs/pipeline.py sources replace DEAD STAND-IN`); `sources` lists the ones this machine has.
    **A batch** (jobs written from one manifest) is watched with `python3 jobs/pipeline.py wait --batch NAME` and
    read row by row with `batch NAME`, which also has the rows that never ran and why.
 

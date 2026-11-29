@@ -10,8 +10,15 @@
 #   - it leaves OUT/tests-STEP.json (the counts of each landed class, by its <testsuite name>) and the JUnit
 #     reports under OUT/reports/STEP/, and keeps no jars, classpaths or digests.
 # STEP is fix | parent (exit 0 when Gradle exited 0, every landed class present at that pin ran at least one test
-# and none failed) or transplant (the parent with the landed test files of the fix: exit 0 when its tests fail or
+# and none failed; a class asked for by a method that no source of the pin has counts as not present there) or transplant (the parent with the landed test files of the fix: exit 0 when its tests fail or
 # do not compile, as case_job.sh has it). S10 and S48 need the network at test time and are not run by this.
+#
+# Two things it takes from its environment, each as a setup may give it (jobs/setup.py):
+#   - a door (ITL_READINESS_DOOR, jobs/door.py): Gradle is then not told --offline, and the view's init script sends
+#     every repository of the build to the door, which is the one thing that answers where this runs;
+#   - the pins themselves (CASE_MIRROR, CASE_FIX, CASE_PARENT): the tree is then taken from the bare mirror by its
+#     commit id, and the landed files are the mirror's own diff of the two, so that nothing of the retained
+#     worktrees or of the first setup's logs is read. Without them it reads those, as on 2026-11-27.
 set -uo pipefail
 c=$1 step=$2 out=$3
 cache="${SPRING_BOOT_S_CACHE:?the readiness view of the S cache}"
@@ -26,11 +33,21 @@ trap 'rm -rf "$work"' EXIT
 tree="$work/tree"
 mkdir "$tree"
 pin=fix; test "$step" = fix || pin=parent
-revision=$(git -C "$cache/worktrees/$c-$pin" rev-parse HEAD) || exit 2
-git -C "$cache/worktrees/$c-$pin" archive "$revision" | tar -x -C "$tree"
+if test -n "${CASE_MIRROR:-}"; then
+  from="$CASE_MIRROR" landed="$CASE_FIX"
+  revision="$CASE_FIX"; test "$pin" = fix || revision="$CASE_PARENT"
+  git -C "$from" cat-file -e "$revision^{commit}" || { echo "revision $revision is not in $from"; exit 2; }
+  files() { git -C "$from" diff --name-only "$CASE_PARENT" "$CASE_FIX"; }
+else
+  from="$cache/worktrees/$c-$pin" landed=HEAD
+  revision=$(git -C "$from" rev-parse HEAD) || exit 2
+  files() { cat "$cache/logs/$c-landed-files.txt"; }
+fi
+git -C "$from" archive "$revision" | tar -x -C "$tree"
 if test "$step" = transplant; then
-  grep -E '/src/(test|testFixtures|intTest|dockerTest)/|^([^/]+/)?[^/]+/build\.gradle$' "$cache/logs/$c-landed-files.txt" | while read -r f; do
-    if git -C "$cache/worktrees/$c-fix" cat-file -e "HEAD:$f" 2>/dev/null; then mkdir -p "$tree/$(dirname "$f")"; git -C "$cache/worktrees/$c-fix" show "HEAD:$f" > "$tree/$f"; echo "transplanted $f"
+  test -n "${CASE_MIRROR:-}" || from="$cache/worktrees/$c-fix"
+  files | grep -E '/src/(test|testFixtures|intTest|dockerTest)/|^([^/]+/)?[^/]+/build\.gradle$' | while read -r f; do
+    if git -C "$from" cat-file -e "$landed:$f" 2>/dev/null; then mkdir -p "$tree/$(dirname "$f")"; git -C "$from" show "$landed:$f" > "$tree/$f"; echo "transplanted $f"
     else rm -f "$tree/$f"; echo "removed $f (deleted by the landing)"; fi
   done
 fi
@@ -39,6 +56,13 @@ classfile() { local f; f="$(dir "$1")/src/$2/java/$(echo "$3" | tr . /).java"; t
 tasks="" prev="" results="" classes=""
 for t in $TC; do IFS='|' read -r m ss cl mg <<< "$t"
   test -f "$tree/$(classfile "$m" "$ss" "$cl")" || continue
+  # A landed test may be a method, which the class may inherit (S20: `givenARestartedServer*`, added by the fix to
+  # two abstract test classes). Where no source of this pin has a method of that name, there is no landed test of
+  # the class to run here: asked for all the same, Gradle runs none and says the build succeeded.
+  if test -n "${mg:-}"; then
+    named=$(printf '%s' "$mg" | sed 's/[^A-Za-z0-9_$*]//g; s/\*/[A-Za-z0-9_$]*/g')        # a method's name, with * for any run of its characters
+    grep -rqE --include='*.java' --include='*.kt' "(void|fun)[[:space:]]+\`?$named[[:space:]]*\(" "$tree" || { echo "no method $mg in any source of this pin: $cl has no landed test to run here"; continue; }
+  fi
   test "$m:$ss" = "$prev" || tasks="$tasks :$m:$ss"
   tasks="$tasks --tests $cl${mg:+.$mg}"; prev="$m:$ss"
   results="$results $(dir "$m")/build/test-results/$ss"; classes="$classes $(dir "$m")/build/test-results/$ss|$cl"
@@ -54,12 +78,16 @@ case $v in 9.*) launcher=25.0.5.0+8-tem;; 7.*|8.*) launcher=17.0.21.0+9-tem;; *)
 paths=""; for name in 8.0.512.0+9-tem 11.0.33.0+10-tem 17.0.21.0+9-tem 21.0.13.0+9-tem 25.0.5.0+8-tem; do paths="$paths$jdks/$name,"; done
 # A Gradle home that lasts for the rounds of one resolution, or the steps of one job, and no longer: it holds the
 # build's own compiled scripts, and every dependency is read from the view's read-only cache or its file repository.
-export JAVA_HOME="$jdks/$launcher" GRADLE_USER_HOME="${ITL_READINESS_SCRATCH:-$out}/.gradle-home" GRADLE_RO_DEP_CACHE="$cache/gradle-home/caches"
+export JAVA_HOME="$jdks/$launcher" GRADLE_USER_HOME="${ITL_READINESS_SCRATCH:-$out}/.gradle-home"
+# The base's own Gradle cache, read-only, where the base has one: a setup from the pins is laid without it.
+test ! -d "$cache/gradle-home/caches/modules-2" || export GRADLE_RO_DEP_CACHE="$cache/gradle-home/caches"
 mkdir -p "$GRADLE_USER_HOME"
 cd "$tree" || exit 2
-echo "case=$c step=$step revision=$revision gradle=$v launcher=$launcher tasks=$jars$tasks"
+# Behind a door the build resolves there, and is not told it is offline: the sandbox it runs in has no other network.
+how=--offline; test -z "${ITL_READINESS_DOOR:-}" || how=
+echo "case=$c step=$step revision=$revision gradle=$v launcher=$launcher door=${ITL_READINESS_DOOR:-none} phase=${ITL_READINESS_PHASE:-} tasks=$jars$tasks"
 # shellcheck disable=SC2086
-"$cache/tools/gradle-$v/bin/gradle" --offline ${ITL_READINESS_GRADLE_INIT:+-I "$ITL_READINESS_GRADLE_INIT"} -I "$cache/scripts/setup-tests.init.gradle" $extra \
+"$cache/tools/gradle-$v/bin/gradle" $how ${ITL_READINESS_GRADLE_INIT:+-I "$ITL_READINESS_GRADLE_INIT"} -I "$cache/scripts/setup-tests.init.gradle" $extra \
   --no-daemon --console=plain --max-workers="${GRADLE_WORKERS:-4}" --no-build-cache -Dorg.gradle.caching=false --no-scan \
   -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false \
   "-Porg.gradle.java.installations.paths=${paths%,}" -Pkotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs=-Xmx3g \

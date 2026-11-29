@@ -29,6 +29,7 @@ import datetime as dt
 import hashlib
 import importlib.util
 import json
+import re
 import os
 import statistics
 import subprocess
@@ -54,30 +55,84 @@ MIRROR = "~/.cache/in-the-loop/git-mirrors/spring-boot.git"     # the worktrees 
 BATCH = "s-setup-control"
 
 
-def mirror(cache: Path, dest: Path) -> dict:
+def mirror(cache: Path, dest: Path, everything: bool = False) -> dict:
     """Every module version of Gradle's cache that has a file written after AS_OF, whole, in Maven's layout: links
     to the cache's files, and beside each its SHA-1, which must be the name Gradle filed it under (Gradle drops
-    leading zeros there). The folder is the control's one authorised source."""
-    when = dt.datetime.fromisoformat(AS_OF.replace("Z", "+00:00")).timestamp()
+    leading zeros there). The folder is the control's one authorised source. `everything`: every module version
+    the cache holds, whenever it arrived (what a setup from the pins alone resolves from).
+
+    A module's metadata may publish a variant's file under another version's folder: Guava's `-android` module
+    names its JVM variant's JAR as `../33.6.0-jre/guava-33.6.0-jre.jar`, and Gradle's cache keeps that file with
+    the module that named it. A repository has it at the address the metadata gives, so it is laid there as well
+    (`alsoAt`); laid by the cache's folders alone, S36 was withheld for a file this machine holds.
+
+    With `everything`, each artifact also gets the index a repository has of its versions (`maven-metadata.xml`,
+    listing the versions laid here), which is what a build asks for when it names a dependency by a range: without
+    one, S23 and S26 failed on `org.glassfish.jaxb:jaxb-runtime:[2.2,3)`, a version of which this machine holds.
+    Gradle's own cache keeps what such a question was answered, in a form only Gradle reads."""
+    when = 0.0 if everything else dt.datetime.fromisoformat(AS_OF.replace("Z", "+00:00")).timestamp()
     files = cache / FILES
     late = sorted({p.parents[1] for p in files.glob("*/*/*/*/*") if p.is_file() and p.stat().st_mtime > when})
-    made = {"modules": len(late), "files": 0, "bytes": 0, "misfiled": []}
+    made = {"modules": len(late), "files": 0, "bytes": 0, "misfiled": [], "alsoAt": [], "indexes": 0}
+
+    def lay(path: Path, sha1: str, folder: Path) -> None:
+        folder.mkdir(parents=True, exist_ok=True)
+        try:
+            (folder / path.name).symlink_to(path)
+        except FileExistsError:
+            pass                       # laid already: by an earlier run, or by a gate at work beside this one
+        beside = folder / (path.name + ".sha1")
+        if not beside.is_file() or beside.read_text() != sha1 + "\n":
+            # Whole or not there: another gate may be reading this folder as its repository now, and a
+            # checksum caught half written is a digest mismatch (two gates built it at once on 2026-11-28).
+            half = folder / f".{path.name}.sha1.{os.getpid()}"
+            half.write_text(sha1 + "\n")
+            os.replace(half, beside)
+
     for version in late:
         group, artifact, number = version.relative_to(files).parts
         folder = dest / group.replace(".", "/") / artifact / number
-        folder.mkdir(parents=True, exist_ok=True)
+        held = {}
         for path in sorted(p for p in version.glob("*/*") if p.is_file()):
             sha1 = hashlib.sha1(path.read_bytes()).hexdigest()
             if sha1.lstrip("0") != path.parent.name.lstrip("0"):
                 made["misfiled"].append(str(path.relative_to(files)))
                 continue
-            link = folder / path.name
-            if not link.is_symlink():
-                link.symlink_to(path)
-            (folder / (path.name + ".sha1")).write_text(sha1 + "\n")
+            lay(path, sha1, folder)
+            held[path.name] = (path, sha1)
             made["files"] += 1
             made["bytes"] += path.stat().st_size
+        for name in sorted(n for n in held if n.endswith(".module")):
+            try:
+                variants = json.loads(held[name][0].read_text()).get("variants") or []
+            except (ValueError, AttributeError):
+                continue
+            for published in sorted({f.get("url") or "" for v in variants if isinstance(v, dict) for f in v.get("files") or [] if isinstance(f, dict)}):
+                where = Path(os.path.normpath(folder / published)).parent
+                if "/" in published and published.rsplit("/", 1)[1] in held and dest in where.parents:
+                    lay(*held[published.rsplit("/", 1)[1]], where)
+                    made["alsoAt"].append(f"{(where / published.rsplit('/', 1)[1]).relative_to(dest)} (kept by the cache under {group}/{artifact}/{number})")
+    if everything:
+        for artifact in sorted({(dest / version.relative_to(files).parts[0].replace(".", "/") / version.relative_to(files).parts[1]) for version in late}):
+            versions = sorted((v.name for v in artifact.iterdir() if v.is_dir() and any(f.name.endswith((".pom", ".module")) for f in v.iterdir())), key=version_key)
+            if not versions:
+                continue
+            index = ('<?xml version="1.0" encoding="UTF-8"?>\n<metadata>\n'
+                     f"  <groupId>{'.'.join(artifact.parent.relative_to(dest).parts)}</groupId>\n  <artifactId>{artifact.name}</artifactId>\n"
+                     "  <versioning>\n    <versions>\n" + "".join(f"      <version>{v}</version>\n" for v in versions) + "    </versions>\n  </versioning>\n</metadata>\n")
+            for name, text in (("maven-metadata.xml", index), ("maven-metadata.xml.sha1", hashlib.sha1(index.encode()).hexdigest() + "\n")):
+                if not (artifact / name).is_file() or (artifact / name).read_text() != text:
+                    half = artifact / f".{name}.{os.getpid()}"
+                    half.write_text(text)
+                    os.replace(half, artifact / name)
+            made["indexes"] += 1
     return made
+
+
+def version_key(version: str) -> list:
+    """An order for the versions of an index: numbers as numbers, the rest as text (a build reads the list, and
+    ranks the versions itself)."""
+    return [(0, int(part), "") if part.isdigit() else (1, 0, part) for part in re.split(r"[.\-+_]", version)]
 
 
 def unknown_then(cache: Path) -> list[str]:

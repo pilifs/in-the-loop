@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../../schema/job.schema.json",
+  "schema": "verification-job/v1",
+  "id": "20261128-211058-pilot-of-the-whole-s-batch-through-setup",
+  "title": "Pilot of the whole S batch through setup as a tool: three cases from their pins that the sample did not have",
+  "description": "Before the 47 offline cases of the S batch are set up through the /run-setup steps in one request (gate 4 of the setup-as-a-tool brief, as the user asked on 2026-11-28: the 14-case job 20261128-193627 is a sample), this runs the extended gate on three cases the sample did not have: S36 (three jar projects and eight test classes, and a third run of its job on 2026-11-27), S07 (Gradle 9.9.1, a distribution no pin of the sample named) and S49 (three jar projects, and the batch's one signed pin, here with tasks of its own). From the pins, with empty dependency caches, the door's upstream the folder of every module the retained S cache holds; no outside source allowed. It exercises what the gate gained: the request named for the batch, each case's job held to how its last job of 2026-11-27 ended, the batch totals, a row unread reported as that case's, and a sampler of the memory the gate's processes hold apart from cached files, which is what decides how many builds the whole batch runs at a time under the 24 GiB a job may have.",
+  "kind": "real-world",
+  "capabilities": [
+    "jobs:readiness",
+    "jobs:resolution",
+    "jobs:setup"
+  ],
+  "links": {
+    "paths": [
+      "verification/merged-pr-links/s01-s50/setup-sample/gate.py",
+      "jobs/setup.py",
+      "jobs/door.py"
+    ]
+  },
+  "expected": "exit 0: every check of the gate passed (batch-pilot.json has each case's row and each check): the inputs pinned and S49's signed pin verified, each of the three cases ready after one fetch run and one offline run, nothing asked outside, each case's job ending as its last job of 2026-11-27 did (all three passed then), and the memory sampled",
+  "submitted": {
+    "at": "2026-11-28T21:10:58+00:00",
+    "session": "43b290ac-3fdc-4f32-8f05-45e7bcb78ce2",
+    "run": "single-setup-as-a-tool"
+  },
+  "requires": [
+    "java",
+    "javac",
+    "git",
+    "bwrap"
+  ],
+  "resources": {
+    "cpus": 12.0,
+    "memory": "14G",
+    "duration": "20m",
+    "memoryLimit": "24G",
+    "timeout": "90m",
+    "notes": "Three builds at a time, each one resolution of five to six minutes and one job of three to four: the sample's pilot, with two builds, took nine to ten minutes and peaked at 12.4 GB with cached files counted."
+  },
+  "steps": [
+    {
+      "name": "python3 verification/merged-pr-links/s01-s50/setup-sample/ga",
+      "run": "python3 verification/merged-pr-links/s01-s50/setup-sample/gate.py --pins S36,S07,S49 --released none --first-pass none --name batch-pilot --workers 3 --output verification/merged-pr-links/s01-s50/setup-sample/batch-pilot.json",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/merged-pr-links/s01-s50/setup-sample/batch-pilot.json"
+  ]
+}

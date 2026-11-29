@@ -137,9 +137,11 @@ DEFAULTS = {
         "log_max_bytes": "2M",        # longer logs are kept in full locally and as head and tail in the result
         "poll_seconds": 30,
         "link": [],                   # paths outside git linked into every export (none by default)
-        # Fetching. A job whose step is declared `network: fetch` (a resolution job) runs only where the runner
-        # names the sources it may fetch from, and at most fetch_slots downloads' worth of such jobs run at once
-        # (a job counts its resources.fetch, 1 by default): fetch-bound work is admitted apart from CPU and memory.
+        # Fetching. A job whose step is declared `network: fetch` is a resolution job, whose fetcher asks only a
+        # mirror on the machine and the outside sources named here. fetch_slots is how many fetch runs that may ask
+        # a repository outside the machine go on at once, on the whole machine: the resolver takes one for as long
+        # as such a run lasts (jobs/readiness.py, fetch_slot), whichever runner, checkout or store it works for.
+        # The scheduler does not count them: a resolution job spends most of its life offline.
         "fetch_allow": [],            # URL prefixes; empty: this runner fetches nothing
         "fetch_slots": 10,
         # How a resolution asks a repository outside the machine (jobs/readiness.py, FETCH_RULE): every request waits
@@ -156,6 +158,7 @@ DEFAULTS = {
 }
 
 STATUS_ORDER = ["error", "out-of-memory", "timeout", "failed", "cancelled", "passed"]
+STOPPED = "the runner was stopped"      # why a step was not started: its job is cancelled, and runs again
 
 MAX_SIGNALS = 100   # the verdict lines a step's record carries; every one is counted
 
@@ -173,8 +176,21 @@ def job_revision(job):
     return ((job.get("source") or {}).get("revision") if is_v2(job) else job.get("revision")) or None
 
 
-def job_env(job) -> dict:
+# What the runner alone tells a job's steps: which sources the machine may fetch from and how it asks them, the
+# stand-ins a person approved, the queue its requests take turns by, and where its readiness store is. A job that
+# set one of them for itself would decide what the machine asks of others, which is its owner's to decide.
+RUNNERS_OWN = ("ITL_FETCH_", "ITL_READINESS_STORE")
+
+
+def job_variables(job) -> dict:
+    """The variables a job's file names, as written."""
     return ((job.get("environment") or {}).get("variables") if is_v2(job) else job.get("env")) or {}
+
+
+def job_env(job) -> dict:
+    """The variables a job gives its own steps: what its file names, without the ones that are the runner's to
+    set (`RUNNERS_OWN`: `job_problems` says so of a job that names one, and it is never applied)."""
+    return {k: v for k, v in job_variables(job).items() if not str(k).startswith(RUNNERS_OWN)}
 
 
 def job_outputs(job) -> list[dict]:
@@ -375,6 +391,33 @@ def fetch_grants(path=None):
         return []
 
 
+def fetch_replacements(path=None):
+    """The stand-ins a person approved for repositories that are gone, kept in the same file as the grants: each
+    {"dead", "standIn", "at", "reason", "by"}. A resolution asks the stand-in in place of the repository its
+    operation names (readiness.sources_of), never after it."""
+    path = fetch_grants_file() if path is None else path
+    try:
+        return [r for r in json.loads(path.read_text()).get("replaced") or []
+                if isinstance(r, dict) and isinstance(r.get("dead"), str) and isinstance(r.get("standIn"), str)]
+    except (AttributeError, OSError, ValueError, TypeError):
+        return []
+
+
+def write_grants(path, grants, replaced):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    partial = path.with_name(path.name + ".partial")
+    partial.write_text(json.dumps({"schema": "itl-fetch-sources/v1", "allowed": grants, **({"replaced": replaced} if replaced else {})}, indent=2) + "\n")
+    os.replace(partial, path)
+
+
+def replace_source(path, dead, stand_in, reason, at):
+    """Record that a person approved a stand-in for a repository that is gone. The entry for that repository is
+    replaced, not added to: one repository has one stand-in."""
+    entry = {"dead": dead, "standIn": stand_in, "at": iso(at), "reason": reason, "by": "a person, at their own terminal"}
+    write_grants(path, fetch_grants(path), [r for r in fetch_replacements(path) if r["dead"] != dead] + [entry])
+    return entry
+
+
 def source_problem(url):
     """Why a URL cannot be a source a runner fetches from, or None. A source is a folder on a named host (or of
     this machine's files): everything under it may be fetched, and nothing beside it."""
@@ -403,10 +446,7 @@ def grant_source(path, url, reason, at):
     if any(g["url"] == url for g in grants):
         return None
     grant = {"url": url, "at": iso(at), "reason": reason, "by": "a person, at their own terminal"}
-    path.parent.mkdir(parents=True, exist_ok=True)
-    partial = path.with_name(path.name + ".partial")
-    partial.write_text(json.dumps({"schema": "itl-fetch-sources/v1", "allowed": [*grants, grant]}, indent=2) + "\n")
-    os.replace(partial, path)
+    write_grants(path, [*grants, grant], fetch_replacements(path))
     return grant
 
 
@@ -451,6 +491,8 @@ def load_config(args=None):
     # From the settings, and from the grants a person made one by one (`sources allow`), which are the machine's too.
     runner["fetch_allow"] = [str(prefix) for prefix in runner["fetch_allow"]]
     runner["fetch_allow"] += [g["url"] for g in fetch_grants() if g["url"] not in runner["fetch_allow"]]
+    # The stand-ins a person approved for repositories that are gone (`sources replace`): asked in their place.
+    runner["fetch_replace"] = {r["dead"]: r["standIn"] for r in fetch_replacements()}
     runner["readiness_dir"] = Path(os.environ.get("VERIFY_READINESS_DIR") or runner["readiness_dir"]).expanduser()
     state = Path(runner["state_dir"])
     runner["state_dir"] = state if state.is_absolute() else ROOT / state
@@ -729,6 +771,9 @@ def job_problems(job):
             if step_network(job, step) == "fetch" and job.get("purpose") != "resolve":
                 problems.append(f"steps/{i}: only a resolve job has a fetch step: a {job.get('purpose')} job's "
                                 "prerequisites are resolved by a job of their own")
+    for name in sorted(str(n) for n in job_variables(job) if str(n).startswith(RUNNERS_OWN)):
+        problems.append(f"environment: {name} is the runner's to set (what this machine may fetch from, how it asks, and where its "
+                        "readiness store is), never a job's")
     if "id" in job and not ID_PATTERN.match(str(job["id"])):
         problems.append(f"id {job['id']!r} is not YYYYMMDD-HHMMSS-slug")
     resources = job.get("resources") or {}
@@ -765,12 +810,9 @@ def offline():
     return _OFFLINE[0]
 
 
-def fetch_slots_of(job) -> int:
-    """How many fetch slots a job holds while it runs: its resources.fetch (1 by default) when a step of it
-    fetches, else none."""
-    if not any(step_network(job, s) == "fetch" for s in job.get("steps") or []):
-        return 0
-    return int((job.get("resources") or {}).get("fetch") or 1)
+def fetches(job) -> bool:
+    """Whether a step of the job is declared to fetch (a resolution job's)."""
+    return any(step_network(job, s) == "fetch" for s in job.get("steps") or [])
 
 
 def plan(job, config):
@@ -791,20 +833,17 @@ def plan(job, config):
         reasons.append(f"needs {fmt_bytes(limit)}, more than the runner's whole budget of {fmt_bytes(runner['memory'])}")
     if cpus > runner["cpus"]:
         reasons.append(f"needs {cpus:g} CPUs, and the runner has {runner['cpus']:g}")
-    fetch = fetch_slots_of(job)
     # A resolution job's fetcher authorises each address itself, and a mirror on this machine needs no permission
     # (jobs/readiness.py, authorise): it can run where no outside source is allowed. Any other job with a fetch step
     # has the host's network, and runs only where the machine allows fetching at all.
-    if fetch and not runner["fetch_allow"] and workload_name(job) != "resolution":
+    if fetches(job) and not runner["fetch_allow"] and workload_name(job) != "resolution":
         reasons.append("a step of it fetches, and this runner is authorised to fetch from nowhere (its fetch_allow is empty)")
-    if fetch > runner["fetch_slots"]:
-        reasons.append(f"it fetches {fetch} at once, and this runner has {runner['fetch_slots']} fetch slot(s)")
     if workload_of(job) is None:
         reasons.append(f"its workload {workload_name(job)!r} has no adapter in this checkout (jobs/workloads/{workload_name(job)}.py)")
     if any(step_network(job, s) == "none" for s in job.get("steps") or []) and not offline()["enforced"]:
         reasons.append(f"a step of it is to run with no network, and this machine cannot take the network away ({offline().get('why')})")
     return {"cpus": cpus, "memoryEstimate": estimate, "memoryLimit": limit, "durationEstimate": duration,
-            "timeout": timeout, "fetch": fetch, "cannotRun": reasons}
+            "timeout": timeout, "cannotRun": reasons}
 
 
 def mem_available():
@@ -1242,14 +1281,11 @@ class Runner:
             self.said = document
             write_json(self.state / "scheduling.json", {"schema": "itl-job-scheduling/v1", "at": iso(now()), **document})
 
-    def fits(self, cpus, memory, fetch=0):
+    def fits(self, cpus, memory):
         used_cpus = sum(r["cpus"] for r in self.running.values())
         used_memory = sum(r["memory"] for r in self.running.values())
         if len(self.running) >= self.runner["workers"]:
             return "all workers busy"
-        used_fetch = sum(r["plan"].get("fetch", 0) for r in self.running.values())
-        if fetch and used_fetch + fetch > self.runner["fetch_slots"]:
-            return f"{used_fetch} of {self.runner['fetch_slots']} fetch slot(s) in use"
         if used_cpus + cpus > self.runner["cpus"] + 1e-9:
             return f"{used_cpus:g} of {self.runner['cpus']:g} CPUs in use"
         if used_memory + memory > self.runner["memory"]:
@@ -1383,8 +1419,8 @@ class Runner:
                 self.run_steps(job, work, run_dir, result, entry)
                 self.collect_outputs(job, work, source, run_dir, result)
         except Exception as e:  # anything the pipeline itself got wrong is an error, never a verdict
-            result["status"] = "error"
-            result["attention"].append(f"the pipeline failed: {type(e).__name__}: {e}")
+            result["status"], said = self.raised(e)
+            result["attention"].append(said)
         if entry.get("memoryStop"):
             self.memory_stopped(job_id, result, entry["memoryStop"])
         finished = now()
@@ -1438,6 +1474,15 @@ class Runner:
             self.finished.append(job_id)
         self.release(job_id)
         print(f"{job_id}: {result['summary']}", flush=True)
+
+    def raised(self, e) -> tuple[str, str]:
+        """What a job is when the pipeline failed around its preparation or its steps: an error, unless the runner
+        was being stopped. Then whatever was raised is the stop's doing as far as anyone can tell (an export or a
+        build of its own cut short), the job was not finished, and it is cancelled so that it runs again. Recorded
+        as an error it would never run again, and everything that needs it would be blocked."""
+        if self.stopping:
+            return "cancelled", f"{STOPPED} while the pipeline prepared or ran the job ({type(e).__name__}: {e}): it runs again"
+        return "error", f"the pipeline failed: {type(e).__name__}: {e}"
 
     def prepare(self, job, source, work, result, entry):
         work.mkdir(parents=True)  # the attempt's own: nothing was here
@@ -1506,6 +1551,21 @@ class Runner:
                          "bundleDigest": receipt["bundle"]["digest"], "receiptAt": receipt.get("at"), "level": receipt.get("level"),
                          "reads": reads,
                          "resolvedBy": receipt.get("resolvedBy")})
+            at = readiness.door_of(operation)
+            if at:
+                # The operation's task was proved behind a door, closed: this job's steps get the same one, at the
+                # same address, answering from the view and the bundle's verified files and from nowhere else.
+                config = view.parent / f"{key[:16]}.door.json"
+                under = (operation.get("layout") or {}).get("maven", "m2").strip("/")
+                config.write_text(json.dumps(readiness.door_config(view, operation, bundle / under)) + "\n")
+                doors = entry.setdefault("doors", [])
+                if doors and doors[0]["port"] != at["port"]:
+                    result["status"] = "error"
+                    result["attention"].append(f"readiness {key[:12]} has its door on port {at['port']}, and another this job needs has it on "
+                                               f"{doors[0]['port']}: a step has one door")
+                    return False
+                doors.append({"port": at["port"], "config": str(config), "operation": operation})
+                laid[-1]["door"] = {"address": at["url"], "tools": at["tools"], "state": "closed"}
             # What a step with no network may read and not write: the prepared inputs, the bundle laid over them, and
             # the tools the operation declares its task reads. Such a job's steps see nothing else under the home.
             entry.setdefault("readonly", []).extend([str(Path(operation["base"]["path"]).expanduser()), str(bundle),
@@ -1545,7 +1605,7 @@ class Runner:
             log = run_dir / "logs" / f"{i}-{slug(name, 30)}.log"
             if (failed and job.get("stopOnFailure", True)) or self.stopping or entry.get("memoryStop"):
                 why = ("the runner stopped the job for the machine's memory" if entry.get("memoryStop") else
-                       "an earlier step failed" if failed else "the runner was stopped")
+                       "an earlier step failed" if failed and job.get("stopOnFailure", True) else STOPPED)
                 result["steps"].append({"index": i, "name": name, "run": spec["run"], "cwd": spec.get("cwd", "."),
                                         "status": "skipped", "why": why})
                 continue
@@ -1565,10 +1625,27 @@ class Runner:
                 # A job on prepared inputs (it needs a readiness): an empty home and /tmp of this step's own, its work
                 # to write in, and the view, the base, the bundle and the declared tools to read (jobs/sandbox.py).
                 # The runner's own wrapper runs inside it, and writes the step's counters beside its log.
+                doors = entry.get("doors") or []
                 box, tmp = sandbox.alone(entry["alone"] / "box" / str(i), [work, log.parent],
-                                         [self.wrapper, entry["alone"] / "readiness", *entry.get("readonly", [])])
+                                         [self.wrapper, entry["alone"] / "readiness", *entry.get("readonly", []), *([readiness.HERE] if doors else [])])
                 step_env = {**sandbox.clean(env, Path("/tmp")), **{k: str(v) for k, v in job_env(job).items()}}   # what the job itself sets stays
                 offline["alone"] = {"home": "empty, of this step", "tmp": "empty, of this step"}
+                if doors:
+                    # A closed door beside the step, in its own namespace, and in its home what points the tools at it.
+                    for at in doors:
+                        readiness.furnish(entry["alone"] / "box" / str(i) / "home", at["operation"])
+                    box = box + readiness.door_enter(doors[0]["port"], *(x for at in doors for x in ("--closed", at["config"])))
+
+                    def behind(cmd, box=box, step_env=step_env):
+                        try:
+                            subprocess.run([*box, *cmd], cwd=work, env=step_env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)
+                        except (OSError, subprocess.TimeoutExpired):
+                            pass
+                    # Shown, as the offline condition is: a probe in the step's own sandbox asks the door what it is.
+                    offline["door"] = readiness.door_seen(behind, f"http://127.0.0.1:{doors[0]['port']}/", tmp, "closed")
+                    if not offline["door"]["enforced"]:
+                        raise RuntimeError(f"step {i} ({name}) is to run behind a closed door, and the door could not be shown to be the one "
+                                           f"thing that answers there ({json.dumps(offline['door']['probe'])[:300]}): it was not run")
             elif network == "none":
                 box = sandbox.prefix(binds=[("ro", path, path) for path in entry.get("readonly", [])])
             step = Step(f"vjob-{scope_id(job['id'])}-{i}", self.isolation, result["limits"]["cpus"],
@@ -1675,7 +1752,13 @@ class Runner:
         steps = [s for s in result["steps"] if s.get("index", 0) > 0]
         if result["status"] is None:
             statuses = [s["status"] for s in steps if s["status"] != "skipped"]
-            result["status"] = min(statuses or ["error"], key=STATUS_ORDER.index)
+            if any(s["status"] == "skipped" and s.get("why") == STOPPED for s in steps):
+                # The runner was stopped before the job had run every step: before its first, or between two. What
+                # ran is not the job's result (one step that passed is not a passed job, and no step is no error):
+                # it is cancelled, and runs again.
+                result["status"] = "cancelled"
+            else:
+                result["status"] = min(statuses or ["error"], key=STATUS_ORDER.index)
         if "declared" not in result and job_outputs(job):   # it never got to its steps: nor to any output
             result["declared"] = [{**o, "state": "never-reached", "files": {}, "producer": None} for o in job_outputs(job)]
         # What it delivered is a question of its own. A job whose every process went as expected and which did
@@ -2078,7 +2161,7 @@ def sources_not_allowed(config, key, operation):
     """The sources a resolution of this request would fetch from and this runner may not: what its operation names
     (readiness.not_allowed), and what an earlier resolution of it was sent to and refused (a redirect)."""
     allow, local = config["runner"]["fetch_allow"], config["runner"]["fetch_local"]     # the settings' own word for "this machine"
-    lacking = readiness.not_allowed(operation, allow, local) if operation else []
+    lacking = readiness.not_allowed(operation, allow, local, config["runner"].get("fetch_replace") or {}) if operation else []
     receipt = readiness.Store(config["runner"]["readiness_dir"]).receipt(key) or {}
     if receipt.get("outcome") == "unauthorized-source" and receipt.get("asked") and receipt["asked"] not in [a["url"] for a in lacking]:
         try:
@@ -2118,13 +2201,42 @@ def cmd_sources(args):
             print(f"allowed {url}: recorded in {target}. A request that waited for it is admitted at the watcher's next look "
                   "(`python3 jobs/pipeline.py resolve`); one that was withheld for it needs `resolve KEY --again`.")
         return 0
+    if args.action == "replace":
+        if len(args.urls) != 2:
+            sys.exit("sources replace: name the repository that is gone and the one that stands in for it: sources replace DEAD STAND-IN")
+        if not person_at_terminal():
+            print("refused: a person approves a stand-in for a repository, from their own terminal. An agent proposes one, with its "
+                  "evidence (a setup request's `replacements`); ask the person to run this command.", file=sys.stderr)
+            return 1
+        target = fetch_grants_file()
+        if target is None:
+            sys.exit("this machine has no settings file to keep a replacement beside ($VERIFY_MACHINE_CONFIG is empty)")
+        dead, stand_in = (url if url.endswith("/") else url + "/" for url in args.urls)
+        for url in (dead, stand_in):
+            wrong = source_problem(url)
+            if wrong:
+                sys.exit(f"{url} cannot be a source: {wrong}")
+        if dead == stand_in:
+            sys.exit("a repository does not stand in for itself")
+        at = now()
+        replace_source(target, dead, stand_in, args.reason, at)
+        print(f"{stand_in} stands in for {dead}: recorded in {target}. A resolution whose operation names {dead} asks the stand-in in its "
+              "place, and its receipt says which served each file (`replaced`).")
+        # A stand-in is fetched from: outside this machine it is a source like any other, and approving it allows it.
+        try:
+            readiness.authorise(stand_in, config["runner"]["fetch_allow"], local=config["runner"]["fetch_local"])
+        except readiness.Withheld:
+            grant_source(target, stand_in, f"the stand-in for {dead}" + (f": {args.reason}" if args.reason else ""), at)
+            print(f"allowed {stand_in} as a source with it: a stand-in outside this machine is fetched from like any other source")
+        return 0
     if args.urls:
-        sys.exit("sources: to allow a source, `sources allow URL`")
+        sys.exit("sources: to allow a source, `sources allow URL`; to approve a stand-in, `sources replace DEAD STAND-IN`")
     view = view_of(args)
+    replaced = fetch_replacements()
     allowed = [{"url": url, **({"granted": granted[url]} if url in granted else {"from": "the runner's settings (fetch_allow)"})}
                for url in config["runner"]["fetch_allow"]]
     if args.json:
-        print(json.dumps({"schema": "itl-fetch-sources/v1", "allowed": allowed, "asked": view["sources"]["asked"],
+        print(json.dumps({"schema": "itl-fetch-sources/v1", "allowed": allowed, "replaced": replaced, "asked": view["sources"]["asked"],
                           "settings": config["files"], "grants": str(fetch_grants_file()) if fetch_grants_file() else None}, indent=2))
         return 0
     print("outside this machine, its runner may fetch from:" if allowed else
@@ -2134,6 +2246,8 @@ def cmd_sources(args):
             if "granted" in row else row["from"]
         print(f"  {row['url']}  ({said})")
     print("a mirror on this machine itself (a folder, a repository on its loopback) needs no permission")
+    for row in replaced:
+        print(f"in place of {row['dead']} it asks {row['standIn']}  (approved {row.get('at')}" + (f": {row['reason']}" if row.get("reason") else "") + ")")
     if not view["sources"]["asked"]:
         print("no waiting job asks for another source")
         return 0
@@ -2142,7 +2256,8 @@ def cmd_sources(args):
         whose = "; ".join(f"readiness {r['key'][:12]}" + (f" ({r['title']})" if r.get("title") else "") for r in ask["readiness"])
         print(f"  {ask['url']}  {ask['for']} of {whose}, for {', '.join(ask['wantedBy'])}")
     print("To allow one, a person runs, from their own terminal: python3 jobs/pipeline.py sources allow URL [--reason WHY]\n"
-          "(a source is a folder: everything under it may be fetched; for a single file, allow the folder it is in)")
+          "(a source is a folder: everything under it may be fetched; for a single file, allow the folder it is in)\n"
+          "For a repository that is gone: python3 jobs/pipeline.py sources replace DEAD STAND-IN [--reason WHY]")
     return 0
 
 
@@ -2318,7 +2433,7 @@ def cmd_run(args):
                 continue   # it holds nobody up: the jobs after it are looked at
             with runner.lock:
                 memory = runner.reservation(job, job_plan, source)
-                why = runner.fits(job_plan["cpus"], memory, job_plan["fetch"])
+                why = runner.fits(job_plan["cpus"], memory)
                 if why and not runner.running and not args.watch:
                     # Nothing of ours holds the room it waits for: only the rest of the machine does.
                     if job_id not in told:
@@ -3316,7 +3431,9 @@ def cmd_collect(args):
         write_json(config["runner"]["state_dir"] / "last-collect.json",
                    {"at": report["at"], "collected": [row["id"] for row in report["collected"]], "hooks": report["hooks"]})
     try:  # earlier failures' kept work directories whose originals have since been read back from the store
-        pruned = prune_workdirs(config["runner"]["state_dir"])
+        # Not where the runner is told to keep every one (keep_workdirs = "always"): that is said for a reason, and
+        # a collect is not the one to undo it. `pipeline.py prune` is a person's own word, and still removes them.
+        pruned = [] if config["runner"]["keep_workdirs"] == "always" else prune_workdirs(config["runner"]["state_dir"])
     except Exception as e:  # never fails a collect
         pruned = []
         print(f"(kept work directories not pruned: {e})", file=sys.stderr)
@@ -3899,10 +4016,11 @@ def main(argv=None):
     p.set_defaults(func=cmd_resolve)
 
     p = sub.add_parser("sources", help="what this machine's runner may fetch from, and what a waiting job asks for beside it; "
-                       "`sources allow URL` is a person's answer, from their own terminal")
-    p.add_argument("action", nargs="?", choices=["allow"], help="allow: record that a person allows a source (a folder URL)")
+                       "`sources allow URL` and `sources replace DEAD STAND-IN` are a person's answers, from their own terminal")
+    p.add_argument("action", nargs="?", choices=["allow", "replace"], help="allow: record that a person allows a source (a folder URL); "
+                   "replace: record that a person approves a stand-in for a repository that is gone (asked in its place)")
     p.add_argument("urls", nargs="*")
-    p.add_argument("--reason", help="with allow: why, kept with the grant")
+    p.add_argument("--reason", help="with allow or replace: why, kept with the grant")
     p.add_argument("--state-dir")
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_sources)

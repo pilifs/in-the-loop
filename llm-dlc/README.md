@@ -320,12 +320,15 @@ in files (`llm-dlc/loop-summaries/single-NAME/`), so another session can take a 
   and `start NAME` on a run that has ended continues its session, the first cycle taking the continue message as
   it stands (or a new `--prompt` of the user's). `cycles NAME +N` changes the count, as typed in a loop's terminal.
 - **A setup phase** (`--setup`; `single_run.py setup NAME --brief FILE`). Before a brief's domain run, a setup agent
-  (Claude Opus 5.5 at high effort) does only the mechanical setup. It fetches the pinned sources, both sides'
-  dependencies, the build tools and JDKs into `~/.cache/in-the-loop/`, verifies hashes and signatures, builds the
-  original artifacts, and checks the original regressions. Its texts are
+  (Claude Opus 5.5 at high effort) does only the setup, through the `/run-setup` skill
+  ([`jobs/README.md`](../jobs/README.md#setup-as-a-tool)): it writes one request for what the brief needs (the
+  pinned sources, each task with the level it must be ready at, the build tools and JDKs, where to resolve from),
+  and the skill's jobs pin, fetch, verify and build it. The agent fetches and builds nothing in its own session;
+  it makes and records the judgment calls. Its texts are
   [`loops/setup-agent-template.md`](loops/setup-agent-template.md)'s, with the brief and the record filled in.
-  Its record ends with a `## Setup Agent Notes` section for the domain agent, which `single_run.py notes NAME`
-  puts into the brief (and with `--to FILE`, into another copy of it), in place of a section already there.
+  Its record holds a `## Setup record` section for the domain agent, in five fixed sections, written by
+  `jobs/setup.py record`; `single_run.py notes NAME` puts it into the brief (and with `--to FILE`, into another
+  copy of it), in place of a section already there, and refuses a record that lacks one of the five.
   The watcher stops it if it drifts into claims, examples or library code. The first one (2026-11-22, the Spring and
   Java data brief) took two cycles, and the domain agent then scored the whole brief in its first cycle without
   fetching anything.
@@ -492,15 +495,15 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 
 | Role | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|---|
-| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 1908 | 2243 | open |
-| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 359 | 1960 | ended |
+| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 1952 | 2265 | open |
+| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 383 | 1981 | ended |
 
 **Every other session:**
 
 | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|
 | 2026-11-28 15:45 UTC | [01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec](traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/summary.md) | 2 | 3 | ended |
-| 2026-11-27 15:13 UTC | [43b290ac-3fdc-4f32-8f05-45e7bcb78ce2](traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/summary.md) | 37 | 51 | ended |
+| 2026-11-27 15:13 UTC | [43b290ac-3fdc-4f32-8f05-45e7bcb78ce2](traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/summary.md) | 60 | 72 | open |
 | 2026-11-27 15:06 UTC | [01a21d8b-87ea-7ae2-96de-27506c497f93](traces/01a21d8b-87ea-7ae2-96de-27506c497f93/summary.md) | 0 | 0 | ended |
 | 2026-11-27 15:05 UTC | [01a21d8a-4d9b-7e73-bcc9-a7f310640d08](traces/01a21d8a-4d9b-7e73-bcc9-a7f310640d08/summary.md) | 0 | 0 | ended |
 | 2026-11-27 14:52 UTC | [01a21d7e-6306-7782-a37b-5bc3bbc0810c](traces/01a21d7e-6306-7782-a37b-5bc3bbc0810c/summary.md) | 2 | 2 | ended |

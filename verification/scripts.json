@@ -662,8 +662,8 @@
   },
   {
    "script": "verification/blind-caller/producer_policy.py",
-   "class": "supported campaign replay",
-   "why": "other code or a live page names it",
+   "class": "orphan candidate",
+   "why": "no caller of any kind was found",
    "owner": "blind-caller",
    "jobs": 0,
    "lastJob": null,
@@ -675,10 +675,8 @@
    },
    "tests": [],
    "code": [],
-   "pages": [
-    "ARCHITECTURE.md"
-   ],
-   "pagesCount": 1,
+   "pages": [],
+   "pagesCount": 0,
    "records": [],
    "recordsCount": 0
   },
@@ -1032,10 +1030,8 @@
     "verification/generated-observers/numbered_inputs.py",
     "verification/generated-observers/rescoring.py"
    ],
-   "pages": [
-    "ARCHITECTURE.md"
-   ],
-   "pagesCount": 1,
+   "pages": [],
+   "pagesCount": 0,
    "records": [],
    "recordsCount": 0
   },
@@ -1288,14 +1284,13 @@
     "verification/merged-pr-links/s01-s50/maven-war/readiness_gate.py"
    ],
    "pages": [
-    "ARCHITECTURE.md",
     "jobs/README.md",
     "lib/benchmark/organic-java/README.md",
     "llm-dlc/index.json",
     "llm-dlc/specification.md",
     "verification/README.md"
    ],
-   "pagesCount": 6,
+   "pagesCount": 5,
    "records": [
     "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md",
     "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief.md",
@@ -1582,6 +1577,75 @@
    "recordsCount": 0
   },
   {
+   "script": "verification/merged-pr-links/s01-s50/door-gradle-module/compile.sh",
+   "class": "historical-only tool",
+   "why": "nothing but historical tools call it: it stays with them",
+   "owner": "merged-pr-links",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/merged-pr-links/s01-s50/door-gradle-module/gate.py"
+   ],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/merged-pr-links/s01-s50/door-gradle-module/gate.py",
+   "class": "historical-only tool",
+   "why": "committed jobs ran it, and only historical tools or orphan candidates call it: it stays where those commands find it",
+   "owner": "merged-pr-links",
+   "jobs": 2,
+   "lastJob": "20261128-192124-a-real-gradle-build-resolves-behind-a-re",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/merged-pr-links/s01-s50/door-gradle-module/compile.sh"
+   ],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [
+    "llm-dlc/loops/in-the-loop-setup-as-a-tool-brief-results.md"
+   ],
+   "recordsCount": 1
+  },
+  {
+   "script": "verification/merged-pr-links/s01-s50/door-maven-war/gate.py",
+   "class": "historical-only tool",
+   "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
+   "owner": "merged-pr-links",
+   "jobs": 3,
+   "lastJob": "20261128-192124-s48-with-no-copy-in-its-reads-a-maven-pl",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [
+    "llm-dlc/loops/in-the-loop-door-online-follow-up-brief.md",
+    "llm-dlc/loops/in-the-loop-setup-as-a-tool-brief-results.md"
+   ],
+   "recordsCount": 2
+  },
+  {
    "script": "verification/merged-pr-links/s01-s50/external_results.py",
    "class": "historical-only tool",
    "why": "nothing but historical tools call it: it stays with them",
@@ -1618,12 +1682,15 @@
    },
    "tests": [],
    "code": [
+    "verification/merged-pr-links/s01-s50/door-gradle-module/compile.sh",
+    "verification/merged-pr-links/s01-s50/door-gradle-module/gate.py",
     "verification/merged-pr-links/s01-s50/gradle-module/gate.py"
    ],
    "pages": [
+    "verification/merged-pr-links/s01-s50/gradle-module/readiness-gate.json",
     "verification/merged-pr-links/s01-s50/gradle-module/readiness-operation.json"
    ],
-   "pagesCount": 1,
+   "pagesCount": 2,
    "records": [],
    "recordsCount": 0
   },
@@ -1632,16 +1699,20 @@
    "class": "supported campaign replay",
    "why": "other code or a live page names it, beside the jobs that ran it",
    "owner": "merged-pr-links",
-   "jobs": 3,
-   "lastJob": "20261128-021235-a-gradle-build-reads-offline-a-library-t",
-   "lastJobStatus": null,
-   "lastWorkedAt": null,
+   "jobs": 4,
+   "lastJob": "20261128-023123-a-gradle-build-reads-offline-a-library-t",
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "53e1324395a0beaf2ef6a7fda1cc912157a3b2c7",
    "replayCheck": {
-    "kind": "none",
-    "by": null
+    "kind": "job",
+    "by": "20261128-023123-a-gradle-build-reads-offline-a-library-t",
+    "at": "53e1324395a0beaf2ef6a7fda1cc912157a3b2c7"
    },
    "tests": [],
-   "code": [],
+   "code": [
+    "verification/merged-pr-links/s01-s50/door-gradle-module/compile.sh",
+    "verification/merged-pr-links/s01-s50/door-gradle-module/gate.py"
+   ],
    "pages": [
     "jobs/README.md"
    ],
@@ -1666,7 +1737,9 @@
     "at": "ac3239d19d9c77e30049f444d2aba5e93fd17e57"
    },
    "tests": [],
-   "code": [],
+   "code": [
+    "verification/merged-pr-links/s01-s50/door-maven-war/gate.py"
+   ],
    "pages": [
     "examples/597-boot-gradle-incremental-descriptions/recorded-comparison.json",
     "examples/634-boot-gradle-layer-owners/recorded-comparison.json"
@@ -1680,18 +1753,22 @@
    "class": "supported campaign replay",
    "why": "other code or a live page names it, beside the jobs that ran it",
    "owner": "merged-pr-links",
-   "jobs": 3,
-   "lastJob": "20261128-021235-replay-s48-s-delayed-setup-as-one-reques",
-   "lastJobStatus": null,
-   "lastWorkedAt": null,
+   "jobs": 6,
+   "lastJob": "20261128-134250-replay-s48-s-delayed-setup-as-one-reques",
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "6c4322fa3a18222b16af34a9f457f6b667cc3c70",
    "replayCheck": {
-    "kind": "none",
-    "by": null
+    "kind": "job",
+    "by": "20261128-134250-replay-s48-s-delayed-setup-as-one-reques",
+    "at": "6c4322fa3a18222b16af34a9f457f6b667cc3c70"
    },
    "tests": [],
    "code": [
+    "verification/merged-pr-links/s01-s50/door-gradle-module/gate.py",
+    "verification/merged-pr-links/s01-s50/door-maven-war/gate.py",
     "verification/merged-pr-links/s01-s50/gradle-module/gate.py",
-    "verification/merged-pr-links/s01-s50/setup-control/gate.py"
+    "verification/merged-pr-links/s01-s50/setup-control/gate.py",
+    "verification/merged-pr-links/s01-s50/setup-sample/gate.py"
    ],
    "pages": [
     "jobs/README.md"
@@ -1716,12 +1793,14 @@
    },
    "tests": [],
    "code": [
+    "verification/merged-pr-links/s01-s50/door-maven-war/gate.py",
     "verification/merged-pr-links/s01-s50/maven-war/readiness_gate.py"
    ],
    "pages": [
+    "verification/merged-pr-links/s01-s50/maven-war/readiness-gate.json",
     "verification/merged-pr-links/s01-s50/maven-war/readiness-operation.json"
    ],
-   "pagesCount": 1,
+   "pagesCount": 2,
    "records": [
     "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief.md",
     "llm-dlc/loops/spring-boot-merged-pr-links-s01-s50-brief-results.md"
@@ -1787,7 +1866,8 @@
    },
    "tests": [],
    "code": [
-    "verification/merged-pr-links/s01-s50/setup-control/gate.py"
+    "verification/merged-pr-links/s01-s50/setup-control/gate.py",
+    "verification/merged-pr-links/s01-s50/setup-sample/gate.py"
    ],
    "pages": [],
    "pagesCount": 0,
@@ -1797,10 +1877,37 @@
   {
    "script": "verification/merged-pr-links/s01-s50/setup-control/gate.py",
    "class": "historical-only tool",
+   "why": "committed jobs ran it, and only historical tools or orphan candidates call it: it stays where those commands find it",
+   "owner": "merged-pr-links",
+   "jobs": 3,
+   "lastJob": "20261128-023835-replay-eight-of-the-s-batch-s-first-setu",
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "a004c14e74ed0c0f71853851a8d0d4a3f07c0256",
+   "replayCheck": {
+    "kind": "job",
+    "by": "20261128-023835-replay-eight-of-the-s-batch-s-first-setu",
+    "at": "a004c14e74ed0c0f71853851a8d0d4a3f07c0256"
+   },
+   "tests": [],
+   "code": [
+    "verification/merged-pr-links/s01-s50/door-gradle-module/gate.py",
+    "verification/merged-pr-links/s01-s50/door-maven-war/gate.py",
+    "verification/merged-pr-links/s01-s50/setup-sample/gate.py"
+   ],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [
+    "llm-dlc/loops/in-the-loop-build-driven-fetch-brief.md"
+   ],
+   "recordsCount": 1
+  },
+  {
+   "script": "verification/merged-pr-links/s01-s50/setup-sample/gate.py",
+   "class": "historical-only tool",
    "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
    "owner": "merged-pr-links",
-   "jobs": 1,
-   "lastJob": "20261128-021235-replay-five-of-the-s-batch-s-first-setup",
+   "jobs": 2,
+   "lastJob": "20261128-192125-pilot-of-the-setup-sample-one-s-case-fro",
    "lastJobStatus": null,
    "lastWorkedAt": null,
    "replayCheck": {
@@ -1952,6 +2059,7 @@
     "examples/tools/targets/workflow_handoff.py",
     "jobs/pipeline.py",
     "jobs/script_inventory.py",
+    "jobs/setup.py",
     "jobs/workloads/generic.py",
     "jobs/workloads/verification.py",
     "lib/benchmark/external-upgrades/operator/isolation.py",
@@ -1974,7 +2082,7 @@
     "examples/349-commons-text-csv-upgrade/target.json",
     "examples/README.md"
    ],
-   "pagesCount": 19,
+   "pagesCount": 23,
    "records": [
     "llm-dlc/loops/application-core.md",
     "llm-dlc/loops/build-orchestration-review.md",
@@ -1983,7 +2091,7 @@
     "llm-dlc/loops/cleanup-jbmc.md",
     "llm-dlc/loops/cleanup-native.md"
    ],
-   "recordsCount": 34
+   "recordsCount": 35
   },
   {
    "script": "verification/product-behaviour/audit.py",
@@ -2364,9 +2472,9 @@
     "llm-dlc/loops/foundations-observations.md",
     "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md",
     "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief.md",
-    "llm-dlc/loops/test-cost.md"
+    "llm-dlc/loops/in-the-loop-setup-as-a-tool-brief-results.md"
    ],
-   "recordsCount": 7
+   "recordsCount": 9
   },
   {
    "script": "verification/triage/stub-reachability.sh",
@@ -2490,14 +2598,14 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 100,
+  "of": 104,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 4,
-   "supported campaign replay": 42,
-   "historical-only tool": 40,
-   "orphan candidate": 11
+   "supported campaign replay": 41,
+   "historical-only tool": 44,
+   "orphan candidate": 12
   }
  }
 }

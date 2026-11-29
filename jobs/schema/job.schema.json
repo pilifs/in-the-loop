@@ -100,7 +100,7 @@
         "duration": {"type": "string"},
         "memoryLimit": {"type": "string"},
         "timeout": {"type": "string"},
-        "fetch": {"description": "How many downloads at once its fetch steps make (a build tool's parallel resolution). Counted against the runner's fetch slots while such a step runs. Default 1.", "type": "integer", "minimum": 1},
+        "fetch": {"description": "Not counted by the scheduler since 2026-11-28, and kept for the jobs that say it. What is counted is a fetch run: a resolution takes one of the machine's fetch slots (the runner's fetch_slots) for as long as a fetch run of it lasts that may ask a repository outside the machine, and its requests go one at a time whatever the build tool's own parallelism (jobs/readiness.py).", "type": "integer", "minimum": 1},
         "notes": {"type": "string"}
       }
     },

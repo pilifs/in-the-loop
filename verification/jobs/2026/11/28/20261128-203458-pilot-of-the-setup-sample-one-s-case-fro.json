@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../../schema/job.schema.json",
+  "schema": "verification-job/v1",
+  "id": "20261128-203458-pilot-of-the-setup-sample-one-s-case-fro",
+  "title": "Pilot of the setup sample: one S case from its pins, one from the first pass's state, one from released inputs",
+  "description": "A small first run of the acceptance gate of the setup-as-a-tool brief (gate 4), to see the gate's own mechanics on real builds before the sample's numbers are taken. The gate takes a setup request through the steps of the /run-setup skill with jobs/setup.py, in a throwaway repository with this checkout's pipeline: a pin job (the machine's bare mirror of Spring Boot, the signatures of the pins checked with the keys the S setup retained, each Gradle distribution a pin's wrapper names pinned by the publisher's checksum, the JDKs by their trees), the input lock, one readiness operation a case with a door for Gradle, one job a case, and the setup record. Here: S03 from its pins, with empty dependency caches and a folder of every module the retained S cache holds as the door's upstream; S46 from the state the setup's first pass left, as in the control of 2026-11-28; and S16, which has no build, matched against the release sets the machine holds by git blob id. No outside source is allowed and none is asked. It is a pilot: its record is evidence of what the gate does, not the sample.",
+  "kind": "real-world",
+  "capabilities": [
+    "jobs:readiness",
+    "jobs:resolution",
+    "jobs:setup"
+  ],
+  "links": {
+    "paths": [
+      "verification/merged-pr-links/s01-s50/setup-sample/gate.py",
+      "jobs/setup.py",
+      ".claude/skills/run-setup/SKILL.md"
+    ]
+  },
+  "expected": "exit 0: every check of the gate passed (pilot.json lists each case's row and each check with what was seen): the inputs pinned, each case ready after one fetch run and one offline run or withheld with what it lacks named, nothing asked outside, each case's job passed or failed on the transplant alone, the record in its five sections",
+  "submitted": {
+    "at": "2026-11-28T20:34:58+00:00",
+    "session": "43b290ac-3fdc-4f32-8f05-45e7bcb78ce2",
+    "run": "single-setup-as-a-tool"
+  },
+  "requires": [
+    "java",
+    "javac",
+    "git",
+    "bwrap"
+  ],
+  "resources": {
+    "cpus": 12.0,
+    "memory": "16G",
+    "duration": "30m",
+    "timeout": "120m",
+    "notes": "Three workers. By rounds a passing round of one S case took about 125 s and its job about 220 s (the eight-case control). From the pins each start resolves the whole graph through the door into an empty Gradle home, which is slower by an amount this pilot is there to measure."
+  },
+  "steps": [
+    {
+      "name": "python3 verification/merged-pr-links/s01-s50/setup-sample/ga",
+      "run": "python3 verification/merged-pr-links/s01-s50/setup-sample/gate.py --pins S03 --released S16 --first-pass S46 --workers 3 --output verification/merged-pr-links/s01-s50/setup-sample/pilot.json",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/merged-pr-links/s01-s50/setup-sample/pilot.json"
+  ],
+  "supersedes": "20261128-192125-pilot-of-the-setup-sample-one-s-case-fro"
+}

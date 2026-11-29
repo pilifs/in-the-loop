@@ -24,6 +24,8 @@ is read in. What is intended and not built is in [`ARCHITECTURE.md`](../ARCHITEC
 | [`test_view.py`](test_view.py) | the lifecycle view, the typed `wait` and `collect`, and a queue that could not be read, in throwaway repositories |
 | [`test_formats.py`](test_formats.py) | the second format end to end, through `jobs/pipeline.py`, in throwaway repositories: a non-Java job on a PATH with no checker, real tests counted, a missing required output, a refuted claim, a step with no network |
 | [`sandbox.py`](sandbox.py) | runs a command where the network is demonstrably off, and records how that was shown |
+| [`door.py`](door.py) | a repository door: the one address a build tool is given in place of its repositories, open in a resolution's fetch run and closed in the offline run and in a job's steps; [`test_door.py`](test_door.py) tests it and the fetch run on stand-in tools |
+| [`setup.py`](setup.py), [`schema/input-lock.schema.json`](schema/input-lock.schema.json) | setup as a tool, behind the `/run-setup` skill: a request, the manifests of its pin job and of its tasks' jobs, the input lock composed from what the pin job wrote, and the setup record in five fixed sections; [`test_setup.py`](test_setup.py) tests the request, the pins and signatures on a made-up git repository, released inputs by blob id, and one request through the pipeline with a mid-proof ask |
 | [`records.py`](records.py) | reads the committed records by id, from a git revision or from a working copy; computes the result indexes from the receipts, for `collect` to write and for the audit to compare |
 | [`audit.py`](audit.py) | the reconciliation: a read-only join of specifications, receipts, indexes and the runner's state |
 | [`test_audit.py`](test_audit.py) | tests both, on a made-up corpus with one fault at a time and on the corpus of the pinned revision |
@@ -71,7 +73,7 @@ python3 jobs/pipeline.py submit --purpose test --title "Run the parser's tests" 
 | which adapter knows what its steps mean | `--workload NAME` | `generic` when it names none: commands, exit codes, outputs, and requirements looked for on PATH. A job whose adapter this checkout does not have is not started, and `status` says why |
 | the case it belongs to, and what must come first | `--case`, `--needs JOB` | The job starts once that job, or one that supersedes it, has passed. Until then it waits. If the prerequisite ended without passing, the job is blocked: nothing of it runs, no attempt is consumed, and resubmitting the prerequisite releases it with its own file unchanged |
 | what its steps may reach | `--network host\|none\|fetch` | `host` is the machine's network, as every job of the first format has it. `none` is enforced: the step runs in a network namespace with a loopback interface alone ([`sandbox.py`](sandbox.py)), and its record keeps what a probe saw there. A machine that cannot enforce it does not start the job. `fetch` is for a step of a `resolve` job alone |
-| that a step runs tests | `--tests MIN`, `--test-reports GLOB`, `--expect-failing TEST` | The step is held to evidence: at least MIN tests executed, read from the reports or else from the log's summary lines (cargo, unittest, pytest, Maven, Gradle). A step that exited as expected and shows none has not kept its promise (VF-070). With `--expect-failing` and `--expect-exit`, a regression test that fails by assertion on the revision before its fix is a fulfilled job, and a build that broke before any test ran is not. A step with no promise (a compile) is asked for nothing |
+| that a step runs tests | `--tests MIN`, `--test-reports GLOB`, `--expect-failing TEST` | The step is held to evidence: at least MIN tests executed, read from the reports or else from the log's summary lines (cargo, unittest, pytest, Maven, Gradle). A step that exited as expected and shows none has not kept its promise (VF-070). With `--expect-failing` and `--expect-exit`, a regression test that fails by assertion on the revision before its fix is a fulfilled job, and a build that broke before any test ran is not. A step with no promise (a compile) is asked for nothing. **A Gradle step needs `--test-reports`** (`**/build/test-results/**/*.xml`, say): Gradle prints its one summary line, `N tests completed, M failed`, only when a test failed, so a run in which every test passed leaves nothing in the log to count, and so does `pytest -q` without its last line. Only reports written since the step began count, so an earlier step's or a committed report keeps no promise |
 | which outputs it must leave | `--output PATH` (required), `--optional-output PATH` | A required output that is not there leaves the job unfulfilled, whatever its steps exited with |
 | what its steps' time counts as | `--phase resolve\|fetch\|prepare\|build\|test\|proof\|other` | `timing.byPhase` in the result |
 
@@ -141,7 +143,7 @@ resolution; another toolchain or profile is another key.
 under `readiness`, `unanswered` while no receipt is ready or withheld and no job is on its way. The watcher
 admits a **resolution job** for it by committing what `python3 jobs/pipeline.py resolve` writes
 ([`queue_keeping.py`](../llm-dlc/tools/queue_keeping.py) does it at each look), and that job runs through the same
-scheduler as any other, within the runner's fetch slots. Its fetcher asks only the outside sources the runner's
+scheduler as any other. Its fetcher asks only the outside sources the runner's
 settings allow (`fetch_allow`), and a mirror on the machine itself with no permission (below). Only a
 resolution job's steps are told those sources.
 
@@ -170,10 +172,78 @@ A module is fetched as its POM, its Gradle module metadata when the POM names it
 parent POMs its POM names, as far up as a repository has them (no tool reads a POM without them); a file a tool
 names beside those (a classifier's JAR: `Could not find a-1.0-linux.jar (g:a:1.0)`) is fetched by its name.
 
+**A fetch run behind a door** ([`door.py`](door.py)) comes before the rounds when the operation has a `door`.
+Rounds start the tool once for every level of the graph the base lacks (eleven for one S case), and cannot
+finish where the tool names one artifact a failure (a Maven plugin's closure). With a door the tool asks as it
+would online, and the machine decides what it reaches:
+
+- **The door is one address**, `http://127.0.0.1:18480/` in the task's own network namespace (`door.port` names
+  another), where every path is a repository's in Maven's layout. It answers from what is staged, then from
+  what the base already holds (`door.held`: a Maven-layout folder of the base, or the file store of its Gradle
+  cache, served as it is and never copied), then from the operation's `repositories` in their order. A path
+  that leads out of a repository, however it is written (`..`, `%2e%2e`, a second encoding), is no path: `400`.
+- **`door.tools` says how the tool is pointed at it.** `maven`: a `settings.xml` in the run's otherwise empty
+  home (`~/.m2/settings.xml`, also `ITL_READINESS_MAVEN_SETTINGS`) with the door as the mirror of everything,
+  which a Maven that another build starts reads too. `gradle`: the view's init script, which with a door sends
+  every repository of the build, of its settings and of its plugin management there; the task runs `gradle -I
+  "$ITL_READINESS_GRADLE_INIT" ...` with **no** `--offline`. A tool of another kind reads `ITL_READINESS_DOOR`.
+- **The fetch run** is the task's own steps, once, in the clean sandbox, with `ITL_READINESS_PHASE=fetch`. The
+  door is **open**: it is asked inside the namespace and answers from the resolver's process outside it (the
+  listening socket is made inside and handed out), so the task reaches the door and nothing else, which a probe
+  inside shows (`fetchRun.network.door`). What the door asks upstream goes by the fetcher's rules: a mirror on
+  the machine with no permission, outside only the allowed sources, every redirect checked, one request at a
+  time for the machine. Each file is verified against its repository's own SHA-1, kept in the pool and staged:
+  it arrives beside the staging folder and is moved in once verified, so staging holds verified files alone at
+  every moment. The run's own writes, its tool's cache and its exit code are thrown away, its work tree
+  included: the task reads the tree as it is, and what it writes there goes to a folder that is discarded (an
+  overlay; `fetchRun.network.alone.workTree` says so, or says that this host cannot and the tree was written
+  in place). When the run ends the door ends with it: it asks nobody from then on, the connections it still
+  held are closed, and every process the tool started is gone with the tool's process namespace.
+- **Then the rounds, behind the same door, closed** (`ITL_READINESS_PHASE=offline`): it has no upstream and runs
+  inside the namespace beside the task, answering from the base and what is staged. The task asks for what it
+  asked in the fetch run and is answered from the bundle-to-be, so a build that resolved online resolves here
+  by construction, with no second way of reading files to go wrong. Only this run decides readiness. What the
+  closed door could not serve is known by its path, and the repositories are asked for exactly that before the
+  next round; when that brings nothing, the log is read as without a door. The closed door is told what to
+  serve by a file the task cannot write. Its list of what it could not serve is written where the task runs,
+  so it is read as no more than a list of paths of a repository: a row that is not one is dropped, and a path
+  every repository said it does not have is asked for once in a resolution, however many rounds name it.
+- **What does not get through.** A source the machine may not ask is refused at the door (`403` to the tool),
+  and the resolution is withheld as `unauthorized-source` with the address in `asked`, so `pipeline.py sources`
+  shows it. A file that is not what its repository's checksum says is not served (`502`), and the resolution is
+  withheld as `digest-mismatch`. A file with no checksum beside it reaches the tool in the fetch run, is marked
+  `unverifiable`, counted apart from what was fetched and verified (`served.unverified`), and is never staged:
+  the offline run then lacks it, and the answer is `unverifiable`. An answer the fetcher has no name for (cut
+  short, no status line, an address it cannot write) is `repository-unavailable`, and leaves no part of a file.
+- **A file a repository may change** (an index of versions, a snapshot's file: `door.mutable`) is verified and
+  staged like any other, asked for each time and never pooled.
+- **A job that runs on the bundle** gets the same closed door in every step, and the same settings in its home:
+  its result says so (`readiness[].door`, and each step's `network.door`, which is what a probe in the step's
+  own sandbox saw when it asked the door what it is: a step whose door cannot be shown so is not run).
+
+The receipt has the fetch run (`fetchRun`: its steps, the probe, what the door served from where, every path
+asked of an outside repository with its bytes and seconds), each round's door (`rounds[].door`) and what its
+misses were then asked of the repositories (`rounds[].upstream`), every question a door's upstream put to a
+repository in the whole resolution (`fetch.doorAsked`: the ones answered "not here" are requests too), the
+phase that brought each file (`phase`, also in the bundle's manifest), and how often the tool was started
+(`starts`). On
+the fixtures of [`test_door.py`](test_door.py): the nested build is ready after two starts where rounds take
+three, and a tool that names one artifact a failure, with a closure of twenty, after two where rounds take
+twenty-one.
+
+A repository that is gone has a **stand-in** where a person approved one for the machine: the stand-in is asked
+in its place, never after it, and the receipt says so (`replaced`). A stand-in that is a mirror on the machine
+needs no approval: the operation names it, since the door asks the operation's repositories and never the ones
+the build file names.
+
 **The task runs on prepared inputs alone** ([`sandbox.py`](sandbox.py), `alone`), in a resolution's rounds and
 in every step of a job that needs a readiness (such a job's steps all have no network; `submit` sets it, and a
-job that says otherwise is not valid). Its home directory is an empty folder of that run's own and so is `/tmp`;
-it can write in its work, and read the view, the base, the bundle and what the operation `reads`. So no
+job that says otherwise is not valid). Its home directory is an empty folder of that run's own and so are `/tmp`
+and `/var/tmp`, and `/dev/shm` is empty; it has a process namespace of its own, so whatever it starts ends
+with it (a build daemon does not outlive its step), and an empty `/run`, so that no socket file of a service
+of the host's answers it (a container engine, the user's bus, the resolver: the probe looks). It can write in
+its work (in a resolution: its work tree, its output folder and its scratch folder, and no other folder of the
+attempt), and read the view, the base, the bundle and what the operation `reads`. So no
 `~/.m2`, no `~/.gradle`, no settings of the user's: a build that passes read its inputs from the base and the
 bundle, or it did not pass. What a build must still read from elsewhere is named under `reads`, with its digest
 when it is an input and not a tool: verified so, it is known to be the same bytes each time, which is less than
@@ -201,9 +271,12 @@ readiness is withheld, with the stage and a named outcome, and nothing is publis
 | `undiagnosed` | consumer | the task failed offline and named nothing it lacks |
 | `no-progress` | consumer | it asks again for what it was given: a second tool of the task reads another place than the files were laid in. The reason quotes its line |
 | `round-limit` | rounds | the operation's rounds were not enough |
+| `no-offline-run` | rounds | no offline run of the task passed, whatever else happened: nothing is published (`rounds` is a count from 1 to 50, and one round runs at least) |
 | `output-mismatch` | outputs | the task ran, and an output is missing or is not what was declared |
 | `tests-not-shown`, `tests-not-as-declared` | level | the task ran through at the level `tests-run`, and nothing shows a test that executed, or tests failed that the operation did not say would |
 | `offline-unenforceable` | consumer | this runner cannot take the network away, so nothing was proved |
+| `unverifiable` | fetch | a repository has the file with no checksum beside it: nothing vouches for it, and it is never staged |
+| `door-unenforceable` | consumer | the task's door could not be shown to be the one thing that answers in its sandbox |
 
 **The handover.** A ready receipt wakes the job that asked. Before its steps, the runner reads the bundle in
 full against the receipt (one that changed since is handed to nobody, and the job is `blocked` until it is
@@ -215,27 +288,51 @@ the case itself was asked. A withheld readiness blocks its consumer with the out
 put right, `python3 jobs/pipeline.py resolve KEY --again` resolves the same request again, and the receipt keeps
 the earlier attempts.
 
-What it does not do: it restricts fetching to the operation's repositories under the runner's `fetch_allow` by
-its own fetcher, not by a firewall around the resolution job, whose step has the host's network. It discovers
-Maven coordinates from the lines Gradle and Maven print for a module they could not find or do not have cached
-for offline mode (`readiness.MISSING`, and `MISSING_FILE` for a file of a module), and nothing else: a task that
-fails offline for another kind of missing input (a Gradle plugin asked for by its id, a wrapper's distribution
-that the operation did not pin) ends `undiagnosed`, which is a legitimate outcome and names the log to read. A
-snapshot is fetched by its plain name, which a repository of releases and a folder have and a snapshot
-repository does not: there it ends `absent`.
+What it does not do: the resolver itself, the process that owns the door and fetches for the rounds, restricts
+fetching to the operation's repositories under the runner's `fetch_allow` by its own rule, not by a firewall
+around the resolution job, whose step has the host's network. The task it runs is behind a boundary in every
+run: no network in a round, the door alone in a fetch run. That boundary is made for a build that is not
+trying to get round it. A task that set out to could still write its closed door's list of misses (each row is
+then asked for as a path of the operation's repositories, verified, and no more), end the door beside it, or
+leave files in a folder outside its home that the machine lets every user write (`/var/tmp` and `/dev/shm` are
+its own; a folder a machine adds is not). On a host whose bubblewrap cannot lay one folder over another, the
+fetch run writes its work tree in place and the receipt says so. A step's own command line can set any
+variable for the command it starts, the runner's included; a job's file cannot (below). Without a door it discovers Maven coordinates from
+the lines Gradle and Maven print for a module they could not find or do not have cached for offline mode
+(`readiness.MISSING`, and `MISSING_FILE` for a file of a module), and nothing else: a task that fails offline
+for another kind of missing input (a wrapper's distribution that the operation did not pin) ends `undiagnosed`,
+which is a legitimate outcome and names the log to read, and a snapshot is fetched by its plain name, which a
+repository of releases and a folder have and a snapshot repository does not: there it ends `absent`. Behind a
+door the tool asks by path, so a plugin asked for by its id and a snapshot's dated files are asked for as the
+tool asks. A dependency named by a range (`[2.2,3)`, `1.+`) is asked for the same way, as the repository's
+index of the module's versions (`maven-metadata.xml`), which the door verifies and stages like any file. Where
+no repository of the operation has that index, the build fails in both runs and the receipt says `undiagnosed`,
+with the end of the log: the resolver reads what a build lacks as group, artifact and version, and a range has
+no version to name (two S cases ended so against a folder with no index, on 2026-11-28). The door has adapters for Maven and Gradle and serves Maven's layout alone: an Ivy repository, a
+tool's own download of a distribution, and a repository that needs credentials are not served, and a build
+that needs one of them fails in both runs alike.
 
 **For the runner's operator.** `fetch_allow` is empty until the machine's settings name sources
 (`[runner] fetch_allow = ["https://repo.maven.apache.org/maven2/"]` in the machine's `pipeline.toml`): which
 outside sources a machine fetches from is its owner's to say. With none, a job with a fetch step of its own is
 `unschedulable` and says so, and a resolution job still runs: its fetcher authorises each address itself.
-`fetch_slots` (ten) is how many fetching jobs run at once.
+What the runner tells a resolution about fetching (`ITL_FETCH_ALLOW`, `ITL_FETCH_RULE`, `ITL_FETCH_REPLACE`,
+`ITL_FETCH_QUEUE`) and where its store is (`ITL_READINESS_STORE`) are the runner's to set: a job whose file
+names one of them among its variables is not valid, and none would reach its steps.
+`fetch_slots` (ten) is how many fetch runs that may ask a repository outside the machine go on at once, on the
+whole machine: the resolver takes one for as long as such a run lasts, whichever runner or checkout it works
+for, and the receipt says which and how long it waited (`fetchRun.slot`). A fetch run whose every source is on
+the machine takes none, and the scheduler does not count them: a resolution job spends most of its life offline.
 
 **A mirror on the machine itself needs no permission** (the user, 2026-11-28): a folder (`file://`) or a
 repository on the machine's loopback (`fetch_local`) is read by any operation that names it. The allow list is
 about what the machine asks of others, and a local mirror is the lesser risk and the first thing to use. What a
 resolution takes from one is verified like anything else (the checksum beside it, or the operation's digest),
-takes no turn in the queue and is not counted as asked of outside. A redirect from an outside source into the
-machine is not followed, and one from a local mirror to an outside host needs that host to be allowed.
+takes no turn in the queue and is not counted as asked of outside. A redirect is never followed across the
+machine's edge, in either direction: not from an outside source into the machine, and not from a local mirror
+to a host outside, allowed or not, since a source outside is asked by its own address, where the request
+takes its turn and is counted (name it among the operation's `repositories`). A local mirror may send on to
+another address of the machine, and an outside source to another allowed one.
 
 **Every request to a repository outside the machine takes its turn in one queue**
 ([`operating-notes.md`](../llm-dlc/operating-notes.md#fetches-of-a-builds-inputs-go-through-one-queue); the
@@ -265,6 +362,17 @@ that only shows during a resolution (a repository that redirects to another host
 `resolve KEY --again` resolves it. An agent never allows a source and never edits either file: it submits the
 job, and tells the user what is asked for.
 
+**A repository that is gone has a stand-in, which a person approves.** A historical build names repositories
+that have moved or closed. An operation names the repository as the build does, and the answer is `python3
+jobs/pipeline.py sources replace DEAD STAND-IN [--reason WHY]`, a person's command like `allow` and kept in the
+same file (`replaced`). A resolution, and the door of its fetch run, then ask the stand-in in the repository's
+place and never after it, since asking the dead one first costs a failed request for every file; the receipt
+says which stood in (`replaced`) and each file's `source` is the address that served it. One repository has one
+stand-in, and a stand-in outside the machine is allowed as a source with it. An agent proposes one with its
+evidence (a setup request's `replacements`) and never adds one. A stand-in that is a mirror on this machine
+needs no entry: the operation names it under `repositories`, which are what a resolution asks, not the
+repositories the build file names.
+
 A view over a large base is cheap: a folder on the way to something laid over or left out is made, and every
 other folder is one link (the S cache of 34 GB is laid in 0.2 s, as 4,700 links). `view.walk` names the folders
 a tool walks, which are laid file by file, since a walk does not follow a linked folder; a `without` path that
@@ -273,6 +381,150 @@ ends in a slash leaves an empty folder of the view's own in its place.
 The first real request is S48's
 ([`readiness-operation.json`](../verification/merged-pr-links/s01-s50/maven-war/readiness-operation.json)), replayed
 by [`readiness_gate.py`](../verification/merged-pr-links/s01-s50/maven-war/readiness_gate.py) beside it.
+
+## Setup as a tool
+
+A setup used to be a session's own work: a setup agent cloned, fetched, verified and built in its shell, and wrote
+what it had done as free notes. On the S batch that left 41 of 49 first jobs failing for setup reasons, steps that
+passed with no test, and agents that built inline and split cases across helpers (VF-070, VF-072). Since
+2026-11-28 a setup is a **request**, a few **jobs**, and three records that always have the same shape. The
+[`/run-setup`](../.claude/skills/run-setup/SKILL.md) skill is how an agent runs it, and [`setup.py`](setup.py) is
+the command behind the skill: it writes manifests and records, and fetches, clones and builds nothing when a
+session runs it. Two callers use it the same way: a brief's setup phase, once for its batch, and a domain agent
+whose case reaches something its setup never prepared.
+
+```bash
+python3 jobs/setup.py check REQUEST       # what the request asks for, and what is wrong with it
+python3 jobs/setup.py pin REQUEST         # the manifest of the pin job (and of each released-input job)
+python3 jobs/pipeline.py submit --manifest FOLDER/pin.manifest.json     # ... commit, wait --batch BATCH-pin
+python3 jobs/setup.py lock REQUEST        # the input lock, composed from what those jobs wrote
+python3 jobs/setup.py tasks REQUEST       # a readiness operation a task, and the manifest of their jobs
+python3 jobs/pipeline.py submit --manifest FOLDER/tasks.manifest.json   # ... commit, wait --batch BATCH
+python3 jobs/setup.py judge REQUEST --by WHO --what TEXT --why TEXT     # a judgment call, for the record
+python3 jobs/setup.py record REQUEST [--into PAGE]                      # the setup record
+python3 jobs/setup.py add REQUEST --case C --task FILE --missing TEXT --by WHO   # one more task, mid-proof
+```
+
+**The request** (`itl-setup-request/v1`) is one committed file, in `verification/setups/BATCH/` unless its
+`folder` names the batch's own (a folder under `verification/`, and none of the pipeline's). The table says what
+a request is for; every key it may carry is listed at the top of [`setup.py`](setup.py), and `setup.py check`
+says everything that is wrong with one before anything is written:
+
+| It says | With | |
+|---|---|---|
+| the repositories | `sources`: each a `name`, the bare `mirror` of it this machine keeps (`~/.cache/in-the-loop/git-mirrors/NAME.git`), the `url` it is cloned from (`https://`, `ssh://`, `file://` or a whole path), and the `tags` to pin | The mirror is taken as it is. A source with no mirror here, or a mirror that lacks a revision, is the online path: `git clone --mirror` once, or a fetch of the commit, from `url`, which is an outside source like any other and must be one the machine allows. Git asks that address alone: a host that answers with a redirect is not followed |
+| the cases | `cases`: each a `case`, its `source`, its `revisions` (every side a full commit id) or the `pullRequest` that names them, and its `tasks` | A pull request names its revisions only on its host: without `revisions`, the pin takes `refs/pull/N/head` where the mirror has it, and is blocked where it has not. A link to another repository than the case's source is refused: its number is something else in this mirror |
+| what to make ready | a task's `name`, `steps` (as they will be run), `outputs`, and the readiness `level` it needs | The levels are the resolver's. `builds` and `tests-run` matter here; at `tests-run` the task says how its tests are counted (`tests`), and a run that shows none is withheld as `tests-not-shown` |
+| the toolchain | `tools`: a `jdk` or another `tree` by its `path`; a `gradle-distribution`, a `maven-distribution` or a `file` by its `url` (or as the distribution `wrapperOf` a revision), with its digest (`sha256`, `sha512`) or the publisher's checksum the machine kept (`checksumFile`), the archive where the machine holds it (`path`), and how a task gets it: `as`, a place in its view, or `tree`, the folder it was unpacked to. A case names the ones it uses (`jdk`, `tool`, `tools`) | Each is pinned by the pin job, and reaches an operation by the lock's digest. A file a task would be given in no form (neither `as` nor `tree`) is refused when its operation is written |
+| where to resolve from | `resolveFrom`: the repositories a resolution asks, in order, mirrors on this machine first | The one thing that decides whether anything is asked outside the machine. There is no mode and no setting: a mirror here needs no permission, and an outside source must be one the machine allows |
+| what every operation shares | `operation`: the `base`, the `view`, the `door`, `resources`, anything else of an operation; a case and a task may each say more | See [Setup a running case asks for](#setup-a-running-case-asks-for) |
+| whose keys | `keys`: the folder of public keys a batch's setup retained (OpenPGP keys, and an `allowed_signers` file for SSH signatures) | No key is looked up anywhere else, and adding one is the user's |
+| a release to fall back to | a case's `released`: the candidate releases, each with its `sources` artifact and its `jar`; the side whose files are matched (`revision`, the fix unless said) and the side its diff is taken against (`against`, the parent); and, only where the diff is not what should be matched, the `files` themselves | For a pin whose build cannot be configured: the agent's decision |
+| a repository that is gone | `replacements`: each a `dead` URL, a `standIn` and the `evidence` | A proposal, repeated in the record: only a person adds one (`pipeline.py sources replace`) |
+
+**The pin job** checks every input and writes what it found (`FOLDER/pins.json`); `setup.py lock` composes the
+**input lock** from that, wherever the job's result is recorded (a run's jobs are collected on the watcher's
+line). The job's step (`setup.py pin REQUEST --run`, and `released --run`) is a job's alone: asked for where the
+runner names no job, it does nothing, so a session cannot do the pin's work inline by it. What the machine may
+fetch from is read from the runner's settings, never from a variable of the step's environment.
+
+**Pinning again.** The step names the digest of what the request asks to have pinned (its sources, keys and
+tools, and each case's revisions and released candidates). A request that changes in one of them is other work:
+`setup.py pin` then writes another job, which supersedes the first, and until that job has run, `lock`, `tasks`
+and `record` say that the request's inputs have changed and that it is to be pinned again. A request that only
+gained a task is the same pin. A job whose request was edited after the job was written pins nothing and says so.
+
+**The lock** (`itl-input-lock/v1`, [`schema/input-lock.schema.json`](schema/input-lock.schema.json)) generalises
+the `release-inputs.json` files of the batches O to R. It is what those jobs' outputs give, and nothing else:
+each output is held to the digest its job's own result recorded for it, wherever it is read, and `tasks` and
+`record` refuse a lock on file that is not the one the outputs compose now. So it is composed again, never
+edited. Its entries:
+- **a revision,** by its commit id, checked to be in the mirror, with its tree and the state of its signature.
+  A signature is checked with `gpgv` (OpenPGP) or `ssh-keygen -Y verify` (SSH) against the batch's keys alone,
+  with no agent and no key server. `verified` says by whom. `failed` **blocks the pin**: the signature is not
+  this content's, or it is there and the verifier could give no verdict on it (cut short, not a signature, an
+  algorithm it lacks). `missing` is recorded and does not block. `not-checked` (its key is not among the batch's
+  keys) is recorded with the key's id and does not block. Tags a source lists are checked the same way, and so is
+  the `.asc` beside a released JAR. A revision also says what its own Gradle wrapper would download and which
+  tool of the lock pins that file (`wrapper`); where none does, the record says that a task which lets the
+  wrapper run takes whatever it is given;
+- **a tool distribution,** by its digest, with who says it (`pinnedBy`): the build's own wrapper properties
+  (`distributionSha256Sum`), the request, the publisher's checksum the machine kept (`checksumFile`) or asked for
+  (`URL.sha256`, under the fetcher's rule), or, where nothing else speaks, the file the machine holds, which the
+  record then says. Digests that disagree block the pin, and so does a distribution nothing pins. **A wrapper
+  whose distribution the build does not pin is pinned here** (`wrapperOf`), and with `as` it reaches the task as
+  a pinned input, so it no longer ends `undiagnosed` (review finding B7). A distribution a task reads unpacked
+  (`tree`) is that distribution only when the pinned archive unpacks to it: where the machine holds the archive
+  (`path`) the pin job unpacks it and compares the two trees, and a tree that differs blocks the pin; where it
+  holds none, the entry says the tree was not compared, and so does the record;
+- **a JDK or another folder,** by the digest of its tree;
+- **a released input,** with its coordinates, its digests and the evidence that matched it.
+
+A lock is `pinned` or `blocked`, with what blocks it under `problems`, and no operation is written from a
+blocked one. An operation is held to the entries it names: a request that pins the same path itself by another
+digest (`operation.pinned`) is refused. What ties a task to its revisions is their commit ids, which the lock
+checked to be in the mirror: the mirror itself is declared and not held to a digest, since it gains refs, and a
+task that checks out anything but the ids the operation names is outside what the lock says.
+
+**The tasks.** `setup.py tasks` writes one readiness operation a task, from the request and the lock: the
+operation `reads` each JDK and tool tree against the lock's digest, carries each distribution under `pinned` with
+the lock's digest, and names the lock's entries it uses (`lock`), which its receipt repeats. Another digest in
+the lock is another operation. The manifest has one job a task, which needs that readiness and then runs the
+task's own steps with no network on what was prepared; at `tests-run` its steps promise their tests. Whoever
+keeps the queue admits one resolution job for each operation, as for any request.
+
+**Released inputs** are for a pin whose build cannot be configured from any source the machine may use. A
+released-input job compares the git blob id of each changed main source file at the case's revision with the same
+file in each candidate release's sources artifact, at its own path in the artifact and never by its bare name. A
+release that holds them all, no longer holds a file the revision deleted, and has a JAR on this machine to pin by
+its digest is a released input: the JAR is the input, so a release whose sources match and whose JAR is not here
+is none (`no-jar`). It is recorded as that, and never as a build of the revision: the record says it supports
+claims about the released classes whose sources are the revision's changed files, and nothing about the
+revision's build, its other modules or its tests. The evidence says how the files were chosen (`chosen`): by the
+revision's own diff, or by the request's own list, and then how many main source files the revision changed and
+which of them the list leaves out, which the record repeats under what may not be relied on. A candidate may be a
+release's several modules (`sources` as a list), and each file is then matched in whichever holds it. A JAR's
+signature (`.asc` beside it) is checked as a revision's is: one that fails blocks the lock
+(`signature-failed`), and such a release is not used on anyone's judgment. Where no release holds the files, the
+job fails, the case is withheld, and the record says
+how near each candidate came (S16 of the Spring Boot batch: 3 of 11 files in the release after its landing).
+Using the nearest release all the same, with the pin's own changed files compiled against it, is the agent's
+judgment call, recorded as that: it is then evidence about those files beside that release's other classes, and
+not a released input.
+
+**The setup record** (`itl-setup-record/v1`, and the section `## Setup record` of a page) replaces the free-form
+notes. It has five sections, always, so that the proof work starts from the same place: what was asked; what is
+ready, at which level, by which receipt; what was withheld, and why; the judgment calls, and by whom; what a
+domain agent may and may not rely on. `setup.py record` writes it whole from the request, the lock, the queue's
+view and the receipts, so it is written again rather than edited, and `single_run.py notes` refuses one that
+lacks a section (and a page that has only the free-form notes of earlier setups). A task is ready by a receipt
+that shows it: its resolution job's own output where the queue has one, for this operation, at the level asked,
+with an offline run that passed and the bundle it ran on. A file that only says `ready` is withheld as
+`not-a-receipt`. Free text (a judgment, who asked, for want of what) is kept as one line, so that none of it
+reads as a heading of the page. What stays the agent's is in its fourth section, each call with its reason (`setup.py judge`):
+which build configuration to try, whether to fall back to released inputs and on what evidence, whether a
+receipt's level is enough for the claims, and when to stop and report.
+
+**Mid-proof,** a domain agent says the case, the task and what it is missing (`setup.py add`), and writes the
+tasks again. A task that is ready is the same request and nothing of it is asked again; the new one is one more
+operation, one more job that waits, and one resolution. A task of a name the case already has is refused unless
+`--replace` says it takes the other's place. A job of the agent's own waits for it with
+`--needs-readiness OPERATION`. Who asked, and for want of what, is in the record and is not part of the request's
+identity.
+
+**What it does not do.** It starts no session, run or model call, so a run's agent may use it. It decides no
+readiness: a receipt does. It allows no source and approves no stand-in. It does not resolve a pull request on
+its host. It verifies no signature of a Maven artifact fetched through the door: the door verifies by the
+repository's checksum, and a `.asc` is checked only for a released input that names its JAR. A tool tree the
+machine holds unpacked is pinned by its tree's digest, which is the distribution's only where the archive is held
+too and was compared.
+
+**What holds by a check, and not by a lock.** `sources allow` and `sources replace` ask whether a person is at a
+terminal (`person_at_terminal`: a terminal on both ends, and none of the marks a session puts on the commands it
+runs). That stops an agent's slip and not an agent that means to pass: a process that gives itself a terminal and
+drops the marks is taken for a person. The same is true of a job's step run by hand with a job's name set. What
+makes either visible is that grants are kept in a file with who and when, and that a lock is composed only from
+outputs a job's result recorded.
 
 ## A batch from a manifest
 
