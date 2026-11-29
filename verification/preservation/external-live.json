@@ -1,0 +1,261 @@
+{
+  "policy": "original external boundary/v1",
+  "frozenSha256": "88ff850c029a599435b8435ee5a4c1b36603037d9db58c13ccd1826400eebc7d",
+  "nominations": {
+    "reservation": {
+      "id": "f16a3c28dfa7c8e37329191a66f9e803962c534246974c60dd5c1281ca546091",
+      "method": "org.springframework.jdbc.support.incrementer.MySQLMaxValueIncrementer#getNextKey()J",
+      "observation": "durable rows and subsequent legal operation",
+      "oracle": "read the committed rows from a separate physical connection after each transaction outcome",
+      "publicEntries": [
+        "org.springframework.jdbc.support.incrementer.MySQLMaxValueIncrementer#nextLongValue()J"
+      ],
+      "registeredEntries": [
+        "org.springframework.jdbc.support.incrementer.MySQLMaxValueIncrementer#nextLongValue()J"
+      ],
+      "sites": {
+        "old": [
+          {
+            "pc": 36,
+            "entry": "java.sql.Connection#getAutoCommit()Z"
+          },
+          {
+            "pc": 48,
+            "entry": "java.sql.Connection#setAutoCommit(Z)V"
+          },
+          {
+            "pc": 65,
+            "entry": "java.sql.Connection#createStatement()Ljava/sql/Statement;"
+          },
+          {
+            "pc": 110,
+            "entry": "java.sql.Statement#executeUpdate(Ljava/lang/String;)I"
+          },
+          {
+            "pc": 145,
+            "entry": "java.sql.Statement#executeQuery(Ljava/lang/String;)Ljava/sql/ResultSet;"
+          },
+          {
+            "pc": 234,
+            "entry": "java.sql.Connection#commit()V"
+          },
+          {
+            "pc": 245,
+            "entry": "java.sql.Connection#setAutoCommit(Z)V"
+          },
+          {
+            "pc": 331,
+            "entry": "java.sql.Connection#commit()V"
+          },
+          {
+            "pc": 342,
+            "entry": "java.sql.Connection#setAutoCommit(Z)V"
+          }
+        ],
+        "new": [
+          {
+            "pc": 36,
+            "entry": "java.sql.Connection#getAutoCommit()Z"
+          },
+          {
+            "pc": 48,
+            "entry": "java.sql.Connection#setAutoCommit(Z)V"
+          },
+          {
+            "pc": 65,
+            "entry": "java.sql.Connection#createStatement()Ljava/sql/Statement;"
+          },
+          {
+            "pc": 110,
+            "entry": "java.sql.Statement#executeUpdate(Ljava/lang/String;)I"
+          },
+          {
+            "pc": 145,
+            "entry": "java.sql.Statement#executeQuery(Ljava/lang/String;)Ljava/sql/ResultSet;"
+          },
+          {
+            "pc": 234,
+            "entry": "java.sql.Connection#commit()V"
+          },
+          {
+            "pc": 245,
+            "entry": "java.sql.Connection#setAutoCommit(Z)V"
+          },
+          {
+            "pc": 339,
+            "entry": "java.sql.Connection#commit()V"
+          },
+          {
+            "pc": 350,
+            "entry": "java.sql.Connection#setAutoCommit(Z)V"
+          }
+        ]
+      },
+      "classes": {
+        "old": "61041df1599b74cf598a5dc7dfde2811bcd4df3fd7c04f84d2db075ad2d64233",
+        "new": "dba95d593f6d207bbeb3dd74d3faf0f709047daa389b3cbac0d61f7fdfd83e56"
+      },
+      "costRank": 1,
+      "control": "ordinary committed update on the same isolated database engine",
+      "status": "candidate",
+      "firstBlocker": "bind the external readback to the original public history"
+    },
+    "dropped-effect": {
+      "id": "30b7133fdf6a2bf09a1a02dbfddc9ebebe2868e2d196821d16f69a3369ccbe73",
+      "method": "shop.QuotesController#quote(JI)J",
+      "observation": "attempted sends in call order with topic and payload",
+      "oracle": "record each call at the sending boundary with its arguments",
+      "publicEntries": [
+        "shop.QuotesController#quote(JI)J"
+      ],
+      "registeredEntries": [
+        "shop.QuotesController#quote(JI)J"
+      ],
+      "sites": {
+        "old": [
+          {
+            "pc": 44,
+            "entry": "org.springframework.kafka.core.KafkaTemplate#send(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;"
+          }
+        ],
+        "new": [
+          {
+            "pc": 50,
+            "entry": "org.springframework.kafka.core.KafkaTemplate#send(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;"
+          }
+        ]
+      },
+      "classes": {
+        "old": "a2414c7609cf03eb57517f82941b34465d429d0454d69336266a9f06a31a2a26",
+        "new": "7a519018b4439f989f1c2c0a4ea8f9296a175462342235a720b58f9f99b75ff6"
+      },
+      "costRank": 1,
+      "control": "ordinary input through the same boundary recorder",
+      "status": "candidate",
+      "firstBlocker": "bind the external readback to the original public history"
+    },
+    "duplicated-effect": {
+      "id": "30b7133fdf6a2bf09a1a02dbfddc9ebebe2868e2d196821d16f69a3369ccbe73",
+      "method": "shop.QuotesController#quote(JI)J",
+      "observation": "attempted sends in call order with topic and payload",
+      "oracle": "record each call at the sending boundary with its arguments",
+      "publicEntries": [
+        "shop.QuotesController#quote(JI)J"
+      ],
+      "registeredEntries": [
+        "shop.QuotesController#quote(JI)J"
+      ],
+      "sites": {
+        "old": [
+          {
+            "pc": 44,
+            "entry": "org.springframework.kafka.core.KafkaTemplate#send(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;"
+          }
+        ],
+        "new": [
+          {
+            "pc": 44,
+            "entry": "org.springframework.kafka.core.KafkaTemplate#send(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;"
+          },
+          {
+            "pc": 70,
+            "entry": "org.springframework.kafka.core.KafkaTemplate#send(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;"
+          }
+        ]
+      },
+      "classes": {
+        "old": "a2414c7609cf03eb57517f82941b34465d429d0454d69336266a9f06a31a2a26",
+        "new": "6c46d87d9eb1dc9260f73f55b4c3c06675ff1dc1f7f4bc494787c80439409fc3"
+      },
+      "costRank": 1,
+      "control": "ordinary input through the same boundary recorder",
+      "status": "candidate",
+      "firstBlocker": "bind the external readback to the original public history"
+    }
+  },
+  "reservation": {
+    "historySource": "fresh original sidecar",
+    "imageVersion": "9.1.0",
+    "outcomes": {
+      "parent": {
+        "rollback": {
+          "exception": "DataAccessResourceFailureException",
+          "committedAfterFirst": 98,
+          "retryAndDurableRows": "[100:inserted:98/[100], 99:inserted:100/[99, 100], 100:duplicate(1062,23000):100/[99, 100]]"
+        },
+        "none": {
+          "exception": "none",
+          "committedAfterFirst": 98,
+          "retryAndDurableRows": "[99:inserted:100/[99], 100:inserted:100/[99, 100], 101:inserted:102/[99, 100, 101]]"
+        },
+        "restore": {
+          "exception": "DataAccessResourceFailureException",
+          "committedAfterFirst": 100,
+          "retryAndDurableRows": "[100:inserted:100/[100], 101:inserted:102/[100, 101], 102:inserted:102/[100, 101, 102]]"
+        }
+      },
+      "fix": {
+        "rollback": {
+          "exception": "DataAccessResourceFailureException",
+          "committedAfterFirst": 98,
+          "retryAndDurableRows": "[99:inserted:100/[99], 100:inserted:100/[99, 100], 101:inserted:102/[99, 100, 101]]"
+        },
+        "none": {
+          "exception": "none",
+          "committedAfterFirst": 98,
+          "retryAndDurableRows": "[99:inserted:100/[99], 100:inserted:100/[99, 100], 101:inserted:102/[99, 100, 101]]"
+        },
+        "restore": {
+          "exception": "DataAccessResourceFailureException",
+          "committedAfterFirst": 100,
+          "retryAndDurableRows": "[101:inserted:102/[101], 102:inserted:102/[101, 102], 103:inserted:104/[101, 102, 103]]"
+        }
+      }
+    },
+    "receipt": "7b33b203bef60953fc1153a39c5aa08417174db27dd099a82066b715d0faee42"
+  },
+  "shop": {
+    "boundary": "modelled KafkaTemplate.send called with topic and payload",
+    "caller": "8c1e90ad05c363ddbcd3071f8f205251638897233bf6878918617a6d50a7cfc8",
+    "launches": 6,
+    "rows": {
+      "base": [
+        [
+          "1",
+          "125",
+          "quotes/125/1"
+        ],
+        [
+          "100",
+          "11250",
+          "quotes/11250/100"
+        ]
+      ],
+      "dropped-effect": [
+        [
+          "1",
+          "125",
+          "quotes/125/1"
+        ],
+        [
+          "100",
+          "11250",
+          ""
+        ]
+      ],
+      "duplicated-effect": [
+        [
+          "1",
+          "125",
+          "quotes/125/1"
+        ],
+        [
+          "100",
+          "11250",
+          "quotes/11250/100,quotes/11250/100"
+        ]
+      ]
+    }
+  },
+  "falseFindingsOnOrdinaryControls": 0
+}

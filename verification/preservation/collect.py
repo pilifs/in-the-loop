@@ -9,7 +9,7 @@ HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[1]
 PREFIXES=("20261129-035222-read-durable","20261129-035222-replay-retrofit","20261129-041249-check-all",
           "20261129-041302-repeat-public-wire","20261129-042341-independently","20261129-042341-run-exceptional",
-          "20261129-044357-check-preservation")
+          "20261129-044357-check-preservation","20261129-045105-select-external")
 
 
 def git(repo,*args):
