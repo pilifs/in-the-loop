@@ -59,5 +59,11 @@
     "what": "Correction to the keys judgment: all five real-world fix pins carry a signature and the Wire pin carries none; which key signed each is what the pin job reports, not something this setup checked",
     "why": "The earlier line said five of six and 'most by GitHub's merge key', which went beyond what was read (a gpgsig header on each commit, nothing about its signer).",
     "at": "2026-11-29T02:45:18+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Put right the fault that withheld all five landed-test readinesses (8f5a7287 538, d9150ed9 539, 99db8b01 551, 23afc523 451, c6e24085 457) and have them resolved again with the same operations, not new tasks",
+    "why": "Each first resolution (20261129-025742-resolve-…) was withheld at the consumer stage as undiagnosed: both steps exited 2 before any build, because case_task.sh did not parse under bash 5.3 (an apostrophe in the message of ${PRESERVATION_BASE:?…} on line 21 opened a quote, which bash reported at line 107). That is the request's own fault, not the cases' or the inputs'. Only the message text changed, so no task's steps, base or reads changed and each operation keeps its key; bash -n now passes. Nothing was fetched for these, so nothing is to be asked again: `python3 jobs/pipeline.py resolve KEY --again`, run by whoever keeps the queue, resolves each.",
+    "at": "2026-11-29T03:05:16+00:00"
   }
 ]

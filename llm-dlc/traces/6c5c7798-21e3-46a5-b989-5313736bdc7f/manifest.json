@@ -19006,6 +19006,22 @@
       "summary": "Record the watcher's fourth stop of preservation's setup run",
       "body": "The watcher stopped preservation-and-unexamined-bytecode-setup after its agent fixed its task script (D004), so the watcher can land the fix and re-admit the five resolutions.",
       "log_sha256": "f943c3391cfa44d8b50036d7550b991e04389ac426acf64bfd7a97604f24952d"
+    },
+    {
+      "change_id": "xvkzlspwxspoomstqookwwozozyknyvk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix the preservation setup's task script, which withheld all five landed-test readinesses, and record them as withheld",
+      "body": "All five first resolutions of batch preservation-bytecode (20261129-025742-resolve-8f5a7287f6fa, -d9150ed9847a, -99db8b010dd5, -23afc523d7cd, -c6e240858b70) were withheld at the consumer stage as undiagnosed. Both steps of each exited 2 before any build, because verification/setups/preservation-bytecode/case_task.sh did not parse under bash 5.3: the apostrophe in the message of ${PRESERVATION_BASE:?...} on line 21 opened a quote, and bash reported it at line 107. The message is reworded without it. bash -n now passes, and setup.py tasks writes byte-identical operations and manifest, so the five operations keep their keys and are resolved again with `python3 jobs/pipeline.py resolve KEY --again` by whoever keeps the queue. Nothing was fetched for them.\n\nThe judgment is recorded with setup.py judge, the setup page says what happened, and setup.py record --into wrote its Setup record as it stands now (5 asked, 0 ready, 5 withheld). The record is written again once the receipts of the second resolutions are in.",
+      "log_sha256": "f943c3391cfa44d8b50036d7550b991e04389ac426acf64bfd7a97604f24952d"
+    },
+    {
+      "change_id": "nuknqyxulmoylyprrttyqvsznxsmvtrv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run preservation-and-unexamined-bytecode-setup into the line",
+      "body": "The single-agent run preservation-and-unexamined-bytecode-setup (session f4c83eba-3d3a-4a51-b783-084ed5b7e703) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "f943c3391cfa44d8b50036d7550b991e04389ac426acf64bfd7a97604f24952d"
     }
   ],
   "logs": {

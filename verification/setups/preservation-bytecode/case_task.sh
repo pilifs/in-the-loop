@@ -18,7 +18,7 @@
 # given the view's init script and is not told --offline. Without one (551, Ant) nothing is resolved.
 set -uo pipefail
 c=$1 step=$2 out=$3
-base="${PRESERVATION_BASE:?the readiness view of the case's base}"
+base="${PRESERVATION_BASE:?the readiness view of the base of the case}"
 : "${CASE_MIRROR:?}" "${CASE_FIX:?}" "${CASE_PARENT:?}"
 jdks="$HOME/.sdkman/candidates/java"
 J8="$jdks/8.0.512.0+9-tem" J11="$jdks/11.0.33.0+10-tem" J17="$jdks/17.0.21.0+9-tem" J21="$jdks/21.0.13.0+9-tem" J25="$jdks/25.0.5.0+8-tem"
