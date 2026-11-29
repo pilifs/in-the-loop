@@ -12,27 +12,27 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-29T02:34:15.293Z",
-  "ended": "2026-11-29T02:51:17.528Z",
-  "duration_seconds": 1022,
+  "ended": "2026-11-29T02:57:44.291Z",
+  "duration_seconds": 1409,
   "stats": {
-    "turns": 6,
-    "api_calls": 85,
-    "tool_calls": 90,
+    "turns": 11,
+    "api_calls": 104,
+    "tool_calls": 109,
     "tool_errors": 3,
-    "compactions": 1,
+    "compactions": 2,
     "peak_context_tokens": 207995,
     "usage": {
-      "input_tokens": 172,
-      "output_tokens": 66836,
-      "cache_read_input_tokens": 9575745,
-      "cache_creation_input_tokens": 267614
+      "input_tokens": 212,
+      "output_tokens": 75037,
+      "cache_read_input_tokens": 10798164,
+      "cache_creation_input_tokens": 332697
     }
   },
   "tools": {
-    "Bash": 82,
+    "Bash": 99,
+    "Edit": 4,
     "Read": 3,
-    "Write": 3,
-    "Edit": 2
+    "Write": 3
   },
   "files_touched": [
     "llm-dlc/loops/in-the-loop-preservation-and-unexamined-bytecode-brief-setup.md",
@@ -58,24 +58,38 @@
     {
       "index": 1,
       "started": "2026-11-29T02:47:58.361Z",
-      "ended": "2026-11-29T02:51:17.528Z",
+      "ended": "2026-11-29T02:52:04.047Z",
+      "turns": 5,
+      "api_calls": 19,
+      "usage": {
+        "input_tokens": 40,
+        "output_tokens": 10415,
+        "cache_read_input_tokens": 1308300,
+        "cache_creation_input_tokens": 74774
+      },
+      "peak_context_tokens": 88427
+    },
+    {
+      "index": 2,
+      "started": "2026-11-29T02:52:52.897Z",
+      "ended": "2026-11-29T02:57:44.291Z",
       "turns": 5,
       "api_calls": 18,
       "usage": {
         "input_tokens": 38,
-        "output_tokens": 9787,
-        "cache_read_input_tokens": 1221377,
-        "cache_creation_input_tokens": 73272
+        "output_tokens": 7573,
+        "cache_read_input_tokens": 1135496,
+        "cache_creation_input_tokens": 63581
       },
-      "peak_context_tokens": 86925
+      "peak_context_tokens": 77234
     }
   ],
   "log": {
-    "sha256": "6b93e786f3a062111a5ef8e811eb1e05cd83be83d3324823983dcbf70549c7c6",
-    "bytes": 2335912,
-    "lines": 704,
-    "gzip_bytes": 472155,
-    "path": "llm-dlc/traces/f4c83eba-3d3a-4a51-b783-084ed5b7e703/logs/6b93e786f3a062111a5ef8e811eb1e05cd83be83d3324823983dcbf70549c7c6.jsonl.gz"
+    "sha256": "580060fef7bd6aaa99b89cb1798842b95b622fea625d05ee4a0d6b148a15649e",
+    "bytes": 3126974,
+    "lines": 941,
+    "gzip_bytes": 652042,
+    "path": "llm-dlc/traces/f4c83eba-3d3a-4a51-b783-084ed5b7e703/logs/580060fef7bd6aaa99b89cb1798842b95b622fea625d05ee4a0d6b148a15649e.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -102,9 +116,71 @@
       "summary": "Say on the preservation setup page what the first pin job found of each signature, and why it was pinned again",
       "body": "Nine revisions (all five real-world fix pins) verify by GitHub's web-flow key, commons-collections' parent is signed by a key outside the batch's folder, and fastutil's parent and the Wire and Log4j revisions are unsigned; the first pin was blocked only by the request's Ant digest, now named as a sha512. Page text only.",
       "log_sha256": "6b93e786f3a062111a5ef8e811eb1e05cd83be83d3324823983dcbf70549c7c6"
+    },
+    {
+      "change_id": "tlzoouknzxrxstypmwqxrslypuuzoqwr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261129-024500-preservation-bytecod-pin-7e330a62: failed: 1 failed step(s) in 5.0s, peak 1.5 GiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Collected by the watcher of the preservation-and-unexamined-bytecode-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "f221b6d2a6e68ce1402a4e88026ceeffc25924e24e06eae360fef21bcd463201"
+    },
+    {
+      "change_id": "yymnplvplvuxnpxlsokmryslxkvzslvq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261129-024500-preservation-bytecod-pin-0da53727: passed: 1 passed step(s) in 5.0s, peak 1.5 GiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the preservation-and-unexamined-bytecode-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "f221b6d2a6e68ce1402a4e88026ceeffc25924e24e06eae360fef21bcd463201"
+    },
+    {
+      "change_id": "pwprpkrkznwpyuyuxsypsylrskpstlkq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's answers to preservation's setup run",
+      "body": "The watcher's decision record for preservation-and-unexamined-bytecode-setup: two stops while only its pin jobs were left, as the setup page says, each followed by a collection and a continuation.",
+      "log_sha256": "f221b6d2a6e68ce1402a4e88026ceeffc25924e24e06eae360fef21bcd463201"
+    },
+    {
+      "change_id": "stzrzzmyznnvtxssmsxkzonwzonxosxy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run preservation-and-unexamined-bytecode-setup into the line",
+      "body": "The single-agent run preservation-and-unexamined-bytecode-setup (session f4c83eba-3d3a-4a51-b783-084ed5b7e703) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "f221b6d2a6e68ce1402a4e88026ceeffc25924e24e06eae360fef21bcd463201"
+    },
+    {
+      "change_id": "mpvmyloyrlrnkwwkrxnxqwpnwmtqyqwk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compose the preservation and unexamined bytecode setup's input lock from its second pin job",
+      "body": "setup.py lock composed verification/setups/preservation-bytecode/input-lock.json from pin job 20261129-024500-preservation-bytecod-pin-0da53727, which passed: state pinned, 30 entries, no problems. Ten revisions verify by GitHub's web-flow key, commons-collections' parent is signed by a key outside the batch's keys (not checked), and the fastutil parent and the Wire and Log4j revisions carry no signature, so they are pinned by their ids alone. Nine tools (five Temurins, Maven, Ant with its publisher sha512, the two Gradle wrapper distributions) are pinned. The five tasks are next.",
+      "log_sha256": "f221b6d2a6e68ce1402a4e88026ceeffc25924e24e06eae360fef21bcd463201"
+    },
+    {
+      "change_id": "lzxulzqvvozwxluzwznvzwusupwtoyrk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Make the preservation and unexamined bytecode setup's five landed-test tasks ready (verification pending)",
+      "body": "setup.py tasks wrote one readiness operation (level tests-run) from the input lock for each of the real-world cases 538, 539, 551, 451 and 457. Each operation runs the case's landed regression test class at the fix (it must pass), then lays the fix's changed test files over the parent and runs them there, holding the parent's failures to the task's declared failing tests. The batch preservation-bytecode has five jobs: 20261129-024500-preservation-bytecod-538-landed-tests-53bfbbce, -539-landed-tests-443eaccc, -551-landed-tests-4c21c968, -451-landed-tests-0186f8df and -457-landed-tests-23f34c25. Each waits for the resolution job the queue's keeper admits for its operation.",
+      "log_sha256": "cd93513e677f7f52a6e7f125b0adeb86d2d3bca2d99037065d5a94624819e222"
+    },
+    {
+      "change_id": "ukzwultsmmrryuuuxopzxwmkzrrtqmoz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Correct the preservation setup page's count of revisions signed by GitHub's web-flow key, and say the second pin passed",
+      "body": "The input lock lists eight revisions verified by GitHub's web-flow key: both pins of 538, 451 and 457, and the fix pins of 539 and 551. The page said nine, and the lock's commit message (mpvmyloyrlrn) said ten; both were miscounts. The recorded judgments carry no count and are unchanged. The page also now says the second pin job, 20261129-024500-preservation-bytecod-pin-0da53727, passed with 30 entries and no problems.",
+      "log_sha256": "580060fef7bd6aaa99b89cb1798842b95b622fea625d05ee4a0d6b148a15649e"
     }
   ],
   "logs": {
+    "580060fef7bd6aaa99b89cb1798842b95b622fea625d05ee4a0d6b148a15649e": {
+      "bytes": 3126974,
+      "lines": 941,
+      "gzip_bytes": 652042,
+      "url": null
+    },
     "6b93e786f3a062111a5ef8e811eb1e05cd83be83d3324823983dcbf70549c7c6": {
       "bytes": 2335912,
       "lines": 704,
@@ -121,6 +197,18 @@
       "bytes": 1493808,
       "lines": 452,
       "gzip_bytes": 271176,
+      "url": null
+    },
+    "cd93513e677f7f52a6e7f125b0adeb86d2d3bca2d99037065d5a94624819e222": {
+      "bytes": 3059180,
+      "lines": 903,
+      "gzip_bytes": 643875,
+      "url": null
+    },
+    "f221b6d2a6e68ce1402a4e88026ceeffc25924e24e06eae360fef21bcd463201": {
+      "bytes": 2954317,
+      "lines": 864,
+      "gzip_bytes": 630017,
       "url": null
     }
   },

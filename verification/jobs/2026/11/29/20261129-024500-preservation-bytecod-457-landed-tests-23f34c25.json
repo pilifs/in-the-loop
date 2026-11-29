@@ -1,0 +1,76 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261129-024500-preservation-bytecod-457-landed-tests-23f34c25",
+  "title": "457: landed-tests on the prepared inputs",
+  "description": "A task of the setup preservation-bytecode (request verification/setups/preservation-bytecode/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/c6e240858b70587d91268134d64cb50c0301f0fc9aae540ec1fcd609cc1adbf1.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "preservation-bytecode"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "457",
+  "batch": {
+    "id": "preservation-bytecode",
+    "row": "457-landed-tests",
+    "work": "23f34c254912a3a51189ab0f7ce9c71c4a4a7bddb6120ffb110d4508497c5714"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/in-the-loop-preservation-and-unexamined-bytecode-brief.md, following the /run-setup skill's steps",
+    "at": "2026-11-29T02:45:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "c6e240858b70587d91268134d64cb50c0301f0fc9aae540ec1fcd609cc1adbf1"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "45m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "mkdir -p verification/setups/preservation-bytecode/out/457/landed-tests && export ITL_READINESS_OUT=\"$PWD/verification/setups/preservation-bytecode/out/457/landed-tests\" && CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=f96403da2a821f9b8281161847e32a1c4e35e470 CASE_PARENT=eb9928f993fc650ba92a833ecfd28194c28afd3e bash verification/setups/preservation-bytecode/case_task.sh 457 fix \"$ITL_READINESS_OUT\"",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "reports": [
+            "reports/**/TEST-*.xml"
+          ],
+          "min": 20,
+          "failing": [
+            "mySQLMaxValueIncrementerWithCommitFailure()"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "mkdir -p verification/setups/preservation-bytecode/out/457/landed-tests && export ITL_READINESS_OUT=\"$PWD/verification/setups/preservation-bytecode/out/457/landed-tests\" && CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=f96403da2a821f9b8281161847e32a1c4e35e470 CASE_PARENT=eb9928f993fc650ba92a833ecfd28194c28afd3e bash verification/setups/preservation-bytecode/case_task.sh 457 parent \"$ITL_READINESS_OUT\"",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "reports": [
+            "reports/**/TEST-*.xml"
+          ],
+          "min": 20,
+          "failing": [
+            "mySQLMaxValueIncrementerWithCommitFailure()"
+          ]
+        }
+      }
+    }
+  ],
+  "outputs": [
+    "verification/setups/preservation-bytecode/out/457/landed-tests/tests-fix.json",
+    "verification/setups/preservation-bytecode/out/457/landed-tests/tests-parent.json"
+  ]
+}

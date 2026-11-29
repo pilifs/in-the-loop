@@ -18966,6 +18966,38 @@
       "summary": "Record the watcher's third stop of preservation's setup run",
       "body": "The watcher stopped preservation-and-unexamined-bytecode-setup while its batch of ten jobs ran (D003), as the setup page says.",
       "log_sha256": "8424b2fcfed932aa9370e740212054c36b932e9157a9c0721a055424c09440ae"
+    },
+    {
+      "change_id": "mpvmyloyrlrnkwwkrxnxqwpnwmtqyqwk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compose the preservation and unexamined bytecode setup's input lock from its second pin job",
+      "body": "setup.py lock composed verification/setups/preservation-bytecode/input-lock.json from pin job 20261129-024500-preservation-bytecod-pin-0da53727, which passed: state pinned, 30 entries, no problems. Ten revisions verify by GitHub's web-flow key, commons-collections' parent is signed by a key outside the batch's keys (not checked), and the fastutil parent and the Wire and Log4j revisions carry no signature, so they are pinned by their ids alone. Nine tools (five Temurins, Maven, Ant with its publisher sha512, the two Gradle wrapper distributions) are pinned. The five tasks are next.",
+      "log_sha256": "8424b2fcfed932aa9370e740212054c36b932e9157a9c0721a055424c09440ae"
+    },
+    {
+      "change_id": "lzxulzqvvozwxluzwznvzwusupwtoyrk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Make the preservation and unexamined bytecode setup's five landed-test tasks ready (verification pending)",
+      "body": "setup.py tasks wrote one readiness operation (level tests-run) from the input lock for each of the real-world cases 538, 539, 551, 451 and 457. Each operation runs the case's landed regression test class at the fix (it must pass), then lays the fix's changed test files over the parent and runs them there, holding the parent's failures to the task's declared failing tests. The batch preservation-bytecode has five jobs: 20261129-024500-preservation-bytecod-538-landed-tests-53bfbbce, -539-landed-tests-443eaccc, -551-landed-tests-4c21c968, -451-landed-tests-0186f8df and -457-landed-tests-23f34c25. Each waits for the resolution job the queue's keeper admits for its operation.",
+      "log_sha256": "8424b2fcfed932aa9370e740212054c36b932e9157a9c0721a055424c09440ae"
+    },
+    {
+      "change_id": "ukzwultsmmrryuuuxopzxwmkzrrtqmoz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Correct the preservation setup page's count of revisions signed by GitHub's web-flow key, and say the second pin passed",
+      "body": "The input lock lists eight revisions verified by GitHub's web-flow key: both pins of 538, 451 and 457, and the fix pins of 539 and 551. The page said nine, and the lock's commit message (mpvmyloyrlrn) said ten; both were miscounts. The recorded judgments carry no count and are unchanged. The page also now says the second pin job, 20261129-024500-preservation-bytecod-pin-0da53727, passed with 30 entries and no problems.",
+      "log_sha256": "8424b2fcfed932aa9370e740212054c36b932e9157a9c0721a055424c09440ae"
+    },
+    {
+      "change_id": "nmqmkrkrwkwkkponulyyortrrstppllx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run preservation-and-unexamined-bytecode-setup into the line",
+      "body": "The single-agent run preservation-and-unexamined-bytecode-setup (session f4c83eba-3d3a-4a51-b783-084ed5b7e703) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "8424b2fcfed932aa9370e740212054c36b932e9157a9c0721a055424c09440ae"
     }
   ],
   "logs": {

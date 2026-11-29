@@ -42,11 +42,12 @@ Each is recorded with `setup.py judge` and appears in the record's fourth sectio
   container engine, so the authentic MySQL rerun is a job of the domain work's own. The image the N05 setup pinned
   (`mysql@sha256:0255b469f0135a0236d672d60e3154ae2f4538b146744966d96440318cc822c6`) is in the local Docker.
 - The keys are the S batch's retained folder (GitHub's web-flow key among them). The first pin job found every
-  revision in its mirror and no signature that failed: nine revisions, all five real-world fix pins among them,
-  verify by GitHub's web-flow key; commons-collections' parent is signed by a key outside the folder (recorded as
+  revision in its mirror and no signature that failed: eight revisions (both pins of 538, 451 and 457, and the
+  fix pins of 539 and 551) verify by GitHub's web-flow key; commons-collections' parent is signed by a key outside the folder (recorded as
   not checked, which does not block); fastutil's parent and the Wire and Log4j revisions carry no signature, and
   are pinned by their ids alone. The lock and the record below give each as the pin job found it.
 - The first pin job was blocked by one fault of the request's own: Ant's kept publisher checksum is a sha512, and
-  the request did not say so. It now names that sha512, and the pin was run again.
+  the request did not say so. It now names that sha512, and the second pin job
+  (`20261129-024500-preservation-bytecod-pin-0da53727`) passed: the lock is pinned, 30 entries, no problems.
 - The deployment files each real-world case's `runtime.json` names were read on 2026-11-29 and all match their
   recorded digests. They are not pinned again in the lock. The case readers check them on every run.
