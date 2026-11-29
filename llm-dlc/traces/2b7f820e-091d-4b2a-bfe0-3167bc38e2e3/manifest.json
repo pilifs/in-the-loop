@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-29T23:09:18.835Z",
-  "ended": "2026-11-29T23:16:29.230Z",
-  "duration_seconds": 430,
+  "ended": "2026-11-29T23:18:07.528Z",
+  "duration_seconds": 529,
   "stats": {
     "turns": 1,
-    "api_calls": 43,
-    "tool_calls": 44,
+    "api_calls": 47,
+    "tool_calls": 48,
     "tool_errors": 1,
     "compactions": 0,
-    "peak_context_tokens": 158112,
+    "peak_context_tokens": 162522,
     "usage": {
-      "input_tokens": 88,
-      "output_tokens": 37139,
-      "cache_read_input_tokens": 4365410,
-      "cache_creation_input_tokens": 146389
+      "input_tokens": 96,
+      "output_tokens": 39780,
+      "cache_read_input_tokens": 5004134,
+      "cache_creation_input_tokens": 150799
     }
   },
   "tools": {
-    "Bash": 40,
+    "Bash": 44,
     "Write": 2,
     "Edit": 1,
     "Skill": 1
@@ -42,24 +42,24 @@
     {
       "index": 0,
       "started": "2026-11-29T23:09:18.835Z",
-      "ended": "2026-11-29T23:16:29.230Z",
+      "ended": "2026-11-29T23:18:07.528Z",
       "turns": 1,
-      "api_calls": 43,
+      "api_calls": 47,
       "usage": {
-        "input_tokens": 88,
-        "output_tokens": 37139,
-        "cache_read_input_tokens": 4365410,
-        "cache_creation_input_tokens": 146389
+        "input_tokens": 96,
+        "output_tokens": 39780,
+        "cache_read_input_tokens": 5004134,
+        "cache_creation_input_tokens": 150799
       },
-      "peak_context_tokens": 158112
+      "peak_context_tokens": 162522
     }
   ],
   "log": {
-    "sha256": "d60a31c0ffb883975128d51602d0399b1f4407cd7963ab7a841887522ddf4cc0",
-    "bytes": 1177623,
-    "lines": 375,
-    "gzip_bytes": 227297,
-    "path": "llm-dlc/traces/2b7f820e-091d-4b2a-bfe0-3167bc38e2e3/logs/d60a31c0ffb883975128d51602d0399b1f4407cd7963ab7a841887522ddf4cc0.jsonl.gz"
+    "sha256": "bb61ed2b1a7126ec41f13cf44e041b6bb4e997dfdeb48f30362ab6d3310e6962",
+    "bytes": 1273629,
+    "lines": 409,
+    "gzip_bytes": 243573,
+    "path": "llm-dlc/traces/2b7f820e-091d-4b2a-bfe0-3167bc38e2e3/logs/bb61ed2b1a7126ec41f13cf44e041b6bb4e997dfdeb48f30362ab6d3310e6962.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -70,9 +70,23 @@
       "summary": "Ask for the PR Proof Workflow brief's setup: Commons IO #879 and JUnit #5839 pinned (verification pending)",
       "body": "One setup request (verification/setups/pr-proof-workflow/request.json) for the two calibration pull requests the brief names: both pins of each from the bare mirrors on this machine, JDK 17/21/24/25, Maven 3.10.0 and Gradle 9.6.1, and one tests-run task a case that builds the jars and runs the landed test classes at the fix and at the parent (the consumer also lays the fix's tests over the parent and expects them to fail). The previously unworked PR is left for the domain agent to choose, as the brief requires. Pin job 20261129-231500-pr-proof-workflow-pi-pin-793463bf (batch pr-proof-workflow-pin) is queued; the request passes setup.py check.",
       "log_sha256": "d60a31c0ffb883975128d51602d0399b1f4407cd7963ab7a841887522ddf4cc0"
+    },
+    {
+      "change_id": "pnzysrokoyvtukxwkwovoqnktyxzlnwk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the PR Proof Workflow setup's judgment calls",
+      "body": "Five calls in verification/setups/pr-proof-workflow/judgments.json: the build configuration of each case (the ones that built the same pins before: examples/338's captured Maven builds, the R01-R50 setup's R49 Gradle job), dependencies through the door alone with no earlier campaign's cache held, the unworked PR and the blocker exercise left for the domain agent as the brief requires, and tests-run as setup evidence only.",
+      "log_sha256": "bb61ed2b1a7126ec41f13cf44e041b6bb4e997dfdeb48f30362ab6d3310e6962"
     }
   ],
   "logs": {
+    "bb61ed2b1a7126ec41f13cf44e041b6bb4e997dfdeb48f30362ab6d3310e6962": {
+      "bytes": 1273629,
+      "lines": 409,
+      "gzip_bytes": 243573,
+      "url": null
+    },
     "d60a31c0ffb883975128d51602d0399b1f4407cd7963ab7a841887522ddf4cc0": {
       "bytes": 1177623,
       "lines": 375,
