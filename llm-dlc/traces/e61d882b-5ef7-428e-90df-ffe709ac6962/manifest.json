@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-11-29T01:23:54.730Z",
-  "duration_seconds": 996371,
+  "ended": "2026-11-29T01:54:32.789Z",
+  "duration_seconds": 998209,
   "stats": {
     "turns": 383,
-    "api_calls": 3722,
-    "tool_calls": 3265,
+    "api_calls": 3729,
+    "tool_calls": 3271,
     "tool_errors": 30,
     "compactions": 12,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 108311,
-      "output_tokens": 2352125,
-      "cache_read_input_tokens": 1245017926,
-      "cache_creation_input_tokens": 7916579
+      "input_tokens": 108329,
+      "output_tokens": 2355936,
+      "cache_read_input_tokens": 1248333952,
+      "cache_creation_input_tokens": 7924961
     }
   },
   "tools": {
-    "Bash": 2889,
-    "SendMessage": 125,
+    "Bash": 2894,
+    "SendMessage": 126,
     "Edit": 83,
     "Read": 59,
     "Write": 44,
@@ -288,24 +288,24 @@
     {
       "index": 12,
       "started": "2026-11-28T14:42:05.996Z",
-      "ended": "2026-11-29T01:23:54.730Z",
+      "ended": "2026-11-29T01:54:32.789Z",
       "turns": 29,
-      "api_calls": 326,
+      "api_calls": 333,
       "usage": {
-        "input_tokens": 768,
-        "output_tokens": 185879,
-        "cache_read_input_tokens": 98348714,
-        "cache_creation_input_tokens": 439968
+        "input_tokens": 786,
+        "output_tokens": 189690,
+        "cache_read_input_tokens": 101664740,
+        "cache_creation_input_tokens": 448350
       },
-      "peak_context_tokens": 469751
+      "peak_context_tokens": 478133
     }
   ],
   "log": {
-    "sha256": "d1e8dca0a8a5e3aae38fa453ad6d5a2a8e0a50faa1c47fe6437072779eeba594",
-    "bytes": 63133263,
-    "lines": 30689,
-    "gzip_bytes": 10547911,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/d1e8dca0a8a5e3aae38fa453ad6d5a2a8e0a50faa1c47fe6437072779eeba594.jsonl.gz"
+    "sha256": "221ad89edf90e42763cf93f1de24d4de184fab3f4b06c43f562fa5be9716c8ed",
+    "bytes": 63224657,
+    "lines": 30756,
+    "gzip_bytes": 10560693,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/221ad89edf90e42763cf93f1de24d4de184fab3f4b06c43f562fa5be9716c8ed.jsonl.gz"
   },
   "subagents": [
     {
@@ -16570,6 +16570,30 @@
       "summary": "Commit a readiness request's operation with the resolution job that admits it, so that the job finds what it resolves",
       "body": "The first real resolution of the door-online run (job 20261129-011558-resolve-48822672963f-build-and-read-the) failed in 0.2 s with FileNotFoundError on its own operation, before it reached the fetcher. No request left the machine: the fetch queue was last written on 2026-11-28, for loopback. The consumer and its operation are committed on the run's line. pipeline.py resolve, run by the watcher's keeper in the default checkout, wrote the operation there from the asking job's commit, as designed. But the keeper's admission commit took only verification/jobs, so the resolution job ran on a tree with no operation. Now resolve --json names each row's operation file, queue_keeping.admit commits it with the job, and the printed form says to commit both.",
       "log_sha256": "d1e8dca0a8a5e3aae38fa453ad6d5a2a8e0a50faa1c47fe6437072779eeba594"
+    },
+    {
+      "change_id": "xmmqlvpnknvvqztrrvmwxmpxtnrzsvtn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run in-the-loop-door-online-follow-up into the line",
+      "body": "The single-agent run in-the-loop-door-online-follow-up (session faa70e82-49e6-4950-bacf-afb041c47c7a) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "221ad89edf90e42763cf93f1de24d4de184fab3f4b06c43f562fa5be9716c8ed"
+    },
+    {
+      "change_id": "szovwwxwvmxqkksksxtxwotrmopnvnmw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Admit case 1's resolution again, now that its operation goes with it (verification pending)",
+      "body": "The door-online run's case 1 (S48's Maven plugin closure from this machine's mirror, then Maven Central) failed its first resolution in 0.2 s before any request left the machine: the admitting commit lacked the operation file. The run fixed the admission (svzqkoyx, landed in xmmqlvpn) and asked the watcher to admit it again. This is within the forecast the watcher approved under the user's delegation (523 requests to repo.maven.apache.org, stop above 1,046), and it is no retry against a repository, since none was asked. Job: 20261129-014547-resolve-48822672963f-build-and-read-the.",
+      "log_sha256": "221ad89edf90e42763cf93f1de24d4de184fab3f4b06c43f562fa5be9716c8ed"
+    },
+    {
+      "change_id": "qklroqulkoytxxttnouonqpurunumolt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261129-014547-resolve-48822672963f-build-and-read-the: passed: 1 passed step(s) in 12m12s, peak 6.7 GiB (estimated 30m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-door-online-follow-up run, which keeps the queue while the run is under way.",
+      "log_sha256": "221ad89edf90e42763cf93f1de24d4de184fab3f4b06c43f562fa5be9716c8ed"
     }
   ],
   "logs": {
@@ -16824,6 +16848,12 @@
       "lines": 12455,
       "gzip_bytes": 5464158,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/20cc85aad33dab4bdd6731a93237a4856c611e5c9fad74ed8610d8c66b491c9a.jsonl.gz"
+    },
+    "221ad89edf90e42763cf93f1de24d4de184fab3f4b06c43f562fa5be9716c8ed": {
+      "bytes": 63224657,
+      "lines": 30756,
+      "gzip_bytes": 10560693,
+      "url": null
     },
     "22a24c00e5a69e6e9bd081ea8c1e5ed1b3717ca41f77f68f2692d6be6e4456ff": {
       "bytes": 32348560,
