@@ -1,0 +1,259 @@
+
+Welcome to Gradle 9.6.1!
+
+Here are the highlights of this release:
+ - Improved Configuration Cache hit rates
+ - Additional CLI rendering options
+ - Important project hierarchy lookup deprecations
+
+For more details see https://docs.gradle.org/9.6.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :plugins:cycle-detection-plugin:compileJava
+> Task :plugins:cycle-detection-plugin:pluginDescriptors
+> Task :plugins:cycle-detection-plugin:processResources
+> Task :plugins:cycle-detection-plugin:classes
+> Task :plugins:cycle-detection-plugin:jar
+
+> Task :buildSrc:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :core:spring-boot:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:spring-boot-autoconfigure:processResources
+> Task :core:spring-boot:syncJavaTemplates
+> Task :core:spring-boot-autoconfigure-processor:compileJava
+> Task :core:spring-boot-autoconfigure-processor:processResources
+> Task :core:spring-boot-autoconfigure-processor:classes
+> Task :core:spring-boot-autoconfigure-processor:extractLegalResources
+> Task :core:spring-boot-autoconfigure-processor:jar
+> Task :core:spring-boot-autoconfigure:extractLegalResources
+> Task :core:spring-boot-test:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:spring-boot-autoconfigure:processTestFixturesResources NO-SOURCE
+> Task :core:spring-boot-test:processResources
+> Task :core:spring-boot-test:extractLegalResources
+> Task :module:spring-boot-actuator:processResources
+> Task :module:spring-boot-web-server:processResources
+> Task :module:spring-boot-actuator-autoconfigure:processResources
+> Task :module:spring-boot-health:processResources
+> Task :module:spring-boot-health:extractLegalResources
+> Task :module:spring-boot-jms:processResources
+> Task :module:spring-boot-persistence:processResources
+> Task :module:spring-boot-transaction:processResources
+> Task :module:spring-boot-jms:extractLegalResources
+> Task :module:spring-boot-jms:processTestResources NO-SOURCE
+> Task :module:spring-boot-persistence:extractLegalResources
+> Task :module:spring-boot-transaction:extractLegalResources
+> Task :configuration-metadata:spring-boot-configuration-processor:compileJava
+> Task :configuration-metadata:spring-boot-configuration-processor:processResources
+> Task :configuration-metadata:spring-boot-configuration-processor:classes
+> Task :configuration-metadata:spring-boot-configuration-processor:extractLegalResources
+> Task :configuration-metadata:spring-boot-configuration-processor:jar
+> Task :core:spring-boot:processResources
+> Task :core:spring-boot:extractLegalResources
+> Task :core:spring-boot:processTestFixturesResources NO-SOURCE
+> Task :test-support:spring-boot-test-support:compileJava
+> Task :test-support:spring-boot-test-support:processResources NO-SOURCE
+> Task :test-support:spring-boot-test-support:classes
+> Task :test-support:spring-boot-test-support:extractLegalResources
+> Task :test-support:spring-boot-test-support:jar
+> Task :core:spring-boot:compileKotlin
+
+> Task :core:spring-boot:compileJava
+Note: GraalVmProcessor: writing GraalVM metadata for 12 Java classes to `META-INF/native-image/log4j-generated/org.springframework.boot/spring-boot-log4j/reflect-config.json`.
+Note: PluginProcessor: writing plugin descriptor for 13 Log4j Plugins to `META-INF/org/apache/logging/log4j/core/config/plugins/Log4j2Plugins.dat`.
+
+> Task :core:spring-boot:classes
+> Task :core:spring-boot-test:compileKotlin NO-SOURCE
+> Task :core:spring-boot:jar
+> Task :core:spring-boot:compileTestFixturesKotlin NO-SOURCE
+> Task :core:spring-boot:compileTestFixturesJava
+> Task :core:spring-boot:testFixturesClasses
+> Task :core:spring-boot:testFixturesJar
+> Task :core:spring-boot-autoconfigure:compileJava
+> Task :core:spring-boot-autoconfigure:classes
+> Task :core:spring-boot-autoconfigure:jar
+> Task :module:spring-boot-persistence:compileJava
+> Task :module:spring-boot-persistence:classes
+> Task :module:spring-boot-persistence:jar
+> Task :core:spring-boot-test:compileJava
+> Task :core:spring-boot-test:classes
+> Task :core:spring-boot-test:jar
+> Task :module:spring-boot-transaction:compileJava
+> Task :module:spring-boot-transaction:classes
+> Task :core:spring-boot-autoconfigure:compileTestFixturesJava
+> Task :core:spring-boot-autoconfigure:testFixturesClasses
+> Task :module:spring-boot-transaction:jar
+> Task :core:spring-boot-autoconfigure:testFixturesJar
+> Task :module:spring-boot-web-server:compileJava
+> Task :module:spring-boot-actuator:compileJava
+> Task :module:spring-boot-actuator-autoconfigure:compileJava
+> Task :module:spring-boot-health:compileJava
+> Task :module:spring-boot-health:classes
+> Task :module:spring-boot-health:jar
+> Task :module:spring-boot-jms:compileJava
+> Task :module:spring-boot-jms:classes
+> Task :module:spring-boot-jms:compileTestJava
+> Task :module:spring-boot-jms:jar
+> Task :module:spring-boot-jms:testClasses
+> Task :module:spring-boot-jms:publicCallerClasspath
+
+[Incubating] Problems report is available at: file:///tmp/T09-scxxhge4/.build-parent-YRJxmg/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.6.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 5s
+62 actionable tasks: 62 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.1/userguide/configuration_cache_enabling.html
+warning: unknown enum constant Include.NON_EMPTY
+  reason: class file for com.fasterxml.jackson.annotation.JsonInclude$Include not found
+warning: unknown enum constant Include.NON_EMPTY
+warning: unknown enum constant Include.NON_EMPTY
+/home/filip/code/in-the-loop/verification/.state/attempts/20261129-214500-boot-t-public-t09-7f699c98/001-a58d88/work/verification/merged-pr-links/t01-t10/callers/T09/PublicCaller.java:110: error: reference to IllegalStateException is ambiguous
+                        throw new IllegalStateException("Invalid start schedule at " + ms + "ms");
+                                  ^
+  both class jakarta.jms.IllegalStateException in jakarta.jms and class java.lang.IllegalStateException in java.lang match
+1 error
+3 warnings
+Traceback (most recent call last):
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-214500-boot-t-public-t09-7f699c98/001-a58d88/work/verification/merged-pr-links/t01-t10/measure.py", line 105, in <module>
+    sys.exit(0 if measure(case, side, revision, Path(classpath), Path(out), Path(tree), gradle) else 1)
+                  ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-214500-boot-t-public-t09-7f699c98/001-a58d88/work/verification/merged-pr-links/t01-t10/measure.py", line 60, in measure
+    subprocess.run([java / "javac", "-proc:none", "-cp", cp, "-d", classes, HERE / "Evidence.java",
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    *sorted(source.glob("*.java"))], check=True)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '[PosixPath('/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem/bin/javac'), '-proc:none', '-cp', '/tmp/T09-scxxhge4/.build-parent-YRJxmg/tree/module/spring-boot-jms/build/libs/spring-boot-jms-4.2.0-SNAPSHOT.jar:/tmp/T09-scxxhge4/.build-parent-YRJxmg/tree/module/spring-boot-jms/build/classes/java/test:/tmp/T09-scxxhge4/.build-parent-YRJxmg/tree/module/spring-boot-jms/build/classes/java/main:/tmp/T09-scxxhge4/.build-parent-YRJxmg/tree/module/spring-boot-jms/build/resources/main:/tmp/T09-scxxhge4/.build-parent-YRJxmg/tree/test-support/spring-boot-test-support/build/libs/spring-boot-test-support-4.2.0-SNAPSHOT.jar:/tmp/T09-scxxhge4/.build-parent-YRJxmg/tree/module/spring-boot-transaction/build/libs/spring-boot-transaction-4.2.0-SNAPSHOT.jar:/tmp/T09-scxxhge4/.build-parent-YRJxmg/tree/core/spring-boot-autoconfigure/build/libs/spring-boot-autoconfigure-4.2.0-SNAPSHOT.jar:/tmp/T09-scxxhge4/.build-parent-YRJxmg/tree/core/spring-boot-autoconfigure/build/libs/spring-boot-autoconfigure-4.2.0-SNAPSHOT-test-fixtures.jar:/tmp/T09-scxxhge4/.build-parent-YRJxmg/tree/module/spring-boot-health/build/libs/spring-boot-health-4.2.0-SNAPSHOT.jar:/tmp/T09-scxxhge4/.build-parent-YRJxmg/tree/core/spring-boot-test/build/libs/spring-boot-test-4.2.0-SNAPSHOT.jar:/tmp/T09-scxxhge4/.build-parent-YRJxmg/tree/module/spring-boot-persistence/build/libs/spring-boot-persistence-4.2.0-SNAPSHOT.jar:/tmp/T09-scxxhge4/.build-parent-YRJxmg/tree/core/spring-boot/build/libs/spring-boot-4.2.0-SNAPSHOT.jar:/tmp/T09-scxxhge4/.build-parent-YRJxmg/tree/core/spring-boot/build/libs/spring-boot-4.2.0-SNAPSHOT-test-fixtures.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.messaginghub/pooled-jms/3.2.2/afcb86329c8c9c0cf6c83052427c27dc5e6d7ce2/pooled-jms-3.2.2.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/jakarta.jms/jakarta.jms-api/3.1.0/e194cf91a3f908e4846542849ac11a8e0b3c68ad/jakarta.jms-api-3.1.0.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.springframework/spring-jms/7.0.8/c606fac0b48a79d361d4f3f65a2a0e50e2a7b16/spring-jms-7.0.8.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/jakarta.transaction/jakarta.transaction-api/2.0.1/51a520e3fae406abb84e2e1148e6746ce3f80a1a/jakarta.transaction-api-2.0.1.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.springframework/spring-jdbc/7.0.8/f979da380cd01fd363510ca98a7f544d1959a914/spring-jdbc-7.0.8.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.junit.jupiter/junit-jupiter/6.0.3/da72f4bc0feccbca639b901ace26e3a62512ebec/junit-jupiter-6.0.3.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.mockito/mockito-junit-jupiter/5.23.0/e66b5f34ffea58bf4388aba58f66a209daeba4fd/mockito-junit-jupiter-5.23.0.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.junit.jupiter/junit-jupiter-engine/6.0.3/e26f7e17d06cfc85ba7643b5ad00c87d5f2084dd/junit-jupiter-engine-6.0.3.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.junit.jupiter/junit-jupiter-params/6.0.3/6cd3efadd171a3ddd70413868a9c3af988a45907/junit-jupiter-params-6.0.3.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.junit.jupiter/junit-jupiter-api/6.0.3/2e6cfb62db85350179f0408ed5270f7cdf8cefda/junit-jupiter-api-6.0.3.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.junit.platform/junit-platform-engine/6.0.3/101305612e7daa4ce978d3ba73fd02dd4a5f22d9/junit-platform-engine-6.0.3.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.junit.platform/junit-platform-commons/6.0.3/1093a7faa2ba47c28aa83f378d9a2083463bb20c/junit-platform-commons-6.0.3.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.junit.platform/junit-platform-launcher/6.0.3/4a721cdd640ebdaa4c6850f5eee0b0377cf698b0/junit-platform-launcher-6.0.3.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/ch.qos.logback/logback-classic/1.5.34/e598899bad5824511cd3019299254230468e1fa2/logback-classic-1.5.34.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.springframework/spring-context/7.0.8/6c58b590fd8d71afc36797cf6555e82500f1eb64/spring-context-7.0.8.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.springframework/spring-core-test/7.0.8/9a5d4b0eb4a5e1023b2fedecd8c75142a3694ba7/spring-core-test-7.0.8.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.springframework/spring-test/7.0.8/a69fb470b6fbf2960552150e4a37e6903dbd2f49/spring-test-7.0.8.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.springframework/spring-tx/7.0.8/96c66acfb3920457421a9cb3648a32e62f42f815/spring-tx-7.0.8.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.springframework/spring-aop/7.0.8/b73e58e9b7dbc4db6b4ebbe3336be0e901b0d261/spring-aop-7.0.8.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.springframework/spring-messaging/7.0.8/2379224f4c36aeaeceb706750138b8ca9d265916/spring-messaging-7.0.8.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.springframework/spring-beans/7.0.8/829cdf4c82a9409e0e10922b9e57e2ef12d5f04d/spring-beans-7.0.8.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.springframework/spring-expression/7.0.8/bb844eefd513820e356b575d7ea0f7084147af59/spring-expression-7.0.8.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.springframework/spring-core/7.0.8/25f5ebd179f92d7d12779e3761c96da4b0109ad/spring-core-7.0.8.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.apache.maven.resolver/maven-resolver-supplier/1.9.27/538c7d2d09a33c374c1fc7ab27fa00f461ce26c4/maven-resolver-supplier-1.9.27.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.apache.maven/maven-resolver-provider/3.9.13/ab689aca61aaf3a27b048691a23ca64ebe913aec/maven-resolver-provider-3.9.13.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.apache.maven/maven-model-builder/3.9.13/d4d3b2ce476a73f6ac6edc35f4f89be37d99f990/maven-model-builder-3.9.13.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.apache.maven.resolver/maven-resolver-impl/1.9.27/876fc89223d9572cade60a1b8158846724548d07/maven-resolver-impl-1.9.27.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.apache.maven.resolver/maven-resolver-connector-basic/1.9.27/219c1f8c3289b9382b1f86fc278430d3a22968c3/maven-resolver-connector-basic-1.9.27.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.apache.maven.resolver/maven-resolver-transport-file/1.9.27/89a2b09002672807c05b3b10afccbcb9cfcd8486/maven-resolver-transport-file-1.9.27.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.apache.maven.resolver/maven-resolver-transport-http/1.9.27/6931510aec55201631d9d904a7d4f8f81541a335/maven-resolver-transport-http-1.9.27.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.apache.maven.resolver/maven-resolver-spi/1.9.27/fb64e47acdc73f938b4d5b6464ef7a6351f983d5/maven-resolver-spi-1.9.27.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.apache.maven.resolver/maven-resolver-util/1.9.27/7ee4446af6aab27475765ec9c9dc1fb2b082af2b/maven-resolver-util-1.9.27.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.apache.maven.resolver/maven-resolver-api/1.9.27/2fe7e86e3c193121789470507cf4fadd5bd7ad59/maven-resolver-api-1.9.27.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/com.jayway.jsonpath/json-path/3.0.0/53913e54e804386c8e375e567410bb2c86666ad/json-path-3.0.0.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.assertj/assertj-core/3.27.7/2f4f64f054c9d618d4b1d89e7611559f5e2cfff7/assertj-core-3.27.7.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.awaitility/awaitility/4.3.0/f0c0bc1e404e500bab3f498b922eaedeae1c0207/awaitility-4.3.0.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.hamcrest/hamcrest-library/3.0/d42c7c6c28654a3d1eb654edaa82fd85c01ce417/hamcrest-library-3.0.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.hamcrest/hamcrest-core/3.0/254f69f4b0ca22198acfc19fcdd5f96140431c3e/hamcrest-core-3.0.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.mockito/mockito-core/5.23.0/a5cf3cf244300e4cd05f779827cf50d373a8460e/mockito-core-5.23.0.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.skyscreamer/jsonassert/1.5.3/aaa43e0823d2a0e106e8754d6a9c4ab24e05e9bc/jsonassert-1.5.3.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/jakarta.inject/jakarta.inject-api/2.0.1/4c28afe1991a941d7702fe1362c365f0a8641d1e/jakarta.inject-api-2.0.1.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/net.bytebuddy/byte-buddy/1.18.10/5b34812ced047973a6d42654d50c3b69124ce587/byte-buddy-1.18.10.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/net.bytebuddy/byte-buddy-agent/1.18.10/9426d28828bdcdf42666bb7a68c468279ea78f59/byte-buddy-agent-1.18.10.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/commons-codec/commons-codec/1.21.0/d95f998db5f89900fe895daf6cd2cddcb2f1d64b/commons-codec-1.21.0.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/commons-logging/commons-logging/1.3.6/63e78ca6cd446c0ad166d14f03ed99e7efb3896d/commons-logging-1.3.6.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.apache.commons/commons-pool2/2.13.1/cf7e8c0242d4c483c42c083b8188ab360ab60f9a/commons-pool2-2.13.1.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/com.google.code.gson/gson/2.13.2/48b8230771e573b54ce6e867a9001e75977fe78e/gson-2.13.2.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.hamcrest/hamcrest/3.0/8fd9b78a8e6a6510a078a9e30e9e86a6035cfaf7/hamcrest-3.0.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.apache.httpcomponents/httpclient/4.5.14/1194890e6f56ec29177673f2f12d0b8e627dec98/httpclient-4.5.14.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.apache.httpcomponents/httpcore/4.4.16/51cf043c87253c9f58b539c9f7e44c8894223850/httpcore-4.4.16.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/net.minidev/json-smart/2.6.0/5f858a43a325a8673da6869ab2bc787a1bcb2244/json-smart-2.6.0.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/io.micrometer/micrometer-observation/1.17.0/2037bdaeb5725bdddb2390cbf93be3c19f8b8b48/micrometer-observation-1.17.0.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/io.micrometer/micrometer-commons/1.17.0/2edbb561cdd2b2777fbcd83aa9f2204ebabf592b/micrometer-commons-1.17.0.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.jspecify/jspecify/1.0.0/7425a601c1c7ec76645a78d22b8c6a627edee507/jspecify-1.0.0.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/ch.qos.logback/logback-core/1.5.34/378692f76c337b3325c15bffb89e013dc1f897b4/logback-core-1.5.34.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.apache.maven.resolver/maven-resolver-named-locks/1.9.27/72c89ad87be374309a7308ee144949360ed482e8/maven-resolver-named-locks-1.9.27.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.slf4j/slf4j-api/2.0.18/78a9e7a37cd6360e0b818e86341b24123d28d4df/slf4j-api-2.0.18.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/com.vaadin.external.google/android-json/0.0.20131108.vaadin1/fa26d351fe62a6a17f5cda1287c1c6110dec413f/android-json-0.0.20131108.vaadin1.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.apache.maven/maven-model/3.9.13/26c1ad1d305ee6d3e3b0e81bb8124d3fb4c52030/maven-model-3.9.13.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.apache.maven/maven-repository-metadata/3.9.13/dcb8ae5f9954a9a798588a96aec1b94436f4cf73/maven-repository-metadata-3.9.13.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.apache.maven/maven-artifact/3.9.13/84700887f5cace819b2d5020b04f18317c57f812/maven-artifact-3.9.13.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.codehaus.plexus/plexus-utils/3.6.0/e8bc129728f22671a36fff3b604edcd39073a7b1/plexus-utils-3.6.0.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.codehaus.plexus/plexus-interpolation/1.29/5dd1b1fbaca263ad5baa169fbd8e804c789c9db5/plexus-interpolation-1.29.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.apache.maven/maven-builder-support/3.9.13/fda379b97d5acd4caa4ae2707032f74959993fc6/maven-builder-support-3.9.13.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/net.minidev/accessors-smart/2.6.0/2d96f1d9b6ab7f13261aa81b15703574185747a0/accessors-smart-2.6.0.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.ow2.asm/asm/9.9.1/2ceea6ab43bcae1979b2a6d85fc0ca429877e5ab/asm-9.9.1.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.objenesis/objenesis/3.3/1049c09f1de4331e8193e579448d0916d75b7631/objenesis-3.3.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/com.thoughtworks.qdox/qdox/2.2.0/39651eb3ce73d6e506490ea352e1e13eab6b55e8/qdox-2.2.0.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/com.google.errorprone/error_prone_annotations/2.41.0/4381275efdef6ddfae38f002c31e84cd001c97f0/error_prone_annotations-2.41.0.jar:/tmp/T09-scxxhge4/.gradle-home-T09/caches/modules-2/files-2.1/org.opentest4j/opentest4j/1.3.0/152ea56b3a72f655d4fd677fc0ef2596c3dd5e6e/opentest4j-1.3.0.jar', '-d', PosixPath('/tmp/T09-scxxhge4/caller'), PosixPath('/home/filip/code/in-the-loop/verification/.state/attempts/20261129-214500-boot-t-public-t09-7f699c98/001-a58d88/work/verification/merged-pr-links/t01-t10/Evidence.java'), PosixPath('/home/filip/code/in-the-loop/verification/.state/attempts/20261129-214500-boot-t-public-t09-7f699c98/001-a58d88/work/verification/merged-pr-links/t01-t10/callers/T09/PublicCaller.java')]' returned non-zero exit status 1.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :plugins:cycle-detection-plugin:compileJava
+> Task :plugins:cycle-detection-plugin:pluginDescriptors
+> Task :plugins:cycle-detection-plugin:processResources
+> Task :plugins:cycle-detection-plugin:classes
+> Task :plugins:cycle-detection-plugin:jar
+
+> Task :buildSrc:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :core:spring-boot:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:spring-boot-autoconfigure:processResources
+> Task :core:spring-boot:syncJavaTemplates
+> Task :core:spring-boot-autoconfigure-processor:compileJava
+> Task :core:spring-boot:processResources
+> Task :core:spring-boot:extractLegalResources
+> Task :core:spring-boot:processTestFixturesResources NO-SOURCE
+> Task :core:spring-boot-autoconfigure-processor:processResources
+> Task :core:spring-boot-autoconfigure-processor:classes
+> Task :core:spring-boot-autoconfigure-processor:extractLegalResources
+> Task :core:spring-boot-autoconfigure-processor:jar
+> Task :core:spring-boot-autoconfigure:extractLegalResources
+> Task :core:spring-boot-test:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:spring-boot-autoconfigure:processTestFixturesResources NO-SOURCE
+> Task :core:spring-boot-test:processResources
+> Task :core:spring-boot-test:extractLegalResources
+> Task :module:spring-boot-actuator:processResources
+> Task :module:spring-boot-web-server:processResources
+> Task :module:spring-boot-actuator-autoconfigure:processResources
+> Task :module:spring-boot-health:processResources
+> Task :module:spring-boot-health:extractLegalResources
+> Task :module:spring-boot-jms:processResources
+> Task :module:spring-boot-persistence:processResources
+> Task :module:spring-boot-transaction:processResources
+> Task :module:spring-boot-jms:extractLegalResources
+> Task :module:spring-boot-jms:processTestResources NO-SOURCE
+> Task :module:spring-boot-persistence:extractLegalResources
+> Task :module:spring-boot-transaction:extractLegalResources
+> Task :configuration-metadata:spring-boot-configuration-processor:compileJava
+> Task :configuration-metadata:spring-boot-configuration-processor:processResources
+> Task :configuration-metadata:spring-boot-configuration-processor:classes
+> Task :configuration-metadata:spring-boot-configuration-processor:extractLegalResources
+> Task :configuration-metadata:spring-boot-configuration-processor:jar
+> Task :test-support:spring-boot-test-support:compileJava
+> Task :test-support:spring-boot-test-support:processResources NO-SOURCE
+> Task :test-support:spring-boot-test-support:classes
+> Task :test-support:spring-boot-test-support:extractLegalResources
+> Task :test-support:spring-boot-test-support:jar
+> Task :core:spring-boot:compileKotlin
+
+> Task :core:spring-boot:compileJava
+Note: GraalVmProcessor: writing GraalVM metadata for 12 Java classes to `META-INF/native-image/log4j-generated/org.springframework.boot/spring-boot-log4j/reflect-config.json`.
+Note: PluginProcessor: writing plugin descriptor for 13 Log4j Plugins to `META-INF/org/apache/logging/log4j/core/config/plugins/Log4j2Plugins.dat`.
+
+> Task :core:spring-boot:classes
+> Task :core:spring-boot-test:compileKotlin NO-SOURCE
+> Task :core:spring-boot:jar
+> Task :core:spring-boot:compileTestFixturesKotlin NO-SOURCE
+> Task :core:spring-boot:compileTestFixturesJava
+> Task :core:spring-boot:testFixturesClasses
+> Task :core:spring-boot:testFixturesJar
+> Task :core:spring-boot-test:compileJava
+> Task :core:spring-boot-test:classes
+> Task :core:spring-boot-test:jar
+> Task :core:spring-boot-autoconfigure:compileJava
+> Task :core:spring-boot-autoconfigure:classes
+> Task :core:spring-boot-autoconfigure:jar
+> Task :core:spring-boot-autoconfigure:compileTestFixturesJava
+> Task :core:spring-boot-autoconfigure:testFixturesClasses
+> Task :core:spring-boot-autoconfigure:testFixturesJar
+> Task :module:spring-boot-persistence:compileJava
+> Task :module:spring-boot-persistence:classes
+> Task :module:spring-boot-persistence:jar
+> Task :module:spring-boot-transaction:compileJava
+> Task :module:spring-boot-transaction:classes
+> Task :module:spring-boot-transaction:jar
+> Task :module:spring-boot-web-server:compileJava
+> Task :module:spring-boot-actuator:compileJava
+> Task :module:spring-boot-actuator-autoconfigure:compileJava
+> Task :module:spring-boot-health:compileJava
+> Task :module:spring-boot-health:classes
+> Task :module:spring-boot-health:jar
+> Task :module:spring-boot-jms:compileJava
+> Task :module:spring-boot-jms:classes
+> Task :module:spring-boot-jms:compileTestJava
+> Task :module:spring-boot-jms:jar
+> Task :module:spring-boot-jms:testClasses
+> Task :module:spring-boot-jms:publicCallerClasspath
+
+[Incubating] Problems report is available at: file:///tmp/T09-scxxhge4/.build-fix-OICRiL/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.6.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 7s
+62 actionable tasks: 62 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.1/userguide/configuration_cache_enabling.html
+Traceback (most recent call last):
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-214500-boot-t-public-t09-7f699c98/001-a58d88/work/verification/merged-pr-links/t01-t10/measure.py", line 105, in <module>
+    sys.exit(0 if measure(case, side, revision, Path(classpath), Path(out), Path(tree), gradle) else 1)
+                  ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-214500-boot-t-public-t09-7f699c98/001-a58d88/work/verification/merged-pr-links/t01-t10/measure.py", line 63, in measure
+    raise ValueError("original parent caller unavailable")
+ValueError: original parent caller unavailable
+Unfinished measurements at parent, fix
