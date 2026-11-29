@@ -1,6 +1,7 @@
 # make_request.py [GRADLE-BY-CASE-JSON [GRADLE-TOOLS-JSON [GRADLE-TREE-BY-CASE-JSON]]] : writes request.json beside it (run from the repository root). The request is the record; this only keeps its ten rows alike.
 # T10's task was then replaced with `setup.py add --case T10 --replace` (its steps set CASE_LEAVE_OUT), and T08's the same way (its steps set
-# CASE_INIT_IN_HOME, then CASE_BUILDSRC_CHECKS_OFF too); the request keeps why, under each task's `missing`: a request written again
+# CASE_INIT_IN_HOME, then CASE_BUILDSRC_CHECKS_OFF too, and the task has its own operation.repositories, Maven Central first and the
+# S mirror last, whose json-smart index hid the versions Gradle 7's range needs); the request keeps why, under each task's `missing`: a request written again
 # from here must have both done again.
 import json, sys
 F = "verification/setups/spring-boot-t01-t10"

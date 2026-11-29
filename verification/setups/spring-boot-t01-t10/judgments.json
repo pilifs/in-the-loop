@@ -146,5 +146,14 @@
     "rely": "may-not",
     "supersedes": 14,
     "at": "2026-11-29T20:41:48+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md (Claude Opus 5.5)",
+    "what": "T08's landed-tests task is replaced a third time (setup.py add --replace). Its steps are unchanged (CASE_INIT_IN_HOME and CASE_BUILDSRC_CHECKS_OFF), and the task now carries its own operation.repositories: Maven Central, plugins.gradle.org, repo.spring.io milestone and snapshot, and the S cache's full mirror on this machine last, where the batch's resolveFrom puts it first. New operation 3060f30da933, job 20261129-063000-spring-boot-t01-t10-t08-landed-tests-c29ed767. The other nine cases keep the batch's order. J8 stays until T08 is ready.",
+    "why": "J19's route works. Readiness 87f8abf9ac95 (resolution 20261129-204833-resolve-87f8abf9ac95-t08-spring-boot-349, on 81a0fcbf09, which holds the script) skipped buildSrc's tests as intended and built spring-boot-test. It was then withheld at the consumer stage (undiagnosed), at the fix and at the parent alike, in the fetch run as well as offline: spring-boot-autoconfigure's compileClasspath found no version matching net.minidev:json-smart:[1.3.3,2.4.8], required by com.nimbusds:oauth2-oidc-sdk 9.43.1, and was offered 2.6.1 and 2.6.0 alone. The door answers a module's maven-metadata.xml from the first source that holds one and merges none, and the S mirror's index lists only the two versions the S batch used. With Central first, the version index is Central's, as in the upstream build. This costs outside fetches (that resolution already asked outside for 1,222 files, 358 MB, over the warning limit; Central is a listed source, and checksums still decide). It touches no other case's operation. The door's first-index-wins rule is a gap for the library's owner, not changed here.",
+    "case": "T08",
+    "rely": "may-not",
+    "supersedes": 19,
+    "at": "2026-11-29T21:12:42+00:00"
   }
 ]

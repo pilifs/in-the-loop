@@ -981,7 +981,8 @@
             },
             "wrapper": "the Gradle each pin's wrapper names",
             "initScript": "the view's init script laid in the step's Gradle home (init.d/), not named with -I: Gradle 7.6.1 does not hand a -I script to buildSrc, whose io.spring.javaformat plugin then never asks the door",
-            "buildSrcChecks": "buildSrc's Test, Checkstyle and checkFormat tasks disabled by an init script in the step's Gradle home (init.d/), not named with -x :buildSrc:...: Gradle 7.6.1 refuses that path, buildSrc not being a project of the root build before Gradle 8"
+            "buildSrcChecks": "buildSrc's Test, Checkstyle and checkFormat tasks disabled by an init script in the step's Gradle home (init.d/), not named with -x :buildSrc:...: Gradle 7.6.1 refuses that path, buildSrc not being a project of the root build before Gradle 8",
+            "repositories": "Maven Central first and the S cache's full mirror last, for this case alone: the door answers a module's maven-metadata.xml from the first source that holds one, and the mirror's lists only the versions the S batch used (net.minidev:json-smart 2.6.0 and 2.6.1), so Gradle 7's range [1.3.3,2.4.8] from com.nimbusds:oauth2-oidc-sdk 9.43.1 matched nothing"
           },
           "consumer": {
             "stopOnFailure": false,
@@ -1020,7 +1021,16 @@
             ],
             "expected": "fix and parent build and run their landed tests with no network on the prepared inputs; the landed tests laid over the parent fail or do not compile"
           },
-          "missing": "readiness 4b611c8a93a4 (T08 on Gradle 7.6.1, the view's init script in the Gradle home's init.d) reached buildSrc through the door, which served io.spring.javaformat 0.0.38, and was then withheld at the consumer stage (undiagnosed): Gradle 7.6.1 refused the command itself, 'Cannot locate excluded tasks that match :buildSrc:test as project buildSrc not found in root project spring-boot-build', at the fix and at the parent alike (resolution 20261129-202654-resolve-4b611c8a93a4-t08-spring-boot-349). Before Gradle 8, buildSrc is not a project the root build's -x can name. The task now gives no -x :buildSrc:... and disables buildSrc's Test, Checkstyle and checkFormat tasks by an init script in the same init.d (CASE_BUILDSRC_CHECKS_OFF), which is what the -x flags do on Gradle 8 and later.",
+          "operation": {
+            "repositories": [
+              "https://repo.maven.apache.org/maven2/",
+              "https://plugins.gradle.org/m2/",
+              "https://repo.spring.io/milestone/",
+              "https://repo.spring.io/snapshot/",
+              "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/"
+            ]
+          },
+          "missing": "readiness 87f8abf9ac95 (T08 on Gradle 7.6.1, buildSrc's checks disabled by an init.d script) got past buildSrc, whose tests were skipped as intended, and built spring-boot-test, and was then withheld at the consumer stage (undiagnosed) at the fix and at the parent alike (resolution 20261129-204833-resolve-87f8abf9ac95-t08-spring-boot-349, on 81a0fcbf09): ':spring-boot-project:spring-boot-autoconfigure:compileClasspath' could not find any version that matches net.minidev:json-smart:[1.3.3,2.4.8] (required by com.nimbusds:oauth2-oidc-sdk 9.43.1); the versions offered were 2.6.1 and 2.6.0 alone. The door answered net/minidev/json-smart/maven-metadata.xml from the first source in resolveFrom holding one, the S cache's full mirror on this machine, which lists only those two. The task now asks Maven Central first and that mirror last (its own operation.repositories), so a version index comes from Central; its steps are unchanged.",
           "askedBy": "the setup agent of llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md (Claude Opus 5.5)"
         }
       ]
