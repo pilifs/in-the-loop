@@ -56,5 +56,21 @@
     "case": "T08",
     "rely": "may-not",
     "at": "2026-11-29T14:40:22+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "T10's landed-tests task is replaced (setup.py add --replace) by one whose steps leave out, through CASE_LEAVE_OUT in case_task.sh, build-plugin:spring-boot-maven-plugin's landed ImageTests and the Gradle plugin's PackagingDocumentationTests. What runs at the fix and the parent is BuildRequestTests, LifecycleTests and PhaseTests of buildpack-platform and BootBuildImageTests of the Gradle plugin, with both projects' jars built.",
+    "why": "Readiness 0c086776ae79 was withheld at the consumer stage as no-progress, which is not a fetch problem: the maven-plugin's generateHelpMojo, needed only to test that project, runs an embedded Maven that asks Central for maven-plugin-plugin:3.6.1 and never reads the door's m2/; and PackagingDocumentationTests start Gradle TestKit, which fails offline (UnknownHostException; 56 of 56 at the fix, 54 of 54 at the parent), the same reason *IntegrationTests are left out. The other four classes passed at both pins in that same run (51/50, 36/34, 12/11, 44/40 tests). The brief's T10 claims rest on the Gradle plugin's CacheSpec and buildpack-platform's Cache, BuildRequest and Lifecycle; the Maven CacheInfo is only cited as a source. A domain agent may not rely on the maven-plugin having been built or on the documentation samples having run.",
+    "case": "T10",
+    "rely": "may-not",
+    "at": "2026-11-29T15:17:46+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "T03's readiness (2a9c3460984b, tests-run) stands, though its landed-tests job failed at the transplant step: the landed JdbcSessionAutoConfigurationTests (16 tests at the fix, 15 at the parent) all pass when the fix's test file is laid over the parent's code.",
+    "why": "The readiness is what setup owes: both pins build module:spring-boot-session and run the landed class offline on the prepared inputs, and the receipt shows it. The transplant step is the setup's own check (J4) that a landed test tells the two revisions apart; for T03 it does not, so the one test the merge added there passes on the old code too. A domain agent may not rely on the landed JDBC test as a regression for #49883: the brief's own claims observe the provider lookup in the WAR branch, which that test does not reach on its own.",
+    "case": "T03",
+    "rely": "may-not",
+    "at": "2026-11-29T15:17:47+00:00"
   }
 ]
