@@ -16509,96 +16509,96 @@
     },
     {
       "change_id": "kytllzrnlwzlsylkqxqyqntovlzwrvpo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "44fbe733ef18e1f6f2bfcb47b604fecd5af8da07",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
       "log_sha256": "d746a2a7852403252ac58e999bb69a159caa3188bca374be1d9d6f51d672054d"
     },
     {
       "change_id": "ukkxpuntkzzqnvkvzmsskyrkzvoypumq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "269449381e1b2db82298b237be9184abc60b2c59",
+      "immutable": true,
       "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "d1e8dca0a8a5e3aae38fa453ad6d5a2a8e0a50faa1c47fe6437072779eeba594"
     },
     {
       "change_id": "ooxmnsmrspzypqnsypnpstqpnqvoqxmm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "30ec11fd18c51d2a7d53704d4754154c938db036",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261129-011558-resolve-48822672963f-build-and-read-the: failed: 1 failed step(s) in 0.2s, peak 19.1 MiB (estimated 30m00s, 6.0 GiB) Collected by the watcher of the in-the-loop-door-online-follow-up run, which keeps the queue while the run is under way.",
       "log_sha256": "d1e8dca0a8a5e3aae38fa453ad6d5a2a8e0a50faa1c47fe6437072779eeba594"
     },
     {
       "change_id": "xvotwolyosulrnzsnnlmktrmqvymwrlm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9b4313c83a2c298748a6e51432bf483797c31831",
+      "immutable": true,
       "summary": "Record the watcher's answers to the door-online run's cycles",
       "body": "The watcher's decision record for in-the-loop-door-online-follow-up: its continue after cycle 1, with the forecast approved under the user's delegation.",
       "log_sha256": "d1e8dca0a8a5e3aae38fa453ad6d5a2a8e0a50faa1c47fe6437072779eeba594"
     },
     {
       "change_id": "qvomlollltqnzvqnxutspxwvyxvtnvzu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "82acb958688778a095eda76cf20b53d2650af580",
+      "immutable": true,
       "summary": "Write the door-online run's two requests and its forecast, for the watcher to approve before any request leaves the machine",
       "body": "Step 1 of llm-dlc/loops/in-the-loop-door-online-follow-up.md. Case 1 is S48's Maven plugin closure through the door from Maven Central: gate 2's operation with the S cache's full mirror first, then https://repo.maven.apache.org/maven2/, and the pinned Maven distribution at Central's own address (verification/merged-pr-links/s01-s50/door-online/s48-central.json, plus s48-central-again.json, the same closure under another key, for the pool). Case 2 is S16's released inputs with 2.0.0.M4 from https://repo.spring.io/milestone/ added before M3 and M2 (verification/setups/s16-online/request.json and its manifest). Nothing is submitted. The run's results page (llm-dlc/loops/in-the-loop-door-online-follow-up-results.md) has the forecast, the stop rules, the commands, and a line for the watcher's approval, which the next cycle reads before it submits anything.\n\nThe forecast is also data (forecast.json), and check.py holds a receipt or a released-input output to it and names each stop rule that holds. Case 1 forecast: 240 files, 10,772,864 bytes, with their .sha1 (480 requests), 42 absent paths and the distribution: 523 requests to repo.maven.apache.org, no warning. None of the 240 is in the mirror, checked file by file. Run on gate 2's own receipt and bundle, rewritten as if from Central, check.py gives exactly that, and each of the 240 has the copy's SHA-1. With a stray host, 1,125 requests, a refusal and a warnings line put in, it reports all four. Three things in the brief do not match the code, and the page says why for each. Central may hold some of the 42 paths the stand-in lacked, so the count can rise. The second resolution asks Central again for each absent path, because the pool keeps files and not answers. S16's landing (2017-07-03) came before M3 (2017-07-26), not after, so M4 is likely to differ as well.\n\nOne product change, so case 2 can be held to the brief's stop rule ('a file comes with no checksum beside it'). jobs/setup.py's released-input job now holds each fetched file to the .sha1 beside it, as a door holds what it stages. A file with none is unverifiable and never read. One that does not match is digest-mismatch, which blocks the lock as a failed signature does. Files on this machine are checked against a .sha1 beside them where there is one, and each file's verifiedBy says which. The lock schema and jobs/README.md are updated, and a new tool-tier test serves a release on loopback to show each finding and the exact requests (file, .sha1, the JAR's .asc). Case 2's forecast is therefore 20 requests, where the brief allowed 24. Tests: test_costs.py run --changed, 69 of 69 passed; test_setup.WhatThePinJobFinds 11 of 11.",
       "log_sha256": "d1e8dca0a8a5e3aae38fa453ad6d5a2a8e0a50faa1c47fe6437072779eeba594"
     },
     {
       "change_id": "uunknprsnkqovwzvkyzmsmnupoksszml",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "313a3cc782988f4c313062fa44dda897a1527aae",
+      "immutable": true,
       "summary": "Approve the door-online run's forecast, under the user's delegation",
       "body": "The watcher checked the forecast of the door's first use against a real repository (qvomloll) against the brief's step 1, which the user delegated to it on 2026-11-28. Each host and address is the brief's and in fetch_allow: case 1 asks repo.maven.apache.org only, case 2 repo.spring.io only, all of S16's paths under /milestone/. The counts are within the brief's forecast: 523 requests and 241 files for case 1, 20 requests for case 2. The second resolution's 42 not-found re-asks are explained from the code and approved with their stop at 84. The stop rules are on the page. Case 1 is admitted, then case 1 again and case 2 once its check names no stop. Nothing beyond the brief is admitted.",
       "log_sha256": "d1e8dca0a8a5e3aae38fa453ad6d5a2a8e0a50faa1c47fe6437072779eeba594"
     },
     {
       "change_id": "rrwutsmynvwqmnopwosmxlzmpmlltyzx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d1302fa499bb687196a3d951059a451ecfb64905",
+      "immutable": true,
       "summary": "Submit case 1 of the door-online run: S48's Maven plugin closure, resolved through the door from this machine's mirror and then Maven Central (verification pending)",
       "body": "The watcher approved the forecast under the user's delegation (the results page, 2026-11-29 01:25 UTC). This submits case 1's consumer, job 20261129-011510-read-s48-s-upstream-maven-plugin-wars-on. It waits with --needs-readiness on verification/merged-pr-links/s01-s50/door-online/s48-central.json (key 48822672963f...). The keeper admits the operation's resolution on the machine's own runner, and that runner authorises only the sources in fetch_allow. The forecast is 523 requests to repo.maven.apache.org: 240 files and the pinned Maven distribution, and 42 paths Central does not have. The consumer reads the four WARs on the bundle with no network and compares its readbacks with the committed ones. check.py case1 holds the receipt to the forecast and to the brief's stop rules. Case 1 again and case 2 are submitted only once check.py names no stop.",
       "log_sha256": "d1e8dca0a8a5e3aae38fa453ad6d5a2a8e0a50faa1c47fe6437072779eeba594"
     },
     {
       "change_id": "svzqkoyxvkqzyvtozwmtkursrpmrokqn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "28aebbdb54e3188ab8d3d8f79e3d91c024e255a2",
+      "immutable": true,
       "summary": "Commit a readiness request's operation with the resolution job that admits it, so that the job finds what it resolves",
       "body": "The first real resolution of the door-online run (job 20261129-011558-resolve-48822672963f-build-and-read-the) failed in 0.2 s with FileNotFoundError on its own operation, before it reached the fetcher. No request left the machine: the fetch queue was last written on 2026-11-28, for loopback. The consumer and its operation are committed on the run's line. pipeline.py resolve, run by the watcher's keeper in the default checkout, wrote the operation there from the asking job's commit, as designed. But the keeper's admission commit took only verification/jobs, so the resolution job ran on a tree with no operation. Now resolve --json names each row's operation file, queue_keeping.admit commits it with the job, and the printed form says to commit both.",
       "log_sha256": "d1e8dca0a8a5e3aae38fa453ad6d5a2a8e0a50faa1c47fe6437072779eeba594"
     },
     {
       "change_id": "xmmqlvpnknvvqztrrvmwxmpxtnrzsvtn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f1f4144ebc9e81344bc62cdd2bacfa90e19a315b",
+      "immutable": true,
       "summary": "Merge the single-agent run in-the-loop-door-online-follow-up into the line",
       "body": "The single-agent run in-the-loop-door-online-follow-up (session faa70e82-49e6-4950-bacf-afb041c47c7a) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "221ad89edf90e42763cf93f1de24d4de184fab3f4b06c43f562fa5be9716c8ed"
     },
     {
       "change_id": "szovwwxwvmxqkksksxtxwotrmopnvnmw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "02c6ef88255368ca9bf39d70ad6af395ff401c04",
+      "immutable": true,
       "summary": "Admit case 1's resolution again, now that its operation goes with it (verification pending)",
       "body": "The door-online run's case 1 (S48's Maven plugin closure from this machine's mirror, then Maven Central) failed its first resolution in 0.2 s before any request left the machine: the admitting commit lacked the operation file. The run fixed the admission (svzqkoyx, landed in xmmqlvpn) and asked the watcher to admit it again. This is within the forecast the watcher approved under the user's delegation (523 requests to repo.maven.apache.org, stop above 1,046), and it is no retry against a repository, since none was asked. Job: 20261129-014547-resolve-48822672963f-build-and-read-the.",
       "log_sha256": "221ad89edf90e42763cf93f1de24d4de184fab3f4b06c43f562fa5be9716c8ed"
     },
     {
       "change_id": "qklroqulkoytxxttnouonqpurunumolt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b0d5f70e1c94d6e9d8377df6e4613d49bc61adc1",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261129-014547-resolve-48822672963f-build-and-read-the: passed: 1 passed step(s) in 12m12s, peak 6.7 GiB (estimated 30m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-door-online-follow-up run, which keeps the queue while the run is under way.",
       "log_sha256": "221ad89edf90e42763cf93f1de24d4de184fab3f4b06c43f562fa5be9716c8ed"
     },
     {
       "change_id": "wvkpqwwrvlmmkqktoxprpupvtyvlkxqq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e16df8a80c7f86db44817652502d80f243c86432",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261129-011510-read-s48-s-upstream-maven-plugin-wars-on: failed: 1 failed, 2 skipped step(s) in 0.2s, peak 37.5 MiB (estimated 30m00s, 6.0 GiB); not fulfilled: required output verification/merged-pr-links/s01-s50/door-online/readbacks/parent.json is not there (never-reached) (and 1 more) Collected by the watcher of the in-the-loop-door-online-follow-up run, which keeps the queue while the run is under way.",
       "log_sha256": "221ad89edf90e42763cf93f1de24d4de184fab3f4b06c43f562fa5be9716c8ed"
