@@ -7,9 +7,9 @@ The entries follow the submitted PRs. Each written row records an authoring-time
 | spring-projects/spring-boot#49285 | written | Read both pinned converters and their ordered bold/red assertions. The old Log4j2 lookup consumes one string, while old Logback consumes the first parsed option. The landed Logback array call bypasses the existing one-element override. Layout reversal, resets and subclass dispatch remain runtime predictions. |
 | spring-projects/spring-boot#50891 | written | Compared both settings implementations, the builder factory contract and the one-hour regression. Only the merge maps a bound timeout before applying the factory. Actual Binder readback and the custom factory override remain open. |
 | spring-projects/spring-boot#49883 | written | Checked the three provider factory methods and the 4 s versus 1 min store fixtures. Each default gained the same type-based back-off. Direct unique lookup and reactive readback remain open. |
-| spring-projects/spring-boot#51656 | not yet | Awaiting research and section. |
-| spring-projects/spring-boot#51505 | not yet | Awaiting research and section. |
-| spring-projects/spring-boot#50194 | not yet | Awaiting research and section. |
+| spring-projects/spring-boot#51656 | written | Read the scoped SDK test, Boot’s 1.8.0-M1 dependency declaration, the builder at that tag and the two sides of tracing #1548. The managed builder lacks the later stored-baggage merge. The reversed start order, user-selected attributes and incoming SERVER span readback remain open. |
+| spring-projects/spring-boot#51505 | written | Read Runner, archive Context, SbomCommand and the help fixtures. Unknown commands print help. The new reader copies the literal manifest entry and opens destination files without checking archive identity. Public archive readback and self-destination behavior remain unexecuted. |
+| spring-projects/spring-boot#50194 | written | Checked non-null and null source fixtures, JUnit stack detection and the private-to-public temp helper. Only the root path addition shipped. File/Path identity, actual child creation and dispatch on an old-compiled subclass remain to be observed. |
 | spring-projects/spring-boot#50119 | not yet | Awaiting research and section. |
 | spring-projects/spring-boot#34958 | not yet | Awaiting research and section. |
 | spring-projects/spring-boot#50957 | not yet | Awaiting research and section. |
