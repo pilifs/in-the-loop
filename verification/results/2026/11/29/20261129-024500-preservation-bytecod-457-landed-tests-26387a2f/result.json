@@ -1,0 +1,558 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261129-024500-preservation-bytecod-457-landed-tests-26387a2f",
+  "title": "457: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 5m02s, peak 4.7 GiB (estimated 45m00s, 8.0 GiB); 2 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/11/29/20261129-024500-preservation-bytecod-457-landed-tests-26387a2f.json",
+    "sha256": "2df98d415811665322f8b4f7d4b362b19938e4bd0595a9771e7bcf7582a437a6",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261129-024500-preservation-bytecod-457-landed-tests-26387a2f",
+      "title": "457: landed-tests on the prepared inputs",
+      "description": "A task of the setup preservation-bytecode (request verification/setups/preservation-bytecode/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/c6e240858b70587d91268134d64cb50c0301f0fc9aae540ec1fcd609cc1adbf1.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "preservation-bytecode"
+        ]
+      },
+      "expected": "each side runs with no network on the prepared inputs: the fix's landed tests pass at the fix, and on the parent the failures are those the task names",
+      "case": "457",
+      "batch": {
+        "id": "preservation-bytecode",
+        "row": "457-landed-tests",
+        "work": "26387a2f42d1a3ad8e5feb3dd797acc766b3efafb87dc07fc87b6218388f0de7"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/in-the-loop-preservation-and-unexamined-bytecode-brief.md, following the /run-setup skill's steps",
+        "at": "2026-11-29T02:45:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "c6e240858b70587d91268134d64cb50c0301f0fc9aae540ec1fcd609cc1adbf1"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "8G",
+        "duration": "45m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "mkdir -p verification/setups/preservation-bytecode/out/457/landed-tests && export ITL_READINESS_OUT=\"$PWD/verification/setups/preservation-bytecode/out/457/landed-tests\" && CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=f96403da2a821f9b8281161847e32a1c4e35e470 CASE_PARENT=eb9928f993fc650ba92a833ecfd28194c28afd3e bash verification/setups/preservation-bytecode/case_task.sh 457 fix \"$ITL_READINESS_OUT\"",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "reports": [
+                "verification/setups/preservation-bytecode/out/457/landed-tests/reports/fix/**/TEST-*.xml"
+              ],
+              "min": 10
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "mkdir -p verification/setups/preservation-bytecode/out/457/landed-tests && export ITL_READINESS_OUT=\"$PWD/verification/setups/preservation-bytecode/out/457/landed-tests\" && CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=f96403da2a821f9b8281161847e32a1c4e35e470 CASE_PARENT=eb9928f993fc650ba92a833ecfd28194c28afd3e bash verification/setups/preservation-bytecode/case_task.sh 457 parent \"$ITL_READINESS_OUT\"",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "reports": [
+                "verification/setups/preservation-bytecode/out/457/landed-tests/reports/parent/**/TEST-*.xml"
+              ],
+              "min": 10,
+              "failing": [
+                "mySQLMaxValueIncrementerWithCommitFailure()"
+              ]
+            }
+          }
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/preservation-bytecode/out/457/landed-tests/tests-fix.json",
+        "verification/setups/preservation-bytecode/out/457/landed-tests/tests-parent.json"
+      ],
+      "supersedes": "20261129-024500-preservation-bytecod-457-landed-tests-23f34c25"
+    }
+  },
+  "sourceCommit": "781edeec2d5c8ab59fdbb9683dd55d795a164b88",
+  "startedAt": "2026-11-29T03:24:54+00:00",
+  "finishedAt": "2026-11-29T03:30:17+00:00",
+  "wallSeconds": 323.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3448963,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 12884901888,
+    "timeoutSeconds": 10800.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 8589934592,
+    "durationSeconds": 2700.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 5033541632,
+    "wallSeconds": 302.3,
+    "cpuSeconds": 726.9,
+    "memoryOfEstimate": 0.59,
+    "durationOfEstimate": 0.11
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "mkdir -p verification/setups/preservation-bytecode/out/457/landed-tests && export ITL_READINESS_OUT=\"$PWD/verification/setups/preservation-bytecode/out/457/landed-tests\" && CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=f96403da2a821f9b8281161847e32a1c4e35e470 CASE_PARENT=eb9928f993fc650ba92a833ecfd28194c28afd3e bash verification/setups/preservation-bytecode/case_task.sh 457 fix \"$ITL_READINESS_OUT\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 10800.0,
+      "cancelled": false,
+      "wallSeconds": 157.802,
+      "cpuSeconds": 383.455,
+      "cpuThrottledSeconds": 52.476,
+      "peakMemoryBytes": 5033541632,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 117,
+        "bytes": 5318,
+        "sha256": "269a90b2247391f39e2bc705529f7a54665eaa8b3b6ab6fc3825eca2ed5da960",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :spring-aop:classes",
+        "> Task :spring-aop:jar",
+        "> Task :spring-beans:compileTestFixturesKotlin",
+        "> Task :spring-beans:compileTestFixturesJava",
+        "> Task :spring-beans:testFixturesClasses",
+        "> Task :spring-beans:testFixturesJar",
+        "> Task :spring-context:compileKotlin",
+        "> Task :spring-context:compileJava",
+        "> Task :spring-context:classes",
+        "> Task :spring-context:jar",
+        "> Task :spring-tx:compileKotlin",
+        "> Task :spring-tx:compileJava",
+        "> Task :spring-tx:classes",
+        "> Task :spring-tx:jar",
+        "> Task :spring-jdbc:compileKotlin",
+        "> Task :spring-jdbc:compileJava",
+        "> Task :spring-jdbc:classes",
+        "> Task :spring-jdbc:jar",
+        "> Task :spring-jdbc:compileTestFixturesKotlin NO-SOURCE",
+        "> Task :spring-jdbc:compileTestFixturesJava NO-SOURCE",
+        "> Task :spring-jdbc:testFixturesClasses UP-TO-DATE",
+        "> Task :spring-jdbc:testFixturesJar",
+        "> Task :spring-jdbc:compileTestKotlin",
+        "> Task :spring-jdbc:compileTestJava",
+        "> Task :spring-jdbc:testClasses",
+        "> Task :spring-jdbc:test",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-457-landed-tests-26387a2f/001-f5d000/work/verification/setups/preservation-bytecode/out/457/landed-tests/.build-fix-SZ7uye/tree/build/reports/problems/p",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.8.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 2m 35s",
+        "51 actionable tasks: 51 executed",
+        "Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.0/userguide/configuration_cache_enabling.html",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"457\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"reports\": 1, \"revision\": \"f96403da2a821f9b8281161847e32a1c4e35e470\", \"skipped\": 0, \"step\": \"fix\", \"tests\": 12}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.springframework.jdbc.support.incrementer.DataFieldMaxValueIncrementerTests"
+          ],
+          "executed": 12,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 10
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "mkdir -p verification/setups/preservation-bytecode/out/457/landed-tests && export ITL_READINESS_OUT=\"$PWD/verification/setups/preservation-bytecode/out/457/landed-tests\" && CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=f96403da2a821f9b8281161847e32a1c4e35e470 CASE_PARENT=eb9928f993fc650ba92a833ecfd28194c28afd3e bash verification/setups/preservation-bytecode/case_task.sh 457 parent \"$ITL_READINESS_OUT\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 10800.0,
+      "cancelled": false,
+      "wallSeconds": 144.505,
+      "cpuSeconds": 343.494,
+      "cpuThrottledSeconds": 43.332,
+      "peakMemoryBytes": 4289114112,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 131,
+        "bytes": 6109,
+        "sha256": "84a78688a85a3888b16a6144c84627803de4cb1cd250951e5c479157c18fdcc2",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :spring-tx:jar",
+        "> Task :spring-jdbc:compileKotlin",
+        "> Task :spring-jdbc:compileJava",
+        "> Task :spring-jdbc:classes",
+        "> Task :spring-jdbc:jar",
+        "> Task :spring-jdbc:compileTestFixturesKotlin NO-SOURCE",
+        "> Task :spring-jdbc:compileTestFixturesJava NO-SOURCE",
+        "> Task :spring-jdbc:testFixturesClasses UP-TO-DATE",
+        "> Task :spring-jdbc:testFixturesJar",
+        "> Task :spring-jdbc:compileTestKotlin",
+        "> Task :spring-jdbc:compileTestJava",
+        "> Task :spring-jdbc:testClasses",
+        "",
+        "> Task :spring-jdbc:test",
+        "",
+        "DataFieldMaxValueIncrementerTests > mySQLMaxValueIncrementerWithCommitFailure() FAILED",
+        "    org.opentest4j.AssertionFailedError at DataFieldMaxValueIncrementerTests.java:258",
+        "",
+        "12 tests completed, 1 failed",
+        "",
+        "> Task :spring-jdbc:test FAILED",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-457-landed-tests-26387a2f/001-f5d000/work/verification/setups/preservation-bytecode/out/457/landed-tests/.build-parent-aiKDRP/tree/build/reports/problem",
+        "",
+        "FAILURE: Build failed with an exception.",
+        "",
+        "* What went wrong:",
+        "Execution failed for task ':spring-jdbc:test'.",
+        "> There were failing tests. See the report at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-457-landed-tests-26387a2f/001-f5d000/work/verification/setups/preservation-bytecode/out/457/landed-tests/.build-parent-aiKDRP/tree/spring-jdbc/build/re",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.8.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD FAILED in 2m 22s",
+        "51 actionable tasks: 51 executed",
+        "build-exit=1",
+        "{\"buildExit\": 1, \"case\": \"457\", \"errors\": 0, \"failing\": [\"org.springframework.jdbc.support.incrementer.DataFieldMaxValueIncrementerTests.mySQLMaxValueIncrementerWithCommitFailure()\"], \"failures\": 1, \"reports\": 1, \"revision\": \"eb9928f993fc650ba92a833ecfd28194c28afd3e\", \"skipped\": 0, \"step\": \"parent\","
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.springframework.jdbc.support.incrementer.DataFieldMaxValueIncrementerTests"
+          ],
+          "executed": 12,
+          "failed": 1,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [
+            "org.springframework.jdbc.support.incrementer.DataFieldMaxValueIncrementerTests.mySQLMaxValueIncrementerWithCommitFailure()"
+          ],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 10,
+            "failing": [
+              "mySQLMaxValueIncrementerWithCommitFailure()"
+            ]
+          },
+          "unmet": []
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/preservation-bytecode/out/457/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 187,
+      "sha256": "dda38366a3d6846006a27def030eb7c75caca9ad2c948adc0091d3141450c0fe",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/preservation-bytecode/out/457/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 314,
+      "sha256": "483b0246ac10029aa997c778dcd6ea1cee2feb178150b68f0e87934521ddecf9",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-11-29T03:30:31+00:00",
+    "applied": [
+      "verification/setups/preservation-bytecode/out/457/landed-tests/tests-fix.json",
+      "verification/setups/preservation-bytecode/out/457/landed-tests/tests-parent.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "15f86d7cce6b6b334b601ae45ac4526e68253f8d1cf418ea87fc88162ec34253"
+  },
+  "attempt": {
+    "id": "20261129-024500-preservation-bytecod-457-landed-tests-26387a2f.001.f5d000",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-457-landed-tests-26387a2f/001-f5d000",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "c6e240858b70587d91268134d64cb50c0301f0fc9aae540ec1fcd609cc1adbf1",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-457-landed-tests-26387a2f/001-f5d000/readiness/c6e240858b70587d",
+      "env": "PRESERVATION_BASE",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-457-landed-tests-26387a2f/001-f5d000/readiness/c6e240858b70587d/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-457-landed-tests-26387a2f/001-f5d000/readiness/c6e240858b70587d/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-457-landed-tests-26387a2f/001-f5d000/readiness/c6e240858b70587d/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-11-29T03:19:11+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/spring-framework.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.cache/in-the-loop/merged-pr-links-n01-n05/tools/gradle-9.8.0",
+          "verified": true,
+          "sha256": "b2bd2d91457f9fb512ca2ec2ffae916f1735d9ed68ec06342b9a47c631c889e7",
+          "files": 716,
+          "bytes": 170451591
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261129-031025-resolve-c6e240858b70-457-spring-framewor",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 20.4,
+  "declared": [
+    {
+      "path": "verification/setups/preservation-bytecode/out/457/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261129-024500-preservation-bytecod-457-landed-tests-26387a2f.001.f5d000"
+    },
+    {
+      "path": "verification/setups/preservation-bytecode/out/457/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261129-024500-preservation-bytecod-457-landed-tests-26387a2f.001.f5d000"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2394.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 323.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 20.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 302.3,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 726.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 302.3
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261129T033017Z-95924748e8c5841c",
+      "outputs": "20261129T033017Z-9764231d029b37b3",
+      "diff": "20261129T033017Z-9907770942318cce"
+    }
+  }
+}
