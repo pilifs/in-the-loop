@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-11-29T00:23:37.463Z",
-  "duration_seconds": 992754,
+  "ended": "2026-11-29T00:53:52.957Z",
+  "duration_seconds": 994569,
   "stats": {
     "turns": 383,
-    "api_calls": 3713,
-    "tool_calls": 3257,
+    "api_calls": 3717,
+    "tool_calls": 3261,
     "tool_errors": 30,
     "compactions": 12,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 108289,
-      "output_tokens": 2347678,
-      "cache_read_input_tokens": 1240827099,
-      "cache_creation_input_tokens": 7908473
+      "input_tokens": 108299,
+      "output_tokens": 2350037,
+      "cache_read_input_tokens": 1242679706,
+      "cache_creation_input_tokens": 7912364
     }
   },
   "tools": {
-    "Bash": 2881,
+    "Bash": 2885,
     "SendMessage": 125,
     "Edit": 83,
     "Read": 59,
@@ -288,24 +288,24 @@
     {
       "index": 12,
       "started": "2026-11-28T14:42:05.996Z",
-      "ended": "2026-11-29T00:23:37.463Z",
+      "ended": "2026-11-29T00:53:52.957Z",
       "turns": 29,
-      "api_calls": 317,
+      "api_calls": 321,
       "usage": {
-        "input_tokens": 746,
-        "output_tokens": 181432,
-        "cache_read_input_tokens": 94157887,
-        "cache_creation_input_tokens": 431862
+        "input_tokens": 756,
+        "output_tokens": 183791,
+        "cache_read_input_tokens": 96010494,
+        "cache_creation_input_tokens": 435753
       },
-      "peak_context_tokens": 461645
+      "peak_context_tokens": 465536
     }
   ],
   "log": {
-    "sha256": "df9984f53608887ce300c91a0a766117d0ca92c12fee7b553d32b3df4d1f640a",
-    "bytes": 63037206,
-    "lines": 30624,
-    "gzip_bytes": 10534859,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/df9984f53608887ce300c91a0a766117d0ca92c12fee7b553d32b3df4d1f640a.jsonl.gz"
+    "sha256": "d746a2a7852403252ac58e999bb69a159caa3188bca374be1d9d6f51d672054d",
+    "bytes": 63086453,
+    "lines": 30657,
+    "gzip_bytes": 10540976,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/d746a2a7852403252ac58e999bb69a159caa3188bca374be1d9d6f51d672054d.jsonl.gz"
   },
   "subagents": [
     {
@@ -16506,6 +16506,14 @@
       "summary": "Repair two more of the setup gate's own stand-ins, found by the whole batch, and run the three cases they failed again (verification pending)",
       "body": "The whole-batch run (job 20261128-213300, still running its case jobs) left four of 47 cases withheld at the stage consumer, undiagnosed: each task failed in the fetch run and in the offline run alike and named nothing it lacks. Their logs say why. S23 and S26: a test classpath names a dependency by a range (org.glassfish.jaxb:jaxb-runtime:[2.2,3)), for which Gradle asks the repository's index of versions; the gate's folder of everything the S cache holds had no index, though it holds a version in the range. With everything=True the folder now has, for each artifact, a maven-metadata.xml of the versions laid in it, with its checksum (tried on a made-up cache; the second pass's folder is unchanged). S20: its landed tests are methods the fix added to two abstract test classes, so no source of the parent has them; the gate's task asked for them there, Gradle ran none and succeeded, and the task failed by its own rule. It now counts a class asked for by a method no source of the pin has as not present at that pin (the pattern finds two files at S20's fix and none at its parent, read from the mirror). On 2026-11-27 that step passed with no test.\n\nThe fourth, S19, is a result and not a fault of the gate: its smoke test resolves an OAuth2 issuer at api.login.yahoo.com at test time, so it passed on 2026-11-27 only because that job had the network. It stays withheld and is not run again.\n\nJob 20261128-233800-three-s-cases-the-whole-batch-run-left-w runs S20, S23 and S26 again from their pins with the repaired gate, three builds at a time. The change selects no test.",
       "log_sha256": "df9984f53608887ce300c91a0a766117d0ca92c12fee7b553d32b3df4d1f640a"
+    },
+    {
+      "change_id": "kytllzrnlwzlsylkqxqyqntovlzwrvpo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
+      "log_sha256": "d746a2a7852403252ac58e999bb69a159caa3188bca374be1d9d6f51d672054d"
     }
   ],
   "logs": {
@@ -18554,6 +18562,12 @@
       "lines": 11048,
       "gzip_bytes": 4881969,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/d7244a8c5cb7f909976312eb2ae0d4de4d7fc45c7148de1c9af12f0fab393de6.jsonl.gz"
+    },
+    "d746a2a7852403252ac58e999bb69a159caa3188bca374be1d9d6f51d672054d": {
+      "bytes": 63086453,
+      "lines": 30657,
+      "gzip_bytes": 10540976,
+      "url": null
     },
     "d767ca1a9fad21806233650678d6cf6a3c07cfcfde973983a777854e6da452df": {
       "bytes": 41356406,
