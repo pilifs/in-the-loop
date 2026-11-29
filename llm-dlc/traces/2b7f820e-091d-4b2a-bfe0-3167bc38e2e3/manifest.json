@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-29T23:09:18.835Z",
-  "ended": "2026-11-29T23:18:07.528Z",
-  "duration_seconds": 529,
+  "ended": "2026-11-29T23:19:14.967Z",
+  "duration_seconds": 596,
   "stats": {
     "turns": 1,
-    "api_calls": 47,
-    "tool_calls": 48,
+    "api_calls": 53,
+    "tool_calls": 54,
     "tool_errors": 1,
     "compactions": 0,
-    "peak_context_tokens": 162522,
+    "peak_context_tokens": 167061,
     "usage": {
-      "input_tokens": 96,
-      "output_tokens": 39780,
-      "cache_read_input_tokens": 5004134,
-      "cache_creation_input_tokens": 150799
+      "input_tokens": 108,
+      "output_tokens": 42074,
+      "cache_read_input_tokens": 5989459,
+      "cache_creation_input_tokens": 155338
     }
   },
   "tools": {
-    "Bash": 44,
+    "Bash": 50,
     "Write": 2,
     "Edit": 1,
     "Skill": 1
@@ -42,24 +42,24 @@
     {
       "index": 0,
       "started": "2026-11-29T23:09:18.835Z",
-      "ended": "2026-11-29T23:18:07.528Z",
+      "ended": "2026-11-29T23:19:14.967Z",
       "turns": 1,
-      "api_calls": 47,
+      "api_calls": 53,
       "usage": {
-        "input_tokens": 96,
-        "output_tokens": 39780,
-        "cache_read_input_tokens": 5004134,
-        "cache_creation_input_tokens": 150799
+        "input_tokens": 108,
+        "output_tokens": 42074,
+        "cache_read_input_tokens": 5989459,
+        "cache_creation_input_tokens": 155338
       },
-      "peak_context_tokens": 162522
+      "peak_context_tokens": 167061
     }
   ],
   "log": {
-    "sha256": "bb61ed2b1a7126ec41f13cf44e041b6bb4e997dfdeb48f30362ab6d3310e6962",
-    "bytes": 1273629,
-    "lines": 409,
-    "gzip_bytes": 243573,
-    "path": "llm-dlc/traces/2b7f820e-091d-4b2a-bfe0-3167bc38e2e3/logs/bb61ed2b1a7126ec41f13cf44e041b6bb4e997dfdeb48f30362ab6d3310e6962.jsonl.gz"
+    "sha256": "25d58eea511a7cdfe9a345d1f0ece4017438c53b6b6b1ed94e9c8537737029e9",
+    "bytes": 1392245,
+    "lines": 461,
+    "gzip_bytes": 258291,
+    "path": "llm-dlc/traces/2b7f820e-091d-4b2a-bfe0-3167bc38e2e3/logs/25d58eea511a7cdfe9a345d1f0ece4017438c53b6b6b1ed94e9c8537737029e9.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -78,9 +78,23 @@
       "summary": "Record the PR Proof Workflow setup's judgment calls",
       "body": "Five calls in verification/setups/pr-proof-workflow/judgments.json: the build configuration of each case (the ones that built the same pins before: examples/338's captured Maven builds, the R01-R50 setup's R49 Gradle job), dependencies through the door alone with no earlier campaign's cache held, the unworked PR and the blocker exercise left for the domain agent as the brief requires, and tests-run as setup evidence only.",
       "log_sha256": "bb61ed2b1a7126ec41f13cf44e041b6bb4e997dfdeb48f30362ab6d3310e6962"
+    },
+    {
+      "change_id": "uyvnmlrntzvukuvrtntxtvqrqosuxuln",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the PR Proof Workflow setup's inputs and queue its two tasks (verification pending)",
+      "body": "Pin job 20261129-231500-pr-proof-workflow-pi-pin-793463bf passed: the lock (verification/setups/pr-proof-workflow/input-lock.json) is pinned with 12 entries and no problems. Both fixes carry GitHub's verified signature; both parents are signed by keys not among the batch's keys (530AA5F25C25011F, 82E1D008D5C49EA5) and are pinned by commit id alone. Gradle 9.6.1 is pinned by the wrapper's distributionSha256Sum and the publisher's checksum, its unpacked tree compared with the archive. Two readiness operations at tests-run and their consuming jobs are queued as batch pr-proof-workflow: 20261129-231500-pr-proof-workflow-commons-io-879-lande-ba62e626 and 20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9.",
+      "log_sha256": "25d58eea511a7cdfe9a345d1f0ece4017438c53b6b6b1ed94e9c8537737029e9"
     }
   ],
   "logs": {
+    "25d58eea511a7cdfe9a345d1f0ece4017438c53b6b6b1ed94e9c8537737029e9": {
+      "bytes": 1392245,
+      "lines": 461,
+      "gzip_bytes": 258291,
+      "url": null
+    },
     "bb61ed2b1a7126ec41f13cf44e041b6bb4e997dfdeb48f30362ab6d3310e6962": {
       "bytes": 1273629,
       "lines": 409,
