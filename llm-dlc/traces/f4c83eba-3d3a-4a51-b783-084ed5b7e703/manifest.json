@@ -12,27 +12,27 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-29T02:34:15.293Z",
-  "ended": "2026-11-29T02:56:58.756Z",
-  "duration_seconds": 1363,
+  "ended": "2026-11-29T02:57:44.291Z",
+  "duration_seconds": 1409,
   "stats": {
     "turns": 11,
-    "api_calls": 100,
-    "tool_calls": 104,
+    "api_calls": 104,
+    "tool_calls": 109,
     "tool_errors": 3,
     "compactions": 2,
     "peak_context_tokens": 207995,
     "usage": {
-      "input_tokens": 204,
-      "output_tokens": 73230,
-      "cache_read_input_tokens": 10497698,
-      "cache_creation_input_tokens": 329354
+      "input_tokens": 212,
+      "output_tokens": 75037,
+      "cache_read_input_tokens": 10798164,
+      "cache_creation_input_tokens": 332697
     }
   },
   "tools": {
-    "Bash": 96,
+    "Bash": 99,
+    "Edit": 4,
     "Read": 3,
-    "Write": 3,
-    "Edit": 2
+    "Write": 3
   },
   "files_touched": [
     "llm-dlc/loops/in-the-loop-preservation-and-unexamined-bytecode-brief-setup.md",
@@ -72,24 +72,24 @@
     {
       "index": 2,
       "started": "2026-11-29T02:52:52.897Z",
-      "ended": "2026-11-29T02:56:58.756Z",
+      "ended": "2026-11-29T02:57:44.291Z",
       "turns": 5,
-      "api_calls": 14,
+      "api_calls": 18,
       "usage": {
-        "input_tokens": 30,
-        "output_tokens": 5766,
-        "cache_read_input_tokens": 835030,
-        "cache_creation_input_tokens": 60238
+        "input_tokens": 38,
+        "output_tokens": 7573,
+        "cache_read_input_tokens": 1135496,
+        "cache_creation_input_tokens": 63581
       },
-      "peak_context_tokens": 73891
+      "peak_context_tokens": 77234
     }
   ],
   "log": {
-    "sha256": "cd93513e677f7f52a6e7f125b0adeb86d2d3bca2d99037065d5a94624819e222",
-    "bytes": 3059180,
-    "lines": 903,
-    "gzip_bytes": 643875,
-    "path": "llm-dlc/traces/f4c83eba-3d3a-4a51-b783-084ed5b7e703/logs/cd93513e677f7f52a6e7f125b0adeb86d2d3bca2d99037065d5a94624819e222.jsonl.gz"
+    "sha256": "580060fef7bd6aaa99b89cb1798842b95b622fea625d05ee4a0d6b148a15649e",
+    "bytes": 3126974,
+    "lines": 941,
+    "gzip_bytes": 652042,
+    "path": "llm-dlc/traces/f4c83eba-3d3a-4a51-b783-084ed5b7e703/logs/580060fef7bd6aaa99b89cb1798842b95b622fea625d05ee4a0d6b148a15649e.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -164,9 +164,23 @@
       "summary": "Make the preservation and unexamined bytecode setup's five landed-test tasks ready (verification pending)",
       "body": "setup.py tasks wrote one readiness operation (level tests-run) from the input lock for each of the real-world cases 538, 539, 551, 451 and 457. Each operation runs the case's landed regression test class at the fix (it must pass), then lays the fix's changed test files over the parent and runs them there, holding the parent's failures to the task's declared failing tests. The batch preservation-bytecode has five jobs: 20261129-024500-preservation-bytecod-538-landed-tests-53bfbbce, -539-landed-tests-443eaccc, -551-landed-tests-4c21c968, -451-landed-tests-0186f8df and -457-landed-tests-23f34c25. Each waits for the resolution job the queue's keeper admits for its operation.",
       "log_sha256": "cd93513e677f7f52a6e7f125b0adeb86d2d3bca2d99037065d5a94624819e222"
+    },
+    {
+      "change_id": "ukzwultsmmrryuuuxopzxwmkzrrtqmoz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Correct the preservation setup page's count of revisions signed by GitHub's web-flow key, and say the second pin passed",
+      "body": "The input lock lists eight revisions verified by GitHub's web-flow key: both pins of 538, 451 and 457, and the fix pins of 539 and 551. The page said nine, and the lock's commit message (mpvmyloyrlrn) said ten; both were miscounts. The recorded judgments carry no count and are unchanged. The page also now says the second pin job, 20261129-024500-preservation-bytecod-pin-0da53727, passed with 30 entries and no problems.",
+      "log_sha256": "580060fef7bd6aaa99b89cb1798842b95b622fea625d05ee4a0d6b148a15649e"
     }
   ],
   "logs": {
+    "580060fef7bd6aaa99b89cb1798842b95b622fea625d05ee4a0d6b148a15649e": {
+      "bytes": 3126974,
+      "lines": 941,
+      "gzip_bytes": 652042,
+      "url": null
+    },
     "6b93e786f3a062111a5ef8e811eb1e05cd83be83d3324823983dcbf70549c7c6": {
       "bytes": 2335912,
       "lines": 704,
