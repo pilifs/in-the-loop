@@ -50,6 +50,10 @@ def run(work):
     first=review["bytecode"]["methods"][0]
     if first["bodyHits"] or first["checks"][0]["tie"]!="direct checker target":
         raise ValueError("a direct proof was presented as a runtime body hit")
+    witness = record["actual"]["witness"]
+    first_screen = preservation_review.render(review, details=False)
+    if not all(witness[k] in first_screen for k in ("input", "before", "after")):
+        raise ValueError("the ordinary review lost the direct checker's counterexample")
     launches["new"]["production"]["key"]="another graph"
     stale=preservation_review.project(plan,work)
     if stale["bytecode"]["unexamined"]!=1 or stale["claims"][0]["status"]!="open":

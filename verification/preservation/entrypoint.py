@@ -7,9 +7,10 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+from unittest.mock import patch
 
 from campaign import HERE, ROOT, prepared
-from targets import change_evidence, change_inventory, change_plan, preservation_review
+from targets import change_evidence, change_inventory, change_plan, preservation_experiment, preservation_review
 
 
 def run(work):
@@ -34,12 +35,28 @@ def run(work):
         change_plan.main([*options,*extra,"--output",str(where)])
         return where,json.loads(where.read_bytes())
     preview,p=plan("preview",[])
-    measured,m=plan("execution",["--run","--previous",str(preview)])
+    previous = json.loads(preview.read_bytes())
+    previous["preservation"]["bytecode"]["methods"][0]["checks"] = [{"claim":"obsolete cached projection"}]
+    stale = work / "previous.json"
+    change_evidence.write_json(stale, previous)
+    capture = preservation_experiment.capture
+    during = {}
+    def read_live_plan(*args, **kwargs):
+        path = work / "execution.json"
+        live = json.loads(path.read_bytes())
+        review = preservation_review.project(live, work)
+        during.update(phase=live["executionState"], statuses=[r["status"] for r in review["claims"]],
+                      unexamined=review["bytecode"]["unexamined"], ids=[r["id"] for r in review["claims"]])
+        return capture(*args, **kwargs)
+    with patch.object(preservation_experiment, "capture", read_live_plan):
+        measured,m=plan("execution",["--run","--previous",str(stale)])
     final,f=plan("final",["--run","--previous",str(measured)])
     def identities(review):
         return [r["id"] for r in review["preservation"]["claims"]]
     if not (identities(p)==identities(m)==identities(f)) or [n["status"] for n in p["preservation"]["claims"]]!=["pending","pending"]:
         raise ValueError("the same registered questions did not survive planning and execution")
+    if during != {"phase":"running", "statuses":["pending","pending"], "unexamined":1, "ids":identities(p)}:
+        raise ValueError("the published live plan omitted a question or counted a check before measurement")
     if [n["status"] for n in f["claims"]]!=["established","refuted"] or len(m["delta"]["newlyCheckedMethods"])!=1:
         raise ValueError("the planner did not discover the callback or twice counted a changed method")
     def receipt(report):
@@ -62,9 +79,25 @@ def run(work):
     watcher=subprocess.check_output([sys.executable,ROOT/"llm-dlc/tools/single_run.py","summary","preservation","--change-plan",final],text=True)
     if "callback count" not in watcher or "Input 0" not in watcher or "Established [value]" not in watcher:
         raise ValueError("the ordinary watcher lost a selected claim or the unexpected concrete input")
+    altered = json.loads(revised.read_bytes())
+    altered["claims"][1].update(status="established", witnesses=[])
+    if preservation_review.project(altered, work)["claims"][-1]["status"] != "blocked":
+        raise ValueError("a changed saved verdict survived independent rescoring")
+    measured_file = work / f["claims"][0]["receipt"]["path"]
+    held = measured_file.with_suffix(".withheld")
+    measured_file.rename(held)
+    try:
+        missing = preservation_review.project(assessment, work)
+        if missing["bytecode"]["unexamined"] != 1 or missing["claims"][-1]["status"] != "blocked":
+            raise ValueError("a missing receipt still received original or reviewed credit")
+    finally:
+        held.rename(measured_file)
     return {"preview":[r["status"] for r in p["preservation"]["claims"]],
             "original":[r["status"] for r in f["claims"]],"stableObligationIds":identities(f)==identities(p),
             "unexaminedToChecked":len(m["delta"]["newlyCheckedMethods"]),"coldJvms":receipt(m)["launches"],
+            "duringMeasurement":{k:v for k,v in during.items() if k!="ids"},
+            "previousCoverageRecomputed":len(m["delta"]["newlyCheckedMethods"]) == 1,
+            "alteredDecision":"blocked", "unexaminedWithReceiptMissing":missing["bytecode"]["unexamined"],
             "warmJvms":receipt(f)["launches"],"originalWitnesses":3,"afterApproval":2,
             "reviewedLocalized":reviewed["bytecode"]["localized"], "reviewedUnexamined":reviewed["bytecode"]["unexamined"],
             "producerInput":{"publicEntry":case["entry"],"selected":["return"],"values":[None,0,1,2]},

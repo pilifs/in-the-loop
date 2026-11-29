@@ -8,7 +8,7 @@
 - Public entries [1 of 2 in scope](#entries), [1 outside](#entries).
 - [0 of 1 localized changed methods](#bytecode) have no qualified check tied to an observable (partial). 0 have static or execution evidence only, 0 have none.
 - Localized methods by provider [1 application](#bytecode).
-- 1 effective changed classes, 1 class-level uncertainties, 0 changed resources, 2 ranked entries.
+- [1 effective changed classes](#changedClasses), [1 class-level uncertainties](#uncertainClasses), [0 changed resources](#changedResources), [0 provider moves](#providerMoves), [0 other physical changes](#otherPhysicalChanges), 2 ranked entries.
 - First missing public check [org.apache.commons.collections4.collection.IndexedCollection#addAll(Ljava/util/Collection;)Z](#entry-8d5cf88b7f7cb89d78236e54). choose a public receiver, input and readback.
 - Additional observations [3 selected](#candidates) and 1 deferred. The default allowance is 3.
 
@@ -52,8 +52,10 @@ Witness: {"arguments": "b", "classification": "observed difference pending revie
 <a id="bytecode"></a>
 ### Changed bytecode
 
+Instruction counts are unavailable from this inventory.
+
 <a id="method-32400b5fb66c3bb38892e36a"></a>
-- `org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z` (changed). old application `d9db129fdcae`, new application `4bc76711ce28`. 2 static links. Body hits on neither side. Checked observations: [["rejection", "key lookup"] (established)](#claim-9d8c96547c2cf2010eb5d8f6), [["caller-owned view", "rebuild"] (refuted)](#claim-022a4939d8195b81196b8f57). Remaining: other observations, inputs and histories outside these checks.
+- `org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z` (changed). old application in slot 0 `d9db129fdcae`, new application in slot 0 `4bc76711ce28`. 2 static links. Body hits on neither side. Checked observations: [\["rejection", "key lookup"\] (established)](#claim-9d8c96547c2cf2010eb5d8f6), [\["caller-owned view", "rebuild"\] (refuted)](#claim-022a4939d8195b81196b8f57). Remaining: other observations, inputs and histories outside these checks.
 
 
 <a id="candidates"></a>
@@ -71,3 +73,27 @@ Witness: {"arguments": "b", "classification": "observed difference pending revie
 <a id="ac4415d8ebaad2a1ebd0de0faa7f97fc3ff2b5303ccccf2f6b5804d3ad336574"></a>
 - `org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z` · public linkage. additional-obligation budget exhausted. invoke the original public operation on both provider graphs.
 
+
+### Deployment inventory
+
+
+<a id="changedClasses"></a>
+**Effective changed classes**
+
+- `org/apache/commons/collections4/collection/IndexedCollection`
+
+<a id="uncertainClasses"></a>
+**Class-level uncertainties**
+
+- `org/apache/commons/collections4/collection/IndexedCollection`
+
+<a id="changedResources"></a>
+<a id="providerMoves"></a>
+<a id="otherPhysicalChanges"></a>
+
+The inventory recorded zero changed resources, provider moves, other physical changes.
+
+### Inventory limits
+
+- only the registered public owner was localized
+- Static chains describe symbolic calls. Virtual dispatch, initialization, reflection, factory state and resource lookups require an original caller.

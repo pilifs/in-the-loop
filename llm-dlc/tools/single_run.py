@@ -563,8 +563,13 @@ def preservation_summary(file: Path, *, details=False) -> str:
     except (OSError, ValueError, KeyError, TypeError) as error:
         return f"Preservation review unavailable for {file}. {error}"
     markdown = file.with_suffix(".preservation.md")
-    # Archived and in-flight plans may have no rendered sibling. Their anchors must then live in this report.
-    inline = details or not markdown.is_file()
+    # An interrupted run may leave the previous plan's Markdown beside the current JSON.
+    inline = True
+    if not details:
+        try:
+            inline = markdown.read_bytes() != (preservation_review.render(review) + "\n").encode()
+        except OSError:
+            pass
     return preservation_review.render(review, details=inline, evidence_base=file.resolve().parent,
                                       source=None if inline else str(markdown.resolve()))
 

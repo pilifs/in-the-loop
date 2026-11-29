@@ -31,6 +31,20 @@ def run(work):
             if not all(word in text for text in (live,assessment["preservationReview"],saved)):
                 raise ValueError(f"{name}: the same preservation fact was missing from one watcher surface: {word}")
         output[name]={"input":relative,"checkedOn":["plan review","live summary","final cycle assessment"],"facts":expected}
+    from targets import preservation_review
+    copy = work / "ranking.json"
+    copy.write_bytes((ROOT / CASES[2][1]).read_bytes())
+    sibling = copy.with_suffix(".preservation.md")
+    sibling.write_text("Previous rendering\n")
+    inline = single_run.preservation_summary(copy)
+    if '<a id="uncertainClasses"></a>' not in inline or str(sibling) in inline:
+        raise ValueError("the live summary links into stale Markdown")
+    review = preservation_review.project(json.loads(copy.read_bytes()), work)
+    sibling.write_text(preservation_review.render(review) + "\n")
+    compact = single_run.preservation_summary(copy)
+    if str(sibling) + "#uncertainClasses" not in compact or '<a id="uncertainClasses"></a>' in compact:
+        raise ValueError("the compact summary lost its current inventory drill-down")
+    output["log4j"]["staleMarkdown"] = "inline inventory until the sibling matches the source"
     return output
 
 

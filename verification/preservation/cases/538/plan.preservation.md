@@ -8,7 +8,7 @@
 - Public entries [1 of 2 in scope](#entries), [1 outside](#entries).
 - [3 of 4 localized changed methods](#bytecode) have no qualified check tied to an observable (partial). 0 have static or execution evidence only, 3 have none.
 - Localized methods by provider [4 application](#bytecode).
-- 1 effective changed classes, 1 class-level uncertainties, 0 changed resources, 2 ranked entries.
+- [1 effective changed classes](#changedClasses), [1 class-level uncertainties](#uncertainClasses), [0 changed resources](#changedResources), [0 provider moves](#providerMoves), [0 other physical changes](#otherPhysicalChanges), 2 ranked entries.
 - First missing public check [org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValueWith(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;](#entry-8a96a7b83b421e66394acdc1). choose a public receiver, input and readback.
 - Additional observations [3 selected](#candidates) and 7 deferred. The default allowance is 3.
 
@@ -61,17 +61,19 @@ The domain is {"shape": "throwing map update", "size": 3}. Recorded assumptions 
 <a id="bytecode"></a>
 ### Changed bytecode
 
+Instruction counts are unavailable from this inventory.
+
 <a id="method-2de36603f28d3266bfabb5f4"></a>
-- `org.eclipse.collections.impl.map.mutable.UnifiedMap#chainedUpdateValue(Ljava/lang/Object;ILorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;` (changed). old application `be4f544b5fab`, new application `28a5adfd8971`. 0 static links. Body hits on neither side. Checked observations: none. Remaining: other observations, inputs and histories outside these checks.
+- `org.eclipse.collections.impl.map.mutable.UnifiedMap#chainedUpdateValue(Ljava/lang/Object;ILorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;` (changed). old application in slot 0 `be4f544b5fab`, new application in slot 0 `28a5adfd8971`. 0 static links. Body hits on neither side. Checked observations: none. Remaining: other observations, inputs and histories outside these checks.
 
 <a id="method-09bbdb10ccdec0e1a0770d5f"></a>
-- `org.eclipse.collections.impl.map.mutable.UnifiedMap#chainedUpdateValueWith(Ljava/lang/Object;ILorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;` (changed). old application `be4f544b5fab`, new application `28a5adfd8971`. 0 static links. Body hits on neither side. Checked observations: none. Remaining: other observations, inputs and histories outside these checks.
+- `org.eclipse.collections.impl.map.mutable.UnifiedMap#chainedUpdateValueWith(Ljava/lang/Object;ILorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;` (changed). old application in slot 0 `be4f544b5fab`, new application in slot 0 `28a5adfd8971`. 0 static links. Body hits on neither side. Checked observations: none. Remaining: other observations, inputs and histories outside these checks.
 
 <a id="method-331f64202ebba8fdd3db9474"></a>
-- `org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;` (changed). old application `be4f544b5fab`, new application `28a5adfd8971`. 3 static links. Body hits on neither side. Checked observations: [["failure", "size", "iteration"] (established)](#claim-148b00c28e123db17467bd85), [["contains key", "retry"] (refuted)](#claim-fe0debccfa78ddf8fdf2a6db), [["colliding key"] (established)](#claim-460c67c483a3ac23f3093c90). Remaining: other observations, inputs and histories outside these checks.
+- `org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;` (changed). old application in slot 0 `be4f544b5fab`, new application in slot 0 `28a5adfd8971`. 3 static links. Body hits on neither side. Checked observations: [\["failure", "size", "iteration"\] (established)](#claim-148b00c28e123db17467bd85), [\["contains key", "retry"\] (refuted)](#claim-fe0debccfa78ddf8fdf2a6db), [\["colliding key"\] (established)](#claim-460c67c483a3ac23f3093c90). Remaining: other observations, inputs and histories outside these checks.
 
 <a id="method-8a96a7b83b421e66394acdc1"></a>
-- `org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValueWith(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;` (changed). old application `be4f544b5fab`, new application `28a5adfd8971`. 0 static links. Body hits on neither side. Checked observations: none. Remaining: other observations, inputs and histories outside these checks.
+- `org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValueWith(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;` (changed). old application in slot 0 `be4f544b5fab`, new application in slot 0 `28a5adfd8971`. 0 static links. Body hits on neither side. Checked observations: none. Remaining: other observations, inputs and histories outside these checks.
 
 
 <a id="candidates"></a>
@@ -107,3 +109,27 @@ The domain is {"shape": "throwing map update", "size": 3}. Recorded assumptions 
 <a id="554779a27ce3577bad1a5ea8f70264d2cff5ec69aebc231d79634e9d631c7db7"></a>
 - `org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValueWith(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;` · public linkage. additional-obligation budget exhausted. invoke the original public operation on both provider graphs.
 
+
+### Deployment inventory
+
+
+<a id="changedClasses"></a>
+**Effective changed classes**
+
+- `org/eclipse/collections/impl/map/mutable/UnifiedMap`
+
+<a id="uncertainClasses"></a>
+**Class-level uncertainties**
+
+- `org/eclipse/collections/impl/map/mutable/UnifiedMap`
+
+<a id="changedResources"></a>
+<a id="providerMoves"></a>
+<a id="otherPhysicalChanges"></a>
+
+The inventory recorded zero changed resources, provider moves, other physical changes.
+
+### Inventory limits
+
+- only the registered public owner was localized
+- Static chains describe symbolic calls. Virtual dispatch, initialization, reflection, factory state and resource lookups require an original caller.

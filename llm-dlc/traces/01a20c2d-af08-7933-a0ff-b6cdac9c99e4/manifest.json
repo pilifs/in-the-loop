@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-11-29T05:14:55.060Z",
-  "duration_seconds": 428644,
+  "ended": "2026-11-29T05:27:24.186Z",
+  "duration_seconds": 429393,
   "stats": {
     "turns": 46,
-    "api_calls": 7796,
-    "tool_calls": 19079,
-    "tool_errors": 407,
+    "api_calls": 7845,
+    "tool_calls": 19234,
+    "tool_errors": 410,
     "compactions": 33,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 10268063,
-      "output_tokens": 4639863,
-      "cache_read_input_tokens": 2138474752,
+      "input_tokens": 10298870,
+      "output_tokens": 4666595,
+      "cache_read_input_tokens": 2147965952,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 10427,
-    "exec": 7394,
-    "apply_patch": 984,
+    "Bash": 10518,
+    "exec": 7443,
+    "apply_patch": 999,
     "wait": 128,
     "sleep": 99,
     "send_message": 35,
@@ -399,6 +399,7 @@
     "llm-dlc/prove-plan.schema.json",
     "llm-dlc/runtime.md",
     "llm-dlc/tools/changes.py",
+    "llm-dlc/tools/single_run.py",
     "llm-dlc/tools/watch.py",
     "verification/beyond-jbmc/integer-codecs/RESULTS.md",
     "verification/beyond-jbmc/resource-postconditions/RESULTS.md",
@@ -468,7 +469,13 @@
     "verification/merged-pr-links/upstream/JacksonWrapping.java",
     "verification/merged-pr-links/upstream/README.md",
     "verification/merged-pr-links/upstream/recheck.py",
+    "verification/preservation/controls.py",
     "verification/preservation/entrypoint.py",
+    "verification/preservation/inventory_control.py",
+    "verification/preservation/log4j_inventory.py",
+    "verification/preservation/proof_binding.py",
+    "verification/preservation/release.py",
+    "verification/preservation/watcher_check.py",
     "verification/product-behaviour/audit.py",
     "verification/product-behaviour/cases/J02/UpgradeProbe.java",
     "verification/product-behaviour/cases/J02/case.json",
@@ -1229,24 +1236,24 @@
     {
       "index": 33,
       "started": "2026-11-29T05:03:15.514Z",
-      "ended": "2026-11-29T05:14:55.060Z",
+      "ended": "2026-11-29T05:27:24.186Z",
       "turns": 1,
-      "api_calls": 56,
+      "api_calls": 105,
       "usage": {
-        "input_tokens": 132180,
-        "output_tokens": 25122,
-        "cache_read_input_tokens": 7069056,
+        "input_tokens": 162987,
+        "output_tokens": 51854,
+        "cache_read_input_tokens": 16560256,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 166753
+      "peak_context_tokens": 220497
     }
   ],
   "log": {
-    "sha256": "bf8654f5a00ad461323c75235a56ff41a5804e9c68102d416082528b47b29218",
-    "bytes": 125922111,
-    "lines": 61503,
-    "gzip_bytes": 22881731,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/bf8654f5a00ad461323c75235a56ff41a5804e9c68102d416082528b47b29218.jsonl.gz"
+    "sha256": "5a07a9eb9174dba20c130f903e6306514a9e808e017d8e050d46b413e7df4775",
+    "bytes": 126543129,
+    "lines": 61929,
+    "gzip_bytes": 22972786,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/5a07a9eb9174dba20c130f903e6306514a9e808e017d8e050d46b413e7df4775.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4505,6 +4512,14 @@
       "summary": "Bind reviewed field decisions to the original preservation evidence",
       "body": "Opening a field decision now verifies the source plan, original deployments, admitted input identities and measured receipt. The review keeps the original claim IDs, cohorts, bytecode inventory and other claims. It adds a decision row only for a comparison the approval changed.\n\nOn the ordinary Optional planner, all three original callback witnesses remained visible. Approving input 0 left witnesses at 1 and 2 with the same one-method inventory and no new measurement JVMs. Missing or altered evidence blocked the decision. All 66 affected test files passed and the archived campaign reconciled 180 histories and 14 clean controls.",
       "log_sha256": "bf8654f5a00ad461323c75235a56ff41a5804e9c68102d416082528b47b29218"
+    },
+    {
+      "change_id": "pukpnuvxszoqwluzkxtrszkrywwkmkzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show unchecked method bodies during verification (verification pending)",
+      "body": "The live planner freezes generated observations before the first original measurement. Its watcher links effective classes, resource changes, provider moves and shadowed definitions, shows the next missing readback and displays direct checker witnesses. New inventories count old and new instructions only in localized methods without a qualified observable. An unreadable shadow keeps its own diagnostic.\n\nOn the pinned Log4j releases JDK 21 javap independently counted 371 old and 393 new instructions across the six uncovered methods. The four-method control counted B and D once at seven old and eleven new instructions. During Optional replay both questions were pending before either had a verdict. All 69 affected test files passed. The 14 Markdown reports resolved 286 local links and anchors.\n\nJob 20261129-052436-verify-live-preservation-scope-and-resid repeats the ten historical exercises, scope controls, direct witness, ordinary live and final watcher, and independent Log4j disassembly in a fresh checkout.",
+      "log_sha256": "5a07a9eb9174dba20c130f903e6306514a9e808e017d8e050d46b413e7df4775"
     }
   ],
   "logs": {
@@ -4951,6 +4966,12 @@
       "lines": 50087,
       "gzip_bytes": 18430211,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/5833b6c91596e7b85f8e2cd8ab90a1025b7d20b17d3213198ba31d02a9bf742c.jsonl.gz"
+    },
+    "5a07a9eb9174dba20c130f903e6306514a9e808e017d8e050d46b413e7df4775": {
+      "bytes": 126543129,
+      "lines": 61929,
+      "gzip_bytes": 22972786,
+      "url": null
     },
     "5a886e3a43be5d40944015de10b4e595505793250994e30e9f00d1631f46ce11": {
       "bytes": 109099880,

@@ -109,6 +109,90 @@ def runner_identity():
                    "python": sys.version, "host": list(platform.uname())})
 
 
+def freeze_preservation(plan, domain_path, snapshots, declared, problems):
+    """Register the generated questions before the first workflow or preservation measurement."""
+    from targets import preservation_boundaries, preservation_candidates, preservation_experiment, preservation_observer
+    inventory = plan["inventory"]
+    ranked = None
+    if inventory.get("changedDefinitions") is not None:
+        ranked = preservation_candidates.nominate(snapshots, inventory, declared)
+        ranked = preservation_boundaries.extend(snapshots, declared, ranked)
+        plan["preservationCandidates"] = ranked
+    if domain_path is None:
+        return []
+    registration = json.loads(domain_path.read_bytes())
+    entry, domain = registration["entry"], registration["domain"]
+    assumptions = registration.get("assumptions", [])
+    if not isinstance(assumptions, list) or any(not isinstance(a, str) or not a.strip() for a in assumptions):
+        raise ValueError("preservation assumptions must name the conditions of the observation")
+    if entry not in declared:
+        raise ValueError("the preservation domain must name a registered or approved public entry")
+    blocker = problems.get(entry)
+    specs = registration.get("projections")
+    if specs is None:
+        selected = {**registration["selected"], "cohort":"registered"}
+        specs = [selected]
+        try:
+            ranked = ranked or preservation_candidates.nominate(snapshots, inventory, [entry])
+            preview = preservation_observer.generate(snapshots, entry, domain, ranked["candidates"])
+            specs = preservation_candidates.projections(preview["columns"], selected, registration.get("properties"))
+        except (KeyError, ValueError) as error:
+            blocker = blocker or str(error)
+    for side, launch in preservation_review.production(plan).items():
+        if (launch.get("jvmFlags") or launch.get("environmentFiles") or launch.get("layoutKnown") is False
+                or launch.get("manifestClassPath", {}).get("unresolved")):
+            blocker = blocker or f"{side} requires a launch environment beyond the generated observer"
+
+    existing = {n["id"] for n in plan["claims"]}
+    specs = [s for s in specs if s["name"] not in existing or s.get("cohort") != "registered"]
+    if (any(s.get("cohort", "additional") not in ("registered", "additional", "control") for s in specs)
+            or sum(s.get("cohort", "additional") == "additional" for s in specs) > preservation_candidates.BUDGET):
+        raise ValueError("the default pass admits at most three additional obligations")
+    pending = []
+    for spec in specs:
+        name = spec["name"]
+        if name in existing:
+            raise ValueError("additional preservation checks need their own frozen names")
+        existing.add(name)
+        cohort = spec.get("cohort", "additional")
+        intent_source = ("independent invariant" if spec.get("oracle") else
+                         "inferred default" if cohort == "additional" else "selected claim")
+        node = {"id":name, "claimKey":preservation_experiment.question_key(entry, domain, spec), "executionKey":None,
+                "entry":entry, "cohort":cohort, "domain":domain, "statement":spec["fields"],
+                "intent":spec.get("relation", "equal"), "assumptions":assumptions,
+                "intentSource":{"kind":intent_source, "record":spec.get("oracle") or preservation_candidates.IDENTITY},
+                "status":"open", "firstOpenDependency":blocker or "original caller executions"}
+        plan["claims"].append(node)
+        if not blocker:
+            pending.append((node, spec))
+    return pending
+
+
+def measure_preservation(plan, pending, paths, jdks, cache, root):
+    from targets import preservation_experiment
+    question = pending[0][0]
+    try:
+        context = {s:plan["launches"][s]["production"]["key"] for s in jdks}
+        if question["assumptions"]:
+            context["registrationAssumptions"] = question["assumptions"]
+        raw = preservation_experiment.capture(paths, jdks, question["entry"], question["domain"], cache,
+                                              context=context, nominations=plan.get("preservationCandidates"))
+        measured = {"launches":plan["launches"], "claims":[]}
+        preservation_experiment.attach(measured, raw, [spec for _, spec in pending], root)
+        if [c["claimKey"] for c in measured["claims"]] != [n["claimKey"] for n, _ in pending]:
+            raise ValueError("the measured questions differ from the live registration")
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
+        for node, _ in pending:
+            node["firstOpenDependency"] = str(error)
+        return
+    for (node, _), outcome in zip(pending, measured["claims"], strict=True):
+        supplied = node["assumptions"]
+        node.update(outcome)
+        if supplied:
+            node["assumptions"] = list(dict.fromkeys([*supplied, *outcome["assumptions"]]))
+    plan["preservationCandidates"] = measured["preservationCandidates"]
+
+
 def compare(args, *, original_binary=True, archive_index=None):
     started = time.monotonic()
     doc, workflows = frozen_workflows(args.workflows) if args.workflows else ({"change": "compiled deployment comparison"}, {})
@@ -267,6 +351,9 @@ def compare(args, *, original_binary=True, archive_index=None):
             continue
         if args.run:
             pending.append((node, basis, row, scope, probe, spec))
+    preservation_work = []
+    if original_binary:
+        preservation_work = freeze_preservation(plan, getattr(args, "preserve_domain", None), snapshots, declared, problems)
     plan["executionState"] = "running" if args.run else "planned"
     if args.run and original_binary:
         change_evidence.write_json(args.output, plan)
@@ -339,52 +426,9 @@ def compare(args, *, original_binary=True, archive_index=None):
         node["observerAndReplaySeconds"] = evidence.get("elapsedSeconds")
         if original_binary:
             change_evidence.write_json(args.output, plan)
-    if original_binary and inventory.get("changedDefinitions") is not None:
-        from targets import preservation_boundaries, preservation_candidates
-        ranked = preservation_candidates.nominate(snapshots, inventory, declared)
-        plan["preservationCandidates"] = preservation_boundaries.extend(snapshots, declared, ranked)
-    if original_binary and getattr(args, "preserve_domain", None):
-        from targets import preservation_experiment
-        registration = json.loads(args.preserve_domain.read_bytes())
-        approved_entry = registration["entry"]
-        if approved_entry not in declared:
-            raise ValueError("the preservation domain must name a registered or approved public entry")
-        from targets import preservation_candidates, preservation_observer
-        blocker = problems.get(approved_entry)
-        specifications = registration.get("projections")
-        if specifications is None:
-            selected = registration["selected"]
-            specifications = [selected]
-            try:
-                ranked = plan.get("preservationCandidates") or preservation_candidates.nominate(snapshots, inventory, [approved_entry])
-                preview = preservation_observer.generate(snapshots, approved_entry, registration["domain"], ranked["candidates"])
-                specifications = preservation_candidates.projections(preview["columns"], selected, registration.get("properties"))
-            except (ValueError,KeyError) as error:
-                blocker = str(error)
-        registered_names = {n["id"] for n in plan["claims"]}
-        # An existing selected claim keeps its original assessment. Generated siblings get new identities.
-        specifications = [p for p in specifications if p["name"] not in registered_names or p.get("cohort") != "registered"]
-        if (any(p.get("cohort","additional") not in ("registered","additional","control") for p in specifications) or
-                sum(p.get("cohort","additional")=="additional" for p in specifications)>preservation_candidates.BUDGET):
-            raise ValueError("the default pass admits at most three additional obligations")
-        if any(p["name"] in registered_names for p in specifications):
-            raise ValueError("additional preservation checks need their own frozen names")
-        if args.run and not blocker:
-            try:
-                for side, launch in (("old",old),("new",new)):
-                    if launch.get("jvmFlags") or launch.get("environmentFiles") or launch.get("manifestClassPath",{}).get("unresolved"):
-                        raise ValueError(f"{side} requires a launch environment beyond the generated observer")
-                context = {s:launches[s]["production"]["key"] for s in jdks}
-                record = preservation_experiment.capture(paths, jdks, approved_entry, registration["domain"], args.cache, context=context, nominations=plan.get("preservationCandidates"))
-                preservation_experiment.attach(plan, record, specifications, args.output.parent)
-            except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
-                blocker = str(error)
-        if not args.run or blocker:
-            for spec in specifications:
-                plan["claims"].append({"id":spec["name"],"claimKey":preservation_experiment.question_key(approved_entry,registration["domain"],spec),"executionKey":None,
-                    "entry":approved_entry,"cohort":spec.get("cohort","additional"),"domain":registration["domain"],
-                    "statement":spec["fields"],"intent":spec.get("relation","equal"),"assumptions":registration.get("assumptions",[]),
-                    "status":"open","firstOpenDependency":blocker or "original caller executions"})
+    if args.run and preservation_work:
+        measure_preservation(plan, preservation_work, paths, jdks, args.cache, args.output.parent)
+        change_evidence.write_json(args.output, plan)
     if getattr(args, "impact", False):
         plan["impact"] = change_inventory.impact_links(checker,paths,[(n["id"],n["entry"]) for n in plan["claims"]])
     plan["counts"] = {cohort: dict(Counter(n["status"] for n in plan["claims"] if n["cohort"] == cohort))
@@ -439,11 +483,12 @@ def compare(args, *, original_binary=True, archive_index=None):
             preservation_routes.attach(plan,filename,args.output.parent)
     plan["preservation"] = preservation_review.project(plan, args.output.parent)
     if previous is not None:
-        prior = previous.get("preservation") or preservation_review.project(previous, args.previous.parent)
+        prior = preservation_review.project(previous, args.previous.parent)
         before = {r["id"] for r in prior["bytecode"]["methods"] if not r["checks"]}
         plan["delta"]["newlyCheckedMethods"] = ([r["id"] for r in plan["preservation"]["bytecode"]["methods"]
                                                 if r["checks"] and r["id"] in before]
                                                if prior["bytecode"]["localized"] is not None and
+                                               plan["preservation"]["bytecode"]["localized"] is not None and
                                                prior["pair"] == plan["preservation"]["pair"] else None)
     return plan
 

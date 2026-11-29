@@ -103,6 +103,8 @@ def claim_record(node, profile, pair, state, root, measurement):
               "evidence": receipt or measurement or node.get("attempt") or node.get("source"),
               "witness": witness if status == "refuted" else None, "firstBlocker": blocker,
               "observations": children}
+    if node.get("supersedes"):
+        record["supersedes"] = node["supersedes"]
     extras = []
     for reference in node.get("corroboration", []):
         original = read_receipt(root,reference["receipt"])
@@ -218,7 +220,7 @@ def method_inventory(plan, inventory, pair, claims, ties, hits):
         definitions = None
     residual = [r for r in rows.values() if not r["checks"]]
     with_links = sum(bool(r["staticClaims"] or r["bodyHits"]) for r in residual)
-    return {"status": "unavailable" if definitions is None else "partial" if partial or inventory.get("classLevelCandidates") else "complete",
+    report = {"status": "unavailable" if definitions is None else "partial" if partial or inventory.get("classLevelCandidates") else "complete",
             "scope": pair, "methods": list(rows.values()),
             "byRole":dict(Counter(r["role"] for r in rows.values())) if definitions is not None else None, "localized": len(rows) if definitions is not None else None,
             "unexamined": len(residual) if definitions is not None else None,
@@ -227,6 +229,17 @@ def method_inventory(plan, inventory, pair, claims, ties, hits):
             "changedClasses": inventory.get("changedClasses"), "uncertainClasses": inventory.get("classLevelCandidates"),
             "changedResources": inventory.get("changedResources"), "providerMoves": moved if definitions is not None else None,
             "otherPhysicalChanges": physical if definitions is not None else None, "unknown": unknown, "limitations": partial}
+    if unknown_order:
+        for field in ("changedClasses", "uncertainClasses", "changedResources"):
+            report[field] = None
+    if definitions is not None and inventory.get("methodSizeUnit") == "decoded JVM instructions":
+        totals = {}
+        for side in SIDES:
+            absent = "added" if side == "old" else "removed"
+            counts = [r["sides"].get(side, {}).get("instructions") for r in residual if r["change"] != absent]
+            totals[side] = sum(counts) if all(type(n) is int and n >= 0 for n in counts) else None
+        report["unexaminedBodyInstructions"] = totals
+    return report
 
 
 def receipt_links(plan, node, claim, evidence, hits, ties):
@@ -243,6 +256,8 @@ def receipt_links(plan, node, claim, evidence, hits, ties):
             if ([r["sha256"] for r in launch.get("classpath", [])] != basis["providers"][side] or
                     launch.get("jdk") != basis["jdks"][side]):
                 reason = "the receipt names another effective deployment"
+            if launch.get("layoutKnown") is False or launch.get("manifestClassPath", {}).get("unresolved"):
+                reason = "the effective provider order or deployment layout is unresolved"
         spec = node["preservationSpecification"]
         if reason is None:
             try:
@@ -352,6 +367,8 @@ def assessment_review(assessment, root):
             return receipt
         for claim in view["claims"]:
             claim["evidence"] = relocate(claim.get("evidence"))
+            if "checkerOutput" in claim:
+                claim["checkerOutput"] = relocate(claim["checkerOutput"])
             for proof in claim.get("corroboration", []):
                 proof["receipt"] = relocate(proof["receipt"])
         for method in view["bytecode"]["methods"]:
@@ -392,12 +409,14 @@ def project(plan, root=None):
         staged = []
         for example in plan["examples"]:
             for r in example.get("preservationObligations", []):
-                staged.append({"id":example["id"]+"/"+r["id"], "claimKey":digest([example["id"],r]),
+                question = {k:v for k,v in r.items() if k not in ("firstBlocker", "supersedes")}
+                staged.append({"id":example["id"]+"/"+r["id"], "claimKey":digest([example["id"],question]),
                     "entry":r["entry"],"statement":r["observation"],"domain":{"inputs":r["domain"],"history":r.get("history"),
                     "revisions":r["revisions"]},"assumptions":r.get("assumptions"),"intent":r.get("allowedDifference"),
                     "rule":r["comparison"],"intentSource":r["source"],"status":"open","firstOpenDependency":
                     r.get("firstBlocker") or "original caller executions",
-                    "cohort":"registered" if r["source"]["kind"]=="selected claim" else "additional"})
+                    "cohort":"registered" if r["source"]["kind"]=="selected claim" else "additional",
+                    "supersedes":r.get("supersedes")})
         result = project({"schema":"java-change-plan/v1","change":plan.get("request"),"claims":staged,"executionState":"planned"})
         result["historicalBoundaries"] = {e["id"]:e["boundary"] for e in plan["examples"] if e.get("boundary")}
         return result
@@ -432,6 +451,13 @@ def project(plan, root=None):
                "comparison":checked.get("request"),"allowedDifference":source.get("allowedChange"),
                "status":checked["status"],"evidence":ref,"firstBlocker":checked.get("firstBlocker"),
                "witness":None,"observations":[],"proof":checked.get("actual")}
+        actual = checked.get("actual") or {}
+        witness = actual.get("witness")
+        if checked.get("evidence"):
+            row["checkerOutput"] = checked["evidence"]
+        if checked["status"] == "refuted" and isinstance(witness, dict):
+            row["witness"] = {"arguments":witness.get("input") or witness.get("inputs"), "old":witness.get("before"),
+                              "new":witness.get("after"), "replay":actual.get("replay")}
         claims.append(row)
         if checked["status"] in DECIDED:
             outcomes[checked["matchedStatement"]].append({"claim":row["id"],"status":row["status"]})
@@ -477,7 +503,10 @@ def display(value):
 def render(review, *, details=True, source=None, evidence_base=None):
     claims, entries, obligations, inv = (review[k] for k in ("claims", "entries", "frameworkObligations", "bytecode"))
     def link(label, anchor):
-        return f"[{label}]({source or ''}#{anchor})"
+        if not (label.startswith("`") and label.endswith("`")):
+            label = label.translate(str.maketrans({c:"\\" + c for c in "\\[]<>`"}))
+        target = f"<{source}#{anchor}>" if source else f"#{anchor}"
+        return f"[{label}]({target})"
     def evidence_path(path):
         return str(Path(evidence_base) / path) if evidence_base else path
     lines = ["## Preservation review", ""]
@@ -533,6 +562,8 @@ def render(review, *, details=True, source=None, evidence_base=None):
         lines.append("- Changed-method denominator **unavailable from this run**.")
         if inv["unknown"].get("firstBlocker"):
             lines.append(f"- First inventory blocker: {inv['unknown']['firstBlocker']}.")
+        if inv["unknown"].get("underAssumedOrder"):
+            lines.append("- Establish the effective provider order to localize the changed methods.")
 
     else:
         lines.append(f"- {link(str(inv['unexamined'])+' of '+str(inv['localized'])+' localized changed methods', 'bytecode')} "
@@ -540,8 +571,16 @@ def render(review, *, details=True, source=None, evidence_base=None):
                      f"{inv['onlyStaticOrExecuted']} have static or execution evidence only, {inv['noEvidence']} have none.")
         if inv.get("byRole"):
             lines.append("- Localized methods by provider " + link(", ".join(f"{count} {role}" for role,count in sorted(inv["byRole"].items())),"bytecode") + ".")
-        lines.append(f"- {len(inv['changedClasses'] or [])} effective changed classes, {len(inv['uncertainClasses'] or [])} class-level uncertainties, "
-                     f"{len(inv['changedResources']) if inv['changedResources'] is not None else 'unknown number of'} changed resources, {review['rankedEntries']} ranked entries.")
+        sizes = inv.get("unexaminedBodyInstructions")
+        if sizes:
+            counts = ", ".join(f"{side} {n if n is not None else 'unavailable'}" for side,n in sizes.items())
+            lines.append(f"- The unchecked method bodies contain {link(counts, 'bytecode')} decoded JVM instructions.")
+    physical_groups = (("changedClasses", "Effective changed classes"), ("uncertainClasses", "Class-level uncertainties"),
+                       ("changedResources", "Changed resources"), ("providerMoves", "Provider moves"),
+                       ("otherPhysicalChanges", "Other physical changes"))
+    units = [link(f"{len(inv[field])} {title.lower()}", field) for field,title in physical_groups if inv[field] is not None]
+    if units:
+        lines.append("- " + ", ".join([*units, f"{review['rankedEntries']} ranked entries"]) + ".")
     for disputed in review.get("disputes",[]):
         lines.append("- Disputed checker outcomes. " + ", ".join(link(r["status"],r["claim"]) for r in disputed["checks"]) +
                      ". Adjudicate the witness on the original deployment.")
@@ -556,6 +595,13 @@ def render(review, *, details=True, source=None, evidence_base=None):
         lines.append("  A caller can observe this independently of startup. Start with one admitted request and compare this field on both deployments.")
     elif missing:
         lines.append(f"- First missing public check {link(missing['entry'], missing['id'])}. {missing['reason']}.")
+    else:
+        uncovered = next((r for r in inv["methods"] if not r["checks"] or r["openObservations"]), None)
+        if uncovered:
+            field = next(iter(uncovered["openObservations"]), "a named caller observation")
+            method_link = link(f"`{uncovered['entry']}`", uncovered['id'])
+            lines.append(f"- The first missing observation for {method_link} is {field}. "
+                         "Record that field on the original receiver or arguments on both deployments.")
     nominations = review.get("candidates") or {}
     if nominations:
         selected = [r for r in nominations["candidates"] if r["selected"]]
@@ -568,14 +614,23 @@ def render(review, *, details=True, source=None, evidence_base=None):
                                 ("Framework obligations", "framework", obligations), ("Changed bytecode", "bytecode", inv["methods"]),
                                 ("Additional candidates", "candidates", nominations.get("candidates", []))):
         lines += ["", f'<a id="{anchor}"></a>', f"### {title}", ""]
+        if anchor == "bytecode" and inv["localized"] is not None and "unexaminedBodyInstructions" not in inv:
+            lines.extend(["Instruction counts are unavailable from this inventory.", ""])
         for row in rows:
             label = row.get("name") or row.get("entry") or row.get("observation")
             lines.append(f'<a id="{row["id"]}"></a>')
             if anchor == "bytecode":
-                origins = ", ".join(f"{side} {details['role']} `{(details.get('origin') or {}).get('classSha256','unknown')[:12]}`"
-                                    for side,details in row["sides"].items())
+                origins = []
+                for side, member in row["sides"].items():
+                    origin = member.get("origin") or {}
+                    provider = Path(origin.get("provider") or "").name
+                    location = f" in slot {origin['index']}" if "index" in origin else ""
+                    if provider:
+                        location += f" ({provider})"
+                    size = f", {member['instructions']} instructions" if "instructions" in member else ""
+                    origins.append(f"{side} {member['role']}{location} `{origin.get('classSha256','unknown')[:12]}`{size}")
                 checks = ", ".join(link(f"{display(c['observation'])} ({c['status']})", c["claim"]) for c in row["checks"])
-                lines.append(f"- `{label}` ({row['change']}). {origins}. {len(row['staticClaims'])} static links. "
+                lines.append(f"- `{label}` ({row['change']}). {', '.join(origins)}. {len(row['staticClaims'])} static links. "
                              f"Body hits on {', '.join(row['bodyHits']) or 'neither side'}. "
                              f"Checked observations: {checks or 'none'}. Remaining: {row['remaining']}.")
             elif anchor == "entries":
@@ -592,14 +647,56 @@ def render(review, *, details=True, source=None, evidence_base=None):
                               f"The domain is {display(row['domain'])}. Recorded assumptions are {display(row.get('assumptions'))}."])
                 if row.get("originalClaim"):
                     lines.append("The decision revises the comparison for the " + link("original question", row["originalClaim"]) + ".")
+                if row.get("supersedes"):
+                    lines.append(f"The registration supersedes `{row['supersedes']}`.")
                 if row["firstBlocker"] is not None:
                     lines.append(f"First missing evidence: {display(row['firstBlocker'])}.")
                 if row["witness"]:
                     lines.append(f"Witness: {display(row['witness'])}.")
+                if row.get("proof"):
+                    proof = row["proof"]
+                    returned = proof["statement"]
+                    lines.append(f"The checker covered {proof['quantifier']}. Its bounds were {display(returned.get('bounds'))}. "
+                                 f"The gap policy was {display(returned.get('gap_mode'))} and vacuity was {display(proof.get('vacuity'))}.")
             lines.append("")
             evidence = row.get("evidence")
             for corroboration in row.get("corroboration",[]):
                 lines.append(f"[{corroboration['name']}](<{evidence_path(corroboration['receipt']['path'])}>), {corroboration['quantifier']}.")
             if isinstance(evidence, dict) and evidence.get("path"):
                 lines += [f"[Original evidence](<{evidence_path(evidence['path'])}>).", ""]
+            if row.get("checkerOutput"):
+                lines += [f"[Original checker output](<{evidence_path(row['checkerOutput']['path'])}>).", ""]
+    if units:
+        lines.extend(["", "### Deployment inventory", ""])
+    empty = []
+    for field, title in physical_groups:
+        values = inv[field]
+        if values is None:
+            continue
+        if not values:
+            empty.append((field, title.lower()))
+            continue
+        lines.extend(["", f'<a id="{field}"></a>', f"**{title}**", ""])
+        collapsed = len(values) > 20
+        if collapsed:
+            lines += [f"<details><summary>{len(values)} {title.lower()}</summary>", ""]
+        for item in values:
+            if field == "otherPhysicalChanges":
+                methods = ", ".join(f"`{s['entry']}`" for s in item.get("selectors", []))
+                detail = display(item["localizationBlocker"]) if item.get("localizationBlocker") else methods or "no localized member"
+                lines.append(f"- `{item['physicalEntry']}` in provider slot {item['index']}. {detail}.")
+            else:
+                lines.append(f"- `{item}`")
+        if collapsed:
+            lines += ["", "</details>"]
+    if empty:
+        lines += ["", *[f'<a id="{field}"></a>' for field,_ in empty], "",
+                  "The inventory recorded zero " + ", ".join(title for _,title in empty) + "."]
+    limitations = [*inv.get("limitations", [])]
+    for side, owners in inv["unknown"].get("unreadable", {}).items():
+        limitations.extend(f"{side} `{owner}` could not be read. {reason}" for owner,reason in owners.items())
+    if inv["unknown"].get("unknownEdges"):
+        limitations.append(inv["unknown"]["unknownEdges"])
+    if limitations:
+        lines += ["", "### Inventory limits", "", *[f"- {display(reason)}" for reason in limitations]]
     return "\n".join(lines)

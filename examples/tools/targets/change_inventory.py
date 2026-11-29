@@ -131,8 +131,13 @@ def instructions(body):
                     raise ValueError("invalid lookupswitch")
                 end = base + 8 + 8*count
         elif op == 0xc4:
-            end = pc + (6 if body[pc+1] == 0x84 else 4)
+            widened = body[pc+1] if pc+1 < len(body) else None
+            if widened not in (0x84, 0xa9, *range(0x15, 0x1a), *range(0x36, 0x3b)):
+                raise ValueError("invalid wide instruction in application inventory")
+            end = pc + (6 if widened == 0x84 else 4)
         else:
+            if op >= 0xca:
+                raise ValueError(f"reserved JVM opcode {op:#x} in application inventory")
             end = pc + INSTRUCTION_BYTES[op]
         if end > len(body):
             raise ValueError("truncated instruction in application inventory")

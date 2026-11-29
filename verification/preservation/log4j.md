@@ -4,8 +4,8 @@
 - Public entries [0 of 22 in scope](#entries), [22 outside](#entries).
 - [6 of 6 localized changed methods](#bytecode) have no qualified check tied to an observable (partial). 0 have static or execution evidence only, 6 have none.
 - Localized methods by provider [6 unknown](#bytecode).
-- 8 effective changed classes, 4 class-level uncertainties, 0 changed resources, 22 ranked entries.
-- First missing public check [org.apache.logging.log4j.core.appender.rolling.PatternProcessor#<init>(Ljava/lang/String;)V](#entry-f7ab0a2a5deb2f5b59d2f8dd). choose a public receiver, input and readback.
+- [8 effective changed classes](#changedClasses), [4 class-level uncertainties](#uncertainClasses), [0 changed resources](#changedResources), [0 provider moves](#providerMoves), [0 other physical changes](#otherPhysicalChanges), 22 ranked entries.
+- First missing public check [org.apache.logging.log4j.core.appender.rolling.PatternProcessor#\<init\>(Ljava/lang/String;)V](#entry-f7ab0a2a5deb2f5b59d2f8dd). choose a public receiver, input and readback.
 
 <a id="claims"></a>
 ### Claims and observations
@@ -88,25 +88,61 @@
 <a id="bytecode"></a>
 ### Changed bytecode
 
+Instruction counts are unavailable from this inventory.
+
 <a id="method-f7ab0a2a5deb2f5b59d2f8dd"></a>
-- `org.apache.logging.log4j.core.appender.rolling.PatternProcessor#<init>(Ljava/lang/String;)V` (changed). old unknown `0ff2c4356701`, new unknown `538564676d2e`. 0 static links. Body hits on neither side. Checked observations: none. Remaining: other observations, inputs and histories outside these checks.
+- `org.apache.logging.log4j.core.appender.rolling.PatternProcessor#<init>(Ljava/lang/String;)V` (changed). old unknown in slot 1 `0ff2c4356701`, new unknown in slot 1 `538564676d2e`. 0 static links. Body hits on neither side. Checked observations: none. Remaining: other observations, inputs and histories outside these checks.
 
 <a id="method-704cb26f2d31edfbd6e412b8"></a>
-- `org.apache.logging.log4j.core.appender.rolling.PatternProcessor#getNextTime(JIZ)J` (changed). old unknown `0ff2c4356701`, new unknown `538564676d2e`. 0 static links. Body hits on neither side. Checked observations: none. Remaining: other observations, inputs and histories outside these checks.
+- `org.apache.logging.log4j.core.appender.rolling.PatternProcessor#getNextTime(JIZ)J` (changed). old unknown in slot 1 `0ff2c4356701`, new unknown in slot 1 `538564676d2e`. 0 static links. Body hits on neither side. Checked observations: none. Remaining: other observations, inputs and histories outside these checks.
 
 <a id="method-0d8a0f1df3d33432661e0471"></a>
-- `org.apache.logging.log4j.core.pattern.DatePatternConverter#getTimeZone()Ljava/util/TimeZone;` (added). new unknown `3eaffab3d596`. 0 static links. Body hits on neither side. Checked observations: none. Remaining: other observations, inputs and histories outside these checks.
+- `org.apache.logging.log4j.core.pattern.DatePatternConverter#getTimeZone()Ljava/util/TimeZone;` (added). new unknown in slot 1 `3eaffab3d596`. 0 static links. Body hits on neither side. Checked observations: none. Remaining: other observations, inputs and histories outside these checks.
 
 <a id="method-aa2f3cd72ef79e2c5844fd9e"></a>
-- `org.apache.logging.log4j.core.pattern.DatePatternConverter$FixedFormatter#getTimeZone()Ljava/util/TimeZone;` (added). new unknown `ab47621be416`. 0 static links. Body hits on neither side. Checked observations: none. Remaining: other observations, inputs and histories outside these checks.
+- `org.apache.logging.log4j.core.pattern.DatePatternConverter$FixedFormatter#getTimeZone()Ljava/util/TimeZone;` (added). new unknown in slot 1 `ab47621be416`. 0 static links. Body hits on neither side. Checked observations: none. Remaining: other observations, inputs and histories outside these checks.
 
 <a id="method-27cd71da9a6037250e2767dc"></a>
-- `org.apache.logging.log4j.core.pattern.DatePatternConverter$Formatter#getTimeZone()Ljava/util/TimeZone;` (added). new unknown `549980e869f6`. 0 static links. Body hits on neither side. Checked observations: none. Remaining: other observations, inputs and histories outside these checks.
+- `org.apache.logging.log4j.core.pattern.DatePatternConverter$Formatter#getTimeZone()Ljava/util/TimeZone;` (added). new unknown in slot 1 `549980e869f6`. 0 static links. Body hits on neither side. Checked observations: none. Remaining: other observations, inputs and histories outside these checks.
 
 <a id="method-4e2e40590eb717876371dd2a"></a>
-- `org.apache.logging.log4j.core.pattern.DatePatternConverter$PatternFormatter#getTimeZone()Ljava/util/TimeZone;` (added). new unknown `97fea6c0baa7`. 0 static links. Body hits on neither side. Checked observations: none. Remaining: other observations, inputs and histories outside these checks.
+- `org.apache.logging.log4j.core.pattern.DatePatternConverter$PatternFormatter#getTimeZone()Ljava/util/TimeZone;` (added). new unknown in slot 1 `97fea6c0baa7`. 0 static links. Body hits on neither side. Checked observations: none. Remaining: other observations, inputs and histories outside these checks.
 
 
 <a id="candidates"></a>
 ### Additional candidates
 
+
+### Deployment inventory
+
+
+<a id="changedClasses"></a>
+**Effective changed classes**
+
+- `org/apache/logging/log4j/core/appender/rolling/PatternProcessor`
+- `org/apache/logging/log4j/core/pattern/DatePatternConverter`
+- `org/apache/logging/log4j/core/pattern/DatePatternConverter$CachedTime`
+- `org/apache/logging/log4j/core/pattern/DatePatternConverter$FixedFormatter`
+- `org/apache/logging/log4j/core/pattern/DatePatternConverter$Formatter`
+- `org/apache/logging/log4j/core/pattern/DatePatternConverter$PatternFormatter`
+- `org/apache/logging/log4j/core/pattern/DatePatternConverter$UnixFormatter`
+- `org/apache/logging/log4j/core/pattern/DatePatternConverter$UnixMillisFormatter`
+
+<a id="uncertainClasses"></a>
+**Class-level uncertainties**
+
+- `org/apache/logging/log4j/core/pattern/DatePatternConverter`
+- `org/apache/logging/log4j/core/pattern/DatePatternConverter$CachedTime`
+- `org/apache/logging/log4j/core/pattern/DatePatternConverter$UnixFormatter`
+- `org/apache/logging/log4j/core/pattern/DatePatternConverter$UnixMillisFormatter`
+
+<a id="changedResources"></a>
+<a id="providerMoves"></a>
+<a id="otherPhysicalChanges"></a>
+
+The inventory recorded zero changed resources, provider moves, other physical changes.
+
+### Inventory limits
+
+- the saved record lacks the full ordered deployment identities
+- Static chains describe symbolic calls. Virtual dispatch, initialization, reflection, factory state and resource lookups require an original caller.

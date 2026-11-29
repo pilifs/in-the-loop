@@ -43,6 +43,8 @@ Use `--change-plan assess-fields --report FILE --decisions DECISIONS --output NE
 
 Open the assessment through the same `review` or watcher command as the original plan. It rechecks the source plan's SHA-256 and the original JVM receipt before showing the decision's verdict. Original claim links, cohorts and bytecode counts stay available. Only a comparison touched by the decision gets a reviewed row. Keep the source plan and its receipts at the relative paths recorded by the assessment.
 
+While an application run is measuring its callers, the watcher shows each frozen question as pending or names its first blocker. The bytecode section links each count to its members, including resource changes and physical definitions outside the effective classpath. The old and new instruction totals measure the full bodies of the localized methods still missing a tied check. A partial inventory limits both totals to its localized methods. Older inventories retain their original level of detail. [Physical controls](../../../verification/preservation/physical-inventory.json) · [Log4j counts checked against javap](../../../verification/preservation/log4j-method-sizes.json)
+
 The evaluations can be repeated from the setup recorded in the brief.
 
 | Command from the repository root | Evidence |

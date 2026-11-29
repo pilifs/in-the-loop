@@ -8,7 +8,7 @@
 - Public entries [1 of 1 in scope](#entries), [0 outside](#entries).
 - [0 of 1 localized changed methods](#bytecode) have no qualified check tied to an observable (partial). 0 have static or execution evidence only, 0 have none.
 - Localized methods by provider [1 application](#bytecode).
-- 1 effective changed classes, 0 class-level uncertainties, 0 changed resources, 1 ranked entries.
+- [1 effective changed classes](#changedClasses), [0 class-level uncertainties](#uncertainClasses), [0 changed resources](#changedResources), [0 provider moves](#providerMoves), [0 other physical changes](#otherPhysicalChanges), 1 ranked entries.
 - Additional observations [3 selected](#candidates) and 0 deferred. The default allowance is 3.
 
 <a id="claims"></a>
@@ -49,8 +49,10 @@ Witness: {"arguments": [0, 0, 0], "classification": "observed difference pending
 <a id="bytecode"></a>
 ### Changed bytecode
 
+Instruction counts are unavailable from this inventory.
+
 <a id="method-b539674acf72194eecbe2d69"></a>
-- `queuegrid.BoundedQueue#apply(I)I` (changed). old application `bcb34dddda63`, new application `e61ca108e317`. 2 static links. Body hits on neither side. Checked observations: [["terminal state"] (refuted)](#claim-5b23633edb5fbb023babe6ad), [["acknowledgements"] (refuted)](#claim-4ff2b9255aef26856d50db36). Remaining: other observations, inputs and histories outside these checks.
+- `queuegrid.BoundedQueue#apply(I)I` (changed). old application in slot 0 `bcb34dddda63`, new application in slot 0 `e61ca108e317`. 2 static links. Body hits on neither side. Checked observations: [\["terminal state"\] (refuted)](#claim-5b23633edb5fbb023babe6ad), [\["acknowledgements"\] (refuted)](#claim-4ff2b9255aef26856d50db36). Remaining: other observations, inputs and histories outside these checks.
 
 
 <a id="candidates"></a>
@@ -65,3 +67,23 @@ Witness: {"arguments": [0, 0, 0], "classification": "observed difference pending
 <a id="7e31c010b3f76855b85ee27fa9c240e9ec099368574acebfa1e350efe1c57bc2"></a>
 - `queuegrid.BoundedQueue#apply(I)I` · boundary invariant. changed operation on a public path. compare the result with a separately registered bound or reference.
 
+
+### Deployment inventory
+
+
+<a id="changedClasses"></a>
+**Effective changed classes**
+
+- `queuegrid/BoundedQueue`
+
+<a id="uncertainClasses"></a>
+<a id="changedResources"></a>
+<a id="providerMoves"></a>
+<a id="otherPhysicalChanges"></a>
+
+The inventory recorded zero class-level uncertainties, changed resources, provider moves, other physical changes.
+
+### Inventory limits
+
+- only the registered public owner was localized
+- Static chains describe symbolic calls. Virtual dispatch, initialization, reflection, factory state and resource lookups require an original caller.

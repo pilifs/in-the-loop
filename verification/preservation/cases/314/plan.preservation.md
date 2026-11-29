@@ -8,7 +8,7 @@
 - Public entries [1 of 1 in scope](#entries), [0 outside](#entries).
 - [0 of 1 localized changed methods](#bytecode) have no qualified check tied to an observable (partial). 0 have static or execution evidence only, 0 have none.
 - Localized methods by provider [1 application](#bytecode).
-- 1 effective changed classes, 0 class-level uncertainties, 0 changed resources, 1 ranked entries.
+- [1 effective changed classes](#changedClasses), [0 class-level uncertainties](#uncertainClasses), [0 changed resources](#changedResources), [0 provider moves](#providerMoves), [0 other physical changes](#otherPhysicalChanges), 1 ranked entries.
 - Additional observations [3 selected](#candidates) and 1 deferred. The default allowance is 3.
 
 <a id="claims"></a>
@@ -48,8 +48,10 @@ Witness: {"arguments": [null, 1], "classification": "observed difference pending
 <a id="bytecode"></a>
 ### Changed bytecode
 
+Instruction counts are unavailable from this inventory.
+
 <a id="method-8096a80286a35f271a48299b"></a>
-- `copy.Copy#transfer([Ljava/lang/Object;[Ljava/lang/String;)V` (changed). old application `64e90efeef7e`, new application `07697af7d959`. 2 static links. Body hits on neither side. Checked observations: [["exit"] (established)](#claim-125e1ec872701e7638f00b18), [["destination"] (refuted)](#claim-0b398f37408d8c9ba6579316). Remaining: other observations, inputs and histories outside these checks.
+- `copy.Copy#transfer([Ljava/lang/Object;[Ljava/lang/String;)V` (changed). old application in slot 0 `64e90efeef7e`, new application in slot 0 `07697af7d959`. 2 static links. Body hits on neither side. Checked observations: [\["exit"\] (established)](#claim-125e1ec872701e7638f00b18), [\["destination"\] (refuted)](#claim-0b398f37408d8c9ba6579316). Remaining: other observations, inputs and histories outside these checks.
 
 
 <a id="candidates"></a>
@@ -67,3 +69,23 @@ Witness: {"arguments": [null, 1], "classification": "observed difference pending
 <a id="80fc82b3f5ab2e1f0a350fa6eea5d3df67bd983451264a23ed32ceb99b261ad3"></a>
 - `copy.Copy#transfer([Ljava/lang/Object;[Ljava/lang/String;)V` · public linkage. additional-obligation budget exhausted. invoke the original public operation on both provider graphs.
 
+
+### Deployment inventory
+
+
+<a id="changedClasses"></a>
+**Effective changed classes**
+
+- `copy/Copy`
+
+<a id="uncertainClasses"></a>
+<a id="changedResources"></a>
+<a id="providerMoves"></a>
+<a id="otherPhysicalChanges"></a>
+
+The inventory recorded zero class-level uncertainties, changed resources, provider moves, other physical changes.
+
+### Inventory limits
+
+- only the registered public owner was localized
+- Static chains describe symbolic calls. Virtual dispatch, initialization, reflection, factory state and resource lookups require an original caller.

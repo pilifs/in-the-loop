@@ -8,7 +8,7 @@
 - Public entries [1 of 1 in scope](#entries), [0 outside](#entries).
 - [0 of 1 localized changed methods](#bytecode) have no qualified check tied to an observable (partial). 0 have static or execution evidence only, 0 have none.
 - Localized methods by provider [1 application](#bytecode).
-- 1 effective changed classes, 0 class-level uncertainties, 0 changed resources, 1 ranked entries.
+- [1 effective changed classes](#changedClasses), [0 class-level uncertainties](#uncertainClasses), [0 changed resources](#changedResources), [0 provider moves](#providerMoves), [0 other physical changes](#otherPhysicalChanges), 1 ranked entries.
 - Additional observations [3 selected](#candidates) and 0 deferred. The default allowance is 3.
 
 <a id="claims"></a>
@@ -49,8 +49,10 @@ Witness: {"arguments": 63, "classification": "regression", "new": [false], "old"
 <a id="bytecode"></a>
 ### Changed bytecode
 
+Instruction counts are unavailable from this inventory.
+
 <a id="method-a84965772d2f680d8cbe0ef4"></a>
-- `net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J` (changed). old application `a38aac8a37df`, new application `b512e2ca31a0`. 2 static links. Body hits on neither side. Checked observations: [["return"] (refuted)](#claim-032c7da29d87e61ea5e9695d), [["within declared bounds"] (refuted)](#claim-cb283de76cfeac6819410caf). Remaining: other observations, inputs and histories outside these checks.
+- `net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J` (changed). old application in slot 0 `a38aac8a37df`, new application in slot 0 `b512e2ca31a0`. 2 static links. Body hits on neither side. Checked observations: [\["return"\] (refuted)](#claim-032c7da29d87e61ea5e9695d), [\["within declared bounds"\] (refuted)](#claim-cb283de76cfeac6819410caf). Remaining: other observations, inputs and histories outside these checks.
 
 
 <a id="candidates"></a>
@@ -65,3 +67,23 @@ Witness: {"arguments": 63, "classification": "regression", "new": [false], "old"
 <a id="2625eb7d69d768e2698b11e4f5b776ba4dfd2e5d4804f62f738d7ac581e79a09"></a>
 - `net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J` · public linkage. changed operation on a public path. invoke the original public operation on both provider graphs.
 
+
+### Deployment inventory
+
+
+<a id="changedClasses"></a>
+**Effective changed classes**
+
+- `net/terminalvalue/quorum/backoff/Backoff`
+
+<a id="uncertainClasses"></a>
+<a id="changedResources"></a>
+<a id="providerMoves"></a>
+<a id="otherPhysicalChanges"></a>
+
+The inventory recorded zero class-level uncertainties, changed resources, provider moves, other physical changes.
+
+### Inventory limits
+
+- only the registered public owner was localized
+- Static chains describe symbolic calls. Virtual dispatch, initialization, reflection, factory state and resource lookups require an original caller.

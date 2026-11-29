@@ -350,3 +350,7 @@ The domain is {"acceptance": "A redirect identifies the saved owner. Its detail 
 <a id="candidates"></a>
 ### Additional candidates
 
+
+### Inventory limits
+
+- the saved record lacks the full ordered deployment identities

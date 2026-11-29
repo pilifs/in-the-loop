@@ -8,8 +8,8 @@
 - Public entries [1 of 2 in scope](#entries), [1 outside](#entries).
 - [0 of 1 localized changed methods](#bytecode) have no qualified check tied to an observable (partial). 0 have static or execution evidence only, 0 have none.
 - Localized methods by provider [1 application](#bytecode).
-- 1 effective changed classes, 1 class-level uncertainties, 0 changed resources, 2 ranked entries.
-- First missing public check [it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([B)V](#entry-ec6d27400c0b2ec0777451df). choose a public receiver, input and readback.
+- [1 effective changed classes](#changedClasses), [1 class-level uncertainties](#uncertainClasses), [0 changed resources](#changedResources), [0 provider moves](#providerMoves), [0 other physical changes](#otherPhysicalChanges), 2 ranked entries.
+- First missing public check [it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write(\[B)V](#entry-ec6d27400c0b2ec0777451df). choose a public receiver, input and readback.
 - Additional observations [3 selected](#candidates) and 0 deferred. The default allowance is 3.
 
 <a id="claims"></a>
@@ -52,8 +52,10 @@ Witness: {"arguments": true, "classification": "observed difference pending revi
 <a id="bytecode"></a>
 ### Changed bytecode
 
+Instruction counts are unavailable from this inventory.
+
 <a id="method-7ed04dd4b394c1f85bd4a83a"></a>
-- `it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V` (changed). old application `b0ff1b98a957`, new application `ec6e4cf7f6cc`. 2 static links. Body hits on neither side. Checked observations: [["bytes"] (established)](#claim-6cfd7a7b04d32e6c759a3720), [["cursor", "bytes after following write"] (refuted)](#claim-c5efb1ac41044568a6768efb). Remaining: other observations, inputs and histories outside these checks.
+- `it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V` (changed). old application in slot 0 `b0ff1b98a957`, new application in slot 0 `ec6e4cf7f6cc`. 2 static links. Body hits on neither side. Checked observations: [\["bytes"\] (established)](#claim-6cfd7a7b04d32e6c759a3720), [\["cursor", "bytes after following write"\] (refuted)](#claim-c5efb1ac41044568a6768efb). Remaining: other observations, inputs and histories outside these checks.
 
 
 <a id="candidates"></a>
@@ -68,3 +70,27 @@ Witness: {"arguments": true, "classification": "observed difference pending revi
 <a id="e7df8273478acf255fc3488d55f83f9db7a5548c15d5554fafa76b5f15342f76"></a>
 - `it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V` · boundary invariant. changed operation on a public path. compare the result with a separately registered bound or reference.
 
+
+### Deployment inventory
+
+
+<a id="changedClasses"></a>
+**Effective changed classes**
+
+- `it/unimi/dsi/fastutil/io/FastByteArrayOutputStream`
+
+<a id="uncertainClasses"></a>
+**Class-level uncertainties**
+
+- `it/unimi/dsi/fastutil/io/FastByteArrayOutputStream`
+
+<a id="changedResources"></a>
+<a id="providerMoves"></a>
+<a id="otherPhysicalChanges"></a>
+
+The inventory recorded zero changed resources, provider moves, other physical changes.
+
+### Inventory limits
+
+- only the registered public owner was localized
+- Static chains describe symbolic calls. Virtual dispatch, initialization, reflection, factory state and resource lookups require an original caller.

@@ -9,7 +9,8 @@
 - Public entries [1 of 1 in scope](#entries), [0 outside](#entries).
 - [0 of 1 localized changed methods](#bytecode) have no qualified check tied to an observable (partial). 0 have static or execution evidence only, 0 have none.
 - Localized methods by provider [1 application](#bytecode).
-- 1 effective changed classes, 0 class-level uncertainties, 0 changed resources, 1 ranked entries.
+- [1 effective changed classes](#changedClasses), [0 class-level uncertainties](#uncertainClasses), [0 changed resources](#changedResources), [0 provider moves](#providerMoves), [0 other physical changes](#otherPhysicalChanges), 1 ranked entries.
+- The first missing observation for [`optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I`](#method-bf11b7b746d544ee314a15ec) is callback order. Record that field on the original receiver or arguments on both deployments.
 - Additional observations [2 selected](#candidates) and 0 deferred. The default allowance is 3.
 
 <a id="claims"></a>
@@ -52,8 +53,10 @@ Witness: {"arguments": 0, "classification": "observed difference pending review"
 <a id="bytecode"></a>
 ### Changed bytecode
 
+Instruction counts are unavailable from this inventory.
+
 <a id="method-bf11b7b746d544ee314a15ec"></a>
-- `optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I` (changed). old application `fcb5da6392f3`, new application `6a9945a9841b`. 2 static links. Body hits on neither side. Checked observations: [["return"] (established)](#claim-8d9f65c2f59c2c67d79f28a0), [["callback count"] (refuted)](#claim-069af81689fa050090be96c4). Remaining: callback order, callback arguments, plus inputs and histories outside the recorded scopes.
+- `optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I` (changed). old application in slot 0 `fcb5da6392f3`, new application in slot 0 `6a9945a9841b`. 2 static links. Body hits on neither side. Checked observations: [\["return"\] (established)](#claim-8d9f65c2f59c2c67d79f28a0), [\["callback count"\] (refuted)](#claim-069af81689fa050090be96c4). Remaining: callback order, callback arguments, plus inputs and histories outside the recorded scopes.
 
 
 <a id="candidates"></a>
@@ -65,3 +68,23 @@ Witness: {"arguments": 0, "classification": "observed difference pending review"
 <a id="0364481dfdad70c10da1fad9c44d1c04eddf7ef05ee638a2463ba1a7e2d675c9"></a>
 - `optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I` · public linkage. changed operation on a public path. invoke the original public operation on both provider graphs.
 
+
+### Deployment inventory
+
+
+<a id="changedClasses"></a>
+**Effective changed classes**
+
+- `optionalgrid/Choice`
+
+<a id="uncertainClasses"></a>
+<a id="changedResources"></a>
+<a id="providerMoves"></a>
+<a id="otherPhysicalChanges"></a>
+
+The inventory recorded zero class-level uncertainties, changed resources, provider moves, other physical changes.
+
+### Inventory limits
+
+- only the registered public owner was localized
+- Static chains describe symbolic calls. Virtual dispatch, initialization, reflection, factory state and resource lookups require an original caller.

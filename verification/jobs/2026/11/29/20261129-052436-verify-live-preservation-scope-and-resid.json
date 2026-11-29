@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261129-052436-verify-live-preservation-scope-and-resid",
+  "title": "Verify live preservation scope and residual method sizes",
+  "description": "Reopen the preserved ten-case campaign from the prepared deployments. Check the registered and inferred Optional questions while their JVM measurement is running, rescore its field decision, validate the direct proof witness, and exercise missing or stale presentation evidence. Independently disassemble the six localized Log4j methods and compare each old and new whole-body size with the normal plan. Check additions, removals, physical shadows and the unchanged controls.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:replay",
+      "jvmcontract:observations"
+    ]
+  },
+  "expected": "The earlier 180 histories and 14 clean controls reconcile, both live questions are pending before measurement, the scoped approval preserves the remaining witnesses, and javap gives 371 old and 393 new instructions in the unchecked Log4j bodies.",
+  "submitted": {
+    "at": "2026-11-29T05:24:36+00:00",
+    "session": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+    "run": "single-preservation-and-unexamined-bytecode"
+  },
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "1G",
+    "duration": "2m",
+    "timeout": "8m"
+  },
+  "steps": [
+    {
+      "name": "Repeat the planner, watcher and independent classfile controls",
+      "run": "python3 verification/preservation/release.py --output verification/preservation/review-follow-up.json",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/preservation/review-follow-up.json"
+  ]
+}

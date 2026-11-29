@@ -16,7 +16,7 @@ def main():
     args=parser.parse_args()
     results={}
     with tempfile.TemporaryDirectory(prefix="preservation-gate-") as tmp:
-        for program in ("replay","entrypoint","resume","proof_binding","scope_controls","watcher_check"):
+        for program in ("replay","entrypoint","resume","proof_binding","scope_controls","watcher_check","log4j_inventory"):
             output=Path(tmp)/(program+".json")
             subprocess.run([sys.executable,HERE/(program+".py"),"--output",output],check=True)
             data=json.loads(output.read_bytes())
@@ -31,6 +31,11 @@ def main():
             elif program=="scope_controls":
                 results["weakerScopesRefused"]=len(data["refusedWeakerEvidence"])
                 results["scopedSibling"]=data["scopedSibling"]["finiteJvm"][-1]["status"]
+            elif program=="log4j_inventory":
+                saved = json.loads((HERE/"log4j-method-sizes.json").read_bytes())
+                if saved != data:
+                    raise ValueError("the independent Log4j inventory differs from the retained measurements")
+                results["log4jBodyInstructions"] = data["unexaminedBodyInstructions"]
             else:
                 results["watcher"]=data
     change_evidence.write_json(args.output,results)

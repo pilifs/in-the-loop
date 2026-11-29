@@ -45,6 +45,10 @@ class PreservationReview(unittest.TestCase):
         self.assertEqual([len(mc["changedClasses"]), mc["localized"], len(mc["uncertainClasses"]),
                           len(mc["changedResources"]), result["rankedEntries"]], [8, 6, 4, 0, 22])
         self.assertEqual(len({r["id"] for r in mc["methods"]}), 6)
+        self.assertNotIn("unexaminedBodyInstructions", mc)
+        text = review.render(result)
+        for name in mc["uncertainClasses"]:
+            self.assertIn(f"- `{name}`", text)
 
     def test_two_of_four_methods_without_tied_observation_even_with_repeated_claims(self):
         methods = [{"entry": x, "change": "changed", "sides": {}} for x in "ABCD"]
@@ -60,6 +64,15 @@ class PreservationReview(unittest.TestCase):
             self.assertTrue(result["methods"][0]["remaining"])
             claims.append({**claims[0], "id": "a3"})
             ties["A"].append({**ties["A"][0], "claim": "a3"})
+        inv.update(methodSizeUnit="decoded JVM instructions")
+        inv["changedDefinitions"][0].update(old=[], new=[])
+        for method, old, new in zip(methods, (90, 5, 60, 2), (90, 7, 60, 4)):
+            method["sides"] = {"old":{"instructions":old}, "new":{"instructions":new}}
+        def totals():
+            return review.method_inventory({}, inv, "deployment pair", claims, ties, {})["unexaminedBodyInstructions"]
+        self.assertEqual(totals(), {"old":7,"new":11})
+        del methods[1]["sides"]["old"]["instructions"]
+        self.assertEqual(totals(), {"old":None,"new":11})
 
     def test_reviewed_stage_two_keeps_the_original_source_and_exposes_unavailable_inventory(self):
         registration = {"id":"write","source":{"kind":"inferred default","record":"changed writer"},
@@ -79,6 +92,11 @@ class PreservationReview(unittest.TestCase):
         self.assertEqual(view["claims"][0]["status"],"pending")
         self.assertIsNone(view["bytecode"]["localized"])
         self.assertIn("allow one return difference",review.render(view,details=False))
+        registration["firstBlocker"] = "a caller must retain the receiver"
+        blocked = review.project(plan)["claims"][0]
+        self.assertEqual((blocked["id"], blocked["status"]), (view["claims"][0]["id"], "blocked"))
+        registration["domain"] = [0,1,2]
+        self.assertNotEqual(review.project(plan)["claims"][0]["id"], blocked["id"])
 
     def test_no_inventory_differs_from_an_empty_complete_inventory(self):
         plan = {"schema":"java-change-plan/v1", "launches": {s:{"production":{"key":s}} for s in review.SIDES}}

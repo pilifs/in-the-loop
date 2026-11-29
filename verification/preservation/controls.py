@@ -76,6 +76,9 @@ def counting(root):
     reported=preservation_review.method_inventory(plan,inventory,pair,claims,ties,hits)
     if (reported["unexamined"],reported["localized"],reported["onlyStaticOrExecuted"],reported["noEvidence"])!=(2,4,1,1):
         raise ValueError("method coverage counted claims or isolated hits as observable checks")
+    # B has five old and seven new instructions. D grows from two to four. A and C have tied checks.
+    if reported["unexaminedBodyInstructions"] != {"old":7, "new":11}:
+        raise ValueError("the body size included a checked method or counted a repeated claim")
     for row in reported["methods"]:
         for side in row["sides"].values():
             side["origin"].pop("provider",None)

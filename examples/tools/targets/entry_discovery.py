@@ -42,7 +42,7 @@ def access(flags):
             "synthetic": bool(flags & 0x1000), "bridge": bool(flags & 0x40)}
 
 
-def fingerprints(definition):
+def fingerprints(definition, *, instruction_counts=None):
     """Instruction operands use resolved pool constants. Unmodelled bootstrap or handler changes stay class-level."""
     pool, methods, _ = runtime_jar._declarations(definition.data, with_code=True)
     resolved = {}
@@ -62,6 +62,11 @@ def fingerprints(definition):
     output = {}
     for key, (flags, code, handlers) in methods.items():
         normalized, uncertain = [], bool(handlers)
+        if flags & (0x0100 | 0x0400):
+            if code is not None:
+                raise ValueError("abstract or native method has a Code attribute")
+        elif not code:
+            raise ValueError("concrete method has no instruction body")
         code = code or b""
         positions = [*instructions(code), (len(code), 0)]
         for (pc, op), (end, _) in zip(positions, positions[1:]):
@@ -73,6 +78,8 @@ def fingerprints(definition):
                 operand = (ref, operand[width:])
             normalized.append((op, operand))
         output[key] = (hashlib.sha256(repr((flags, normalized)).encode()).hexdigest(), uncertain)
+        if instruction_counts is not None:
+            instruction_counts[key] = len(normalized)
     return output
 
 
@@ -190,16 +197,21 @@ def changes(old, new):
                                    Path(old.files[before[0]]).name != Path(new.files[after[0]]).name and before[1].sha == after[1].sha))
         if old_defs == new_defs and not provider_moved and (before[1].sha if before else None) == (after[1].sha if after else None):
             continue
-        try:
-            old_methods = fingerprints(before[1]) if before else {}
-            new_methods = fingerprints(after[1]) if after else {}
-        except (ValueError, IndexError, KeyError, struct.error, UnicodeError) as error:
+        sizes = {"old":{}, "new":{}}
+        methods, errors = {}, {}
+        same_bytes = before and after and before[1].sha == after[1].sha
+        for side, view, selected in (("old",old,before), ("new",new,after)):
+            try:
+                methods[side] = fingerprints(selected[1], instruction_counts=sizes[side]) if selected and not same_bytes else {}
+            except (ValueError, IndexError, KeyError, struct.error, UnicodeError) as error:
+                errors[side] = view.unreadable[owner] = str(error)
+        if errors:
             class_only.append(owner)
-            old.unreadable[owner] = new.unreadable[owner] = str(error)
             rows.append({"owner":owner,"old":old.origins(owner),"new":new.origins(owner),"selectors":[],
-                         "otherPhysicalChanges":[],"providerMoved":provider_moved,"localizationBlocker":str(error),
+                         "otherPhysicalChanges":[],"providerMoved":provider_moved,"localizationBlocker":errors,
                          "effectiveBytesChanged":(before[1].sha if before else None)!=(after[1].sha if after else None)})
             continue
+        old_methods, new_methods = methods["old"], methods["new"]
         differences = []
         for name, desc in sorted(old_methods.keys() | new_methods.keys()):
             a, b = old_methods.get((name, desc)), new_methods.get((name, desc))
@@ -208,7 +220,8 @@ def changes(old, new):
             member = selector(owner, name, desc)
             targets.add(member)
             differences.append({"entry": entry_name(member), "change": "added" if a is None else "removed" if b is None else "changed",
-                                "sides": {s: {"bodyDigest": fp[0], **access(item[1].methods()[name, desc][0])}
+                                "sides": {s: {"bodyDigest": fp[0], "instructions":sizes[s][name, desc],
+                                              **access(item[1].methods()[name, desc][0])}
                                           for s, fp, item in (("old", a, before), ("new", b, after)) if fp}})
         if before and after and before[1].sha != after[1].sha and (
                 not differences or any(f[1] for f in [*old_methods.values(), *new_methods.values()])):
@@ -221,9 +234,20 @@ def changes(old, new):
             if a and b and a.sha == b.sha:
                 continue
             # Winners are detailed above. Preserve selector-level evidence for changes confined to a shadow.
-            if (a is None or before and a is before[1]) and (b is None or after and b is after[1]):
+            if (a is None or before and slot[0] == before[0] and a is before[1]) and (
+                    b is None or after and slot[0] == after[0] and b is after[1]):
                 continue
-            sides = [(s, definition, fingerprints(definition)) for s,definition in (("old",a),("new",b)) if definition]
+            sides, blockers = [], {}
+            for side, definition in (("old",a), ("new",b)):
+                if definition:
+                    try:
+                        sides.append((side, definition, fingerprints(definition)))
+                    except (ValueError, IndexError, KeyError, struct.error, UnicodeError) as error:
+                        blockers[side] = str(error)
+            if blockers:
+                physical_changes.append({"index":slot[0], "physicalEntry":slot[1], "selectors":[],
+                                         "localizationBlocker":blockers})
+                continue
             signatures = sorted(set().union(*(fp.keys() for _,_,fp in sides)))
             selectors = []
             for key in signatures:
@@ -355,6 +379,7 @@ def discover(views, declared=(), changed=(), limit=64):
                     f"Which of the {len(ordered)} public observations is intended, including {first} and {second}?")
     return {"method": "Exact changed bytecode declarations and reverse invocation references on the effective owners",
             "inputMode": "changed selectors supplied" if changed else "binary-only", "changedDefinitions": rows,
+            "methodSizeUnit": "decoded JVM instructions",
             "changedClasses": [r["owner"] for r in rows if r["effectiveBytesChanged"]], "classLevelCandidates": class_only,
             "changedResources": sorted(k for k in old.resources.keys() | new.resources.keys() if old.resources.get(k) != new.resources.get(k)),
             "candidates": retained, "candidateCount": len(ordered), "displayLimit": limit, "truncated": len(ordered) > limit,

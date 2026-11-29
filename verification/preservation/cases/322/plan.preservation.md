@@ -9,7 +9,7 @@
 - Public entries [1 of 1 in scope](#entries), [0 outside](#entries).
 - [0 of 1 localized changed methods](#bytecode) have no qualified check tied to an observable (partial). 0 have static or execution evidence only, 0 have none.
 - Localized methods by provider [1 application](#bytecode).
-- 1 effective changed classes, 1 class-level uncertainties, 0 changed resources, 1 ranked entries.
+- [1 effective changed classes](#changedClasses), [1 class-level uncertainties](#uncertainClasses), [0 changed resources](#changedResources), [0 provider moves](#providerMoves), [0 other physical changes](#otherPhysicalChanges), 1 ranked entries.
 - Additional observations [3 selected](#candidates) and 0 deferred. The default allowance is 3.
 
 <a id="claims"></a>
@@ -59,8 +59,10 @@ Witness: {"arguments": 3, "classification": "observed difference pending review"
 <a id="bytecode"></a>
 ### Changed bytecode
 
+Instruction counts are unavailable from this inventory.
+
 <a id="method-14adce29756a298612079b2e"></a>
-- `paint.Paint#run(I)Lpaint/Outcome;` (changed). old application `a0ac17ff9132`, new application `272ae2e850de`. 3 static links. Body hits on neither side. Checked observations: [["exception class"] (established)](#claim-abac568d0541ddaa0b53ca7e), [["close order"] (refuted)](#claim-41ced5d362ee0f95e0fef4c7), [["suppressed order"] (refuted)](#claim-53e249dd5918a98280b3330a). Remaining: other observations, inputs and histories outside these checks.
+- `paint.Paint#run(I)Lpaint/Outcome;` (changed). old application in slot 0 `a0ac17ff9132`, new application in slot 0 `272ae2e850de`. 3 static links. Body hits on neither side. Checked observations: [\["exception class"\] (established)](#claim-abac568d0541ddaa0b53ca7e), [\["close order"\] (refuted)](#claim-41ced5d362ee0f95e0fef4c7), [\["suppressed order"\] (refuted)](#claim-53e249dd5918a98280b3330a). Remaining: other observations, inputs and histories outside these checks.
 
 
 <a id="candidates"></a>
@@ -75,3 +77,27 @@ Witness: {"arguments": 3, "classification": "observed difference pending review"
 <a id="363c12b24c8f38106c47e0c6d25c6ea62de405ce26e4797527ab295a3da79020"></a>
 - `paint.Paint#run(I)Lpaint/Outcome;` · reuse after a call. changed operation on a public path. read the same receiver and caller-owned views, then repeat a legal operation.
 
+
+### Deployment inventory
+
+
+<a id="changedClasses"></a>
+**Effective changed classes**
+
+- `paint/Paint`
+
+<a id="uncertainClasses"></a>
+**Class-level uncertainties**
+
+- `paint/Paint`
+
+<a id="changedResources"></a>
+<a id="providerMoves"></a>
+<a id="otherPhysicalChanges"></a>
+
+The inventory recorded zero changed resources, provider moves, other physical changes.
+
+### Inventory limits
+
+- only the registered public owner was localized
+- Static chains describe symbolic calls. Virtual dispatch, initialization, reflection, factory state and resource lookups require an original caller.
