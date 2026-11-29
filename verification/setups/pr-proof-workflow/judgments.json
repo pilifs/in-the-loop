@@ -35,5 +35,12 @@
     "why": "It shows each pin builds offline on prepared inputs and its landed tests ran (and, in the consuming job, that the fix's tests fail on the parent). It is not a formal result, a finite JVM observation for a claim, or a replay of the historic receipts of examples 338 and 586; the brief requires those to stay distinguishable",
     "rely": "may-not",
     "at": "2026-11-29T23:18:02+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "The jars each fix and parent step built are not kept: the consuming jobs wrote them to their own private /tmp, and what lasts is artifacts-STEP.json (each jar's name, size and sha256, and the sha256 of every class compiled from the changed production file), in the jobs' changes.diff under verification/results/2026/11/29/",
+    "why": "Nine jars a case pair do not belong in a commit, and the readiness bundle lets any job rebuild them offline: a domain job that needs the bytes runs the task on its receipt (--needs-readiness) and compares the hashes. That the build is byte-reproducible has not been shown; until a rebuild matches, the hashes identify these builds and no other",
+    "rely": "may-not",
+    "at": "2026-11-29T23:56:23+00:00"
   }
 ]
