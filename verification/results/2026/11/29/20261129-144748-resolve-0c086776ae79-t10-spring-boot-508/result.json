@@ -1,0 +1,297 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261129-144748-resolve-0c086776ae79-t10-spring-boot-508",
+  "title": "Resolve readiness 0c086776ae79: T10 (spring-boot #50899): build buildpack:spring-boot-buildpack-platform, build-plugin:spring-boot-gradle-plugin and run the landed test classes, at the fix and at the ",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 9m09s, peak 5.7 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) exited 1, expected 0",
+    "step 1 (resolve) was held back 11m12s by its 4-CPU quota in 9m09s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/11/29/20261129-144748-resolve-0c086776ae79-t10-spring-boot-508.json",
+    "sha256": "6f2cc03d755fbebd5cefab53194ae4da1192a479af184c1034fa550797013718",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261129-144748-resolve-0c086776ae79-t10-spring-boot-508",
+      "title": "Resolve readiness 0c086776ae79: T10 (spring-boot #50899): build buildpack:spring-boot-buildpack-platform, build-plugin:spring-boot-gradle-plugin and run the landed test classes, at the fix and at the ",
+      "description": "Makes the operation in verification/readiness/0c086776ae79d1edb8a2dcd97adc6fd67962af065b7770bde6362a0227a47f17.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261129-063000-spring-boot-t01-t10-t10-landed-tests-1ee07cd3.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "0c086776ae79d1edb8a2dcd97adc6fd67962af065b7770bde6362a0227a47f17"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261129-063000-spring-boot-t01-t10-t10-landed-tests-1ee07cd3"
+        ],
+        "paths": [
+          "verification/readiness/0c086776ae79d1edb8a2dcd97adc6fd67962af065b7770bde6362a0227a47f17.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "T10",
+      "submitted": {
+        "at": "2026-11-29T14:47:48+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run",
+        "phase": "watcher"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "8G",
+        "duration": "45m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/0c086776ae79d1edb8a2dcd97adc6fd67962af065b7770bde6362a0227a47f17.json --receipt verification/readiness/receipts/0c086776ae79d1edb8a2dcd97adc6fd67962af065b7770bde6362a0227a47f17.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/0c086776ae79d1edb8a2dcd97adc6fd67962af065b7770bde6362a0227a47f17.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "ee6b86b9d768a848ee59f9b66aab78cd854cb203",
+  "startedAt": "2026-11-29T14:49:10+00:00",
+  "finishedAt": "2026-11-29T14:58:40+00:00",
+  "wallSeconds": 570.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3066608,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 12884901888,
+    "timeoutSeconds": 10800.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 8589934592,
+    "durationSeconds": 2700.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 6149337088,
+    "wallSeconds": 549.9,
+    "cpuSeconds": 1304.6,
+    "memoryOfEstimate": 0.72,
+    "durationOfEstimate": 0.2
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/0c086776ae79d1edb8a2dcd97adc6fd67962af065b7770bde6362a0227a47f17.json --receipt verification/readiness/receipts/0c086776ae79d1edb8a2dcd97adc6fd67962af065b7770bde6362a0227a47f17.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 10800.0,
+      "cancelled": false,
+      "wallSeconds": 549.932,
+      "cpuSeconds": 1304.584,
+      "cpuThrottledSeconds": 672.1,
+      "peakMemoryBytes": 6149337088,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 609,
+        "sha256": "77bddeff8e5ff83e1d0c22653b18878f9bd32b6ed083537222de66ace88dc2db",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness 0c086776ae79: failed after a fetch run and 2 round(s), 995 file(s) fetched; withheld at the consumer stage (no-progress): it asks again for what it was given: org.apache.maven.plugins:maven-plugin-plugin:3.6.1. The files are under m2/ in Maven's layout, and what asks now does not read them"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/0c086776ae79d1edb8a2dcd97adc6fd67962af065b7770bde6362a0227a47f17.json",
+      "change": "added",
+      "bytes": 433322,
+      "sha256": "0566fd0c3778ee40e3fce68b5fc72871c4542650c96be56f2121b458e65931bc",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-11-29T15:00:01+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/readiness/receipts/0c086776ae79d1edb8a2dcd97adc6fd67962af065b7770bde6362a0227a47f17.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "391d29d70e90d7d9d191ec0e1ad134efa22e22f2e361c6f11dd4bf3c9bbdb2b3"
+  },
+  "attempt": {
+    "id": "20261129-144748-resolve-0c086776ae79-t10-spring-boot-508.001.f74187",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-144748-resolve-0c086776ae79-t10-spring-boot-508/001-f74187",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 19.2,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/0c086776ae79d1edb8a2dcd97adc6fd67962af065b7770bde6362a0227a47f17.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261129-144748-resolve-0c086776ae79-t10-spring-boot-508.001.f74187"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 82.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 570.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 19.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 549.9,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1304.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 549.9
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "0c086776ae79d1edb8a2dcd97adc6fd67962af065b7770bde6362a0227a47f17",
+        "verdict": "withheld",
+        "stage": "consumer",
+        "outcome": "no-progress",
+        "why": "it asks again for what it was given: org.apache.maven.plugins:maven-plugin-plugin:3.6.1. The files are under m2/ in Maven's layout, and what asks now does not read them there: [main] ERROR org.apache.maven.cli.MavenCli - Plugin org.apache.maven.plugins:maven-plugin-plugin:3.6.1 or one of its dependencies could not be resolved: Failed to read artifact descriptor for org.apache.maven.plugins:maven-plugin-plugin:jar:3.6.1: Could not transfer artifact org.apache.maven.plugins",
+        "level": "tests-run",
+        "rounds": 2,
+        "fetch": {
+          "files": 995,
+          "bytes": 288132448,
+          "seconds": 90.778,
+          "reused": 400,
+          "reusedBytes": 118009389,
+          "outside": {
+            "files": 40,
+            "bytes": 3637301
+          },
+          "doorAsked": {
+            "questions": 1060,
+            "outside": 64
+          }
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261129T145840Z-2335994040e9b9f4",
+      "outputs": "20261129T145840Z-255585fd9daf1020",
+      "diff": "20261129T145840Z-2774586ae160d256",
+      "workdir": "20261129T145903Z-271778ce543f13dd"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-144748-resolve-0c086776ae79-t10-spring-boot-508/001-f74187/work"
+}
