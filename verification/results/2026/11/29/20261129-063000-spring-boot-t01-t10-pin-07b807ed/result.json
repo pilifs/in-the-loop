@@ -1,0 +1,273 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261129-063000-spring-boot-t01-t10-pin-07b807ed",
+  "title": "Pin the inputs of the setup spring-boot-t01-t10",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 1.6s, peak 493.5 MiB (estimated 30m00s, 2.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (pin) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/11/29/20261129-063000-spring-boot-t01-t10-pin-07b807ed.json",
+    "sha256": "bde065652e083ab5551488639529a957a83da480e86bb6c85332411098699081",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261129-063000-spring-boot-t01-t10-pin-07b807ed",
+      "title": "Pin the inputs of the setup spring-boot-t01-t10",
+      "description": "The pin job of the setup request verification/setups/spring-boot-t01-t10/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "spring-boot-t01-t10"
+        ]
+      },
+      "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+      "case": "pin",
+      "batch": {
+        "id": "spring-boot-t01-t10-pin",
+        "row": "pin",
+        "work": "07b807ed43fca5af257d713f941470013e46cdd8fabef068e330b49d02066489"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-11-29T06:30:00+00:00"
+      },
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "2G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "pin",
+          "phase": "fetch",
+          "run": "python3 jobs/setup.py pin verification/setups/spring-boot-t01-t10/request.json --run --out verification/setups/spring-boot-t01-t10/pins.json --inputs 6145c9c2d34f034aae2b7c6633e00c365e97ee953056c4ef64bf26bd882a059c"
+        }
+      ],
+      "outputs": [
+        "verification/setups/spring-boot-t01-t10/pins.json"
+      ]
+    }
+  },
+  "sourceCommit": "75b9b9394715bcbe35a1dee11dc3c44078f63886",
+  "startedAt": "2026-11-29T06:09:58+00:00",
+  "finishedAt": "2026-11-29T06:10:08+00:00",
+  "wallSeconds": 10.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1304591,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 517435392,
+    "wallSeconds": 1.6,
+    "cpuSeconds": 1.3,
+    "memoryOfEstimate": 0.24,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "pin",
+      "run": "python3 jobs/setup.py pin verification/setups/spring-boot-t01-t10/request.json --run --out verification/setups/spring-boot-t01-t10/pins.json --inputs 6145c9c2d34f034aae2b7c6633e00c365e97ee953056c4ef64bf26bd882a059c",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 1.604,
+      "cpuSeconds": 1.324,
+      "cpuThrottledSeconds": 0.015,
+      "peakMemoryBytes": 517435392,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-pin.log",
+        "lines": 22,
+        "bytes": 3393,
+        "sha256": "870e71a94b078f394f1220bb45d106b5f03bb4fb932e56fcd445843634972cd6",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "blocked: 26 entries",
+        "  blocked: source spring-boot: https://github.com/spring-projects/spring-boot.git is not a source this machine may fetch from (unauthorized-source): allowing one is the user's (`python3 jobs/pipeline.py sources allow URL`)",
+        "  blocked: revision bf1b0f6e32a91f2e56c8f6ea6a8aabae0bfe889a of spring-boot (T01 fix) is not in the mirror ~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+        "  blocked: revision bd663c155165ee58550ce67c93d1cff287a712a5 of spring-boot (T01 parent) is not in the mirror ~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+        "  blocked: revision 39bc9e91db80fe14e0f3160a730fc68b69fd974b of spring-boot (T02 fix) is not in the mirror ~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+        "  blocked: revision e7741bf1522ee61298b28d9214cbc38a0a168956 of spring-boot (T02 parent) is not in the mirror ~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+        "  blocked: revision e328ca98c0ece764a30123891094ec5a6fb0e348 of spring-boot (T03 fix) is not in the mirror ~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+        "  blocked: revision c44336780d964f2ba03dc6b97f5e866970232891 of spring-boot (T03 parent) is not in the mirror ~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+        "  blocked: revision 1dab448cc973b36e53ea967a735e60cf40ba71a6 of spring-boot (T04 fix) is not in the mirror ~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+        "  blocked: revision 924d10733e3c084ff0b7c97856d20d1259415ae8 of spring-boot (T04 parent) is not in the mirror ~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+        "  blocked: revision 87cacdaabd38be0b8c0bc4a9809fbea35c9e48f8 of spring-boot (T05 fix) is not in the mirror ~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+        "  blocked: revision a2869a0c6b38b37bc15a84a2388013ef68599986 of spring-boot (T05 parent) is not in the mirror ~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+        "  blocked: revision 6644a6cbff48265ecf8d25ca10b87d8b3e013e5c of spring-boot (T06 fix) is not in the mirror ~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+        "  blocked: revision 6d28fc10f9386a039d6dbfe14ba8a240456abd93 of spring-boot (T06 parent) is not in the mirror ~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+        "  blocked: revision 52e0d7e2338c29b9a14d97bcd509888ffeeed7a7 of spring-boot (T07 fix) is not in the mirror ~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+        "  blocked: revision 1e58a6e711e46dfefbe2fdff53f8d4c59ae88690 of spring-boot (T07 parent) is not in the mirror ~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+        "  blocked: revision 5d49889bfde45ec0cf1d73b96ae61096add9dae7 of spring-boot (T08 fix) is not in the mirror ~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+        "  blocked: revision d4980ea9931c6f48641dd0316d1b1737a50a4a7a of spring-boot (T08 parent) is not in the mirror ~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+        "  blocked: revision 42e725db10c06054db8960b587e891fea0add6ae of spring-boot (T09 fix) is not in the mirror ~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+        "  blocked: revision 9d472e84717a1eb22843f694a61081e1ebf3e334 of spring-boot (T09 parent) is not in the mirror ~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+        "  blocked: revision ccf6767e00f63475292a142fb74ccd8c479ab406 of spring-boot (T10 fix) is not in the mirror ~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+        "  blocked: revision c539367ea2e7cad05519627205615d00058d07bb of spring-boot (T10 parent) is not in the mirror ~/.cache/in-the-loop/git-mirrors/spring-boot.git"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "fetch",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/spring-boot-t01-t10/pins.json",
+      "change": "added",
+      "bytes": 12618,
+      "sha256": "8d40ccf05c9e911f28bafde71059609929eb6222ceee887309fa84e862acc006",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-11-29T06:10:38+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/setups/spring-boot-t01-t10/pins.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "81a7473c08dfbf3074d05e4f00acd4d2079cc0fe7c73e91f87f9eb28e5430a25"
+  },
+  "attempt": {
+    "id": "20261129-063000-spring-boot-t01-t10-pin-07b807ed.001.2c06b1",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-pin-07b807ed/001-2c06b1",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 8.8,
+  "declared": [
+    {
+      "path": "verification/setups/spring-boot-t01-t10/pins.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261129-063000-spring-boot-t01-t10-pin-07b807ed.001.2c06b1"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "pin",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": null,
+      "state": "unknown"
+    },
+    "elapsed": {
+      "seconds": 10.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 8.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "fetch": 1.6
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261129T061008Z-75003238c8637ae2",
+      "outputs": "20261129T061008Z-77245825dbbe2098",
+      "diff": "20261129T061008Z-792599590e6c5130",
+      "workdir": "20261129T061012Z-824649d240ba3ccd"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-pin-07b807ed/001-2c06b1/work"
+}
