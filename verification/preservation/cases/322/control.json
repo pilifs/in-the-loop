@@ -1,0 +1,444 @@
+{
+  "schema": "preservation-experiment/v1",
+  "identity": "ad5372961318bc566057cacff193622586a3906c17535f2e4ed4acda5ceb076c",
+  "basis": {
+    "entry": "paint.Paint#run(I)Lpaint/Outcome;",
+    "domain": {
+      "shape": "resource masks",
+      "size": 8,
+      "masks": 8,
+      "events": "trace",
+      "exception": "primary"
+    },
+    "policy": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b",
+    "budget": 3,
+    "inputIdentities": "b04f3ec3eecaf0be754d1a2214407f3b3e0b6c7d90fd331c76907f9bc6f5fa90",
+    "columns": [
+      "input",
+      "exception class",
+      "close order",
+      "suppressed order"
+    ],
+    "source": "40408cc2f049e8c4c294127228c65ffd511619ad9e0287c662a41e271033ab69",
+    "support": "85a6417df6abb433636df5024c225792e3ed4c0b0181a3f87eb3d2a3209c91b6",
+    "launchFlags": [
+      "-Xmx192m",
+      "-XX:-UsePerfData",
+      "-Duser.timezone=UTC",
+      "-Duser.language=en",
+      "-Duser.country=US"
+    ],
+    "jdks": {
+      "old": {
+        "release": {
+          "JAVA_VERSION": "17.0.21",
+          "JAVA_RUNTIME_VERSION": "17.0.21+9",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+          "OS_ARCH": "x86_64"
+        },
+        "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+      },
+      "new": {
+        "release": {
+          "JAVA_VERSION": "17.0.21",
+          "JAVA_RUNTIME_VERSION": "17.0.21+9",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+          "OS_ARCH": "x86_64"
+        },
+        "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+      }
+    },
+    "providers": {
+      "old": [
+        "0337308bc741a6ae8195eba6002ba736ef2be1f9b19b242048943240efb3079c"
+      ],
+      "new": [
+        "0337308bc741a6ae8195eba6002ba736ef2be1f9b19b242048943240efb3079c"
+      ]
+    },
+    "reader": "3b3e04018a827b375ff9efbe001a57f316f71f443503ee53c19875bc5f2f6b39",
+    "context": null,
+    "registration": "ee29d9ad546bdad8f4fe4830c249d0e8dc202643f835c46d9be23d99be5ba9a6"
+  },
+  "registration": {
+    "policy": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b",
+    "budget": 3,
+    "candidates": [
+      {
+        "id": "23b6e0b31118d0cc53450177312078a0488e00b0076933ab10411f6b97d3d0fb",
+        "method": "paint.Paint#run(I)Lpaint/Outcome;",
+        "observation": "exceptional post-state",
+        "oracle": "catch the escaping exception and inspect the same destination or receiver",
+        "publicEntries": [
+          "paint.Paint#run(I)Lpaint/Outcome;"
+        ],
+        "registeredEntries": [
+          "paint.Paint#run(I)Lpaint/Outcome;"
+        ],
+        "sites": {
+          "old": [
+            [
+              67,
+              "athrow"
+            ],
+            [
+              95,
+              "athrow"
+            ],
+            [
+              120,
+              "athrow"
+            ]
+          ],
+          "new": [
+            [
+              67,
+              "athrow"
+            ],
+            [
+              95,
+              "athrow"
+            ],
+            [
+              120,
+              "athrow"
+            ]
+          ]
+        },
+        "costRank": 2,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      },
+      {
+        "id": "803c4100fd1f411ebde6c350a712876da1fc92500b5c4e38d13c83c67324eb9d",
+        "method": "paint.Paint#run(I)Lpaint/Outcome;",
+        "observation": "ordered effects",
+        "oracle": "record the operation order and payload when each call occurs",
+        "publicEntries": [
+          "paint.Paint#run(I)Lpaint/Outcome;"
+        ],
+        "registeredEntries": [
+          "paint.Paint#run(I)Lpaint/Outcome;"
+        ],
+        "sites": {
+          "old": [
+            [
+              4,
+              "paint.Outcome#<init>()V"
+            ],
+            [
+              26,
+              "paint.Layer#<init>(Ljava/lang/String;ZLpaint/Outcome;)V"
+            ],
+            [
+              48,
+              "paint.Layer#<init>(Ljava/lang/String;ZLpaint/Outcome;)V"
+            ],
+            [
+              64,
+              "paint.Tagged#<init>(Ljava/lang/String;)V"
+            ],
+            [
+              69,
+              "paint.Layer#close()V"
+            ],
+            [
+              78,
+              "paint.Layer#close()V"
+            ],
+            [
+              90,
+              "java.lang.Throwable#addSuppressed(Ljava/lang/Throwable;)V"
+            ],
+            [
+              97,
+              "paint.Layer#close()V"
+            ],
+            [
+              105,
+              "paint.Layer#close()V"
+            ],
+            [
+              116,
+              "java.lang.Throwable#addSuppressed(Ljava/lang/Throwable;)V"
+            ]
+          ],
+          "new": [
+            [
+              4,
+              "paint.Outcome#<init>()V"
+            ],
+            [
+              26,
+              "paint.Layer#<init>(Ljava/lang/String;ZLpaint/Outcome;)V"
+            ],
+            [
+              48,
+              "paint.Layer#<init>(Ljava/lang/String;ZLpaint/Outcome;)V"
+            ],
+            [
+              64,
+              "paint.Tagged#<init>(Ljava/lang/String;)V"
+            ],
+            [
+              69,
+              "paint.Layer#close()V"
+            ],
+            [
+              78,
+              "paint.Layer#close()V"
+            ],
+            [
+              90,
+              "java.lang.Throwable#addSuppressed(Ljava/lang/Throwable;)V"
+            ],
+            [
+              97,
+              "paint.Layer#close()V"
+            ],
+            [
+              105,
+              "paint.Layer#close()V"
+            ],
+            [
+              116,
+              "java.lang.Throwable#addSuppressed(Ljava/lang/Throwable;)V"
+            ]
+          ]
+        },
+        "costRank": 4,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      },
+      {
+        "id": "2e8a057a0dd09cfa5d8ac84b752f97c476c64c328930b8c61a30f4f1e9b2b5ee",
+        "method": "paint.Paint#run(I)Lpaint/Outcome;",
+        "observation": "reuse after a call",
+        "oracle": "read the same receiver and caller-owned views, then repeat a legal operation",
+        "publicEntries": [
+          "paint.Paint#run(I)Lpaint/Outcome;"
+        ],
+        "registeredEntries": [
+          "paint.Paint#run(I)Lpaint/Outcome;"
+        ],
+        "sites": {
+          "old": [
+            [
+              127,
+              "paint.Outcome#primaryLpaint/Tagged;"
+            ]
+          ],
+          "new": [
+            [
+              127,
+              "paint.Outcome#primaryLpaint/Tagged;"
+            ]
+          ]
+        },
+        "costRank": 5,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      }
+    ],
+    "outsideRankedPublicPaths": [],
+    "controlOf": "d83778171bea51ee1df8cc47cca02af5d56f9cdc4ddaa2cb89f15828e8a96de3"
+  },
+  "caller": {
+    "PreservationHistories.class": "830d49e630d0b5f7c29d2982acd9b714848bb6c93fa65be1b2ce7c240c607b27",
+    "PreservationProbe.class": "2d2207b487681a6ec4b1e5224c00ddf6f348e9d4bdee11fdc2c3ef092d3c584a"
+  },
+  "columns": [
+    "input",
+    "exception class",
+    "close order",
+    "suppressed order"
+  ],
+  "measurements": {
+    "old": {
+      "rows": [
+        [
+          0,
+          null,
+          [
+            "R",
+            "L"
+          ],
+          []
+        ],
+        [
+          1,
+          "paint.Tagged",
+          [
+            "R",
+            "L"
+          ],
+          []
+        ],
+        [
+          2,
+          "paint.Tagged",
+          [
+            "R",
+            "L"
+          ],
+          []
+        ],
+        [
+          3,
+          "paint.Tagged",
+          [
+            "R",
+            "L"
+          ],
+          [
+            "L"
+          ]
+        ],
+        [
+          4,
+          "paint.Tagged",
+          [
+            "R",
+            "L"
+          ],
+          []
+        ],
+        [
+          5,
+          "paint.Tagged",
+          [
+            "R",
+            "L"
+          ],
+          [
+            "L"
+          ]
+        ],
+        [
+          6,
+          "paint.Tagged",
+          [
+            "R",
+            "L"
+          ],
+          [
+            "R"
+          ]
+        ],
+        [
+          7,
+          "paint.Tagged",
+          [
+            "R",
+            "L"
+          ],
+          [
+            "R",
+            "L"
+          ]
+        ]
+      ],
+      "replayDigest": "658534cdb15b1337c4b5d25c529d4318f7243433237f507650e35897fffab2fd",
+      "domainSize": 8,
+      "classSha256": "a0ac17ff9132afb2aa40e5d2976d8f444763f193bd4d60c360e09a2c14b92e6a",
+      "providerSha256": "0337308bc741a6ae8195eba6002ba736ef2be1f9b19b242048943240efb3079c"
+    },
+    "new": {
+      "rows": [
+        [
+          0,
+          null,
+          [
+            "R",
+            "L"
+          ],
+          []
+        ],
+        [
+          1,
+          "paint.Tagged",
+          [
+            "R",
+            "L"
+          ],
+          []
+        ],
+        [
+          2,
+          "paint.Tagged",
+          [
+            "R",
+            "L"
+          ],
+          []
+        ],
+        [
+          3,
+          "paint.Tagged",
+          [
+            "R",
+            "L"
+          ],
+          [
+            "L"
+          ]
+        ],
+        [
+          4,
+          "paint.Tagged",
+          [
+            "R",
+            "L"
+          ],
+          []
+        ],
+        [
+          5,
+          "paint.Tagged",
+          [
+            "R",
+            "L"
+          ],
+          [
+            "L"
+          ]
+        ],
+        [
+          6,
+          "paint.Tagged",
+          [
+            "R",
+            "L"
+          ],
+          [
+            "R"
+          ]
+        ],
+        [
+          7,
+          "paint.Tagged",
+          [
+            "R",
+            "L"
+          ],
+          [
+            "R",
+            "L"
+          ]
+        ]
+      ],
+      "replayDigest": "658534cdb15b1337c4b5d25c529d4318f7243433237f507650e35897fffab2fd",
+      "domainSize": 8,
+      "classSha256": "a0ac17ff9132afb2aa40e5d2976d8f444763f193bd4d60c360e09a2c14b92e6a",
+      "providerSha256": "0337308bc741a6ae8195eba6002ba736ef2be1f9b19b242048943240efb3079c"
+    }
+  },
+  "sha256": "06ecbf20df1992450225ec07ccf6b1bb75aa574e2366a0f374db82043422b366",
+  "reuse": "executed",
+  "launches": 4
+}

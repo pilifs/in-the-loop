@@ -35,6 +35,44 @@ def public_counter(view, owner):
     return next(iter(found)) if len(found) == 1 else None
 
 
+def input_shape(views, owner, name, desc):
+    """Choose a supported public input shape from the deployed signature, without an observer or predicted values."""
+    params = runtime_jar._parameter_types(desc)
+    result = desc.split(")")[1]
+    method_names = {method for method, _ in views["old"].winners[runtime_jar.internal(owner)][1].methods()}
+    if len(params) == 2 and params[0] == "Ljava/util/Optional;" and params[1].startswith("L"):
+        return "optional supplier"
+    if params == ["[I","[I"]:
+        return "two integer array roots"
+    if params == ["[Ljava/lang/Object;","[Ljava/lang/String;"]:
+        return "reference array copy"
+    if params == ["I"] and result == "I" and {"size","at"} <= method_names:
+        return "bounded receiver history"
+    if params == ["I"] and result.startswith("L"):
+        return "resource masks"
+    if params == ["I","J","J"] and result == "J":
+        return "bounded delay"
+    if len(params) == 3 and len(set(params)) == 1 and result == "Z" and params[0].startswith("L"):
+        return "polygon bounds"
+    if params == ["[B","I","I"] and "position" in method_names:
+        return "seekable output"
+    if params == ["Ljava/lang/Object;"] and result == "Z" and method_names.intersection({"reindex","rebuild"}):
+        return "indexed collection"
+    if len(params) == 3 and name == "updateValue" and all(t.startswith("L") for t in params):
+        return "throwing map update"
+    raise ValueError("no generated observer for this public signature")
+
+
+def outcome_fields(view, owner):
+    fields = {}
+    runtime_jar._declarations(view.winners[owner][1].data, field_declarations=fields)
+    arrays = [n for (n,d),flags in fields.items() if flags & 1 and d=="[Ljava/lang/String;"]
+    failures = [n for (n,d),flags in fields.items() if flags & 1 and d.startswith("L")]
+    if len(arrays) != 1 or len(failures) != 1:
+        raise ValueError("ambiguous ordered event or exception readback")
+    return arrays[0],failures[0]
+
+
 def generate(views, entry, domain, selected):
     owner, name, descriptor = runtime_jar.parse_target(entry)
     owner = owner.replace("/", ".")
@@ -42,7 +80,7 @@ def generate(views, entry, domain, selected):
         raise ValueError("entry cannot be spelled as a public Java call")
     call = owner + "." + name
     params = runtime_jar._parameter_types(descriptor)
-    family = domain["shape"]
+    family = input_shape(views, owner, name, descriptor)
     effects = {r["observation"] for r in selected if r["selected"] and entry in r["publicEntries"]}
     if not effects:
         raise ValueError("no nominated observation reaches the selected public entry")
@@ -102,7 +140,7 @@ def generate(views, entry, domain, selected):
         }}"""
         columns = ["input","exit","destination"]
     elif family == "bounded receiver history" and params == ["I"] and "reuse after a call" in effects:
-        size, get = (domain[k] for k in ("size","at"))
+        size, get = "size", "at"
         if not all(IDENT.fullmatch(x) for x in (size,get)) or domain["commands"] != [0,1,2] or domain["depth"] != 3:
             raise ValueError("unimplemented bounded receiver history")
         body = f"""
@@ -120,7 +158,10 @@ def generate(views, entry, domain, selected):
         columns = ["input","terminal state","acknowledgements"]
     elif family == "resource masks" and params == ["I"] and "ordered effects" in effects:
         result = descriptor.split(")")[1][1:-1].replace("/", ".")
-        trace, primary = domain["events"], domain["exception"]
+        fields = [outcome_fields(v, runtime_jar.internal(result)) for v in views.values()]
+        if fields[0] != fields[1]:
+            raise ValueError("the two outcome projections need a correspondence")
+        trace, primary = fields[0]
         if not all(IDENT.fullmatch(x) for x in (result,trace,primary)):
             raise ValueError("unspellable public outcome")
         body = f"""

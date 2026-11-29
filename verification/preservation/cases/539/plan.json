@@ -1,0 +1,1323 @@
+{
+  "schema": "java-change-plan/v1",
+  "change": "indexed collection",
+  "executionState": "complete",
+  "launches": {
+    "old": {
+      "production": {
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "17.0.21",
+            "JAVA_RUNTIME_VERSION": "17.0.21+9",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+        },
+        "classpath": [
+          {
+            "sha256": "6588aa90992c87ab9058e90ee459948857d8727da96f86062e93ec284c10be9b"
+          },
+          {
+            "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
+          }
+        ],
+        "clientIndex": 0
+      }
+    },
+    "new": {
+      "production": {
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "17.0.21",
+            "JAVA_RUNTIME_VERSION": "17.0.21+9",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+        },
+        "classpath": [
+          {
+            "sha256": "b6ec4619cf6c5b43379c087acd4a9f5bdde960a7c346462adfa28005092c2d91"
+          },
+          {
+            "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
+          }
+        ],
+        "clientIndex": 0
+      }
+    }
+  },
+  "inventory": {
+    "method": "Exact changed bytecode declarations and reverse invocation references on the effective owners",
+    "inputMode": "binary-only",
+    "changedDefinitions": [
+      {
+        "owner": "org/apache/commons/collections4/collection/IndexedCollection",
+        "old": [
+          {
+            "index": 0,
+            "artifactSha256": "6588aa90992c87ab9058e90ee459948857d8727da96f86062e93ec284c10be9b",
+            "entry": "org/apache/commons/collections4/collection/IndexedCollection.class",
+            "classSha256": "d9db129fdcaecc38119fc02b6042b02689c53ac4dd0058b578188f94ab029404",
+            "release": null,
+            "selected": true,
+            "reason": "effective class in the first provider"
+          }
+        ],
+        "new": [
+          {
+            "index": 0,
+            "artifactSha256": "b6ec4619cf6c5b43379c087acd4a9f5bdde960a7c346462adfa28005092c2d91",
+            "entry": "org/apache/commons/collections4/collection/IndexedCollection.class",
+            "classSha256": "4bc76711ce285e4591153a8d11d335d55b2956a03bd378521e3f814a97ed4bc8",
+            "release": null,
+            "selected": true,
+            "reason": "effective class in the first provider"
+          }
+        ],
+        "selectors": [
+          {
+            "entry": "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z",
+            "change": "changed",
+            "sides": {
+              "old": {
+                "bodyDigest": "ecec02ff88cd71ae9dbb969f1d14bb007b18108a47af287f2787f2a7a9217756",
+                "access": 1,
+                "public": true,
+                "static": false,
+                "synthetic": false,
+                "bridge": false
+              },
+              "new": {
+                "bodyDigest": "ade7c2cf0fae07149fa5c1b40ac39d9303c81641fa702298cffc923a3597d8a1",
+                "access": 1,
+                "public": true,
+                "static": false,
+                "synthetic": false,
+                "bridge": false
+              }
+            }
+          }
+        ],
+        "otherPhysicalChanges": [],
+        "providerMoved": false,
+        "effectiveBytesChanged": true
+      }
+    ],
+    "changedClasses": [
+      "org/apache/commons/collections4/collection/IndexedCollection"
+    ],
+    "classLevelCandidates": [
+      "org/apache/commons/collections4/collection/IndexedCollection"
+    ],
+    "changedResources": [],
+    "candidates": [
+      {
+        "entry": "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z",
+        "sides": {
+          "old": {
+            "chain": [
+              "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z"
+            ],
+            "access": 1,
+            "candidateOrigins": [
+              {
+                "index": 0,
+                "artifactSha256": "6588aa90992c87ab9058e90ee459948857d8727da96f86062e93ec284c10be9b",
+                "entry": "org/apache/commons/collections4/collection/IndexedCollection.class",
+                "classSha256": "d9db129fdcaecc38119fc02b6042b02689c53ac4dd0058b578188f94ab029404",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              }
+            ],
+            "construction": {
+              "publicConstructors": [
+                "org.apache.commons.collections4.collection.IndexedCollection#<init>(Ljava/util/Collection;Lorg/apache/commons/collections4/Transformer;Lorg/apache/commons/collections4/MultiMap;Z)V"
+              ],
+              "publicFactories": [
+                "org.apache.commons.collections4.collection.IndexedCollection#nonUniqueIndexedCollection(Ljava/util/Collection;Lorg/apache/commons/collections4/Transformer;)Lorg/apache/commons/collections4/collection/IndexedCollection;",
+                "org.apache.commons.collections4.collection.IndexedCollection#uniqueIndexedCollection(Ljava/util/Collection;Lorg/apache/commons/collections4/Transformer;)Lorg/apache/commons/collections4/collection/IndexedCollection;"
+              ],
+              "evidence": "declared return type; construction and receiver still need a caller"
+            }
+          },
+          "new": {
+            "chain": [
+              "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z"
+            ],
+            "access": 1,
+            "candidateOrigins": [
+              {
+                "index": 0,
+                "artifactSha256": "b6ec4619cf6c5b43379c087acd4a9f5bdde960a7c346462adfa28005092c2d91",
+                "entry": "org/apache/commons/collections4/collection/IndexedCollection.class",
+                "classSha256": "4bc76711ce285e4591153a8d11d335d55b2956a03bd378521e3f814a97ed4bc8",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              }
+            ],
+            "construction": {
+              "publicConstructors": [
+                "org.apache.commons.collections4.collection.IndexedCollection#<init>(Ljava/util/Collection;Lorg/apache/commons/collections4/Transformer;Lorg/apache/commons/collections4/MultiMap;Z)V"
+              ],
+              "publicFactories": [
+                "org.apache.commons.collections4.collection.IndexedCollection#nonUniqueIndexedCollection(Ljava/util/Collection;Lorg/apache/commons/collections4/Transformer;)Lorg/apache/commons/collections4/collection/IndexedCollection;",
+                "org.apache.commons.collections4.collection.IndexedCollection#uniqueIndexedCollection(Ljava/util/Collection;Lorg/apache/commons/collections4/Transformer;)Lorg/apache/commons/collections4/collection/IndexedCollection;"
+              ],
+              "evidence": "declared return type; construction and receiver still need a caller"
+            }
+          }
+        },
+        "independentlyDiscovered": true,
+        "rank": 1
+      },
+      {
+        "entry": "org.apache.commons.collections4.collection.IndexedCollection#addAll(Ljava/util/Collection;)Z",
+        "sides": {
+          "old": {
+            "chain": [
+              "org.apache.commons.collections4.collection.IndexedCollection#addAll(Ljava/util/Collection;)Z",
+              "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z"
+            ],
+            "access": 1,
+            "candidateOrigins": [
+              {
+                "index": 0,
+                "artifactSha256": "6588aa90992c87ab9058e90ee459948857d8727da96f86062e93ec284c10be9b",
+                "entry": "org/apache/commons/collections4/collection/IndexedCollection.class",
+                "classSha256": "d9db129fdcaecc38119fc02b6042b02689c53ac4dd0058b578188f94ab029404",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              }
+            ],
+            "construction": {
+              "publicConstructors": [
+                "org.apache.commons.collections4.collection.IndexedCollection#<init>(Ljava/util/Collection;Lorg/apache/commons/collections4/Transformer;Lorg/apache/commons/collections4/MultiMap;Z)V"
+              ],
+              "publicFactories": [
+                "org.apache.commons.collections4.collection.IndexedCollection#nonUniqueIndexedCollection(Ljava/util/Collection;Lorg/apache/commons/collections4/Transformer;)Lorg/apache/commons/collections4/collection/IndexedCollection;",
+                "org.apache.commons.collections4.collection.IndexedCollection#uniqueIndexedCollection(Ljava/util/Collection;Lorg/apache/commons/collections4/Transformer;)Lorg/apache/commons/collections4/collection/IndexedCollection;"
+              ],
+              "evidence": "declared return type; construction and receiver still need a caller"
+            }
+          },
+          "new": {
+            "chain": [
+              "org.apache.commons.collections4.collection.IndexedCollection#addAll(Ljava/util/Collection;)Z",
+              "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z"
+            ],
+            "access": 1,
+            "candidateOrigins": [
+              {
+                "index": 0,
+                "artifactSha256": "b6ec4619cf6c5b43379c087acd4a9f5bdde960a7c346462adfa28005092c2d91",
+                "entry": "org/apache/commons/collections4/collection/IndexedCollection.class",
+                "classSha256": "4bc76711ce285e4591153a8d11d335d55b2956a03bd378521e3f814a97ed4bc8",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              }
+            ],
+            "construction": {
+              "publicConstructors": [
+                "org.apache.commons.collections4.collection.IndexedCollection#<init>(Ljava/util/Collection;Lorg/apache/commons/collections4/Transformer;Lorg/apache/commons/collections4/MultiMap;Z)V"
+              ],
+              "publicFactories": [
+                "org.apache.commons.collections4.collection.IndexedCollection#nonUniqueIndexedCollection(Ljava/util/Collection;Lorg/apache/commons/collections4/Transformer;)Lorg/apache/commons/collections4/collection/IndexedCollection;",
+                "org.apache.commons.collections4.collection.IndexedCollection#uniqueIndexedCollection(Ljava/util/Collection;Lorg/apache/commons/collections4/Transformer;)Lorg/apache/commons/collections4/collection/IndexedCollection;"
+              ],
+              "evidence": "declared return type; construction and receiver still need a caller"
+            }
+          }
+        },
+        "independentlyDiscovered": true,
+        "rank": 2
+      }
+    ],
+    "candidateCount": 2,
+    "displayLimit": 64,
+    "truncated": false,
+    "classesExaminedForCalls": {
+      "old": 1,
+      "new": 1
+    },
+    "unreadable": {},
+    "discoveryMisses": [],
+    "intentQuestion": null,
+    "unknownEdges": "Static chains describe symbolic calls. Virtual dispatch, initialization, reflection, factory state and resource lookups require an original caller.",
+    "scopeLimit": "only the registered public owner was localized"
+  },
+  "claims": [
+    {
+      "preservationContract": {
+        "subject": "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z",
+        "observable": [
+          "rejection",
+          "key lookup"
+        ],
+        "domain": "34260a38cccc4f7f42fd15735e965e93ca61bec8cccdc1f71734824bfe9177a5",
+        "exit": "both observed exits",
+        "depth": {
+          "history": "2bc46aec396b4c09689d9340995f3115477b7002ac59309582c4589dac9393d4"
+        },
+        "identity": "original receiver and caller-owned arguments",
+        "environment": {
+          "jdks": {
+            "old": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            },
+            "new": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            }
+          },
+          "providers": {
+            "old": [
+              "6588aa90992c87ab9058e90ee459948857d8727da96f86062e93ec284c10be9b",
+              "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
+            ],
+            "new": [
+              "b6ec4619cf6c5b43379c087acd4a9f5bdde960a7c346462adfa28005092c2d91",
+              "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
+            ]
+          },
+          "flags": [
+            "-Xmx192m",
+            "-XX:-UsePerfData",
+            "-Duser.timezone=UTC",
+            "-Duser.language=en",
+            "-Duser.country=US"
+          ],
+          "context": null
+        },
+        "allowed": [],
+        "quantifier": "all registered finite inputs",
+        "bounds": {
+          "shape": "indexed collection",
+          "size": 2
+        },
+        "assumptions": [
+          "deterministic sequential operations in a fresh JVM"
+        ],
+        "gaps": "no model substitutions"
+      },
+      "qualification": {
+        "requestId": "6ee932599c6466e6af4239f433908797c157e303cd963ccb5bcfd0054ffc00ee",
+        "returnedId": "6ee932599c6466e6af4239f433908797c157e303cd963ccb5bcfd0054ffc00ee",
+        "actual": {
+          "subject": "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z",
+          "observable": [
+            "rejection",
+            "key lookup"
+          ],
+          "domain": "34260a38cccc4f7f42fd15735e965e93ca61bec8cccdc1f71734824bfe9177a5",
+          "exit": "both observed exits",
+          "depth": {
+            "history": "2bc46aec396b4c09689d9340995f3115477b7002ac59309582c4589dac9393d4"
+          },
+          "identity": "original receiver and caller-owned arguments",
+          "environment": {
+            "jdks": {
+              "old": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              },
+              "new": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              }
+            },
+            "providers": {
+              "old": [
+                "6588aa90992c87ab9058e90ee459948857d8727da96f86062e93ec284c10be9b",
+                "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
+              ],
+              "new": [
+                "b6ec4619cf6c5b43379c087acd4a9f5bdde960a7c346462adfa28005092c2d91",
+                "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
+              ]
+            },
+            "flags": [
+              "-Xmx192m",
+              "-XX:-UsePerfData",
+              "-Duser.timezone=UTC",
+              "-Duser.language=en",
+              "-Duser.country=US"
+            ],
+            "context": null
+          },
+          "allowed": [],
+          "quantifier": "all registered finite inputs",
+          "bounds": {
+            "shape": "indexed collection",
+            "size": 2
+          },
+          "assumptions": [
+            "deterministic sequential operations in a fresh JVM"
+          ],
+          "gaps": "no model substitutions"
+        },
+        "evidence": {
+          "path": "receipts/26c45a91cc75b99174ab42077aa9d7f4d3cf1e8cf7051630f57b8af76a60923c.json",
+          "sha256": "8ccd0705f2bc4b7a90b9eaa87929cdefb263480a7514a655267b1611492e9863"
+        },
+        "status": "established",
+        "firstBlocker": null,
+        "vacuity": "non-vacuous",
+        "witness": null
+      },
+      "id": "rejection and key lookup",
+      "claimKey": "ac192b1bbdc3d0d09c763d12e37aa711dc3598298cf715f862a0966dd8e05714",
+      "executionKey": "53134c88603757a567c5d87183e56f353cceed78debe158289c0d92017178482",
+      "entry": "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z",
+      "cohort": "registered",
+      "statement": "rejection, key lookup",
+      "domain": {
+        "shape": "indexed collection",
+        "size": 2
+      },
+      "scope": "fresh receiver and original public JVM entry, finite admitted inputs",
+      "assumptions": [
+        "same serialized input history and isolated single-threaded JVM environment"
+      ],
+      "intent": "equal",
+      "intentSource": {
+        "kind": "selected claim",
+        "record": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b"
+      },
+      "rule": "all registered finite inputs",
+      "status": "established",
+      "firstOpenDependency": null,
+      "receipt": {
+        "path": "receipts/26c45a91cc75b99174ab42077aa9d7f4d3cf1e8cf7051630f57b8af76a60923c.json",
+        "sha256": "8ccd0705f2bc4b7a90b9eaa87929cdefb263480a7514a655267b1611492e9863"
+      },
+      "preservationSpecification": {
+        "name": "rejection and key lookup",
+        "fields": [
+          "rejection",
+          "key lookup"
+        ],
+        "cohort": "registered"
+      },
+      "children": [],
+      "covered": 2,
+      "differences": 0
+    },
+    {
+      "preservationContract": {
+        "subject": "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z",
+        "observable": [
+          "caller-owned view",
+          "rebuild"
+        ],
+        "domain": "34260a38cccc4f7f42fd15735e965e93ca61bec8cccdc1f71734824bfe9177a5",
+        "exit": "both observed exits",
+        "depth": {
+          "history": "2bc46aec396b4c09689d9340995f3115477b7002ac59309582c4589dac9393d4"
+        },
+        "identity": "original receiver and caller-owned arguments",
+        "environment": {
+          "jdks": {
+            "old": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            },
+            "new": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            }
+          },
+          "providers": {
+            "old": [
+              "6588aa90992c87ab9058e90ee459948857d8727da96f86062e93ec284c10be9b",
+              "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
+            ],
+            "new": [
+              "b6ec4619cf6c5b43379c087acd4a9f5bdde960a7c346462adfa28005092c2d91",
+              "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
+            ]
+          },
+          "flags": [
+            "-Xmx192m",
+            "-XX:-UsePerfData",
+            "-Duser.timezone=UTC",
+            "-Duser.language=en",
+            "-Duser.country=US"
+          ],
+          "context": null
+        },
+        "allowed": [],
+        "quantifier": "all registered finite inputs",
+        "bounds": {
+          "shape": "indexed collection",
+          "size": 2
+        },
+        "assumptions": [
+          "deterministic sequential operations in a fresh JVM"
+        ],
+        "gaps": "no model substitutions"
+      },
+      "qualification": {
+        "requestId": "5fdd3100b03663721c4306e3f09a58b58fd3c52df43f9e45575d1117717238cc",
+        "returnedId": "5fdd3100b03663721c4306e3f09a58b58fd3c52df43f9e45575d1117717238cc",
+        "actual": {
+          "subject": "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z",
+          "observable": [
+            "caller-owned view",
+            "rebuild"
+          ],
+          "domain": "34260a38cccc4f7f42fd15735e965e93ca61bec8cccdc1f71734824bfe9177a5",
+          "exit": "both observed exits",
+          "depth": {
+            "history": "2bc46aec396b4c09689d9340995f3115477b7002ac59309582c4589dac9393d4"
+          },
+          "identity": "original receiver and caller-owned arguments",
+          "environment": {
+            "jdks": {
+              "old": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              },
+              "new": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              }
+            },
+            "providers": {
+              "old": [
+                "6588aa90992c87ab9058e90ee459948857d8727da96f86062e93ec284c10be9b",
+                "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
+              ],
+              "new": [
+                "b6ec4619cf6c5b43379c087acd4a9f5bdde960a7c346462adfa28005092c2d91",
+                "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
+              ]
+            },
+            "flags": [
+              "-Xmx192m",
+              "-XX:-UsePerfData",
+              "-Duser.timezone=UTC",
+              "-Duser.language=en",
+              "-Duser.country=US"
+            ],
+            "context": null
+          },
+          "allowed": [],
+          "quantifier": "all registered finite inputs",
+          "bounds": {
+            "shape": "indexed collection",
+            "size": 2
+          },
+          "assumptions": [
+            "deterministic sequential operations in a fresh JVM"
+          ],
+          "gaps": "no model substitutions"
+        },
+        "evidence": {
+          "path": "receipts/26c45a91cc75b99174ab42077aa9d7f4d3cf1e8cf7051630f57b8af76a60923c.json",
+          "sha256": "8ccd0705f2bc4b7a90b9eaa87929cdefb263480a7514a655267b1611492e9863"
+        },
+        "status": "refuted",
+        "firstBlocker": null,
+        "vacuity": "non-vacuous",
+        "witness": {
+          "input": "b",
+          "old": [
+            [
+              "a",
+              "b"
+            ],
+            "throws java.lang.IllegalArgumentException"
+          ],
+          "new": [
+            [
+              "a"
+            ],
+            null
+          ],
+          "classification": "observed difference pending review"
+        }
+      },
+      "id": "underlying view and rebuild",
+      "claimKey": "674c24029124de123bc4dac38f5e411a6698d4104a32770991b01f866e476890",
+      "executionKey": "53134c88603757a567c5d87183e56f353cceed78debe158289c0d92017178482",
+      "entry": "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z",
+      "cohort": "additional",
+      "statement": "caller-owned view, rebuild",
+      "domain": {
+        "shape": "indexed collection",
+        "size": 2
+      },
+      "scope": "fresh receiver and original public JVM entry, finite admitted inputs",
+      "assumptions": [
+        "same serialized input history and isolated single-threaded JVM environment"
+      ],
+      "intent": "equal",
+      "intentSource": {
+        "kind": "inferred default",
+        "record": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b"
+      },
+      "rule": "all registered finite inputs",
+      "status": "refuted",
+      "firstOpenDependency": null,
+      "receipt": {
+        "path": "receipts/26c45a91cc75b99174ab42077aa9d7f4d3cf1e8cf7051630f57b8af76a60923c.json",
+        "sha256": "8ccd0705f2bc4b7a90b9eaa87929cdefb263480a7514a655267b1611492e9863"
+      },
+      "preservationSpecification": {
+        "name": "underlying view and rebuild",
+        "fields": [
+          "caller-owned view",
+          "rebuild"
+        ],
+        "cohort": "additional"
+      },
+      "children": [
+        {
+          "arguments": "b",
+          "old": [
+            [
+              "a",
+              "b"
+            ],
+            "throws java.lang.IllegalArgumentException"
+          ],
+          "new": [
+            [
+              "a"
+            ],
+            null
+          ],
+          "status": "refuted",
+          "classification": "observed difference pending review"
+        }
+      ],
+      "covered": 2,
+      "differences": 1
+    }
+  ],
+  "preservationCandidates": {
+    "policy": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b",
+    "budget": 3,
+    "candidates": [
+      {
+        "id": "e22367c7768b4546874ded15111485a0e6d8e8a0bbdf99d6a144b0bfa02bf919",
+        "method": "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z",
+        "observation": "callback count and order",
+        "oracle": "record callback invocations on the supplied object, including arguments",
+        "publicEntries": [
+          "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z",
+          "org.apache.commons.collections4.collection.IndexedCollection#addAll(Ljava/util/Collection;)Z"
+        ],
+        "registeredEntries": [
+          "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z"
+        ],
+        "sites": {
+          "old": [
+            [
+              2,
+              "org.apache.commons.collections4.collection.AbstractCollectionDecorator#add(Ljava/lang/Object;)Z"
+            ],
+            [
+              12,
+              "org.apache.commons.collections4.collection.IndexedCollection#addToIndex(Ljava/lang/Object;)V"
+            ]
+          ],
+          "new": [
+            [
+              12,
+              "org.apache.commons.collections4.Transformer#apply(Ljava/lang/Object;)Ljava/lang/Object;"
+            ],
+            [
+              23,
+              "org.apache.commons.collections4.MultiMap#containsKey(Ljava/lang/Object;)Z"
+            ],
+            [
+              37,
+              "java.lang.IllegalArgumentException#<init>(Ljava/lang/String;)V"
+            ],
+            [
+              43,
+              "org.apache.commons.collections4.collection.AbstractCollectionDecorator#add(Ljava/lang/Object;)Z"
+            ],
+            [
+              57,
+              "org.apache.commons.collections4.MultiMap#put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"
+            ],
+            [
+              67,
+              "org.apache.commons.collections4.collection.AbstractCollectionDecorator#add(Ljava/lang/Object;)Z"
+            ],
+            [
+              77,
+              "org.apache.commons.collections4.collection.IndexedCollection#addToIndex(Ljava/lang/Object;)V"
+            ]
+          ]
+        },
+        "costRank": 1,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      },
+      {
+        "id": "ce26a0b3c2f58275bd5a756c6ae3aad7774874273cf5c1839bb5ea5e855f681a",
+        "method": "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z",
+        "observation": "exceptional post-state",
+        "oracle": "catch the escaping exception and inspect the same destination or receiver",
+        "publicEntries": [
+          "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z",
+          "org.apache.commons.collections4.collection.IndexedCollection#addAll(Ljava/util/Collection;)Z"
+        ],
+        "registeredEntries": [
+          "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z"
+        ],
+        "sites": {
+          "old": [],
+          "new": [
+            [
+              40,
+              "athrow"
+            ]
+          ]
+        },
+        "costRank": 2,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      },
+      {
+        "id": "a9728ab4960f52093cec280188b8df84e803b047df469f42c5758af9bc61e671",
+        "method": "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z",
+        "observation": "reuse after a call",
+        "oracle": "read the same receiver and caller-owned views, then repeat a legal operation",
+        "publicEntries": [
+          "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z",
+          "org.apache.commons.collections4.collection.IndexedCollection#addAll(Ljava/util/Collection;)Z"
+        ],
+        "registeredEntries": [
+          "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z"
+        ],
+        "sites": {
+          "old": [
+            [
+              2,
+              "org.apache.commons.collections4.collection.AbstractCollectionDecorator#add(Ljava/lang/Object;)Z"
+            ],
+            [
+              12,
+              "org.apache.commons.collections4.collection.IndexedCollection#addToIndex(Ljava/lang/Object;)V"
+            ]
+          ],
+          "new": [
+            [
+              12,
+              "org.apache.commons.collections4.Transformer#apply(Ljava/lang/Object;)Ljava/lang/Object;"
+            ],
+            [
+              23,
+              "org.apache.commons.collections4.MultiMap#containsKey(Ljava/lang/Object;)Z"
+            ],
+            [
+              37,
+              "java.lang.IllegalArgumentException#<init>(Ljava/lang/String;)V"
+            ],
+            [
+              43,
+              "org.apache.commons.collections4.collection.AbstractCollectionDecorator#add(Ljava/lang/Object;)Z"
+            ],
+            [
+              57,
+              "org.apache.commons.collections4.MultiMap#put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"
+            ],
+            [
+              67,
+              "org.apache.commons.collections4.collection.AbstractCollectionDecorator#add(Ljava/lang/Object;)Z"
+            ],
+            [
+              77,
+              "org.apache.commons.collections4.collection.IndexedCollection#addToIndex(Ljava/lang/Object;)V"
+            ]
+          ]
+        },
+        "costRank": 5,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      },
+      {
+        "id": "4df045e1a93b0fc30ba505ed08bf1849f50b717642ad44e88655b7036df00883",
+        "method": "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z",
+        "observation": "public linkage",
+        "oracle": "invoke the original public operation on both provider graphs",
+        "publicEntries": [
+          "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z",
+          "org.apache.commons.collections4.collection.IndexedCollection#addAll(Ljava/util/Collection;)Z"
+        ],
+        "registeredEntries": [
+          "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z"
+        ],
+        "sites": {
+          "old": [
+            [
+              2,
+              "org.apache.commons.collections4.collection.AbstractCollectionDecorator#add(Ljava/lang/Object;)Z"
+            ],
+            [
+              12,
+              "org.apache.commons.collections4.collection.IndexedCollection#addToIndex(Ljava/lang/Object;)V"
+            ]
+          ],
+          "new": [
+            [
+              12,
+              "org.apache.commons.collections4.Transformer#apply(Ljava/lang/Object;)Ljava/lang/Object;"
+            ],
+            [
+              23,
+              "org.apache.commons.collections4.MultiMap#containsKey(Ljava/lang/Object;)Z"
+            ],
+            [
+              37,
+              "java.lang.IllegalArgumentException#<init>(Ljava/lang/String;)V"
+            ],
+            [
+              43,
+              "org.apache.commons.collections4.collection.AbstractCollectionDecorator#add(Ljava/lang/Object;)Z"
+            ],
+            [
+              57,
+              "org.apache.commons.collections4.MultiMap#put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"
+            ],
+            [
+              67,
+              "org.apache.commons.collections4.collection.AbstractCollectionDecorator#add(Ljava/lang/Object;)Z"
+            ],
+            [
+              77,
+              "org.apache.commons.collections4.collection.IndexedCollection#addToIndex(Ljava/lang/Object;)V"
+            ]
+          ]
+        },
+        "costRank": 7,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": false,
+        "reason": "additional-obligation budget exhausted"
+      }
+    ],
+    "outsideRankedPublicPaths": []
+  },
+  "preservation": {
+    "schema": "preservation-review/v1",
+    "change": "indexed collection",
+    "pair": "pair-1aed4db19cbec5ae179abeba",
+    "phase": "complete",
+    "claims": [
+      {
+        "id": "claim-f039b8247addb70ea0c6c934",
+        "name": "rejection and key lookup",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b"
+        },
+        "entry": "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z",
+        "pair": "pair-1aed4db19cbec5ae179abeba",
+        "claimKey": "ac192b1bbdc3d0d09c763d12e37aa711dc3598298cf715f862a0966dd8e05714",
+        "executionKey": "53134c88603757a567c5d87183e56f353cceed78debe158289c0d92017178482",
+        "domain": {
+          "shape": "indexed collection",
+          "size": 2
+        },
+        "assumptions": [
+          "same serialized input history and isolated single-threaded JVM environment"
+        ],
+        "observation": "rejection, key lookup",
+        "comparison": "all registered finite inputs",
+        "allowedDifference": "equal",
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/26c45a91cc75b99174ab42077aa9d7f4d3cf1e8cf7051630f57b8af76a60923c.json",
+          "sha256": "8ccd0705f2bc4b7a90b9eaa87929cdefb263480a7514a655267b1611492e9863"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": []
+      },
+      {
+        "id": "claim-e65f2f20c7785976a749f849",
+        "name": "underlying view and rebuild",
+        "cohort": "additional",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "inferred default",
+          "record": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b"
+        },
+        "entry": "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z",
+        "pair": "pair-1aed4db19cbec5ae179abeba",
+        "claimKey": "674c24029124de123bc4dac38f5e411a6698d4104a32770991b01f866e476890",
+        "executionKey": "53134c88603757a567c5d87183e56f353cceed78debe158289c0d92017178482",
+        "domain": {
+          "shape": "indexed collection",
+          "size": 2
+        },
+        "assumptions": [
+          "same serialized input history and isolated single-threaded JVM environment"
+        ],
+        "observation": "caller-owned view, rebuild",
+        "comparison": "all registered finite inputs",
+        "allowedDifference": "equal",
+        "status": "refuted",
+        "recordedStatus": "refuted",
+        "evidence": {
+          "path": "receipts/26c45a91cc75b99174ab42077aa9d7f4d3cf1e8cf7051630f57b8af76a60923c.json",
+          "sha256": "8ccd0705f2bc4b7a90b9eaa87929cdefb263480a7514a655267b1611492e9863"
+        },
+        "witness": {
+          "arguments": "b",
+          "old": [
+            [
+              "a",
+              "b"
+            ],
+            "throws java.lang.IllegalArgumentException"
+          ],
+          "new": [
+            [
+              "a"
+            ],
+            null
+          ],
+          "status": "refuted",
+          "classification": "observed difference pending review"
+        },
+        "firstBlocker": null,
+        "observations": [
+          {
+            "arguments": "b",
+            "old": [
+              [
+                "a",
+                "b"
+              ],
+              "throws java.lang.IllegalArgumentException"
+            ],
+            "new": [
+              [
+                "a"
+              ],
+              null
+            ],
+            "status": "refuted",
+            "classification": "observed difference pending review"
+          }
+        ]
+      }
+    ],
+    "frameworkObligations": [],
+    "entries": [
+      {
+        "entry": "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z",
+        "workflows": [
+          "claim-f039b8247addb70ea0c6c934",
+          "claim-e65f2f20c7785976a749f849"
+        ],
+        "selected": true,
+        "reason": "public workflow",
+        "openFrameworkObligations": [],
+        "status": "in scope",
+        "id": "entry-32400b5fb66c3bb38892e36a"
+      },
+      {
+        "entry": "org.apache.commons.collections4.collection.IndexedCollection#addAll(Ljava/util/Collection;)Z",
+        "workflows": [],
+        "selected": false,
+        "reason": "choose a public receiver, input and readback",
+        "openFrameworkObligations": [],
+        "status": "not selected",
+        "id": "entry-8d5cf88b7f7cb89d78236e54"
+      }
+    ],
+    "rankedEntries": 2,
+    "candidates": {
+      "policy": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b",
+      "budget": 3,
+      "candidates": [
+        {
+          "id": "e22367c7768b4546874ded15111485a0e6d8e8a0bbdf99d6a144b0bfa02bf919",
+          "method": "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z",
+          "observation": "callback count and order",
+          "oracle": "record callback invocations on the supplied object, including arguments",
+          "publicEntries": [
+            "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z",
+            "org.apache.commons.collections4.collection.IndexedCollection#addAll(Ljava/util/Collection;)Z"
+          ],
+          "registeredEntries": [
+            "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z"
+          ],
+          "sites": {
+            "old": [
+              [
+                2,
+                "org.apache.commons.collections4.collection.AbstractCollectionDecorator#add(Ljava/lang/Object;)Z"
+              ],
+              [
+                12,
+                "org.apache.commons.collections4.collection.IndexedCollection#addToIndex(Ljava/lang/Object;)V"
+              ]
+            ],
+            "new": [
+              [
+                12,
+                "org.apache.commons.collections4.Transformer#apply(Ljava/lang/Object;)Ljava/lang/Object;"
+              ],
+              [
+                23,
+                "org.apache.commons.collections4.MultiMap#containsKey(Ljava/lang/Object;)Z"
+              ],
+              [
+                37,
+                "java.lang.IllegalArgumentException#<init>(Ljava/lang/String;)V"
+              ],
+              [
+                43,
+                "org.apache.commons.collections4.collection.AbstractCollectionDecorator#add(Ljava/lang/Object;)Z"
+              ],
+              [
+                57,
+                "org.apache.commons.collections4.MultiMap#put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"
+              ],
+              [
+                67,
+                "org.apache.commons.collections4.collection.AbstractCollectionDecorator#add(Ljava/lang/Object;)Z"
+              ],
+              [
+                77,
+                "org.apache.commons.collections4.collection.IndexedCollection#addToIndex(Ljava/lang/Object;)V"
+              ]
+            ]
+          },
+          "costRank": 1,
+          "control": "same public operation on an ordinary input or equivalent implementation",
+          "selected": true,
+          "reason": "changed operation on a public path"
+        },
+        {
+          "id": "ce26a0b3c2f58275bd5a756c6ae3aad7774874273cf5c1839bb5ea5e855f681a",
+          "method": "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z",
+          "observation": "exceptional post-state",
+          "oracle": "catch the escaping exception and inspect the same destination or receiver",
+          "publicEntries": [
+            "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z",
+            "org.apache.commons.collections4.collection.IndexedCollection#addAll(Ljava/util/Collection;)Z"
+          ],
+          "registeredEntries": [
+            "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z"
+          ],
+          "sites": {
+            "old": [],
+            "new": [
+              [
+                40,
+                "athrow"
+              ]
+            ]
+          },
+          "costRank": 2,
+          "control": "same public operation on an ordinary input or equivalent implementation",
+          "selected": true,
+          "reason": "changed operation on a public path"
+        },
+        {
+          "id": "a9728ab4960f52093cec280188b8df84e803b047df469f42c5758af9bc61e671",
+          "method": "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z",
+          "observation": "reuse after a call",
+          "oracle": "read the same receiver and caller-owned views, then repeat a legal operation",
+          "publicEntries": [
+            "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z",
+            "org.apache.commons.collections4.collection.IndexedCollection#addAll(Ljava/util/Collection;)Z"
+          ],
+          "registeredEntries": [
+            "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z"
+          ],
+          "sites": {
+            "old": [
+              [
+                2,
+                "org.apache.commons.collections4.collection.AbstractCollectionDecorator#add(Ljava/lang/Object;)Z"
+              ],
+              [
+                12,
+                "org.apache.commons.collections4.collection.IndexedCollection#addToIndex(Ljava/lang/Object;)V"
+              ]
+            ],
+            "new": [
+              [
+                12,
+                "org.apache.commons.collections4.Transformer#apply(Ljava/lang/Object;)Ljava/lang/Object;"
+              ],
+              [
+                23,
+                "org.apache.commons.collections4.MultiMap#containsKey(Ljava/lang/Object;)Z"
+              ],
+              [
+                37,
+                "java.lang.IllegalArgumentException#<init>(Ljava/lang/String;)V"
+              ],
+              [
+                43,
+                "org.apache.commons.collections4.collection.AbstractCollectionDecorator#add(Ljava/lang/Object;)Z"
+              ],
+              [
+                57,
+                "org.apache.commons.collections4.MultiMap#put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"
+              ],
+              [
+                67,
+                "org.apache.commons.collections4.collection.AbstractCollectionDecorator#add(Ljava/lang/Object;)Z"
+              ],
+              [
+                77,
+                "org.apache.commons.collections4.collection.IndexedCollection#addToIndex(Ljava/lang/Object;)V"
+              ]
+            ]
+          },
+          "costRank": 5,
+          "control": "same public operation on an ordinary input or equivalent implementation",
+          "selected": true,
+          "reason": "changed operation on a public path"
+        },
+        {
+          "id": "4df045e1a93b0fc30ba505ed08bf1849f50b717642ad44e88655b7036df00883",
+          "method": "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z",
+          "observation": "public linkage",
+          "oracle": "invoke the original public operation on both provider graphs",
+          "publicEntries": [
+            "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z",
+            "org.apache.commons.collections4.collection.IndexedCollection#addAll(Ljava/util/Collection;)Z"
+          ],
+          "registeredEntries": [
+            "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z"
+          ],
+          "sites": {
+            "old": [
+              [
+                2,
+                "org.apache.commons.collections4.collection.AbstractCollectionDecorator#add(Ljava/lang/Object;)Z"
+              ],
+              [
+                12,
+                "org.apache.commons.collections4.collection.IndexedCollection#addToIndex(Ljava/lang/Object;)V"
+              ]
+            ],
+            "new": [
+              [
+                12,
+                "org.apache.commons.collections4.Transformer#apply(Ljava/lang/Object;)Ljava/lang/Object;"
+              ],
+              [
+                23,
+                "org.apache.commons.collections4.MultiMap#containsKey(Ljava/lang/Object;)Z"
+              ],
+              [
+                37,
+                "java.lang.IllegalArgumentException#<init>(Ljava/lang/String;)V"
+              ],
+              [
+                43,
+                "org.apache.commons.collections4.collection.AbstractCollectionDecorator#add(Ljava/lang/Object;)Z"
+              ],
+              [
+                57,
+                "org.apache.commons.collections4.MultiMap#put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"
+              ],
+              [
+                67,
+                "org.apache.commons.collections4.collection.AbstractCollectionDecorator#add(Ljava/lang/Object;)Z"
+              ],
+              [
+                77,
+                "org.apache.commons.collections4.collection.IndexedCollection#addToIndex(Ljava/lang/Object;)V"
+              ]
+            ]
+          },
+          "costRank": 7,
+          "control": "same public operation on an ordinary input or equivalent implementation",
+          "selected": false,
+          "reason": "additional-obligation budget exhausted"
+        }
+      ],
+      "outsideRankedPublicPaths": []
+    },
+    "bytecode": {
+      "status": "partial",
+      "scope": "pair-1aed4db19cbec5ae179abeba",
+      "methods": [
+        {
+          "id": "method-32400b5fb66c3bb38892e36a",
+          "entry": "org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z",
+          "owner": "org/apache/commons/collections4/collection/IndexedCollection",
+          "change": "changed",
+          "sides": {
+            "old": {
+              "bodyDigest": "ecec02ff88cd71ae9dbb969f1d14bb007b18108a47af287f2787f2a7a9217756",
+              "access": 1,
+              "public": true,
+              "static": false,
+              "synthetic": false,
+              "bridge": false,
+              "origin": {
+                "index": 0,
+                "artifactSha256": "6588aa90992c87ab9058e90ee459948857d8727da96f86062e93ec284c10be9b",
+                "entry": "org/apache/commons/collections4/collection/IndexedCollection.class",
+                "classSha256": "d9db129fdcaecc38119fc02b6042b02689c53ac4dd0058b578188f94ab029404",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              },
+              "role": "application"
+            },
+            "new": {
+              "bodyDigest": "ade7c2cf0fae07149fa5c1b40ac39d9303c81641fa702298cffc923a3597d8a1",
+              "access": 1,
+              "public": true,
+              "static": false,
+              "synthetic": false,
+              "bridge": false,
+              "origin": {
+                "index": 0,
+                "artifactSha256": "b6ec4619cf6c5b43379c087acd4a9f5bdde960a7c346462adfa28005092c2d91",
+                "entry": "org/apache/commons/collections4/collection/IndexedCollection.class",
+                "classSha256": "4bc76711ce285e4591153a8d11d335d55b2956a03bd378521e3f814a97ed4bc8",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              },
+              "role": "application"
+            }
+          },
+          "staticClaims": [
+            "claim-e65f2f20c7785976a749f849",
+            "claim-f039b8247addb70ea0c6c934"
+          ],
+          "bodyHits": {},
+          "checks": [
+            {
+              "claim": "claim-f039b8247addb70ea0c6c934",
+              "observation": [
+                "rejection",
+                "key lookup"
+              ],
+              "tie": "witnessed operation with validated readback",
+              "status": "established",
+              "inputs": 2,
+              "classSha256": {
+                "old": "d9db129fdcaecc38119fc02b6042b02689c53ac4dd0058b578188f94ab029404",
+                "new": "4bc76711ce285e4591153a8d11d335d55b2956a03bd378521e3f814a97ed4bc8"
+              },
+              "receipt": {
+                "path": "receipts/26c45a91cc75b99174ab42077aa9d7f4d3cf1e8cf7051630f57b8af76a60923c.json",
+                "sha256": "8ccd0705f2bc4b7a90b9eaa87929cdefb263480a7514a655267b1611492e9863"
+              }
+            },
+            {
+              "claim": "claim-e65f2f20c7785976a749f849",
+              "observation": [
+                "caller-owned view",
+                "rebuild"
+              ],
+              "tie": "witnessed operation with validated readback",
+              "status": "refuted",
+              "inputs": 2,
+              "classSha256": {
+                "old": "d9db129fdcaecc38119fc02b6042b02689c53ac4dd0058b578188f94ab029404",
+                "new": "4bc76711ce285e4591153a8d11d335d55b2956a03bd378521e3f814a97ed4bc8"
+              },
+              "receipt": {
+                "path": "receipts/26c45a91cc75b99174ab42077aa9d7f4d3cf1e8cf7051630f57b8af76a60923c.json",
+                "sha256": "8ccd0705f2bc4b7a90b9eaa87929cdefb263480a7514a655267b1611492e9863"
+              }
+            }
+          ],
+          "remaining": "other observations, inputs and histories outside these checks"
+        }
+      ],
+      "localized": 1,
+      "unexamined": 0,
+      "onlyStaticOrExecuted": 0,
+      "noEvidence": 0,
+      "changedClasses": [
+        "org/apache/commons/collections4/collection/IndexedCollection"
+      ],
+      "uncertainClasses": [
+        "org/apache/commons/collections4/collection/IndexedCollection"
+      ],
+      "changedResources": [],
+      "providerMoves": [],
+      "otherPhysicalChanges": [],
+      "unknown": {
+        "unknownEdges": "Static chains describe symbolic calls. Virtual dispatch, initialization, reflection, factory state and resource lookups require an original caller."
+      },
+      "limitations": [
+        "only the registered public owner was localized"
+      ]
+    }
+  }
+}

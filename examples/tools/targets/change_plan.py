@@ -34,7 +34,10 @@ def delta(previous, current):
                 launches[f"{side}/{kind}"] = changed
     before_entries = {c["entry"] for c in previous["inventory"]["candidates"]}
     after_entries = {c["entry"] for c in current["inventory"]["candidates"]}
-    return {"added": sorted(new.keys() - old.keys()), "removed": sorted(old.keys() - new.keys()),
+    return {"previousAssessments": {n["id"]: {"claimKey":n["claimKey"],"status":n["status"],
+                                              "receipt":n.get("receipt")} for n in previous["claims"]
+                                     if n["id"] in new and old[n["id"]][0] != new[n["id"]][0]},
+            "added": sorted(new.keys() - old.keys()), "removed": sorted(old.keys() - new.keys()),
             "launchChanges": launches, "toolIdentityChanged": previous["tools"] != current["tools"],
             "addedEntries": sorted(after_entries - before_entries), "removedEntries": sorted(before_entries - after_entries),
             "changed": {k: {"before": old[k], "after": new[k]} for k in sorted(old.keys() & new.keys())
@@ -70,6 +73,9 @@ def frozen_workflows(path):
             if (spec["pairedObservation"] not in change_evidence.PAIRED or intent != {"pairedObservation":spec["pairedObservation"]}
                     or spec.get("assertedSides") != ["old","new"] or any(set(c) != {"args"} for c in spec["cases"])):
                 raise ValueError(f"{name}: paired observations require an explicitly frozen two-sided predicate")
+        elif isinstance(intent, dict) and "fieldChanges" in intent:
+            from targets import preservation_scope
+            preservation_scope.changes(spec, intent)
         elif intent not in ("preserve", "undecided"):
             if not isinstance(intent, dict) or set(intent) != {"allowedChanges"} or not isinstance(intent["allowedChanges"], list):
                 raise ValueError(f"{name}: expected preserve, undecided, or explicit allowedChanges")
@@ -146,6 +152,14 @@ def compare(args, *, original_binary=True, archive_index=None):
     all_graphs = {**graphs, **tests}
     measurements = {}
     bindings = entry_binding.qualify(checker, all_graphs, {side: selected_entries for side in all_graphs}, measurements=measurements)
+    via_by_entry = {}
+    for _, _, _, spec in workflows.values():
+        if via := spec.get("invocationVia"):
+            if spec["entry"] in via_by_entry and via_by_entry[spec["entry"]] != via:
+                raise ValueError("ambiguous public interface for a workflow entry")
+            via_by_entry[spec["entry"]] = via
+    for counter, count in entry_binding.qualify_interfaces(checker, all_graphs, bindings, via_by_entry, snapshots).items():
+        measurements[counter] += count
     problems = {}
     for side, records in bindings.items():
         if side in snapshots:
@@ -260,7 +274,7 @@ def compare(args, *, original_binary=True, archive_index=None):
     for node, basis, row, scope, probe, spec in pending:
         initially_absent = change_inventory.absences_hold(missing)
         closed = row.get("deterministicUnderAssumptions") is True and node["assumptions"] and not unresolved and initially_absent
-        use_cache = args.cache is not None and closed
+        use_cache = args.cache is not None and closed and not (isinstance(row["intent"], dict) and "fieldChanges" in row["intent"])
         side_inputs = {s: {"jdk": images[j], "environmentFiles": launches[s]["production"].get("environmentFiles", [])}
                        for s, j in jdks.items()}
         for side, manifest in manifests.items():
@@ -323,16 +337,38 @@ def compare(args, *, original_binary=True, archive_index=None):
         node["observerAndReplaySeconds"] = evidence.get("elapsedSeconds")
         if original_binary:
             change_evidence.write_json(args.output, plan)
+    if getattr(args, "impact", False):
+        plan["impact"] = change_inventory.impact_links(checker,paths,[(n["id"],n["entry"]) for n in plan["claims"]])
+    if original_binary and inventory.get("changedDefinitions") is not None:
+        from targets import preservation_candidates
+        plan["preservationCandidates"] = preservation_candidates.nominate(snapshots, inventory, declared)
     if original_binary and getattr(args, "preserve_domain", None):
-        from targets import preservation_candidates, preservation_experiment
+        from targets import preservation_experiment
         registration = json.loads(args.preserve_domain.read_bytes())
         approved_entry = registration["entry"]
         if approved_entry not in declared:
             raise ValueError("the preservation domain must name a registered or approved public entry")
-        plan["preservationCandidates"] = preservation_candidates.nominate(snapshots, inventory, [approved_entry])
-        if args.run and approved_entry not in problems:
-            record = preservation_experiment.capture(paths, jdks, approved_entry, registration["domain"], args.cache)
-            preservation_experiment.attach(plan, record, registration["projections"], args.output.parent)
+        specifications = registration["projections"]
+        registered_names = {n["id"] for n in plan["claims"]}
+        if any(p["name"] in registered_names for p in specifications):
+            raise ValueError("additional preservation checks need their own frozen names")
+        blocker = problems.get(approved_entry)
+        if args.run and not blocker:
+            try:
+                for side, launch in (("old",old),("new",new)):
+                    if launch.get("jvmFlags") or launch.get("environmentFiles") or launch.get("manifestClassPath",{}).get("unresolved"):
+                        raise ValueError(f"{side} requires a launch environment beyond the generated observer")
+                context = {s:launches[s]["production"]["key"] for s in jdks}
+                record = preservation_experiment.capture(paths, jdks, approved_entry, registration["domain"], args.cache, context=context, nominations=plan.get("preservationCandidates"))
+                preservation_experiment.attach(plan, record, specifications, args.output.parent)
+            except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
+                blocker = str(error)
+        if not args.run or blocker:
+            for spec in specifications:
+                plan["claims"].append({"id":spec["name"],"claimKey":digest([registration,spec]),"executionKey":None,
+                    "entry":approved_entry,"cohort":spec.get("cohort","additional"),"domain":registration["domain"],
+                    "statement":spec["fields"],"intent":spec.get("relation","equal"),"assumptions":registration.get("assumptions",[]),
+                    "status":"open","firstOpenDependency":blocker or "original caller executions"})
     plan["counts"] = {cohort: dict(Counter(n["status"] for n in plan["claims"] if n["cohort"] == cohort))
                       for cohort in ("registered", "additional", "control")}
     if workflows and original_binary and clients["old"] != clients["new"]:
@@ -379,6 +415,10 @@ def compare(args, *, original_binary=True, archive_index=None):
                 node.update(status="open", firstOpenDependency="deployment changed before plan publication")
         plan["counts"] = {cohort: dict(Counter(n["status"] for n in plan["claims"] if n["cohort"] == cohort))
                           for cohort in ("registered", "additional", "control")}
+    if original_binary and getattr(args,"preservation_proof",None):
+        from targets import preservation_routes
+        for filename in args.preservation_proof:
+            preservation_routes.attach(plan,filename,args.output.parent)
     plan["preservation"] = preservation_review.project(plan, args.output.parent)
     if previous is not None:
         prior = previous.get("preservation") or preservation_review.project(previous, args.previous.parent)
@@ -489,6 +529,9 @@ def main(argv=None):
     review.add_argument("report", type=Path)
     review.add_argument("--format", choices=("md", "json"), default="md")
     review.add_argument("--output", type=Path)
+    rescope = sub.add_parser("assess-fields", help="make a new assessment against an original measured tuple and explicit field decisions")
+    for name in ("report", "decisions", "output"):
+        rescope.add_argument("--" + name, required=True, type=Path)
     saved = sub.add_parser("bindings", help="read and check saved entry records offline")
     saved.add_argument("report", type=Path)
     saved.add_argument("--output", type=Path)
@@ -505,6 +548,8 @@ def main(argv=None):
     for name in ("before", "after", "jdk"):
         upgrade.add_argument("--" + name, type=Path, required=True)
     upgrade.add_argument("--workflows", type=Path, help="frozen public questions; omit for binary-only entry discovery")
+    upgrade.add_argument("--impact", action="store_true", help="link the checker\'s paired closure invalidations to the registered claims")
+    upgrade.add_argument("--preservation-proof", action="append", type=Path, help="import a direct proof bound to the same two graphs and effective classes")
     upgrade.add_argument("--preserve-domain", type=Path, help="bounded public input registration for additional preservation checks")
     upgrade.add_argument("--supplied-only", action="store_true", help="qualify approved callers without a cold discovery measurement")
     upgrade.add_argument("--entry", action="append", default=[], help="approved public selector to qualify")
@@ -525,6 +570,19 @@ def main(argv=None):
     if getattr(args, "probe_limit", 0) < 0:
         parser.error("--probe-limit must be nonnegative")
     try:
+        if args.command == "assess-fields":
+            from targets import preservation_scope
+            report = json.loads(args.report.read_bytes())
+            decision = json.loads(args.decisions.read_bytes())
+            nodes = [n for n in report["claims"] if n.get("executionKey") == decision["measurement"]]
+            if not nodes or not all(n.get("preservationSpecification") for n in nodes):
+                raise ValueError("the decision requires a recorded preservation measurement")
+            record = preservation_review.read_receipt(args.report.parent, nodes[0]["receipt"])
+            if record is None or not all(n["receipt"] == nodes[0]["receipt"] for n in nodes):
+                raise ValueError("the original measured evidence is unavailable or changed")
+            change_evidence.write_json(args.output, preservation_scope.reassess(record,
+                [n["preservationSpecification"] for n in nodes],decision["fieldChanges"],prior=[n["claimKey"] for n in nodes]))
+            return 0
         if args.command == "review":
             result = preservation_review.project(json.loads(args.report.read_bytes()), args.report.parent)
             body = json.dumps(result, indent=2) if args.format == "json" else preservation_review.render(result)

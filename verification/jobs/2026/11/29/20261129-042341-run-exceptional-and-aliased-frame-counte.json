@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261129-042341-run-exceptional-and-aliased-frame-counte",
+  "title": "Run exceptional and aliased frame countermodels for preservation",
+  "description": "Exercise the repository frame tests on their original JVM controls and the verifier for differently named locations, aliasing, and writes before an exceptional exit. Preserve the outcome for each individual test.",
+  "purpose": "test",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "expected": "All three frame tests run, exposing incorrect write sets while allowing the declared protected fields on both exits.",
+  "submitted": {
+    "at": "2026-11-29T04:23:41+00:00",
+    "session": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+    "run": "single-preservation-and-unexamined-bytecode"
+  },
+  "requires": [
+    "cargo",
+    "java",
+    "javac",
+    "jbmc"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "2G",
+    "duration": "2m",
+    "timeout": "8m"
+  },
+  "steps": [
+    {
+      "name": "Run all three frame countermodel tests",
+      "run": "cargo test --manifest-path lib/Cargo.toml --test frame_countermodels -- --include-ignored",
+      "cwd": ".",
+      "promises": {
+        "tests": {
+          "min": 3
+        }
+      }
+    }
+  ]
+}

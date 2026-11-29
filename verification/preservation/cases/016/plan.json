@@ -1,0 +1,1012 @@
+{
+  "schema": "java-change-plan/v1",
+  "change": "bounded delay",
+  "executionState": "complete",
+  "launches": {
+    "old": {
+      "production": {
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "17.0.21",
+            "JAVA_RUNTIME_VERSION": "17.0.21+9",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+        },
+        "classpath": [
+          {
+            "sha256": "0397f71b3cb3e58ef297cc064b4e34d1150faa1eacaee4af2ff171c93e6d8b64"
+          }
+        ],
+        "clientIndex": 0
+      }
+    },
+    "new": {
+      "production": {
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "17.0.21",
+            "JAVA_RUNTIME_VERSION": "17.0.21+9",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+        },
+        "classpath": [
+          {
+            "sha256": "861fd09056095ff091a3b172f0ec7c38b0663fd91ebfff7fadb7bcebdd9ec682"
+          }
+        ],
+        "clientIndex": 0
+      }
+    }
+  },
+  "inventory": {
+    "method": "Exact changed bytecode declarations and reverse invocation references on the effective owners",
+    "inputMode": "binary-only",
+    "changedDefinitions": [
+      {
+        "owner": "net/terminalvalue/quorum/backoff/Backoff",
+        "old": [
+          {
+            "index": 0,
+            "artifactSha256": "0397f71b3cb3e58ef297cc064b4e34d1150faa1eacaee4af2ff171c93e6d8b64",
+            "entry": "net/terminalvalue/quorum/backoff/Backoff.class",
+            "classSha256": "a38aac8a37dfa3aea19e8f58643c821865fe31df476ad8dd285207895b89dad6",
+            "release": null,
+            "selected": true,
+            "reason": "effective class in the first provider"
+          }
+        ],
+        "new": [
+          {
+            "index": 0,
+            "artifactSha256": "861fd09056095ff091a3b172f0ec7c38b0663fd91ebfff7fadb7bcebdd9ec682",
+            "entry": "net/terminalvalue/quorum/backoff/Backoff.class",
+            "classSha256": "b512e2ca31a0679eb708a040c06ee4bf868552a9d328cc0c0f767df1a9983360",
+            "release": null,
+            "selected": true,
+            "reason": "effective class in the first provider"
+          }
+        ],
+        "selectors": [
+          {
+            "entry": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
+            "change": "changed",
+            "sides": {
+              "old": {
+                "bodyDigest": "389e12961fdb7f792d023a9de4cc08f3401311c0428073af2c4722d3c4013569",
+                "access": 9,
+                "public": true,
+                "static": true,
+                "synthetic": false,
+                "bridge": false
+              },
+              "new": {
+                "bodyDigest": "038766fe326981d7f8fbf35b85cc12d1c3006163db179aa8630f4ffc7c78de9f",
+                "access": 9,
+                "public": true,
+                "static": true,
+                "synthetic": false,
+                "bridge": false
+              }
+            }
+          }
+        ],
+        "otherPhysicalChanges": [],
+        "providerMoved": false,
+        "effectiveBytesChanged": true
+      }
+    ],
+    "changedClasses": [
+      "net/terminalvalue/quorum/backoff/Backoff"
+    ],
+    "classLevelCandidates": [],
+    "changedResources": [],
+    "candidates": [
+      {
+        "entry": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
+        "sides": {
+          "old": {
+            "chain": [
+              "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J"
+            ],
+            "access": 9,
+            "candidateOrigins": [
+              {
+                "index": 0,
+                "artifactSha256": "0397f71b3cb3e58ef297cc064b4e34d1150faa1eacaee4af2ff171c93e6d8b64",
+                "entry": "net/terminalvalue/quorum/backoff/Backoff.class",
+                "classSha256": "a38aac8a37dfa3aea19e8f58643c821865fe31df476ad8dd285207895b89dad6",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              }
+            ]
+          },
+          "new": {
+            "chain": [
+              "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J"
+            ],
+            "access": 9,
+            "candidateOrigins": [
+              {
+                "index": 0,
+                "artifactSha256": "861fd09056095ff091a3b172f0ec7c38b0663fd91ebfff7fadb7bcebdd9ec682",
+                "entry": "net/terminalvalue/quorum/backoff/Backoff.class",
+                "classSha256": "b512e2ca31a0679eb708a040c06ee4bf868552a9d328cc0c0f767df1a9983360",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              }
+            ]
+          }
+        },
+        "independentlyDiscovered": true,
+        "rank": 1
+      }
+    ],
+    "candidateCount": 1,
+    "displayLimit": 64,
+    "truncated": false,
+    "classesExaminedForCalls": {
+      "old": 1,
+      "new": 1
+    },
+    "unreadable": {},
+    "discoveryMisses": [],
+    "intentQuestion": null,
+    "unknownEdges": "Static chains describe symbolic calls. Virtual dispatch, initialization, reflection, factory state and resource lookups require an original caller.",
+    "scopeLimit": "only the registered public owner was localized"
+  },
+  "claims": [
+    {
+      "preservationContract": {
+        "subject": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
+        "observable": [
+          "return"
+        ],
+        "domain": "a0f009cf8b06775e10878ac88b9a6a55bfad635196c71be2ab484cff789fd059",
+        "exit": "normal return",
+        "depth": {
+          "history": "1f790ae4d1da46c4a1ba473620f982a8b9cb5d679a4d65f5de2da111b9b0cf0c"
+        },
+        "identity": "original receiver and caller-owned arguments",
+        "environment": {
+          "jdks": {
+            "old": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            },
+            "new": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            }
+          },
+          "providers": {
+            "old": [
+              "0397f71b3cb3e58ef297cc064b4e34d1150faa1eacaee4af2ff171c93e6d8b64"
+            ],
+            "new": [
+              "861fd09056095ff091a3b172f0ec7c38b0663fd91ebfff7fadb7bcebdd9ec682"
+            ]
+          },
+          "flags": [
+            "-Xmx192m",
+            "-XX:-UsePerfData",
+            "-Duser.timezone=UTC",
+            "-Duser.language=en",
+            "-Duser.country=US"
+          ],
+          "context": null
+        },
+        "allowed": [],
+        "quantifier": "all registered finite inputs",
+        "bounds": {
+          "shape": "bounded delay",
+          "size": 8
+        },
+        "assumptions": [
+          "deterministic sequential operations in a fresh JVM"
+        ],
+        "gaps": "no model substitutions"
+      },
+      "qualification": {
+        "requestId": "5af3ec2fb3668553a9ff6d3ac9cbb3156c65be78c3b0ac05503bd4fb009e2caf",
+        "returnedId": "5af3ec2fb3668553a9ff6d3ac9cbb3156c65be78c3b0ac05503bd4fb009e2caf",
+        "actual": {
+          "subject": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
+          "observable": [
+            "return"
+          ],
+          "domain": "a0f009cf8b06775e10878ac88b9a6a55bfad635196c71be2ab484cff789fd059",
+          "exit": "normal return",
+          "depth": {
+            "history": "1f790ae4d1da46c4a1ba473620f982a8b9cb5d679a4d65f5de2da111b9b0cf0c"
+          },
+          "identity": "original receiver and caller-owned arguments",
+          "environment": {
+            "jdks": {
+              "old": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              },
+              "new": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              }
+            },
+            "providers": {
+              "old": [
+                "0397f71b3cb3e58ef297cc064b4e34d1150faa1eacaee4af2ff171c93e6d8b64"
+              ],
+              "new": [
+                "861fd09056095ff091a3b172f0ec7c38b0663fd91ebfff7fadb7bcebdd9ec682"
+              ]
+            },
+            "flags": [
+              "-Xmx192m",
+              "-XX:-UsePerfData",
+              "-Duser.timezone=UTC",
+              "-Duser.language=en",
+              "-Duser.country=US"
+            ],
+            "context": null
+          },
+          "allowed": [],
+          "quantifier": "all registered finite inputs",
+          "bounds": {
+            "shape": "bounded delay",
+            "size": 8
+          },
+          "assumptions": [
+            "deterministic sequential operations in a fresh JVM"
+          ],
+          "gaps": "no model substitutions"
+        },
+        "evidence": {
+          "path": "receipts/477c147d7176c17a977d2251d36d0ff63a1922a11fab4c8f121f476de2cc97e4.json",
+          "sha256": "f7885b0f69db15d6112e26505199ff345fd5bedbdc4e13b57ff72ab26997d82f"
+        },
+        "status": "refuted",
+        "firstBlocker": null,
+        "vacuity": "non-vacuous",
+        "witness": {
+          "input": 62,
+          "old": [
+            9223372036854775807
+          ],
+          "new": [
+            4611686018427387904
+          ],
+          "classification": "observed difference pending review"
+        }
+      },
+      "id": "returned delay",
+      "claimKey": "e22922e3e360b08cdad2e2b016ae4991f2d2cc1393b643364e9ee32309c37baa",
+      "executionKey": "8a7e2158296f1fe682a1cbeb42ac0a8d07caf5645060e4b50960bf2ea159386b",
+      "entry": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
+      "cohort": "registered",
+      "statement": "return",
+      "domain": {
+        "shape": "bounded delay",
+        "size": 8
+      },
+      "scope": "fresh receiver and original public JVM entry, finite admitted inputs",
+      "assumptions": [
+        "same serialized input history and isolated single-threaded JVM environment"
+      ],
+      "intent": "equal",
+      "intentSource": {
+        "kind": "selected claim",
+        "record": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b"
+      },
+      "rule": "all registered finite inputs",
+      "status": "refuted",
+      "firstOpenDependency": null,
+      "receipt": {
+        "path": "receipts/477c147d7176c17a977d2251d36d0ff63a1922a11fab4c8f121f476de2cc97e4.json",
+        "sha256": "f7885b0f69db15d6112e26505199ff345fd5bedbdc4e13b57ff72ab26997d82f"
+      },
+      "preservationSpecification": {
+        "name": "returned delay",
+        "fields": [
+          "return"
+        ],
+        "cohort": "registered"
+      },
+      "children": [
+        {
+          "arguments": 62,
+          "old": [
+            9223372036854775807
+          ],
+          "new": [
+            4611686018427387904
+          ],
+          "status": "refuted",
+          "classification": "observed difference pending review"
+        }
+      ],
+      "covered": 8,
+      "differences": 3
+    },
+    {
+      "preservationContract": {
+        "subject": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
+        "observable": [
+          "within declared bounds"
+        ],
+        "domain": "a0f009cf8b06775e10878ac88b9a6a55bfad635196c71be2ab484cff789fd059",
+        "exit": "normal return",
+        "depth": {
+          "history": "1f790ae4d1da46c4a1ba473620f982a8b9cb5d679a4d65f5de2da111b9b0cf0c"
+        },
+        "identity": "original receiver and caller-owned arguments",
+        "environment": {
+          "jdks": {
+            "old": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            },
+            "new": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            }
+          },
+          "providers": {
+            "old": [
+              "0397f71b3cb3e58ef297cc064b4e34d1150faa1eacaee4af2ff171c93e6d8b64"
+            ],
+            "new": [
+              "861fd09056095ff091a3b172f0ec7c38b0663fd91ebfff7fadb7bcebdd9ec682"
+            ]
+          },
+          "flags": [
+            "-Xmx192m",
+            "-XX:-UsePerfData",
+            "-Duser.timezone=UTC",
+            "-Duser.language=en",
+            "-Duser.country=US"
+          ],
+          "context": null
+        },
+        "allowed": [],
+        "quantifier": "all registered finite inputs",
+        "bounds": {
+          "shape": "bounded delay",
+          "size": 8
+        },
+        "assumptions": [
+          "deterministic sequential operations in a fresh JVM"
+        ],
+        "gaps": "no model substitutions"
+      },
+      "qualification": {
+        "requestId": "7654e76a4aba1369d2ae7b36338bf119c3e81122d0050aa50c9c6ab69148beac",
+        "returnedId": "7654e76a4aba1369d2ae7b36338bf119c3e81122d0050aa50c9c6ab69148beac",
+        "actual": {
+          "subject": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
+          "observable": [
+            "within declared bounds"
+          ],
+          "domain": "a0f009cf8b06775e10878ac88b9a6a55bfad635196c71be2ab484cff789fd059",
+          "exit": "normal return",
+          "depth": {
+            "history": "1f790ae4d1da46c4a1ba473620f982a8b9cb5d679a4d65f5de2da111b9b0cf0c"
+          },
+          "identity": "original receiver and caller-owned arguments",
+          "environment": {
+            "jdks": {
+              "old": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              },
+              "new": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              }
+            },
+            "providers": {
+              "old": [
+                "0397f71b3cb3e58ef297cc064b4e34d1150faa1eacaee4af2ff171c93e6d8b64"
+              ],
+              "new": [
+                "861fd09056095ff091a3b172f0ec7c38b0663fd91ebfff7fadb7bcebdd9ec682"
+              ]
+            },
+            "flags": [
+              "-Xmx192m",
+              "-XX:-UsePerfData",
+              "-Duser.timezone=UTC",
+              "-Duser.language=en",
+              "-Duser.country=US"
+            ],
+            "context": null
+          },
+          "allowed": [],
+          "quantifier": "all registered finite inputs",
+          "bounds": {
+            "shape": "bounded delay",
+            "size": 8
+          },
+          "assumptions": [
+            "deterministic sequential operations in a fresh JVM"
+          ],
+          "gaps": "no model substitutions"
+        },
+        "evidence": {
+          "path": "receipts/477c147d7176c17a977d2251d36d0ff63a1922a11fab4c8f121f476de2cc97e4.json",
+          "sha256": "f7885b0f69db15d6112e26505199ff345fd5bedbdc4e13b57ff72ab26997d82f"
+        },
+        "status": "refuted",
+        "firstBlocker": null,
+        "vacuity": "non-vacuous",
+        "witness": {
+          "input": 63,
+          "old": [
+            true
+          ],
+          "new": [
+            false
+          ],
+          "classification": "regression"
+        }
+      },
+      "id": "stated delay interval",
+      "claimKey": "d4ad6452d82dff6d0a26d8ec2b3bd187331bc0275cd98ec010e8fe8571ff4be2",
+      "executionKey": "8a7e2158296f1fe682a1cbeb42ac0a8d07caf5645060e4b50960bf2ea159386b",
+      "entry": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
+      "cohort": "additional",
+      "statement": "within declared bounds",
+      "domain": {
+        "shape": "bounded delay",
+        "size": 8
+      },
+      "scope": "fresh receiver and original public JVM entry, finite admitted inputs",
+      "assumptions": [
+        "same serialized input history and isolated single-threaded JVM environment"
+      ],
+      "intent": "true-on-each",
+      "intentSource": {
+        "kind": "independent invariant",
+        "record": "quorum Backoff delayMillis contract: attempt >= 0 and cap >= base > 0 imply base <= delay <= cap"
+      },
+      "rule": "all registered finite inputs",
+      "status": "refuted",
+      "firstOpenDependency": null,
+      "receipt": {
+        "path": "receipts/477c147d7176c17a977d2251d36d0ff63a1922a11fab4c8f121f476de2cc97e4.json",
+        "sha256": "f7885b0f69db15d6112e26505199ff345fd5bedbdc4e13b57ff72ab26997d82f"
+      },
+      "preservationSpecification": {
+        "name": "stated delay interval",
+        "fields": [
+          "within declared bounds"
+        ],
+        "cohort": "additional",
+        "relation": "true-on-each",
+        "oracle": "quorum Backoff delayMillis contract: attempt >= 0 and cap >= base > 0 imply base <= delay <= cap"
+      },
+      "children": [
+        {
+          "arguments": 63,
+          "old": [
+            true
+          ],
+          "new": [
+            false
+          ],
+          "status": "refuted",
+          "classification": "regression"
+        }
+      ],
+      "covered": 8,
+      "differences": 1
+    }
+  ],
+  "preservationCandidates": {
+    "policy": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b",
+    "budget": 3,
+    "candidates": [
+      {
+        "id": "cd44d0ce2474a9d1cada654335c29ca5fa8b623b8cb002c77e3d0952d789fb3c",
+        "method": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
+        "observation": "exceptional post-state",
+        "oracle": "catch the escaping exception and inspect the same destination or receiver",
+        "publicEntries": [
+          "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J"
+        ],
+        "registeredEntries": [
+          "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J"
+        ],
+        "sites": {
+          "old": [
+            [
+              25,
+              "athrow"
+            ]
+          ],
+          "new": [
+            [
+              25,
+              "athrow"
+            ]
+          ]
+        },
+        "costRank": 2,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      },
+      {
+        "id": "7db4b81542731f8aea2c82d536ac4f7b889605f57c82d4e8720abefab752314f",
+        "method": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
+        "observation": "boundary invariant",
+        "oracle": "compare the result with a separately registered bound or reference",
+        "publicEntries": [
+          "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J"
+        ],
+        "registeredEntries": [
+          "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J"
+        ],
+        "sites": {
+          "old": [
+            [
+              35,
+              "123"
+            ],
+            [
+              44,
+              "121"
+            ]
+          ],
+          "new": [
+            [
+              29,
+              "121"
+            ]
+          ]
+        },
+        "costRank": 6,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      },
+      {
+        "id": "a781507855a18be637b76244ac6749751e2630c3a8a247ec89c68795a13e56eb",
+        "method": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
+        "observation": "public linkage",
+        "oracle": "invoke the original public operation on both provider graphs",
+        "publicEntries": [
+          "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J"
+        ],
+        "registeredEntries": [
+          "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J"
+        ],
+        "sites": {
+          "old": [
+            [
+              22,
+              "java.lang.IllegalArgumentException#<init>(Ljava/lang/String;)V"
+            ]
+          ],
+          "new": [
+            [
+              22,
+              "java.lang.IllegalArgumentException#<init>(Ljava/lang/String;)V"
+            ],
+            [
+              30,
+              "java.lang.Math#min(JJ)J"
+            ]
+          ]
+        },
+        "costRank": 7,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      }
+    ],
+    "outsideRankedPublicPaths": []
+  },
+  "preservation": {
+    "schema": "preservation-review/v1",
+    "change": "bounded delay",
+    "pair": "pair-299e1bc7e64fadffd34d749e",
+    "phase": "complete",
+    "claims": [
+      {
+        "id": "claim-06284a250b7f0aa6dc2f6e28",
+        "name": "returned delay",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b"
+        },
+        "entry": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
+        "pair": "pair-299e1bc7e64fadffd34d749e",
+        "claimKey": "e22922e3e360b08cdad2e2b016ae4991f2d2cc1393b643364e9ee32309c37baa",
+        "executionKey": "8a7e2158296f1fe682a1cbeb42ac0a8d07caf5645060e4b50960bf2ea159386b",
+        "domain": {
+          "shape": "bounded delay",
+          "size": 8
+        },
+        "assumptions": [
+          "same serialized input history and isolated single-threaded JVM environment"
+        ],
+        "observation": "return",
+        "comparison": "all registered finite inputs",
+        "allowedDifference": "equal",
+        "status": "refuted",
+        "recordedStatus": "refuted",
+        "evidence": {
+          "path": "receipts/477c147d7176c17a977d2251d36d0ff63a1922a11fab4c8f121f476de2cc97e4.json",
+          "sha256": "f7885b0f69db15d6112e26505199ff345fd5bedbdc4e13b57ff72ab26997d82f"
+        },
+        "witness": {
+          "arguments": 62,
+          "old": [
+            9223372036854775807
+          ],
+          "new": [
+            4611686018427387904
+          ],
+          "status": "refuted",
+          "classification": "observed difference pending review"
+        },
+        "firstBlocker": null,
+        "observations": [
+          {
+            "arguments": 62,
+            "old": [
+              9223372036854775807
+            ],
+            "new": [
+              4611686018427387904
+            ],
+            "status": "refuted",
+            "classification": "observed difference pending review"
+          }
+        ]
+      },
+      {
+        "id": "claim-b5f0eb790b8de591cde5726a",
+        "name": "stated delay interval",
+        "cohort": "additional",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "independent invariant",
+          "record": "quorum Backoff delayMillis contract: attempt >= 0 and cap >= base > 0 imply base <= delay <= cap"
+        },
+        "entry": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
+        "pair": "pair-299e1bc7e64fadffd34d749e",
+        "claimKey": "d4ad6452d82dff6d0a26d8ec2b3bd187331bc0275cd98ec010e8fe8571ff4be2",
+        "executionKey": "8a7e2158296f1fe682a1cbeb42ac0a8d07caf5645060e4b50960bf2ea159386b",
+        "domain": {
+          "shape": "bounded delay",
+          "size": 8
+        },
+        "assumptions": [
+          "same serialized input history and isolated single-threaded JVM environment"
+        ],
+        "observation": "within declared bounds",
+        "comparison": "all registered finite inputs",
+        "allowedDifference": "true-on-each",
+        "status": "refuted",
+        "recordedStatus": "refuted",
+        "evidence": {
+          "path": "receipts/477c147d7176c17a977d2251d36d0ff63a1922a11fab4c8f121f476de2cc97e4.json",
+          "sha256": "f7885b0f69db15d6112e26505199ff345fd5bedbdc4e13b57ff72ab26997d82f"
+        },
+        "witness": {
+          "arguments": 63,
+          "old": [
+            true
+          ],
+          "new": [
+            false
+          ],
+          "status": "refuted",
+          "classification": "regression"
+        },
+        "firstBlocker": null,
+        "observations": [
+          {
+            "arguments": 63,
+            "old": [
+              true
+            ],
+            "new": [
+              false
+            ],
+            "status": "refuted",
+            "classification": "regression"
+          }
+        ]
+      }
+    ],
+    "frameworkObligations": [],
+    "entries": [
+      {
+        "entry": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
+        "workflows": [
+          "claim-06284a250b7f0aa6dc2f6e28",
+          "claim-b5f0eb790b8de591cde5726a"
+        ],
+        "selected": true,
+        "reason": "public workflow",
+        "openFrameworkObligations": [],
+        "status": "in scope",
+        "id": "entry-a84965772d2f680d8cbe0ef4"
+      }
+    ],
+    "rankedEntries": 1,
+    "candidates": {
+      "policy": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b",
+      "budget": 3,
+      "candidates": [
+        {
+          "id": "cd44d0ce2474a9d1cada654335c29ca5fa8b623b8cb002c77e3d0952d789fb3c",
+          "method": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
+          "observation": "exceptional post-state",
+          "oracle": "catch the escaping exception and inspect the same destination or receiver",
+          "publicEntries": [
+            "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J"
+          ],
+          "registeredEntries": [
+            "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J"
+          ],
+          "sites": {
+            "old": [
+              [
+                25,
+                "athrow"
+              ]
+            ],
+            "new": [
+              [
+                25,
+                "athrow"
+              ]
+            ]
+          },
+          "costRank": 2,
+          "control": "same public operation on an ordinary input or equivalent implementation",
+          "selected": true,
+          "reason": "changed operation on a public path"
+        },
+        {
+          "id": "7db4b81542731f8aea2c82d536ac4f7b889605f57c82d4e8720abefab752314f",
+          "method": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
+          "observation": "boundary invariant",
+          "oracle": "compare the result with a separately registered bound or reference",
+          "publicEntries": [
+            "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J"
+          ],
+          "registeredEntries": [
+            "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J"
+          ],
+          "sites": {
+            "old": [
+              [
+                35,
+                "123"
+              ],
+              [
+                44,
+                "121"
+              ]
+            ],
+            "new": [
+              [
+                29,
+                "121"
+              ]
+            ]
+          },
+          "costRank": 6,
+          "control": "same public operation on an ordinary input or equivalent implementation",
+          "selected": true,
+          "reason": "changed operation on a public path"
+        },
+        {
+          "id": "a781507855a18be637b76244ac6749751e2630c3a8a247ec89c68795a13e56eb",
+          "method": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
+          "observation": "public linkage",
+          "oracle": "invoke the original public operation on both provider graphs",
+          "publicEntries": [
+            "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J"
+          ],
+          "registeredEntries": [
+            "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J"
+          ],
+          "sites": {
+            "old": [
+              [
+                22,
+                "java.lang.IllegalArgumentException#<init>(Ljava/lang/String;)V"
+              ]
+            ],
+            "new": [
+              [
+                22,
+                "java.lang.IllegalArgumentException#<init>(Ljava/lang/String;)V"
+              ],
+              [
+                30,
+                "java.lang.Math#min(JJ)J"
+              ]
+            ]
+          },
+          "costRank": 7,
+          "control": "same public operation on an ordinary input or equivalent implementation",
+          "selected": true,
+          "reason": "changed operation on a public path"
+        }
+      ],
+      "outsideRankedPublicPaths": []
+    },
+    "bytecode": {
+      "status": "partial",
+      "scope": "pair-299e1bc7e64fadffd34d749e",
+      "methods": [
+        {
+          "id": "method-a84965772d2f680d8cbe0ef4",
+          "entry": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
+          "owner": "net/terminalvalue/quorum/backoff/Backoff",
+          "change": "changed",
+          "sides": {
+            "old": {
+              "bodyDigest": "389e12961fdb7f792d023a9de4cc08f3401311c0428073af2c4722d3c4013569",
+              "access": 9,
+              "public": true,
+              "static": true,
+              "synthetic": false,
+              "bridge": false,
+              "origin": {
+                "index": 0,
+                "artifactSha256": "0397f71b3cb3e58ef297cc064b4e34d1150faa1eacaee4af2ff171c93e6d8b64",
+                "entry": "net/terminalvalue/quorum/backoff/Backoff.class",
+                "classSha256": "a38aac8a37dfa3aea19e8f58643c821865fe31df476ad8dd285207895b89dad6",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              },
+              "role": "application"
+            },
+            "new": {
+              "bodyDigest": "038766fe326981d7f8fbf35b85cc12d1c3006163db179aa8630f4ffc7c78de9f",
+              "access": 9,
+              "public": true,
+              "static": true,
+              "synthetic": false,
+              "bridge": false,
+              "origin": {
+                "index": 0,
+                "artifactSha256": "861fd09056095ff091a3b172f0ec7c38b0663fd91ebfff7fadb7bcebdd9ec682",
+                "entry": "net/terminalvalue/quorum/backoff/Backoff.class",
+                "classSha256": "b512e2ca31a0679eb708a040c06ee4bf868552a9d328cc0c0f767df1a9983360",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              },
+              "role": "application"
+            }
+          },
+          "staticClaims": [
+            "claim-06284a250b7f0aa6dc2f6e28",
+            "claim-b5f0eb790b8de591cde5726a"
+          ],
+          "bodyHits": {},
+          "checks": [
+            {
+              "claim": "claim-06284a250b7f0aa6dc2f6e28",
+              "observation": [
+                "return"
+              ],
+              "tie": "witnessed operation with validated readback",
+              "status": "refuted",
+              "inputs": 8,
+              "classSha256": {
+                "old": "a38aac8a37dfa3aea19e8f58643c821865fe31df476ad8dd285207895b89dad6",
+                "new": "b512e2ca31a0679eb708a040c06ee4bf868552a9d328cc0c0f767df1a9983360"
+              },
+              "receipt": {
+                "path": "receipts/477c147d7176c17a977d2251d36d0ff63a1922a11fab4c8f121f476de2cc97e4.json",
+                "sha256": "f7885b0f69db15d6112e26505199ff345fd5bedbdc4e13b57ff72ab26997d82f"
+              }
+            },
+            {
+              "claim": "claim-b5f0eb790b8de591cde5726a",
+              "observation": [
+                "within declared bounds"
+              ],
+              "tie": "witnessed operation with validated readback",
+              "status": "refuted",
+              "inputs": 8,
+              "classSha256": {
+                "old": "a38aac8a37dfa3aea19e8f58643c821865fe31df476ad8dd285207895b89dad6",
+                "new": "b512e2ca31a0679eb708a040c06ee4bf868552a9d328cc0c0f767df1a9983360"
+              },
+              "receipt": {
+                "path": "receipts/477c147d7176c17a977d2251d36d0ff63a1922a11fab4c8f121f476de2cc97e4.json",
+                "sha256": "f7885b0f69db15d6112e26505199ff345fd5bedbdc4e13b57ff72ab26997d82f"
+              }
+            }
+          ],
+          "remaining": "other observations, inputs and histories outside these checks"
+        }
+      ],
+      "localized": 1,
+      "unexamined": 0,
+      "onlyStaticOrExecuted": 0,
+      "noEvidence": 0,
+      "changedClasses": [
+        "net/terminalvalue/quorum/backoff/Backoff"
+      ],
+      "uncertainClasses": [],
+      "changedResources": [],
+      "providerMoves": [],
+      "otherPhysicalChanges": [],
+      "unknown": {
+        "unknownEdges": "Static chains describe symbolic calls. Virtual dispatch, initialization, reflection, factory state and resource lookups require an original caller."
+      },
+      "limitations": [
+        "only the registered public owner was localized"
+      ]
+    }
+  }
+}

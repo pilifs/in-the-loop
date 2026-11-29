@@ -563,8 +563,8 @@ def preservation_summary(file: Path, *, details=False) -> str:
     except (OSError, ValueError, KeyError, TypeError) as error:
         return f"Preservation review unavailable for {file}. {error}"
     markdown = file.with_suffix(".preservation.md")
-    return preservation_review.render(review, details=details or not markdown.is_file(),
-                                      source=str(markdown) if not details and markdown.is_file() else None)
+    return preservation_review.render(review, details=details,
+                                      source=str(markdown if markdown.is_file() else file) if not details else None)
 
 
 def watched_plan(folder, data):

@@ -1,0 +1,1042 @@
+{
+  "schema": "java-change-plan/v1",
+  "change": "optional supplier",
+  "executionState": "complete",
+  "launches": {
+    "old": {
+      "production": {
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "17.0.21",
+            "JAVA_RUNTIME_VERSION": "17.0.21+9",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+        },
+        "classpath": [
+          {
+            "sha256": "f3775f3218a3d4659fc8a6557b8af98ccd146198b9ad6d02e5ac1defb403a60d"
+          }
+        ],
+        "clientIndex": 0
+      }
+    },
+    "new": {
+      "production": {
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "17.0.21",
+            "JAVA_RUNTIME_VERSION": "17.0.21+9",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+        },
+        "classpath": [
+          {
+            "sha256": "26e6f7c0a502e98527136f43e8947775a137890c4cb7ccd7cd844fd8f165fd58"
+          }
+        ],
+        "clientIndex": 0
+      }
+    }
+  },
+  "inventory": {
+    "method": "Exact changed bytecode declarations and reverse invocation references on the effective owners",
+    "inputMode": "binary-only",
+    "changedDefinitions": [
+      {
+        "owner": "optionalgrid/Choice",
+        "old": [
+          {
+            "index": 0,
+            "artifactSha256": "f3775f3218a3d4659fc8a6557b8af98ccd146198b9ad6d02e5ac1defb403a60d",
+            "entry": "optionalgrid/Choice.class",
+            "classSha256": "fcb5da6392f3cb6d84fbb5215dd0b5ab64dc9c2ce5fdae8aac52d9afdf4dc014",
+            "release": null,
+            "selected": true,
+            "reason": "effective class in the first provider"
+          }
+        ],
+        "new": [
+          {
+            "index": 0,
+            "artifactSha256": "26e6f7c0a502e98527136f43e8947775a137890c4cb7ccd7cd844fd8f165fd58",
+            "entry": "optionalgrid/Choice.class",
+            "classSha256": "6a9945a9841b47cb583d524c3571a06026ef791e3fe20c4b368d8738c044358a",
+            "release": null,
+            "selected": true,
+            "reason": "effective class in the first provider"
+          }
+        ],
+        "selectors": [
+          {
+            "entry": "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I",
+            "change": "changed",
+            "sides": {
+              "old": {
+                "bodyDigest": "5c6e86339d40cba56591aeb07571e882b4bdb82cb9abe9029cc39e6ddab516e2",
+                "access": 9,
+                "public": true,
+                "static": true,
+                "synthetic": false,
+                "bridge": false
+              },
+              "new": {
+                "bodyDigest": "b09edd5ca20e991aa04b2c52c827f78c65e22a0ed30851c396788e71a84f9611",
+                "access": 9,
+                "public": true,
+                "static": true,
+                "synthetic": false,
+                "bridge": false
+              }
+            }
+          }
+        ],
+        "otherPhysicalChanges": [],
+        "providerMoved": false,
+        "effectiveBytesChanged": true
+      }
+    ],
+    "changedClasses": [
+      "optionalgrid/Choice"
+    ],
+    "classLevelCandidates": [],
+    "changedResources": [],
+    "candidates": [
+      {
+        "entry": "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I",
+        "sides": {
+          "old": {
+            "chain": [
+              "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I"
+            ],
+            "access": 9,
+            "candidateOrigins": [
+              {
+                "index": 0,
+                "artifactSha256": "f3775f3218a3d4659fc8a6557b8af98ccd146198b9ad6d02e5ac1defb403a60d",
+                "entry": "optionalgrid/Choice.class",
+                "classSha256": "fcb5da6392f3cb6d84fbb5215dd0b5ab64dc9c2ce5fdae8aac52d9afdf4dc014",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              }
+            ]
+          },
+          "new": {
+            "chain": [
+              "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I"
+            ],
+            "access": 9,
+            "candidateOrigins": [
+              {
+                "index": 0,
+                "artifactSha256": "26e6f7c0a502e98527136f43e8947775a137890c4cb7ccd7cd844fd8f165fd58",
+                "entry": "optionalgrid/Choice.class",
+                "classSha256": "6a9945a9841b47cb583d524c3571a06026ef791e3fe20c4b368d8738c044358a",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              }
+            ]
+          }
+        },
+        "independentlyDiscovered": true,
+        "rank": 1
+      }
+    ],
+    "candidateCount": 1,
+    "displayLimit": 64,
+    "truncated": false,
+    "classesExaminedForCalls": {
+      "old": 1,
+      "new": 1
+    },
+    "unreadable": {},
+    "discoveryMisses": [],
+    "intentQuestion": null,
+    "unknownEdges": "Static chains describe symbolic calls. Virtual dispatch, initialization, reflection, factory state and resource lookups require an original caller.",
+    "scopeLimit": "only the registered public owner was localized"
+  },
+  "claims": [
+    {
+      "preservationContract": {
+        "subject": "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I",
+        "observable": [
+          "return"
+        ],
+        "domain": "8e04a10218047770323daf0c4bdfeaa71a075b36f57c89a535b01b28eca1b75d",
+        "exit": "normal return",
+        "depth": {
+          "history": "c0667b00c22ed63613a760f430cb86db0a99f3f57697fedc55e551885957c50e"
+        },
+        "identity": "original receiver and caller-owned arguments",
+        "environment": {
+          "jdks": {
+            "old": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            },
+            "new": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            }
+          },
+          "providers": {
+            "old": [
+              "f3775f3218a3d4659fc8a6557b8af98ccd146198b9ad6d02e5ac1defb403a60d"
+            ],
+            "new": [
+              "26e6f7c0a502e98527136f43e8947775a137890c4cb7ccd7cd844fd8f165fd58"
+            ]
+          },
+          "flags": [
+            "-Xmx192m",
+            "-XX:-UsePerfData",
+            "-Duser.timezone=UTC",
+            "-Duser.language=en",
+            "-Duser.country=US"
+          ],
+          "context": null
+        },
+        "allowed": [],
+        "quantifier": "all registered finite inputs",
+        "bounds": {
+          "shape": "optional supplier",
+          "size": 4,
+          "values": [
+            null,
+            0,
+            1,
+            2
+          ]
+        },
+        "assumptions": [
+          "deterministic sequential operations in a fresh JVM"
+        ],
+        "gaps": "no model substitutions"
+      },
+      "qualification": {
+        "requestId": "801a5b57726fe0755594b74d5d11b29728d4da50541d7c3091df3ea6354333b4",
+        "returnedId": "801a5b57726fe0755594b74d5d11b29728d4da50541d7c3091df3ea6354333b4",
+        "actual": {
+          "subject": "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I",
+          "observable": [
+            "return"
+          ],
+          "domain": "8e04a10218047770323daf0c4bdfeaa71a075b36f57c89a535b01b28eca1b75d",
+          "exit": "normal return",
+          "depth": {
+            "history": "c0667b00c22ed63613a760f430cb86db0a99f3f57697fedc55e551885957c50e"
+          },
+          "identity": "original receiver and caller-owned arguments",
+          "environment": {
+            "jdks": {
+              "old": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              },
+              "new": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              }
+            },
+            "providers": {
+              "old": [
+                "f3775f3218a3d4659fc8a6557b8af98ccd146198b9ad6d02e5ac1defb403a60d"
+              ],
+              "new": [
+                "26e6f7c0a502e98527136f43e8947775a137890c4cb7ccd7cd844fd8f165fd58"
+              ]
+            },
+            "flags": [
+              "-Xmx192m",
+              "-XX:-UsePerfData",
+              "-Duser.timezone=UTC",
+              "-Duser.language=en",
+              "-Duser.country=US"
+            ],
+            "context": null
+          },
+          "allowed": [],
+          "quantifier": "all registered finite inputs",
+          "bounds": {
+            "shape": "optional supplier",
+            "size": 4,
+            "values": [
+              null,
+              0,
+              1,
+              2
+            ]
+          },
+          "assumptions": [
+            "deterministic sequential operations in a fresh JVM"
+          ],
+          "gaps": "no model substitutions"
+        },
+        "evidence": {
+          "path": "receipts/e7dbde0033aadad69f7eeedc421e3e5eac30efa6d54e2a11db2ff19eab780f5f.json",
+          "sha256": "4ce4bd03e96d73aef53d1e216dcfe9358301a6960f35382234cbd4950a0c29f6"
+        },
+        "status": "established",
+        "firstBlocker": null,
+        "vacuity": "non-vacuous",
+        "witness": null
+      },
+      "id": "returned value",
+      "claimKey": "0da4bf4c67b8353be3ef28e9c8fc53bccbe8ca02bfb6cbd63773f84eba98b0bc",
+      "executionKey": "938a406c838fd88bce0dfe3e3adf30cf19e0c4b8b6b5b86355d9ef6250ca1854",
+      "entry": "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I",
+      "cohort": "registered",
+      "statement": "return",
+      "domain": {
+        "shape": "optional supplier",
+        "size": 4,
+        "values": [
+          null,
+          0,
+          1,
+          2
+        ]
+      },
+      "scope": "fresh receiver and original public JVM entry, finite admitted inputs",
+      "assumptions": [
+        "same serialized input history and isolated single-threaded JVM environment"
+      ],
+      "intent": "equal",
+      "intentSource": {
+        "kind": "selected claim",
+        "record": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b"
+      },
+      "rule": "all registered finite inputs",
+      "status": "established",
+      "firstOpenDependency": null,
+      "receipt": {
+        "path": "receipts/e7dbde0033aadad69f7eeedc421e3e5eac30efa6d54e2a11db2ff19eab780f5f.json",
+        "sha256": "4ce4bd03e96d73aef53d1e216dcfe9358301a6960f35382234cbd4950a0c29f6"
+      },
+      "preservationSpecification": {
+        "name": "returned value",
+        "fields": [
+          "return"
+        ],
+        "cohort": "registered"
+      },
+      "children": [],
+      "covered": 4,
+      "differences": 0,
+      "corroboration": [
+        {
+          "name": "value-lazy",
+          "sourceClaim": "13786d5612bf1369",
+          "receipt": {
+            "path": "receipts/d2236cb50ff68fe3e95ccd41c3361992429001efa47264d6e35f8e546a9bc461.json",
+            "sha256": "d2236cb50ff68fe3e95ccd41c3361992429001efa47264d6e35f8e546a9bc461"
+          }
+        },
+        {
+          "name": "value-eager",
+          "sourceClaim": "7d9ec0c7deaf8a06",
+          "receipt": {
+            "path": "receipts/54d4a064a58ea91f54ec58489536e185f671208db144f3634303e8425785985e.json",
+            "sha256": "54d4a064a58ea91f54ec58489536e185f671208db144f3634303e8425785985e"
+          }
+        },
+        {
+          "name": "value-branch",
+          "sourceClaim": "e069f0e682bd68ae",
+          "receipt": {
+            "path": "receipts/22fdb00da29a3a2a248696d107be75a9a26f9ea8300b28ff025339e9203325b4.json",
+            "sha256": "22fdb00da29a3a2a248696d107be75a9a26f9ea8300b28ff025339e9203325b4"
+          }
+        }
+      ]
+    },
+    {
+      "preservationContract": {
+        "subject": "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I",
+        "observable": [
+          "callback count"
+        ],
+        "domain": "8e04a10218047770323daf0c4bdfeaa71a075b36f57c89a535b01b28eca1b75d",
+        "exit": "normal return",
+        "depth": {
+          "history": "c0667b00c22ed63613a760f430cb86db0a99f3f57697fedc55e551885957c50e"
+        },
+        "identity": "original receiver and caller-owned arguments",
+        "environment": {
+          "jdks": {
+            "old": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            },
+            "new": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            }
+          },
+          "providers": {
+            "old": [
+              "f3775f3218a3d4659fc8a6557b8af98ccd146198b9ad6d02e5ac1defb403a60d"
+            ],
+            "new": [
+              "26e6f7c0a502e98527136f43e8947775a137890c4cb7ccd7cd844fd8f165fd58"
+            ]
+          },
+          "flags": [
+            "-Xmx192m",
+            "-XX:-UsePerfData",
+            "-Duser.timezone=UTC",
+            "-Duser.language=en",
+            "-Duser.country=US"
+          ],
+          "context": null
+        },
+        "allowed": [],
+        "quantifier": "all registered finite inputs",
+        "bounds": {
+          "shape": "optional supplier",
+          "size": 4,
+          "values": [
+            null,
+            0,
+            1,
+            2
+          ]
+        },
+        "assumptions": [
+          "deterministic sequential operations in a fresh JVM"
+        ],
+        "gaps": "no model substitutions"
+      },
+      "qualification": {
+        "requestId": "a32580ec69b1645115e524e0252060531b980f215675638017d3e80a2327b4c4",
+        "returnedId": "a32580ec69b1645115e524e0252060531b980f215675638017d3e80a2327b4c4",
+        "actual": {
+          "subject": "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I",
+          "observable": [
+            "callback count"
+          ],
+          "domain": "8e04a10218047770323daf0c4bdfeaa71a075b36f57c89a535b01b28eca1b75d",
+          "exit": "normal return",
+          "depth": {
+            "history": "c0667b00c22ed63613a760f430cb86db0a99f3f57697fedc55e551885957c50e"
+          },
+          "identity": "original receiver and caller-owned arguments",
+          "environment": {
+            "jdks": {
+              "old": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              },
+              "new": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              }
+            },
+            "providers": {
+              "old": [
+                "f3775f3218a3d4659fc8a6557b8af98ccd146198b9ad6d02e5ac1defb403a60d"
+              ],
+              "new": [
+                "26e6f7c0a502e98527136f43e8947775a137890c4cb7ccd7cd844fd8f165fd58"
+              ]
+            },
+            "flags": [
+              "-Xmx192m",
+              "-XX:-UsePerfData",
+              "-Duser.timezone=UTC",
+              "-Duser.language=en",
+              "-Duser.country=US"
+            ],
+            "context": null
+          },
+          "allowed": [],
+          "quantifier": "all registered finite inputs",
+          "bounds": {
+            "shape": "optional supplier",
+            "size": 4,
+            "values": [
+              null,
+              0,
+              1,
+              2
+            ]
+          },
+          "assumptions": [
+            "deterministic sequential operations in a fresh JVM"
+          ],
+          "gaps": "no model substitutions"
+        },
+        "evidence": {
+          "path": "receipts/e7dbde0033aadad69f7eeedc421e3e5eac30efa6d54e2a11db2ff19eab780f5f.json",
+          "sha256": "4ce4bd03e96d73aef53d1e216dcfe9358301a6960f35382234cbd4950a0c29f6"
+        },
+        "status": "refuted",
+        "firstBlocker": null,
+        "vacuity": "non-vacuous",
+        "witness": {
+          "input": 0,
+          "old": [
+            0
+          ],
+          "new": [
+            1
+          ],
+          "classification": "observed difference pending review"
+        }
+      },
+      "id": "supplier invocations",
+      "claimKey": "35f724f4738250e6d77e995c38ddf3ce656d4f830627185b16d327e037d148a6",
+      "executionKey": "938a406c838fd88bce0dfe3e3adf30cf19e0c4b8b6b5b86355d9ef6250ca1854",
+      "entry": "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I",
+      "cohort": "additional",
+      "statement": "callback count",
+      "domain": {
+        "shape": "optional supplier",
+        "size": 4,
+        "values": [
+          null,
+          0,
+          1,
+          2
+        ]
+      },
+      "scope": "fresh receiver and original public JVM entry, finite admitted inputs",
+      "assumptions": [
+        "same serialized input history and isolated single-threaded JVM environment"
+      ],
+      "intent": "equal",
+      "intentSource": {
+        "kind": "inferred default",
+        "record": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b"
+      },
+      "rule": "all registered finite inputs",
+      "status": "refuted",
+      "firstOpenDependency": null,
+      "receipt": {
+        "path": "receipts/e7dbde0033aadad69f7eeedc421e3e5eac30efa6d54e2a11db2ff19eab780f5f.json",
+        "sha256": "4ce4bd03e96d73aef53d1e216dcfe9358301a6960f35382234cbd4950a0c29f6"
+      },
+      "preservationSpecification": {
+        "name": "supplier invocations",
+        "fields": [
+          "callback count"
+        ],
+        "cohort": "additional"
+      },
+      "children": [
+        {
+          "arguments": 0,
+          "old": [
+            0
+          ],
+          "new": [
+            1
+          ],
+          "status": "refuted",
+          "classification": "observed difference pending review"
+        }
+      ],
+      "covered": 4,
+      "differences": 3
+    }
+  ],
+  "preservationCandidates": {
+    "policy": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b",
+    "budget": 3,
+    "candidates": [
+      {
+        "id": "1a398196fd6d121bf524c438a8ebb31a4c37e3caa92a0cf1239bcd0fd9ddefe1",
+        "method": "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I",
+        "observation": "callback count and order",
+        "oracle": "record callback invocations on the supplied object, including arguments",
+        "publicEntries": [
+          "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I"
+        ],
+        "registeredEntries": [
+          "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I"
+        ],
+        "sites": {
+          "old": [
+            [
+              2,
+              "java.util.Optional#orElseGet(Ljava/util/function/Supplier;)Ljava/lang/Object;"
+            ],
+            [
+              8,
+              "java.lang.Integer#intValue()I"
+            ]
+          ],
+          "new": [
+            [
+              2,
+              "optionalgrid.Fallback#get()Ljava/lang/Integer;"
+            ],
+            [
+              5,
+              "java.util.Optional#orElse(Ljava/lang/Object;)Ljava/lang/Object;"
+            ],
+            [
+              11,
+              "java.lang.Integer#intValue()I"
+            ]
+          ]
+        },
+        "costRank": 1,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      },
+      {
+        "id": "bbb552a31847764235f695592edd2f95e54f299e0f2ebe1e307d9aeffc03fa63",
+        "method": "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I",
+        "observation": "public linkage",
+        "oracle": "invoke the original public operation on both provider graphs",
+        "publicEntries": [
+          "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I"
+        ],
+        "registeredEntries": [
+          "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I"
+        ],
+        "sites": {
+          "old": [
+            [
+              2,
+              "java.util.Optional#orElseGet(Ljava/util/function/Supplier;)Ljava/lang/Object;"
+            ],
+            [
+              8,
+              "java.lang.Integer#intValue()I"
+            ]
+          ],
+          "new": [
+            [
+              2,
+              "optionalgrid.Fallback#get()Ljava/lang/Integer;"
+            ],
+            [
+              5,
+              "java.util.Optional#orElse(Ljava/lang/Object;)Ljava/lang/Object;"
+            ],
+            [
+              11,
+              "java.lang.Integer#intValue()I"
+            ]
+          ]
+        },
+        "costRank": 7,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      }
+    ],
+    "outsideRankedPublicPaths": []
+  },
+  "preservation": {
+    "schema": "preservation-review/v1",
+    "change": "optional supplier",
+    "pair": "pair-223fa947afa0dfa16c4765fd",
+    "phase": "complete",
+    "claims": [
+      {
+        "id": "claim-8b45c4ec1d4f941f18bbadd3",
+        "name": "returned value",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b"
+        },
+        "entry": "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I",
+        "pair": "pair-223fa947afa0dfa16c4765fd",
+        "claimKey": "0da4bf4c67b8353be3ef28e9c8fc53bccbe8ca02bfb6cbd63773f84eba98b0bc",
+        "executionKey": "938a406c838fd88bce0dfe3e3adf30cf19e0c4b8b6b5b86355d9ef6250ca1854",
+        "domain": {
+          "shape": "optional supplier",
+          "size": 4,
+          "values": [
+            null,
+            0,
+            1,
+            2
+          ]
+        },
+        "assumptions": [
+          "same serialized input history and isolated single-threaded JVM environment"
+        ],
+        "observation": "return",
+        "comparison": "all registered finite inputs",
+        "allowedDifference": "equal",
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/e7dbde0033aadad69f7eeedc421e3e5eac30efa6d54e2a11db2ff19eab780f5f.json",
+          "sha256": "4ce4bd03e96d73aef53d1e216dcfe9358301a6960f35382234cbd4950a0c29f6"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [],
+        "corroboration": [
+          {
+            "name": "value-lazy",
+            "sourceClaim": "13786d5612bf1369",
+            "receipt": {
+              "path": "receipts/d2236cb50ff68fe3e95ccd41c3361992429001efa47264d6e35f8e546a9bc461.json",
+              "sha256": "d2236cb50ff68fe3e95ccd41c3361992429001efa47264d6e35f8e546a9bc461"
+            },
+            "quantifier": "bounded proof on its recorded original deployment"
+          },
+          {
+            "name": "value-eager",
+            "sourceClaim": "7d9ec0c7deaf8a06",
+            "receipt": {
+              "path": "receipts/54d4a064a58ea91f54ec58489536e185f671208db144f3634303e8425785985e.json",
+              "sha256": "54d4a064a58ea91f54ec58489536e185f671208db144f3634303e8425785985e"
+            },
+            "quantifier": "bounded proof on its recorded original deployment"
+          },
+          {
+            "name": "value-branch",
+            "sourceClaim": "e069f0e682bd68ae",
+            "receipt": {
+              "path": "receipts/22fdb00da29a3a2a248696d107be75a9a26f9ea8300b28ff025339e9203325b4.json",
+              "sha256": "22fdb00da29a3a2a248696d107be75a9a26f9ea8300b28ff025339e9203325b4"
+            },
+            "quantifier": "bounded proof on its recorded original deployment"
+          }
+        ]
+      },
+      {
+        "id": "claim-b805a2243b0e762a623a1bd9",
+        "name": "supplier invocations",
+        "cohort": "additional",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "inferred default",
+          "record": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b"
+        },
+        "entry": "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I",
+        "pair": "pair-223fa947afa0dfa16c4765fd",
+        "claimKey": "35f724f4738250e6d77e995c38ddf3ce656d4f830627185b16d327e037d148a6",
+        "executionKey": "938a406c838fd88bce0dfe3e3adf30cf19e0c4b8b6b5b86355d9ef6250ca1854",
+        "domain": {
+          "shape": "optional supplier",
+          "size": 4,
+          "values": [
+            null,
+            0,
+            1,
+            2
+          ]
+        },
+        "assumptions": [
+          "same serialized input history and isolated single-threaded JVM environment"
+        ],
+        "observation": "callback count",
+        "comparison": "all registered finite inputs",
+        "allowedDifference": "equal",
+        "status": "refuted",
+        "recordedStatus": "refuted",
+        "evidence": {
+          "path": "receipts/e7dbde0033aadad69f7eeedc421e3e5eac30efa6d54e2a11db2ff19eab780f5f.json",
+          "sha256": "4ce4bd03e96d73aef53d1e216dcfe9358301a6960f35382234cbd4950a0c29f6"
+        },
+        "witness": {
+          "arguments": 0,
+          "old": [
+            0
+          ],
+          "new": [
+            1
+          ],
+          "status": "refuted",
+          "classification": "observed difference pending review"
+        },
+        "firstBlocker": null,
+        "observations": [
+          {
+            "arguments": 0,
+            "old": [
+              0
+            ],
+            "new": [
+              1
+            ],
+            "status": "refuted",
+            "classification": "observed difference pending review"
+          }
+        ]
+      }
+    ],
+    "frameworkObligations": [],
+    "entries": [
+      {
+        "entry": "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I",
+        "workflows": [
+          "claim-8b45c4ec1d4f941f18bbadd3",
+          "claim-b805a2243b0e762a623a1bd9"
+        ],
+        "selected": true,
+        "reason": "public workflow",
+        "openFrameworkObligations": [],
+        "status": "in scope",
+        "id": "entry-bf11b7b746d544ee314a15ec"
+      }
+    ],
+    "rankedEntries": 1,
+    "candidates": {
+      "policy": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b",
+      "budget": 3,
+      "candidates": [
+        {
+          "id": "1a398196fd6d121bf524c438a8ebb31a4c37e3caa92a0cf1239bcd0fd9ddefe1",
+          "method": "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I",
+          "observation": "callback count and order",
+          "oracle": "record callback invocations on the supplied object, including arguments",
+          "publicEntries": [
+            "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I"
+          ],
+          "registeredEntries": [
+            "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I"
+          ],
+          "sites": {
+            "old": [
+              [
+                2,
+                "java.util.Optional#orElseGet(Ljava/util/function/Supplier;)Ljava/lang/Object;"
+              ],
+              [
+                8,
+                "java.lang.Integer#intValue()I"
+              ]
+            ],
+            "new": [
+              [
+                2,
+                "optionalgrid.Fallback#get()Ljava/lang/Integer;"
+              ],
+              [
+                5,
+                "java.util.Optional#orElse(Ljava/lang/Object;)Ljava/lang/Object;"
+              ],
+              [
+                11,
+                "java.lang.Integer#intValue()I"
+              ]
+            ]
+          },
+          "costRank": 1,
+          "control": "same public operation on an ordinary input or equivalent implementation",
+          "selected": true,
+          "reason": "changed operation on a public path"
+        },
+        {
+          "id": "bbb552a31847764235f695592edd2f95e54f299e0f2ebe1e307d9aeffc03fa63",
+          "method": "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I",
+          "observation": "public linkage",
+          "oracle": "invoke the original public operation on both provider graphs",
+          "publicEntries": [
+            "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I"
+          ],
+          "registeredEntries": [
+            "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I"
+          ],
+          "sites": {
+            "old": [
+              [
+                2,
+                "java.util.Optional#orElseGet(Ljava/util/function/Supplier;)Ljava/lang/Object;"
+              ],
+              [
+                8,
+                "java.lang.Integer#intValue()I"
+              ]
+            ],
+            "new": [
+              [
+                2,
+                "optionalgrid.Fallback#get()Ljava/lang/Integer;"
+              ],
+              [
+                5,
+                "java.util.Optional#orElse(Ljava/lang/Object;)Ljava/lang/Object;"
+              ],
+              [
+                11,
+                "java.lang.Integer#intValue()I"
+              ]
+            ]
+          },
+          "costRank": 7,
+          "control": "same public operation on an ordinary input or equivalent implementation",
+          "selected": true,
+          "reason": "changed operation on a public path"
+        }
+      ],
+      "outsideRankedPublicPaths": []
+    },
+    "bytecode": {
+      "status": "partial",
+      "scope": "pair-223fa947afa0dfa16c4765fd",
+      "methods": [
+        {
+          "id": "method-bf11b7b746d544ee314a15ec",
+          "entry": "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I",
+          "owner": "optionalgrid/Choice",
+          "change": "changed",
+          "sides": {
+            "old": {
+              "bodyDigest": "5c6e86339d40cba56591aeb07571e882b4bdb82cb9abe9029cc39e6ddab516e2",
+              "access": 9,
+              "public": true,
+              "static": true,
+              "synthetic": false,
+              "bridge": false,
+              "origin": {
+                "index": 0,
+                "artifactSha256": "f3775f3218a3d4659fc8a6557b8af98ccd146198b9ad6d02e5ac1defb403a60d",
+                "entry": "optionalgrid/Choice.class",
+                "classSha256": "fcb5da6392f3cb6d84fbb5215dd0b5ab64dc9c2ce5fdae8aac52d9afdf4dc014",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              },
+              "role": "application"
+            },
+            "new": {
+              "bodyDigest": "b09edd5ca20e991aa04b2c52c827f78c65e22a0ed30851c396788e71a84f9611",
+              "access": 9,
+              "public": true,
+              "static": true,
+              "synthetic": false,
+              "bridge": false,
+              "origin": {
+                "index": 0,
+                "artifactSha256": "26e6f7c0a502e98527136f43e8947775a137890c4cb7ccd7cd844fd8f165fd58",
+                "entry": "optionalgrid/Choice.class",
+                "classSha256": "6a9945a9841b47cb583d524c3571a06026ef791e3fe20c4b368d8738c044358a",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              },
+              "role": "application"
+            }
+          },
+          "staticClaims": [
+            "claim-8b45c4ec1d4f941f18bbadd3",
+            "claim-b805a2243b0e762a623a1bd9"
+          ],
+          "bodyHits": {},
+          "checks": [
+            {
+              "claim": "claim-8b45c4ec1d4f941f18bbadd3",
+              "observation": [
+                "return"
+              ],
+              "tie": "witnessed operation with validated readback",
+              "status": "established",
+              "inputs": 4,
+              "classSha256": {
+                "old": "fcb5da6392f3cb6d84fbb5215dd0b5ab64dc9c2ce5fdae8aac52d9afdf4dc014",
+                "new": "6a9945a9841b47cb583d524c3571a06026ef791e3fe20c4b368d8738c044358a"
+              },
+              "receipt": {
+                "path": "receipts/e7dbde0033aadad69f7eeedc421e3e5eac30efa6d54e2a11db2ff19eab780f5f.json",
+                "sha256": "4ce4bd03e96d73aef53d1e216dcfe9358301a6960f35382234cbd4950a0c29f6"
+              }
+            },
+            {
+              "claim": "claim-b805a2243b0e762a623a1bd9",
+              "observation": [
+                "callback count"
+              ],
+              "tie": "witnessed operation with validated readback",
+              "status": "refuted",
+              "inputs": 4,
+              "classSha256": {
+                "old": "fcb5da6392f3cb6d84fbb5215dd0b5ab64dc9c2ce5fdae8aac52d9afdf4dc014",
+                "new": "6a9945a9841b47cb583d524c3571a06026ef791e3fe20c4b368d8738c044358a"
+              },
+              "receipt": {
+                "path": "receipts/e7dbde0033aadad69f7eeedc421e3e5eac30efa6d54e2a11db2ff19eab780f5f.json",
+                "sha256": "4ce4bd03e96d73aef53d1e216dcfe9358301a6960f35382234cbd4950a0c29f6"
+              }
+            }
+          ],
+          "remaining": "other observations, inputs and histories outside these checks"
+        }
+      ],
+      "localized": 1,
+      "unexamined": 0,
+      "onlyStaticOrExecuted": 0,
+      "noEvidence": 0,
+      "changedClasses": [
+        "optionalgrid/Choice"
+      ],
+      "uncertainClasses": [],
+      "changedResources": [],
+      "providerMoves": [],
+      "otherPhysicalChanges": [],
+      "unknown": {
+        "unknownEdges": "Static chains describe symbolic calls. Virtual dispatch, initialization, reflection, factory state and resource lookups require an original caller."
+      },
+      "limitations": [
+        "only the registered public owner was localized"
+      ]
+    }
+  }
+}

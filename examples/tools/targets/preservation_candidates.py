@@ -81,16 +81,20 @@ def nominate(views, inventory, declared=(), budget=BUDGET):
         for side in r.get("sides", {}).values():
             for target in side.get("chain", []):
                 paths[target].add(r["entry"])
-    rows = []
+    rows, outside = [], []
     for definition in inventory.get("changedDefinitions", []):
         if not definition["selectors"]:
+            continue
+        reachable = [m for m in definition["selectors"] if m["entry"] in paths]
+        outside.extend(m["entry"] for m in definition["selectors"] if m["entry"] not in paths)
+        if not reachable:
             continue
         owner = definition["owner"]
         methods = {}
         for side, view in views.items():
             winner = view.winners.get(owner)
             methods[side] = sites(winner[1].data) if winner else {}
-        for changed in definition["selectors"]:
+        for changed in reachable:
             entry = changed["entry"]
             _, name, desc = runtime_jar.parse_target(entry)
             old, new = [methods[s].get((name, desc), {}) for s in ("old","new")]
@@ -110,4 +114,4 @@ def nominate(views, inventory, declared=(), budget=BUDGET):
         row["selected"] = i < budget and bool(row["publicEntries"])
         row["reason"] = ("changed operation on a public path" if row["selected"] else
                          "no public invocation path" if not row["publicEntries"] else "additional-obligation budget exhausted")
-    return {"policy": IDENTITY, "budget": budget, "candidates": rows}
+    return {"policy": IDENTITY, "budget": budget, "candidates": rows, "outsideRankedPublicPaths":outside}

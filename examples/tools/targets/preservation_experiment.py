@@ -1,5 +1,6 @@
 """Measure a nominated projection and retain independent raw evidence for later assessments."""
 import hashlib
+import itertools
 import json
 import os
 from pathlib import Path
@@ -34,6 +35,38 @@ def public_view(paths, hashes, jdk, owners):
             winners.setdefault(owner,(i,definition))
             physical.setdefault(owner,[]).append((i,definition))
     return entry_discovery.View(winners,physical,{},hashes,paths)
+
+
+def input_domain(shape, domain):
+    """Independently enumerate input identities, including object sharing and every history prefix."""
+    if shape == "optional supplier":
+        return domain["values"]
+    if shape == "two integer array roots":
+        cells = [None] + [list(v) for n in range(domain["maxLength"]+1) for v in itertools.product(domain["cells"],repeat=n)]
+        heaps = [(a,b,False) for a in cells for b in cells] + [(a,a,True) for a in cells if a is not None]
+        return [json.dumps(row,separators=(",",":")) for row in heaps]
+    if shape == "reference array copy":
+        return [list(v) for n in range(domain["maxLength"]+1) for v in itertools.product(domain["cells"],repeat=n)]
+    if shape == "bounded receiver history":
+        return [list(v) for n in range(domain["depth"]+1) for v in itertools.product(domain["commands"],repeat=n)]
+    if shape == "resource masks":
+        return list(range(domain["masks"]))
+    return {"bounded delay":[0,1,30,31,32,62,63,64],"indexed collection":["b","cc"],
+            "throwing map update":["reject","ordinary","collision"],"seekable output":[False,True],
+            "polygon bounds":[False,True]}[shape]
+
+
+def statement(record, spec):
+    basis = record["basis"]
+    return {"subject":basis["entry"],"observable":spec["fields"],"domain":basis.get("inputIdentities",basis["domain"]),
+            "exit":"both observed exits" if any(f in record["columns"] for f in ("exit","failure","rejection")) else "normal return",
+            "depth":basis["domain"].get("depth") or {"history":basis["source"]},
+            "identity":"original receiver and caller-owned arguments",
+            "environment":{"jdks":basis["jdks"],"providers":basis["providers"],"flags":basis["launchFlags"],
+                           "context":basis.get("context")},
+            "allowed":[],"quantifier":"all registered finite inputs","bounds":basis["domain"],
+            "assumptions":["deterministic sequential operations in a fresh JVM"],
+            "gaps":"no model substitutions"}
 
 
 def assess(columns, sides, specifications, identity):
@@ -81,30 +114,56 @@ def assess(columns, sides, specifications, identity):
     return results
 
 
-def capture(classpaths, jdks, entry, domain, cache=None, *, budget=3):
+def capture(classpaths, jdks, entry, domain, cache=None, *, budget=3, control_registration=None, context=None, nominations=None):
     owner,name,desc = runtime_jar.parse_target(entry)
     owner = runtime_jar.internal(owner)
-    related = {owner} | {p[1:-1] for p in runtime_jar._parameter_types(desc) if p.startswith("L") and not p.startswith("Ljava/")}
+    types = [*runtime_jar._parameter_types(desc), desc.split(")")[1]]
+    related = {owner} | {p[1:-1] for p in types if p.startswith("L") and not p.startswith("Ljava/")}
     hashes = {s:[file_hash(f) for f in classpaths[s]] for s in SIDES}
     views = {s:public_view(classpaths[s],hashes[s],jdks[s],related) for s in SIDES}
     inventory = entry_discovery.discover(views, declared=[entry])
-    ranked = preservation_candidates.nominate(views, inventory, [entry], budget)
-    generated = preservation_observer.generate(views,entry,domain,ranked["candidates"])
+    ranked = nominations if nominations is not None else preservation_candidates.nominate(views, inventory, [entry], budget)
+    if ranked.get("policy") != preservation_candidates.IDENTITY or ranked.get("budget") != budget:
+        raise ValueError("the dispatched nomination uses another budget or trigger policy")
+    if control_registration is not None:
+        if control_registration.get("policy") != ranked["policy"] or control_registration.get("budget") != budget:
+            raise ValueError("the control uses another nomination policy")
+        ranked = {**control_registration,"controlOf":change_inventory.digest(control_registration)}
+    visible = {k:v for k,v in domain.items() if k not in {"shape","events","exception","sizeGetter","at"}}
+    generated = preservation_observer.generate(views,entry,visible,ranked["candidates"])
+    shape = preservation_observer.input_shape(views, owner.replace("/", "."), name, desc)
+    options = {"optional supplier":{"values"}, "two integer array roots":{"maxLength","cells","allowAlias"},
+               "reference array copy":{"maxLength","cells"}, "bounded receiver history":{"commands","depth"},
+               "resource masks":{"masks"}}
+    extra = set(visible) - {"size"} - options.get(shape,set())
+    if extra or domain.get("shape",shape)!=shape:
+        raise ValueError(f"unimplemented input or observation profile for {shape}: {sorted(extra)}")
+    if shape=="bounded receiver history" and (domain.get("sizeGetter","size")!="size" or domain.get("at","at")!="at"):
+        raise ValueError("the requested receiver readback differs from the generated getter")
+    if shape=="resource masks":
+        names = preservation_observer.outcome_fields(views["old"],desc.split(")")[1][1:-1])
+        if (domain.get("events",names[0]),domain.get("exception",names[1]))!=names:
+            raise ValueError("the requested event or exception field is unavailable")
+    expected = sorted(change_inventory.digest(x) for x in input_domain(shape, visible))
+    if len(expected) != visible["size"] or len(set(expected)) != len(expected):
+        raise ValueError("domain size differs from its independent registered input identities")
     support = HERE / "PreservationHistories.java"
     basis = {"entry":entry, "domain":domain, "policy":ranked["policy"], "budget":budget,
-             "columns":generated["columns"], "source":change_inventory.digest(generated["source"]),
-             "support":file_hash(support), "launchFlags":["-Xmx192m","-Duser.timezone=UTC","-Duser.language=en","-Duser.country=US"],
+             "inputIdentities":change_inventory.digest(expected), "columns":generated["columns"], "source":change_inventory.digest(generated["source"]),
+             "support":file_hash(support), "launchFlags":["-Xmx192m","-XX:-UsePerfData","-Duser.timezone=UTC","-Duser.language=en","-Duser.country=US"],
              "jdks":{s:change_inventory.jdk_binding(jdks[s]) for s in SIDES}, "providers":hashes,
-             "reader":file_hash(Path(__file__))}
+             "reader":file_hash(Path(__file__)), "context":context, "registration":change_inventory.digest(ranked)}
     identity = change_inventory.digest(basis)
     cached = cache / (identity+".json") if cache else None
     if cached and cached.is_file():
         r = json.loads(cached.read_bytes())
-        if (r.get("basis") == basis and r.get("sha256") == change_inventory.digest(r.get("measurements"))
+        if (r.get("basis") == basis and r.get("columns") == basis["columns"] and r.get("sha256") == change_inventory.digest(r.get("measurements"))
                 and all(file_hash(f)==sha for s in SIDES for f,sha in zip(classpaths[s],hashes[s]))):
             for s in SIDES:
                 side = r["measurements"][s]
-                if side["replayDigest"] != change_inventory.digest(side["rows"]):
+                if (side["classSha256"] != views[s].winners[owner][1].sha or
+                        side["replayDigest"] != change_inventory.digest(side["rows"]) or
+                        sorted(change_inventory.digest(row[0]) for row in side["rows"]) != expected):
                     raise ValueError("cached repeated observation differs")
             return {**r,"reuse":"exact","launches":0}
     with tempfile.TemporaryDirectory(prefix="preservation-") as tmp:
@@ -112,12 +171,12 @@ def capture(classpaths, jdks, entry, domain, cache=None, *, budget=3):
         probe = work / "PreservationProbe.java"
         probe.write_text(generated["source"])
         cp = {s:os.pathsep.join(str(p.resolve()) for p in classpaths[s]) for s in SIDES}
-        subprocess.run([jdks["old"]/"bin/javac","-J-Xmx192m","-proc:none","-cp",cp["old"],"-d",work,probe,support],
+        subprocess.run([jdks["old"]/"bin/javac","-J-Xmx192m","-J-XX:-UsePerfData","-proc:none","-cp",cp["old"],"-d",work,probe,support],
                        stdout=subprocess.PIPE,check=True,timeout=30)
         caller = {p.name:file_hash(p) for p in sorted(work.glob("*.class"))}
         runs = {}
         for side in SIDES:
-            expected = classpaths[side][views[side].winners[owner][0]].resolve()
+            provider = classpaths[side][views[side].winners[owner][0]].resolve()
             trials = []
             for repeat in range(2):
                 trial = work / f"{side}-{repeat}"
@@ -126,13 +185,13 @@ def capture(classpaths, jdks, entry, domain, cache=None, *, budget=3):
                            "-cp",str(work)+os.pathsep+cp[side],"PreservationProbe"]
                 output = subprocess.check_output(command,cwd=trial,text=True,timeout=30,env={"PATH":os.defpath,"TZ":"UTC","LANG":"C.UTF-8"})
                 header,*rows = [json.loads(line) for line in output.splitlines()]
-                if header[0] != "provider" or Path(header[1]).resolve() != expected:
+                if header[0] != "provider" or Path(header[1]).resolve() != provider:
                     raise ValueError("the original JVM loaded a different entry provider")
                 trials.append(rows)
-            if trials[0] != trials[1] or len(trials[0]) != domain["size"]:
+            if trials[0] != trials[1] or sorted(change_inventory.digest(row[0]) for row in trials[0]) != expected:
                 raise ValueError(f"{side} observations unstable or outside the registered domain")
             runs[side] = {"rows":trials[0],"replayDigest":change_inventory.digest(trials[1]),"domainSize":domain["size"],
-                          "classSha256":views[side].winners[owner][1].sha,"providerSha256":file_hash(expected)}
+                          "classSha256":views[side].winners[owner][1].sha,"providerSha256":file_hash(provider)}
     if any(file_hash(f)!=sha for s in SIDES for f,sha in zip(classpaths[s],hashes[s])):
         raise ValueError("an original provider changed during the comparison")
     record = {"schema":"preservation-experiment/v1", "identity":identity, "basis":basis,
@@ -145,7 +204,7 @@ def capture(classpaths, jdks, entry, domain, cache=None, *, budget=3):
 
 def attach(plan, record, specifications, root):
     """Bind the finite comparison to the exact public deployment pair and publish its raw fields once."""
-    if (record["identity"] != change_inventory.digest(record["basis"]) or
+    if (record["columns"] != record["basis"].get("columns") or record["identity"] != change_inventory.digest(record["basis"]) or
             record["sha256"] != change_inventory.digest(record["measurements"])):
         raise ValueError("preservation measurement digest differs")
     basis = record["basis"]
@@ -167,7 +226,12 @@ def attach(plan, record, specifications, root):
             raise ValueError("a preservation assessment cannot replace an existing claim")
         existing.add(name)
         first = score["witnesses"][0] if score["witnesses"] else None
-        plan["claims"].append({"id":name,"claimKey":score["id"],"executionKey":record["identity"],
+        from targets import preservation_scope
+        actual_scope = statement(record,score)
+        requested = next(s for s in specifications if s["name"] == name).get("contract", actual_scope)
+        assessment = preservation_scope.qualify(requested,actual_scope,score["status"],evidence=ref,
+                         vacuity="non-vacuous" if score["inputs"] else "vacuous",witness=first)
+        plan["claims"].append({"preservationContract":requested,"qualification":assessment,"id":name,"claimKey":score["id"],"executionKey":record["identity"],
                                "entry":basis["entry"],"cohort":score.get("cohort","additional"),
                                "statement":", ".join(score["fields"]),"domain":basis["domain"],
                                "scope":"fresh receiver and original public JVM entry, finite admitted inputs",
@@ -176,8 +240,8 @@ def attach(plan, record, specifications, root):
                                "intentSource":{"kind":"independent invariant" if score.get("oracle") else
                                              "inferred default" if score.get("cohort")=="additional" else "selected claim",
                                              "record":score.get("oracle") or record["registration"]["policy"]},
-                               "rule":score["quantifier"],"status":score["status"],"receipt":ref,
-                               "preservationSpecification":{k:v for k,v in score.items() if k in ("name","fields","cohort","oracle","relation")},
+                               "rule":score["quantifier"],"status":assessment["status"],"firstOpenDependency":assessment["firstBlocker"],"receipt":ref,
+                               "preservationSpecification":{k:v for k,v in score.items() if k in ("name","fields","cohort","oracle","relation","contract")},
                                "children":([{"arguments":first["input"],"old":first["old"],"new":first["new"],
                                              "status":"refuted","classification":first["classification"]}] if first else []),
                                "covered":score["inputs"], "differences":score["differences"]})

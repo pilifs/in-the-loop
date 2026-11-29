@@ -1,0 +1,138 @@
+"""Qualify a requested preservation statement and score narrowly approved changes on retained public fields."""
+from copy import deepcopy
+import json
+
+from targets.change_inventory import digest
+
+# Explicitly name dimensions: two routes may return matching fields under different domains.
+DIMENSIONS = ("subject", "observable", "domain", "exit", "depth", "identity", "environment",
+              "allowed", "quantifier", "bounds", "assumptions", "gaps")
+
+
+def qualify(request, actual, outcome, *, evidence, vacuity=None, witness=None):
+    missing = [k for k in DIMENSIONS if request.get(k) is None or actual.get(k) is None]
+    changed = [k for k in DIMENSIONS if k not in missing and digest(request[k]) != digest(actual[k])]
+    blocker = None
+    if missing or changed:
+        blocker = {"missing":missing, "different":changed}
+    elif not evidence:
+        blocker = "no evidence for this statement"
+    elif vacuity == "vacuous":
+        blocker = "all inputs were excluded"
+    elif outcome == "established" and vacuity != "non-vacuous":
+        blocker = "no qualified admitted input"
+    elif outcome == "refuted" and witness is None:
+        blocker = "a counterexample needs an admitted original or checked witness"
+    elif outcome not in ("established","refuted"):
+        blocker = "the route did not decide this statement"
+    return {"requestId":digest(request),"returnedId":digest(actual),"actual":actual,"evidence":evidence,
+            "status":"open" if blocker else outcome,"firstBlocker":blocker,"vacuity":vacuity,"witness":witness}
+
+
+def reconcile(results):
+    decided = {r["status"] for r in results if r["status"] in ("established","refuted")}
+    if len({r["requestId"] for r in results}) != 1:
+        raise ValueError("only results for the same requested statement can be compared")
+    return "disputed" if len(decided)>1 else next(iter(decided),"open")
+
+
+def _get(root, path):
+    for index in path:
+        if not isinstance(root,list) or type(index) is not int or not 0<=index<len(root):
+            raise ValueError("approved field is outside the measured projection")
+        root=root[index]
+    return root
+
+
+def changes(spec, intent):
+    """Finite admission uses the existing input numbering and an explicit path in the measured field tuple."""
+    if set(intent)!={"fieldChanges"} or not isinstance(intent["fieldChanges"],list) or not intent["fieldChanges"]:
+        raise ValueError("expected explicit fieldChanges")
+    if spec.get("predictionEncoding")!="typed-public-fields/v1" or not spec.get("generatedObserver"):
+        raise ValueError("field changes require a generated typed public observation")
+    if spec.get("assertedSides",["old","new"])!=["old","new"]:
+        raise ValueError("field changes require the two original revisions")
+    seen={}
+    for row in intent["fieldChanges"]:
+        if set(row)!={"input","path","expectedNew","decision"} or not isinstance(row["decision"],str) or not row["decision"].strip():
+            raise ValueError("a field change names its input, path, expectedNew value and decision")
+        i,path=row["input"],row["path"]
+        if type(i) is not int or not 0<=i<len(spec["cases"]) or not isinstance(path,list) or not path:
+            raise ValueError("field change lies outside the frozen domain")
+        expected=spec["cases"][i].get("expected",{})
+        if set(expected)!={"return"}:
+            raise ValueError("field change requires a normal observed tuple")
+        _get(json.loads(expected["return"]),path)
+        for previous in seen.get(i,[]):
+            p=previous["path"]
+            if p[:len(path)]==path or path[:len(p)]==p:
+                raise ValueError("overlapping approved public fields")
+        seen.setdefault(i,[]).append(row)
+    return seen
+
+
+def has_complement(value, permitted):
+    paths = {tuple(row["path"]) for row in permitted}
+    def visit(node, path):
+        if path in paths:
+            return False
+        if isinstance(node,list) and node:
+            return any(visit(child,path+(i,)) for i,child in enumerate(node))
+        return True
+    return visit(value,())
+
+
+def field_outcome(old, new, permitted):
+    if set(old)!={"return"} or set(new)!={"return"}:
+        return not permitted and old==new
+    value=deepcopy(json.loads(old["return"]))
+    for row in permitted:
+        path=row["path"]
+        _get(value,path)
+        _get(value,path[:-1])[path[-1]]=row["expectedNew"]
+    # JSON type and tuple order are part of the relation, including on an approved input.
+    return digest(value)==digest(json.loads(new["return"]))
+
+
+def reassess(measurement, specs, approvals, *, prior):
+    """Each decision creates a distinct assessment; sibling fields still have to agree."""
+    from targets import preservation_experiment
+    if measurement["identity"]!=digest(measurement["basis"]) or measurement["sha256"]!=digest(measurement["measurements"]):
+        raise ValueError("stale preservation measurement")
+    original=preservation_experiment.assess(measurement["columns"],measurement["measurements"],specs,measurement["identity"])
+    if prior != [r["id"] for r in original]:
+        raise ValueError("decision names another original assessment")
+    seen=set()
+    columns=measurement["columns"]
+    old=measurement["measurements"]["old"]["rows"]
+    new={digest(row[0]):row for row in measurement["measurements"]["new"]["rows"]}
+    domain={digest(row[0]) for row in old}
+    fields={f for spec in specs if spec.get("relation","equal")=="equal" for f in spec["fields"]}
+    permitted={}
+    for rule in approvals:
+        if set(rule)!={"inputEquals","field","expectedNew","decision"} or not isinstance(rule["decision"],str) or not rule["decision"].strip():
+            raise ValueError("missing a decision, observable, input predicate or exact allowed relation")
+        cell=(digest(rule["inputEquals"]),rule["field"])
+        if cell[0] not in domain or cell[1] not in fields or cell in seen:
+            raise ValueError("ambiguous or out-of-domain field approval")
+        permitted[cell]=rule["expectedNew"]
+        seen.add(cell)
+    rows=[]
+    for spec,previous in zip(specs,original):
+        if spec.get("relation","equal")!="equal":
+            rows.append(previous)
+            continue
+        failures=[]
+        outside=0
+        for before in old:
+            k=digest(before[0]); after=new[k]
+            for field in spec["fields"]:
+                cell=(k,field);i=columns.index(field)
+                expected=permitted.get(cell,before[i])
+                outside+=cell not in permitted
+                if digest(after[i])!=digest(expected):
+                    failures.append({"input":before[0],"field":field,"old":before[i],"new":after[i],"expected":expected})
+        rows.append({"prior":previous["id"],"fields":spec["fields"],"status":"refuted" if failures else
+                     "established" if outside else "vacuous","unapprovedChecks":outside,"witnesses":failures})
+    return {"schema":"preservation-assessment/v1","id":digest([prior,approvals]),"prior":original,
+            "decisions":approvals,"measurement":measurement["identity"],"claims":rows}

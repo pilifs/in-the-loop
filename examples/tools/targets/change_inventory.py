@@ -258,3 +258,27 @@ def framework_inventory(checker, paths, jdks):
     return {"old": old, "new": new,
             "obligations": [{"obligation": o, "disposition": "open",
                              "reason": "entry comparison identifies an observation to check"} for o in obligations]}
+
+
+def impact_links(checker, paths, claims):
+    """Static closure invalidation at the exact paired classpaths. A changed dependency is not an observed effect."""
+    from accept import descriptor_parameters
+    requests = []
+    for name, entry in claims:
+        owner, method, desc = runtime_jar.parse_target(entry)
+        params = descriptor_parameters(desc)
+        if params is not None:
+            requests.append({"id":name,"target":owner+"#"+method+"("+",".join(params)+")"})
+    if not requests:
+        return {"claims":[]}
+    with tempfile.TemporaryDirectory(prefix="preservation-impact-") as tmp:
+        file = Path(tmp)/"claims.json"
+        file.write_text(json.dumps(requests))
+        command = [checker,"impact","--json","--claims",file]
+        for flag, side in (("--before","old"),("--after","new")):
+            for path in paths[side]:
+                command.extend([flag,path])
+        result = subprocess.run(command, capture_output=True, text=True, timeout=60)
+        if result.returncode:
+            return {"claims":[],"firstBlocker":result.stderr.strip()[:500]}
+        return json.loads(result.stdout)

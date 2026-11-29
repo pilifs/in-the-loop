@@ -1,0 +1,1240 @@
+{
+  "schema": "java-change-plan/v1",
+  "change": "bounded receiver history",
+  "executionState": "complete",
+  "launches": {
+    "old": {
+      "production": {
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "17.0.21",
+            "JAVA_RUNTIME_VERSION": "17.0.21+9",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+        },
+        "classpath": [
+          {
+            "sha256": "f3f20abb92c5d755e2a41a8c6f98def0d403711e6062187d889efb58e7e41542"
+          }
+        ],
+        "clientIndex": 0
+      }
+    },
+    "new": {
+      "production": {
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "17.0.21",
+            "JAVA_RUNTIME_VERSION": "17.0.21+9",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+        },
+        "classpath": [
+          {
+            "sha256": "fb68c57cb50ea8f2e827f81acde324379fd7a88f482087e09e4ab4b065c4a5f3"
+          }
+        ],
+        "clientIndex": 0
+      }
+    }
+  },
+  "inventory": {
+    "method": "Exact changed bytecode declarations and reverse invocation references on the effective owners",
+    "inputMode": "binary-only",
+    "changedDefinitions": [
+      {
+        "owner": "queuegrid/BoundedQueue",
+        "old": [
+          {
+            "index": 0,
+            "artifactSha256": "f3f20abb92c5d755e2a41a8c6f98def0d403711e6062187d889efb58e7e41542",
+            "entry": "queuegrid/BoundedQueue.class",
+            "classSha256": "bcb34dddda63e31bbe28c6b7fa2ad15821235d8d0f460a155a7750d781ac539e",
+            "release": null,
+            "selected": true,
+            "reason": "effective class in the first provider"
+          }
+        ],
+        "new": [
+          {
+            "index": 0,
+            "artifactSha256": "fb68c57cb50ea8f2e827f81acde324379fd7a88f482087e09e4ab4b065c4a5f3",
+            "entry": "queuegrid/BoundedQueue.class",
+            "classSha256": "e61ca108e317b625759206cb6ba23e2afbf924cf013a350f809b8bde0a17edb8",
+            "release": null,
+            "selected": true,
+            "reason": "effective class in the first provider"
+          }
+        ],
+        "selectors": [
+          {
+            "entry": "queuegrid.BoundedQueue#apply(I)I",
+            "change": "changed",
+            "sides": {
+              "old": {
+                "bodyDigest": "b39609cb67bc795d43e6bb2ef048c162c08bde2678801c366a7c4e2bf32fa924",
+                "access": 1,
+                "public": true,
+                "static": false,
+                "synthetic": false,
+                "bridge": false
+              },
+              "new": {
+                "bodyDigest": "0ce537a0169d40bb1e4bdd22aa6fb0ecaf03ec2d38d8b610344596c53644c5fd",
+                "access": 1,
+                "public": true,
+                "static": false,
+                "synthetic": false,
+                "bridge": false
+              }
+            }
+          }
+        ],
+        "otherPhysicalChanges": [],
+        "providerMoved": false,
+        "effectiveBytesChanged": true
+      }
+    ],
+    "changedClasses": [
+      "queuegrid/BoundedQueue"
+    ],
+    "classLevelCandidates": [],
+    "changedResources": [],
+    "candidates": [
+      {
+        "entry": "queuegrid.BoundedQueue#apply(I)I",
+        "sides": {
+          "old": {
+            "chain": [
+              "queuegrid.BoundedQueue#apply(I)I"
+            ],
+            "access": 1,
+            "candidateOrigins": [
+              {
+                "index": 0,
+                "artifactSha256": "f3f20abb92c5d755e2a41a8c6f98def0d403711e6062187d889efb58e7e41542",
+                "entry": "queuegrid/BoundedQueue.class",
+                "classSha256": "bcb34dddda63e31bbe28c6b7fa2ad15821235d8d0f460a155a7750d781ac539e",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              }
+            ],
+            "construction": {
+              "publicConstructors": [
+                "queuegrid.BoundedQueue#<init>()V"
+              ],
+              "publicFactories": [],
+              "evidence": "declared return type; construction and receiver still need a caller"
+            }
+          },
+          "new": {
+            "chain": [
+              "queuegrid.BoundedQueue#apply(I)I"
+            ],
+            "access": 1,
+            "candidateOrigins": [
+              {
+                "index": 0,
+                "artifactSha256": "fb68c57cb50ea8f2e827f81acde324379fd7a88f482087e09e4ab4b065c4a5f3",
+                "entry": "queuegrid/BoundedQueue.class",
+                "classSha256": "e61ca108e317b625759206cb6ba23e2afbf924cf013a350f809b8bde0a17edb8",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              }
+            ],
+            "construction": {
+              "publicConstructors": [
+                "queuegrid.BoundedQueue#<init>()V"
+              ],
+              "publicFactories": [],
+              "evidence": "declared return type; construction and receiver still need a caller"
+            }
+          }
+        },
+        "independentlyDiscovered": true,
+        "rank": 1
+      }
+    ],
+    "candidateCount": 1,
+    "displayLimit": 64,
+    "truncated": false,
+    "classesExaminedForCalls": {
+      "old": 1,
+      "new": 1
+    },
+    "unreadable": {},
+    "discoveryMisses": [],
+    "intentQuestion": null,
+    "unknownEdges": "Static chains describe symbolic calls. Virtual dispatch, initialization, reflection, factory state and resource lookups require an original caller.",
+    "scopeLimit": "only the registered public owner was localized"
+  },
+  "claims": [
+    {
+      "preservationContract": {
+        "subject": "queuegrid.BoundedQueue#apply(I)I",
+        "observable": [
+          "terminal state"
+        ],
+        "domain": "ca2e1ef6e827ee95f08db829815dbef055cc0cedc9ef8c1e704b5cbcbac9168f",
+        "exit": "normal return",
+        "depth": 3,
+        "identity": "original receiver and caller-owned arguments",
+        "environment": {
+          "jdks": {
+            "old": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            },
+            "new": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            }
+          },
+          "providers": {
+            "old": [
+              "f3f20abb92c5d755e2a41a8c6f98def0d403711e6062187d889efb58e7e41542"
+            ],
+            "new": [
+              "fb68c57cb50ea8f2e827f81acde324379fd7a88f482087e09e4ab4b065c4a5f3"
+            ]
+          },
+          "flags": [
+            "-Xmx192m",
+            "-XX:-UsePerfData",
+            "-Duser.timezone=UTC",
+            "-Duser.language=en",
+            "-Duser.country=US"
+          ],
+          "context": null
+        },
+        "allowed": [],
+        "quantifier": "all registered finite inputs",
+        "bounds": {
+          "shape": "bounded receiver history",
+          "size": 40,
+          "sizeGetter": "size",
+          "at": "at",
+          "commands": [
+            0,
+            1,
+            2
+          ],
+          "depth": 3
+        },
+        "assumptions": [
+          "deterministic sequential operations in a fresh JVM"
+        ],
+        "gaps": "no model substitutions"
+      },
+      "qualification": {
+        "requestId": "6239077d03e966b2b64f9cf3764f70fdf5012f054700264274c1b01f01e9fb37",
+        "returnedId": "6239077d03e966b2b64f9cf3764f70fdf5012f054700264274c1b01f01e9fb37",
+        "actual": {
+          "subject": "queuegrid.BoundedQueue#apply(I)I",
+          "observable": [
+            "terminal state"
+          ],
+          "domain": "ca2e1ef6e827ee95f08db829815dbef055cc0cedc9ef8c1e704b5cbcbac9168f",
+          "exit": "normal return",
+          "depth": 3,
+          "identity": "original receiver and caller-owned arguments",
+          "environment": {
+            "jdks": {
+              "old": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              },
+              "new": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              }
+            },
+            "providers": {
+              "old": [
+                "f3f20abb92c5d755e2a41a8c6f98def0d403711e6062187d889efb58e7e41542"
+              ],
+              "new": [
+                "fb68c57cb50ea8f2e827f81acde324379fd7a88f482087e09e4ab4b065c4a5f3"
+              ]
+            },
+            "flags": [
+              "-Xmx192m",
+              "-XX:-UsePerfData",
+              "-Duser.timezone=UTC",
+              "-Duser.language=en",
+              "-Duser.country=US"
+            ],
+            "context": null
+          },
+          "allowed": [],
+          "quantifier": "all registered finite inputs",
+          "bounds": {
+            "shape": "bounded receiver history",
+            "size": 40,
+            "sizeGetter": "size",
+            "at": "at",
+            "commands": [
+              0,
+              1,
+              2
+            ],
+            "depth": 3
+          },
+          "assumptions": [
+            "deterministic sequential operations in a fresh JVM"
+          ],
+          "gaps": "no model substitutions"
+        },
+        "evidence": {
+          "path": "receipts/6a9fd818354033466c894cc612f1899d094b460d81e7c49d24856aca364985ed.json",
+          "sha256": "48aeb3e01445c90fa4a133e89a20ef609799a226758c3eea750eb87ef0a37519"
+        },
+        "status": "refuted",
+        "firstBlocker": null,
+        "vacuity": "non-vacuous",
+        "witness": {
+          "input": [
+            1,
+            0,
+            0
+          ],
+          "old": [
+            [
+              1,
+              0
+            ]
+          ],
+          "new": [
+            [
+              0,
+              0
+            ]
+          ],
+          "classification": "observed difference pending review"
+        }
+      },
+      "id": "terminal contents",
+      "claimKey": "0ea2e808ac3e01ff2842e8b2535fbf2fe323f6e276ea925654c4f98f1463665e",
+      "executionKey": "fb1579046e7bea591a4d352f1235c22984ed86f9d0d3d37a2d764baa49415a31",
+      "entry": "queuegrid.BoundedQueue#apply(I)I",
+      "cohort": "registered",
+      "statement": "terminal state",
+      "domain": {
+        "shape": "bounded receiver history",
+        "size": 40,
+        "sizeGetter": "size",
+        "at": "at",
+        "commands": [
+          0,
+          1,
+          2
+        ],
+        "depth": 3
+      },
+      "scope": "fresh receiver and original public JVM entry, finite admitted inputs",
+      "assumptions": [
+        "same serialized input history and isolated single-threaded JVM environment"
+      ],
+      "intent": "equal",
+      "intentSource": {
+        "kind": "selected claim",
+        "record": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b"
+      },
+      "rule": "all registered finite inputs",
+      "status": "refuted",
+      "firstOpenDependency": null,
+      "receipt": {
+        "path": "receipts/6a9fd818354033466c894cc612f1899d094b460d81e7c49d24856aca364985ed.json",
+        "sha256": "48aeb3e01445c90fa4a133e89a20ef609799a226758c3eea750eb87ef0a37519"
+      },
+      "preservationSpecification": {
+        "name": "terminal contents",
+        "fields": [
+          "terminal state"
+        ],
+        "cohort": "registered"
+      },
+      "children": [
+        {
+          "arguments": [
+            1,
+            0,
+            0
+          ],
+          "old": [
+            [
+              1,
+              0
+            ]
+          ],
+          "new": [
+            [
+              0,
+              0
+            ]
+          ],
+          "status": "refuted",
+          "classification": "observed difference pending review"
+        }
+      ],
+      "covered": 40,
+      "differences": 6
+    },
+    {
+      "preservationContract": {
+        "subject": "queuegrid.BoundedQueue#apply(I)I",
+        "observable": [
+          "acknowledgements"
+        ],
+        "domain": "ca2e1ef6e827ee95f08db829815dbef055cc0cedc9ef8c1e704b5cbcbac9168f",
+        "exit": "normal return",
+        "depth": 3,
+        "identity": "original receiver and caller-owned arguments",
+        "environment": {
+          "jdks": {
+            "old": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            },
+            "new": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            }
+          },
+          "providers": {
+            "old": [
+              "f3f20abb92c5d755e2a41a8c6f98def0d403711e6062187d889efb58e7e41542"
+            ],
+            "new": [
+              "fb68c57cb50ea8f2e827f81acde324379fd7a88f482087e09e4ab4b065c4a5f3"
+            ]
+          },
+          "flags": [
+            "-Xmx192m",
+            "-XX:-UsePerfData",
+            "-Duser.timezone=UTC",
+            "-Duser.language=en",
+            "-Duser.country=US"
+          ],
+          "context": null
+        },
+        "allowed": [],
+        "quantifier": "all registered finite inputs",
+        "bounds": {
+          "shape": "bounded receiver history",
+          "size": 40,
+          "sizeGetter": "size",
+          "at": "at",
+          "commands": [
+            0,
+            1,
+            2
+          ],
+          "depth": 3
+        },
+        "assumptions": [
+          "deterministic sequential operations in a fresh JVM"
+        ],
+        "gaps": "no model substitutions"
+      },
+      "qualification": {
+        "requestId": "a5cb148c9e526086efc2e19d5a0e1fdb19fa7edaebb6015a61f6ab7ac37db4c0",
+        "returnedId": "a5cb148c9e526086efc2e19d5a0e1fdb19fa7edaebb6015a61f6ab7ac37db4c0",
+        "actual": {
+          "subject": "queuegrid.BoundedQueue#apply(I)I",
+          "observable": [
+            "acknowledgements"
+          ],
+          "domain": "ca2e1ef6e827ee95f08db829815dbef055cc0cedc9ef8c1e704b5cbcbac9168f",
+          "exit": "normal return",
+          "depth": 3,
+          "identity": "original receiver and caller-owned arguments",
+          "environment": {
+            "jdks": {
+              "old": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              },
+              "new": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              }
+            },
+            "providers": {
+              "old": [
+                "f3f20abb92c5d755e2a41a8c6f98def0d403711e6062187d889efb58e7e41542"
+              ],
+              "new": [
+                "fb68c57cb50ea8f2e827f81acde324379fd7a88f482087e09e4ab4b065c4a5f3"
+              ]
+            },
+            "flags": [
+              "-Xmx192m",
+              "-XX:-UsePerfData",
+              "-Duser.timezone=UTC",
+              "-Duser.language=en",
+              "-Duser.country=US"
+            ],
+            "context": null
+          },
+          "allowed": [],
+          "quantifier": "all registered finite inputs",
+          "bounds": {
+            "shape": "bounded receiver history",
+            "size": 40,
+            "sizeGetter": "size",
+            "at": "at",
+            "commands": [
+              0,
+              1,
+              2
+            ],
+            "depth": 3
+          },
+          "assumptions": [
+            "deterministic sequential operations in a fresh JVM"
+          ],
+          "gaps": "no model substitutions"
+        },
+        "evidence": {
+          "path": "receipts/6a9fd818354033466c894cc612f1899d094b460d81e7c49d24856aca364985ed.json",
+          "sha256": "48aeb3e01445c90fa4a133e89a20ef609799a226758c3eea750eb87ef0a37519"
+        },
+        "status": "refuted",
+        "firstBlocker": null,
+        "vacuity": "non-vacuous",
+        "witness": {
+          "input": [
+            0,
+            0,
+            0
+          ],
+          "old": [
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          "new": [
+            [
+              1,
+              1,
+              1
+            ]
+          ],
+          "classification": "observed difference pending review"
+        }
+      },
+      "id": "step acknowledgements",
+      "claimKey": "24784ff1343e3373dc0f435e8d6302cca6c3c6c5177e00398c58a46323250d17",
+      "executionKey": "fb1579046e7bea591a4d352f1235c22984ed86f9d0d3d37a2d764baa49415a31",
+      "entry": "queuegrid.BoundedQueue#apply(I)I",
+      "cohort": "additional",
+      "statement": "acknowledgements",
+      "domain": {
+        "shape": "bounded receiver history",
+        "size": 40,
+        "sizeGetter": "size",
+        "at": "at",
+        "commands": [
+          0,
+          1,
+          2
+        ],
+        "depth": 3
+      },
+      "scope": "fresh receiver and original public JVM entry, finite admitted inputs",
+      "assumptions": [
+        "same serialized input history and isolated single-threaded JVM environment"
+      ],
+      "intent": "equal",
+      "intentSource": {
+        "kind": "inferred default",
+        "record": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b"
+      },
+      "rule": "all registered finite inputs",
+      "status": "refuted",
+      "firstOpenDependency": null,
+      "receipt": {
+        "path": "receipts/6a9fd818354033466c894cc612f1899d094b460d81e7c49d24856aca364985ed.json",
+        "sha256": "48aeb3e01445c90fa4a133e89a20ef609799a226758c3eea750eb87ef0a37519"
+      },
+      "preservationSpecification": {
+        "name": "step acknowledgements",
+        "fields": [
+          "acknowledgements"
+        ],
+        "cohort": "additional"
+      },
+      "children": [
+        {
+          "arguments": [
+            0,
+            0,
+            0
+          ],
+          "old": [
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          "new": [
+            [
+              1,
+              1,
+              1
+            ]
+          ],
+          "status": "refuted",
+          "classification": "observed difference pending review"
+        }
+      ],
+      "covered": 40,
+      "differences": 8
+    }
+  ],
+  "preservationCandidates": {
+    "policy": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b",
+    "budget": 3,
+    "candidates": [
+      {
+        "id": "b304f15f772325213a254c83596c9c9b0bbf7387c25ecc9e5c6dc1cb7d4566f8",
+        "method": "queuegrid.BoundedQueue#apply(I)I",
+        "observation": "argument post-state",
+        "oracle": "read the original array roots, retaining aliases",
+        "publicEntries": [
+          "queuegrid.BoundedQueue#apply(I)I"
+        ],
+        "registeredEntries": [
+          "queuegrid.BoundedQueue#apply(I)I"
+        ],
+        "sites": {
+          "old": [
+            [
+              32,
+              "79"
+            ],
+            [
+              73,
+              "79"
+            ]
+          ],
+          "new": [
+            [
+              32,
+              "79"
+            ],
+            [
+              66,
+              "79"
+            ],
+            [
+              93,
+              "79"
+            ]
+          ]
+        },
+        "costRank": 3,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      },
+      {
+        "id": "495ff73faf4a7de93d73989b85d887420f43f4fe46c83d0602a48d07bd0c3ea2",
+        "method": "queuegrid.BoundedQueue#apply(I)I",
+        "observation": "reuse after a call",
+        "oracle": "read the same receiver and caller-owned views, then repeat a legal operation",
+        "publicEntries": [
+          "queuegrid.BoundedQueue#apply(I)I"
+        ],
+        "registeredEntries": [
+          "queuegrid.BoundedQueue#apply(I)I"
+        ],
+        "sites": {
+          "old": [
+            [
+              40,
+              "queuegrid.BoundedQueue#sizeI"
+            ],
+            [
+              69,
+              "queuegrid.BoundedQueue#sizeI"
+            ]
+          ],
+          "new": [
+            [
+              40,
+              "queuegrid.BoundedQueue#sizeI"
+            ],
+            [
+              74,
+              "queuegrid.BoundedQueue#sizeI"
+            ],
+            [
+              89,
+              "queuegrid.BoundedQueue#sizeI"
+            ]
+          ]
+        },
+        "costRank": 5,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      },
+      {
+        "id": "779641dbf663d330c0b77b2d1a046aee3dc2fb9a48a5af30e58ccb723df060eb",
+        "method": "queuegrid.BoundedQueue#apply(I)I",
+        "observation": "boundary invariant",
+        "oracle": "compare the result with a separately registered bound or reference",
+        "publicEntries": [
+          "queuegrid.BoundedQueue#apply(I)I"
+        ],
+        "registeredEntries": [
+          "queuegrid.BoundedQueue#apply(I)I"
+        ],
+        "sites": {
+          "old": [
+            [
+              39,
+              "100"
+            ],
+            [
+              45,
+              "96"
+            ],
+            [
+              68,
+              "96"
+            ]
+          ],
+          "new": [
+            [
+              39,
+              "100"
+            ],
+            [
+              45,
+              "96"
+            ],
+            [
+              73,
+              "100"
+            ],
+            [
+              88,
+              "96"
+            ]
+          ]
+        },
+        "costRank": 6,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      }
+    ],
+    "outsideRankedPublicPaths": []
+  },
+  "preservation": {
+    "schema": "preservation-review/v1",
+    "change": "bounded receiver history",
+    "pair": "pair-03cd503d0b0a34c9a8e463b4",
+    "phase": "complete",
+    "claims": [
+      {
+        "id": "claim-78c62ec7675f659b3ee9e66d",
+        "name": "terminal contents",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b"
+        },
+        "entry": "queuegrid.BoundedQueue#apply(I)I",
+        "pair": "pair-03cd503d0b0a34c9a8e463b4",
+        "claimKey": "0ea2e808ac3e01ff2842e8b2535fbf2fe323f6e276ea925654c4f98f1463665e",
+        "executionKey": "fb1579046e7bea591a4d352f1235c22984ed86f9d0d3d37a2d764baa49415a31",
+        "domain": {
+          "shape": "bounded receiver history",
+          "size": 40,
+          "sizeGetter": "size",
+          "at": "at",
+          "commands": [
+            0,
+            1,
+            2
+          ],
+          "depth": 3
+        },
+        "assumptions": [
+          "same serialized input history and isolated single-threaded JVM environment"
+        ],
+        "observation": "terminal state",
+        "comparison": "all registered finite inputs",
+        "allowedDifference": "equal",
+        "status": "refuted",
+        "recordedStatus": "refuted",
+        "evidence": {
+          "path": "receipts/6a9fd818354033466c894cc612f1899d094b460d81e7c49d24856aca364985ed.json",
+          "sha256": "48aeb3e01445c90fa4a133e89a20ef609799a226758c3eea750eb87ef0a37519"
+        },
+        "witness": {
+          "arguments": [
+            1,
+            0,
+            0
+          ],
+          "old": [
+            [
+              1,
+              0
+            ]
+          ],
+          "new": [
+            [
+              0,
+              0
+            ]
+          ],
+          "status": "refuted",
+          "classification": "observed difference pending review"
+        },
+        "firstBlocker": null,
+        "observations": [
+          {
+            "arguments": [
+              1,
+              0,
+              0
+            ],
+            "old": [
+              [
+                1,
+                0
+              ]
+            ],
+            "new": [
+              [
+                0,
+                0
+              ]
+            ],
+            "status": "refuted",
+            "classification": "observed difference pending review"
+          }
+        ]
+      },
+      {
+        "id": "claim-2e6aff0e2aca369be5dda0e2",
+        "name": "step acknowledgements",
+        "cohort": "additional",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "inferred default",
+          "record": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b"
+        },
+        "entry": "queuegrid.BoundedQueue#apply(I)I",
+        "pair": "pair-03cd503d0b0a34c9a8e463b4",
+        "claimKey": "24784ff1343e3373dc0f435e8d6302cca6c3c6c5177e00398c58a46323250d17",
+        "executionKey": "fb1579046e7bea591a4d352f1235c22984ed86f9d0d3d37a2d764baa49415a31",
+        "domain": {
+          "shape": "bounded receiver history",
+          "size": 40,
+          "sizeGetter": "size",
+          "at": "at",
+          "commands": [
+            0,
+            1,
+            2
+          ],
+          "depth": 3
+        },
+        "assumptions": [
+          "same serialized input history and isolated single-threaded JVM environment"
+        ],
+        "observation": "acknowledgements",
+        "comparison": "all registered finite inputs",
+        "allowedDifference": "equal",
+        "status": "refuted",
+        "recordedStatus": "refuted",
+        "evidence": {
+          "path": "receipts/6a9fd818354033466c894cc612f1899d094b460d81e7c49d24856aca364985ed.json",
+          "sha256": "48aeb3e01445c90fa4a133e89a20ef609799a226758c3eea750eb87ef0a37519"
+        },
+        "witness": {
+          "arguments": [
+            0,
+            0,
+            0
+          ],
+          "old": [
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          "new": [
+            [
+              1,
+              1,
+              1
+            ]
+          ],
+          "status": "refuted",
+          "classification": "observed difference pending review"
+        },
+        "firstBlocker": null,
+        "observations": [
+          {
+            "arguments": [
+              0,
+              0,
+              0
+            ],
+            "old": [
+              [
+                1,
+                1,
+                0
+              ]
+            ],
+            "new": [
+              [
+                1,
+                1,
+                1
+              ]
+            ],
+            "status": "refuted",
+            "classification": "observed difference pending review"
+          }
+        ]
+      }
+    ],
+    "frameworkObligations": [],
+    "entries": [
+      {
+        "entry": "queuegrid.BoundedQueue#apply(I)I",
+        "workflows": [
+          "claim-78c62ec7675f659b3ee9e66d",
+          "claim-2e6aff0e2aca369be5dda0e2"
+        ],
+        "selected": true,
+        "reason": "public workflow",
+        "openFrameworkObligations": [],
+        "status": "in scope",
+        "id": "entry-b539674acf72194eecbe2d69"
+      }
+    ],
+    "rankedEntries": 1,
+    "candidates": {
+      "policy": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b",
+      "budget": 3,
+      "candidates": [
+        {
+          "id": "b304f15f772325213a254c83596c9c9b0bbf7387c25ecc9e5c6dc1cb7d4566f8",
+          "method": "queuegrid.BoundedQueue#apply(I)I",
+          "observation": "argument post-state",
+          "oracle": "read the original array roots, retaining aliases",
+          "publicEntries": [
+            "queuegrid.BoundedQueue#apply(I)I"
+          ],
+          "registeredEntries": [
+            "queuegrid.BoundedQueue#apply(I)I"
+          ],
+          "sites": {
+            "old": [
+              [
+                32,
+                "79"
+              ],
+              [
+                73,
+                "79"
+              ]
+            ],
+            "new": [
+              [
+                32,
+                "79"
+              ],
+              [
+                66,
+                "79"
+              ],
+              [
+                93,
+                "79"
+              ]
+            ]
+          },
+          "costRank": 3,
+          "control": "same public operation on an ordinary input or equivalent implementation",
+          "selected": true,
+          "reason": "changed operation on a public path"
+        },
+        {
+          "id": "495ff73faf4a7de93d73989b85d887420f43f4fe46c83d0602a48d07bd0c3ea2",
+          "method": "queuegrid.BoundedQueue#apply(I)I",
+          "observation": "reuse after a call",
+          "oracle": "read the same receiver and caller-owned views, then repeat a legal operation",
+          "publicEntries": [
+            "queuegrid.BoundedQueue#apply(I)I"
+          ],
+          "registeredEntries": [
+            "queuegrid.BoundedQueue#apply(I)I"
+          ],
+          "sites": {
+            "old": [
+              [
+                40,
+                "queuegrid.BoundedQueue#sizeI"
+              ],
+              [
+                69,
+                "queuegrid.BoundedQueue#sizeI"
+              ]
+            ],
+            "new": [
+              [
+                40,
+                "queuegrid.BoundedQueue#sizeI"
+              ],
+              [
+                74,
+                "queuegrid.BoundedQueue#sizeI"
+              ],
+              [
+                89,
+                "queuegrid.BoundedQueue#sizeI"
+              ]
+            ]
+          },
+          "costRank": 5,
+          "control": "same public operation on an ordinary input or equivalent implementation",
+          "selected": true,
+          "reason": "changed operation on a public path"
+        },
+        {
+          "id": "779641dbf663d330c0b77b2d1a046aee3dc2fb9a48a5af30e58ccb723df060eb",
+          "method": "queuegrid.BoundedQueue#apply(I)I",
+          "observation": "boundary invariant",
+          "oracle": "compare the result with a separately registered bound or reference",
+          "publicEntries": [
+            "queuegrid.BoundedQueue#apply(I)I"
+          ],
+          "registeredEntries": [
+            "queuegrid.BoundedQueue#apply(I)I"
+          ],
+          "sites": {
+            "old": [
+              [
+                39,
+                "100"
+              ],
+              [
+                45,
+                "96"
+              ],
+              [
+                68,
+                "96"
+              ]
+            ],
+            "new": [
+              [
+                39,
+                "100"
+              ],
+              [
+                45,
+                "96"
+              ],
+              [
+                73,
+                "100"
+              ],
+              [
+                88,
+                "96"
+              ]
+            ]
+          },
+          "costRank": 6,
+          "control": "same public operation on an ordinary input or equivalent implementation",
+          "selected": true,
+          "reason": "changed operation on a public path"
+        }
+      ],
+      "outsideRankedPublicPaths": []
+    },
+    "bytecode": {
+      "status": "partial",
+      "scope": "pair-03cd503d0b0a34c9a8e463b4",
+      "methods": [
+        {
+          "id": "method-b539674acf72194eecbe2d69",
+          "entry": "queuegrid.BoundedQueue#apply(I)I",
+          "owner": "queuegrid/BoundedQueue",
+          "change": "changed",
+          "sides": {
+            "old": {
+              "bodyDigest": "b39609cb67bc795d43e6bb2ef048c162c08bde2678801c366a7c4e2bf32fa924",
+              "access": 1,
+              "public": true,
+              "static": false,
+              "synthetic": false,
+              "bridge": false,
+              "origin": {
+                "index": 0,
+                "artifactSha256": "f3f20abb92c5d755e2a41a8c6f98def0d403711e6062187d889efb58e7e41542",
+                "entry": "queuegrid/BoundedQueue.class",
+                "classSha256": "bcb34dddda63e31bbe28c6b7fa2ad15821235d8d0f460a155a7750d781ac539e",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              },
+              "role": "application"
+            },
+            "new": {
+              "bodyDigest": "0ce537a0169d40bb1e4bdd22aa6fb0ecaf03ec2d38d8b610344596c53644c5fd",
+              "access": 1,
+              "public": true,
+              "static": false,
+              "synthetic": false,
+              "bridge": false,
+              "origin": {
+                "index": 0,
+                "artifactSha256": "fb68c57cb50ea8f2e827f81acde324379fd7a88f482087e09e4ab4b065c4a5f3",
+                "entry": "queuegrid/BoundedQueue.class",
+                "classSha256": "e61ca108e317b625759206cb6ba23e2afbf924cf013a350f809b8bde0a17edb8",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              },
+              "role": "application"
+            }
+          },
+          "staticClaims": [
+            "claim-2e6aff0e2aca369be5dda0e2",
+            "claim-78c62ec7675f659b3ee9e66d"
+          ],
+          "bodyHits": {},
+          "checks": [
+            {
+              "claim": "claim-78c62ec7675f659b3ee9e66d",
+              "observation": [
+                "terminal state"
+              ],
+              "tie": "witnessed operation with validated readback",
+              "status": "refuted",
+              "inputs": 40,
+              "classSha256": {
+                "old": "bcb34dddda63e31bbe28c6b7fa2ad15821235d8d0f460a155a7750d781ac539e",
+                "new": "e61ca108e317b625759206cb6ba23e2afbf924cf013a350f809b8bde0a17edb8"
+              },
+              "receipt": {
+                "path": "receipts/6a9fd818354033466c894cc612f1899d094b460d81e7c49d24856aca364985ed.json",
+                "sha256": "48aeb3e01445c90fa4a133e89a20ef609799a226758c3eea750eb87ef0a37519"
+              }
+            },
+            {
+              "claim": "claim-2e6aff0e2aca369be5dda0e2",
+              "observation": [
+                "acknowledgements"
+              ],
+              "tie": "witnessed operation with validated readback",
+              "status": "refuted",
+              "inputs": 40,
+              "classSha256": {
+                "old": "bcb34dddda63e31bbe28c6b7fa2ad15821235d8d0f460a155a7750d781ac539e",
+                "new": "e61ca108e317b625759206cb6ba23e2afbf924cf013a350f809b8bde0a17edb8"
+              },
+              "receipt": {
+                "path": "receipts/6a9fd818354033466c894cc612f1899d094b460d81e7c49d24856aca364985ed.json",
+                "sha256": "48aeb3e01445c90fa4a133e89a20ef609799a226758c3eea750eb87ef0a37519"
+              }
+            }
+          ],
+          "remaining": "other observations, inputs and histories outside these checks"
+        }
+      ],
+      "localized": 1,
+      "unexamined": 0,
+      "onlyStaticOrExecuted": 0,
+      "noEvidence": 0,
+      "changedClasses": [
+        "queuegrid/BoundedQueue"
+      ],
+      "uncertainClasses": [],
+      "changedResources": [],
+      "providerMoves": [],
+      "otherPhysicalChanges": [],
+      "unknown": {
+        "unknownEdges": "Static chains describe symbolic calls. Virtual dispatch, initialization, reflection, factory state and resource lookups require an original caller."
+      },
+      "limitations": [
+        "only the registered public owner was localized"
+      ]
+    }
+  }
+}

@@ -1,0 +1,2247 @@
+{
+  "schema": "java-change-plan/v1",
+  "change": "polygon bounds",
+  "executionState": "complete",
+  "launches": {
+    "old": {
+      "production": {
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "17.0.21",
+            "JAVA_RUNTIME_VERSION": "17.0.21+9",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+        },
+        "classpath": [
+          {
+            "sha256": "fe72ddb187d193733c681dd16910e08e437a5e943499cad0ffe29fb473e390e6"
+          },
+          {
+            "sha256": "6490dda225a61c7602c27bbec4e481137ff595f8ce0b2ddba414f0c3406aee60"
+          }
+        ],
+        "clientIndex": 0
+      }
+    },
+    "new": {
+      "production": {
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "17.0.21",
+            "JAVA_RUNTIME_VERSION": "17.0.21+9",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+        },
+        "classpath": [
+          {
+            "sha256": "b6772556479d1a7ed00cc4b0cb5357d4ac3b84068bf7f3ab0b2dcef33c7866cb"
+          },
+          {
+            "sha256": "6490dda225a61c7602c27bbec4e481137ff595f8ce0b2ddba414f0c3406aee60"
+          }
+        ],
+        "clientIndex": 0
+      }
+    }
+  },
+  "inventory": {
+    "method": "Exact changed bytecode declarations and reverse invocation references on the effective owners",
+    "inputMode": "binary-only",
+    "changedDefinitions": [
+      {
+        "owner": "com/badlogic/gdx/math/Intersector",
+        "old": [
+          {
+            "index": 0,
+            "artifactSha256": "fe72ddb187d193733c681dd16910e08e437a5e943499cad0ffe29fb473e390e6",
+            "entry": "com/badlogic/gdx/math/Intersector.class",
+            "classSha256": "4f6c48bedf360164f85a2ae7b15b28d7e4524e75eb1e388ac01cfde5bd4d55de",
+            "release": null,
+            "selected": true,
+            "reason": "effective class in the first provider"
+          }
+        ],
+        "new": [
+          {
+            "index": 0,
+            "artifactSha256": "b6772556479d1a7ed00cc4b0cb5357d4ac3b84068bf7f3ab0b2dcef33c7866cb",
+            "entry": "com/badlogic/gdx/math/Intersector.class",
+            "classSha256": "b994f697d93975c51fab5b0b3f8499da274f1a53076d6c0ddb11bc3ccdf699c4",
+            "release": null,
+            "selected": true,
+            "reason": "effective class in the first provider"
+          }
+        ],
+        "selectors": [
+          {
+            "entry": "com.badlogic.gdx.math.Intersector#intersectPolygons(Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;)Z",
+            "change": "changed",
+            "sides": {
+              "old": {
+                "bodyDigest": "d1ef1598a9cecc66c628a2b9118f570bd2e5d22563e42a147f745cf0b11ce293",
+                "access": 9,
+                "public": true,
+                "static": true,
+                "synthetic": false,
+                "bridge": false
+              },
+              "new": {
+                "bodyDigest": "6e77d62262224daee09c918387449102b78757c861d518195de5e8fb591ec3e4",
+                "access": 9,
+                "public": true,
+                "static": true,
+                "synthetic": false,
+                "bridge": false
+              }
+            }
+          }
+        ],
+        "otherPhysicalChanges": [],
+        "providerMoved": false,
+        "effectiveBytesChanged": true
+      }
+    ],
+    "changedClasses": [
+      "com/badlogic/gdx/math/Intersector"
+    ],
+    "classLevelCandidates": [],
+    "changedResources": [],
+    "candidates": [
+      {
+        "entry": "com.badlogic.gdx.math.Intersector#intersectPolygons(Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;)Z",
+        "sides": {
+          "old": {
+            "chain": [
+              "com.badlogic.gdx.math.Intersector#intersectPolygons(Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;)Z"
+            ],
+            "access": 9,
+            "candidateOrigins": [
+              {
+                "index": 0,
+                "artifactSha256": "fe72ddb187d193733c681dd16910e08e437a5e943499cad0ffe29fb473e390e6",
+                "entry": "com/badlogic/gdx/math/Intersector.class",
+                "classSha256": "4f6c48bedf360164f85a2ae7b15b28d7e4524e75eb1e388ac01cfde5bd4d55de",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              }
+            ]
+          },
+          "new": {
+            "chain": [
+              "com.badlogic.gdx.math.Intersector#intersectPolygons(Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;)Z"
+            ],
+            "access": 9,
+            "candidateOrigins": [
+              {
+                "index": 0,
+                "artifactSha256": "b6772556479d1a7ed00cc4b0cb5357d4ac3b84068bf7f3ab0b2dcef33c7866cb",
+                "entry": "com/badlogic/gdx/math/Intersector.class",
+                "classSha256": "b994f697d93975c51fab5b0b3f8499da274f1a53076d6c0ddb11bc3ccdf699c4",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              }
+            ]
+          }
+        },
+        "independentlyDiscovered": true,
+        "rank": 1
+      }
+    ],
+    "candidateCount": 1,
+    "displayLimit": 64,
+    "truncated": false,
+    "classesExaminedForCalls": {
+      "old": 1,
+      "new": 1
+    },
+    "unreadable": {},
+    "discoveryMisses": [],
+    "intentQuestion": null,
+    "unknownEdges": "Static chains describe symbolic calls. Virtual dispatch, initialization, reflection, factory state and resource lookups require an original caller.",
+    "scopeLimit": "only the registered public owner was localized"
+  },
+  "claims": [
+    {
+      "preservationContract": {
+        "subject": "com.badlogic.gdx.math.Intersector#intersectPolygons(Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;)Z",
+        "observable": [
+          "return"
+        ],
+        "domain": "5ee011e57aa5953bc2fe919717603d51642835954a883d4b522041770df579b8",
+        "exit": "normal return",
+        "depth": {
+          "history": "b8e56a4db22f1e3606a7ea23345678aee6924ad32fe181d86c37392fa308577e"
+        },
+        "identity": "original receiver and caller-owned arguments",
+        "environment": {
+          "jdks": {
+            "old": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            },
+            "new": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            }
+          },
+          "providers": {
+            "old": [
+              "fe72ddb187d193733c681dd16910e08e437a5e943499cad0ffe29fb473e390e6",
+              "6490dda225a61c7602c27bbec4e481137ff595f8ce0b2ddba414f0c3406aee60"
+            ],
+            "new": [
+              "b6772556479d1a7ed00cc4b0cb5357d4ac3b84068bf7f3ab0b2dcef33c7866cb",
+              "6490dda225a61c7602c27bbec4e481137ff595f8ce0b2ddba414f0c3406aee60"
+            ]
+          },
+          "flags": [
+            "-Xmx192m",
+            "-XX:-UsePerfData",
+            "-Duser.timezone=UTC",
+            "-Duser.language=en",
+            "-Duser.country=US"
+          ],
+          "context": null
+        },
+        "allowed": [],
+        "quantifier": "all registered finite inputs",
+        "bounds": {
+          "shape": "polygon bounds",
+          "size": 2
+        },
+        "assumptions": [
+          "deterministic sequential operations in a fresh JVM"
+        ],
+        "gaps": "no model substitutions"
+      },
+      "qualification": {
+        "requestId": "3fc8887c4f20b999ad5c91deafcdd0e332cd942d76479156cbe8b924959d3c18",
+        "returnedId": "3fc8887c4f20b999ad5c91deafcdd0e332cd942d76479156cbe8b924959d3c18",
+        "actual": {
+          "subject": "com.badlogic.gdx.math.Intersector#intersectPolygons(Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;)Z",
+          "observable": [
+            "return"
+          ],
+          "domain": "5ee011e57aa5953bc2fe919717603d51642835954a883d4b522041770df579b8",
+          "exit": "normal return",
+          "depth": {
+            "history": "b8e56a4db22f1e3606a7ea23345678aee6924ad32fe181d86c37392fa308577e"
+          },
+          "identity": "original receiver and caller-owned arguments",
+          "environment": {
+            "jdks": {
+              "old": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              },
+              "new": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              }
+            },
+            "providers": {
+              "old": [
+                "fe72ddb187d193733c681dd16910e08e437a5e943499cad0ffe29fb473e390e6",
+                "6490dda225a61c7602c27bbec4e481137ff595f8ce0b2ddba414f0c3406aee60"
+              ],
+              "new": [
+                "b6772556479d1a7ed00cc4b0cb5357d4ac3b84068bf7f3ab0b2dcef33c7866cb",
+                "6490dda225a61c7602c27bbec4e481137ff595f8ce0b2ddba414f0c3406aee60"
+              ]
+            },
+            "flags": [
+              "-Xmx192m",
+              "-XX:-UsePerfData",
+              "-Duser.timezone=UTC",
+              "-Duser.language=en",
+              "-Duser.country=US"
+            ],
+            "context": null
+          },
+          "allowed": [],
+          "quantifier": "all registered finite inputs",
+          "bounds": {
+            "shape": "polygon bounds",
+            "size": 2
+          },
+          "assumptions": [
+            "deterministic sequential operations in a fresh JVM"
+          ],
+          "gaps": "no model substitutions"
+        },
+        "evidence": {
+          "path": "receipts/2c60aed09a1904721f53e0511d169998e054d0dcc249f69a5d646a8d14ebfe65.json",
+          "sha256": "567c1009c104b62f6b59b5bcf791786033a146da8663076f0fb6f89b6975f194"
+        },
+        "status": "established",
+        "firstBlocker": null,
+        "vacuity": "non-vacuous",
+        "witness": null
+      },
+      "id": "clip result",
+      "claimKey": "f6b334624e77c4efe7feabbeeb0f717ea7184e3bdd84bbea8485e46eb77cc6d3",
+      "executionKey": "a04fa68f79cc26ce8ca130f603abf4034a4cde4e44deee989c596d542388b5fe",
+      "entry": "com.badlogic.gdx.math.Intersector#intersectPolygons(Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;)Z",
+      "cohort": "registered",
+      "statement": "return",
+      "domain": {
+        "shape": "polygon bounds",
+        "size": 2
+      },
+      "scope": "fresh receiver and original public JVM entry, finite admitted inputs",
+      "assumptions": [
+        "same serialized input history and isolated single-threaded JVM environment"
+      ],
+      "intent": "equal",
+      "intentSource": {
+        "kind": "selected claim",
+        "record": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b"
+      },
+      "rule": "all registered finite inputs",
+      "status": "established",
+      "firstOpenDependency": null,
+      "receipt": {
+        "path": "receipts/2c60aed09a1904721f53e0511d169998e054d0dcc249f69a5d646a8d14ebfe65.json",
+        "sha256": "567c1009c104b62f6b59b5bcf791786033a146da8663076f0fb6f89b6975f194"
+      },
+      "preservationSpecification": {
+        "name": "clip result",
+        "fields": [
+          "return"
+        ],
+        "cohort": "registered"
+      },
+      "children": [],
+      "covered": 2,
+      "differences": 0
+    },
+    {
+      "preservationContract": {
+        "subject": "com.badlogic.gdx.math.Intersector#intersectPolygons(Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;)Z",
+        "observable": [
+          "bounds agree"
+        ],
+        "domain": "5ee011e57aa5953bc2fe919717603d51642835954a883d4b522041770df579b8",
+        "exit": "normal return",
+        "depth": {
+          "history": "b8e56a4db22f1e3606a7ea23345678aee6924ad32fe181d86c37392fa308577e"
+        },
+        "identity": "original receiver and caller-owned arguments",
+        "environment": {
+          "jdks": {
+            "old": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            },
+            "new": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            }
+          },
+          "providers": {
+            "old": [
+              "fe72ddb187d193733c681dd16910e08e437a5e943499cad0ffe29fb473e390e6",
+              "6490dda225a61c7602c27bbec4e481137ff595f8ce0b2ddba414f0c3406aee60"
+            ],
+            "new": [
+              "b6772556479d1a7ed00cc4b0cb5357d4ac3b84068bf7f3ab0b2dcef33c7866cb",
+              "6490dda225a61c7602c27bbec4e481137ff595f8ce0b2ddba414f0c3406aee60"
+            ]
+          },
+          "flags": [
+            "-Xmx192m",
+            "-XX:-UsePerfData",
+            "-Duser.timezone=UTC",
+            "-Duser.language=en",
+            "-Duser.country=US"
+          ],
+          "context": null
+        },
+        "allowed": [],
+        "quantifier": "all registered finite inputs",
+        "bounds": {
+          "shape": "polygon bounds",
+          "size": 2
+        },
+        "assumptions": [
+          "deterministic sequential operations in a fresh JVM"
+        ],
+        "gaps": "no model substitutions"
+      },
+      "qualification": {
+        "requestId": "f55cbcf4670b624dfb89b60fcecfd71494486ad29c803e0b6cf667527e478ab8",
+        "returnedId": "f55cbcf4670b624dfb89b60fcecfd71494486ad29c803e0b6cf667527e478ab8",
+        "actual": {
+          "subject": "com.badlogic.gdx.math.Intersector#intersectPolygons(Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;)Z",
+          "observable": [
+            "bounds agree"
+          ],
+          "domain": "5ee011e57aa5953bc2fe919717603d51642835954a883d4b522041770df579b8",
+          "exit": "normal return",
+          "depth": {
+            "history": "b8e56a4db22f1e3606a7ea23345678aee6924ad32fe181d86c37392fa308577e"
+          },
+          "identity": "original receiver and caller-owned arguments",
+          "environment": {
+            "jdks": {
+              "old": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              },
+              "new": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              }
+            },
+            "providers": {
+              "old": [
+                "fe72ddb187d193733c681dd16910e08e437a5e943499cad0ffe29fb473e390e6",
+                "6490dda225a61c7602c27bbec4e481137ff595f8ce0b2ddba414f0c3406aee60"
+              ],
+              "new": [
+                "b6772556479d1a7ed00cc4b0cb5357d4ac3b84068bf7f3ab0b2dcef33c7866cb",
+                "6490dda225a61c7602c27bbec4e481137ff595f8ce0b2ddba414f0c3406aee60"
+              ]
+            },
+            "flags": [
+              "-Xmx192m",
+              "-XX:-UsePerfData",
+              "-Duser.timezone=UTC",
+              "-Duser.language=en",
+              "-Duser.country=US"
+            ],
+            "context": null
+          },
+          "allowed": [],
+          "quantifier": "all registered finite inputs",
+          "bounds": {
+            "shape": "polygon bounds",
+            "size": 2
+          },
+          "assumptions": [
+            "deterministic sequential operations in a fresh JVM"
+          ],
+          "gaps": "no model substitutions"
+        },
+        "evidence": {
+          "path": "receipts/2c60aed09a1904721f53e0511d169998e054d0dcc249f69a5d646a8d14ebfe65.json",
+          "sha256": "567c1009c104b62f6b59b5bcf791786033a146da8663076f0fb6f89b6975f194"
+        },
+        "status": "refuted",
+        "firstBlocker": null,
+        "vacuity": "non-vacuous",
+        "witness": {
+          "input": true,
+          "old": [
+            false
+          ],
+          "new": [
+            false
+          ],
+          "classification": "pre-existing issue"
+        }
+      },
+      "id": "bounds match actual output vertices",
+      "claimKey": "8c14a2d33fde2cebddf42876366cd8c1439324f39c1372f6c86fd50853acfb67",
+      "executionKey": "a04fa68f79cc26ce8ca130f603abf4034a4cde4e44deee989c596d542388b5fe",
+      "entry": "com.badlogic.gdx.math.Intersector#intersectPolygons(Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;)Z",
+      "cohort": "additional",
+      "statement": "bounds agree",
+      "domain": {
+        "shape": "polygon bounds",
+        "size": 2
+      },
+      "scope": "fresh receiver and original public JVM entry, finite admitted inputs",
+      "assumptions": [
+        "same serialized input history and isolated single-threaded JVM environment"
+      ],
+      "intent": "true-on-each",
+      "intentSource": {
+        "kind": "independent invariant",
+        "record": "axis-aligned bounds are the coordinate extrema of a nonempty polygon in the identity transform"
+      },
+      "rule": "all registered finite inputs",
+      "status": "refuted",
+      "firstOpenDependency": null,
+      "receipt": {
+        "path": "receipts/2c60aed09a1904721f53e0511d169998e054d0dcc249f69a5d646a8d14ebfe65.json",
+        "sha256": "567c1009c104b62f6b59b5bcf791786033a146da8663076f0fb6f89b6975f194"
+      },
+      "preservationSpecification": {
+        "name": "bounds match actual output vertices",
+        "fields": [
+          "bounds agree"
+        ],
+        "cohort": "additional",
+        "relation": "true-on-each",
+        "oracle": "axis-aligned bounds are the coordinate extrema of a nonempty polygon in the identity transform"
+      },
+      "children": [
+        {
+          "arguments": true,
+          "old": [
+            false
+          ],
+          "new": [
+            false
+          ],
+          "status": "refuted",
+          "classification": "pre-existing issue"
+        }
+      ],
+      "covered": 2,
+      "differences": 1
+    }
+  ],
+  "preservationCandidates": {
+    "policy": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b",
+    "budget": 3,
+    "candidates": [
+      {
+        "id": "297e4c0728fb987d196b49c1c4315bf5469d2bec104e14d2a3a8ccc0ddb6fd5c",
+        "method": "com.badlogic.gdx.math.Intersector#intersectPolygons(Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;)Z",
+        "observation": "argument post-state",
+        "oracle": "read the original array roots, retaining aliases",
+        "publicEntries": [
+          "com.badlogic.gdx.math.Intersector#intersectPolygons(Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;)Z"
+        ],
+        "registeredEntries": [
+          "com.badlogic.gdx.math.Intersector#intersectPolygons(Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;)Z"
+        ],
+        "sites": {
+          "old": [
+            [
+              1,
+              "com.badlogic.gdx.math.Polygon#getVertices()[F"
+            ],
+            [
+              9,
+              "com.badlogic.gdx.math.Polygon#getVertices()[F"
+            ],
+            [
+              54,
+              "com.badlogic.gdx.utils.FloatArray#clear()V"
+            ],
+            [
+              59,
+              "com.badlogic.gdx.utils.FloatArray#clear()V"
+            ],
+            [
+              65,
+              "com.badlogic.gdx.math.Polygon#getTransformedVertices()[F"
+            ],
+            [
+              68,
+              "com.badlogic.gdx.utils.FloatArray#addAll([F)V"
+            ],
+            [
+              72,
+              "com.badlogic.gdx.math.Polygon#getTransformedVertices()[F"
+            ],
+            [
+              108,
+              "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+            ],
+            [
+              135,
+              "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+            ],
+            [
+              152,
+              "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+            ],
+            [
+              177,
+              "com.badlogic.gdx.utils.FloatArray#get(I)F"
+            ],
+            [
+              189,
+              "com.badlogic.gdx.utils.FloatArray#get(I)F"
+            ],
+            [
+              192,
+              "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+            ],
+            [
+              215,
+              "com.badlogic.gdx.utils.FloatArray#get(I)F"
+            ],
+            [
+              224,
+              "com.badlogic.gdx.utils.FloatArray#get(I)F"
+            ],
+            [
+              227,
+              "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+            ],
+            [
+              237,
+              "com.badlogic.gdx.math.Intersector#pointLineSide(Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;)I"
+            ],
+            [
+              256,
+              "com.badlogic.gdx.math.Intersector#pointLineSide(Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;)I"
+            ],
+            [
+              276,
+              "com.badlogic.gdx.math.Intersector#intersectLines(Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;)Z"
+            ],
+            [
+              298,
+              "com.badlogic.gdx.utils.FloatArray#get(I)F"
+            ],
+            [
+              318,
+              "com.badlogic.gdx.utils.FloatArray#get(I)F"
+            ],
+            [
+              335,
+              "com.badlogic.gdx.utils.FloatArray#add(F)V"
+            ],
+            [
+              344,
+              "com.badlogic.gdx.utils.FloatArray#add(F)V"
+            ],
+            [
+              354,
+              "com.badlogic.gdx.utils.FloatArray#add(F)V"
+            ],
+            [
+              364,
+              "com.badlogic.gdx.utils.FloatArray#add(F)V"
+            ],
+            [
+              384,
+              "com.badlogic.gdx.math.Intersector#intersectLines(Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;)Z"
+            ],
+            [
+              394,
+              "com.badlogic.gdx.utils.FloatArray#add(F)V"
+            ],
+            [
+              403,
+              "com.badlogic.gdx.utils.FloatArray#add(F)V"
+            ],
+            [
+              418,
+              "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+            ],
+            [
+              430,
+              "com.badlogic.gdx.utils.FloatArray#clear()V"
+            ],
+            [
+              437,
+              "com.badlogic.gdx.utils.FloatArray#addAll(Lcom/badlogic/gdx/utils/FloatArray;)V"
+            ],
+            [
+              442,
+              "com.badlogic.gdx.utils.FloatArray#clear()V"
+            ],
+            [
+              464,
+              "com.badlogic.gdx.math.Polygon#getVertices()[F"
+            ],
+            [
+              483,
+              "com.badlogic.gdx.math.Polygon#getVertices()[F"
+            ],
+            [
+              492,
+              "java.lang.System#arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V"
+            ],
+            [
+              501,
+              "com.badlogic.gdx.utils.FloatArray#toArray()[F"
+            ],
+            [
+              504,
+              "com.badlogic.gdx.math.Polygon#setVertices([F)V"
+            ]
+          ],
+          "new": [
+            [
+              1,
+              "com.badlogic.gdx.math.Polygon#getVertices()[F"
+            ],
+            [
+              9,
+              "com.badlogic.gdx.math.Polygon#getVertices()[F"
+            ],
+            [
+              54,
+              "com.badlogic.gdx.utils.FloatArray#clear()V"
+            ],
+            [
+              59,
+              "com.badlogic.gdx.utils.FloatArray#clear()V"
+            ],
+            [
+              65,
+              "com.badlogic.gdx.math.Polygon#getTransformedVertices()[F"
+            ],
+            [
+              68,
+              "com.badlogic.gdx.utils.FloatArray#addAll([F)V"
+            ],
+            [
+              72,
+              "com.badlogic.gdx.math.Polygon#getTransformedVertices()[F"
+            ],
+            [
+              108,
+              "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+            ],
+            [
+              135,
+              "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+            ],
+            [
+              152,
+              "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+            ],
+            [
+              177,
+              "com.badlogic.gdx.utils.FloatArray#get(I)F"
+            ],
+            [
+              189,
+              "com.badlogic.gdx.utils.FloatArray#get(I)F"
+            ],
+            [
+              192,
+              "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+            ],
+            [
+              215,
+              "com.badlogic.gdx.utils.FloatArray#get(I)F"
+            ],
+            [
+              224,
+              "com.badlogic.gdx.utils.FloatArray#get(I)F"
+            ],
+            [
+              227,
+              "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+            ],
+            [
+              237,
+              "com.badlogic.gdx.math.Intersector#pointLineSide(Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;)I"
+            ],
+            [
+              256,
+              "com.badlogic.gdx.math.Intersector#pointLineSide(Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;)I"
+            ],
+            [
+              276,
+              "com.badlogic.gdx.math.Intersector#intersectLines(Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;)Z"
+            ],
+            [
+              298,
+              "com.badlogic.gdx.utils.FloatArray#get(I)F"
+            ],
+            [
+              318,
+              "com.badlogic.gdx.utils.FloatArray#get(I)F"
+            ],
+            [
+              335,
+              "com.badlogic.gdx.utils.FloatArray#add(F)V"
+            ],
+            [
+              344,
+              "com.badlogic.gdx.utils.FloatArray#add(F)V"
+            ],
+            [
+              354,
+              "com.badlogic.gdx.utils.FloatArray#add(F)V"
+            ],
+            [
+              364,
+              "com.badlogic.gdx.utils.FloatArray#add(F)V"
+            ],
+            [
+              384,
+              "com.badlogic.gdx.math.Intersector#intersectLines(Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;)Z"
+            ],
+            [
+              394,
+              "com.badlogic.gdx.utils.FloatArray#add(F)V"
+            ],
+            [
+              403,
+              "com.badlogic.gdx.utils.FloatArray#add(F)V"
+            ],
+            [
+              418,
+              "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+            ],
+            [
+              430,
+              "com.badlogic.gdx.utils.FloatArray#clear()V"
+            ],
+            [
+              437,
+              "com.badlogic.gdx.utils.FloatArray#addAll(Lcom/badlogic/gdx/utils/FloatArray;)V"
+            ],
+            [
+              442,
+              "com.badlogic.gdx.utils.FloatArray#clear()V"
+            ],
+            [
+              466,
+              "com.badlogic.gdx.math.Polygon#getVertices()[F"
+            ],
+            [
+              485,
+              "com.badlogic.gdx.math.Polygon#getVertices()[F"
+            ],
+            [
+              494,
+              "java.lang.System#arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V"
+            ],
+            [
+              503,
+              "com.badlogic.gdx.utils.FloatArray#toArray()[F"
+            ],
+            [
+              506,
+              "com.badlogic.gdx.math.Polygon#setVertices([F)V"
+            ]
+          ]
+        },
+        "costRank": 3,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      },
+      {
+        "id": "1cd60db74b23fc58d02f28bad3910903320e11a340ddd017e7cb3870fb6811a6",
+        "method": "com.badlogic.gdx.math.Intersector#intersectPolygons(Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;)Z",
+        "observation": "reuse after a call",
+        "oracle": "read the same receiver and caller-owned views, then repeat a legal operation",
+        "publicEntries": [
+          "com.badlogic.gdx.math.Intersector#intersectPolygons(Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;)Z"
+        ],
+        "registeredEntries": [
+          "com.badlogic.gdx.math.Intersector#intersectPolygons(Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;)Z"
+        ],
+        "sites": {
+          "old": [
+            [
+              1,
+              "com.badlogic.gdx.math.Polygon#getVertices()[F"
+            ],
+            [
+              9,
+              "com.badlogic.gdx.math.Polygon#getVertices()[F"
+            ],
+            [
+              54,
+              "com.badlogic.gdx.utils.FloatArray#clear()V"
+            ],
+            [
+              59,
+              "com.badlogic.gdx.utils.FloatArray#clear()V"
+            ],
+            [
+              65,
+              "com.badlogic.gdx.math.Polygon#getTransformedVertices()[F"
+            ],
+            [
+              68,
+              "com.badlogic.gdx.utils.FloatArray#addAll([F)V"
+            ],
+            [
+              72,
+              "com.badlogic.gdx.math.Polygon#getTransformedVertices()[F"
+            ],
+            [
+              108,
+              "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+            ],
+            [
+              135,
+              "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+            ],
+            [
+              152,
+              "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+            ],
+            [
+              177,
+              "com.badlogic.gdx.utils.FloatArray#get(I)F"
+            ],
+            [
+              189,
+              "com.badlogic.gdx.utils.FloatArray#get(I)F"
+            ],
+            [
+              192,
+              "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+            ],
+            [
+              215,
+              "com.badlogic.gdx.utils.FloatArray#get(I)F"
+            ],
+            [
+              224,
+              "com.badlogic.gdx.utils.FloatArray#get(I)F"
+            ],
+            [
+              227,
+              "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+            ],
+            [
+              237,
+              "com.badlogic.gdx.math.Intersector#pointLineSide(Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;)I"
+            ],
+            [
+              256,
+              "com.badlogic.gdx.math.Intersector#pointLineSide(Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;)I"
+            ],
+            [
+              276,
+              "com.badlogic.gdx.math.Intersector#intersectLines(Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;)Z"
+            ],
+            [
+              298,
+              "com.badlogic.gdx.utils.FloatArray#get(I)F"
+            ],
+            [
+              318,
+              "com.badlogic.gdx.utils.FloatArray#get(I)F"
+            ],
+            [
+              335,
+              "com.badlogic.gdx.utils.FloatArray#add(F)V"
+            ],
+            [
+              344,
+              "com.badlogic.gdx.utils.FloatArray#add(F)V"
+            ],
+            [
+              354,
+              "com.badlogic.gdx.utils.FloatArray#add(F)V"
+            ],
+            [
+              364,
+              "com.badlogic.gdx.utils.FloatArray#add(F)V"
+            ],
+            [
+              384,
+              "com.badlogic.gdx.math.Intersector#intersectLines(Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;)Z"
+            ],
+            [
+              394,
+              "com.badlogic.gdx.utils.FloatArray#add(F)V"
+            ],
+            [
+              403,
+              "com.badlogic.gdx.utils.FloatArray#add(F)V"
+            ],
+            [
+              418,
+              "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+            ],
+            [
+              430,
+              "com.badlogic.gdx.utils.FloatArray#clear()V"
+            ],
+            [
+              437,
+              "com.badlogic.gdx.utils.FloatArray#addAll(Lcom/badlogic/gdx/utils/FloatArray;)V"
+            ],
+            [
+              442,
+              "com.badlogic.gdx.utils.FloatArray#clear()V"
+            ],
+            [
+              464,
+              "com.badlogic.gdx.math.Polygon#getVertices()[F"
+            ],
+            [
+              483,
+              "com.badlogic.gdx.math.Polygon#getVertices()[F"
+            ],
+            [
+              492,
+              "java.lang.System#arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V"
+            ],
+            [
+              501,
+              "com.badlogic.gdx.utils.FloatArray#toArray()[F"
+            ],
+            [
+              504,
+              "com.badlogic.gdx.math.Polygon#setVertices([F)V"
+            ]
+          ],
+          "new": [
+            [
+              1,
+              "com.badlogic.gdx.math.Polygon#getVertices()[F"
+            ],
+            [
+              9,
+              "com.badlogic.gdx.math.Polygon#getVertices()[F"
+            ],
+            [
+              54,
+              "com.badlogic.gdx.utils.FloatArray#clear()V"
+            ],
+            [
+              59,
+              "com.badlogic.gdx.utils.FloatArray#clear()V"
+            ],
+            [
+              65,
+              "com.badlogic.gdx.math.Polygon#getTransformedVertices()[F"
+            ],
+            [
+              68,
+              "com.badlogic.gdx.utils.FloatArray#addAll([F)V"
+            ],
+            [
+              72,
+              "com.badlogic.gdx.math.Polygon#getTransformedVertices()[F"
+            ],
+            [
+              108,
+              "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+            ],
+            [
+              135,
+              "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+            ],
+            [
+              152,
+              "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+            ],
+            [
+              177,
+              "com.badlogic.gdx.utils.FloatArray#get(I)F"
+            ],
+            [
+              189,
+              "com.badlogic.gdx.utils.FloatArray#get(I)F"
+            ],
+            [
+              192,
+              "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+            ],
+            [
+              215,
+              "com.badlogic.gdx.utils.FloatArray#get(I)F"
+            ],
+            [
+              224,
+              "com.badlogic.gdx.utils.FloatArray#get(I)F"
+            ],
+            [
+              227,
+              "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+            ],
+            [
+              237,
+              "com.badlogic.gdx.math.Intersector#pointLineSide(Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;)I"
+            ],
+            [
+              256,
+              "com.badlogic.gdx.math.Intersector#pointLineSide(Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;)I"
+            ],
+            [
+              276,
+              "com.badlogic.gdx.math.Intersector#intersectLines(Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;)Z"
+            ],
+            [
+              298,
+              "com.badlogic.gdx.utils.FloatArray#get(I)F"
+            ],
+            [
+              318,
+              "com.badlogic.gdx.utils.FloatArray#get(I)F"
+            ],
+            [
+              335,
+              "com.badlogic.gdx.utils.FloatArray#add(F)V"
+            ],
+            [
+              344,
+              "com.badlogic.gdx.utils.FloatArray#add(F)V"
+            ],
+            [
+              354,
+              "com.badlogic.gdx.utils.FloatArray#add(F)V"
+            ],
+            [
+              364,
+              "com.badlogic.gdx.utils.FloatArray#add(F)V"
+            ],
+            [
+              384,
+              "com.badlogic.gdx.math.Intersector#intersectLines(Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;)Z"
+            ],
+            [
+              394,
+              "com.badlogic.gdx.utils.FloatArray#add(F)V"
+            ],
+            [
+              403,
+              "com.badlogic.gdx.utils.FloatArray#add(F)V"
+            ],
+            [
+              418,
+              "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+            ],
+            [
+              430,
+              "com.badlogic.gdx.utils.FloatArray#clear()V"
+            ],
+            [
+              437,
+              "com.badlogic.gdx.utils.FloatArray#addAll(Lcom/badlogic/gdx/utils/FloatArray;)V"
+            ],
+            [
+              442,
+              "com.badlogic.gdx.utils.FloatArray#clear()V"
+            ],
+            [
+              466,
+              "com.badlogic.gdx.math.Polygon#getVertices()[F"
+            ],
+            [
+              485,
+              "com.badlogic.gdx.math.Polygon#getVertices()[F"
+            ],
+            [
+              494,
+              "java.lang.System#arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V"
+            ],
+            [
+              503,
+              "com.badlogic.gdx.utils.FloatArray#toArray()[F"
+            ],
+            [
+              506,
+              "com.badlogic.gdx.math.Polygon#setVertices([F)V"
+            ]
+          ]
+        },
+        "costRank": 5,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      },
+      {
+        "id": "d27503b9bd0d949b62a1ec39d80cbd806bae6417199efed158a98e59d6a74f6e",
+        "method": "com.badlogic.gdx.math.Intersector#intersectPolygons(Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;)Z",
+        "observation": "boundary invariant",
+        "oracle": "compare the result with a separately registered bound or reference",
+        "publicEntries": [
+          "com.badlogic.gdx.math.Intersector#intersectPolygons(Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;)Z"
+        ],
+        "registeredEntries": [
+          "com.badlogic.gdx.math.Intersector#intersectPolygons(Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;)Z"
+        ],
+        "sites": {
+          "old": [
+            [
+              84,
+              "100"
+            ],
+            [
+              106,
+              "96"
+            ],
+            [
+              126,
+              "96"
+            ],
+            [
+              133,
+              "96"
+            ],
+            [
+              176,
+              "100"
+            ],
+            [
+              188,
+              "100"
+            ],
+            [
+              223,
+              "96"
+            ],
+            [
+              297,
+              "100"
+            ],
+            [
+              317,
+              "100"
+            ]
+          ],
+          "new": [
+            [
+              84,
+              "100"
+            ],
+            [
+              106,
+              "96"
+            ],
+            [
+              126,
+              "96"
+            ],
+            [
+              133,
+              "96"
+            ],
+            [
+              176,
+              "100"
+            ],
+            [
+              188,
+              "100"
+            ],
+            [
+              223,
+              "96"
+            ],
+            [
+              297,
+              "100"
+            ],
+            [
+              317,
+              "100"
+            ]
+          ]
+        },
+        "costRank": 6,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      }
+    ],
+    "outsideRankedPublicPaths": []
+  },
+  "preservation": {
+    "schema": "preservation-review/v1",
+    "change": "polygon bounds",
+    "pair": "pair-9477f9ea6ff614f480ddc496",
+    "phase": "complete",
+    "claims": [
+      {
+        "id": "claim-afebf713aac95104fefe6444",
+        "name": "clip result",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b"
+        },
+        "entry": "com.badlogic.gdx.math.Intersector#intersectPolygons(Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;)Z",
+        "pair": "pair-9477f9ea6ff614f480ddc496",
+        "claimKey": "f6b334624e77c4efe7feabbeeb0f717ea7184e3bdd84bbea8485e46eb77cc6d3",
+        "executionKey": "a04fa68f79cc26ce8ca130f603abf4034a4cde4e44deee989c596d542388b5fe",
+        "domain": {
+          "shape": "polygon bounds",
+          "size": 2
+        },
+        "assumptions": [
+          "same serialized input history and isolated single-threaded JVM environment"
+        ],
+        "observation": "return",
+        "comparison": "all registered finite inputs",
+        "allowedDifference": "equal",
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/2c60aed09a1904721f53e0511d169998e054d0dcc249f69a5d646a8d14ebfe65.json",
+          "sha256": "567c1009c104b62f6b59b5bcf791786033a146da8663076f0fb6f89b6975f194"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": []
+      },
+      {
+        "id": "claim-6f3cbfc5a274f6bf03dd51a0",
+        "name": "bounds match actual output vertices",
+        "cohort": "additional",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "independent invariant",
+          "record": "axis-aligned bounds are the coordinate extrema of a nonempty polygon in the identity transform"
+        },
+        "entry": "com.badlogic.gdx.math.Intersector#intersectPolygons(Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;)Z",
+        "pair": "pair-9477f9ea6ff614f480ddc496",
+        "claimKey": "8c14a2d33fde2cebddf42876366cd8c1439324f39c1372f6c86fd50853acfb67",
+        "executionKey": "a04fa68f79cc26ce8ca130f603abf4034a4cde4e44deee989c596d542388b5fe",
+        "domain": {
+          "shape": "polygon bounds",
+          "size": 2
+        },
+        "assumptions": [
+          "same serialized input history and isolated single-threaded JVM environment"
+        ],
+        "observation": "bounds agree",
+        "comparison": "all registered finite inputs",
+        "allowedDifference": "true-on-each",
+        "status": "refuted",
+        "recordedStatus": "refuted",
+        "evidence": {
+          "path": "receipts/2c60aed09a1904721f53e0511d169998e054d0dcc249f69a5d646a8d14ebfe65.json",
+          "sha256": "567c1009c104b62f6b59b5bcf791786033a146da8663076f0fb6f89b6975f194"
+        },
+        "witness": {
+          "arguments": true,
+          "old": [
+            false
+          ],
+          "new": [
+            false
+          ],
+          "status": "refuted",
+          "classification": "pre-existing issue"
+        },
+        "firstBlocker": null,
+        "observations": [
+          {
+            "arguments": true,
+            "old": [
+              false
+            ],
+            "new": [
+              false
+            ],
+            "status": "refuted",
+            "classification": "pre-existing issue"
+          }
+        ]
+      }
+    ],
+    "frameworkObligations": [],
+    "entries": [
+      {
+        "entry": "com.badlogic.gdx.math.Intersector#intersectPolygons(Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;)Z",
+        "workflows": [
+          "claim-afebf713aac95104fefe6444",
+          "claim-6f3cbfc5a274f6bf03dd51a0"
+        ],
+        "selected": true,
+        "reason": "public workflow",
+        "openFrameworkObligations": [],
+        "status": "in scope",
+        "id": "entry-818513b923a5e1ccb8f31e88"
+      }
+    ],
+    "rankedEntries": 1,
+    "candidates": {
+      "policy": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b",
+      "budget": 3,
+      "candidates": [
+        {
+          "id": "297e4c0728fb987d196b49c1c4315bf5469d2bec104e14d2a3a8ccc0ddb6fd5c",
+          "method": "com.badlogic.gdx.math.Intersector#intersectPolygons(Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;)Z",
+          "observation": "argument post-state",
+          "oracle": "read the original array roots, retaining aliases",
+          "publicEntries": [
+            "com.badlogic.gdx.math.Intersector#intersectPolygons(Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;)Z"
+          ],
+          "registeredEntries": [
+            "com.badlogic.gdx.math.Intersector#intersectPolygons(Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;)Z"
+          ],
+          "sites": {
+            "old": [
+              [
+                1,
+                "com.badlogic.gdx.math.Polygon#getVertices()[F"
+              ],
+              [
+                9,
+                "com.badlogic.gdx.math.Polygon#getVertices()[F"
+              ],
+              [
+                54,
+                "com.badlogic.gdx.utils.FloatArray#clear()V"
+              ],
+              [
+                59,
+                "com.badlogic.gdx.utils.FloatArray#clear()V"
+              ],
+              [
+                65,
+                "com.badlogic.gdx.math.Polygon#getTransformedVertices()[F"
+              ],
+              [
+                68,
+                "com.badlogic.gdx.utils.FloatArray#addAll([F)V"
+              ],
+              [
+                72,
+                "com.badlogic.gdx.math.Polygon#getTransformedVertices()[F"
+              ],
+              [
+                108,
+                "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+              ],
+              [
+                135,
+                "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+              ],
+              [
+                152,
+                "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+              ],
+              [
+                177,
+                "com.badlogic.gdx.utils.FloatArray#get(I)F"
+              ],
+              [
+                189,
+                "com.badlogic.gdx.utils.FloatArray#get(I)F"
+              ],
+              [
+                192,
+                "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+              ],
+              [
+                215,
+                "com.badlogic.gdx.utils.FloatArray#get(I)F"
+              ],
+              [
+                224,
+                "com.badlogic.gdx.utils.FloatArray#get(I)F"
+              ],
+              [
+                227,
+                "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+              ],
+              [
+                237,
+                "com.badlogic.gdx.math.Intersector#pointLineSide(Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;)I"
+              ],
+              [
+                256,
+                "com.badlogic.gdx.math.Intersector#pointLineSide(Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;)I"
+              ],
+              [
+                276,
+                "com.badlogic.gdx.math.Intersector#intersectLines(Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;)Z"
+              ],
+              [
+                298,
+                "com.badlogic.gdx.utils.FloatArray#get(I)F"
+              ],
+              [
+                318,
+                "com.badlogic.gdx.utils.FloatArray#get(I)F"
+              ],
+              [
+                335,
+                "com.badlogic.gdx.utils.FloatArray#add(F)V"
+              ],
+              [
+                344,
+                "com.badlogic.gdx.utils.FloatArray#add(F)V"
+              ],
+              [
+                354,
+                "com.badlogic.gdx.utils.FloatArray#add(F)V"
+              ],
+              [
+                364,
+                "com.badlogic.gdx.utils.FloatArray#add(F)V"
+              ],
+              [
+                384,
+                "com.badlogic.gdx.math.Intersector#intersectLines(Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;)Z"
+              ],
+              [
+                394,
+                "com.badlogic.gdx.utils.FloatArray#add(F)V"
+              ],
+              [
+                403,
+                "com.badlogic.gdx.utils.FloatArray#add(F)V"
+              ],
+              [
+                418,
+                "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+              ],
+              [
+                430,
+                "com.badlogic.gdx.utils.FloatArray#clear()V"
+              ],
+              [
+                437,
+                "com.badlogic.gdx.utils.FloatArray#addAll(Lcom/badlogic/gdx/utils/FloatArray;)V"
+              ],
+              [
+                442,
+                "com.badlogic.gdx.utils.FloatArray#clear()V"
+              ],
+              [
+                464,
+                "com.badlogic.gdx.math.Polygon#getVertices()[F"
+              ],
+              [
+                483,
+                "com.badlogic.gdx.math.Polygon#getVertices()[F"
+              ],
+              [
+                492,
+                "java.lang.System#arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V"
+              ],
+              [
+                501,
+                "com.badlogic.gdx.utils.FloatArray#toArray()[F"
+              ],
+              [
+                504,
+                "com.badlogic.gdx.math.Polygon#setVertices([F)V"
+              ]
+            ],
+            "new": [
+              [
+                1,
+                "com.badlogic.gdx.math.Polygon#getVertices()[F"
+              ],
+              [
+                9,
+                "com.badlogic.gdx.math.Polygon#getVertices()[F"
+              ],
+              [
+                54,
+                "com.badlogic.gdx.utils.FloatArray#clear()V"
+              ],
+              [
+                59,
+                "com.badlogic.gdx.utils.FloatArray#clear()V"
+              ],
+              [
+                65,
+                "com.badlogic.gdx.math.Polygon#getTransformedVertices()[F"
+              ],
+              [
+                68,
+                "com.badlogic.gdx.utils.FloatArray#addAll([F)V"
+              ],
+              [
+                72,
+                "com.badlogic.gdx.math.Polygon#getTransformedVertices()[F"
+              ],
+              [
+                108,
+                "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+              ],
+              [
+                135,
+                "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+              ],
+              [
+                152,
+                "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+              ],
+              [
+                177,
+                "com.badlogic.gdx.utils.FloatArray#get(I)F"
+              ],
+              [
+                189,
+                "com.badlogic.gdx.utils.FloatArray#get(I)F"
+              ],
+              [
+                192,
+                "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+              ],
+              [
+                215,
+                "com.badlogic.gdx.utils.FloatArray#get(I)F"
+              ],
+              [
+                224,
+                "com.badlogic.gdx.utils.FloatArray#get(I)F"
+              ],
+              [
+                227,
+                "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+              ],
+              [
+                237,
+                "com.badlogic.gdx.math.Intersector#pointLineSide(Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;)I"
+              ],
+              [
+                256,
+                "com.badlogic.gdx.math.Intersector#pointLineSide(Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;)I"
+              ],
+              [
+                276,
+                "com.badlogic.gdx.math.Intersector#intersectLines(Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;)Z"
+              ],
+              [
+                298,
+                "com.badlogic.gdx.utils.FloatArray#get(I)F"
+              ],
+              [
+                318,
+                "com.badlogic.gdx.utils.FloatArray#get(I)F"
+              ],
+              [
+                335,
+                "com.badlogic.gdx.utils.FloatArray#add(F)V"
+              ],
+              [
+                344,
+                "com.badlogic.gdx.utils.FloatArray#add(F)V"
+              ],
+              [
+                354,
+                "com.badlogic.gdx.utils.FloatArray#add(F)V"
+              ],
+              [
+                364,
+                "com.badlogic.gdx.utils.FloatArray#add(F)V"
+              ],
+              [
+                384,
+                "com.badlogic.gdx.math.Intersector#intersectLines(Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;)Z"
+              ],
+              [
+                394,
+                "com.badlogic.gdx.utils.FloatArray#add(F)V"
+              ],
+              [
+                403,
+                "com.badlogic.gdx.utils.FloatArray#add(F)V"
+              ],
+              [
+                418,
+                "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+              ],
+              [
+                430,
+                "com.badlogic.gdx.utils.FloatArray#clear()V"
+              ],
+              [
+                437,
+                "com.badlogic.gdx.utils.FloatArray#addAll(Lcom/badlogic/gdx/utils/FloatArray;)V"
+              ],
+              [
+                442,
+                "com.badlogic.gdx.utils.FloatArray#clear()V"
+              ],
+              [
+                466,
+                "com.badlogic.gdx.math.Polygon#getVertices()[F"
+              ],
+              [
+                485,
+                "com.badlogic.gdx.math.Polygon#getVertices()[F"
+              ],
+              [
+                494,
+                "java.lang.System#arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V"
+              ],
+              [
+                503,
+                "com.badlogic.gdx.utils.FloatArray#toArray()[F"
+              ],
+              [
+                506,
+                "com.badlogic.gdx.math.Polygon#setVertices([F)V"
+              ]
+            ]
+          },
+          "costRank": 3,
+          "control": "same public operation on an ordinary input or equivalent implementation",
+          "selected": true,
+          "reason": "changed operation on a public path"
+        },
+        {
+          "id": "1cd60db74b23fc58d02f28bad3910903320e11a340ddd017e7cb3870fb6811a6",
+          "method": "com.badlogic.gdx.math.Intersector#intersectPolygons(Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;)Z",
+          "observation": "reuse after a call",
+          "oracle": "read the same receiver and caller-owned views, then repeat a legal operation",
+          "publicEntries": [
+            "com.badlogic.gdx.math.Intersector#intersectPolygons(Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;)Z"
+          ],
+          "registeredEntries": [
+            "com.badlogic.gdx.math.Intersector#intersectPolygons(Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;)Z"
+          ],
+          "sites": {
+            "old": [
+              [
+                1,
+                "com.badlogic.gdx.math.Polygon#getVertices()[F"
+              ],
+              [
+                9,
+                "com.badlogic.gdx.math.Polygon#getVertices()[F"
+              ],
+              [
+                54,
+                "com.badlogic.gdx.utils.FloatArray#clear()V"
+              ],
+              [
+                59,
+                "com.badlogic.gdx.utils.FloatArray#clear()V"
+              ],
+              [
+                65,
+                "com.badlogic.gdx.math.Polygon#getTransformedVertices()[F"
+              ],
+              [
+                68,
+                "com.badlogic.gdx.utils.FloatArray#addAll([F)V"
+              ],
+              [
+                72,
+                "com.badlogic.gdx.math.Polygon#getTransformedVertices()[F"
+              ],
+              [
+                108,
+                "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+              ],
+              [
+                135,
+                "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+              ],
+              [
+                152,
+                "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+              ],
+              [
+                177,
+                "com.badlogic.gdx.utils.FloatArray#get(I)F"
+              ],
+              [
+                189,
+                "com.badlogic.gdx.utils.FloatArray#get(I)F"
+              ],
+              [
+                192,
+                "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+              ],
+              [
+                215,
+                "com.badlogic.gdx.utils.FloatArray#get(I)F"
+              ],
+              [
+                224,
+                "com.badlogic.gdx.utils.FloatArray#get(I)F"
+              ],
+              [
+                227,
+                "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+              ],
+              [
+                237,
+                "com.badlogic.gdx.math.Intersector#pointLineSide(Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;)I"
+              ],
+              [
+                256,
+                "com.badlogic.gdx.math.Intersector#pointLineSide(Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;)I"
+              ],
+              [
+                276,
+                "com.badlogic.gdx.math.Intersector#intersectLines(Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;)Z"
+              ],
+              [
+                298,
+                "com.badlogic.gdx.utils.FloatArray#get(I)F"
+              ],
+              [
+                318,
+                "com.badlogic.gdx.utils.FloatArray#get(I)F"
+              ],
+              [
+                335,
+                "com.badlogic.gdx.utils.FloatArray#add(F)V"
+              ],
+              [
+                344,
+                "com.badlogic.gdx.utils.FloatArray#add(F)V"
+              ],
+              [
+                354,
+                "com.badlogic.gdx.utils.FloatArray#add(F)V"
+              ],
+              [
+                364,
+                "com.badlogic.gdx.utils.FloatArray#add(F)V"
+              ],
+              [
+                384,
+                "com.badlogic.gdx.math.Intersector#intersectLines(Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;)Z"
+              ],
+              [
+                394,
+                "com.badlogic.gdx.utils.FloatArray#add(F)V"
+              ],
+              [
+                403,
+                "com.badlogic.gdx.utils.FloatArray#add(F)V"
+              ],
+              [
+                418,
+                "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+              ],
+              [
+                430,
+                "com.badlogic.gdx.utils.FloatArray#clear()V"
+              ],
+              [
+                437,
+                "com.badlogic.gdx.utils.FloatArray#addAll(Lcom/badlogic/gdx/utils/FloatArray;)V"
+              ],
+              [
+                442,
+                "com.badlogic.gdx.utils.FloatArray#clear()V"
+              ],
+              [
+                464,
+                "com.badlogic.gdx.math.Polygon#getVertices()[F"
+              ],
+              [
+                483,
+                "com.badlogic.gdx.math.Polygon#getVertices()[F"
+              ],
+              [
+                492,
+                "java.lang.System#arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V"
+              ],
+              [
+                501,
+                "com.badlogic.gdx.utils.FloatArray#toArray()[F"
+              ],
+              [
+                504,
+                "com.badlogic.gdx.math.Polygon#setVertices([F)V"
+              ]
+            ],
+            "new": [
+              [
+                1,
+                "com.badlogic.gdx.math.Polygon#getVertices()[F"
+              ],
+              [
+                9,
+                "com.badlogic.gdx.math.Polygon#getVertices()[F"
+              ],
+              [
+                54,
+                "com.badlogic.gdx.utils.FloatArray#clear()V"
+              ],
+              [
+                59,
+                "com.badlogic.gdx.utils.FloatArray#clear()V"
+              ],
+              [
+                65,
+                "com.badlogic.gdx.math.Polygon#getTransformedVertices()[F"
+              ],
+              [
+                68,
+                "com.badlogic.gdx.utils.FloatArray#addAll([F)V"
+              ],
+              [
+                72,
+                "com.badlogic.gdx.math.Polygon#getTransformedVertices()[F"
+              ],
+              [
+                108,
+                "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+              ],
+              [
+                135,
+                "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+              ],
+              [
+                152,
+                "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+              ],
+              [
+                177,
+                "com.badlogic.gdx.utils.FloatArray#get(I)F"
+              ],
+              [
+                189,
+                "com.badlogic.gdx.utils.FloatArray#get(I)F"
+              ],
+              [
+                192,
+                "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+              ],
+              [
+                215,
+                "com.badlogic.gdx.utils.FloatArray#get(I)F"
+              ],
+              [
+                224,
+                "com.badlogic.gdx.utils.FloatArray#get(I)F"
+              ],
+              [
+                227,
+                "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+              ],
+              [
+                237,
+                "com.badlogic.gdx.math.Intersector#pointLineSide(Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;)I"
+              ],
+              [
+                256,
+                "com.badlogic.gdx.math.Intersector#pointLineSide(Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;)I"
+              ],
+              [
+                276,
+                "com.badlogic.gdx.math.Intersector#intersectLines(Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;)Z"
+              ],
+              [
+                298,
+                "com.badlogic.gdx.utils.FloatArray#get(I)F"
+              ],
+              [
+                318,
+                "com.badlogic.gdx.utils.FloatArray#get(I)F"
+              ],
+              [
+                335,
+                "com.badlogic.gdx.utils.FloatArray#add(F)V"
+              ],
+              [
+                344,
+                "com.badlogic.gdx.utils.FloatArray#add(F)V"
+              ],
+              [
+                354,
+                "com.badlogic.gdx.utils.FloatArray#add(F)V"
+              ],
+              [
+                364,
+                "com.badlogic.gdx.utils.FloatArray#add(F)V"
+              ],
+              [
+                384,
+                "com.badlogic.gdx.math.Intersector#intersectLines(Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;Lcom/badlogic/gdx/math/Vector2;)Z"
+              ],
+              [
+                394,
+                "com.badlogic.gdx.utils.FloatArray#add(F)V"
+              ],
+              [
+                403,
+                "com.badlogic.gdx.utils.FloatArray#add(F)V"
+              ],
+              [
+                418,
+                "com.badlogic.gdx.math.Vector2#set(FF)Lcom/badlogic/gdx/math/Vector2;"
+              ],
+              [
+                430,
+                "com.badlogic.gdx.utils.FloatArray#clear()V"
+              ],
+              [
+                437,
+                "com.badlogic.gdx.utils.FloatArray#addAll(Lcom/badlogic/gdx/utils/FloatArray;)V"
+              ],
+              [
+                442,
+                "com.badlogic.gdx.utils.FloatArray#clear()V"
+              ],
+              [
+                466,
+                "com.badlogic.gdx.math.Polygon#getVertices()[F"
+              ],
+              [
+                485,
+                "com.badlogic.gdx.math.Polygon#getVertices()[F"
+              ],
+              [
+                494,
+                "java.lang.System#arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V"
+              ],
+              [
+                503,
+                "com.badlogic.gdx.utils.FloatArray#toArray()[F"
+              ],
+              [
+                506,
+                "com.badlogic.gdx.math.Polygon#setVertices([F)V"
+              ]
+            ]
+          },
+          "costRank": 5,
+          "control": "same public operation on an ordinary input or equivalent implementation",
+          "selected": true,
+          "reason": "changed operation on a public path"
+        },
+        {
+          "id": "d27503b9bd0d949b62a1ec39d80cbd806bae6417199efed158a98e59d6a74f6e",
+          "method": "com.badlogic.gdx.math.Intersector#intersectPolygons(Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;)Z",
+          "observation": "boundary invariant",
+          "oracle": "compare the result with a separately registered bound or reference",
+          "publicEntries": [
+            "com.badlogic.gdx.math.Intersector#intersectPolygons(Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;)Z"
+          ],
+          "registeredEntries": [
+            "com.badlogic.gdx.math.Intersector#intersectPolygons(Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;)Z"
+          ],
+          "sites": {
+            "old": [
+              [
+                84,
+                "100"
+              ],
+              [
+                106,
+                "96"
+              ],
+              [
+                126,
+                "96"
+              ],
+              [
+                133,
+                "96"
+              ],
+              [
+                176,
+                "100"
+              ],
+              [
+                188,
+                "100"
+              ],
+              [
+                223,
+                "96"
+              ],
+              [
+                297,
+                "100"
+              ],
+              [
+                317,
+                "100"
+              ]
+            ],
+            "new": [
+              [
+                84,
+                "100"
+              ],
+              [
+                106,
+                "96"
+              ],
+              [
+                126,
+                "96"
+              ],
+              [
+                133,
+                "96"
+              ],
+              [
+                176,
+                "100"
+              ],
+              [
+                188,
+                "100"
+              ],
+              [
+                223,
+                "96"
+              ],
+              [
+                297,
+                "100"
+              ],
+              [
+                317,
+                "100"
+              ]
+            ]
+          },
+          "costRank": 6,
+          "control": "same public operation on an ordinary input or equivalent implementation",
+          "selected": true,
+          "reason": "changed operation on a public path"
+        }
+      ],
+      "outsideRankedPublicPaths": []
+    },
+    "bytecode": {
+      "status": "partial",
+      "scope": "pair-9477f9ea6ff614f480ddc496",
+      "methods": [
+        {
+          "id": "method-818513b923a5e1ccb8f31e88",
+          "entry": "com.badlogic.gdx.math.Intersector#intersectPolygons(Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;Lcom/badlogic/gdx/math/Polygon;)Z",
+          "owner": "com/badlogic/gdx/math/Intersector",
+          "change": "changed",
+          "sides": {
+            "old": {
+              "bodyDigest": "d1ef1598a9cecc66c628a2b9118f570bd2e5d22563e42a147f745cf0b11ce293",
+              "access": 9,
+              "public": true,
+              "static": true,
+              "synthetic": false,
+              "bridge": false,
+              "origin": {
+                "index": 0,
+                "artifactSha256": "fe72ddb187d193733c681dd16910e08e437a5e943499cad0ffe29fb473e390e6",
+                "entry": "com/badlogic/gdx/math/Intersector.class",
+                "classSha256": "4f6c48bedf360164f85a2ae7b15b28d7e4524e75eb1e388ac01cfde5bd4d55de",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              },
+              "role": "application"
+            },
+            "new": {
+              "bodyDigest": "6e77d62262224daee09c918387449102b78757c861d518195de5e8fb591ec3e4",
+              "access": 9,
+              "public": true,
+              "static": true,
+              "synthetic": false,
+              "bridge": false,
+              "origin": {
+                "index": 0,
+                "artifactSha256": "b6772556479d1a7ed00cc4b0cb5357d4ac3b84068bf7f3ab0b2dcef33c7866cb",
+                "entry": "com/badlogic/gdx/math/Intersector.class",
+                "classSha256": "b994f697d93975c51fab5b0b3f8499da274f1a53076d6c0ddb11bc3ccdf699c4",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              },
+              "role": "application"
+            }
+          },
+          "staticClaims": [
+            "claim-6f3cbfc5a274f6bf03dd51a0",
+            "claim-afebf713aac95104fefe6444"
+          ],
+          "bodyHits": {},
+          "checks": [
+            {
+              "claim": "claim-afebf713aac95104fefe6444",
+              "observation": [
+                "return"
+              ],
+              "tie": "witnessed operation with validated readback",
+              "status": "established",
+              "inputs": 2,
+              "classSha256": {
+                "old": "4f6c48bedf360164f85a2ae7b15b28d7e4524e75eb1e388ac01cfde5bd4d55de",
+                "new": "b994f697d93975c51fab5b0b3f8499da274f1a53076d6c0ddb11bc3ccdf699c4"
+              },
+              "receipt": {
+                "path": "receipts/2c60aed09a1904721f53e0511d169998e054d0dcc249f69a5d646a8d14ebfe65.json",
+                "sha256": "567c1009c104b62f6b59b5bcf791786033a146da8663076f0fb6f89b6975f194"
+              }
+            },
+            {
+              "claim": "claim-6f3cbfc5a274f6bf03dd51a0",
+              "observation": [
+                "bounds agree"
+              ],
+              "tie": "witnessed operation with validated readback",
+              "status": "refuted",
+              "inputs": 2,
+              "classSha256": {
+                "old": "4f6c48bedf360164f85a2ae7b15b28d7e4524e75eb1e388ac01cfde5bd4d55de",
+                "new": "b994f697d93975c51fab5b0b3f8499da274f1a53076d6c0ddb11bc3ccdf699c4"
+              },
+              "receipt": {
+                "path": "receipts/2c60aed09a1904721f53e0511d169998e054d0dcc249f69a5d646a8d14ebfe65.json",
+                "sha256": "567c1009c104b62f6b59b5bcf791786033a146da8663076f0fb6f89b6975f194"
+              }
+            }
+          ],
+          "remaining": "other observations, inputs and histories outside these checks"
+        }
+      ],
+      "localized": 1,
+      "unexamined": 0,
+      "onlyStaticOrExecuted": 0,
+      "noEvidence": 0,
+      "changedClasses": [
+        "com/badlogic/gdx/math/Intersector"
+      ],
+      "uncertainClasses": [],
+      "changedResources": [],
+      "providerMoves": [],
+      "otherPhysicalChanges": [],
+      "unknown": {
+        "unknownEdges": "Static chains describe symbolic calls. Virtual dispatch, initialization, reflection, factory state and resource lookups require an original caller."
+      },
+      "limitations": [
+        "only the registered public owner was localized"
+      ]
+    }
+  }
+}

@@ -43,7 +43,7 @@ def prepared(case, work):
             if side=="new":
                 subprocess.run(["patch","--batch","-p1","-i",folder/case["patch"]], cwd=src, check=True, stdout=subprocess.PIPE)
             files=[path]
-        subprocess.run([jdk/"bin/javac","-proc:none","-J-Xmx192m","-d",classes,*files],check=True,timeout=30)
+        subprocess.run([jdk/"bin/javac","-proc:none","-J-Xmx192m","-J-XX:-UsePerfData","-d",classes,*files],check=True,timeout=30)
         paths[side]=[classes]
     return jdk,paths
 
@@ -64,6 +64,15 @@ def run(case, output, work):
     launches = {s:{"production":{"jdk":record["basis"]["jdks"][s],"classpath":[{"sha256":v} for v in hashes[s]],
                                  "clientIndex":0}} for s in graph}
     inv=entry_discovery.discover(views,declared=[entry])
+    # Temporary build locations have no meaning after the process exits. Keep provider position and content identity.
+    for raw in inv["changedDefinitions"]:
+        for side in ("old","new"):
+            for origin in raw[side]:
+                origin.pop("provider",None)
+    for candidate in inv["candidates"]:
+        for side in candidate.get("sides",{}).values():
+            for origin in side.get("candidateOrigins",[]):
+                origin.pop("provider",None)
     inv["scopeLimit"]="only the registered public owner was localized"
     plan={"schema":"java-change-plan/v1","change":case["title"],"executionState":"complete","launches":launches,
           "inventory":inv,"claims":[]}
@@ -72,11 +81,22 @@ def run(case, output, work):
                 "classification":sorted({w["classification"] for w in r["witnesses"]}), "witness":next(iter(r["witnesses"]),None)}
                for r in scores]
     if "control" in paths:
-        control=experiment.capture({"old":paths["old"],"new":paths["control"]},jdks,entry,case["domain"])
+        control=experiment.capture({"old":paths["old"],"new":paths["control"]},jdks,entry,case["domain"],control_registration=record["registration"])
         checks=experiment.assess(control["columns"],control["measurements"],case["projections"],control["identity"])
         change_evidence.write_json(output/"control.json",control)
         if any(c["status"]!="established" for c in checks):
             raise ValueError("clean implementation raised a false finding")
+    if case.get("corroborate"):
+        # Scoring references are opened only after the producer, both JVMs and the control have finished.
+        primary=plan["claims"][0]
+        primary["corroboration"]=[]
+        for task in case["corroborate"]:
+            original=sorted((ROOT/case["folder"]/"receipts"/task).glob("*/result.json"))[-1]
+            receipt=output/"receipts"/(experiment.file_hash(original)+".json")
+            shutil.copyfile(original,receipt)
+            proof=json.loads(receipt.read_bytes())
+            primary["corroboration"].append({"name":task,"sourceClaim":proof["claim"]["id"],
+                 "receipt":{"path":str(receipt.relative_to(output)),"sha256":experiment.file_hash(receipt)}})
     plan["preservation"]=preservation_review.project(plan,output)
     change_evidence.write_json(output/"plan.json",plan)
     (output/"plan.preservation.md").write_text(preservation_review.render(plan["preservation"])+"\n")

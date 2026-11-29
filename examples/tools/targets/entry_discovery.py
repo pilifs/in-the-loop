@@ -1,7 +1,8 @@
 """Index the physical artifacts once, then rank exact public callers in each ordered JVM view."""
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import hashlib
+from pathlib import Path
 import struct
 import sys
 import zipfile
@@ -151,6 +152,7 @@ class View:
     resources: dict
     hashes: list
     files: list
+    unreadable: dict = field(default_factory=dict)
 
     def origins(self, owner, member=None):
         winner = self.winners.get(owner)
@@ -179,10 +181,20 @@ def changes(old, new):
         old_defs = [(i, d.entry, d.sha) for i, d in old.physical.get(owner, ())]
         new_defs = [(i, d.entry, d.sha) for i, d in new.physical.get(owner, ())]
         # The same multi-release JAR can select different bytes on two JDKs.
-        if old_defs == new_defs and (before[1].sha if before else None) == (after[1].sha if after else None):
+        provider_moved = bool(before and after and (before[0] != after[0] or
+                                   Path(old.files[before[0]]).name != Path(new.files[after[0]]).name and before[1].sha == after[1].sha))
+        if old_defs == new_defs and not provider_moved and (before[1].sha if before else None) == (after[1].sha if after else None):
             continue
-        old_methods = fingerprints(before[1]) if before else {}
-        new_methods = fingerprints(after[1]) if after else {}
+        try:
+            old_methods = fingerprints(before[1]) if before else {}
+            new_methods = fingerprints(after[1]) if after else {}
+        except (ValueError, IndexError, KeyError, struct.error, UnicodeError) as error:
+            class_only.append(owner)
+            old.unreadable[owner] = new.unreadable[owner] = str(error)
+            rows.append({"owner":owner,"old":old.origins(owner),"new":new.origins(owner),"selectors":[],
+                         "otherPhysicalChanges":[],"providerMoved":provider_moved,"localizationBlocker":str(error),
+                         "effectiveBytesChanged":(before[1].sha if before else None)!=(after[1].sha if after else None)})
+            continue
         differences = []
         for name, desc in sorted(old_methods.keys() | new_methods.keys()):
             a, b = old_methods.get((name, desc)), new_methods.get((name, desc))
@@ -216,16 +228,37 @@ def changes(old, new):
             physical_changes.append({"index": slot[0], "physicalEntry": slot[1], "selectors": selectors})
         rows.append({"owner": owner, "old": old.origins(owner), "new": new.origins(owner), "selectors": differences,
                      "otherPhysicalChanges": physical_changes,
-                     "providerMoved": bool(before and after and before[0] != after[0]),
+                     "providerMoved": provider_moved,
                      "effectiveBytesChanged": (before[1].sha if before else None) != (after[1].sha if after else None)})
     return rows, targets, class_only
+
+
+def interface_routes(view, member):
+    """Accessible interface declarations that dispatch to this member, including a javac bridge."""
+    owner, name, descriptor = member
+    if name.startswith("<"):
+        return []
+    definition = view.winners[owner][1]
+    methods = definition.methods()
+    routes = []
+    for interface in runtime_jar.interfaces(definition.data):
+        winner = view.winners.get(interface)
+        if not winner or not runtime_jar.class_flags(winner[1].data) & 1:
+            continue
+        for signature, (flags, _) in winner[1].methods().items():
+            implementation = methods.get(signature)
+            if signature[0] != name or not flags & 1 or not implementation or not implementation[0] & 1:
+                continue
+            if signature == (name, descriptor) or (implementation[0] & 0x40 and implementation[1] == (member,)):
+                routes.append(entry_name((interface, *signature)))
+    return sorted(routes)
 
 
 def callers(view, targets):
     # Examine only classes whose constant pool can name a reachable owner. The exact opcode, owner and descriptor
     # must then match. This avoids building a graph of all unrelated methods on a large deployment.
     routes = {}
-    frontier = {m: (m,) for m in targets if m[0] in view.winners and m[1:] in view.winners[m[0]][1].methods()}
+    frontier = {m: (m,) for m in targets if m[0] in view.winners and m[0] not in view.unreadable and m[1:] in view.winners[m[0]][1].methods()}
     seen = set(frontier)
     reverse = defaultdict(set)
     scanned = set()
@@ -233,10 +266,15 @@ def callers(view, targets):
         owners = {m[0] for m in frontier}
         encoded = [o.encode() for o in owners]
         for owner, (_, definition) in view.winners.items():
-            if owner in scanned or not (owner in owners or any(name in definition.data for name in encoded)):
+            if owner in scanned or owner in view.unreadable or not (owner in owners or any(name in definition.data for name in encoded)):
                 continue
             scanned.add(owner)
-            for (name, desc), (_, calls) in definition.methods().items():
+            try:
+                methods = definition.methods()
+            except (ValueError, IndexError, KeyError, struct.error, UnicodeError) as error:
+                view.unreadable[owner] = str(error)
+                continue
+            for (name, desc), (_, calls) in methods.items():
                 member = selector(owner, name, desc)
                 for callee in calls:
                     reverse[callee].add(member)
@@ -244,7 +282,8 @@ def callers(view, targets):
         for member, chain in sorted(frontier.items()):
             definition = view.winners[member[0]][1]
             flags = definition.methods()[member[1:]][0]
-            if flags & 1 and member[1] != "<clinit>" and runtime_jar.class_flags(definition.data) & 1:
+            if flags & 1 and member[1] != "<clinit>" and (
+                    runtime_jar.class_flags(definition.data) & 1 or interface_routes(view, member)):
                 routes[member] = (chain, flags)
             for caller in sorted(reverse[member] - seen):
                 next_frontier.setdefault(caller, (caller, *chain))
@@ -260,7 +299,7 @@ def construction(view, owner):
     result = ")L" + owner + ";"
     factories = []
     for name, (_, candidate) in view.winners.items():
-        if result.encode() not in candidate.data or not runtime_jar.class_flags(candidate.data) & 1:
+        if name in view.unreadable or result.encode() not in candidate.data or not runtime_jar.class_flags(candidate.data) & 1:
             continue
         for (method, descriptor), (flags, _) in candidate.methods().items():
             if flags & 9 == 9 and descriptor.endswith(result):
@@ -284,6 +323,8 @@ def discover(views, declared=(), changed=(), limit=64):
             candidate = ranking.setdefault(name, {"entry": name, "sides": {}, "independentlyDiscovered": True})
             candidate["sides"][side] = {"chain": list(map(entry_name, chain)), "access": access,
                                         "candidateOrigins": view.origins(member[0])}
+            if not runtime_jar.class_flags(view.winners[member[0]][1].data) & 1:
+                candidate["sides"][side]["publicInterfaceRoutes"] = interface_routes(view, member)
     ordered = sorted(ranking.values(), key=lambda r: (min(len(s["chain"]) for s in r["sides"].values()),
                                                         -len(r["sides"]), r["entry"]))
     for rank, row in enumerate(ordered, 1):
@@ -312,6 +353,6 @@ def discover(views, declared=(), changed=(), limit=64):
             "changedClasses": [r["owner"] for r in rows if r["effectiveBytesChanged"]], "classLevelCandidates": class_only,
             "changedResources": sorted(k for k in old.resources.keys() | new.resources.keys() if old.resources.get(k) != new.resources.get(k)),
             "candidates": retained, "candidateCount": len(ordered), "displayLimit": limit, "truncated": len(ordered) > limit,
-            "classesExaminedForCalls": scanned, "discoveryMisses": missing,
+            "classesExaminedForCalls": scanned, "unreadable": {s:v.unreadable for s,v in views.items() if v.unreadable}, "discoveryMisses": missing,
             "intentQuestion": question,
             "unknownEdges": "Static chains describe symbolic calls. Virtual dispatch, initialization, reflection, factory state and resource lookups require an original caller."}

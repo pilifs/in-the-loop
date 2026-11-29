@@ -79,6 +79,10 @@ def claim_record(node, profile, pair, state, root, measurement):
     evidence = read_receipt(root, receipt)
     if receipt and root and evidence is None:
         status, blocker = "blocked", "restore the original receipt with its recorded SHA-256"
+    elif node.get("vacuous") is True:
+        status, blocker = "open", "the registered preservation domain is vacuous"
+    elif evidence and evidence.get("entry") and evidence["entry"] != node.get("entry"):
+        status, blocker = "blocked", "the receipt belongs to another public entry"
     elif measurement and root and not measurement.get("verified"):
         status, blocker = "blocked", "restore the original workflow measurement with its recorded SHA-256"
     elif status == "open":
@@ -98,6 +102,17 @@ def claim_record(node, profile, pair, state, root, measurement):
               "evidence": receipt or measurement or node.get("attempt") or node.get("source"),
               "witness": witness if status == "refuted" else None, "firstBlocker": blocker,
               "observations": children}
+    extras = []
+    for reference in node.get("corroboration", []):
+        original = read_receipt(root,reference["receipt"])
+        if original:
+            conclusion = original.get("conclusion",{})
+            frozen = original.get("claim",{})
+            if (conclusion.get("status")=="established" and conclusion.get("vacuous") is False and
+                    frozen.get("id")==reference["sourceClaim"] and frozen.get("statement",{}).get("gaps")=="strict"):
+                extras.append({**reference,"quantifier":"bounded proof on its recorded original deployment"})
+    if extras:
+        record["corroboration"] = extras
     if not record["evidence"] and status == "refuted":
         record["evidence"] = {"executionKey": node.get("executionKey"), "source": node.get("source")}
     return record, evidence
@@ -118,7 +133,7 @@ def public_entries(plan, inventory, claims):
 
 def method_inventory(plan, inventory, pair, claims, ties, hits):
     definitions = inventory.get("changedDefinitions")
-    unknown = {k: inventory[k] for k in ("unknownEdges", "truncated", "discoveryMisses") if inventory.get(k)}
+    unknown = {k: inventory[k] for k in ("unknownEdges", "truncated", "discoveryMisses","unreadable") if inventory.get(k)}
     launches = production(plan)
     partial = [inventory["scopeLimit"]] if inventory.get("scopeLimit") else []
     for side, launch in launches.items():
@@ -126,19 +141,29 @@ def method_inventory(plan, inventory, pair, claims, ties, hits):
             partial.append(f"{side} has an unresolved deployment layout")
     if not all(launches.values()):
         partial.append("the saved record lacks the full ordered deployment identities")
-    if inventory.get("coverage", {}).get("unreadable"):
+    if inventory.get("unreadable") or inventory.get("coverage", {}).get("unreadable"):
         partial.append("some deployment inputs were unreadable")
     rows = {}
     candidates = {r["entry"]: r for r in inventory.get("candidates", [])}
     static = defaultdict(set)
     for c in claims:
-        if c["profile"] in ("old binary on new runtime",) or c["cohort"] == "control" and c["profile"].endswith("provider first"):
+        if c["profile"] == "old binary on new runtime" or (c["cohort"] == "control" and c["profile"].endswith("provider first")):
             continue
         for side in candidates.get(c["entry"], {}).get("sides", {}).values():
             for target in side.get("chain", []) + side.get("changedBoundaryCalls", []):
                 static[target].add(c["id"])
         if c["entry"]:
             static[c["entry"]].add(c["id"])
+    by_name = {c["name"]:c["id"] for c in claims if c.get("name") and c["profile"]=="supplied deployments"}
+    for invalidated in plan.get("impact",{}).get("claims",[]):
+        if invalidated.get("status")!="invalidated" or invalidated["id"] not in by_name:
+            continue
+        for difference in invalidated.get("changes",[]):
+            kind, _, target = difference["part"].partition(" ")
+            if kind=="method" and "(" in target:
+                declared, descriptor = target.split("(",1)
+                owner, _, method = declared.rpartition(".")
+                static[owner.replace("/",".")+"#"+method+"("+descriptor].add(by_name[invalidated["id"]])
     physical, moved = [], []
     for definition in definitions or []:
         owner = definition["owner"]
@@ -157,9 +182,11 @@ def method_inventory(plan, inventory, pair, claims, ties, hits):
                 client = launches[side].get("clientIndex")
                 sides[side] = {**fp, "origin": origin, "role": ("unknown" if client is None or not origin else
                                "application" if client == origin["index"] else "dependency")}
+            checked = [c for c in ties.get(entry, []) if not c.get("classSha256") or all(
+                v.get("origin") and c["classSha256"].get(s) == v["origin"]["classSha256"] for s,v in sides.items())]
             rows[identity] = {"id": identity, "entry": entry, "owner": owner, "change": member["change"],
                               "sides": sides, "staticClaims": sorted(static[entry]), "bodyHits": hits.get(entry, {}),
-                              "checks": ties.get(entry, []), "remaining": "other observations, inputs and histories outside these checks"}
+                              "checks": checked, "remaining": "other observations, inputs and histories outside these checks"}
     residual = [r for r in rows.values() if not r["checks"]]
     with_links = sum(bool(r["staticClaims"] or r["bodyHits"]) for r in residual)
     return {"status": "unavailable" if definitions is None else "partial" if partial or inventory.get("classLevelCandidates") else "complete",
@@ -174,18 +201,32 @@ def method_inventory(plan, inventory, pair, claims, ties, hits):
 
 def receipt_links(plan, node, claim, evidence, hits, ties):
     if evidence and evidence.get("schema") == "preservation-experiment/v1" and node.get("preservationSpecification"):
-        from targets import preservation_experiment
+        from targets import preservation_experiment, preservation_scope
         basis = evidence["basis"]
+        reason = None
         if (evidence["identity"] != digest(basis) or basis["entry"] != claim["entry"] or
-                evidence["sha256"] != digest(evidence["measurements"]) or
+                evidence["columns"] != basis["columns"] or evidence["sha256"] != digest(evidence["measurements"]) or
                 node.get("executionKey") != evidence["identity"]):
-            return
+            reason = "the receipt identity or observation schema differs from the requested measurement"
         for side, launch in production(plan).items():
-            if [r["sha256"] for r in launch.get("classpath", [])] != basis["providers"][side] or launch.get("jdk") != basis["jdks"][side]:
-                return
-        score, = preservation_experiment.assess(evidence["columns"], evidence["measurements"],
-                                                [node["preservationSpecification"]], evidence["identity"])
-        if score["id"] == claim["claimKey"] and score["status"] == claim["status"]:
+            if ([r["sha256"] for r in launch.get("classpath", [])] != basis["providers"][side] or
+                    launch.get("jdk") != basis["jdks"][side]):
+                reason = "the receipt names another effective deployment"
+        spec = node["preservationSpecification"]
+        if reason is None:
+            try:
+                score, = preservation_experiment.assess(evidence["columns"], evidence["measurements"], [spec], evidence["identity"])
+                actual = preservation_experiment.statement(evidence,spec)
+                decision = preservation_scope.qualify(node.get("preservationContract",actual),actual,score["status"],
+                    evidence=node["receipt"],vacuity="non-vacuous" if score["inputs"] else "vacuous",
+                    witness=next(iter(score["witnesses"]),None))
+                if score["id"] != claim["claimKey"] or decision["status"] != claim["status"] or decision["firstBlocker"]:
+                    reason = decision["firstBlocker"] or "the statement or score differs from the retained original observations"
+            except (ValueError, KeyError, TypeError) as error:
+                reason = str(error)
+        if reason is not None:
+            claim.update(status="blocked",firstBlocker=reason,witness=None)
+        elif claim["status"] in DECIDED:
             ties.setdefault(basis["entry"], []).append({"claim":claim["id"],"observation":score["fields"],
                 "tie":"witnessed operation with validated readback","status":score["status"],"inputs":score["inputs"],
                 "classSha256":{s:evidence["measurements"][s]["classSha256"] for s in SIDES}, "receipt":node["receipt"]})
@@ -226,6 +267,19 @@ def receipt_links(plan, node, claim, evidence, hits, ties):
 
 
 def project(plan, root=None):
+    if plan.get("schema") == "prove-plan/v1":
+        staged = []
+        for example in plan["examples"]:
+            for r in example.get("preservationObligations", []):
+                staged.append({"id":example["id"]+"/"+r["id"], "claimKey":digest([example["id"],r]),
+                    "entry":r["entry"],"statement":r["observation"],"domain":{"inputs":r["domain"],"history":r.get("history"),
+                    "revisions":r["revisions"]},"assumptions":r.get("assumptions"),"intent":r.get("allowedDifference"),
+                    "rule":r["comparison"],"intentSource":r["source"],"status":"open","firstOpenDependency":
+                    r.get("firstBlocker") or "original caller executions",
+                    "cohort":"registered" if r["source"]["kind"]=="selected claim" else "additional"})
+        result = project({"schema":"java-change-plan/v1","change":plan.get("request"),"claims":staged,"executionState":"planned"})
+        result["historicalBoundaries"] = {e["id"]:e["boundary"] for e in plan["examples"] if e.get("boundary")}
+        return result
     inventory = plan.get("inventory", {})
     if plan.get("schema") not in ("java-change-plan/v1", "wire-change-evaluation/v1") and "changedDefinitions" not in inventory:
         raise ValueError("unrecognized preservation input")
@@ -235,7 +289,7 @@ def project(plan, root=None):
         measurement = {"sha256": plan["measurementSha256"]}
         if root:
             # Historical plans name the digest alone. Find the sibling receipt by its bytes.
-            for p in sorted(root.glob("*.json")):
+            for p in sorted(root.glob("*-cost.json")):
                 if hashlib.sha256(p.read_bytes()).hexdigest() == measurement["sha256"]:
                     measurement.update(path=p.name, verified=True)
                     break
@@ -245,6 +299,21 @@ def project(plan, root=None):
         claims.append(claim)
         if profile == "supplied deployments":
             receipt_links(plan, node, claim, evidence, hits, ties)
+    for ref in plan.get("preservationProofs", []):
+        from targets import preservation_routes
+        checked = preservation_routes.bound_result(plan, ref, root)
+        source = checked.get("claim", {})
+        entry = checked.get("entry", ref.get("path"))
+        row = {"id":key("proof",pair,ref), "name":source.get("property") or entry,"entry":entry,"pair":pair,
+               "profile":"direct checker target", "cohort":"additional","source":{"kind":"selected claim","record":ref},
+               "domain":checked.get("actual",{}).get("statement",{}).get("domain"),"observation":source.get("observations"),
+               "comparison":checked.get("request"),"allowedDifference":source.get("allowedChange"),
+               "status":checked["status"],"evidence":ref,"firstBlocker":checked.get("firstBlocker"),
+               "witness":None,"observations":[],"proof":checked.get("actual")}
+        claims.append(row)
+        if checked["status"] in DECIDED:
+            ties.setdefault(entry,[]).append({"claim":row["id"],"status":row["status"],"observation":row["observation"],
+                                               "tie":"direct checker target","receipt":ref})
     hits = {entry: {s: sorted(ids) for s, ids in sides.items()} for entry, sides in hits.items()}
     entries = public_entries(plan, inventory, claims)
     obligations = []
@@ -255,6 +324,13 @@ def project(plan, root=None):
                             "pair": pair, "entry": item["entry"], "observation": item["observation"],
                             "declaration": item["change"], "status": "open", "domain": None, "evidence": None,
                             "firstBlocker": item.get("needs") or record.get("reason"), "comparison": "compare public behavior"})
+    by_entry = defaultdict(list)
+    for obligation in obligations:
+        by_entry[obligation["entry"]].append(obligation["id"])
+    for public in entries:
+        public["openFrameworkObligations"] = by_entry[public["entry"]]
+        public["status"] = ("not selected" if not public["selected"] else "open" if public["openFrameworkObligations"] else
+                            "in scope")
     for row in entries:
         row["id"] = key("entry", pair, row["entry"])
     return {"schema": "preservation-review/v1", "change": plan.get("change"), "pair": pair,
@@ -299,12 +375,15 @@ def render(review, *, details=True, source=None):
     first = next((c for c in claims if c["cohort"] == "registered" and c["status"] == "established"), None)
     if first:
         lines.append(f"- Established {link(first['name'], first['id'])}. {first['observation'] or ''}")
+        if first.get("corroboration"):
+            lines.append(f"- Strict bounded proofs {link(str(len(first['corroboration']))+' established',first['id'])} on their recorded deployments.")
     for c in claims:
         if c["status"] == "refuted" and c["cohort"] != "control":
             w = c["witness"]
             detail = (f" Input {display(w.get('arguments'))} gave {display(w.get('old'))} on the parent and "
                       f"{display(w.get('new'))} on the landing runtime.") if w else ""
-            lines.append(f"- Refuted {link(c['name'], c['id'])}.{detail}")
+            classification = w.get("classification") if w else None
+            lines.append(f"- Refuted {link(c['name'], c['id'])}.{detail}" + (f" Classification: {classification}." if classification else ""))
     if obligations:
         lines.append(f"- Framework declarations {link(groups(obligations,'declaration'), 'framework')}. "
                      f"Behavioral obligations {link(groups(obligations,'status'), 'framework')}.")
@@ -322,20 +401,57 @@ def render(review, *, details=True, source=None):
                      f"{len(inv['changedResources'] or [])} changed resources, {review['rankedEntries']} ranked entries.")
     first_open = next((r for r in obligations if r["firstBlocker"]), None)
     missing = next((e for e in entries if not e["selected"]), None)
+    if entries and obligations:
+        affected = sum(bool(e["openFrameworkObligations"]) for e in entries)
+        lines.append(f"- {link(str(affected)+' public entries', 'entries')} have open framework observations across "
+                     f"{link(str(len(obligations))+' obligations', 'framework')}.")
     if first_open:
         lines.append(f"- First missing observation {link(first_open['entry']+' '+first_open['observation'],first_open['id'])}. {first_open['firstBlocker']}.")
+        lines.append("  A caller can observe this independently of startup. Start with one admitted request and compare this field on both deployments.")
     elif missing:
         lines.append(f"- First missing public check {link(missing['entry'], missing['id'])}. {missing['reason']}.")
+    nominations = review.get("candidates") or {}
+    if nominations:
+        selected = [r for r in nominations["candidates"] if r["selected"]]
+        deferred = len(nominations["candidates"]) - len(selected)
+        lines.append(f"- Additional observations {link(str(len(selected))+' selected', 'candidates')} and {deferred} deferred. "
+                     f"The default allowance is {nominations['budget']}.")
     if not details:
         return "\n".join(lines)
     for title, anchor, rows in (("Claims and observations", "claims", claims), ("Public entries", "entries", entries),
-                                ("Framework obligations", "framework", obligations), ("Changed bytecode", "bytecode", inv["methods"])):
+                                ("Framework obligations", "framework", obligations), ("Changed bytecode", "bytecode", inv["methods"]),
+                                ("Additional candidates", "candidates", nominations.get("candidates", []))):
         lines += ["", f'<a id="{anchor}"></a>', f"### {title}", ""]
         for row in rows:
-            label = row.get("name") or row.get("entry")
-            lines += [f'<a id="{row["id"]}"></a>', f"**{label}**", "", "```json",
-                      json.dumps(row, ensure_ascii=False, indent=2), "```", ""]
+            label = row.get("name") or row.get("entry") or row.get("observation")
+            lines.append(f'<a id="{row["id"]}"></a>')
+            if anchor == "bytecode":
+                origins = ", ".join(f"{side} {details['role']} `{(details.get('origin') or {}).get('classSha256','unknown')[:12]}`"
+                                    for side,details in row["sides"].items())
+                checks = ", ".join(f"{display(c['observation'])} ({c['status']})" for c in row["checks"])
+                lines.append(f"- `{label}` ({row['change']}). {origins}. {len(row['staticClaims'])} static links. "
+                             f"Body hits on {', '.join(row['bodyHits']) or 'neither side'}. "
+                             f"Checked observations: {checks or 'none'}. Remaining: {row['remaining']}.")
+            elif anchor == "entries":
+                lines.append(f"- `{label}` · {'in scope' if row['selected'] else 'outside scope'}. {row['reason'] or ''}.")
+            elif anchor == "framework":
+                lines.append(f"- `{label}` · {row['observation']}. Declaration {row['declaration']}. "
+                             f"Behavior {row['status']}. {row['firstBlocker']}.")
+            elif anchor == "candidates":
+                lines.append(f"- `{row['method']}` · {label}. {row['reason']}. {row['oracle']}.")
+            else:
+                lines.extend([f"**{label}** · {row['profile']} · {row['status']}", "",
+                              f"Observation: {display(row['observation'])}.",
+                              f"Intent and source: {display(row['allowedDifference'])}, {display(row['source'])}.",
+                              f"Domain: {display(row['domain'])}. Assumptions: {display(row.get('assumptions'))}."])
+                if row["firstBlocker"] is not None:
+                    lines.append(f"First missing evidence: {display(row['firstBlocker'])}.")
+                if row["witness"]:
+                    lines.append(f"Witness: {display(row['witness'])}.")
+            lines.append("")
             evidence = row.get("evidence")
+            for corroboration in row.get("corroboration",[]):
+                lines.append(f"[{corroboration['name']}](<{corroboration['receipt']['path']}>), {corroboration['quantifier']}.")
             if isinstance(evidence, dict) and evidence.get("path"):
                 lines += [f"[Original evidence](<{evidence['path']}>).", ""]
     return "\n".join(lines)

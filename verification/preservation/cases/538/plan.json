@@ -1,0 +1,2209 @@
+{
+  "schema": "java-change-plan/v1",
+  "change": "throwing map update",
+  "executionState": "complete",
+  "launches": {
+    "old": {
+      "production": {
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "17.0.21",
+            "JAVA_RUNTIME_VERSION": "17.0.21+9",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+        },
+        "classpath": [
+          {
+            "sha256": "ea5a1e16144970d59cee5b33a3b5fc5ab54277adc00f75cf72b09994799603b2"
+          },
+          {
+            "sha256": "dd4cefe8785ea90dcf940a3f11c7c8f3897e9ffc9309108e42c1740c2cb9e76c"
+          }
+        ],
+        "clientIndex": 0
+      }
+    },
+    "new": {
+      "production": {
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "17.0.21",
+            "JAVA_RUNTIME_VERSION": "17.0.21+9",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+        },
+        "classpath": [
+          {
+            "sha256": "4aebb375c077649e7b7074a88a534cc38d6532666bf419be8f88694500493e82"
+          },
+          {
+            "sha256": "dd4cefe8785ea90dcf940a3f11c7c8f3897e9ffc9309108e42c1740c2cb9e76c"
+          }
+        ],
+        "clientIndex": 0
+      }
+    }
+  },
+  "inventory": {
+    "method": "Exact changed bytecode declarations and reverse invocation references on the effective owners",
+    "inputMode": "binary-only",
+    "changedDefinitions": [
+      {
+        "owner": "org/eclipse/collections/impl/map/mutable/UnifiedMap",
+        "old": [
+          {
+            "index": 0,
+            "artifactSha256": "ea5a1e16144970d59cee5b33a3b5fc5ab54277adc00f75cf72b09994799603b2",
+            "entry": "org/eclipse/collections/impl/map/mutable/UnifiedMap.class",
+            "classSha256": "be4f544b5fab975d5b9aae9de966d59d7f412fb4b5123a240e4ad239387691c4",
+            "release": null,
+            "selected": true,
+            "reason": "effective class in the first provider"
+          }
+        ],
+        "new": [
+          {
+            "index": 0,
+            "artifactSha256": "4aebb375c077649e7b7074a88a534cc38d6532666bf419be8f88694500493e82",
+            "entry": "org/eclipse/collections/impl/map/mutable/UnifiedMap.class",
+            "classSha256": "28a5adfd8971e9cbaa8b7eee19a3bf771ef5a82cfa65168f85b5f6f5e6af7e50",
+            "release": null,
+            "selected": true,
+            "reason": "effective class in the first provider"
+          }
+        ],
+        "selectors": [
+          {
+            "entry": "org.eclipse.collections.impl.map.mutable.UnifiedMap#chainedUpdateValue(Ljava/lang/Object;ILorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;",
+            "change": "changed",
+            "sides": {
+              "old": {
+                "bodyDigest": "a49e9b18893a5a60c006183b5145c7f1a3429c55db9ee9035bd30d67500699e1",
+                "access": 2,
+                "public": false,
+                "static": false,
+                "synthetic": false,
+                "bridge": false
+              },
+              "new": {
+                "bodyDigest": "15de5c564c0762da74bc96992aac0455f6614f0555ea1555a4d1289d75690e46",
+                "access": 2,
+                "public": false,
+                "static": false,
+                "synthetic": false,
+                "bridge": false
+              }
+            }
+          },
+          {
+            "entry": "org.eclipse.collections.impl.map.mutable.UnifiedMap#chainedUpdateValueWith(Ljava/lang/Object;ILorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;",
+            "change": "changed",
+            "sides": {
+              "old": {
+                "bodyDigest": "0034941cd96e180e5fd8f53f753c63c74fde57dd442965e7028e09206b71dfe5",
+                "access": 2,
+                "public": false,
+                "static": false,
+                "synthetic": false,
+                "bridge": false
+              },
+              "new": {
+                "bodyDigest": "2f3486b2f2df438dc4eff3fa4f101af2c06847920ad3d6121826042dc87384c5",
+                "access": 2,
+                "public": false,
+                "static": false,
+                "synthetic": false,
+                "bridge": false
+              }
+            }
+          },
+          {
+            "entry": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;",
+            "change": "changed",
+            "sides": {
+              "old": {
+                "bodyDigest": "fc3c1677a0481420727b1ec321a51a066e4ac63dbf0c8b160c08a0692f7316ab",
+                "access": 1,
+                "public": true,
+                "static": false,
+                "synthetic": false,
+                "bridge": false
+              },
+              "new": {
+                "bodyDigest": "47621ea82d5689d7bb2694a0d0e8a00a6bc989c4824bd700675a3f2c01dec7c3",
+                "access": 1,
+                "public": true,
+                "static": false,
+                "synthetic": false,
+                "bridge": false
+              }
+            }
+          },
+          {
+            "entry": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValueWith(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;",
+            "change": "changed",
+            "sides": {
+              "old": {
+                "bodyDigest": "ef4ed534e82955223568cc527fe99342c1342f2561f681495e620114aa9f9481",
+                "access": 1,
+                "public": true,
+                "static": false,
+                "synthetic": false,
+                "bridge": false
+              },
+              "new": {
+                "bodyDigest": "eb3f27f1cd956db69c94d409d3b2b4e5006696faf21b3a37e59ddc39159d3777",
+                "access": 1,
+                "public": true,
+                "static": false,
+                "synthetic": false,
+                "bridge": false
+              }
+            }
+          }
+        ],
+        "otherPhysicalChanges": [],
+        "providerMoved": false,
+        "effectiveBytesChanged": true
+      }
+    ],
+    "changedClasses": [
+      "org/eclipse/collections/impl/map/mutable/UnifiedMap"
+    ],
+    "classLevelCandidates": [
+      "org/eclipse/collections/impl/map/mutable/UnifiedMap"
+    ],
+    "changedResources": [],
+    "candidates": [
+      {
+        "entry": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;",
+        "sides": {
+          "old": {
+            "chain": [
+              "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;"
+            ],
+            "access": 1,
+            "candidateOrigins": [
+              {
+                "index": 0,
+                "artifactSha256": "ea5a1e16144970d59cee5b33a3b5fc5ab54277adc00f75cf72b09994799603b2",
+                "entry": "org/eclipse/collections/impl/map/mutable/UnifiedMap.class",
+                "classSha256": "be4f544b5fab975d5b9aae9de966d59d7f412fb4b5123a240e4ad239387691c4",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              }
+            ],
+            "construction": {
+              "publicConstructors": [
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#<init>()V",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#<init>(I)V",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#<init>(IF)V",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#<init>(Ljava/util/Map;)V",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#<init>([Lorg/eclipse/collections/api/tuple/Pair;)V"
+              ],
+              "publicFactories": [
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newMap()Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newMap(I)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newMap(IF)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newMap(Ljava/util/Map;)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newMapWith(Ljava/lang/Iterable;)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newMapWith([Lorg/eclipse/collections/api/tuple/Pair;)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newWithKeysValues(Ljava/lang/Object;Ljava/lang/Object;)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newWithKeysValues(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newWithKeysValues(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newWithKeysValues(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;"
+              ],
+              "evidence": "declared return type; construction and receiver still need a caller"
+            }
+          },
+          "new": {
+            "chain": [
+              "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;"
+            ],
+            "access": 1,
+            "candidateOrigins": [
+              {
+                "index": 0,
+                "artifactSha256": "4aebb375c077649e7b7074a88a534cc38d6532666bf419be8f88694500493e82",
+                "entry": "org/eclipse/collections/impl/map/mutable/UnifiedMap.class",
+                "classSha256": "28a5adfd8971e9cbaa8b7eee19a3bf771ef5a82cfa65168f85b5f6f5e6af7e50",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              }
+            ],
+            "construction": {
+              "publicConstructors": [
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#<init>()V",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#<init>(I)V",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#<init>(IF)V",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#<init>(Ljava/util/Map;)V",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#<init>([Lorg/eclipse/collections/api/tuple/Pair;)V"
+              ],
+              "publicFactories": [
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newMap()Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newMap(I)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newMap(IF)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newMap(Ljava/util/Map;)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newMapWith(Ljava/lang/Iterable;)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newMapWith([Lorg/eclipse/collections/api/tuple/Pair;)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newWithKeysValues(Ljava/lang/Object;Ljava/lang/Object;)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newWithKeysValues(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newWithKeysValues(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newWithKeysValues(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;"
+              ],
+              "evidence": "declared return type; construction and receiver still need a caller"
+            }
+          }
+        },
+        "independentlyDiscovered": true,
+        "rank": 1
+      },
+      {
+        "entry": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValueWith(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;",
+        "sides": {
+          "old": {
+            "chain": [
+              "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValueWith(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;"
+            ],
+            "access": 1,
+            "candidateOrigins": [
+              {
+                "index": 0,
+                "artifactSha256": "ea5a1e16144970d59cee5b33a3b5fc5ab54277adc00f75cf72b09994799603b2",
+                "entry": "org/eclipse/collections/impl/map/mutable/UnifiedMap.class",
+                "classSha256": "be4f544b5fab975d5b9aae9de966d59d7f412fb4b5123a240e4ad239387691c4",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              }
+            ],
+            "construction": {
+              "publicConstructors": [
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#<init>()V",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#<init>(I)V",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#<init>(IF)V",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#<init>(Ljava/util/Map;)V",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#<init>([Lorg/eclipse/collections/api/tuple/Pair;)V"
+              ],
+              "publicFactories": [
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newMap()Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newMap(I)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newMap(IF)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newMap(Ljava/util/Map;)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newMapWith(Ljava/lang/Iterable;)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newMapWith([Lorg/eclipse/collections/api/tuple/Pair;)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newWithKeysValues(Ljava/lang/Object;Ljava/lang/Object;)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newWithKeysValues(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newWithKeysValues(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newWithKeysValues(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;"
+              ],
+              "evidence": "declared return type; construction and receiver still need a caller"
+            }
+          },
+          "new": {
+            "chain": [
+              "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValueWith(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;"
+            ],
+            "access": 1,
+            "candidateOrigins": [
+              {
+                "index": 0,
+                "artifactSha256": "4aebb375c077649e7b7074a88a534cc38d6532666bf419be8f88694500493e82",
+                "entry": "org/eclipse/collections/impl/map/mutable/UnifiedMap.class",
+                "classSha256": "28a5adfd8971e9cbaa8b7eee19a3bf771ef5a82cfa65168f85b5f6f5e6af7e50",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              }
+            ],
+            "construction": {
+              "publicConstructors": [
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#<init>()V",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#<init>(I)V",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#<init>(IF)V",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#<init>(Ljava/util/Map;)V",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#<init>([Lorg/eclipse/collections/api/tuple/Pair;)V"
+              ],
+              "publicFactories": [
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newMap()Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newMap(I)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newMap(IF)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newMap(Ljava/util/Map;)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newMapWith(Ljava/lang/Iterable;)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newMapWith([Lorg/eclipse/collections/api/tuple/Pair;)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newWithKeysValues(Ljava/lang/Object;Ljava/lang/Object;)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newWithKeysValues(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newWithKeysValues(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;",
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#newWithKeysValues(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Lorg/eclipse/collections/impl/map/mutable/UnifiedMap;"
+              ],
+              "evidence": "declared return type; construction and receiver still need a caller"
+            }
+          }
+        },
+        "independentlyDiscovered": true,
+        "rank": 2
+      }
+    ],
+    "candidateCount": 2,
+    "displayLimit": 64,
+    "truncated": false,
+    "classesExaminedForCalls": {
+      "old": 1,
+      "new": 1
+    },
+    "unreadable": {},
+    "discoveryMisses": [],
+    "intentQuestion": null,
+    "unknownEdges": "Static chains describe symbolic calls. Virtual dispatch, initialization, reflection, factory state and resource lookups require an original caller.",
+    "scopeLimit": "only the registered public owner was localized"
+  },
+  "claims": [
+    {
+      "preservationContract": {
+        "subject": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;",
+        "observable": [
+          "failure",
+          "size",
+          "iteration"
+        ],
+        "domain": "56b332d5b2016ffb8a818f42d9f160aa8c717de552ca3a31c74210a4e6ad70c1",
+        "exit": "both observed exits",
+        "depth": {
+          "history": "c8d6472d8db7e95179722b35591ba68aef0b914e655bd5801a812d6109bf97cf"
+        },
+        "identity": "original receiver and caller-owned arguments",
+        "environment": {
+          "jdks": {
+            "old": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            },
+            "new": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            }
+          },
+          "providers": {
+            "old": [
+              "ea5a1e16144970d59cee5b33a3b5fc5ab54277adc00f75cf72b09994799603b2",
+              "dd4cefe8785ea90dcf940a3f11c7c8f3897e9ffc9309108e42c1740c2cb9e76c"
+            ],
+            "new": [
+              "4aebb375c077649e7b7074a88a534cc38d6532666bf419be8f88694500493e82",
+              "dd4cefe8785ea90dcf940a3f11c7c8f3897e9ffc9309108e42c1740c2cb9e76c"
+            ]
+          },
+          "flags": [
+            "-Xmx192m",
+            "-XX:-UsePerfData",
+            "-Duser.timezone=UTC",
+            "-Duser.language=en",
+            "-Duser.country=US"
+          ],
+          "context": null
+        },
+        "allowed": [],
+        "quantifier": "all registered finite inputs",
+        "bounds": {
+          "shape": "throwing map update",
+          "size": 3
+        },
+        "assumptions": [
+          "deterministic sequential operations in a fresh JVM"
+        ],
+        "gaps": "no model substitutions"
+      },
+      "qualification": {
+        "requestId": "1fcbf925ceaee9ed6611145aa9265f4a24b17baa67caeb4d2e4a5526bc0046bb",
+        "returnedId": "1fcbf925ceaee9ed6611145aa9265f4a24b17baa67caeb4d2e4a5526bc0046bb",
+        "actual": {
+          "subject": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;",
+          "observable": [
+            "failure",
+            "size",
+            "iteration"
+          ],
+          "domain": "56b332d5b2016ffb8a818f42d9f160aa8c717de552ca3a31c74210a4e6ad70c1",
+          "exit": "both observed exits",
+          "depth": {
+            "history": "c8d6472d8db7e95179722b35591ba68aef0b914e655bd5801a812d6109bf97cf"
+          },
+          "identity": "original receiver and caller-owned arguments",
+          "environment": {
+            "jdks": {
+              "old": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              },
+              "new": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              }
+            },
+            "providers": {
+              "old": [
+                "ea5a1e16144970d59cee5b33a3b5fc5ab54277adc00f75cf72b09994799603b2",
+                "dd4cefe8785ea90dcf940a3f11c7c8f3897e9ffc9309108e42c1740c2cb9e76c"
+              ],
+              "new": [
+                "4aebb375c077649e7b7074a88a534cc38d6532666bf419be8f88694500493e82",
+                "dd4cefe8785ea90dcf940a3f11c7c8f3897e9ffc9309108e42c1740c2cb9e76c"
+              ]
+            },
+            "flags": [
+              "-Xmx192m",
+              "-XX:-UsePerfData",
+              "-Duser.timezone=UTC",
+              "-Duser.language=en",
+              "-Duser.country=US"
+            ],
+            "context": null
+          },
+          "allowed": [],
+          "quantifier": "all registered finite inputs",
+          "bounds": {
+            "shape": "throwing map update",
+            "size": 3
+          },
+          "assumptions": [
+            "deterministic sequential operations in a fresh JVM"
+          ],
+          "gaps": "no model substitutions"
+        },
+        "evidence": {
+          "path": "receipts/5de0f72a7f9950b4ca5e3095ab7d2d2d3c7a7b23aada39b8db8a0875bc9857c4.json",
+          "sha256": "a0a89962fa39ebe050b6b69657730060212a7a8b1bad5e35a51266eb5907ebef"
+        },
+        "status": "established",
+        "firstBlocker": null,
+        "vacuity": "non-vacuous",
+        "witness": null
+      },
+      "id": "rejection and ordinary map views",
+      "claimKey": "cb4464084f0df639a462c4e8c63cde4af1849b6bdb74ded46a15e7271e34d37f",
+      "executionKey": "cbf3969b24aa441e30319554c022062364dd797197fb2ff5e63c5763126cfee8",
+      "entry": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;",
+      "cohort": "registered",
+      "statement": "failure, size, iteration",
+      "domain": {
+        "shape": "throwing map update",
+        "size": 3
+      },
+      "scope": "fresh receiver and original public JVM entry, finite admitted inputs",
+      "assumptions": [
+        "same serialized input history and isolated single-threaded JVM environment"
+      ],
+      "intent": "equal",
+      "intentSource": {
+        "kind": "selected claim",
+        "record": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b"
+      },
+      "rule": "all registered finite inputs",
+      "status": "established",
+      "firstOpenDependency": null,
+      "receipt": {
+        "path": "receipts/5de0f72a7f9950b4ca5e3095ab7d2d2d3c7a7b23aada39b8db8a0875bc9857c4.json",
+        "sha256": "a0a89962fa39ebe050b6b69657730060212a7a8b1bad5e35a51266eb5907ebef"
+      },
+      "preservationSpecification": {
+        "name": "rejection and ordinary map views",
+        "fields": [
+          "failure",
+          "size",
+          "iteration"
+        ],
+        "cohort": "registered"
+      },
+      "children": [],
+      "covered": 3,
+      "differences": 0
+    },
+    {
+      "preservationContract": {
+        "subject": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;",
+        "observable": [
+          "contains key",
+          "retry"
+        ],
+        "domain": "56b332d5b2016ffb8a818f42d9f160aa8c717de552ca3a31c74210a4e6ad70c1",
+        "exit": "both observed exits",
+        "depth": {
+          "history": "c8d6472d8db7e95179722b35591ba68aef0b914e655bd5801a812d6109bf97cf"
+        },
+        "identity": "original receiver and caller-owned arguments",
+        "environment": {
+          "jdks": {
+            "old": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            },
+            "new": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            }
+          },
+          "providers": {
+            "old": [
+              "ea5a1e16144970d59cee5b33a3b5fc5ab54277adc00f75cf72b09994799603b2",
+              "dd4cefe8785ea90dcf940a3f11c7c8f3897e9ffc9309108e42c1740c2cb9e76c"
+            ],
+            "new": [
+              "4aebb375c077649e7b7074a88a534cc38d6532666bf419be8f88694500493e82",
+              "dd4cefe8785ea90dcf940a3f11c7c8f3897e9ffc9309108e42c1740c2cb9e76c"
+            ]
+          },
+          "flags": [
+            "-Xmx192m",
+            "-XX:-UsePerfData",
+            "-Duser.timezone=UTC",
+            "-Duser.language=en",
+            "-Duser.country=US"
+          ],
+          "context": null
+        },
+        "allowed": [],
+        "quantifier": "all registered finite inputs",
+        "bounds": {
+          "shape": "throwing map update",
+          "size": 3
+        },
+        "assumptions": [
+          "deterministic sequential operations in a fresh JVM"
+        ],
+        "gaps": "no model substitutions"
+      },
+      "qualification": {
+        "requestId": "114c74ef83eaceaf58f7e2a13c7ff75e5306b99d24da787c2a0b6eb84dd009f7",
+        "returnedId": "114c74ef83eaceaf58f7e2a13c7ff75e5306b99d24da787c2a0b6eb84dd009f7",
+        "actual": {
+          "subject": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;",
+          "observable": [
+            "contains key",
+            "retry"
+          ],
+          "domain": "56b332d5b2016ffb8a818f42d9f160aa8c717de552ca3a31c74210a4e6ad70c1",
+          "exit": "both observed exits",
+          "depth": {
+            "history": "c8d6472d8db7e95179722b35591ba68aef0b914e655bd5801a812d6109bf97cf"
+          },
+          "identity": "original receiver and caller-owned arguments",
+          "environment": {
+            "jdks": {
+              "old": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              },
+              "new": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              }
+            },
+            "providers": {
+              "old": [
+                "ea5a1e16144970d59cee5b33a3b5fc5ab54277adc00f75cf72b09994799603b2",
+                "dd4cefe8785ea90dcf940a3f11c7c8f3897e9ffc9309108e42c1740c2cb9e76c"
+              ],
+              "new": [
+                "4aebb375c077649e7b7074a88a534cc38d6532666bf419be8f88694500493e82",
+                "dd4cefe8785ea90dcf940a3f11c7c8f3897e9ffc9309108e42c1740c2cb9e76c"
+              ]
+            },
+            "flags": [
+              "-Xmx192m",
+              "-XX:-UsePerfData",
+              "-Duser.timezone=UTC",
+              "-Duser.language=en",
+              "-Duser.country=US"
+            ],
+            "context": null
+          },
+          "allowed": [],
+          "quantifier": "all registered finite inputs",
+          "bounds": {
+            "shape": "throwing map update",
+            "size": 3
+          },
+          "assumptions": [
+            "deterministic sequential operations in a fresh JVM"
+          ],
+          "gaps": "no model substitutions"
+        },
+        "evidence": {
+          "path": "receipts/5de0f72a7f9950b4ca5e3095ab7d2d2d3c7a7b23aada39b8db8a0875bc9857c4.json",
+          "sha256": "a0a89962fa39ebe050b6b69657730060212a7a8b1bad5e35a51266eb5907ebef"
+        },
+        "status": "refuted",
+        "firstBlocker": null,
+        "vacuity": "non-vacuous",
+        "witness": {
+          "input": "reject",
+          "old": [
+            true,
+            "throws java.lang.NullPointerException"
+          ],
+          "new": [
+            false,
+            8
+          ],
+          "classification": "observed difference pending review"
+        }
+      },
+      "id": "independent key and retry",
+      "claimKey": "74fabcea624eb3712bdec111b12f6b4b212cba73a388d16dd1abf00110cf37fb",
+      "executionKey": "cbf3969b24aa441e30319554c022062364dd797197fb2ff5e63c5763126cfee8",
+      "entry": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;",
+      "cohort": "additional",
+      "statement": "contains key, retry",
+      "domain": {
+        "shape": "throwing map update",
+        "size": 3
+      },
+      "scope": "fresh receiver and original public JVM entry, finite admitted inputs",
+      "assumptions": [
+        "same serialized input history and isolated single-threaded JVM environment"
+      ],
+      "intent": "equal",
+      "intentSource": {
+        "kind": "inferred default",
+        "record": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b"
+      },
+      "rule": "all registered finite inputs",
+      "status": "refuted",
+      "firstOpenDependency": null,
+      "receipt": {
+        "path": "receipts/5de0f72a7f9950b4ca5e3095ab7d2d2d3c7a7b23aada39b8db8a0875bc9857c4.json",
+        "sha256": "a0a89962fa39ebe050b6b69657730060212a7a8b1bad5e35a51266eb5907ebef"
+      },
+      "preservationSpecification": {
+        "name": "independent key and retry",
+        "fields": [
+          "contains key",
+          "retry"
+        ],
+        "cohort": "additional"
+      },
+      "children": [
+        {
+          "arguments": "reject",
+          "old": [
+            true,
+            "throws java.lang.NullPointerException"
+          ],
+          "new": [
+            false,
+            8
+          ],
+          "status": "refuted",
+          "classification": "observed difference pending review"
+        }
+      ],
+      "covered": 3,
+      "differences": 1
+    },
+    {
+      "preservationContract": {
+        "subject": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;",
+        "observable": [
+          "colliding key"
+        ],
+        "domain": "56b332d5b2016ffb8a818f42d9f160aa8c717de552ca3a31c74210a4e6ad70c1",
+        "exit": "both observed exits",
+        "depth": {
+          "history": "c8d6472d8db7e95179722b35591ba68aef0b914e655bd5801a812d6109bf97cf"
+        },
+        "identity": "original receiver and caller-owned arguments",
+        "environment": {
+          "jdks": {
+            "old": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            },
+            "new": {
+              "release": {
+                "JAVA_VERSION": "17.0.21",
+                "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                "IMPLEMENTOR": "Eclipse Adoptium",
+                "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                "OS_ARCH": "x86_64"
+              },
+              "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+            }
+          },
+          "providers": {
+            "old": [
+              "ea5a1e16144970d59cee5b33a3b5fc5ab54277adc00f75cf72b09994799603b2",
+              "dd4cefe8785ea90dcf940a3f11c7c8f3897e9ffc9309108e42c1740c2cb9e76c"
+            ],
+            "new": [
+              "4aebb375c077649e7b7074a88a534cc38d6532666bf419be8f88694500493e82",
+              "dd4cefe8785ea90dcf940a3f11c7c8f3897e9ffc9309108e42c1740c2cb9e76c"
+            ]
+          },
+          "flags": [
+            "-Xmx192m",
+            "-XX:-UsePerfData",
+            "-Duser.timezone=UTC",
+            "-Duser.language=en",
+            "-Duser.country=US"
+          ],
+          "context": null
+        },
+        "allowed": [],
+        "quantifier": "all registered finite inputs",
+        "bounds": {
+          "shape": "throwing map update",
+          "size": 3
+        },
+        "assumptions": [
+          "deterministic sequential operations in a fresh JVM"
+        ],
+        "gaps": "no model substitutions"
+      },
+      "qualification": {
+        "requestId": "cd9056841e253e20a1f3612cf9df9016f4da055fa8dcf2f8f85ac37b2771a4e3",
+        "returnedId": "cd9056841e253e20a1f3612cf9df9016f4da055fa8dcf2f8f85ac37b2771a4e3",
+        "actual": {
+          "subject": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;",
+          "observable": [
+            "colliding key"
+          ],
+          "domain": "56b332d5b2016ffb8a818f42d9f160aa8c717de552ca3a31c74210a4e6ad70c1",
+          "exit": "both observed exits",
+          "depth": {
+            "history": "c8d6472d8db7e95179722b35591ba68aef0b914e655bd5801a812d6109bf97cf"
+          },
+          "identity": "original receiver and caller-owned arguments",
+          "environment": {
+            "jdks": {
+              "old": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              },
+              "new": {
+                "release": {
+                  "JAVA_VERSION": "17.0.21",
+                  "JAVA_RUNTIME_VERSION": "17.0.21+9",
+                  "IMPLEMENTOR": "Eclipse Adoptium",
+                  "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+                  "OS_ARCH": "x86_64"
+                },
+                "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+              }
+            },
+            "providers": {
+              "old": [
+                "ea5a1e16144970d59cee5b33a3b5fc5ab54277adc00f75cf72b09994799603b2",
+                "dd4cefe8785ea90dcf940a3f11c7c8f3897e9ffc9309108e42c1740c2cb9e76c"
+              ],
+              "new": [
+                "4aebb375c077649e7b7074a88a534cc38d6532666bf419be8f88694500493e82",
+                "dd4cefe8785ea90dcf940a3f11c7c8f3897e9ffc9309108e42c1740c2cb9e76c"
+              ]
+            },
+            "flags": [
+              "-Xmx192m",
+              "-XX:-UsePerfData",
+              "-Duser.timezone=UTC",
+              "-Duser.language=en",
+              "-Duser.country=US"
+            ],
+            "context": null
+          },
+          "allowed": [],
+          "quantifier": "all registered finite inputs",
+          "bounds": {
+            "shape": "throwing map update",
+            "size": 3
+          },
+          "assumptions": [
+            "deterministic sequential operations in a fresh JVM"
+          ],
+          "gaps": "no model substitutions"
+        },
+        "evidence": {
+          "path": "receipts/5de0f72a7f9950b4ca5e3095ab7d2d2d3c7a7b23aada39b8db8a0875bc9857c4.json",
+          "sha256": "a0a89962fa39ebe050b6b69657730060212a7a8b1bad5e35a51266eb5907ebef"
+        },
+        "status": "established",
+        "firstBlocker": null,
+        "vacuity": "non-vacuous",
+        "witness": null
+      },
+      "id": "colliding retained key",
+      "claimKey": "fe46ee2b211936c4405a51dc4d74933ae8b2e31b284b36021e5eb4478b1b657b",
+      "executionKey": "cbf3969b24aa441e30319554c022062364dd797197fb2ff5e63c5763126cfee8",
+      "entry": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;",
+      "cohort": "additional",
+      "statement": "colliding key",
+      "domain": {
+        "shape": "throwing map update",
+        "size": 3
+      },
+      "scope": "fresh receiver and original public JVM entry, finite admitted inputs",
+      "assumptions": [
+        "same serialized input history and isolated single-threaded JVM environment"
+      ],
+      "intent": "equal",
+      "intentSource": {
+        "kind": "inferred default",
+        "record": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b"
+      },
+      "rule": "all registered finite inputs",
+      "status": "established",
+      "firstOpenDependency": null,
+      "receipt": {
+        "path": "receipts/5de0f72a7f9950b4ca5e3095ab7d2d2d3c7a7b23aada39b8db8a0875bc9857c4.json",
+        "sha256": "a0a89962fa39ebe050b6b69657730060212a7a8b1bad5e35a51266eb5907ebef"
+      },
+      "preservationSpecification": {
+        "name": "colliding retained key",
+        "fields": [
+          "colliding key"
+        ],
+        "cohort": "additional"
+      },
+      "children": [],
+      "covered": 3,
+      "differences": 0
+    }
+  ],
+  "preservationCandidates": {
+    "policy": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b",
+    "budget": 3,
+    "candidates": [
+      {
+        "id": "54ff304df8689c22952e6c25b5065f41ac3509950ace433ba3330462b2625736",
+        "method": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;",
+        "observation": "argument post-state",
+        "oracle": "read the original array roots, retaining aliases",
+        "publicEntries": [
+          "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;"
+        ],
+        "registeredEntries": [
+          "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;"
+        ],
+        "sites": {
+          "old": [
+            [
+              31,
+              "83"
+            ],
+            [
+              56,
+              "83"
+            ],
+            [
+              119,
+              "83"
+            ]
+          ],
+          "new": [
+            [
+              45,
+              "83"
+            ],
+            [
+              56,
+              "83"
+            ],
+            [
+              119,
+              "83"
+            ]
+          ]
+        },
+        "costRank": 3,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      },
+      {
+        "id": "516b9e9c090e78899284f5e9dc9763070d8651e2594633f4d5f0295dab25d651",
+        "method": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;",
+        "observation": "reuse after a call",
+        "oracle": "read the same receiver and caller-owned views, then repeat a legal operation",
+        "publicEntries": [
+          "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;"
+        ],
+        "registeredEntries": [
+          "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;"
+        ],
+        "sites": {
+          "old": [
+            [
+              64,
+              "org.eclipse.collections.impl.map.mutable.UnifiedMap#occupiedI"
+            ]
+          ],
+          "new": [
+            [
+              64,
+              "org.eclipse.collections.impl.map.mutable.UnifiedMap#occupiedI"
+            ]
+          ]
+        },
+        "costRank": 5,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      },
+      {
+        "id": "ec4d336d90d31d9c61f301fab2204f8061c9cba39fbd8bb105912201879c94c3",
+        "method": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;",
+        "observation": "boundary invariant",
+        "oracle": "compare the result with a separately registered bound or reference",
+        "publicEntries": [
+          "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;"
+        ],
+        "registeredEntries": [
+          "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;"
+        ],
+        "sites": {
+          "old": [
+            [
+              53,
+              "96"
+            ],
+            [
+              63,
+              "96"
+            ],
+            [
+              95,
+              "96"
+            ],
+            [
+              116,
+              "96"
+            ]
+          ],
+          "new": [
+            [
+              53,
+              "96"
+            ],
+            [
+              63,
+              "96"
+            ],
+            [
+              95,
+              "96"
+            ],
+            [
+              116,
+              "96"
+            ]
+          ]
+        },
+        "costRank": 6,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      },
+      {
+        "id": "29f337f5f933ee5b9139b529c388cd1cca376389d1a053ab1adb859273ac50c4",
+        "method": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;",
+        "observation": "public linkage",
+        "oracle": "invoke the original public operation on both provider graphs",
+        "publicEntries": [
+          "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;"
+        ],
+        "registeredEntries": [
+          "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;"
+        ],
+        "sites": {
+          "old": [
+            [
+              2,
+              "org.eclipse.collections.impl.map.mutable.UnifiedMap#index(Ljava/lang/Object;)I"
+            ],
+            [
+              28,
+              "org.eclipse.collections.impl.map.mutable.UnifiedMap#toSentinelIfNull(Ljava/lang/Object;)Ljava/lang/Object;"
+            ],
+            [
+              34,
+              "org.eclipse.collections.api.block.function.Function0#value()Ljava/lang/Object;"
+            ],
+            [
+              39,
+              "org.eclipse.collections.api.block.function.Function#valueOf(Ljava/lang/Object;)Ljava/lang/Object;"
+            ],
+            [
+              82,
+              "org.eclipse.collections.impl.map.mutable.UnifiedMap#nonNullTableObjectEquals(Ljava/lang/Object;Ljava/lang/Object;)Z"
+            ],
+            [
+              102,
+              "org.eclipse.collections.api.block.function.Function#valueOf(Ljava/lang/Object;)Ljava/lang/Object;"
+            ],
+            [
+              129,
+              "org.eclipse.collections.impl.map.mutable.UnifiedMap#chainedUpdateValue(Ljava/lang/Object;ILorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;"
+            ]
+          ],
+          "new": [
+            [
+              2,
+              "org.eclipse.collections.impl.map.mutable.UnifiedMap#index(Ljava/lang/Object;)I"
+            ],
+            [
+              23,
+              "org.eclipse.collections.api.block.function.Function0#value()Ljava/lang/Object;"
+            ],
+            [
+              28,
+              "org.eclipse.collections.api.block.function.Function#valueOf(Ljava/lang/Object;)Ljava/lang/Object;"
+            ],
+            [
+              42,
+              "org.eclipse.collections.impl.map.mutable.UnifiedMap#toSentinelIfNull(Ljava/lang/Object;)Ljava/lang/Object;"
+            ],
+            [
+              82,
+              "org.eclipse.collections.impl.map.mutable.UnifiedMap#nonNullTableObjectEquals(Ljava/lang/Object;Ljava/lang/Object;)Z"
+            ],
+            [
+              102,
+              "org.eclipse.collections.api.block.function.Function#valueOf(Ljava/lang/Object;)Ljava/lang/Object;"
+            ],
+            [
+              129,
+              "org.eclipse.collections.impl.map.mutable.UnifiedMap#chainedUpdateValue(Ljava/lang/Object;ILorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;"
+            ]
+          ]
+        },
+        "costRank": 7,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": false,
+        "reason": "additional-obligation budget exhausted"
+      },
+      {
+        "id": "8aa51254c606bc3f7f8de5dac5dd84f0dec2f7dac1e9bdd462eb3cd355dcee26",
+        "method": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValueWith(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;",
+        "observation": "argument post-state",
+        "oracle": "read the original array roots, retaining aliases",
+        "publicEntries": [
+          "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValueWith(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;"
+        ],
+        "registeredEntries": [],
+        "sites": {
+          "old": [
+            [
+              31,
+              "83"
+            ],
+            [
+              58,
+              "83"
+            ],
+            [
+              123,
+              "83"
+            ]
+          ],
+          "new": [
+            [
+              47,
+              "83"
+            ],
+            [
+              58,
+              "83"
+            ],
+            [
+              123,
+              "83"
+            ]
+          ]
+        },
+        "costRank": 3,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": false,
+        "reason": "additional-obligation budget exhausted"
+      },
+      {
+        "id": "e6f7997c5ac2af58e67446ebf1ee96cc0b301c5f5e7839032e4dfbddecb94ebd",
+        "method": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValueWith(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;",
+        "observation": "reuse after a call",
+        "oracle": "read the same receiver and caller-owned views, then repeat a legal operation",
+        "publicEntries": [
+          "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValueWith(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;"
+        ],
+        "registeredEntries": [],
+        "sites": {
+          "old": [
+            [
+              66,
+              "org.eclipse.collections.impl.map.mutable.UnifiedMap#occupiedI"
+            ]
+          ],
+          "new": [
+            [
+              66,
+              "org.eclipse.collections.impl.map.mutable.UnifiedMap#occupiedI"
+            ]
+          ]
+        },
+        "costRank": 5,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": false,
+        "reason": "additional-obligation budget exhausted"
+      },
+      {
+        "id": "6b67aeb6f2bb974655d6050eb99e8a8692865302d8bddcc9c179d182376ddba6",
+        "method": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValueWith(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;",
+        "observation": "boundary invariant",
+        "oracle": "compare the result with a separately registered bound or reference",
+        "publicEntries": [
+          "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValueWith(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;"
+        ],
+        "registeredEntries": [],
+        "sites": {
+          "old": [
+            [
+              55,
+              "96"
+            ],
+            [
+              65,
+              "96"
+            ],
+            [
+              97,
+              "96"
+            ],
+            [
+              120,
+              "96"
+            ]
+          ],
+          "new": [
+            [
+              55,
+              "96"
+            ],
+            [
+              65,
+              "96"
+            ],
+            [
+              97,
+              "96"
+            ],
+            [
+              120,
+              "96"
+            ]
+          ]
+        },
+        "costRank": 6,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": false,
+        "reason": "additional-obligation budget exhausted"
+      },
+      {
+        "id": "7950674367218069a29b20ee9e88adf28de70d9f8e1530896dc4461b0f518078",
+        "method": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValueWith(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;",
+        "observation": "public linkage",
+        "oracle": "invoke the original public operation on both provider graphs",
+        "publicEntries": [
+          "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValueWith(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;"
+        ],
+        "registeredEntries": [],
+        "sites": {
+          "old": [
+            [
+              2,
+              "org.eclipse.collections.impl.map.mutable.UnifiedMap#index(Ljava/lang/Object;)I"
+            ],
+            [
+              28,
+              "org.eclipse.collections.impl.map.mutable.UnifiedMap#toSentinelIfNull(Ljava/lang/Object;)Ljava/lang/Object;"
+            ],
+            [
+              34,
+              "org.eclipse.collections.api.block.function.Function0#value()Ljava/lang/Object;"
+            ],
+            [
+              41,
+              "org.eclipse.collections.api.block.function.Function2#value(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"
+            ],
+            [
+              84,
+              "org.eclipse.collections.impl.map.mutable.UnifiedMap#nonNullTableObjectEquals(Ljava/lang/Object;Ljava/lang/Object;)Z"
+            ],
+            [
+              106,
+              "org.eclipse.collections.api.block.function.Function2#value(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"
+            ],
+            [
+              135,
+              "org.eclipse.collections.impl.map.mutable.UnifiedMap#chainedUpdateValueWith(Ljava/lang/Object;ILorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;"
+            ]
+          ],
+          "new": [
+            [
+              2,
+              "org.eclipse.collections.impl.map.mutable.UnifiedMap#index(Ljava/lang/Object;)I"
+            ],
+            [
+              23,
+              "org.eclipse.collections.api.block.function.Function0#value()Ljava/lang/Object;"
+            ],
+            [
+              30,
+              "org.eclipse.collections.api.block.function.Function2#value(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"
+            ],
+            [
+              44,
+              "org.eclipse.collections.impl.map.mutable.UnifiedMap#toSentinelIfNull(Ljava/lang/Object;)Ljava/lang/Object;"
+            ],
+            [
+              84,
+              "org.eclipse.collections.impl.map.mutable.UnifiedMap#nonNullTableObjectEquals(Ljava/lang/Object;Ljava/lang/Object;)Z"
+            ],
+            [
+              106,
+              "org.eclipse.collections.api.block.function.Function2#value(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"
+            ],
+            [
+              135,
+              "org.eclipse.collections.impl.map.mutable.UnifiedMap#chainedUpdateValueWith(Ljava/lang/Object;ILorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;"
+            ]
+          ]
+        },
+        "costRank": 7,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": false,
+        "reason": "additional-obligation budget exhausted"
+      }
+    ],
+    "outsideRankedPublicPaths": [
+      "org.eclipse.collections.impl.map.mutable.UnifiedMap#chainedUpdateValue(Ljava/lang/Object;ILorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;",
+      "org.eclipse.collections.impl.map.mutable.UnifiedMap#chainedUpdateValueWith(Ljava/lang/Object;ILorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;"
+    ]
+  },
+  "preservation": {
+    "schema": "preservation-review/v1",
+    "change": "throwing map update",
+    "pair": "pair-8126966c0325b964719374d8",
+    "phase": "complete",
+    "claims": [
+      {
+        "id": "claim-9150e09b1dc26c3ee75be30a",
+        "name": "rejection and ordinary map views",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b"
+        },
+        "entry": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;",
+        "pair": "pair-8126966c0325b964719374d8",
+        "claimKey": "cb4464084f0df639a462c4e8c63cde4af1849b6bdb74ded46a15e7271e34d37f",
+        "executionKey": "cbf3969b24aa441e30319554c022062364dd797197fb2ff5e63c5763126cfee8",
+        "domain": {
+          "shape": "throwing map update",
+          "size": 3
+        },
+        "assumptions": [
+          "same serialized input history and isolated single-threaded JVM environment"
+        ],
+        "observation": "failure, size, iteration",
+        "comparison": "all registered finite inputs",
+        "allowedDifference": "equal",
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/5de0f72a7f9950b4ca5e3095ab7d2d2d3c7a7b23aada39b8db8a0875bc9857c4.json",
+          "sha256": "a0a89962fa39ebe050b6b69657730060212a7a8b1bad5e35a51266eb5907ebef"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": []
+      },
+      {
+        "id": "claim-7bdb1e754217e17eb2a2d2ac",
+        "name": "independent key and retry",
+        "cohort": "additional",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "inferred default",
+          "record": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b"
+        },
+        "entry": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;",
+        "pair": "pair-8126966c0325b964719374d8",
+        "claimKey": "74fabcea624eb3712bdec111b12f6b4b212cba73a388d16dd1abf00110cf37fb",
+        "executionKey": "cbf3969b24aa441e30319554c022062364dd797197fb2ff5e63c5763126cfee8",
+        "domain": {
+          "shape": "throwing map update",
+          "size": 3
+        },
+        "assumptions": [
+          "same serialized input history and isolated single-threaded JVM environment"
+        ],
+        "observation": "contains key, retry",
+        "comparison": "all registered finite inputs",
+        "allowedDifference": "equal",
+        "status": "refuted",
+        "recordedStatus": "refuted",
+        "evidence": {
+          "path": "receipts/5de0f72a7f9950b4ca5e3095ab7d2d2d3c7a7b23aada39b8db8a0875bc9857c4.json",
+          "sha256": "a0a89962fa39ebe050b6b69657730060212a7a8b1bad5e35a51266eb5907ebef"
+        },
+        "witness": {
+          "arguments": "reject",
+          "old": [
+            true,
+            "throws java.lang.NullPointerException"
+          ],
+          "new": [
+            false,
+            8
+          ],
+          "status": "refuted",
+          "classification": "observed difference pending review"
+        },
+        "firstBlocker": null,
+        "observations": [
+          {
+            "arguments": "reject",
+            "old": [
+              true,
+              "throws java.lang.NullPointerException"
+            ],
+            "new": [
+              false,
+              8
+            ],
+            "status": "refuted",
+            "classification": "observed difference pending review"
+          }
+        ]
+      },
+      {
+        "id": "claim-20dd6c2b126ea54723a6873e",
+        "name": "colliding retained key",
+        "cohort": "additional",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "inferred default",
+          "record": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b"
+        },
+        "entry": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;",
+        "pair": "pair-8126966c0325b964719374d8",
+        "claimKey": "fe46ee2b211936c4405a51dc4d74933ae8b2e31b284b36021e5eb4478b1b657b",
+        "executionKey": "cbf3969b24aa441e30319554c022062364dd797197fb2ff5e63c5763126cfee8",
+        "domain": {
+          "shape": "throwing map update",
+          "size": 3
+        },
+        "assumptions": [
+          "same serialized input history and isolated single-threaded JVM environment"
+        ],
+        "observation": "colliding key",
+        "comparison": "all registered finite inputs",
+        "allowedDifference": "equal",
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/5de0f72a7f9950b4ca5e3095ab7d2d2d3c7a7b23aada39b8db8a0875bc9857c4.json",
+          "sha256": "a0a89962fa39ebe050b6b69657730060212a7a8b1bad5e35a51266eb5907ebef"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": []
+      }
+    ],
+    "frameworkObligations": [],
+    "entries": [
+      {
+        "entry": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;",
+        "workflows": [
+          "claim-9150e09b1dc26c3ee75be30a",
+          "claim-7bdb1e754217e17eb2a2d2ac",
+          "claim-20dd6c2b126ea54723a6873e"
+        ],
+        "selected": true,
+        "reason": "public workflow",
+        "openFrameworkObligations": [],
+        "status": "in scope",
+        "id": "entry-331f64202ebba8fdd3db9474"
+      },
+      {
+        "entry": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValueWith(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;",
+        "workflows": [],
+        "selected": false,
+        "reason": "choose a public receiver, input and readback",
+        "openFrameworkObligations": [],
+        "status": "not selected",
+        "id": "entry-8a96a7b83b421e66394acdc1"
+      }
+    ],
+    "rankedEntries": 2,
+    "candidates": {
+      "policy": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b",
+      "budget": 3,
+      "candidates": [
+        {
+          "id": "54ff304df8689c22952e6c25b5065f41ac3509950ace433ba3330462b2625736",
+          "method": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;",
+          "observation": "argument post-state",
+          "oracle": "read the original array roots, retaining aliases",
+          "publicEntries": [
+            "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;"
+          ],
+          "registeredEntries": [
+            "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;"
+          ],
+          "sites": {
+            "old": [
+              [
+                31,
+                "83"
+              ],
+              [
+                56,
+                "83"
+              ],
+              [
+                119,
+                "83"
+              ]
+            ],
+            "new": [
+              [
+                45,
+                "83"
+              ],
+              [
+                56,
+                "83"
+              ],
+              [
+                119,
+                "83"
+              ]
+            ]
+          },
+          "costRank": 3,
+          "control": "same public operation on an ordinary input or equivalent implementation",
+          "selected": true,
+          "reason": "changed operation on a public path"
+        },
+        {
+          "id": "516b9e9c090e78899284f5e9dc9763070d8651e2594633f4d5f0295dab25d651",
+          "method": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;",
+          "observation": "reuse after a call",
+          "oracle": "read the same receiver and caller-owned views, then repeat a legal operation",
+          "publicEntries": [
+            "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;"
+          ],
+          "registeredEntries": [
+            "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;"
+          ],
+          "sites": {
+            "old": [
+              [
+                64,
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#occupiedI"
+              ]
+            ],
+            "new": [
+              [
+                64,
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#occupiedI"
+              ]
+            ]
+          },
+          "costRank": 5,
+          "control": "same public operation on an ordinary input or equivalent implementation",
+          "selected": true,
+          "reason": "changed operation on a public path"
+        },
+        {
+          "id": "ec4d336d90d31d9c61f301fab2204f8061c9cba39fbd8bb105912201879c94c3",
+          "method": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;",
+          "observation": "boundary invariant",
+          "oracle": "compare the result with a separately registered bound or reference",
+          "publicEntries": [
+            "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;"
+          ],
+          "registeredEntries": [
+            "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;"
+          ],
+          "sites": {
+            "old": [
+              [
+                53,
+                "96"
+              ],
+              [
+                63,
+                "96"
+              ],
+              [
+                95,
+                "96"
+              ],
+              [
+                116,
+                "96"
+              ]
+            ],
+            "new": [
+              [
+                53,
+                "96"
+              ],
+              [
+                63,
+                "96"
+              ],
+              [
+                95,
+                "96"
+              ],
+              [
+                116,
+                "96"
+              ]
+            ]
+          },
+          "costRank": 6,
+          "control": "same public operation on an ordinary input or equivalent implementation",
+          "selected": true,
+          "reason": "changed operation on a public path"
+        },
+        {
+          "id": "29f337f5f933ee5b9139b529c388cd1cca376389d1a053ab1adb859273ac50c4",
+          "method": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;",
+          "observation": "public linkage",
+          "oracle": "invoke the original public operation on both provider graphs",
+          "publicEntries": [
+            "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;"
+          ],
+          "registeredEntries": [
+            "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;"
+          ],
+          "sites": {
+            "old": [
+              [
+                2,
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#index(Ljava/lang/Object;)I"
+              ],
+              [
+                28,
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#toSentinelIfNull(Ljava/lang/Object;)Ljava/lang/Object;"
+              ],
+              [
+                34,
+                "org.eclipse.collections.api.block.function.Function0#value()Ljava/lang/Object;"
+              ],
+              [
+                39,
+                "org.eclipse.collections.api.block.function.Function#valueOf(Ljava/lang/Object;)Ljava/lang/Object;"
+              ],
+              [
+                82,
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#nonNullTableObjectEquals(Ljava/lang/Object;Ljava/lang/Object;)Z"
+              ],
+              [
+                102,
+                "org.eclipse.collections.api.block.function.Function#valueOf(Ljava/lang/Object;)Ljava/lang/Object;"
+              ],
+              [
+                129,
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#chainedUpdateValue(Ljava/lang/Object;ILorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;"
+              ]
+            ],
+            "new": [
+              [
+                2,
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#index(Ljava/lang/Object;)I"
+              ],
+              [
+                23,
+                "org.eclipse.collections.api.block.function.Function0#value()Ljava/lang/Object;"
+              ],
+              [
+                28,
+                "org.eclipse.collections.api.block.function.Function#valueOf(Ljava/lang/Object;)Ljava/lang/Object;"
+              ],
+              [
+                42,
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#toSentinelIfNull(Ljava/lang/Object;)Ljava/lang/Object;"
+              ],
+              [
+                82,
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#nonNullTableObjectEquals(Ljava/lang/Object;Ljava/lang/Object;)Z"
+              ],
+              [
+                102,
+                "org.eclipse.collections.api.block.function.Function#valueOf(Ljava/lang/Object;)Ljava/lang/Object;"
+              ],
+              [
+                129,
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#chainedUpdateValue(Ljava/lang/Object;ILorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;"
+              ]
+            ]
+          },
+          "costRank": 7,
+          "control": "same public operation on an ordinary input or equivalent implementation",
+          "selected": false,
+          "reason": "additional-obligation budget exhausted"
+        },
+        {
+          "id": "8aa51254c606bc3f7f8de5dac5dd84f0dec2f7dac1e9bdd462eb3cd355dcee26",
+          "method": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValueWith(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;",
+          "observation": "argument post-state",
+          "oracle": "read the original array roots, retaining aliases",
+          "publicEntries": [
+            "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValueWith(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;"
+          ],
+          "registeredEntries": [],
+          "sites": {
+            "old": [
+              [
+                31,
+                "83"
+              ],
+              [
+                58,
+                "83"
+              ],
+              [
+                123,
+                "83"
+              ]
+            ],
+            "new": [
+              [
+                47,
+                "83"
+              ],
+              [
+                58,
+                "83"
+              ],
+              [
+                123,
+                "83"
+              ]
+            ]
+          },
+          "costRank": 3,
+          "control": "same public operation on an ordinary input or equivalent implementation",
+          "selected": false,
+          "reason": "additional-obligation budget exhausted"
+        },
+        {
+          "id": "e6f7997c5ac2af58e67446ebf1ee96cc0b301c5f5e7839032e4dfbddecb94ebd",
+          "method": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValueWith(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;",
+          "observation": "reuse after a call",
+          "oracle": "read the same receiver and caller-owned views, then repeat a legal operation",
+          "publicEntries": [
+            "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValueWith(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;"
+          ],
+          "registeredEntries": [],
+          "sites": {
+            "old": [
+              [
+                66,
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#occupiedI"
+              ]
+            ],
+            "new": [
+              [
+                66,
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#occupiedI"
+              ]
+            ]
+          },
+          "costRank": 5,
+          "control": "same public operation on an ordinary input or equivalent implementation",
+          "selected": false,
+          "reason": "additional-obligation budget exhausted"
+        },
+        {
+          "id": "6b67aeb6f2bb974655d6050eb99e8a8692865302d8bddcc9c179d182376ddba6",
+          "method": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValueWith(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;",
+          "observation": "boundary invariant",
+          "oracle": "compare the result with a separately registered bound or reference",
+          "publicEntries": [
+            "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValueWith(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;"
+          ],
+          "registeredEntries": [],
+          "sites": {
+            "old": [
+              [
+                55,
+                "96"
+              ],
+              [
+                65,
+                "96"
+              ],
+              [
+                97,
+                "96"
+              ],
+              [
+                120,
+                "96"
+              ]
+            ],
+            "new": [
+              [
+                55,
+                "96"
+              ],
+              [
+                65,
+                "96"
+              ],
+              [
+                97,
+                "96"
+              ],
+              [
+                120,
+                "96"
+              ]
+            ]
+          },
+          "costRank": 6,
+          "control": "same public operation on an ordinary input or equivalent implementation",
+          "selected": false,
+          "reason": "additional-obligation budget exhausted"
+        },
+        {
+          "id": "7950674367218069a29b20ee9e88adf28de70d9f8e1530896dc4461b0f518078",
+          "method": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValueWith(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;",
+          "observation": "public linkage",
+          "oracle": "invoke the original public operation on both provider graphs",
+          "publicEntries": [
+            "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValueWith(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;"
+          ],
+          "registeredEntries": [],
+          "sites": {
+            "old": [
+              [
+                2,
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#index(Ljava/lang/Object;)I"
+              ],
+              [
+                28,
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#toSentinelIfNull(Ljava/lang/Object;)Ljava/lang/Object;"
+              ],
+              [
+                34,
+                "org.eclipse.collections.api.block.function.Function0#value()Ljava/lang/Object;"
+              ],
+              [
+                41,
+                "org.eclipse.collections.api.block.function.Function2#value(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"
+              ],
+              [
+                84,
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#nonNullTableObjectEquals(Ljava/lang/Object;Ljava/lang/Object;)Z"
+              ],
+              [
+                106,
+                "org.eclipse.collections.api.block.function.Function2#value(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"
+              ],
+              [
+                135,
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#chainedUpdateValueWith(Ljava/lang/Object;ILorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;"
+              ]
+            ],
+            "new": [
+              [
+                2,
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#index(Ljava/lang/Object;)I"
+              ],
+              [
+                23,
+                "org.eclipse.collections.api.block.function.Function0#value()Ljava/lang/Object;"
+              ],
+              [
+                30,
+                "org.eclipse.collections.api.block.function.Function2#value(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"
+              ],
+              [
+                44,
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#toSentinelIfNull(Ljava/lang/Object;)Ljava/lang/Object;"
+              ],
+              [
+                84,
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#nonNullTableObjectEquals(Ljava/lang/Object;Ljava/lang/Object;)Z"
+              ],
+              [
+                106,
+                "org.eclipse.collections.api.block.function.Function2#value(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"
+              ],
+              [
+                135,
+                "org.eclipse.collections.impl.map.mutable.UnifiedMap#chainedUpdateValueWith(Ljava/lang/Object;ILorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;"
+              ]
+            ]
+          },
+          "costRank": 7,
+          "control": "same public operation on an ordinary input or equivalent implementation",
+          "selected": false,
+          "reason": "additional-obligation budget exhausted"
+        }
+      ],
+      "outsideRankedPublicPaths": [
+        "org.eclipse.collections.impl.map.mutable.UnifiedMap#chainedUpdateValue(Ljava/lang/Object;ILorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;",
+        "org.eclipse.collections.impl.map.mutable.UnifiedMap#chainedUpdateValueWith(Ljava/lang/Object;ILorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;"
+      ]
+    },
+    "bytecode": {
+      "status": "partial",
+      "scope": "pair-8126966c0325b964719374d8",
+      "methods": [
+        {
+          "id": "method-2de36603f28d3266bfabb5f4",
+          "entry": "org.eclipse.collections.impl.map.mutable.UnifiedMap#chainedUpdateValue(Ljava/lang/Object;ILorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;",
+          "owner": "org/eclipse/collections/impl/map/mutable/UnifiedMap",
+          "change": "changed",
+          "sides": {
+            "old": {
+              "bodyDigest": "a49e9b18893a5a60c006183b5145c7f1a3429c55db9ee9035bd30d67500699e1",
+              "access": 2,
+              "public": false,
+              "static": false,
+              "synthetic": false,
+              "bridge": false,
+              "origin": {
+                "index": 0,
+                "artifactSha256": "ea5a1e16144970d59cee5b33a3b5fc5ab54277adc00f75cf72b09994799603b2",
+                "entry": "org/eclipse/collections/impl/map/mutable/UnifiedMap.class",
+                "classSha256": "be4f544b5fab975d5b9aae9de966d59d7f412fb4b5123a240e4ad239387691c4",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              },
+              "role": "application"
+            },
+            "new": {
+              "bodyDigest": "15de5c564c0762da74bc96992aac0455f6614f0555ea1555a4d1289d75690e46",
+              "access": 2,
+              "public": false,
+              "static": false,
+              "synthetic": false,
+              "bridge": false,
+              "origin": {
+                "index": 0,
+                "artifactSha256": "4aebb375c077649e7b7074a88a534cc38d6532666bf419be8f88694500493e82",
+                "entry": "org/eclipse/collections/impl/map/mutable/UnifiedMap.class",
+                "classSha256": "28a5adfd8971e9cbaa8b7eee19a3bf771ef5a82cfa65168f85b5f6f5e6af7e50",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              },
+              "role": "application"
+            }
+          },
+          "staticClaims": [],
+          "bodyHits": {},
+          "checks": [],
+          "remaining": "other observations, inputs and histories outside these checks"
+        },
+        {
+          "id": "method-09bbdb10ccdec0e1a0770d5f",
+          "entry": "org.eclipse.collections.impl.map.mutable.UnifiedMap#chainedUpdateValueWith(Ljava/lang/Object;ILorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;",
+          "owner": "org/eclipse/collections/impl/map/mutable/UnifiedMap",
+          "change": "changed",
+          "sides": {
+            "old": {
+              "bodyDigest": "0034941cd96e180e5fd8f53f753c63c74fde57dd442965e7028e09206b71dfe5",
+              "access": 2,
+              "public": false,
+              "static": false,
+              "synthetic": false,
+              "bridge": false,
+              "origin": {
+                "index": 0,
+                "artifactSha256": "ea5a1e16144970d59cee5b33a3b5fc5ab54277adc00f75cf72b09994799603b2",
+                "entry": "org/eclipse/collections/impl/map/mutable/UnifiedMap.class",
+                "classSha256": "be4f544b5fab975d5b9aae9de966d59d7f412fb4b5123a240e4ad239387691c4",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              },
+              "role": "application"
+            },
+            "new": {
+              "bodyDigest": "2f3486b2f2df438dc4eff3fa4f101af2c06847920ad3d6121826042dc87384c5",
+              "access": 2,
+              "public": false,
+              "static": false,
+              "synthetic": false,
+              "bridge": false,
+              "origin": {
+                "index": 0,
+                "artifactSha256": "4aebb375c077649e7b7074a88a534cc38d6532666bf419be8f88694500493e82",
+                "entry": "org/eclipse/collections/impl/map/mutable/UnifiedMap.class",
+                "classSha256": "28a5adfd8971e9cbaa8b7eee19a3bf771ef5a82cfa65168f85b5f6f5e6af7e50",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              },
+              "role": "application"
+            }
+          },
+          "staticClaims": [],
+          "bodyHits": {},
+          "checks": [],
+          "remaining": "other observations, inputs and histories outside these checks"
+        },
+        {
+          "id": "method-331f64202ebba8fdd3db9474",
+          "entry": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValue(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function;)Ljava/lang/Object;",
+          "owner": "org/eclipse/collections/impl/map/mutable/UnifiedMap",
+          "change": "changed",
+          "sides": {
+            "old": {
+              "bodyDigest": "fc3c1677a0481420727b1ec321a51a066e4ac63dbf0c8b160c08a0692f7316ab",
+              "access": 1,
+              "public": true,
+              "static": false,
+              "synthetic": false,
+              "bridge": false,
+              "origin": {
+                "index": 0,
+                "artifactSha256": "ea5a1e16144970d59cee5b33a3b5fc5ab54277adc00f75cf72b09994799603b2",
+                "entry": "org/eclipse/collections/impl/map/mutable/UnifiedMap.class",
+                "classSha256": "be4f544b5fab975d5b9aae9de966d59d7f412fb4b5123a240e4ad239387691c4",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              },
+              "role": "application"
+            },
+            "new": {
+              "bodyDigest": "47621ea82d5689d7bb2694a0d0e8a00a6bc989c4824bd700675a3f2c01dec7c3",
+              "access": 1,
+              "public": true,
+              "static": false,
+              "synthetic": false,
+              "bridge": false,
+              "origin": {
+                "index": 0,
+                "artifactSha256": "4aebb375c077649e7b7074a88a534cc38d6532666bf419be8f88694500493e82",
+                "entry": "org/eclipse/collections/impl/map/mutable/UnifiedMap.class",
+                "classSha256": "28a5adfd8971e9cbaa8b7eee19a3bf771ef5a82cfa65168f85b5f6f5e6af7e50",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              },
+              "role": "application"
+            }
+          },
+          "staticClaims": [
+            "claim-20dd6c2b126ea54723a6873e",
+            "claim-7bdb1e754217e17eb2a2d2ac",
+            "claim-9150e09b1dc26c3ee75be30a"
+          ],
+          "bodyHits": {},
+          "checks": [
+            {
+              "claim": "claim-9150e09b1dc26c3ee75be30a",
+              "observation": [
+                "failure",
+                "size",
+                "iteration"
+              ],
+              "tie": "witnessed operation with validated readback",
+              "status": "established",
+              "inputs": 3,
+              "classSha256": {
+                "old": "be4f544b5fab975d5b9aae9de966d59d7f412fb4b5123a240e4ad239387691c4",
+                "new": "28a5adfd8971e9cbaa8b7eee19a3bf771ef5a82cfa65168f85b5f6f5e6af7e50"
+              },
+              "receipt": {
+                "path": "receipts/5de0f72a7f9950b4ca5e3095ab7d2d2d3c7a7b23aada39b8db8a0875bc9857c4.json",
+                "sha256": "a0a89962fa39ebe050b6b69657730060212a7a8b1bad5e35a51266eb5907ebef"
+              }
+            },
+            {
+              "claim": "claim-7bdb1e754217e17eb2a2d2ac",
+              "observation": [
+                "contains key",
+                "retry"
+              ],
+              "tie": "witnessed operation with validated readback",
+              "status": "refuted",
+              "inputs": 3,
+              "classSha256": {
+                "old": "be4f544b5fab975d5b9aae9de966d59d7f412fb4b5123a240e4ad239387691c4",
+                "new": "28a5adfd8971e9cbaa8b7eee19a3bf771ef5a82cfa65168f85b5f6f5e6af7e50"
+              },
+              "receipt": {
+                "path": "receipts/5de0f72a7f9950b4ca5e3095ab7d2d2d3c7a7b23aada39b8db8a0875bc9857c4.json",
+                "sha256": "a0a89962fa39ebe050b6b69657730060212a7a8b1bad5e35a51266eb5907ebef"
+              }
+            },
+            {
+              "claim": "claim-20dd6c2b126ea54723a6873e",
+              "observation": [
+                "colliding key"
+              ],
+              "tie": "witnessed operation with validated readback",
+              "status": "established",
+              "inputs": 3,
+              "classSha256": {
+                "old": "be4f544b5fab975d5b9aae9de966d59d7f412fb4b5123a240e4ad239387691c4",
+                "new": "28a5adfd8971e9cbaa8b7eee19a3bf771ef5a82cfa65168f85b5f6f5e6af7e50"
+              },
+              "receipt": {
+                "path": "receipts/5de0f72a7f9950b4ca5e3095ab7d2d2d3c7a7b23aada39b8db8a0875bc9857c4.json",
+                "sha256": "a0a89962fa39ebe050b6b69657730060212a7a8b1bad5e35a51266eb5907ebef"
+              }
+            }
+          ],
+          "remaining": "other observations, inputs and histories outside these checks"
+        },
+        {
+          "id": "method-8a96a7b83b421e66394acdc1",
+          "entry": "org.eclipse.collections.impl.map.mutable.UnifiedMap#updateValueWith(Ljava/lang/Object;Lorg/eclipse/collections/api/block/function/Function0;Lorg/eclipse/collections/api/block/function/Function2;Ljava/lang/Object;)Ljava/lang/Object;",
+          "owner": "org/eclipse/collections/impl/map/mutable/UnifiedMap",
+          "change": "changed",
+          "sides": {
+            "old": {
+              "bodyDigest": "ef4ed534e82955223568cc527fe99342c1342f2561f681495e620114aa9f9481",
+              "access": 1,
+              "public": true,
+              "static": false,
+              "synthetic": false,
+              "bridge": false,
+              "origin": {
+                "index": 0,
+                "artifactSha256": "ea5a1e16144970d59cee5b33a3b5fc5ab54277adc00f75cf72b09994799603b2",
+                "entry": "org/eclipse/collections/impl/map/mutable/UnifiedMap.class",
+                "classSha256": "be4f544b5fab975d5b9aae9de966d59d7f412fb4b5123a240e4ad239387691c4",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              },
+              "role": "application"
+            },
+            "new": {
+              "bodyDigest": "eb3f27f1cd956db69c94d409d3b2b4e5006696faf21b3a37e59ddc39159d3777",
+              "access": 1,
+              "public": true,
+              "static": false,
+              "synthetic": false,
+              "bridge": false,
+              "origin": {
+                "index": 0,
+                "artifactSha256": "4aebb375c077649e7b7074a88a534cc38d6532666bf419be8f88694500493e82",
+                "entry": "org/eclipse/collections/impl/map/mutable/UnifiedMap.class",
+                "classSha256": "28a5adfd8971e9cbaa8b7eee19a3bf771ef5a82cfa65168f85b5f6f5e6af7e50",
+                "release": null,
+                "selected": true,
+                "reason": "effective class in the first provider"
+              },
+              "role": "application"
+            }
+          },
+          "staticClaims": [],
+          "bodyHits": {},
+          "checks": [],
+          "remaining": "other observations, inputs and histories outside these checks"
+        }
+      ],
+      "localized": 4,
+      "unexamined": 3,
+      "onlyStaticOrExecuted": 0,
+      "noEvidence": 3,
+      "changedClasses": [
+        "org/eclipse/collections/impl/map/mutable/UnifiedMap"
+      ],
+      "uncertainClasses": [
+        "org/eclipse/collections/impl/map/mutable/UnifiedMap"
+      ],
+      "changedResources": [],
+      "providerMoves": [],
+      "otherPhysicalChanges": [],
+      "unknown": {
+        "unknownEdges": "Static chains describe symbolic calls. Virtual dispatch, initialization, reflection, factory state and resource lookups require an original caller."
+      },
+      "limitations": [
+        "only the registered public owner was localized"
+      ]
+    }
+  }
+}
