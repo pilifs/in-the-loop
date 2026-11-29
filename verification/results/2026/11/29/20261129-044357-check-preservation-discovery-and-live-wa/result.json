@@ -1,0 +1,309 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261129-044357-check-preservation-discovery-and-live-wa",
+  "title": "Check preservation discovery and live watcher from a fresh checkout",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 48.1s, peak 125.1 MiB (estimated 3m00s, 1.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/11/29/20261129-044357-check-preservation-discovery-and-live-wa.json",
+    "sha256": "cd71b1e5d5182f1c35c18b3f67a925c04ed7b6f317e405fdc96b76008d207d36",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261129-044357-check-preservation-discovery-and-live-wa",
+      "title": "Check preservation discovery and live watcher from a fresh checkout",
+      "description": "Repeat all ten historical exercises in a clean directory, including source-blind public-signature selection and the two transfer cases. Exercise plan-only, execution, warm resume, field approval, and watcher summary on the Optional fixture with only its return question. Check direct proof binding at the original class digests, weaker-scope refusals and the archived application reports.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "target:replay",
+          "jvmcontract:observations"
+        ]
+      },
+      "expected": "Ten measured cases, no adverse clean control, unchanged claim IDs through plan and resume, and the same first-screen facts in the live and final watcher.",
+      "submitted": {
+        "at": "2026-11-29T04:43:57+00:00",
+        "session": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+        "run": "single-preservation-and-unexamined-bytecode"
+      },
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "1G",
+        "duration": "3m",
+        "timeout": "9m"
+      },
+      "steps": [
+        {
+          "name": "Run and score every release acceptance case",
+          "run": "python3 verification/preservation/release.py --output verification/preservation/release-gate.json",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/preservation/release-gate.json"
+      ]
+    }
+  },
+  "sourceCommit": "14414ad9425e6755c153f229421a66f4a8919cb9",
+  "startedAt": "2026-11-29T04:48:15+00:00",
+  "finishedAt": "2026-11-29T04:52:20+00:00",
+  "wallSeconds": 245.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 182747,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 1610612736,
+    "timeoutSeconds": 540.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 131133440,
+    "wallSeconds": 48.1,
+    "cpuSeconds": 73.4,
+    "memoryOfEstimate": 0.12,
+    "durationOfEstimate": 0.27
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 0,
+      "name": "build jvmcontract",
+      "run": "/home/filip/.local/bin/cargo build --release --manifest-path lib/Cargo.toml",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 3600,
+      "cancelled": false,
+      "wallSeconds": 187.145,
+      "cpuSeconds": 187.3,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 2394812416,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/0-build-jvmcontract.log",
+        "lines": 2,
+        "bytes": 232,
+        "sha256": "6ceab955bb44faef46d22926529d3d02d71ebcfacdb6094f933be4b2b11a4421",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "   Compiling jvmcontract v0.1.0 (/home/filip/code/in-the-loop/verification/.state/attempts/20261129-044357-check-preservation-discovery-and-live-wa/001-34eb95/work/lib)",
+        "    Finished `release` profile [optimized] target(s) in 3m 06s"
+      ]
+    },
+    {
+      "index": 1,
+      "name": "Run and score every release acceptance case",
+      "run": "python3 verification/preservation/release.py --output verification/preservation/release-gate.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 540.0,
+      "cancelled": false,
+      "wallSeconds": 48.099,
+      "cpuSeconds": 73.43,
+      "cpuThrottledSeconds": 3.846,
+      "peakMemoryBytes": 131133440,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-and-score-every-release-ac.log",
+        "lines": 13,
+        "bytes": 9285,
+        "sha256": "2f013d464e12bf11ef0fd966fe9d83a08fb3875c9d5fe10039863604edede09b",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "{\"additionalLaunches\": 4, \"case\": \"016\", \"controlLaunches\": 0, \"generatedCaller\": {\"PreservationHistories.class\": \"830d49e630d0b5f7c29d2982acd9b714848bb6c93fa65be1b2ce7c240c607b27\", \"PreservationProbe.class\": \"5aabd994833eba97caab067c246f30b984b9896908e552ed0023b8815c0a6b61\"}, \"measurements\": [{\"cla",
+        "{\"additionalLaunches\": 4, \"case\": \"197\", \"controlLaunches\": 4, \"generatedCaller\": {\"PreservationHistories.class\": \"830d49e630d0b5f7c29d2982acd9b714848bb6c93fa65be1b2ce7c240c607b27\", \"PreservationProbe.class\": \"f2a5ff5bfe19868886ac846e84e0da3a19dc710aaae143d60622b1eb46e8a301\"}, \"measurements\": [{\"cla",
+        "{\"additionalLaunches\": 4, \"case\": \"314\", \"controlLaunches\": 0, \"generatedCaller\": {\"PreservationHistories.class\": \"830d49e630d0b5f7c29d2982acd9b714848bb6c93fa65be1b2ce7c240c607b27\", \"PreservationProbe.class\": \"998e70f6ee70302212efaa44d197574922b418f412eadf63faaf6fdee42d019a\"}, \"measurements\": [{\"cla",
+        "{\"additionalLaunches\": 4, \"case\": \"318\", \"controlLaunches\": 0, \"generatedCaller\": {\"PreservationHistories.class\": \"830d49e630d0b5f7c29d2982acd9b714848bb6c93fa65be1b2ce7c240c607b27\", \"PreservationProbe.class\": \"842ae3376e18d1172b4067ef467b349acbdad328a3ab01ae2897a7e2cc763079\"}, \"measurements\": [{\"cla",
+        "{\"additionalLaunches\": 4, \"case\": \"322\", \"controlLaunches\": 4, \"generatedCaller\": {\"PreservationHistories.class\": \"830d49e630d0b5f7c29d2982acd9b714848bb6c93fa65be1b2ce7c240c607b27\", \"PreservationProbe.class\": \"2d2207b487681a6ec4b1e5224c00ddf6f348e9d4bdee11fdc2c3ef092d3c584a\"}, \"measurements\": [{\"cla",
+        "{\"additionalLaunches\": 4, \"case\": \"324\", \"controlLaunches\": 4, \"generatedCaller\": {\"PreservationHistories.class\": \"830d49e630d0b5f7c29d2982acd9b714848bb6c93fa65be1b2ce7c240c607b27\", \"PreservationProbe.class\": \"1ac37462834c9557628939a5d8721a9bdf1a465156271433ba300e8635c0ee7e\"}, \"measurements\": [{\"cla",
+        "{\"additionalLaunches\": 4, \"case\": \"451\", \"controlLaunches\": 0, \"generatedCaller\": {\"PreservationHistories.class\": \"830d49e630d0b5f7c29d2982acd9b714848bb6c93fa65be1b2ce7c240c607b27\", \"PreservationProbe.class\": \"4081037e8c209982451d4e22f0924e01ab0599fe88875203b2498e5857a38081\"}, \"measurements\": [{\"cla",
+        "{\"additionalLaunches\": 4, \"case\": \"538\", \"controlLaunches\": 0, \"generatedCaller\": {\"PreservationHistories.class\": \"830d49e630d0b5f7c29d2982acd9b714848bb6c93fa65be1b2ce7c240c607b27\", \"PreservationProbe.class\": \"672c3afa37607cf75576cc70ad29854ad5a8b8604342ea1015219070edd3fe6e\"}, \"measurements\": [{\"cla",
+        "{\"additionalLaunches\": 4, \"case\": \"539\", \"controlLaunches\": 0, \"generatedCaller\": {\"PreservationHistories.class\": \"830d49e630d0b5f7c29d2982acd9b714848bb6c93fa65be1b2ce7c240c607b27\", \"PreservationProbe.class\": \"3935776444a3a43e3fbfc51f6ada8334670389844d370398b8fe6d984d1ee4e3\"}, \"measurements\": [{\"cla",
+        "{\"additionalLaunches\": 4, \"case\": \"551\", \"controlLaunches\": 0, \"generatedCaller\": {\"PreservationHistories.class\": \"830d49e630d0b5f7c29d2982acd9b714848bb6c93fa65be1b2ce7c240c607b27\", \"PreservationProbe.class\": \"d52f486adc142b2d8d24f6e4818a5d7ef47d9a87f32c16b605bed6fcd61c660e\"}, \"measurements\": [{\"cla",
+        "2 claims in /tmp/preservation-entrypoint-ebrd29z5/preview.json",
+        "2 claims in /tmp/preservation-entrypoint-ebrd29z5/execution.json",
+        "2 claims in /tmp/preservation-entrypoint-ebrd29z5/final.json"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/preservation/release-gate.json",
+      "change": "added",
+      "bytes": 3193,
+      "sha256": "1efdc1c16af38faf44385e8e54e385051442293a1f354d4aac47cdfefeda37e7",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-11-29T04:53:00+00:00",
+    "applied": [
+      "verification/preservation/release-gate.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "34bc1c8976a210df9f2926e97c2e8dac17bd88e1845173071f48b073101b0a3f"
+  },
+  "attempt": {
+    "id": "20261129-044357-check-preservation-discovery-and-live-wa.001.34eb95",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-044357-check-preservation-discovery-and-live-wa/001-34eb95",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "d431a5d62ed0ac0394d74d95b00c158379768446",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/d431a5d62ed0ac0394d74d95b00c158379768446/jvmcontract",
+    "built": true
+  },
+  "preparationSeconds": 196.7,
+  "declared": [
+    {
+      "path": "verification/preservation/release-gate.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261129-044357-check-preservation-discovery-and-live-wa.001.34eb95"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 1,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 258.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 245.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 196.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 48.1,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 73.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 48.1
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261129T045220Z-3821784519b5e8d8",
+      "outputs": "20261129T045220Z-40699938d007f4d4",
+      "diff": "20261129T045220Z-4395636ee76d0e52"
+    }
+  }
+}
