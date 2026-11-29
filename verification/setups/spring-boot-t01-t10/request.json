@@ -939,11 +939,11 @@
           "steps": [
             {
               "name": "fix",
-              "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=5d49889bfde45ec0cf1d73b96ae61096add9dae7 CASE_PARENT=d4980ea9931c6f48641dd0316d1b1737a50a4a7a bash verification/setups/spring-boot-t01-t10/case_task.sh T08 fix \"$ITL_READINESS_OUT\""
+              "run": "CASE_INIT_IN_HOME=1 CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=5d49889bfde45ec0cf1d73b96ae61096add9dae7 CASE_PARENT=d4980ea9931c6f48641dd0316d1b1737a50a4a7a bash verification/setups/spring-boot-t01-t10/case_task.sh T08 fix \"$ITL_READINESS_OUT\""
             },
             {
               "name": "parent",
-              "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=5d49889bfde45ec0cf1d73b96ae61096add9dae7 CASE_PARENT=d4980ea9931c6f48641dd0316d1b1737a50a4a7a bash verification/setups/spring-boot-t01-t10/case_task.sh T08 parent \"$ITL_READINESS_OUT\""
+              "run": "CASE_INIT_IN_HOME=1 CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=5d49889bfde45ec0cf1d73b96ae61096add9dae7 CASE_PARENT=d4980ea9931c6f48641dd0316d1b1737a50a4a7a bash verification/setups/spring-boot-t01-t10/case_task.sh T08 parent \"$ITL_READINESS_OUT\""
             }
           ],
           "tests": {
@@ -979,14 +979,15 @@
                 "25.0.5.0+8-tem"
               ]
             },
-            "wrapper": "the Gradle each pin's wrapper names"
+            "wrapper": "the Gradle each pin's wrapper names",
+            "initScript": "the view's init script laid in the step's Gradle home (init.d/), not named with -I: Gradle 7.6.1 does not hand a -I script to buildSrc, whose io.spring.javaformat plugin then never asks the door"
           },
           "consumer": {
             "stopOnFailure": false,
             "steps": [
               {
                 "name": "fix",
-                "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=5d49889bfde45ec0cf1d73b96ae61096add9dae7 CASE_PARENT=d4980ea9931c6f48641dd0316d1b1737a50a4a7a bash verification/setups/spring-boot-t01-t10/case_task.sh T08 fix verification/setups/spring-boot-t01-t10/out/T08/landed-tests",
+                "run": "CASE_INIT_IN_HOME=1 CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=5d49889bfde45ec0cf1d73b96ae61096add9dae7 CASE_PARENT=d4980ea9931c6f48641dd0316d1b1737a50a4a7a bash verification/setups/spring-boot-t01-t10/case_task.sh T08 fix verification/setups/spring-boot-t01-t10/out/T08/landed-tests",
                 "phase": "test",
                 "promises": {
                   "tests": {
@@ -999,12 +1000,12 @@
               },
               {
                 "name": "parent",
-                "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=5d49889bfde45ec0cf1d73b96ae61096add9dae7 CASE_PARENT=d4980ea9931c6f48641dd0316d1b1737a50a4a7a bash verification/setups/spring-boot-t01-t10/case_task.sh T08 parent verification/setups/spring-boot-t01-t10/out/T08/landed-tests",
+                "run": "CASE_INIT_IN_HOME=1 CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=5d49889bfde45ec0cf1d73b96ae61096add9dae7 CASE_PARENT=d4980ea9931c6f48641dd0316d1b1737a50a4a7a bash verification/setups/spring-boot-t01-t10/case_task.sh T08 parent verification/setups/spring-boot-t01-t10/out/T08/landed-tests",
                 "phase": "test"
               },
               {
                 "name": "transplant",
-                "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=5d49889bfde45ec0cf1d73b96ae61096add9dae7 CASE_PARENT=d4980ea9931c6f48641dd0316d1b1737a50a4a7a bash verification/setups/spring-boot-t01-t10/case_task.sh T08 transplant verification/setups/spring-boot-t01-t10/out/T08/landed-tests",
+                "run": "CASE_INIT_IN_HOME=1 CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=5d49889bfde45ec0cf1d73b96ae61096add9dae7 CASE_PARENT=d4980ea9931c6f48641dd0316d1b1737a50a4a7a bash verification/setups/spring-boot-t01-t10/case_task.sh T08 transplant verification/setups/spring-boot-t01-t10/out/T08/landed-tests",
                 "phase": "test"
               }
             ],
@@ -1017,7 +1018,9 @@
               }
             ],
             "expected": "fix and parent build and run their landed tests with no network on the prepared inputs; the landed tests laid over the parent fail or do not compile"
-          }
+          },
+          "missing": "readiness f869b164bf21 (T08 on its wrapper's Gradle 7.6.1) was withheld at the consumer stage (no-progress): buildSrc/build.gradle line 3 asks for the io.spring.javaformat plugin 0.0.38, and buildSrc searched only MavenRepo and the Gradle Central Plugin Repository, never the door, in the fetch run and both offline rounds alike: Gradle 7.6.1 does not hand the init script given with -I to buildSrc. The task now lays that script in the step's Gradle home (init.d/), which every build of the run reads, buildSrc included.",
+          "askedBy": "the setup agent of llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md (Claude Opus 5.5)"
         }
       ]
     },

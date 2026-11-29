@@ -103,7 +103,9 @@
         "parent": "d4980ea9931c6f48641dd0316d1b1737a50a4a7a"
       },
       "task": "landed-tests",
-      "level": "tests-run"
+      "level": "tests-run",
+      "missing": "readiness f869b164bf21 (T08 on its wrapper's Gradle 7.6.1) was withheld at the consumer stage (no-progress): buildSrc/build.gradle line 3 asks for the io.spring.javaformat plugin 0.0.38, and buildSrc searched only MavenRepo and the Gradle Central Plugin Repository, never the door, in the fetch run and both offline rounds alike: Gradle 7.6.1 does not hand the init script given with -I to buildSrc. The task now lays that script in the step's Gradle home (init.d/), which every build of the run reads, buildSrc included.",
+      "askedBy": "the setup agent of llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md (Claude Opus 5.5)"
     },
     {
       "case": "T09",
@@ -132,6 +134,609 @@
   ],
   "ready": [
     {
+      "case": "T01",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "3d5c8752acf627ad6ddf9adb032183cb56dc049b920c7a8aba98d6c7d09bdf1b",
+      "operation": "verification/readiness/3d5c8752acf627ad6ddf9adb032183cb56dc049b920c7a8aba98d6c7d09bdf1b.json",
+      "job": {
+        "id": "20261129-063000-spring-boot-t01-t10-t01-landed-tests-9f4618ae",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/3d5c8752acf627ad6ddf9adb032183cb56dc049b920c7a8aba98d6c7d09bdf1b.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 948,
+        "bytes": 435510690,
+        "seconds": 250.799,
+        "reused": 652,
+        "reusedBytes": 164691058,
+        "outside": {
+          "files": 293,
+          "bytes": 270683686
+        },
+        "doorAsked": {
+          "questions": 1614,
+          "outside": 661
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [
+          {
+            "from": "https://services.gradle.org/distributions/gradle-9.4.0-bin.zip",
+            "to": "https://github.com/gradle/gradle-distributions/releases/download/v9.4.0/gradle-9.4.0-bin.zip",
+            "code": 307
+          },
+          {
+            "from": "https://github.com/gradle/gradle-distributions/releases/download/v9.4.0/gradle-9.4.0-bin.zip",
+            "to": "https://release-assets.githubusercontent.com/github-production-release-asset/696192900/2e03d099-e59b-48f1-83e3-e4643cdebc80",
+            "code": 302
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/spring/javaformat/io.spring.javaformat.gradle.plugin/0.0.47/io.spring.javaformat.gradle.plugin-0.0.47.jar",
+            "to": "https://repo.maven.apache.org/maven2/io/spring/javaformat/io.spring.javaformat.gradle.plugin/0.0.47/io.spring.javaformat.gradle.plugin-0.0.47.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
+            "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-framework-bom/7.0.6-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-framework-bom/7.0.6-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-framework-bom/7.0.6-SNAPSHOT/spring-framework-bom-7.0.6-20260312.210004-74.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-framework-bom/7.0.6-SNAPSHOT/spring-framework-bom-7.0.6-20260312.210004-74.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-framework-bom/7.0.6-SNAPSHOT/spring-framework-bom-7.0.6-20260312.210004-74.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-framework-bom/7.0.6-SNAPSHOT/spring-framework-bom-7.0.6-20260312.210004-74.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-context/7.0.6-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-context/7.0.6-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-context/7.0.6-SNAPSHOT/spring-context-7.0.6-20260312.210004-74.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-context/7.0.6-SNAPSHOT/spring-context-7.0.6-20260312.210004-74.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-context/7.0.6-SNAPSHOT/spring-context-7.0.6-20260312.210004-74.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-context/7.0.6-SNAPSHOT/spring-context-7.0.6-20260312.210004-74.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-core/7.0.6-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-core/7.0.6-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-core/7.0.6-SNAPSHOT/spring-core-7.0.6-20260312.210004-74.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-core/7.0.6-SNAPSHOT/spring-core-7.0.6-20260312.210004-74.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-core/7.0.6-SNAPSHOT/spring-core-7.0.6-20260312.210004-74.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-core/7.0.6-SNAPSHOT/spring-core-7.0.6-20260312.210004-74.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-web/7.0.6-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-web/7.0.6-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-web/7.0.6-SNAPSHOT/spring-web-7.0.6-20260312.210004-74.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-web/7.0.6-SNAPSHOT/spring-web-7.0.6-20260312.210004-74.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-web/7.0.6-SNAPSHOT/spring-web-7.0.6-20260312.210004-74.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-web/7.0.6-SNAPSHOT/spring-web-7.0.6-20260312.210004-74.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-expression/7.0.6-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-expression/7.0.6-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-aop/7.0.6-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-aop/7.0.6-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-beans/7.0.6-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-beans/7.0.6-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-expression/7.0.6-SNAPSHOT/spring-expression-7.0.6-20260312.210004-74.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-expression/7.0.6-SNAPSHOT/spring-expression-7.0.6-20260312.210004-74.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-aop/7.0.6-SNAPSHOT/spring-aop-7.0.6-20260312.210004-74.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-aop/7.0.6-SNAPSHOT/spring-aop-7.0.6-20260312.210004-74.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-beans/7.0.6-SNAPSHOT/spring-beans-7.0.6-20260312.210004-74.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-beans/7.0.6-SNAPSHOT/spring-beans-7.0.6-20260312.210004-74.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-expression/7.0.6-SNAPSHOT/spring-expression-7.0.6-20260312.210004-74.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-expression/7.0.6-SNAPSHOT/spring-expression-7.0.6-20260312.210004-74.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-aop/7.0.6-SNAPSHOT/spring-aop-7.0.6-20260312.210004-74.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-aop/7.0.6-SNAPSHOT/spring-aop-7.0.6-20260312.210004-74.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-beans/7.0.6-SNAPSHOT/spring-beans-7.0.6-20260312.210004-74.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-beans/7.0.6-SNAPSHOT/spring-beans-7.0.6-20260312.210004-74.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-context/7.0.6-SNAPSHOT/spring-context-7.0.6-20260312.210004-74.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-context/7.0.6-SNAPSHOT/spring-context-7.0.6-20260312.210004-74.jar",
+            "code": 303
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/spring-context/7.0.6-SNAPSHOT/spring-context-7.0.6-20260312.210004-74.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/a5/a50442badb2ebb26dac7fa719cfd12bf37752e76",
+            "code": 302
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-web/7.0.6-SNAPSHOT/spring-web-7.0.6-20260312.210004-74.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-web/7.0.6-SNAPSHOT/spring-web-7.0.6-20260312.210004-74.jar",
+            "code": 303
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/spring-web/7.0.6-SNAPSHOT/spring-web-7.0.6-20260312.210004-74.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/0e/0e4d718d57839064067e46ede133ce9e4a2ef959",
+            "code": 302
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-aop/7.0.6-SNAPSHOT/spring-aop-7.0.6-20260312.210004-74.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-aop/7.0.6-SNAPSHOT/spring-aop-7.0.6-20260312.210004-74.jar",
+            "code": 303
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/spring-aop/7.0.6-SNAPSHOT/spring-aop-7.0.6-20260312.210004-74.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/18/183df1fe51fcbe05aa7c2a2db2c049b366d4d879",
+            "code": 302
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-beans/7.0.6-SNAPSHOT/spring-beans-7.0.6-20260312.210004-74.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-beans/7.0.6-SNAPSHOT/spring-beans-7.0.6-20260312.210004-74.jar",
+            "code": 303
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/spring-beans/7.0.6-SNAPSHOT/spring-beans-7.0.6-20260312.210004-74.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/93/930f84e68c0e1550d7f9708d129b2aa678fab586",
+            "code": 302
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-expression/7.0.6-SNAPSHOT/spring-expression-7.0.6-20260312.210004-74.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-expression/7.0.6-SNAPSHOT/spring-expression-7.0.6-20260312.210004-74.jar",
+            "code": 303
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/spring-expression/7.0.6-SNAPSHOT/spring-expression-7.0.6-20260312.210004-74.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/76/760ad718cc73daef69ee4dcfb3807ad712e89079",
+            "code": 302
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-core/7.0.6-SNAPSHOT/spring-core-7.0.6-20260312.210004-74.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-core/7.0.6-SNAPSHOT/spring-core-7.0.6-20260312.210004-74.jar",
+            "code": 303
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/spring-core/7.0.6-SNAPSHOT/spring-core-7.0.6-20260312.210004-74.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/75/75dcf0e78e5cabac153a095fbc3c97dd53a032fa",
+            "code": 302
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/ws/spring-ws-bom/5.0.1-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/ws/spring-ws-bom/5.0.1-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/amqp/spring-amqp-bom/4.1.0-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/amqp/spring-amqp-bom/4.1.0-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/batch/spring-batch-bom/6.0.3-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/batch/spring-batch-bom/6.0.3-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/integration/spring-integration-bom/7.1.0-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/integration/spring-integration-bom/7.1.0-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-bom/2026.0.0-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-bom/2026.0.0-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/security/spring-security-bom/7.1.0-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/security/spring-security-bom/7.1.0-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/pulsar/spring-pulsar-bom/2.0.4-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/pulsar/spring-pulsar-bom/2.0.4-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/ws/spring-ws-bom/5.0.1-SNAPSHOT/spring-ws-bom-5.0.1-20260317.135022-21.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/ws/spring-ws-bom/5.0.1-SNAPSHOT/spring-ws-bom-5.0.1-20260317.135022-21.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/amqp/spring-amqp-bom/4.1.0-SNAPSHOT/spring-amqp-bom-4.1.0-20260609.140741-235.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/amqp/spring-amqp-bom/4.1.0-SNAPSHOT/spring-amqp-bom-4.1.0-20260609.140741-235.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/batch/spring-batch-bom/6.0.3-SNAPSHOT/spring-batch-bom-6.0.3-20260318.131922-26.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/batch/spring-batch-bom/6.0.3-SNAPSHOT/spring-batch-bom-6.0.3-20260318.131922-26.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/integration/spring-integration-bom/7.1.0-SNAPSHOT/spring-integration-bom-7.1.0-20260610.134414-291.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/integration/spring-integration-bom/7.1.0-SNAPSHOT/spring-integration-bom-7.1.0-20260610.134414-291.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-bom/2026.0.0-SNAPSHOT/spring-data-bom-2026.0.0-20260608.140918-269.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-bom/2026.0.0-SNAPSHOT/spring-data-bom-2026.0.0-20260608.140918-269.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/security/spring-security-bom/7.1.0-SNAPSHOT/spring-security-bom-7.1.0-20260609.150622-434.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/security/spring-security-bom/7.1.0-SNAPSHOT/spring-security-bom-7.1.0-20260609.150622-434.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/pulsar/spring-pulsar-bom/2.0.4-SNAPSHOT/spring-pulsar-bom-2.0.4-20260316.190005-22.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/pulsar/spring-pulsar-bom/2.0.4-SNAPSHOT/spring-pulsar-bom-2.0.4-20260316.190005-22.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/amqp/spring-amqp-bom/4.1.0-SNAPSHOT/spring-amqp-bom-4.1.0-20260609.140741-235.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/amqp/spring-amqp-bom/4.1.0-SNAPSHOT/spring-amqp-bom-4.1.0-20260609.140741-235.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/integration/spring-integration-bom/7.1.0-SNAPSHOT/spring-integration-bom-7.1.0-20260610.134414-291.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/integration/spring-integration-bom/7.1.0-SNAPSHOT/spring-integration-bom-7.1.0-20260610.134414-291.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/security/spring-security-bom/7.1.0-SNAPSHOT/spring-security-bom-7.1.0-20260609.150622-434.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/security/spring-security-bom/7.1.0-SNAPSHOT/spring-security-bom-7.1.0-20260609.150622-434.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/pulsar/spring-pulsar-bom/2.0.4-SNAPSHOT/spring-pulsar-bom-2.0.4-20260316.190005-22.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/pulsar/spring-pulsar-bom/2.0.4-SNAPSHOT/spring-pulsar-bom-2.0.4-20260316.190005-22.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-test/7.0.6-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-test/7.0.6-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-test/7.0.6-SNAPSHOT/spring-test-7.0.6-20260312.210004-74.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-test/7.0.6-SNAPSHOT/spring-test-7.0.6-20260312.210004-74.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-test/7.0.6-SNAPSHOT/spring-test-7.0.6-20260312.210004-74.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-test/7.0.6-SNAPSHOT/spring-test-7.0.6-20260312.210004-74.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-test/7.0.6-SNAPSHOT/spring-test-7.0.6-20260312.210004-74.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-test/7.0.6-SNAPSHOT/spring-test-7.0.6-20260312.210004-74.jar",
+            "code": 303
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/spring-test/7.0.6-SNAPSHOT/spring-test-7.0.6-20260312.210004-74.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/0f/0f1bf4b11c853bd9065d3484594ad4bd251222b0",
+            "code": 302
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-redis/4.1.0-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-redis/4.1.0-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-redis/4.1.0-SNAPSHOT/spring-data-redis-4.1.0-20260608.140828-167.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-redis/4.1.0-SNAPSHOT/spring-data-redis-4.1.0-20260608.140828-167.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/build/spring-data-parent/4.1.0-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/build/spring-data-parent/4.1.0-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/build/spring-data-parent/4.1.0-SNAPSHOT/spring-data-parent-4.1.0-20260609.084929-172.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/build/spring-data-parent/4.1.0-SNAPSHOT/spring-data-parent-4.1.0-20260609.084929-172.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/build/spring-data-build/4.1.0-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/build/spring-data-build/4.1.0-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/build/spring-data-build/4.1.0-SNAPSHOT/spring-data-build-4.1.0-20260609.084929-172.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/build/spring-data-build/4.1.0-SNAPSHOT/spring-data-build-4.1.0-20260609.084929-172.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-core-test/7.0.6-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-core-test/7.0.6-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-core-test/7.0.6-SNAPSHOT/spring-core-test-7.0.6-20260312.210004-74.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-core-test/7.0.6-SNAPSHOT/spring-core-test-7.0.6-20260312.210004-74.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-core-test/7.0.6-SNAPSHOT/spring-core-test-7.0.6-20260312.210004-74.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-core-test/7.0.6-SNAPSHOT/spring-core-test-7.0.6-20260312.210004-74.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-tx/7.0.6-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-tx/7.0.6-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-oxm/7.0.6-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-oxm/7.0.6-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-context-support/7.0.6-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-context-support/7.0.6-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-tx/7.0.6-SNAPSHOT/spring-tx-7.0.6-20260312.210004-74.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-tx/7.0.6-SNAPSHOT/spring-tx-7.0.6-20260312.210004-74.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-oxm/7.0.6-SNAPSHOT/spring-oxm-7.0.6-20260312.210004-74.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-oxm/7.0.6-SNAPSHOT/spring-oxm-7.0.6-20260312.210004-74.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-context-support/7.0.6-SNAPSHOT/spring-context-support-7.0.6-20260312.210004-74.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-context-support/7.0.6-SNAPSHOT/spring-context-support-7.0.6-20260312.210004-74.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-tx/7.0.6-SNAPSHOT/spring-tx-7.0.6-20260312.210004-74.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-tx/7.0.6-SNAPSHOT/spring-tx-7.0.6-20260312.210004-74.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-oxm/7.0.6-SNAPSHOT/spring-oxm-7.0.6-20260312.210004-74.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-oxm/7.0.6-SNAPSHOT/spring-oxm-7.0.6-20260312.210004-74.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-context-support/7.0.6-SNAPSHOT/spring-context-support-7.0.6-20260312.210004-74.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-context-support/7.0.6-SNAPSHOT/spring-context-support-7.0.6-20260312.210004-74.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-keyvalue/4.1.0-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-keyvalue/4.1.0-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-keyvalue/4.1.0-SNAPSHOT/spring-data-keyvalue-4.1.0-20260609.083321-169.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-keyvalue/4.1.0-SNAPSHOT/spring-data-keyvalue-4.1.0-20260609.083321-169.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-commons/4.1.0-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-commons/4.1.0-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-commons/4.1.0-SNAPSHOT/spring-data-commons-4.1.0-20260609.081930-180.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-commons/4.1.0-SNAPSHOT/spring-data-commons-4.1.0-20260609.081930-180.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-redis/4.1.0-SNAPSHOT/spring-data-redis-4.1.0-20260608.140828-167.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-redis/4.1.0-SNAPSHOT/spring-data-redis-4.1.0-20260608.140828-167.jar",
+            "code": 303
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/data/spring-data-redis/4.1.0-SNAPSHOT/spring-data-redis-4.1.0-20260608.140828-167.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/59/59715e08db5fa8d33a5a7efc53f1f052e88421eb",
+            "code": 302
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-context-support/7.0.6-SNAPSHOT/spring-context-support-7.0.6-20260312.210004-74.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-context-support/7.0.6-SNAPSHOT/spring-context-support-7.0.6-20260312.210004-74.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-core-test/7.0.6-SNAPSHOT/spring-core-test-7.0.6-20260312.210004-74.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-core-test/7.0.6-SNAPSHOT/spring-core-test-7.0.6-20260312.210004-74.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-keyvalue/4.1.0-SNAPSHOT/spring-data-keyvalue-4.1.0-20260609.083321-169.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-keyvalue/4.1.0-SNAPSHOT/spring-data-keyvalue-4.1.0-20260609.083321-169.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-tx/7.0.6-SNAPSHOT/spring-tx-7.0.6-20260312.210004-74.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-tx/7.0.6-SNAPSHOT/spring-tx-7.0.6-20260312.210004-74.jar",
+            "code": 303
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/spring-tx/7.0.6-SNAPSHOT/spring-tx-7.0.6-20260312.210004-74.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/95/95669d2450ba29b5cbb53bb52e162d3f25e7d2d2",
+            "code": 302
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-oxm/7.0.6-SNAPSHOT/spring-oxm-7.0.6-20260312.210004-74.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-oxm/7.0.6-SNAPSHOT/spring-oxm-7.0.6-20260312.210004-74.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-commons/4.1.0-SNAPSHOT/spring-data-commons-4.1.0-20260609.081930-180.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-commons/4.1.0-SNAPSHOT/spring-data-commons-4.1.0-20260609.081930-180.jar",
+            "code": 303
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/data/spring-data-commons/4.1.0-SNAPSHOT/spring-data-commons-4.1.0-20260609.081930-180.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/72/72a1b7196e46702976589acd069a2949eba40ac3",
+            "code": 302
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-r2dbc/4.1.0-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-r2dbc/4.1.0-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-r2dbc/4.1.0-SNAPSHOT/spring-data-r2dbc-4.1.0-20260609.083608-172.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-r2dbc/4.1.0-SNAPSHOT/spring-data-r2dbc-4.1.0-20260609.083608-172.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-relational-parent/4.1.0-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-relational-parent/4.1.0-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-relational-parent/4.1.0-SNAPSHOT/spring-data-relational-parent-4.1.0-20260609.083608-172.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-relational-parent/4.1.0-SNAPSHOT/spring-data-relational-parent-4.1.0-20260609.083608-172.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-relational/4.1.0-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-relational/4.1.0-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-relational/4.1.0-SNAPSHOT/spring-data-relational-4.1.0-20260609.083608-172.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-relational/4.1.0-SNAPSHOT/spring-data-relational-4.1.0-20260609.083608-172.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-jdbc/7.0.6-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-jdbc/7.0.6-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-jdbc/7.0.6-SNAPSHOT/spring-jdbc-7.0.6-20260312.210004-74.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-jdbc/7.0.6-SNAPSHOT/spring-jdbc-7.0.6-20260312.210004-74.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-jdbc/7.0.6-SNAPSHOT/spring-jdbc-7.0.6-20260312.210004-74.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-jdbc/7.0.6-SNAPSHOT/spring-jdbc-7.0.6-20260312.210004-74.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-r2dbc/7.0.6-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-r2dbc/7.0.6-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-r2dbc/7.0.6-SNAPSHOT/spring-r2dbc-7.0.6-20260312.210004-74.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-r2dbc/7.0.6-SNAPSHOT/spring-r2dbc-7.0.6-20260312.210004-74.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-r2dbc/7.0.6-SNAPSHOT/spring-r2dbc-7.0.6-20260312.210004-74.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-r2dbc/7.0.6-SNAPSHOT/spring-r2dbc-7.0.6-20260312.210004-74.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-jdbc/7.0.6-SNAPSHOT/spring-jdbc-7.0.6-20260312.210004-74.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-jdbc/7.0.6-SNAPSHOT/spring-jdbc-7.0.6-20260312.210004-74.jar",
+            "code": 303
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/spring-jdbc/7.0.6-SNAPSHOT/spring-jdbc-7.0.6-20260312.210004-74.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/82/8287f077eecea84e3af9eab3749920c48f7d454f",
+            "code": 302
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-relational/4.1.0-SNAPSHOT/spring-data-relational-4.1.0-20260609.083608-172.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-relational/4.1.0-SNAPSHOT/spring-data-relational-4.1.0-20260609.083608-172.jar",
+            "code": 303
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/data/spring-data-relational/4.1.0-SNAPSHOT/spring-data-relational-4.1.0-20260609.083608-172.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/9f/9f7cb26c8466a9346f8bc0f23c3edf60dc8fc216",
+            "code": 302
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-r2dbc/4.1.0-SNAPSHOT/spring-data-r2dbc-4.1.0-20260609.083608-172.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-r2dbc/4.1.0-SNAPSHOT/spring-data-r2dbc-4.1.0-20260609.083608-172.jar",
+            "code": 303
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/data/spring-data-r2dbc/4.1.0-SNAPSHOT/spring-data-r2dbc-4.1.0-20260609.083608-172.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/74/740c8b21c878c7fa6295ef5e5488c4f512985785",
+            "code": 302
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-r2dbc/7.0.6-SNAPSHOT/spring-r2dbc-7.0.6-20260312.210004-74.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-r2dbc/7.0.6-SNAPSHOT/spring-r2dbc-7.0.6-20260312.210004-74.jar",
+            "code": 303
+          }
+        ]
+      },
+      "testsExecuted": 107,
+      "lock": [
+        "revision:spring-boot@bd663c155165ee58550ce67c93d1cff287a712a5",
+        "revision:spring-boot@bf1b0f6e32a91f2e56c8f6ea6a8aabae0bfe889a",
+        "tool:gradle-9.4.0",
+        "tool:jdk-11",
+        "tool:jdk-17",
+        "tool:jdk-21",
+        "tool:jdk-25",
+        "tool:jdk-8"
+      ],
+      "bundle": "affe2f7ade6921cfc02f57cc2830b27d752537f659cfd4a9e0d3e79e100ba1d7"
+    },
+    {
       "case": "T02",
       "task": "landed-tests",
       "level": "tests-run",
@@ -139,7 +744,7 @@
       "operation": "verification/readiness/f8edd86766f3eacf9a8fd1fd427c17a9f4790a71927e6d7ca99b946a0a0e0d36.json",
       "job": {
         "id": "20261129-063000-spring-boot-t01-t10-t02-landed-tests-10e2f6f5",
-        "state": "finished",
+        "state": "collected",
         "status": "passed"
       },
       "receipt": "verification/readiness/receipts/f8edd86766f3eacf9a8fd1fd427c17a9f4790a71927e6d7ca99b946a0a0e0d36.json",
@@ -723,7 +1328,7 @@
       "operation": "verification/readiness/3cc3ec92999c37ba71f42d7a8b1e6ea1c6e7def7c6dbcea855a4d2e0eb665121.json",
       "job": {
         "id": "20261129-063000-spring-boot-t01-t10-t07-landed-tests-d9da5d43",
-        "state": "finished",
+        "state": "collected",
         "status": "failed"
       },
       "receipt": "verification/readiness/receipts/3cc3ec92999c37ba71f42d7a8b1e6ea1c6e7def7c6dbcea855a4d2e0eb665121.json",
@@ -1000,28 +1605,13 @@
   ],
   "withheld": [
     {
-      "case": "T01",
-      "task": "landed-tests",
-      "level": "tests-run",
-      "key": "3d5c8752acf627ad6ddf9adb032183cb56dc049b920c7a8aba98d6c7d09bdf1b",
-      "operation": "verification/readiness/3d5c8752acf627ad6ddf9adb032183cb56dc049b920c7a8aba98d6c7d09bdf1b.json",
-      "job": {
-        "id": "20261129-063000-spring-boot-t01-t10-t01-landed-tests-9f4618ae",
-        "state": "uncommitted",
-        "status": null
-      },
-      "stage": null,
-      "outcome": null,
-      "why": "not resolved yet"
-    },
-    {
       "case": "T08",
       "task": "landed-tests",
       "level": "tests-run",
-      "key": "f869b164bf21acf7ae3bfffda0185d092626cbe42e0f7e9bbbdead4b89a4306f",
-      "operation": "verification/readiness/f869b164bf21acf7ae3bfffda0185d092626cbe42e0f7e9bbbdead4b89a4306f.json",
+      "key": "4b611c8a93a4939ec7e13f7352630ead41bc25a8417ee9592f06e32d9b712f21",
+      "operation": "verification/readiness/4b611c8a93a4939ec7e13f7352630ead41bc25a8417ee9592f06e32d9b712f21.json",
       "job": {
-        "id": "20261129-063000-spring-boot-t01-t10-t08-landed-tests-de6122f7",
+        "id": "20261129-063000-spring-boot-t01-t10-t08-landed-tests-f601ddb1",
         "state": "uncommitted",
         "status": null
       },
@@ -1037,12 +1627,12 @@
       "operation": "verification/readiness/2346e8f94aa8914900c1409ff8854795244797a615632adbdccfbd15ff08731a.json",
       "job": {
         "id": "20261129-063000-spring-boot-t01-t10-t10-landed-tests-5758089b",
-        "state": "uncommitted",
+        "state": "blocked",
         "status": null
       },
-      "stage": null,
-      "outcome": null,
-      "why": "not resolved yet"
+      "stage": "consumer",
+      "outcome": "no-progress",
+      "why": "it asks again for what it was given: org.apache.maven.plugins:maven-plugin-plugin:3.6.1. The files are under m2/ in Maven's layout, and what asks now does not read them there: [main] ERROR org.apache.maven.cli.MavenCli - Plugin org.apache.maven.plugins:maven-plugin-plugin:3.6.1 or one of its dependencies could not be resolved: Failed to read artifact descriptor for org.apache.maven.plugins:maven-plugin-plugin:jar:3.6.1: Could not transfer artifact org.apache.maven.plugins"
     }
   ],
   "judgments": [
@@ -1103,7 +1693,8 @@
       "case": "T01",
       "rely": "may-not",
       "at": "2026-11-29T14:40:21+00:00",
-      "n": 7
+      "n": 7,
+      "supersededBy": 13
     },
     {
       "by": "the setup agent (Claude Opus 5.5)",
@@ -1149,10 +1740,56 @@
       "supersedes": 6,
       "at": "2026-11-29T15:25:50+00:00",
       "n": 12
+    },
+    {
+      "by": "the setup agent of llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md (Claude Opus 5.5)",
+      "what": "T01's fix and parent are built with Gradle 9.4.0, the version their wrappers name, pinned from https://services.gradle.org/distributions/ by its published sha256 (no substitution).",
+      "why": "Readiness 3d5c8752acf6 is ready at tests-run on 9.4.0, and its landed-tests job 20261129-063000-spring-boot-t01-t10-t01-landed-tests-9f4618ae passed: the log4j2 and logback ColorConverterTests ran 32 and 32 tests at the fix and 22 and 21 at the parent with no failure, and laid over the parent 10 and 11 of them fail, as the regression should. J7's 9.4.1 stand-in is no longer used.",
+      "case": "T01",
+      "rely": "may",
+      "supersedes": 7,
+      "at": "2026-11-29T20:16:12+00:00",
+      "n": 13
+    },
+    {
+      "by": "the setup agent of llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md (Claude Opus 5.5)",
+      "what": "T08's landed-tests task is replaced (setup.py add --replace) by one whose steps set CASE_INIT_IN_HOME: case_task.sh then lays the view's Gradle init script in the step's Gradle home (init.d/) rather than naming it with -I. Its new readiness operation is 4b611c8a93a4. Nothing else in the task changed.",
+      "why": "Readiness f869b164bf21, T08 on its wrapper's own Gradle 7.6.1, was withheld at the consumer stage (no-progress): buildSrc/build.gradle line 3 asks for the io.spring.javaformat plugin 0.0.38, and buildSrc searched only MavenRepo and the Gradle Central Plugin Repository, never the door, in the fetch run and in both offline rounds. The main build's settings plugins did ask the door, so the init script works there; Gradle before 8 does not hand a -I init script to buildSrc, while init.d in the Gradle home is read by every build of the run. Until the new operation is ready, J8 (Gradle 7.6) stays as recorded and T08 is not ready. That the view's -I init script misses a Gradle 7 buildSrc is a gap in jobs/readiness.py for its owner, not something this setup changes.",
+      "case": "T08",
+      "rely": "may-not",
+      "at": "2026-11-29T20:16:13+00:00",
+      "n": 14
+    },
+    {
+      "by": "the setup agent of llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md (Claude Opus 5.5)",
+      "what": "T10's corrected task (J9, readiness 2346e8f94aa8) is to be resolved once more, unchanged, with python3 jobs/pipeline.py resolve 2346e8f94aa8 --again, by whoever keeps the queue.",
+      "why": "Its resolution job 20261129-152734-resolve-2346e8f94aa8-t10-spring-boot-508 ran on source commit d9d25b3872, which did not yet hold the CASE_LEAVE_OUT filter of case_task.sh (commit 9088e0384b): the steps set CASE_LEAVE_OUT but the script ignored it, ran PackagingDocumentationTests and the Maven plugin's ImageTests, and was withheld at the consumer stage (no-progress) for maven-plugin-plugin 3.6.1, as before. The operation's key covers the step text, not the script's content, so the same operation is right; the line now holds the script (merge 96f7ddc514). T10 is withheld until that resolution is ready.",
+      "case": "T10",
+      "rely": "may-not",
+      "at": "2026-11-29T20:16:13+00:00",
+      "n": 15
+    },
+    {
+      "by": "the setup agent of llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md (Claude Opus 5.5)",
+      "what": "T07's readiness (3cc3ec92999c, tests-run) stands, though its landed-tests job 20261129-063000-spring-boot-t01-t10-t07-landed-tests-d9da5d43 failed at the transplant step: the landed ConnectionNamePredicateTests also passes laid over the parent (5 tests, no failure).",
+      "why": "Fix and parent built and ran their landed tests offline on the prepared inputs, which is the readiness asked for. The landed predicate test does not tell the two revisions apart, so a domain agent may not use it as the regression for #50119; the brief's claims rest on the factory registered through ConnectionDetailsFactories, which the domain work observes itself.",
+      "case": "T07",
+      "rely": "may-not",
+      "at": "2026-11-29T20:16:13+00:00",
+      "n": 16
+    },
+    {
+      "by": "the setup agent of llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md (Claude Opus 5.5)",
+      "what": "What came from where: no receipt of this batch lists a fetch.unlisted source, so nothing is proposed for the source list. Everything was fetched from the request's resolveFrom (the S cache's mirror on this machine first, then repo.maven.apache.org, plugins.gradle.org, repo.spring.io milestone and snapshot) and services.gradle.org for the two Gradle distributions, through redirects the fetch-judgment rule follows and notes: plugins.gradle.org to repo.maven.apache.org (T01 96, T02 63, T07 34, T08 1, T10 2) and to plugins-artifacts.gradle.org (T08 3); repo.spring.io to its JFrog S3 store jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com (T01 13, T02 9, T07 4); services.gradle.org to github.com and on to release-assets.githubusercontent.com (T01 and T08, once each).",
+      "why": "The readiness receipts' fetch.unlisted is empty and their warnings are none (T01 3d5c8752acf6, T02 f8edd86766f3, T07 3cc3ec92999c ready; T08 f869b164bf21 and T10 2346e8f94aa8 withheld for other reasons); the other five tasks were resolved before redirects were noted and fetched from the same sources. Every file is still verified against its repository's checksum and the two distributions against their published sha256, whatever host served them.",
+      "rely": "may",
+      "at": "2026-11-29T20:16:32+00:00",
+      "n": 17
     }
   ],
   "rely": {
     "may": [
+      "T01 landed-tests: ready at `tests-run` by receipt `3d5c8752acf6`: the task ran through with no network on the base and the bundle the receipt names, and 107 test(s) executed.",
       "T02 landed-tests: ready at `tests-run` by receipt `f8edd86766f3`: the task ran through with no network on the base and the bundle the receipt names, and 24 test(s) executed.",
       "T03 landed-tests: ready at `tests-run` by receipt `2a9c3460984b`: the task ran through with no network on the base and the bundle the receipt names, and 31 test(s) executed.",
       "T04 landed-tests: ready at `tests-run` by receipt `7c90bd1e6c48`: the task ran through with no network on the base and the bundle the receipt names, and 83 test(s) executed.",
@@ -1165,12 +1802,13 @@
       "The landed tests are every *Test/*Tests file (Java or Kotlin) the merge changed under a project's src/test/, at the fix and at the parent (where the parent has the class); the case's consuming job adds a third step that lays the fix's changed test files over the parent and expects them to fail or not compile. (the setup agent (Claude Opus 5.5): The landed regression is the brief's evidence for each change (its 'Evidence and limits' cite those test classes); running it on both sides and over the parent shows the pins build and that the tests discriminate the two revisions, without writing any of the brief's own claims.)",
       "The level asked for every task is tests-run, with the build of the jar projects the brief's technical notes name. (the setup agent (Claude Opus 5.5): Every claim in the brief is a public-API observation on the built jars of one or two modules, run in an in-memory JVM fixture; a receipt showing those modules built and their landed tests ran offline on the prepared inputs is what a domain agent needs to compile and run its own drivers on both pins. No claim needs a packaged application, a server, Docker or a network.)",
       "Every case builds on the Gradle its own wrapper names (fix and parent agree in every case): 9.4.0 (T01), 9.4.1 (T03, T07), 9.6.1 (T02, T06, T09, T10), 9.7.0 (T04, T05), 7.6.1 (T08). 9.4.0 and 7.6.1 are the wrapper's distribution (wrapperOf) from https://services.gradle.org/distributions/, pinned by the publisher's .sha256 there and laid in the task's view at downloads/gradle-V-bin.zip, which case_task.sh unpacks in the step's scratch. 9.4.1, 9.6.1 and 9.7.0 are copies this machine already holds unpacked (9.4.1 from the P batch's cache, 9.6.1 and 9.7.0 from the S batch's), read as trees and pinned by the publisher checksums kept beside them. Gradle 9 is launched on JDK 25, Gradle 7.6.1 on JDK 17, with all five JDKs offered as toolchains. (the setup agent (Claude Opus 5.5): The wrappers do not pin their distributions (no distributionSha256Sum), so the request does. Pin job 20261129-063000-spring-boot-t01-t10-pin-03df1022 passed with the fetch-judgment rule (develop 84e1a5a2), under which the redirect behind services.gradle.org's .sha256 is followed: the lock pins gradle-9.4.0 at sha256 60ea7233... and gradle-7.6.1 at 6147605a..., the publisher's own checksums. A held tree needs no download; the three held trees are not compared with an archive, since this machine holds none of those archives, and the record says so.)",
-      "Corrected: only Gradle 9.4.0 (T01) and 7.6.1 (T08) are taken from services.gradle.org, as their wrappers' own distributions; every other case's Gradle is an unpacked distribution this machine already holds (J11 gives the whole route). The R batch's Gradle 7.6 and the use of 9.4.1 for T01 are no longer part of the setup. (the setup agent (Claude Opus 5.5): J6 was written when services.gradle.org's checksum redirect was refused by the guard (pin job 20261129-063000-spring-boot-t01-t10-pin-f0f26338); after the fetch-judgment change the pin 20261129-063000-spring-boot-t01-t10-pin-03df1022 pinned both exact versions from that source, so J6's statement that no distribution comes from there is no longer true.)"
+      "Corrected: only Gradle 9.4.0 (T01) and 7.6.1 (T08) are taken from services.gradle.org, as their wrappers' own distributions; every other case's Gradle is an unpacked distribution this machine already holds (J11 gives the whole route). The R batch's Gradle 7.6 and the use of 9.4.1 for T01 are no longer part of the setup. (the setup agent (Claude Opus 5.5): J6 was written when services.gradle.org's checksum redirect was refused by the guard (pin job 20261129-063000-spring-boot-t01-t10-pin-f0f26338); after the fetch-judgment change the pin 20261129-063000-spring-boot-t01-t10-pin-03df1022 pinned both exact versions from that source, so J6's statement that no distribution comes from there is no longer true.)",
+      "T01: T01's fix and parent are built with Gradle 9.4.0, the version their wrappers name, pinned from https://services.gradle.org/distributions/ by its published sha256 (no substitution). (the setup agent of llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md (Claude Opus 5.5): Readiness 3d5c8752acf6 is ready at tests-run on 9.4.0, and its landed-tests job 20261129-063000-spring-boot-t01-t10-t01-landed-tests-9f4618ae passed: the log4j2 and logback ColorConverterTests ran 32 and 32 tests at the fix and 22 and 21 at the parent with no failure, and laid over the parent 10 and 11 of them fail, as the regression should. J7's 9.4.1 stand-in is no longer used.)",
+      "What came from where: no receipt of this batch lists a fetch.unlisted source, so nothing is proposed for the source list. Everything was fetched from the request's resolveFrom (the S cache's mirror on this machine first, then repo.maven.apache.org, plugins.gradle.org, repo.spring.io milestone and snapshot) and services.gradle.org for the two Gradle distributions, through redirects the fetch-judgment rule follows and notes: plugins.gradle.org to repo.maven.apache.org (T01 96, T02 63, T07 34, T08 1, T10 2) and to plugins-artifacts.gradle.org (T08 3); repo.spring.io to its JFrog S3 store jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com (T01 13, T02 9, T07 4); services.gradle.org to github.com and on to release-assets.githubusercontent.com (T01 and T08, once each). (the setup agent of llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md (Claude Opus 5.5): The readiness receipts' fetch.unlisted is empty and their warnings are none (T01 3d5c8752acf6, T02 f8edd86766f3, T07 3cc3ec92999c ready; T08 f869b164bf21 and T10 2346e8f94aa8 withheld for other reasons); the other five tasks were resolved before redirects were noted and fetched from the same sources. Every file is still verified against its repository's checksum and the two distributions against their published sha256, whatever host served them.)"
     ],
     "mayNot": [
-      "T01 landed-tests: no readiness yet (not resolved yet).",
       "T08 landed-tests: no readiness yet (not resolved yet).",
-      "T10 landed-tests: no readiness yet (not resolved yet).",
+      "T10 landed-tests: no readiness at `tests-run` (withheld at the consumer stage, no-progress).",
       "revision `bd663c155165ee58550ce67c93d1cff287a712a5` of spring-boot is pinned by its id alone: its signature is missing.",
       "revision `39bc9e91db80fe14e0f3160a730fc68b69fd974b` of spring-boot is pinned by its id alone: its signature is missing.",
       "revision `e7741bf1522ee61298b28d9214cbc38a0a168956` of spring-boot is pinned by its id alone: its signature is missing.",
@@ -1194,10 +1832,12 @@
       "`tool:gradle-9.6.1`: a task reads the tree at `~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/tools/gradle-9.6.1`, which is held to its own digest and was not compared with the pinned distribution (this machine does not hold the pinned archive (`path`)).",
       "`tool:gradle-9.7.0`: a task reads the tree at `~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/tools/gradle-9.7.0`, which is held to its own digest and was not compared with the pinned distribution (this machine does not hold the pinned archive (`path`)).",
       "Test source sets that need Docker or the network are not asked for: T03's SessionDataRedisAutoConfigurationTests and T07's ElasticsearchDockerComposeConnectionDetailsFactoryIntegrationTests (dockerTest), and any intTest. *IntegrationTests classes are left out of the landed tests generally. (the setup agent (Claude Opus 5.5): A readiness operation's offline proof has no Docker daemon and no network, and the brief's claims for T03 and T07 are about in-memory contexts and factory selection, not about a live Redis or Elasticsearch. *IntegrationTests in these projects start Gradle TestKit or a container. A domain agent may not rely on these tests having run at either pin.)",
-      "T01: T01's fix and parent are built with Gradle 9.4.1, a patch release after the 9.4.0 their wrappers name (case_task.sh prints the substitution in each step's log). (the setup agent (Claude Opus 5.5): Gradle 9.4.0 is held nowhere on this machine and cannot be pinned from an allowed source (its publisher's checksum redirects to a host not allowed); 9.4.1 is the next patch release in the same line, held unpacked with its publisher checksum, and both sides of the case run on the same one. A domain agent may not say the case was built with the wrapper's own Gradle; what the landed tests show at fix and parent is unaffected by that unless a test reads the Gradle version.)",
       "T08: T08's fix and parent (Spring Boot 3.1, 2023) are built with Gradle 7.6, the release before the 7.6.1 their wrappers name, launched on JDK 17. (the setup agent (Claude Opus 5.5): Gradle 7.6.1 is held nowhere on this machine and cannot be pinned from an allowed source; 7.6 is held both as the publisher's zip and unpacked, with three kept publisher checksums that agree with the zip. 7.6.1 is a patch release of 7.6. If the build needs something 7.6.1 fixed, the task's job will fail and say so, and the exact version then needs a source the user allows. A domain agent may not say the case was built with the wrapper's own Gradle.)",
       "T10: T10's landed-tests task is replaced (setup.py add --replace) by one whose steps leave out, through CASE_LEAVE_OUT in case_task.sh, build-plugin:spring-boot-maven-plugin's landed ImageTests and the Gradle plugin's PackagingDocumentationTests. What runs at the fix and the parent is BuildRequestTests, LifecycleTests and PhaseTests of buildpack-platform and BootBuildImageTests of the Gradle plugin, with both projects' jars built. (the setup agent (Claude Opus 5.5): Readiness 0c086776ae79 was withheld at the consumer stage as no-progress, which is not a fetch problem: the maven-plugin's generateHelpMojo, needed only to test that project, runs an embedded Maven that asks Central for maven-plugin-plugin:3.6.1 and never reads the door's m2/; and PackagingDocumentationTests start Gradle TestKit, which fails offline (UnknownHostException; 56 of 56 at the fix, 54 of 54 at the parent), the same reason *IntegrationTests are left out. The other four classes passed at both pins in that same run (51/50, 36/34, 12/11, 44/40 tests). The brief's T10 claims rest on the Gradle plugin's CacheSpec and buildpack-platform's Cache, BuildRequest and Lifecycle; the Maven CacheInfo is only cited as a source. A domain agent may not rely on the maven-plugin having been built or on the documentation samples having run.)",
-      "T03: T03's readiness (2a9c3460984b, tests-run) stands, though its landed-tests job failed at the transplant step: the landed JdbcSessionAutoConfigurationTests (16 tests at the fix, 15 at the parent) all pass when the fix's test file is laid over the parent's code. (the setup agent (Claude Opus 5.5): The readiness is what setup owes: both pins build module:spring-boot-session and run the landed class offline on the prepared inputs, and the receipt shows it. The transplant step is the setup's own check (J4) that a landed test tells the two revisions apart; for T03 it does not, so the one test the merge added there passes on the old code too. A domain agent may not rely on the landed JDBC test as a regression for #49883: the brief's own claims observe the provider lookup in the WAR branch, which that test does not reach on its own.)"
+      "T03: T03's readiness (2a9c3460984b, tests-run) stands, though its landed-tests job failed at the transplant step: the landed JdbcSessionAutoConfigurationTests (16 tests at the fix, 15 at the parent) all pass when the fix's test file is laid over the parent's code. (the setup agent (Claude Opus 5.5): The readiness is what setup owes: both pins build module:spring-boot-session and run the landed class offline on the prepared inputs, and the receipt shows it. The transplant step is the setup's own check (J4) that a landed test tells the two revisions apart; for T03 it does not, so the one test the merge added there passes on the old code too. A domain agent may not rely on the landed JDBC test as a regression for #49883: the brief's own claims observe the provider lookup in the WAR branch, which that test does not reach on its own.)",
+      "T08: T08's landed-tests task is replaced (setup.py add --replace) by one whose steps set CASE_INIT_IN_HOME: case_task.sh then lays the view's Gradle init script in the step's Gradle home (init.d/) rather than naming it with -I. Its new readiness operation is 4b611c8a93a4. Nothing else in the task changed. (the setup agent of llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md (Claude Opus 5.5): Readiness f869b164bf21, T08 on its wrapper's own Gradle 7.6.1, was withheld at the consumer stage (no-progress): buildSrc/build.gradle line 3 asks for the io.spring.javaformat plugin 0.0.38, and buildSrc searched only MavenRepo and the Gradle Central Plugin Repository, never the door, in the fetch run and in both offline rounds. The main build's settings plugins did ask the door, so the init script works there; Gradle before 8 does not hand a -I init script to buildSrc, while init.d in the Gradle home is read by every build of the run. Until the new operation is ready, J8 (Gradle 7.6) stays as recorded and T08 is not ready. That the view's -I init script misses a Gradle 7 buildSrc is a gap in jobs/readiness.py for its owner, not something this setup changes.)",
+      "T10: T10's corrected task (J9, readiness 2346e8f94aa8) is to be resolved once more, unchanged, with python3 jobs/pipeline.py resolve 2346e8f94aa8 --again, by whoever keeps the queue. (the setup agent of llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md (Claude Opus 5.5): Its resolution job 20261129-152734-resolve-2346e8f94aa8-t10-spring-boot-508 ran on source commit d9d25b3872, which did not yet hold the CASE_LEAVE_OUT filter of case_task.sh (commit 9088e0384b): the steps set CASE_LEAVE_OUT but the script ignored it, ran PackagingDocumentationTests and the Maven plugin's ImageTests, and was withheld at the consumer stage (no-progress) for maven-plugin-plugin 3.6.1, as before. The operation's key covers the step text, not the script's content, so the same operation is right; the line now holds the script (merge 96f7ddc514). T10 is withheld until that resolution is ready.)",
+      "T07: T07's readiness (3cc3ec92999c, tests-run) stands, though its landed-tests job 20261129-063000-spring-boot-t01-t10-t07-landed-tests-d9da5d43 failed at the transplant step: the landed ConnectionNamePredicateTests also passes laid over the parent (5 tests, no failure). (the setup agent of llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md (Claude Opus 5.5): Fix and parent built and ran their landed tests offline on the prepared inputs, which is the readiness asked for. The landed predicate test does not tell the two revisions apart, so a domain agent may not use it as the regression for #50119; the brief's claims rest on the factory registered through ConnectionDetailsFactories, which the domain work observes itself.)"
     ]
   }
 }
