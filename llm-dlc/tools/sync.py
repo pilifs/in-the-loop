@@ -1442,6 +1442,19 @@ def loops_page_path() -> Path:
     return TRACES / "loops.md"
 
 
+def proposed_sources() -> list[dict]:
+    """The sources this machine's jobs fetched from outside its allow list and no person has answered yet
+    (jobs/pipeline.py `proposed_sources`, the user's rule of 2026-11-29): none when the pipeline cannot be read."""
+    import importlib.util
+    try:
+        spec = importlib.util.spec_from_file_location("jobs_pipeline_sources", Path(__file__).resolve().parents[2] / "jobs" / "pipeline.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module.proposed_sources()
+    except Exception:  # noqa: BLE001  (a check that cannot read the pipeline still checks the rest)
+        return []
+
+
 def verification_layout():
     """verification/layout.py: a job and its result by id, flat or under the day it was submitted."""
     import importlib.util
@@ -4705,6 +4718,11 @@ def cmd_check(args: list[str] = (), redact: Redactor | None = None, notes_listed
         if (REPO / "verification").is_dir():
             warnings += verification_layout().heavy_receipts(REPO)
             notes += verification_layout().reviewed_heavy_receipts(REPO)
+    with perf.phase("check: sources outside the list"):  # fetched with a warning, and proposed for the list (jobs/pipeline.py)
+        for row in proposed_sources():
+            warnings.append(f"source {row['folder']} is outside the sources this machine allows, and its jobs fetched from it "
+                            f"({row['requests']} request(s), last {row['last']}; first {row['first']}): a person adds it with "
+                            f"`python3 jobs/pipeline.py sources allow {row['folder']}`, or says why not")
     if redact.skipped:
         notes.append(f"left out as reviewed false positives: {_skipped(redact)}")
     if redaction_rules.RULES_HASH != redaction_rules.source_hash():

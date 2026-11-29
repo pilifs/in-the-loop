@@ -17328,6 +17328,30 @@
       "summary": "Record the watcher's fifth stop of the T01-T10 setup",
       "body": "The watcher stopped spring-boot-merged-pr-links-t01-t10-brief-setup while its batch of twenty jobs ran (D005).",
       "log_sha256": "87d0526aba5fb8a350228f1c9912e97c18ff140cdae38aff1e2f82a7b08384da"
+    },
+    {
+      "change_id": "putxkxtqszolpzrstlmkwyrnlnpwuopp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let an agent fetch from a source outside the allow list with a warning and a proposal, instead of a refusal",
+      "body": "The user's direction of 2026-11-29: agents use their judgment when fetching from the internet. The allow list is what the user vouches for, not the edge of what may be fetched, and trusted sources can be compromised too, so hard restrictions slow the work and give false confidence. Under the runner's new fetch_unlisted = \"warn\", the default, an https source outside the list is fetched when an operation names it. It takes its turn in the machine's queue as before. The receipt records it under fetch.unlisted, by the folder that would allow it (https://github.com/ORG/, https://host/FIRST/), with the first address and the number of requests, and warns in words. A pin job that clones or fetches outside the list says the same in its pins.json. pipeline.py sources lists each such folder no one has allowed since, with the resolutions that used it; status has a line while one waits, and sync.py check warns for each. Adding a source stays the user's alone (sources allow, refused from an agent's session). A listed source's redirect to another outside https host (repo.spring.io or services.gradle.org to their storage) is followed and noted in fetch.redirects, not warned: the door run's S16 case and the T01-T10 setup's Gradle checksums were refused for exactly this. What no mode allows: an unlisted source that is not https, a path that leads out of a folder or is encoded twice, a user part in an address, and an answer from outside that sends the request back into this machine, its loopback, or a private, link-local or reserved address written as a number (a new check, _internal). Strict mode stays: fetch_unlisted = \"refuse\", or an operation's own fetch.unlisted: \"refuse\", withholds unlisted sources as unauthorized-source and holds their jobs back as before. The offline gates' tests keep their refusal assertions under it. A pin's refused checksum fetch now names the address it was refused at. Docs: CLAUDE.md, ARCHITECTURE.md (who may do what), the operating notes, jobs/README.md, the run-setup and run-verification skills, the orchestrate-run setup page and the setup template; VF-083 records the decision. Verified: new unit tests for the verdicts per mode, noting by folder, redirects followed or refused (into loopback, private and metadata addresses, from a local mirror outward), proposals read from receipts and dropped once allowed, and check's reading of them. The four tests that asserted the old refusal assert it under strict mode, with the warn-mode result beside it. test_costs.py run --changed passed 76 of 77 files; the one failure, jobs/test_script_inventory.py, is on develop already (the T01-T10 setup's two new scripts have no inventory rows). An end-to-end check with a made-up receipt showed the proposal in sources, status and check.",
+      "log_sha256": "87d0526aba5fb8a350228f1c9912e97c18ff140cdae38aff1e2f82a7b08384da"
+    },
+    {
+      "change_id": "nsqnzvlztykpkzsszuztukpmuvuomknw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let a setup's judgment call be replaced, and the replaced one withdrawn from what may be relied on",
+      "body": "setup.py judge only appended, so a call that a later one replaced still appeared under 'may rely on' in the setup record. The T01-T10 setup hit this: its 'use each wrapper's own Gradle from services.gradle.org' judgment stayed beside the one that replaced it. Judgments are now numbered J1, J2, ... by their place in judgments.json, which is still only ever appended to. judge --supersedes N records a call that replaces JN. The record keeps both: the old one is marked 'withdrawn, replaced by JM' and is no longer counted under may or may not rely on, and the new one says 'Replaces JN.'. A call can be superseded once (supersede its replacement instead), and a number that does not exist is refused. Docs: the run-setup skill's step 5 and jobs/README's command list. Verified: jobs/test_setup.py's record test now supersedes a call and checks the page's judgments and rely sections and both refusals; test_costs.py run --changed passed 13 of 13 files.",
+      "log_sha256": "87d0526aba5fb8a350228f1c9912e97c18ff140cdae38aff1e2f82a7b08384da"
+    },
+    {
+      "change_id": "wvoklnulrlslzpwqvqnwmsrqkxtxwlzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261129-144748-resolve-7c90bd1e6c48-t04-spring-boot-516: passed: 1 passed step(s) in 8m30s, peak 7.1 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261129-144748-resolve-f6c072aecbbf-t06-spring-boot-501: passed: 1 passed step(s) in 6m58s, peak 5.1 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "87d0526aba5fb8a350228f1c9912e97c18ff140cdae38aff1e2f82a7b08384da"
     }
   ],
   "logs": {

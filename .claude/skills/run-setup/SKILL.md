@@ -31,8 +31,10 @@ give is refused by whatever reads it. You don't run a job's own step yourself (`
      distribution of a revision's Gradle wrapper as a tool (`wrapperOf`), or the record says nothing pins it;
    - **for a batch,** one case a row: the same fields, in the same file;
    - **where to resolve from** (`resolveFrom`): the repositories to ask, in order, mirrors on this machine first.
-     This alone decides whether anything is asked outside the machine. A mirror here needs no permission; an
-     outside source must be one the machine allows;
+     This alone decides whether anything is asked outside the machine. A mirror here needs no permission. An
+     outside source is best one the machine allows; an https one outside the list may be named when it is the
+     right one (your judgment: the project's own repository, or a mirror a past setup used), and its fetches are
+     warned and the source proposed. Be as careful with a listed source as an unlisted one;
    - **what every operation of the batch shares** (`operation`): the base its inputs are laid over, the view, and
      the door its build tools resolve at (`{"tools": ["gradle"]}`, `["maven"]` or both).
 
@@ -64,8 +66,10 @@ give is refused by whatever reads it. You don't run a job's own step yourself (`
    `/run-verification`) admits one resolution job for each operation: it runs the task's own steps once behind a
    repository door, which fetches and verifies what the build asks for from `resolveFrom`, and then proves the
    task with no network. Each task's job then runs on what was prepared.
-   - A task whose operation names a source the machine does not allow **waits**, and `python3 jobs/pipeline.py
-     sources` lists it. Tell the user what is asked for and why; don't add it, and don't route round it.
+   - A task that fetched from a source outside the list is **warned** (its receipt's `warnings`), and `python3
+     jobs/pipeline.py sources` proposes the source. Say so in the record, with why you named it; adding it to the
+     list is the user's. Under strict mode, or for a source that is not https, the task **waits** instead: tell
+     the user what is asked for and why; don't add it, and don't route round it.
    - A readiness that is **withheld** names its stage and outcome (`absent`, `digest-mismatch`, `undiagnosed`,
      `tests-not-shown`, ...). It is a result: record it. Fill it only from a source the request may name.
 
@@ -84,7 +88,9 @@ give is refused by whatever reads it. You don't run a job's own step yourself (`
      the same is a judgment call to record (step 5), and it is then not a released input.
 
 5. **Record.** Each decision that was yours goes in with its reason: `python3 jobs/setup.py judge REQUEST --by
-   WHO --what TEXT --why TEXT [--case C] [--rely may|may-not]`. These are yours to make and to record: which
+   WHO --what TEXT --why TEXT [--case C] [--rely may|may-not]`. A call that turns out wrong is replaced, not
+   deleted: `--supersedes N` names the earlier call (the record numbers them J1, J2, ...), which stays in the record
+   marked withdrawn and is no longer under what a domain agent may rely on. These are yours to make and to record: which
    build configuration to try; whether to fall back to released inputs, and on what evidence; whether a
    receipt's level is enough for the claims the brief makes; when to stop and report. Then `python3
    jobs/setup.py record REQUEST [--into PAGE]` writes the **setup record**, always in the same five sections:

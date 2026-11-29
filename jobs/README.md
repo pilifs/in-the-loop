@@ -191,8 +191,8 @@ would online, and the machine decides what it reaches:
   door is **open**: it is asked inside the namespace and answers from the resolver's process outside it (the
   listening socket is made inside and handed out), so the task reaches the door and nothing else, which a probe
   inside shows (`fetchRun.network.door`). What the door asks upstream goes by the fetcher's rules: a mirror on
-  the machine with no permission, outside only the allowed sources, every redirect checked, one request at a
-  time for the machine. Each file is verified against its repository's own SHA-1, kept in the pool and staged:
+  the machine with no permission, outside the allowed sources and (under `fetch_unlisted = "warn"`) any https
+  one, warned and proposed, every redirect checked, one request at a time for the machine. Each file is verified against its repository's own SHA-1, kept in the pool and staged:
   it arrives beside the staging folder and is moved in once verified, so staging holds verified files alone at
   every moment. The run's own writes, its tool's cache and its exit code are thrown away, its work tree
   included: the task reads the tree as it is, and what it writes there goes to a folder that is discarded (an
@@ -208,7 +208,7 @@ would online, and the machine decides what it reaches:
   serve by a file the task cannot write. Its list of what it could not serve is written where the task runs,
   so it is read as no more than a list of paths of a repository: a row that is not one is dropped, and a path
   every repository said it does not have is asked for once in a resolution, however many rounds name it.
-- **What does not get through.** A source the machine may not ask is refused at the door (`403` to the tool),
+- **What does not get through.** A source the machine may not ask (under strict mode, or one that is not https) is refused at the door (`403` to the tool),
   and the resolution is withheld as `unauthorized-source` with the address in `asked`, so `pipeline.py sources`
   shows it. A file that is not what its repository's checksum says is not served (`502`), and the resolution is
   withheld as `digest-mismatch`. A file with no checksum beside it reaches the tool in the fetch run, is marked
@@ -267,7 +267,7 @@ readiness is withheld, with the stage and a named outcome, and nothing is publis
 | `repository-unavailable` | fetch | a source could not be asked. Not the same as absent |
 | `digest-mismatch` | fetch | what came is not what the repository's checksum or the operation's digest says |
 | `digest-mismatch` | base | a path under `reads` is not what the operation names by its digest: no round ran on it |
-| `unauthorized-source` | fetch | the source is not one this runner may fetch from. Nothing was asked of it |
+| `unauthorized-source` | fetch | the source is not one this runner may fetch from: outside the list under strict mode, not https, an address that leads out of a folder, or a redirect back into this machine. Nothing was asked of it |
 | `undiagnosed` | consumer | the task failed offline and named nothing it lacks |
 | `no-progress` | consumer | it asks again for what it was given: a second tool of the task reads another place than the files were laid in. The reason quotes its line |
 | `round-limit` | rounds | the operation's rounds were not enough |
@@ -347,8 +347,23 @@ what the pool gave). A resolution that asks outside for more than `fetch_warn_fi
 `fetch_warn_bytes` (1 GiB) is not stopped: its receipt has a line under `warnings`, and its job's result
 carries that line in `attention`, where whoever triages results reads it.
 
-**A job asks for a source by needing an operation that names it, and a person answers.** A source is a folder:
-everything under it may be fetched, redirects included, and nothing beside it. When an operation names a
+**Outside the list: judgment, a warning, and a person's answer** (the user, 2026-11-29). A source on the list
+is a folder: everything under it may be fetched, and nothing beside it is vouched for. Under the runner's
+`fetch_unlisted = "warn"`, the default, an operation may also name an https source outside the list. Its
+resolution fetches from it, in its turn in the machine's queue, and the receipt says so: `fetch.unlisted` has
+each source by the folder that would allow it (`https://github.com/ORG/`, `https://host/FIRST/`), with the first
+address asked and how many requests, and `warnings` says it in words. `python3 jobs/pipeline.py sources` lists
+every such folder no one has allowed since, with the resolutions that used it; `status` has a line while one
+waits, and `sync.py check` warns for each. A person answers with `sources allow FOLDER`, or says why not. A pin
+job's mirror cloned from an unlisted source is said the same way (its `pins.json` has `unlisted` and `warnings`).
+A redirect from a listed source to another outside https host (repo.spring.io to its storage) is followed and
+noted in `fetch.redirects`, not warned. In every mode a source that is not https must be listed, an address may
+not carry a user part or a path that leads out of a folder, and an answer from outside is never followed back
+into this machine, its loopback, or a private, link-local or reserved address written as a number.
+
+**Strict mode, and how a person answers.** Under `fetch_unlisted = "refuse"`, or an operation's own
+`fetch.unlisted: "refuse"` (an offline gate, a brief with its upstream off), and for any source that is not
+https, a source outside the list is not fetched. When an operation names such a
 repository, or a pinned input its view will not have, outside the sources the machine allows, no resolution is
 admitted for it (`resolve` skips it and says which source, and the watcher's keeper relays that): the job that
 asks stays `waiting`, with the source in its reason, and the view lists it under `sources.asked` with the
@@ -400,7 +415,7 @@ python3 jobs/pipeline.py submit --manifest FOLDER/pin.manifest.json     # ... co
 python3 jobs/setup.py lock REQUEST        # the input lock, composed from what those jobs wrote
 python3 jobs/setup.py tasks REQUEST       # a readiness operation a task, and the manifest of their jobs
 python3 jobs/pipeline.py submit --manifest FOLDER/tasks.manifest.json   # ... commit, wait --batch BATCH
-python3 jobs/setup.py judge REQUEST --by WHO --what TEXT --why TEXT     # a judgment call, for the record
+python3 jobs/setup.py judge REQUEST --by WHO --what TEXT --why TEXT     # a judgment call, for the record (--supersedes N replaces J<N>)
 python3 jobs/setup.py record REQUEST [--into PAGE]                      # the setup record
 python3 jobs/setup.py add REQUEST --case C --task FILE --missing TEXT --by WHO   # one more task, mid-proof
 ```

@@ -1361,6 +1361,16 @@ class CommitChecks(unittest.TestCase):
                                      ("check", {"redact": redact, "notes_listed": False})])
             self.assertEqual("found errors" in err.getvalue(), bool(found))
 
+    def test_a_source_fetched_outside_the_list_is_read_for_check_from_the_machines_receipts(self):
+        # check warns for each (jobs/pipeline.py proposed_sources); this is the reading it rests on, which failed silently once
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "receipts").mkdir()
+            (Path(d) / "receipts" / "k.json").write_text(json.dumps({"key": "k" * 64, "at": "2026-11-29T15:00:00+00:00", "fetch": {
+                "unlisted": [{"folder": "https://maven.example.invalid/repository/", "first": "https://maven.example.invalid/repository/a.pom", "requests": 4}]}}))
+            with mock.patch.dict(os.environ, {"VERIFY_READINESS_DIR": d}):
+                rows = [r for r in sync.proposed_sources() if r["folder"] == "https://maven.example.invalid/repository/"]
+        self.assertEqual([(r["requests"], r["resolutions"]) for r in rows], [(4, ["k" * 12])])
+
     def test_notes_are_counted_when_not_listed(self):
         layout = sync.verification_layout()
         layout.REVIEWED_HEAVY_RECEIPTS = {}  # the repository's reviewed receipts would add a note of their own
@@ -1375,6 +1385,7 @@ class CommitChecks(unittest.TestCase):
                  mock.patch.object(sync, "check_global_files", return_value=[]), \
                  mock.patch.object(sync, "run_notes", return_value=[]), \
                  mock.patch.object(sync, "verification_layout", return_value=layout), \
+                 mock.patch.object(sync, "proposed_sources", return_value=[]), \
                  mock.patch.object(sync.redaction_rules, "source_hash", return_value=sync.redaction_rules.RULES_HASH), \
                  mock.patch.object(sync, "Redactor", MadeUpRedactor), mock.patch("sys.stdout", io.StringIO()) as out:
                 self.assertEqual(sync.cmd_check([], notes_listed=listed), 0)

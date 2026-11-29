@@ -25,13 +25,14 @@ commands by hand to see: the runner is how they run, under limits.
    ([`jobs/README.md`](../../../jobs/README.md#setup-a-running-case-asks-for)). Admitting one is yours:
    `python3 jobs/pipeline.py resolve` writes a resolution job for every request nothing answers, and the commit
    of those files is the admission (a run's watcher does the same at each look). A resolution job fetches: from a
-   mirror on the machine itself (a folder, loopback) with no permission, and outside only from the sources the
-   runner's settings allow (`fetch_allow`, in the machine's `pipeline.toml`). Which outside sources a machine
-   fetches from is the user's to decide: ask, do not add one yourself. When a request asks for a source the machine has not
-   allowed, `resolve` writes no job for it and says which, `status` has a line for it, and
-   `python3 jobs/pipeline.py sources` lists what is asked for and by which job: tell the user that, with the
-   command that is theirs alone to run (`python3 jobs/pipeline.py sources allow URL`, refused from an agent's
-   session). The job waits until they decide; once they have, `resolve` admits it. A readiness that was withheld blocks its job with the
+   mirror on the machine itself (a folder, loopback) with no permission; outside, from the sources the runner's
+   settings and the user's grants allow (`fetch_allow`), and, since 2026-11-29, from an https source outside that
+   list when an operation names it: the fetch goes ahead, its receipt warns, and the source is proposed.
+   `status` has a line while any proposal waits, `sync.py check` warns, and `python3 jobs/pipeline.py sources`
+   lists each with the resolutions that used it: tell the user, with the command that is theirs alone to run
+   (`python3 jobs/pipeline.py sources allow URL`, refused from an agent's session). Under strict mode
+   (`fetch.unlisted: refuse`, or the runner's `fetch_unlisted`), and for a source that is not https, `resolve`
+   writes no job and says which source; the job waits until they decide, and then `resolve` admits it. A readiness that was withheld blocks its job with the
    outcome's name; once its cause is put right, `python3 jobs/pipeline.py resolve KEY --again`.
    **A setup is jobs like any others.** The [`/run-setup`](../run-setup/SKILL.md) skill submits a pin job (batch
    `NAME-pin`) and then one job a task (batch `NAME`), each task waiting for a readiness you admit as above. A

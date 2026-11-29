@@ -253,8 +253,8 @@ class Paths(unittest.TestCase):
         with unittest.mock.patch.dict(os.environ, {"ITL_FETCH_REPLACE": json.dumps({"https://repo.gone.example/libs/": "https://mirror.example.org/libs/"})}):
             self.assertEqual(readiness.sources_of(gone), [{"repository": "https://repo.gone.example/libs", "asked": "https://mirror.example.org/libs/"},
                                                            {"repository": "file:///srv/mirror/", "asked": "file:///srv/mirror/"}])
-            self.assertEqual(readiness.not_allowed(gone, []), [{"url": "https://mirror.example.org/libs/", "for": "the stand-in for the repository https://repo.gone.example/libs"}])
-        self.assertEqual([a["url"] for a in readiness.not_allowed(gone, [])], ["https://repo.gone.example/libs"])
+            self.assertEqual(readiness.not_allowed(gone, [], mode="refuse"), [{"url": "https://mirror.example.org/libs/", "for": "the stand-in for the repository https://repo.gone.example/libs"}])
+        self.assertEqual([a["url"] for a in readiness.not_allowed(gone, [], mode="refuse")], ["https://repo.gone.example/libs"])
 
 
 @cost("tool")
