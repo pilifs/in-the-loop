@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-29T00:47:26.009Z",
-  "ended": "2026-11-29T02:24:34.767Z",
-  "duration_seconds": 5829,
+  "ended": "2026-11-29T02:29:36.350Z",
+  "duration_seconds": 6130,
   "stats": {
     "turns": 10,
-    "api_calls": 230,
-    "tool_calls": 242,
+    "api_calls": 248,
+    "tool_calls": 262,
     "tool_errors": 2,
     "compactions": 2,
     "peak_context_tokens": 269835,
     "usage": {
-      "input_tokens": 466,
-      "output_tokens": 154672,
-      "cache_read_input_tokens": 28903779,
-      "cache_creation_input_tokens": 515295
+      "input_tokens": 502,
+      "output_tokens": 168645,
+      "cache_read_input_tokens": 32014095,
+      "cache_creation_input_tokens": 535260
     }
   },
   "tools": {
-    "Bash": 212,
-    "Edit": 13,
+    "Bash": 230,
+    "Edit": 15,
     "Write": 5,
     "Read": 4,
     "Monitor": 3,
@@ -81,24 +81,24 @@
     {
       "index": 2,
       "started": "2026-11-29T01:42:36.462Z",
-      "ended": "2026-11-29T02:24:34.767Z",
+      "ended": "2026-11-29T02:29:36.350Z",
       "turns": 5,
-      "api_calls": 83,
+      "api_calls": 101,
       "usage": {
-        "input_tokens": 170,
-        "output_tokens": 43222,
-        "cache_read_input_tokens": 8794429,
-        "cache_creation_input_tokens": 149568
+        "input_tokens": 206,
+        "output_tokens": 57195,
+        "cache_read_input_tokens": 11904745,
+        "cache_creation_input_tokens": 169533
       },
-      "peak_context_tokens": 163221
+      "peak_context_tokens": 183186
     }
   ],
   "log": {
-    "sha256": "a6e9f6d749482ea654eb592406eb7eeb2a609fa763cb0b63e99ca3009d6ddd9d",
-    "bytes": 5420257,
-    "lines": 2193,
-    "gzip_bytes": 938291,
-    "path": "llm-dlc/traces/faa70e82-49e6-4950-bacf-afb041c47c7a/logs/a6e9f6d749482ea654eb592406eb7eeb2a609fa763cb0b63e99ca3009d6ddd9d.jsonl.gz"
+    "sha256": "c6cc545d7303b4d586a8190c27be814930d29034b84a3dec4ceb609928101dc0",
+    "bytes": 5750297,
+    "lines": 2373,
+    "gzip_bytes": 976775,
+    "path": "llm-dlc/traces/faa70e82-49e6-4950-bacf-afb041c47c7a/logs/c6cc545d7303b4d586a8190c27be814930d29034b84a3dec4ceb609928101dc0.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -157,6 +157,14 @@
       "summary": "Have the door-online checker name the host a refused released-input candidate asked, and the redirect it was not let follow",
       "body": "Case 2 of the door-online run (S16's released inputs from 2.0.0.M4, job 20261129-010000-s16-online-pin-released-s16-579b49a8) was refused at its first request: repo.spring.io answered the first sources JAR with a redirect to jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com, which no source allows, and the fetcher (jobs/readiness.py, _EveryHop) refused the hop before asking it. The candidate then names no file it fetched, so check.py case2 counted 1 request and no host at all. It now counts the host of the first file the forecast names, which the job asks first, and lists a refused hop apart (refusedHops), since it was judged before being asked and following it would take a source only the user may allow. On the job's output it gives repo.spring.io, 1 request, the S3 host as a refused hop, and no stop. Verified by a new unit test, door-online/test_check.py (2 tests, made-up documents; both fail on the checker before this change), and test_costs.py run --changed, 64 of 64; the script inventory is regenerated.",
       "log_sha256": "a6e9f6d749482ea654eb592406eb7eeb2a609fa763cb0b63e99ca3009d6ddd9d"
+    },
+    {
+      "change_id": "qvmtkpwswnumponwtvmtkswptlqwstnu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the door-online run's results: S48's closure from Maven Central as forecast, a second resolution from the pool, and S16's M4 not served by a redirect to an unallowed host",
+      "body": "Steps 2 to 4 of llm-dlc/loops/in-the-loop-door-online-follow-up.md. Case 1: the consumer on the Central bundle passed (20261129-021203-read-s48-s-upstream-maven-plugin-wars-on, both readbacks the committed ones), after a resolution that matched the forecast to the request (523 requests, 240 files each the copy's SHA-1, 42 absent, no warning). Case 1 again, under another key: ready from the runner's pool with 0 files from Central and 42 requests, each a path no repository has (resolution 20261129-021404-resolve-0c6971591623-build-and-read-the, consumer 20261129-021211-look-at-the-view-of-s48-s-closure-resolv, both passed; check.py case1again names no stop). Case 2: repo.spring.io answered the first request for 2.0.0.M4 with a redirect to jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com, which no source allows; the fetcher refused the hop before asking it, after 1 request, so S16 stays withheld (released-input job 20261129-010000-s16-online-pin-released-s16-579b49a8; check.py case2 names no stop). Whether to allow that host is the user's; the page sets out the case for and against, and the agent added nothing. Step 4: the setup-as-a-tool page drops gate 2's qualification ('resolved through the door from a local copy' becomes 'from Maven Central') and records M4 against S16; VF-076 has the run's update; the results page lists ten things the forecast did not say, among them that pipeline.py sources does not list a host a released-input job was redirected to. Verified by door-online/check.py on each receipt and output, and test_costs.py run --changed, 7 of 7.",
+      "log_sha256": "c6cc545d7303b4d586a8190c27be814930d29034b84a3dec4ceb609928101dc0"
     }
   ],
   "logs": {
@@ -194,6 +202,12 @@
       "bytes": 5420257,
       "lines": 2193,
       "gzip_bytes": 938291,
+      "url": null
+    },
+    "c6cc545d7303b4d586a8190c27be814930d29034b84a3dec4ceb609928101dc0": {
+      "bytes": 5750297,
+      "lines": 2373,
+      "gzip_bytes": 976775,
       "url": null
     },
     "ef789ca31cc897df7677317230d73e62786e1657a281d456203fd6ad9b455aa2": {

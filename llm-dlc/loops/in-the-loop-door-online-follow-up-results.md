@@ -6,14 +6,26 @@ entry `in-the-loop-door-online-follow-up`, from 2026-11-29; Claude Opus 5.5, in 
 request of this run left the machine, and nothing of the run is submitted until the watcher has approved it
 (step 1).
 
+**Outcome** (2026-11-29 02:35 UTC; every job of the run passed or ended as recorded, and no stop rule fired).
+- **The door has asked a real repository on purpose,** in a run the watcher watched. It made 523 requests to
+  Maven Central for S48's closure, exactly as forecast, and received 240 files, each the same by SHA-1 as the copy
+  gate 2 used. The consumer passed on the bundle. A second resolution fetched nothing from Central, and asked
+  again only for the 42 paths Central lacks.
+- **Gate 2's qualification is removed:** the closure is now resolved through the door from Maven Central.
+- **No released-input case took its candidate from outside.** `repo.spring.io` sent the first request on to a
+  storage host that is not an allowed source, and the fetcher would not follow it, after 1 request. S16 stays
+  withheld. Whether to allow that host is the user's decision (case 2, *The result*).
+- The run met three faults that no loopback test had shown, and fixed each with a test. Ten things the forecast
+  did not say are listed in *What the run saw that the forecast did not say*.
+
 ## Where the work stands
 
 | Step | State | What is in the repository |
 |---|---|---|
 | 1. The two requests and the forecast | **approved** by the watcher, 2026-11-29 01:25 UTC (below) | Case 1's two operations, case 2's setup request and its manifest (not submitted), the forecast as data ([`forecast.json`](../../verification/merged-pr-links/s01-s50/door-online/forecast.json)), the checker that holds a receipt to it ([`check.py`](../../verification/merged-pr-links/s01-s50/door-online/check.py)), and this page. One change to the product, so that case 2 is held to the brief's own stop rule (see *What changed before the run*) |
-| 2. Case 1: S48's closure from Maven Central | **ready, as forecast to the request, no stop** (below, *The receipt*); the consumer failed before building on a temporary-folder rule of `replay.py`, fixed, and is submitted again | resolution `20261129-014547-resolve-48822672963f-build-and-read-the` (passed; the first admission's, `…011558…`, failed before any request, *The first admission*); the receipt `verification/readiness/receipts/48822672963f….json`; consumer `20261129-021203-read-s48-s-upstream-maven-plugin-wars-on` (pending; the first, `…011510…`, failed in 0.2 s). Case 1 again: its operation's record `verification/readiness/0c6971591623….json` and consumer `20261129-021211-look-at-the-view-of-s48-s-closure-resolv` (pending) |
-| 3. Case 2: S16's released inputs from M4 | **submitted** with case 1 again, as the approval admits once `check.py case1` names no stop | batch `s16-online-pin`: pin job `20261129-010000-s16-online-pin-pin-9d6ac008` (offline, from this machine's mirror), then released-input job `20261129-010000-s16-online-pin-released-s16-579b49a8` (asks `repo.spring.io/milestone/` alone) |
-| 4. The setup-as-a-tool page, VF-076, and what the forecast did not say | not started | |
+| 2. Case 1: S48's closure from Maven Central | **done: ready as forecast to the request, no stop, and the consumer passed** on the bundle with the committed readbacks (below, *The receipt*). The first consumer failed before building, on a temporary-folder rule of `replay.py`, which is fixed | resolution `20261129-014547-resolve-48822672963f-build-and-read-the` (passed; the first admission's, `…011558…`, failed before any request, *The first admission*); the receipt `verification/readiness/receipts/48822672963f….json`; consumer `20261129-021203-read-s48-s-upstream-maven-plugin-wars-on` (passed, 5 min 48 s; the first, `…011510…`, failed in 0.2 s). Case 1 again: its operation's record `verification/readiness/0c6971591623….json` and resolution `20261129-021404-resolve-0c6971591623-build-and-read-the` and consumer `20261129-021211-look-at-the-view-of-s48-s-closure-resolv`, both passed: 0 files from Central, 42 requests (each an absent path), no stop |
+| 3. Case 2: S16's released inputs from M4 | **done: the third result, the repository did not serve it.** `repo.spring.io` redirected the first request to a storage host that no source allows, and the fetcher would not follow it: 1 request, no stop, S16 still withheld (below, *The result*). Whether to allow that host is the user's | batch `s16-online-pin`: pin job `20261129-010000-s16-online-pin-pin-9d6ac008` (offline, from this machine's mirror), then released-input job `20261129-010000-s16-online-pin-released-s16-579b49a8` (asks `repo.spring.io/milestone/` alone) |
+| 4. The setup-as-a-tool page, VF-076, and what the forecast did not say | **done** | the setup-as-a-tool page: gate 2's qualification removed and S16's row updated; VF-076's update of 2026-11-29; *What the run saw that the forecast did not say* below |
 
 ## The approval (step 1)
 
@@ -178,6 +190,9 @@ the key and the receipt stand. The consumer is submitted again with the same ste
 (`20261129-021203-read-s48-s-upstream-maven-plugin-wars-on`). It asks for nothing new: the receipt is ready, and
 the job runs on the bundle with no network.
 
+It **passed** in 5 min 48 s (peak 5.5 GiB): both pins' WARs read on the bundle with no network, behind a closed door
+of its own, and its last step found both readbacks the committed ones ("both readbacks are the committed ones").
+
 ### Case 1, a second time under another key
 
 The same operation with one more sentence in `describes.configuration`
@@ -196,6 +211,21 @@ each of the first one's absent paths again. An index of versions is never pooled
 each time. What the second resolution does show is the part the brief cares about: no file leaves Central twice.
 Whether absent answers should be kept too (for how long, since a repository can publish a version later) is a
 question for after the run, and is not changed here.
+
+**The result** (resolution `20261129-021404-resolve-0c6971591623-build-and-read-the`, passed in 11 min 20 s; consumer
+`20261129-021211-look-at-the-view-of-s48-s-closure-resolv`, passed). `check.py case1again` names **no stop**:
+
+| What | Forecast | Receipt |
+|---|---|---|
+| Files from Central | 0 | **0**, 0 bytes: `fetch.reused` 242 files of 20,401,183 bytes, all of them, in 0.3 s. The 240 files and the distribution came from the runner's pool, and the BOM from the mirror's earlier answer |
+| Requests to `repo.maven.apache.org` | 42, each answered 404, and 2 more for each index of versions | **42**, each a path no repository has. The 3 indexes of versions the first resolution met were among the absent (`4.0.9-SNAPSHOT`), so there were no more |
+| Questions the door put upstream | as the first | 565, of which 282 outside: as the first, answered from the pool |
+| `warnings` | none | none |
+| Starts | one fetch run, one offline run | one of each |
+
+The consumer found the distribution's SHA-512 the pinned one and the Maven plugin plugin's JAR among the fetched
+modules. So the brief's "asks Central for nothing" holds for files and not for requests: no file left Central
+twice, and each absent path was asked again.
 
 ## Case 2: S16's released inputs, from the next milestone
 
@@ -230,6 +260,79 @@ outside use of the released-input job's fetch path.
 three results (a released input, some differ with the count and the files, or the repository did not serve it),
 each file's address, digest, bytes and what vouched for it, each signature's state, and the requests and hosts
 beside the forecast.
+
+### The result (2026-11-29 02:15 UTC): the third, the repository did not serve it, by a redirect
+
+The pin job (`20261129-010000-s16-online-pin-pin-9d6ac008`) passed in 0.4 s from this machine's git mirror. The
+released-input job (`20261129-010000-s16-online-pin-released-s16-579b49a8`) ended `failed` in 0.6 s, which is how
+the pipeline carries "withheld" for it, and `check.py case2` names **no stop**:
+
+| What | Forecast | Seen |
+|---|---|---|
+| Hosts asked | `repo.spring.io` | `repo.spring.io` alone (the machine's fetch queue holds it last asked at 02:15:29) |
+| Requests | 20; if refused, 1 | **1**: the first sources JAR, `spring-boot-2.0.0.M4-sources.jar` |
+| Files, checksums, signatures | 8, 8, 4 | none: the candidate is `unreadable` |
+| M4 | one of the three results | **unreadable, 0 of 11**: "its sources artifact could not be had: `unauthorized-source`" |
+| M3, M2 (this machine) | 3 of 11, 0 of 11 | 3 of 11 (`partial`), 0 of 11 (`no-match`), as in the acceptance sample |
+
+**What happened.** `repo.spring.io` did not refuse. It answered the first request with a redirect to its storage,
+a pre-signed address on `jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com`. That host is no allowed source, so
+the fetcher would not follow it. A hop is judged before it is asked (`jobs/readiness.py`, `_EveryHop`: "a source that
+redirects is followed only to an address that is itself allowed"), so no request went to the S3 host, and the fetch
+queue never names it. Nothing more of M4 was asked. The brief foresaw a refusal such as the 401 the O and R setups
+met at `repo.spring.io/plugins-release`. This is the same result for another reason. The repository serves the
+milestone, but only by sending the client to a host this machine has not allowed.
+
+**S16 stays withheld**, as before this run: M3 holds 3 of its 11 changed main source files, M2 none, and M4 could not be
+read. Nothing was filled from another place.
+
+**For the user** (the agent proposes nothing and adds nothing). Two ways would let M4 be read, and both are yours:
+- **Allow the storage host** (`python3 jobs/pipeline.py sources allow https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/`).
+  The fetcher would then follow `repo.spring.io`'s redirect. Each file would still be held to the `.sha1` beside it,
+  asked by its `repo.spring.io` address, which may redirect the same way. Then run case 2 again, as one job of 20
+  requests. The case for it: the host is the one `repo.spring.io` itself names, and the address it sends to is
+  signed for that one file. The case against it: it is a shared storage bucket of JFrog's, not a repository. Its
+  name may change, and allowing it lets any redirect into that bucket be followed.
+- **A stand-in** for `repo.spring.io/milestone`: the agent knows of none. Maven Central does not publish Spring Boot
+  milestones.
+
+Otherwise S16 stays withheld, which is a result. The brief's reasoning that M4 is the likely match did not hold up
+before the run either (*What to expect of the match*).
+
+## What the run saw that the forecast did not say
+
+Each one is something the run met that neither the brief nor this page's forecast had said. Where it needed a
+change, the change is named.
+
+1. **The first admission ran a resolution with no operation** (*The first admission*). This was the first request
+   from a run's own workspace that the machine's keeper resolved. The admission commit held the job alone. Fixed
+   (`svzqkoyx`): `resolve --json` names the operation, and the keeper commits it with the job.
+2. **The first consumer could not write its temporary files** (*The first consumer*). `replay.py` refused a
+   `TMPDIR` outside `~/.cache/in-the-loop` and fell back to the view's read-only `tmp/`. Gate 2's consumer had
+   passed only because its inner runner's work tree was under `~/.cache`. Fixed (`ytnynqus`), with a unit test.
+3. **`repo.spring.io` serves a milestone by a redirect to storage on another host** (case 2, *The result*). The
+   brief foresaw a refusal (401 or 503). The repository did not refuse, but the fetcher may follow a redirect only
+   to an allowed source. So one request ended the case, with nothing asked of the storage host.
+4. **Nothing lists that host as a source asked for.** `pipeline.py sources` says "no waiting job asks for another
+   source" after case 2. A released-input job is not a waiting readiness request, and the refused hop is kept only in
+   the job's output (`released-S16.json`, the candidate's `why`). The user learns of it from this page alone.
+   Not changed in this run. The obvious change is for a refused hop to be listed beside the other sources asked
+   for, whichever job met it.
+5. **The checker counted no host for a candidate refused at its first request.** Fixed (`mmkyqwrs`): it names the
+   host asked and, apart, the hop the fetcher would not follow (`refusedHops`), with a unit test.
+6. **The 42 absent paths, now named** (gate 2 had counted the Maven side's 36 and not named them): 33 JARs asked for
+   beside a BOM's POM, 3 indexes of versions of Spring Boot's own `4.0.9-SNAPSHOT` (the build's own modules,
+   asked of the mirror and of Central like any other), and the 6 JARs Gradle probes for beside a plugin's marker.
+   None is a file Central has, so none adds to a later count.
+7. **A second resolution asks again for each absent path** (said before the run, in case 1 again's forecast, and
+   seen: 42 requests). The pool keeps files and not answers. Whether "not there" should be kept, and for how long,
+   is open: a repository can publish a version later.
+8. **Waiting on Central was longer than the gap alone:** 135.3 s for the 240 files against at least 105 s. That is
+   0.2 s apart plus each request's own time, as the forecast's "at least" allowed.
+9. **The first resolution's peak was 6.7 GiB**, over the operation's 6 GiB estimate and under the job's 9 GiB
+   limit. The second's was 5.7 GiB, and the consumer's 5.5 GiB.
+10. **S16's premise** (said before the run): M4 is the second release after the landing, not the next one, so
+    "some differ" was the likeliest answer had M4 been served.
 
 ## What changed before the run
 
