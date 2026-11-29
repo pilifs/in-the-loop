@@ -25,6 +25,9 @@
 # be a near release of the wrapper's own, as the setup record says); otherwise the one a pin's wrapper names, taken
 # from the base's tools/ where it is held there, or from the pinned distribution the view holds at
 # downloads/gradle-VERSION-bin.zip, unpacked in the step's scratch. Behind a door (ITL_READINESS_DOOR) Gradle is given the view's init script and is not told --offline.
+# CASE_INIT_IN_HOME, where a step gives it, lays that init script in the step's Gradle home (init.d/) instead of
+# naming it with -I: a Gradle before 8 does not hand a -I script to buildSrc, whose plugins then never ask the door
+# (T08's task, on Gradle 7.6.1, by the setup record's judgment). Unset, nothing changes.
 set -uo pipefail
 c=$1 step=$2 out=$3
 base="${T_BASE:?the readiness view of the base of the case}"
@@ -90,6 +93,11 @@ case $v in 9.*) launcher=25.0.5.0+8-tem;; 7.*|8.*) launcher=17.0.21.0+9-tem;; *)
 paths=""; for name in 8.0.512.0+9-tem 11.0.33.0+10-tem 17.0.21.0+9-tem 21.0.13.0+9-tem 25.0.5.0+8-tem; do paths="$paths$jdks/$name,"; done
 export JAVA_HOME="$jdks/$launcher" GRADLE_USER_HOME="${ITL_READINESS_SCRATCH:-$out}/.gradle-home-$c"
 mkdir -p "$GRADLE_USER_HOME"
+init=${ITL_READINESS_GRADLE_INIT:-}
+if test -n "${CASE_INIT_IN_HOME:-}" && test -n "$init"; then
+  mkdir -p "$GRADLE_USER_HOME/init.d" && cp "$init" "$GRADLE_USER_HOME/init.d/itl-readiness.init.gradle" || { echo "could not lay the init script in $GRADLE_USER_HOME/init.d"; exit 2; }
+  echo "the view's init script is laid in the Gradle home's init.d (CASE_INIT_IN_HOME), so that buildSrc reads it too"; init=
+fi
 cd "$tree" || exit 2
 how=--offline; test -z "${ITL_READINESS_DOOR:-}" || how=
 echo "case=$c step=$step revision=$revision gradle=$v launcher=$launcher door=${ITL_READINESS_DOOR:-none} phase=${ITL_READINESS_PHASE:-} tasks=$jars$tasks"
@@ -97,7 +105,7 @@ test -n "$jars$tasks" || { echo "nothing to run at this pin"; }
 rc=0
 if test -n "$jars$tasks"; then
   # shellcheck disable=SC2086
-  "$gradle" $how ${ITL_READINESS_GRADLE_INIT:+-I "$ITL_READINESS_GRADLE_INIT"} -I "$base/scripts/setup-tests.init.gradle" \
+  "$gradle" $how ${init:+-I "$init"} -I "$base/scripts/setup-tests.init.gradle" \
     --no-daemon --console=plain --max-workers="${GRADLE_WORKERS:-4}" --no-build-cache -Dorg.gradle.caching=false --no-scan \
     -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false \
     "-Porg.gradle.java.installations.paths=${paths%,}" -Pkotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs=-Xmx3g \

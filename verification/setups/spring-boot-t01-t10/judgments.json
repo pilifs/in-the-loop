@@ -88,5 +88,45 @@
     "rely": "may",
     "supersedes": 6,
     "at": "2026-11-29T15:25:50+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md (Claude Opus 5.5)",
+    "what": "T01's fix and parent are built with Gradle 9.4.0, the version their wrappers name, pinned from https://services.gradle.org/distributions/ by its published sha256 (no substitution).",
+    "why": "Readiness 3d5c8752acf6 is ready at tests-run on 9.4.0, and its landed-tests job 20261129-063000-spring-boot-t01-t10-t01-landed-tests-9f4618ae passed: the log4j2 and logback ColorConverterTests ran 32 and 32 tests at the fix and 22 and 21 at the parent with no failure, and laid over the parent 10 and 11 of them fail, as the regression should. J7's 9.4.1 stand-in is no longer used.",
+    "case": "T01",
+    "rely": "may",
+    "supersedes": 7,
+    "at": "2026-11-29T20:16:12+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md (Claude Opus 5.5)",
+    "what": "T08's landed-tests task is replaced (setup.py add --replace) by one whose steps set CASE_INIT_IN_HOME: case_task.sh then lays the view's Gradle init script in the step's Gradle home (init.d/) rather than naming it with -I. Its new readiness operation is 4b611c8a93a4. Nothing else in the task changed.",
+    "why": "Readiness f869b164bf21, T08 on its wrapper's own Gradle 7.6.1, was withheld at the consumer stage (no-progress): buildSrc/build.gradle line 3 asks for the io.spring.javaformat plugin 0.0.38, and buildSrc searched only MavenRepo and the Gradle Central Plugin Repository, never the door, in the fetch run and in both offline rounds. The main build's settings plugins did ask the door, so the init script works there; Gradle before 8 does not hand a -I init script to buildSrc, while init.d in the Gradle home is read by every build of the run. Until the new operation is ready, J8 (Gradle 7.6) stays as recorded and T08 is not ready. That the view's -I init script misses a Gradle 7 buildSrc is a gap in jobs/readiness.py for its owner, not something this setup changes.",
+    "case": "T08",
+    "rely": "may-not",
+    "at": "2026-11-29T20:16:13+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md (Claude Opus 5.5)",
+    "what": "T10's corrected task (J9, readiness 2346e8f94aa8) is to be resolved once more, unchanged, with python3 jobs/pipeline.py resolve 2346e8f94aa8 --again, by whoever keeps the queue.",
+    "why": "Its resolution job 20261129-152734-resolve-2346e8f94aa8-t10-spring-boot-508 ran on source commit d9d25b3872, which did not yet hold the CASE_LEAVE_OUT filter of case_task.sh (commit 9088e0384b): the steps set CASE_LEAVE_OUT but the script ignored it, ran PackagingDocumentationTests and the Maven plugin's ImageTests, and was withheld at the consumer stage (no-progress) for maven-plugin-plugin 3.6.1, as before. The operation's key covers the step text, not the script's content, so the same operation is right; the line now holds the script (merge 96f7ddc514). T10 is withheld until that resolution is ready.",
+    "case": "T10",
+    "rely": "may-not",
+    "at": "2026-11-29T20:16:13+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md (Claude Opus 5.5)",
+    "what": "T07's readiness (3cc3ec92999c, tests-run) stands, though its landed-tests job 20261129-063000-spring-boot-t01-t10-t07-landed-tests-d9da5d43 failed at the transplant step: the landed ConnectionNamePredicateTests also passes laid over the parent (5 tests, no failure).",
+    "why": "Fix and parent built and ran their landed tests offline on the prepared inputs, which is the readiness asked for. The landed predicate test does not tell the two revisions apart, so a domain agent may not use it as the regression for #50119; the brief's claims rest on the factory registered through ConnectionDetailsFactories, which the domain work observes itself.",
+    "case": "T07",
+    "rely": "may-not",
+    "at": "2026-11-29T20:16:13+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md (Claude Opus 5.5)",
+    "what": "What came from where: no receipt of this batch lists a fetch.unlisted source, so nothing is proposed for the source list. Everything was fetched from the request's resolveFrom (the S cache's mirror on this machine first, then repo.maven.apache.org, plugins.gradle.org, repo.spring.io milestone and snapshot) and services.gradle.org for the two Gradle distributions, through redirects the fetch-judgment rule follows and notes: plugins.gradle.org to repo.maven.apache.org (T01 96, T02 63, T07 34, T08 1, T10 2) and to plugins-artifacts.gradle.org (T08 3); repo.spring.io to its JFrog S3 store jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com (T01 13, T02 9, T07 4); services.gradle.org to github.com and on to release-assets.githubusercontent.com (T01 and T08, once each).",
+    "why": "The readiness receipts' fetch.unlisted is empty and their warnings are none (T01 3d5c8752acf6, T02 f8edd86766f3, T07 3cc3ec92999c ready; T08 f869b164bf21 and T10 2346e8f94aa8 withheld for other reasons); the other five tasks were resolved before redirects were noted and fetched from the same sources. Every file is still verified against its repository's checksum and the two distributions against their published sha256, whatever host served them.",
+    "rely": "may",
+    "at": "2026-11-29T20:16:32+00:00"
   }
 ]
