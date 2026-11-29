@@ -1,0 +1,55 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261129-214500-boot-t-public-t05-af47b5a5",
+  "title": "T05 · manifest sbom bytes on both pinned Spring Boot builds",
+  "description": "Build the prepared parent and merge offline. Compile the public caller, repeat each registered history in a fresh JVM, verify the selected product classes, and compare the measured fields with the independent predictions. The case is T05, Spring Boot PR 51505.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capabilities": [
+      "original-jvm-replay",
+      "java:public-caller-replay",
+      "java:registered-public-intent"
+    ]
+  },
+  "case": "T05",
+  "batch": {
+    "id": "boot-t-public",
+    "row": "T05",
+    "work": "af47b5a592a42847df36e2a2e5014f161f43c214295961359d4e16196fce282e"
+  },
+  "submitted": {
+    "by": "Spring Boot T01–T10 domain run",
+    "at": "2026-11-29T21:45:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "1e015abb7d98c48c8e02f8d564a34ee0703f1d88d1c92815e40844c215137625"
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "6m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check revised public caller",
+      "phase": "prepare",
+      "run": "echo 'efdafad9f31a2cb0a0383f53575e90456dd0e98439cc8a3d9cf2bd32e48e6707  verification/merged-pr-links/t01-t10/callers/T05/PublicCaller.java' | sha256sum -c -"
+    },
+    {
+      "name": "Compare original public callers",
+      "phase": "other",
+      "run": "python3 verification/merged-pr-links/t01-t10/replay.py T05"
+    }
+  ],
+  "outputs": [
+    "verification/merged-pr-links/t01-t10/measurements/T05.json"
+  ],
+  "supersedes": "20261129-214500-boot-t-public-t05-d69d49b0"
+}

@@ -3,6 +3,7 @@ package campaign;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.PrintStream;
+import java.lang.reflect.InvocationTargetException;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
@@ -65,7 +66,16 @@ public class PublicCaller {
                 case 4, 5 -> new String[]{"sbom", "--destination", destination.toString()};
                 default -> new String[]{"sbom"};
             };
-            type.getMethod("run", String.class, String[].class).invoke(mode, "tools", args);
+            try {
+                type.getMethod("run", String.class, String[].class).invoke(mode, "tools", args);
+                Evidence.field("exit", "returned");
+            }
+            catch (InvocationTargetException invocation) {
+                Throwable failure = invocation.getCause();
+                Evidence.field("exit", failure.getClass().getName());
+                while (failure.getCause() != null) failure = failure.getCause();
+                Evidence.field("rootCause", failure.getClass().getName());
+            }
         }
         var output = bytes.toString(StandardCharsets.UTF_8);
         Evidence.field("stdoutBytes", Base64.getEncoder().encodeToString(bytes.toByteArray()));

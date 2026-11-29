@@ -92,6 +92,18 @@
           {
             "readiness": "7c90bd1e6c488438d6d93cd100974bb85e9dd44eea8411026a1c91ab955c4a45"
           }
+        ],
+        "steps": [
+          {
+            "name": "Check revised public caller",
+            "phase": "prepare",
+            "run": "echo '5ba325c8bd7b5654d4dc5062af926c759a8fabaa93bdd23162f2afb3c997896b  verification/merged-pr-links/t01-t10/callers/T04/PublicCaller.java' | sha256sum -c -"
+          },
+          {
+            "name": "Compare original public callers",
+            "phase": "other",
+            "run": "python3 verification/merged-pr-links/t01-t10/replay.py T04"
+          }
         ]
       }
     },
@@ -105,6 +117,18 @@
         "needs": [
           {
             "readiness": "1e015abb7d98c48c8e02f8d564a34ee0703f1d88d1c92815e40844c215137625"
+          }
+        ],
+        "steps": [
+          {
+            "name": "Check revised public caller",
+            "phase": "prepare",
+            "run": "echo 'efdafad9f31a2cb0a0383f53575e90456dd0e98439cc8a3d9cf2bd32e48e6707  verification/merged-pr-links/t01-t10/callers/T05/PublicCaller.java' | sha256sum -c -"
+          },
+          {
+            "name": "Compare original public callers",
+            "phase": "other",
+            "run": "python3 verification/merged-pr-links/t01-t10/replay.py T05"
           }
         ]
       }

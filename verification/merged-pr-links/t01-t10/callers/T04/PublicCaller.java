@@ -14,6 +14,7 @@ import io.opentelemetry.api.trace.Tracer;
 import io.opentelemetry.context.Context;
 import io.opentelemetry.sdk.common.CompletableResultCode;
 import io.opentelemetry.sdk.trace.ReadableSpan;
+import io.opentelemetry.sdk.trace.SpanProcessor;
 import io.opentelemetry.sdk.trace.data.SpanData;
 import io.opentelemetry.sdk.trace.export.SimpleSpanProcessor;
 import io.opentelemetry.sdk.trace.export.SpanExporter;
@@ -39,7 +40,7 @@ public class PublicCaller {
         if (id == 5) {
             runner = runner.withPropertyValues("management.tracing.propagation.type=W3C",
                         "management.tracing.baggage.remote-fields=t1")
-                    .withBean(SimpleSpanProcessor.class, () -> SimpleSpanProcessor.create(new SpanExporter() {
+                    .withBean("recordEndedSpans", SpanProcessor.class, () -> SimpleSpanProcessor.create(new SpanExporter() {
                         public CompletableResultCode export(Collection<SpanData> spans) {
                             ended.addAll(spans);
                             return CompletableResultCode.ofSuccess();
