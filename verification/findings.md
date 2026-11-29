@@ -18,6 +18,21 @@ Each entry has an id (`VF-NNN`, never reused), and these fields:
 
 ## Open
 
+### VF-085: two JBMC stand-in tests are flaky in the default run while a run works beside it
+
+- **Status**: open, watch. Each failed once and passed on its retry. The default run counts them as flaky, and both runs still passed.
+- **Raised**: 2026-11-29 by the watcher (session `6c5c7798…`), from the two default runs after the setup-as-a-tool and door-online landings.
+- **Found**:
+  - **00:55 UTC**, tree `78715909a8cd`: `jbmc::tests::a_run_is_limited_and_goes_first_when_memory_runs_out` failed, then passed.
+  - **02:20 UTC**, tree `b14dd020da6b`: `jbmc::tests::a_run_that_dies_gives_no_verdict_whatever_it_printed` failed, then passed.
+  - **What they share:** both run a JBMC stand-in script through `stand_in` (`lib/src/jbmc.rs`, near lines 1348 and 1372). Both runs were made while an agent's run worked in another workspace and the runner had jobs, so the machine was loaded.
+  - **What isn't known:** neither failure's message was kept, only the retry's pass. So it's not known whether the cause is timing (a stand-in killed or slow under load), the memory limit the test reads (`ulimit -v`, `oom_score_adj`), or two tests sharing something in one temp folder.
+- **Needs**:
+  - The next default run that flakes on either test: keep the failing attempt's output, as `default_run.py` keeps a failure's.
+  - Then decide whether the test needs a wider margin, its own temp folder, or to run alone.
+  - A third flaky test of `stand_in`, or one that fails twice, makes this a fix before new work.
+- **Closes when**: the cause is known and fixed, or ten default runs under load pass without either test flaking.
+
 ### VF-084: a commit's trace line can't say which session's command made it
 
 - **Status**: open, product work. It can be done in parallel with other changes to `sync.py` (the user, 2026-11-28).
