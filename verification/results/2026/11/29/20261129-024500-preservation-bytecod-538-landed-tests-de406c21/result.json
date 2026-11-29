@@ -1,0 +1,696 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261129-024500-preservation-bytecod-538-landed-tests-de406c21",
+  "title": "538: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 4m09s, peak 2.8 GiB (estimated 1h00m, 8.0 GiB); 2 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/11/29/20261129-024500-preservation-bytecod-538-landed-tests-de406c21.json",
+    "sha256": "f446f0cf0bea69401472c7c0e2f215ce893425220025f543dac4ff507d7479b7",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261129-024500-preservation-bytecod-538-landed-tests-de406c21",
+      "title": "538: landed-tests on the prepared inputs",
+      "description": "A task of the setup preservation-bytecode (request verification/setups/preservation-bytecode/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/ce4c8ba9c42efcebdfe94f37021f85f0244add759dd0e5cc7ae9138e2e9196fa.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "preservation-bytecode"
+        ]
+      },
+      "expected": "each side runs with no network on the prepared inputs: the fix's landed tests pass at the fix, and on the parent the failures are those the task names",
+      "case": "538",
+      "batch": {
+        "id": "preservation-bytecode",
+        "row": "538-landed-tests",
+        "work": "de406c21a05ef69c13b28edbcfc8df0aa712f9537b4d39b5641b89ed006fdbe2"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/in-the-loop-preservation-and-unexamined-bytecode-brief.md, following the /run-setup skill's steps",
+        "at": "2026-11-29T02:45:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "ce4c8ba9c42efcebdfe94f37021f85f0244add759dd0e5cc7ae9138e2e9196fa"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "8G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "dest=\"$PWD/verification/setups/preservation-bytecode/out/538/landed-tests\" && mkdir -p \"$dest/reports\" /tmp/landed && export ITL_READINESS_OUT=/tmp/landed && { CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/eclipse-collections.git\" CASE_FIX=4af700cda608e6817d7d17ab340b91442278cf14 CASE_PARENT=3b3c55a47406ca11ece6c077b96c9564f73dfc53 bash verification/setups/preservation-bytecode/case_task.sh 538 fix \"$ITL_READINESS_OUT\"; rc=$?; cp -r /tmp/landed/reports/. \"$dest/reports/\"; cp /tmp/landed/tests-fix.json \"$dest/\"; exit $rc; }",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "reports": [
+                "verification/setups/preservation-bytecode/out/538/landed-tests/reports/fix/**/TEST-*.xml"
+              ],
+              "min": 500
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "dest=\"$PWD/verification/setups/preservation-bytecode/out/538/landed-tests\" && mkdir -p \"$dest/reports\" /tmp/landed && export ITL_READINESS_OUT=/tmp/landed && { CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/eclipse-collections.git\" CASE_FIX=4af700cda608e6817d7d17ab340b91442278cf14 CASE_PARENT=3b3c55a47406ca11ece6c077b96c9564f73dfc53 bash verification/setups/preservation-bytecode/case_task.sh 538 parent \"$ITL_READINESS_OUT\"; rc=$?; cp -r /tmp/landed/reports/. \"$dest/reports/\"; cp /tmp/landed/tests-parent.json \"$dest/\"; exit $rc; }",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "reports": [
+                "verification/setups/preservation-bytecode/out/538/landed-tests/reports/parent/**/TEST-*.xml"
+              ],
+              "min": 500,
+              "failing": [
+                "updateValue",
+                "updateValueWith",
+                "MutableMapIterable_updateValue"
+              ]
+            }
+          }
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/preservation-bytecode/out/538/landed-tests/tests-fix.json",
+        "verification/setups/preservation-bytecode/out/538/landed-tests/tests-parent.json"
+      ],
+      "supersedes": "20261129-024500-preservation-bytecod-538-landed-tests-d1a97653"
+    }
+  },
+  "sourceCommit": "c7294e93814c37347cadeba1b935a0425aa6a72b",
+  "startedAt": "2026-11-29T03:41:35+00:00",
+  "finishedAt": "2026-11-29T03:45:56+00:00",
+  "wallSeconds": 261.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3579493,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 12884901888,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 8589934592,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 2985795584,
+    "wallSeconds": 249.1,
+    "cpuSeconds": 531.7,
+    "memoryOfEstimate": 0.35,
+    "durationOfEstimate": 0.07
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "dest=\"$PWD/verification/setups/preservation-bytecode/out/538/landed-tests\" && mkdir -p \"$dest/reports\" /tmp/landed && export ITL_READINESS_OUT=/tmp/landed && { CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/eclipse-collections.git\" CASE_FIX=4af700cda608e6817d7d17ab340b91442278cf14 CASE_PARENT=3b3c55a47406ca11ece6c077b96c9564f73dfc53 bash verification/setups/preservation-bytecode/case_task.sh 538 fix \"$ITL_READINESS_OUT\"; rc=$?; cp -r /tmp/landed/reports/. \"$dest/reports/\"; cp /tmp/landed/tests-fix.json \"$dest/\"; exit $rc; }",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 123.189,
+      "cpuSeconds": 263.739,
+      "cpuThrottledSeconds": 1.115,
+      "peakMemoryBytes": 2985795584,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 430,
+        "bytes": 48058,
+        "sha256": "932aa147bd3df666ff84d49c9b802a5b42d6d16ce1e3adb14f1531c997a8222a",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "03:43:41:500 [INFO] Building Eclipse Collections Java 8 Unit Test Suite 14.0.0-SNAPSHOT [8/8]",
+        "03:43:41:500 [INFO]   from unit-tests-java8/pom.xml",
+        "03:43:41:500 [INFO] --------------------------------[ jar ]---------------------------------",
+        "03:43:41:642 [INFO] ",
+        "03:43:41:642 [INFO] --- resources:3.3.1:resources (default-resources) @ unit-tests-java8 ---",
+        "03:43:41:644 [INFO] skip non existing resourceDirectory /tmp/landed/.build-fix-F161Rp/tree/unit-tests-java8/src/main/resources",
+        "03:43:41:644 [INFO] ",
+        "03:43:41:644 [INFO] --- compiler:3.13.0:compile (default-compile) @ unit-tests-java8 ---",
+        "03:43:41:645 [INFO] No sources to compile",
+        "03:43:41:645 [INFO] ",
+        "03:43:41:645 [INFO] --- resources:3.3.1:testResources (default-testResources) @ unit-tests-java8 ---",
+        "03:43:41:646 [INFO] skip non existing resourceDirectory /tmp/landed/.build-fix-F161Rp/tree/unit-tests-java8/src/test/resources",
+        "03:43:41:646 [INFO] ",
+        "03:43:41:646 [INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ unit-tests-java8 ---",
+        "03:43:41:655 [INFO] Recompiling the module because of changed dependency.",
+        "03:43:41:655 [INFO] Compiling 184 source files with javac [forked debug target 17] to target/test-classes",
+        "03:43:45:700 [INFO] ",
+        "03:43:45:701 [INFO] --- surefire:3.5.0:test (default-test) @ unit-tests-java8 ---",
+        "03:43:45:704 [INFO] Tests will run in random order. To reproduce ordering use flag -Dsurefire.runOrder.random.seed=347262242226996",
+        "03:43:45:707 [INFO] Surefire report directory: /tmp/landed/.build-fix-F161Rp/tree/unit-tests-java8/target/surefire-reports",
+        "03:43:45:708 [INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider",
+        "03:43:48:600 [INFO] ------------------------------------------------------------------------",
+        "03:43:48:600 [INFO] Reactor Summary for Eclipse Collections Parent Project 14.0.0-SNAPSHOT:",
+        "03:43:48:600 [INFO] ",
+        "03:43:48:601 [INFO] Eclipse Collections Parent Project ................. SUCCESS [  0.002 s]",
+        "03:43:48:601 [INFO] Eclipse Collections Code Generator ................. SUCCESS [  0.244 s]",
+        "03:43:48:601 [INFO] Eclipse Collections Code Generator Maven Plugin .... SUCCESS [  0.677 s]",
+        "03:43:48:601 [INFO] Eclipse Collections API ............................ SUCCESS [  4.788 s]",
+        "03:43:48:601 [INFO] Eclipse Collections Main Library ................... SUCCESS [ 17.786 s]",
+        "03:43:48:601 [INFO] Eclipse Collections Test Utilities ................. SUCCESS [  2.006 s]",
+        "03:43:48:602 [INFO] Eclipse Collections Unit Test Suite ................ SUCCESS [01:11 min]",
+        "03:43:48:602 [INFO] Eclipse Collections Java 8 Unit Test Suite ......... SUCCESS [  7.100 s]",
+        "03:43:48:602 [INFO] ------------------------------------------------------------------------",
+        "03:43:48:602 [INFO] BUILD SUCCESS",
+        "03:43:48:602 [INFO] ------------------------------------------------------------------------",
+        "03:43:48:602 [INFO] Total time:  01:44 min",
+        "03:43:48:602 [INFO] Finished at: 2026-11-29T03:43:48Z",
+        "03:43:48:602 [INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"538\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"reports\": 1449, \"revision\": \"4af700cda608e6817d7d17ab340b91442278cf14\", \"skipped\": 0, \"step\": \"fix\", \"tests\": 120694}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1449,
+          "suites": [
+            "org.eclipse.collections.impl.bimap.immutable.ImmutableHashBiMap2Test",
+            "org.eclipse.collections.impl.bimap.immutable.ImmutableHashBiMapInverse2Test",
+            "org.eclipse.collections.impl.bimap.immutable.ImmutableHashBiMapInverseTest",
+            "org.eclipse.collections.impl.bimap.immutable.ImmutableHashBiMapTest",
+            "org.eclipse.collections.impl.bimap.mutable.HashBiMapEntrySetTest",
+            "org.eclipse.collections.impl.bimap.mutable.HashBiMapInverseEntrySetTest",
+            "org.eclipse.collections.impl.bimap.mutable.HashBiMapInverseKeySetTest",
+            "org.eclipse.collections.impl.bimap.mutable.HashBiMapInverseTest",
+            "org.eclipse.collections.impl.bimap.mutable.HashBiMapInverseValuesTest",
+            "org.eclipse.collections.impl.bimap.mutable.HashBiMapKeySetTest",
+            "org.eclipse.collections.impl.bimap.mutable.HashBiMapTest",
+            "org.eclipse.collections.impl.bimap.mutable.HashBiMapValuesTest",
+            "org.eclipse.collections.impl.bimap.mutable.SynchronizedBiMapCustomLockTest",
+            "org.eclipse.collections.impl.bimap.mutable.SynchronizedBiMapTest",
+            "org.eclipse.collections.impl.bimap.mutable.UnmodifiableBiMapTest",
+            "org.eclipse.collections.impl.map.fixed.DoubletonMapTest",
+            "org.eclipse.collections.impl.map.fixed.EmptyMapTest",
+            "org.eclipse.collections.impl.map.fixed.SingletonMapTest",
+            "org.eclipse.collections.impl.map.fixed.TripletonMapTest",
+            "org.eclipse.collections.impl.map.immutable.ImmutableDoubletonMapTest",
+            "org.eclipse.collections.impl.map.immutable.ImmutableEmptyMapTest",
+            "org.eclipse.collections.impl.map.immutable.ImmutableMapFactoryTest",
+            "org.eclipse.collections.impl.map.immutable.ImmutableQuadrupletonMapTest",
+            "org.eclipse.collections.impl.map.immutable.ImmutableSingletonMapTest",
+            "org.eclipse.collections.impl.map.immutable.ImmutableTripletonMapTest",
+            "org.eclipse.collections.impl.map.immutable.ImmutableUnifiedMap2Test",
+            "org.eclipse.collections.impl.map.immutable.ImmutableUnifiedMapTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteBooleanEmptyMapTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteBooleanHashMapKeyValuesViewTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteBooleanHashMapTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteBooleanSingletonMapTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteByteEmptyMapTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteByteHashMapKeyValuesViewTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteByteHashMapTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteByteMapKeySetTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteByteSingletonMapTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteCharEmptyMapTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteCharHashMapKeyValuesViewTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteCharHashMapTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteCharSingletonMapTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteDoubleEmptyMapTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteDoubleHashMapKeyValuesViewTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteDoubleHashMapTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteDoubleSingletonMapTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteFloatEmptyMapTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteFloatHashMapKeyValuesViewTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteFloatHashMapTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteFloatSingletonMapTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteIntEmptyMapTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteIntHashMapKeyValuesViewTest"
+          ],
+          "executed": 120694,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 500
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "dest=\"$PWD/verification/setups/preservation-bytecode/out/538/landed-tests\" && mkdir -p \"$dest/reports\" /tmp/landed && export ITL_READINESS_OUT=/tmp/landed && { CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/eclipse-collections.git\" CASE_FIX=4af700cda608e6817d7d17ab340b91442278cf14 CASE_PARENT=3b3c55a47406ca11ece6c077b96c9564f73dfc53 bash verification/setups/preservation-bytecode/case_task.sh 538 parent \"$ITL_READINESS_OUT\"; rc=$?; cp -r /tmp/landed/reports/. \"$dest/reports/\"; cp /tmp/landed/tests-parent.json \"$dest/\"; exit $rc; }",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 125.959,
+      "cpuSeconds": 267.915,
+      "cpuThrottledSeconds": 1.492,
+      "peakMemoryBytes": 2958532608,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 460,
+        "bytes": 52988,
+        "sha256": "66e16cb6805c94121d1ebd7cf56ea28fac5534db35674f4328ef3d62314bb635",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "03:45:47:780 [INFO] No sources to compile",
+        "03:45:47:781 [INFO] ",
+        "03:45:47:781 [INFO] --- resources:3.3.1:testResources (default-testResources) @ unit-tests-java8 ---",
+        "03:45:47:781 [INFO] skip non existing resourceDirectory /tmp/landed/.build-parent-rigoy9/tree/unit-tests-java8/src/test/resources",
+        "03:45:47:781 [INFO] ",
+        "03:45:47:781 [INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ unit-tests-java8 ---",
+        "03:45:47:789 [INFO] Recompiling the module because of changed dependency.",
+        "03:45:47:789 [INFO] Compiling 184 source files with javac [forked debug target 17] to target/test-classes",
+        "03:45:52:066 [INFO] ",
+        "03:45:52:066 [INFO] --- surefire:3.5.0:test (default-test) @ unit-tests-java8 ---",
+        "03:45:52:070 [INFO] Tests will run in random order. To reproduce ordering use flag -Dsurefire.runOrder.random.seed=347388608556191",
+        "03:45:52:074 [INFO] Surefire report directory: /tmp/landed/.build-parent-rigoy9/tree/unit-tests-java8/target/surefire-reports",
+        "03:45:52:074 [INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider",
+        "03:45:55:072 [ERROR] Failures: ",
+        "03:45:55:072 [ERROR]   SynchronizedMutableMapTest.MutableMapIterable_updateValue expected: <{1=1, 2=2, 3=3, 4=null}> but was: <{1=1, 2=2, 3=3}>",
+        "03:45:55:073 [ERROR]   UnifiedMapTest.MutableMapIterable_updateValue expected: <{1=1, 2=2, 3=3, 4=null}> but was: <{1=1, 2=2, 3=3}>",
+        "03:45:55:073 [ERROR]   UnifiedMapWithHashingStrategyTest.MutableMapIterable_updateValue expected: <{1=1, 2=2, 3=3, 4=null}> but was: <{1=1, 2=2, 3=3}>",
+        "03:45:55:073 [ERROR] There are test failures.",
+        "",
+        "Please refer to /tmp/landed/.build-parent-rigoy9/tree/unit-tests-java8/target/surefire-reports for the individual test results.",
+        "Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.",
+        "03:45:55:073 [INFO] ------------------------------------------------------------------------",
+        "03:45:55:073 [INFO] Reactor Summary for Eclipse Collections Parent Project 14.0.0-SNAPSHOT:",
+        "03:45:55:073 [INFO] ",
+        "03:45:55:074 [INFO] Eclipse Collections Parent Project ................. SUCCESS [  0.002 s]",
+        "03:45:55:074 [INFO] Eclipse Collections Code Generator ................. SUCCESS [  0.243 s]",
+        "03:45:55:074 [INFO] Eclipse Collections Code Generator Maven Plugin .... SUCCESS [  0.700 s]",
+        "03:45:55:074 [INFO] Eclipse Collections API ............................ SUCCESS [  4.778 s]",
+        "03:45:55:074 [INFO] Eclipse Collections Main Library ................... SUCCESS [ 17.657 s]",
+        "03:45:55:074 [INFO] Eclipse Collections Test Utilities ................. SUCCESS [  1.924 s]",
+        "03:45:55:074 [INFO] Eclipse Collections Unit Test Suite ................ SUCCESS [01:13 min]",
+        "03:45:55:074 [INFO] Eclipse Collections Java 8 Unit Test Suite ......... SUCCESS [  7.443 s]",
+        "03:45:55:074 [INFO] ------------------------------------------------------------------------",
+        "03:45:55:074 [INFO] BUILD SUCCESS",
+        "03:45:55:074 [INFO] ------------------------------------------------------------------------",
+        "03:45:55:074 [INFO] Total time:  01:47 min",
+        "03:45:55:074 [INFO] Finished at: 2026-11-29T03:45:55Z",
+        "03:45:55:074 [INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"538\", \"errors\": 0, \"failing\": [\"org.eclipse.collections.impl.map.mutable.SynchronizedMutableMapCustomLockTest.updateValue\", \"org.eclipse.collections.impl.map.mutable.SynchronizedMutableMapCustomLockTest.updateValueWith\", \"org.eclipse.collections.impl.map.mutable.Synchronize"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1449,
+          "suites": [
+            "org.eclipse.collections.impl.bimap.immutable.ImmutableHashBiMap2Test",
+            "org.eclipse.collections.impl.bimap.immutable.ImmutableHashBiMapInverse2Test",
+            "org.eclipse.collections.impl.bimap.immutable.ImmutableHashBiMapInverseTest",
+            "org.eclipse.collections.impl.bimap.immutable.ImmutableHashBiMapTest",
+            "org.eclipse.collections.impl.bimap.mutable.HashBiMapEntrySetTest",
+            "org.eclipse.collections.impl.bimap.mutable.HashBiMapInverseEntrySetTest",
+            "org.eclipse.collections.impl.bimap.mutable.HashBiMapInverseKeySetTest",
+            "org.eclipse.collections.impl.bimap.mutable.HashBiMapInverseTest",
+            "org.eclipse.collections.impl.bimap.mutable.HashBiMapInverseValuesTest",
+            "org.eclipse.collections.impl.bimap.mutable.HashBiMapKeySetTest",
+            "org.eclipse.collections.impl.bimap.mutable.HashBiMapTest",
+            "org.eclipse.collections.impl.bimap.mutable.HashBiMapValuesTest",
+            "org.eclipse.collections.impl.bimap.mutable.SynchronizedBiMapCustomLockTest",
+            "org.eclipse.collections.impl.bimap.mutable.SynchronizedBiMapTest",
+            "org.eclipse.collections.impl.bimap.mutable.UnmodifiableBiMapTest",
+            "org.eclipse.collections.impl.map.fixed.DoubletonMapTest",
+            "org.eclipse.collections.impl.map.fixed.EmptyMapTest",
+            "org.eclipse.collections.impl.map.fixed.SingletonMapTest",
+            "org.eclipse.collections.impl.map.fixed.TripletonMapTest",
+            "org.eclipse.collections.impl.map.immutable.ImmutableDoubletonMapTest",
+            "org.eclipse.collections.impl.map.immutable.ImmutableEmptyMapTest",
+            "org.eclipse.collections.impl.map.immutable.ImmutableMapFactoryTest",
+            "org.eclipse.collections.impl.map.immutable.ImmutableQuadrupletonMapTest",
+            "org.eclipse.collections.impl.map.immutable.ImmutableSingletonMapTest",
+            "org.eclipse.collections.impl.map.immutable.ImmutableTripletonMapTest",
+            "org.eclipse.collections.impl.map.immutable.ImmutableUnifiedMap2Test",
+            "org.eclipse.collections.impl.map.immutable.ImmutableUnifiedMapTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteBooleanEmptyMapTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteBooleanHashMapKeyValuesViewTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteBooleanHashMapTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteBooleanSingletonMapTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteByteEmptyMapTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteByteHashMapKeyValuesViewTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteByteHashMapTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteByteMapKeySetTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteByteSingletonMapTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteCharEmptyMapTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteCharHashMapKeyValuesViewTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteCharHashMapTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteCharSingletonMapTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteDoubleEmptyMapTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteDoubleHashMapKeyValuesViewTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteDoubleHashMapTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteDoubleSingletonMapTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteFloatEmptyMapTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteFloatHashMapKeyValuesViewTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteFloatHashMapTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteFloatSingletonMapTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteIntEmptyMapTest",
+            "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteIntHashMapKeyValuesViewTest"
+          ],
+          "executed": 120694,
+          "failed": 15,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [
+            "org.eclipse.collections.test.map.mutable.SynchronizedMutableMapTest.MutableMapIterable_updateValue",
+            "org.eclipse.collections.test.map.mutable.UnifiedMapTest.MutableMapIterable_updateValue",
+            "org.eclipse.collections.test.map.mutable.strategy.UnifiedMapWithHashingStrategyTest.MutableMapIterable_updateValue",
+            "org.eclipse.collections.impl.map.mutable.SynchronizedMutableMapCustomLockTest.updateValue",
+            "org.eclipse.collections.impl.map.mutable.SynchronizedMutableMapCustomLockTest.updateValueWith",
+            "org.eclipse.collections.impl.map.mutable.SynchronizedMutableMapTest.updateValue",
+            "org.eclipse.collections.impl.map.mutable.SynchronizedMutableMapTest.updateValueWith",
+            "org.eclipse.collections.impl.map.mutable.UnifiedMapOverridesTest.updateValue",
+            "org.eclipse.collections.impl.map.mutable.UnifiedMapOverridesTest.updateValueWith",
+            "org.eclipse.collections.impl.map.mutable.UnifiedMapTest.updateValue",
+            "org.eclipse.collections.impl.map.mutable.UnifiedMapTest.updateValueWith",
+            "org.eclipse.collections.impl.map.strategy.mutable.UnifiedMapWithHashingStrategyOverridesTest.updateValue",
+            "org.eclipse.collections.impl.map.strategy.mutable.UnifiedMapWithHashingStrategyOverridesTest.updateValueWith",
+            "org.eclipse.collections.impl.map.strategy.mutable.UnifiedMapWithHashingStrategyTest.updateValue",
+            "org.eclipse.collections.impl.map.strategy.mutable.UnifiedMapWithHashingStrategyTest.updateValueWith"
+          ],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 500,
+            "failing": [
+              "MutableMapIterable_updateValue",
+              "updateValue",
+              "updateValueWith"
+            ]
+          },
+          "unmet": []
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/preservation-bytecode/out/538/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 194,
+      "sha256": "509a5c79cd82a0e9a8dc7c4ff54429be91185124ad88d857ea8581b0c647087a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/preservation-bytecode/out/538/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 1598,
+      "sha256": "6623078ff9ed15949a951ffb00252c08b3089348d93a79a680cf13b70c316ce6",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-11-29T03:46:36+00:00",
+    "applied": [
+      "verification/setups/preservation-bytecode/out/538/landed-tests/tests-fix.json",
+      "verification/setups/preservation-bytecode/out/538/landed-tests/tests-parent.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "a45a395888f367d4d63fc26ea546a8c88683d5c0060e40e85876033a820d840b"
+  },
+  "attempt": {
+    "id": "20261129-024500-preservation-bytecod-538-landed-tests-de406c21.001.be71b4",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-de406c21/001-be71b4",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "ce4c8ba9c42efcebdfe94f37021f85f0244add759dd0e5cc7ae9138e2e9196fa",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-de406c21/001-be71b4/readiness/ce4c8ba9c42efceb",
+      "env": "PRESERVATION_BASE",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-de406c21/001-be71b4/readiness/ce4c8ba9c42efceb/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-de406c21/001-be71b4/readiness/ce4c8ba9c42efceb/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-538-landed-tests-de406c21/001-be71b4/readiness/ce4c8ba9c42efceb/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-11-29T03:33:32+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/eclipse-collections.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+          "verified": true,
+          "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7",
+          "files": 407,
+          "bytes": 205694412
+        },
+        {
+          "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+          "verified": true,
+          "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
+          "files": 488,
+          "bytes": 325799546
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261129-032330-resolve-ce4c8ba9c42e-538-eclipse-collect",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 10.1,
+  "declared": [
+    {
+      "path": "verification/setups/preservation-bytecode/out/538/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261129-024500-preservation-bytecod-538-landed-tests-de406c21.001.be71b4"
+    },
+    {
+      "path": "verification/setups/preservation-bytecode/out/538/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261129-024500-preservation-bytecod-538-landed-tests-de406c21.001.be71b4"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 3395.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 261.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 10.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 249.1,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 531.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 249.2
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261129T034556Z-2070405c061659e2",
+      "outputs": "20261129T034556Z-227398af770e53f3",
+      "diff": "20261129T034556Z-24658070584e6838"
+    }
+  }
+}
