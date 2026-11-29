@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-11-29T06:10:05.676Z",
-  "duration_seconds": 1168959,
+  "ended": "2026-11-29T06:12:07.766Z",
+  "duration_seconds": 1169081,
   "stats": {
-    "turns": 2020,
-    "api_calls": 8490,
-    "tool_calls": 7400,
+    "turns": 2022,
+    "api_calls": 8496,
+    "tool_calls": 7407,
     "tool_errors": 79,
     "compactions": 19,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 21180,
-      "output_tokens": 3355473,
-      "cache_read_input_tokens": 2705533372,
-      "cache_creation_input_tokens": 11008214
+      "input_tokens": 21196,
+      "output_tokens": 3359519,
+      "cache_read_input_tokens": 2708863619,
+      "cache_creation_input_tokens": 11014261
     }
   },
   "tools": {
-    "Bash": 7092,
+    "Bash": 7099,
     "SendMessage": 143,
     "Edit": 44,
     "ToolSearch": 28,
@@ -354,24 +354,24 @@
     {
       "index": 19,
       "started": "2026-11-27T20:35:39.144Z",
-      "ended": "2026-11-29T06:10:05.676Z",
-      "turns": 149,
-      "api_calls": 684,
+      "ended": "2026-11-29T06:12:07.766Z",
+      "turns": 151,
+      "api_calls": 690,
       "usage": {
-        "input_tokens": 1706,
-        "output_tokens": 202410,
-        "cache_read_input_tokens": 211519359,
-        "cache_creation_input_tokens": 819080
+        "input_tokens": 1722,
+        "output_tokens": 206456,
+        "cache_read_input_tokens": 214849606,
+        "cache_creation_input_tokens": 825127
       },
-      "peak_context_tokens": 552910
+      "peak_context_tokens": 558957
     }
   ],
   "log": {
-    "sha256": "5e87a68c1c87c6312b9de63aa5b462d6827bc645d0bb9750cdd86ddb9c83b1d7",
-    "bytes": 126301383,
-    "lines": 74821,
-    "gzip_bytes": 19313835,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/5e87a68c1c87c6312b9de63aa5b462d6827bc645d0bb9750cdd86ddb9c83b1d7.jsonl.gz"
+    "sha256": "0a2c03b39a064c883afba6104f7a847c659876238ee892705f7b36178f862080",
+    "bytes": 126387360,
+    "lines": 74881,
+    "gzip_bytes": 19324941,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/0a2c03b39a064c883afba6104f7a847c659876238ee892705f7b36178f862080.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -19470,6 +19470,14 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261129-063000-spring-boot-t01-t10-pin-07b807ed: failed: 1 failed step(s) in 1.6s, peak 493.5 MiB (estimated 30m00s, 2.0 GiB); 1 output file(s) changed Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "5e87a68c1c87c6312b9de63aa5b462d6827bc645d0bb9750cdd86ddb9c83b1d7"
+    },
+    {
+      "change_id": "snwpqsvxznpupxyouyvlrmpsplswssll",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "VF-087: the T01-T10 brief can't be pinned without GitHub as a source, and the queue holds",
+      "body": "The setup of spring-boot-merged-pr-links-t01-t10-brief wrote its request (nkzlzlzu) and its pin job was blocked on 26 entries: none of the 20 pinned Spring Boot commits is on this machine in full (the usual mirror is shallow; another clone is partial), and fetching them needs https://github.com/spring-projects/spring-boot.git, which is not an allowed source. Allowing it is the user's. The watcher stopped the setup (D001), held the queue before the brief's domain run, and records what to do after the decision.",
+      "log_sha256": "0a2c03b39a064c883afba6104f7a847c659876238ee892705f7b36178f862080"
     }
   ],
   "logs": {
@@ -19838,6 +19846,12 @@
       "lines": 39454,
       "gzip_bytes": 11624981,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/09cf71f74a4eeb3bcfbdaf14c695947312a8ec442fd200db25cf88211e82f631.jsonl.gz"
+    },
+    "0a2c03b39a064c883afba6104f7a847c659876238ee892705f7b36178f862080": {
+      "bytes": 126387360,
+      "lines": 74881,
+      "gzip_bytes": 19324941,
+      "url": null
     },
     "0a57f83659816acb90165e113c9015cb7fd7bbb7074198612702d5c5b690a7c3": {
       "bytes": 48017219,
