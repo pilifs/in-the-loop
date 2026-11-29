@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-11-29T22:27:15.452Z",
-  "duration_seconds": 1072172,
+  "ended": "2026-11-29T22:57:13.770Z",
+  "duration_seconds": 1073970,
   "stats": {
     "turns": 414,
-    "api_calls": 4142,
-    "tool_calls": 3637,
+    "api_calls": 4145,
+    "tool_calls": 3639,
     "tool_errors": 33,
     "compactions": 13,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 109323,
-      "output_tokens": 2603914,
-      "cache_read_input_tokens": 1421749218,
-      "cache_creation_input_tokens": 8528352
+      "input_tokens": 109331,
+      "output_tokens": 2605277,
+      "cache_read_input_tokens": 1423087954,
+      "cache_creation_input_tokens": 8531442
     }
   },
   "tools": {
-    "Bash": 3228,
+    "Bash": 3230,
     "SendMessage": 143,
     "Edit": 83,
     "Read": 61,
@@ -302,24 +302,24 @@
     {
       "index": 13,
       "started": "2026-11-29T14:53:46.770Z",
-      "ended": "2026-11-29T22:27:15.452Z",
+      "ended": "2026-11-29T22:57:13.770Z",
       "turns": 23,
-      "api_calls": 232,
+      "api_calls": 235,
       "usage": {
-        "input_tokens": 564,
-        "output_tokens": 146378,
-        "cache_read_input_tokens": 71404592,
-        "cache_creation_input_tokens": 416530
+        "input_tokens": 572,
+        "output_tokens": 147741,
+        "cache_read_input_tokens": 72743328,
+        "cache_creation_input_tokens": 419620
       },
-      "peak_context_tokens": 444926
+      "peak_context_tokens": 448016
     }
   ],
   "log": {
-    "sha256": "3197f2b5ce96a70fb12f7550d1b185cf721132166cc41d701311674907bd8ba2",
-    "bytes": 70062000,
-    "lines": 34281,
-    "gzip_bytes": 11648164,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/3197f2b5ce96a70fb12f7550d1b185cf721132166cc41d701311674907bd8ba2.jsonl.gz"
+    "sha256": "a74d4511c7c05810b10b188e4eee59ae0221472359b9a61e8bf071d7d9eae99c",
+    "bytes": 70097417,
+    "lines": 34304,
+    "gzip_bytes": 11653075,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/a74d4511c7c05810b10b188e4eee59ae0221472359b9a61e8bf071d7d9eae99c.jsonl.gz"
   },
   "subagents": [
     {
@@ -17944,6 +17944,22 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 with outputs not applied because they changed since the job's commit. 20261129-214500-boot-t-public-t06-2bdc5ebd: passed: 2 passed step(s) in 2m31s, peak 4.2 GiB (estimated 6m00s, 8.0 GiB); 1 output file(s) changed 1 output(s) not applied: changed since the job's commit. Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "3197f2b5ce96a70fb12f7550d1b185cf721132166cc41d701311674907bd8ba2"
+    },
+    {
+      "change_id": "qzxswynquxymvlxzutwoovkzpqwvrorq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261129-214500-boot-t-public-t09-878376f3: passed: 2 passed step(s) in 2m40s, peak 4.3 GiB (estimated 6m00s, 8.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "a74d4511c7c05810b10b188e4eee59ae0221472359b9a61e8bf071d7d9eae99c"
+    },
+    {
+      "change_id": "nmxnnzowqvvrorllqxzvsozovukqtspu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's answers to the T01-T10 domain run",
+      "body": "D001 continued it after cycle 1 (47 of 49 predictions matched, T05.5 and T09.6 open and measurable); D002 stopped it after cycle 2, which strengthened the JMS and SBOM evidence and left both open, with briefs 35 and 36 waiting.",
+      "log_sha256": "a74d4511c7c05810b10b188e4eee59ae0221472359b9a61e8bf071d7d9eae99c"
     }
   ],
   "logs": {
@@ -19734,6 +19750,12 @@
       "lines": 2058,
       "gzip_bytes": 1035104,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/a6a009f33f53e86e55e4b0daefebf76e1b20f82e9856c20bbd9dcf789fa0245d.jsonl.gz"
+    },
+    "a74d4511c7c05810b10b188e4eee59ae0221472359b9a61e8bf071d7d9eae99c": {
+      "bytes": 70097417,
+      "lines": 34304,
+      "gzip_bytes": 11653075,
+      "url": null
     },
     "a771aa0e068dee696ffee6881b649ec355a77033e33104b615dde8de01d7dc43": {
       "bytes": 5992722,
