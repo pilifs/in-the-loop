@@ -1,0 +1,311 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261129-035222-replay-retrofit-wire-preservation-on-the",
+  "title": "Replay Retrofit Wire preservation on the original JVM deployments",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 5.4s, peak 180.7 MiB (estimated 5m00s, 2.0 GiB); not fulfilled: required output verification/preservation/wire is not there (missing)",
+  "attention": [
+    "declared output verification/preservation/wire was not produced: the folder is there and holds no file",
+    "step 1 (Compare every cold, warm and provider-order outcome) exited 1, expected 0",
+    "required output verification/preservation/wire is not there (missing): the job is not fulfilled without it"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/11/29/20261129-035222-replay-retrofit-wire-preservation-on-the.json",
+    "sha256": "edbea5629fce5467f983dea0e97852f59d66d0e125e608efcba1057e89b71b4e",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261129-035222-replay-retrofit-wire-preservation-on-the",
+      "title": "Replay Retrofit Wire preservation on the original JVM deployments",
+      "description": "On pinned Retrofit and Wire artifacts, execute both registered phone values in each public conversion direction from cold and resumed plans. Compare every observed value and escaping exception to an independently recomputed clean run and the original oracle. Check the order of both Okio providers as an attribution control.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "target:replay",
+          "jvmcontract:observations"
+        ]
+      },
+      "expected": "Two stable response reads, two independently reproduced request failures, and successful writes with the newer Okio provider first.",
+      "submitted": {
+        "at": "2026-11-29T03:52:22+00:00",
+        "session": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+        "run": "single-preservation-and-unexamined-bytecode"
+      },
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 3.0,
+        "memory": "2G",
+        "duration": "5m",
+        "timeout": "18m"
+      },
+      "steps": [
+        {
+          "name": "Compare every cold, warm and provider-order outcome",
+          "run": "python3 lib/benchmark/change-verification/wire_matrix.py --output verification/preservation/wire/summary.json",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/preservation/wire"
+      ]
+    }
+  },
+  "sourceCommit": "36295292c3851b213000320359cf837ca52853fa",
+  "startedAt": "2026-11-29T03:59:05+00:00",
+  "finishedAt": "2026-11-29T04:02:33+00:00",
+  "wallSeconds": 208.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3777935,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 1080.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 189485056,
+    "wallSeconds": 5.4,
+    "cpuSeconds": 5.7,
+    "memoryOfEstimate": 0.09,
+    "durationOfEstimate": 0.02
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 0,
+      "name": "build jvmcontract",
+      "run": "/home/filip/.local/bin/cargo build --release --manifest-path lib/Cargo.toml",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 3600,
+      "cancelled": false,
+      "wallSeconds": 191.846,
+      "cpuSeconds": 191.963,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 2742575104,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/0-build-jvmcontract.log",
+        "lines": 2,
+        "bytes": 232,
+        "sha256": "40eaa6349119c814d78cfc046aa693cd0997a001c5398521b53eb739f4b182e2",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "   Compiling jvmcontract v0.1.0 (/home/filip/code/in-the-loop/verification/.state/attempts/20261129-035222-replay-retrofit-wire-preservation-on-the/001-343049/work/lib)",
+        "    Finished `release` profile [optimized] target(s) in 3m 11s"
+      ]
+    },
+    {
+      "index": 1,
+      "name": "Compare every cold, warm and provider-order outcome",
+      "run": "python3 lib/benchmark/change-verification/wire_matrix.py --output verification/preservation/wire/summary.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1080.0,
+      "cancelled": false,
+      "wallSeconds": 5.411,
+      "cpuSeconds": 5.668,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 189485056,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-compare-every-cold-warm-and-pr.log",
+        "lines": 7,
+        "bytes": 676,
+        "sha256": "1ebde1dedd89d2a83621c6fb6bad4867aa505d9d3d27f273f5fc2c3e24ac4f42",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "Traceback (most recent call last):",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261129-035222-replay-retrofit-wire-preservation-on-the/001-343049/work/lib/benchmark/change-verification/wire_matrix.py\", line 174, in <module>",
+        "    value = run(args.setup.resolve(), args.output.parent, Path(work), baseline_only=args.baseline_only)",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261129-035222-replay-retrofit-wire-preservation-on-the/001-343049/work/lib/benchmark/change-verification/wire_matrix.py\", line 124, in run",
+        "    receipt = planfile.parent / n[\"receipt\"][\"path\"]",
+        "                                ~^^^^^^^^^^^",
+        "KeyError: 'receipt'"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [],
+  "collected": {
+    "at": "2026-11-29T04:02:48+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [],
+    "why": "not applied: the job failed",
+    "staged": "e008875df2779c86994dd0348348abecd35d12647bb9dab27904c28c51b2f3aa"
+  },
+  "attempt": {
+    "id": "20261129-035222-replay-retrofit-wire-preservation-on-the.001.343049",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-035222-replay-retrofit-wire-preservation-on-the/001-343049",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "576f66c4172eb415b99747f93e018ce9eafc2a24",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/576f66c4172eb415b99747f93e018ce9eafc2a24/jvmcontract",
+    "built": true
+  },
+  "preparationSeconds": 202.6,
+  "declared": [
+    {
+      "path": "verification/preservation/wire",
+      "required": true,
+      "state": "missing",
+      "files": {},
+      "producer": "20261129-035222-replay-retrofit-wire-preservation-on-the.001.343049"
+    }
+  ],
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 1,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "Compare every cold, warm and provider-order outcome",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      },
+      {
+        "kind": "output",
+        "path": "verification/preservation/wire",
+        "state": "missing",
+        "why": "required output verification/preservation/wire is not there (missing)"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 403.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 208.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 202.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 5.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 5.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 5.4
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261129T040234Z-0031707aa75aefa4",
+      "workdir": "20261129T040238Z-054302f3775460ee"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-035222-replay-retrofit-wire-preservation-on-the/001-343049/work"
+}
