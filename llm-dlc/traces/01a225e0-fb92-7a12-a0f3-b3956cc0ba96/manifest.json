@@ -1,0 +1,88 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a225e0-fb92-7a12-a0f3-b3956cc0ba96",
+  "status": "ended",
+  "title": null,
+  "first_prompt": null,
+  "client": {
+    "tool": "codex",
+    "version": "0.170.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-11-29T05:57:11.194Z",
+  "ended": "2026-11-29T05:57:51.747Z",
+  "duration_seconds": 41,
+  "stats": {
+    "turns": 0,
+    "api_calls": 8,
+    "tool_calls": 11,
+    "tool_errors": 0,
+    "compactions": 1,
+    "peak_context_tokens": 40896,
+    "usage": {
+      "input_tokens": 2581,
+      "output_tokens": 959,
+      "cache_read_input_tokens": 277632,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 4,
+    "Bash": 3,
+    "send_message": 2,
+    "spawn_agent": 2
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-11-29T05:57:11.194Z",
+      "ended": "2026-11-29T05:57:11.195Z",
+      "turns": 0,
+      "api_calls": 0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 0
+    },
+    {
+      "index": 1,
+      "started": "2026-11-29T05:57:11.195Z",
+      "ended": "2026-11-29T05:57:51.747Z",
+      "turns": 0,
+      "api_calls": 8,
+      "usage": {
+        "input_tokens": 2581,
+        "output_tokens": 959,
+        "cache_read_input_tokens": 277632,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 40896
+    }
+  ],
+  "log": {
+    "sha256": "687ccdb55edfa82b8d6ecb995512b97adfd7faf70b8f7bd77594e3dbd0b66f46",
+    "bytes": 334304,
+    "lines": 65,
+    "gzip_bytes": 78450,
+    "path": "llm-dlc/traces/01a225e0-fb92-7a12-a0f3-b3956cc0ba96/logs/687ccdb55edfa82b8d6ecb995512b97adfd7faf70b8f7bd77594e3dbd0b66f46.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [],
+  "logs": {
+    "687ccdb55edfa82b8d6ecb995512b97adfd7faf70b8f7bd77594e3dbd0b66f46": {
+      "bytes": 334304,
+      "lines": 65,
+      "gzip_bytes": 78450,
+      "url": null
+    }
+  },
+  "redaction_policy": 7,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}
