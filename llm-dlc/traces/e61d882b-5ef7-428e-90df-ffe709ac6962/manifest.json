@@ -16658,6 +16658,38 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
       "log_sha256": "c832b3cceb3178450e918e25eaf7ef107d5e192e89007d4649ed95225f4f3a28"
+    },
+    {
+      "change_id": "ytnynqusnmmuuwnytkvtxrmtpvlulkto",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let S48's replay take a job's own TMPDIR, so that its consumer can run on a readiness bundle",
+      "body": "Case 1 of the door-online run resolved as forecast (job 20261129-014547-resolve-48822672963f-build-and-read-the: 523 requests to repo.maven.apache.org, 240 files identical by SHA-1 to the copy gate 2 used, 42 absent, no warning), but its consumer (20261129-011510-read-s48-s-upstream-maven-plugin-wars-on) failed in 0.2 s before building anything. Its step set TMPDIR=\"$PWD/tmp\", the attempt's own work tree, and replay.py took a TMPDIR only under ~/.cache/in-the-loop; anything else fell back to the cache's tmp/, which on a readiness view is read-only and left out of the base. Gate 2's consumer had passed only because its inner runner's work tree was under ~/.cache. replay.py now takes any TMPDIR but one under /tmp (memory on this machine), in a function of its own, temp_folder. The operation does not pin replay.py, so case 1's key and receipt stand. Verified by a new unit test (maven-war/test_replay.py, 4 tests: a work tree, the machine cache, /tmp and none) and test_costs.py run --changed, 63 of 63; the script inventory is regenerated for the new test.",
+      "log_sha256": "c832b3cceb3178450e918e25eaf7ef107d5e192e89007d4649ed95225f4f3a28"
+    },
+    {
+      "change_id": "ovynlvyysmutoxroxyouoswwsxkvmtpu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record case 1's receipt beside its forecast, and submit case 1's consumer again, case 1 again and case 2 (verification pending)",
+      "body": "Case 1 of the door-online run, S48's Maven plugin closure through the door from this machine's mirror and then Maven Central, is ready as forecast to the request: 523 requests to repo.maven.apache.org alone (282 questions), 240 files and 10,772,864 bytes, each verified by its .sha1 and each the same by SHA-1 as the copy gate 2 used, 42 absent paths, the pinned Maven distribution by its SHA-512, one fetch run and one offline run, no warning. door-online/check.py case1 names no stop. The results page has the receipt beside the forecast, row by row, and the first consumer's failure (a temporary-folder rule of replay.py, fixed in the previous commit). As the watcher's approval admits once check.py case1 names no stop, this submits: case 1's consumer again on the ready bundle, 20261129-021203-read-s48-s-upstream-maven-plugin-wars-on; case 1 again's consumer, 20261129-021211-look-at-the-view-of-s48-s-closure-resolv, which waits for a second resolution of the same closure under key 0c6971591623 and checks only its view; and case 2's batch s16-online-pin, pin job 20261129-010000-s16-online-pin-pin-9d6ac008 (offline, from this machine's git mirror) and released-input job 20261129-010000-s16-online-pin-released-s16-579b49a8, whose eight candidate files are all under https://repo.spring.io/milestone/org/springframework/boot/. Nothing beyond the approval is submitted.",
+      "log_sha256": "c832b3cceb3178450e918e25eaf7ef107d5e192e89007d4649ed95225f4f3a28"
+    },
+    {
+      "change_id": "mmkyqwrsnrorplkqzrsplwrpntkwkwzn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Have the door-online checker name the host a refused released-input candidate asked, and the redirect it was not let follow",
+      "body": "Case 2 of the door-online run (S16's released inputs from 2.0.0.M4, job 20261129-010000-s16-online-pin-released-s16-579b49a8) was refused at its first request: repo.spring.io answered the first sources JAR with a redirect to jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com, which no source allows, and the fetcher (jobs/readiness.py, _EveryHop) refused the hop before asking it. The candidate then names no file it fetched, so check.py case2 counted 1 request and no host at all. It now counts the host of the first file the forecast names, which the job asks first, and lists a refused hop apart (refusedHops), since it was judged before being asked and following it would take a source only the user may allow. On the job's output it gives repo.spring.io, 1 request, the S3 host as a refused hop, and no stop. Verified by a new unit test, door-online/test_check.py (2 tests, made-up documents; both fail on the checker before this change), and test_costs.py run --changed, 64 of 64; the script inventory is regenerated.",
+      "log_sha256": "c832b3cceb3178450e918e25eaf7ef107d5e192e89007d4649ed95225f4f3a28"
+    },
+    {
+      "change_id": "utryzxlmxrprpzlmurtnzlwuxqnlukor",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run in-the-loop-door-online-follow-up into the line",
+      "body": "The single-agent run in-the-loop-door-online-follow-up (session faa70e82-49e6-4950-bacf-afb041c47c7a) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "c832b3cceb3178450e918e25eaf7ef107d5e192e89007d4649ed95225f4f3a28"
     }
   ],
   "logs": {

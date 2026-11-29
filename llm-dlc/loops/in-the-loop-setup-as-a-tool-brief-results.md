@@ -11,7 +11,7 @@ the skill is [`/run-setup`](../../.claude/skills/run-setup/SKILL.md).
 | Gate | State | What is in the repository |
 |---|---|---|
 | 1. The door and the fetch run, on fixtures | done | [`jobs/door.py`](../../jobs/door.py) and the fetch run in [`jobs/readiness.py`](../../jobs/readiness.py) (`xklmpowmnkrp`): the made-up nested build is ready after **two starts** where rounds take three, and a tool that names one artifact a failure, with a closure of twenty, after two where rounds take twenty-one. Four controls with nothing published (a source that is not allowed, a checksum that does not match, no connection but the door, a fetch run that brings nothing). With it C9, C14, B13 and the door's own redirect test (`yrvulqtzmqkt`). On a real build: Spring Boot's core module behind the door, **24 of 24** checks (`lotvtryuxoll`, job `20261128-174738-a-real-gradle-build-resolves-behind-a-re`) |
-| 2. S48 without the copy in its `reads` | done, **with the closure served from a local copy that stands for Maven Central** | The gate `door-maven-war` (`lotvtryuxoll`, `pkstkvysqykm`): **28 of 28** checks (job `20261128-180048-s48-with-no-copy-in-its-reads-a-maven-pl`). The Maven plugin's closure came through the door in one fetch run, which rounds cannot do; no declared folder, no copy step. Run again on the door as reviewed (job `20261128-192124-s48-with-no-copy-in-its-reads-a-maven-pl`): 28 of 28. Removing the qualification is the follow-up run's first case |
+| 2. S48 without the copy in its `reads` | done; **the closure is resolved through the door from Maven Central** since the door-online run (2026-11-29, below). Until then it was served from a local copy that stood for Central | The gate `door-maven-war` (`lotvtryuxoll`, `pkstkvysqykm`): **28 of 28** checks (job `20261128-180048-s48-with-no-copy-in-its-reads-a-maven-pl`). The Maven plugin's closure came through the door in one fetch run, which rounds cannot do; no declared folder, no copy step. Run again on the door as reviewed (job `20261128-192124-s48-with-no-copy-in-its-reads-a-maven-pl`): 28 of 28. Removing the qualification is the follow-up run's first case |
 | 3. `/run-setup` and its tools | done | [`jobs/setup.py`](../../jobs/setup.py), the skill, the input lock and its schema, the setup record read by `single_run.py notes`, the setup template and the `/orchestrate-run` setup page rewritten around the skill, C6's last part, the stand-in command for a repository that is gone, and Codex parity (`kqpsoykvnwsl`, `tmnmorysnumz`). Its test takes one request through the pipeline in a throwaway repository, with a mid-proof ask for the same case |
 | Before gate 4: the cheaper checks | done | Every control of gates 1 to 3 rerun with its guard taken out: 25 mutations, each control fails without what it guards. One fresh reader on the door's verification and the offline proof: ten findings and five controls that guarded nothing, each fixed with a test, and those 35 controls rerun without their guards. See *Before gate 4* |
 | 4. The acceptance test: the S batch's 47 offline cases | **run: 46 of 47 ready, S19 withheld** | The user said during the run (2026-11-28) that this gate is the batch's 47 offline cases and that the 14-case job is a sample, "never as the acceptance result"; the brief as committed had sized the gate as that sample. **The whole batch** (job `20261128-213300-the-s-batch-set-up-as-a-tool-its-47-offl`, one request, 2 h 41 min at three builds at a time): **43 of 47 ready after one fetch run and one offline run each,** and each of their jobs ended as its last job of 2026-11-27 did (40 passed, 3 failed on the transplant alone); nothing asked outside the machine. Of the four withheld, three were faults of the gate's own stand-ins, repaired and run again (job `20261128-233800-three-s-cases-the-whole-batch-run-left-w`: S20, S23 and S26 ready, their jobs as then), and one is the case's own: **S19's test asks a server on the internet,** so it is no offline case, and it passed on 2026-11-27 because that job had the network. **The sample** (job `20261128-193627-the-acceptance-sample-of-setup-as-a-tool`, 22 of 22 checks): fourteen case setups, thirteen ready, S16 withheld; the eight cases measured by rounds took 16 runs of their task where rounds took 60. See *Gate 4* |
@@ -118,6 +118,15 @@ every module version the retained S cache holds, which has the BOM the base is l
 declared read. **What it does not:** the bytes are still the copy made on 2026-11-28, verified by the checksums
 inside that copy. The qualification of the earlier gate changes from "a declared folder" to "resolved through the
 door from a local copy", and is removed when Maven Central serves the same closure.
+
+**Update 2026-11-29, the door-online run** ([results](in-the-loop-door-online-follow-up-results.md)): **Maven
+Central has served the same closure, so the qualification is removed.** The operation's repositories became this machine's
+S mirror, then `https://repo.maven.apache.org/maven2/`, and the pinned distribution moved to Central's own address
+(resolution `20261129-014547-resolve-48822672963f-build-and-read-the`). It was ready after one fetch run and one
+offline run, as forecast to the request: 523 requests to `repo.maven.apache.org` alone and 240 files of 10,772,864
+bytes. Each was verified by its `.sha1`, and each is the same by SHA-1 as the copy's file of that path. 42 paths
+were absent, by name, and there was no warning. The consumer passed on the bundle with the committed readbacks
+(`20261129-021203-read-s48-s-upstream-maven-plugin-wars-on`). The copy is an input of nothing of S48's now.
 
 The gate's first run failed after 1.8 s: it and the Gradle gate started together and both built the folder of the
 S cache's modules. The helper now tolerates another builder (`pkstkvysqykm`), and the rule is in the operating
@@ -549,6 +558,11 @@ parent, and the landed tests transplanted onto the parent).
 
 **S16, from released inputs: withheld,** as in the sample: `2.0.0.M3` holds 3 of its 11 changed main source
 files byte for byte and `2.0.0.M2` none.
+
+**Update 2026-11-29** (the door-online run, [results](in-the-loop-door-online-follow-up-results.md)): `2.0.0.M4` was
+asked of `repo.spring.io/milestone/` and could not be read. The repository answered its first request with a redirect
+to a storage host that no source allows, and the fetcher would not follow it (1 request). S16 stays withheld.
+Allowing that host is the user's decision.
 
 **The four that did not come ready.** Each ran one fetch run and one offline run, failed alike in both, and
 was withheld at `consumer` as `undiagnosed`: the task exited 1 and named no module it lacks. The reasons are
