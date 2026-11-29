@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-11-29T14:45:03.331Z",
-  "duration_seconds": 1044440,
+  "ended": "2026-11-29T14:46:16.033Z",
+  "duration_seconds": 1044513,
   "stats": {
     "turns": 387,
-    "api_calls": 3905,
-    "tool_calls": 3425,
+    "api_calls": 3907,
+    "tool_calls": 3427,
     "tool_errors": 30,
     "compactions": 12,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 108745,
-      "output_tokens": 2453522,
-      "cache_read_input_tokens": 1347036573,
-      "cache_creation_input_tokens": 8105896
+      "input_tokens": 108749,
+      "output_tokens": 2455685,
+      "cache_read_input_tokens": 1348356043,
+      "cache_creation_input_tokens": 8108468
     }
   },
   "tools": {
-    "Bash": 3043,
-    "SendMessage": 130,
+    "Bash": 3044,
+    "SendMessage": 131,
     "Edit": 83,
     "Read": 59,
     "Write": 44,
@@ -288,24 +288,24 @@
     {
       "index": 12,
       "started": "2026-11-28T14:42:05.996Z",
-      "ended": "2026-11-29T14:45:03.331Z",
+      "ended": "2026-11-29T14:46:16.033Z",
       "turns": 33,
-      "api_calls": 509,
+      "api_calls": 511,
       "usage": {
-        "input_tokens": 1202,
-        "output_tokens": 287276,
-        "cache_read_input_tokens": 200367361,
-        "cache_creation_input_tokens": 629285
+        "input_tokens": 1206,
+        "output_tokens": 289439,
+        "cache_read_input_tokens": 201686831,
+        "cache_creation_input_tokens": 631857
       },
-      "peak_context_tokens": 659068
+      "peak_context_tokens": 661640
     }
   ],
   "log": {
-    "sha256": "7650a2816fc14d5101e60a028950c05e7de1f41f2bcafbed7cce168e1eed4a14",
-    "bytes": 65305830,
-    "lines": 32092,
-    "gzip_bytes": 10813435,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/7650a2816fc14d5101e60a028950c05e7de1f41f2bcafbed7cce168e1eed4a14.jsonl.gz"
+    "sha256": "177a2f4f5a19ac783c8f0e7a10cff906a36a0a1f26db689e7dfd6a6834dec7f0",
+    "bytes": 65354353,
+    "lines": 32112,
+    "gzip_bytes": 10823656,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/177a2f4f5a19ac783c8f0e7a10cff906a36a0a1f26db689e7dfd6a6834dec7f0.jsonl.gz"
   },
   "subagents": [
     {
@@ -17242,6 +17242,14 @@
       "summary": "Merge the single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup into the line",
       "body": "The single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup (session 3c31f380-f285-48c4-857c-a3512aac5263) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "7650a2816fc14d5101e60a028950c05e7de1f41f2bcafbed7cce168e1eed4a14"
+    },
+    {
+      "change_id": "nwkmutkmxkvplsvotrzlrlsvwnqspxyw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add the T01-T10 setup's two scripts to the script inventory",
+      "body": "The setup of the T01-T10 brief added verification/setups/spring-boot-t01-t10/make_request.py and case_task.sh without an inventory row, so test_script_inventory failed on develop (the advisor saw it). The watcher regenerated the inventory with jobs/script_inventory.py --write (125 scripts) and the test passes.",
+      "log_sha256": "177a2f4f5a19ac783c8f0e7a10cff906a36a0a1f26db689e7dfd6a6834dec7f0"
     }
   ],
   "logs": {
@@ -17436,6 +17444,12 @@
       "lines": 8012,
       "gzip_bytes": 3873377,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/174dbae8ebdd6decd08e3ef8e9bc8d106e01ad7667d3ace52b2a69cb4485cea7.jsonl.gz"
+    },
+    "177a2f4f5a19ac783c8f0e7a10cff906a36a0a1f26db689e7dfd6a6834dec7f0": {
+      "bytes": 65354353,
+      "lines": 32112,
+      "gzip_bytes": 10823656,
+      "url": null
     },
     "18aedc9489a6fa67b4f1bb6851594d628bcc95b0f4eb38057a8dcc788470c85b": {
       "bytes": 21625117,

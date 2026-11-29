@@ -1946,7 +1946,8 @@
    "tests": [],
    "code": [
     "verification/merged-pr-links/s01-s50/setup-control/gate.py",
-    "verification/merged-pr-links/s01-s50/setup-sample/gate.py"
+    "verification/merged-pr-links/s01-s50/setup-sample/gate.py",
+    "verification/setups/spring-boot-t01-t10/case_task.sh"
    ],
    "pages": [],
    "pagesCount": 0,
@@ -2750,6 +2751,53 @@
    "recordsCount": 1
   },
   {
+   "script": "verification/setups/spring-boot-t01-t10/case_task.sh",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "setups",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/setups/spring-boot-t01-t10/make_request.py"
+   ],
+   "pages": [
+    "verification/setups/spring-boot-t01-t10/judgments.json",
+    "verification/setups/spring-boot-t01-t10/request.json"
+   ],
+   "pagesCount": 2,
+   "records": [
+    "llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief-setup.md"
+   ],
+   "recordsCount": 1
+  },
+  {
+   "script": "verification/setups/spring-boot-t01-t10/make_request.py",
+   "class": "orphan candidate",
+   "why": "no caller of any kind was found",
+   "owner": "setups",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/startup-facts/spring_declaration.py",
    "class": "supported campaign replay",
    "why": "other code or a live page names it",
@@ -3037,14 +3085,14 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 123,
+  "of": 125,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 6,
-   "supported campaign replay": 51,
+   "supported campaign replay": 52,
    "historical-only tool": 45,
-   "orphan candidate": 18
+   "orphan candidate": 19
   }
  }
 }
