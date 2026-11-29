@@ -1,0 +1,55 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261129-214500-boot-t-public-t09-6023fd81",
+  "title": "T09 · jms health deadline on both pinned Spring Boot builds",
+  "description": "Build the prepared parent and merge offline. Compile the public caller, repeat each registered history in a fresh JVM, verify the selected product classes, and compare the measured fields with the independent predictions. The case is T09, Spring Boot PR 50957.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capabilities": [
+      "original-jvm-replay",
+      "java:public-caller-replay",
+      "java:registered-public-intent"
+    ]
+  },
+  "case": "T09",
+  "batch": {
+    "id": "boot-t-public",
+    "row": "T09",
+    "work": "6023fd81c6c6b2d04944849d0b4e705df22b5a67618e0d9736916c376980c8b1"
+  },
+  "submitted": {
+    "by": "Spring Boot T01–T10 domain run",
+    "at": "2026-11-29T21:45:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "fc415a510af11c5df30343ca8ac13ae48917303451a471c64181c5b80a15ecfb"
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "6m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Verify the classpath exporter and caller inputs",
+      "phase": "prepare",
+      "run": "echo '2d7d2a7e94375de4f4977fcc633e7c310bcf313d782777f14552f7b36a0f24a5  verification/merged-pr-links/t01-t10/callers/T09/PublicCaller.java' | sha256sum -c - && echo '8afe895b8c72b726f7cfc0e823751dd7c6a637b8bc8d11216ba80aa946eb790f  verification/merged-pr-links/t01-t10/classpath.gradle' | sha256sum -c - && echo '79dbb58beab8e382298a7d695750e1cce1ff480541f232c6897b2d279c3c8b2f  verification/setups/spring-boot-t01-t10/case_task.sh' | sha256sum -c -"
+    },
+    {
+      "name": "Compare original public callers",
+      "phase": "other",
+      "run": "python3 verification/merged-pr-links/t01-t10/replay.py T09"
+    }
+  ],
+  "outputs": [
+    "verification/merged-pr-links/t01-t10/measurements/T09.json"
+  ],
+  "supersedes": "20261129-214500-boot-t-public-t09-7f699c98"
+}

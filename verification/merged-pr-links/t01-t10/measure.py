@@ -96,7 +96,7 @@ def measure(case, side, revision, classpath, out, tree, gradle):
         if "limit" in claim:
             trials[claim["id"]]["open"] = claim["limit"]
     (out / (side + ".json")).write_text(json.dumps(record, indent=2) + "\n")
-    print(case, side, {q: r.get("fields", r.get("open")) for q, r in trials.items()}, flush=True)
+    print(case, side, sum("fields" in r for r in trials.values()), "histories recorded", flush=True)
     return all("fields" in trials[c["id"]] for c in spec["claims"])
 
 

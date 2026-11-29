@@ -7,8 +7,9 @@ import java.io.InputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.springframework.boot.buildpack.platform.docker.DockerApi;
 import org.springframework.boot.buildpack.platform.docker.TotalProgressPullListener;
@@ -42,12 +43,10 @@ public class RecordedBuild {
 
     static class DockerRecording {
         final List<String> phases = new ArrayList<>();
-        final Set<String> images = new HashSet<>();
         boolean argsMatch = true, noCacheMount = true, pair, retained;
 
         void run(BuildRequest request, String name, boolean clean, String label) throws Exception {
-            String cacheRef = ImageReference.of(name).toString();
-            images.add(cacheRef);
+            ImageReference cacheRef = ImageReference.of(name);
             var mapper = SharedJsonMapper.get();
             ObjectNode inspection;
             try (var in = resource("image.json"); var metadata = resource("builder-metadata.json")) {
@@ -60,15 +59,24 @@ public class RecordedBuild {
             try (var in = resource("run-image.json")) { runImage = Image.of(in); }
             var docker = mock(DockerApi.class);
             var image = mock(DockerApi.ImageApi.class);
+            Map<ImageReference, Image> cacheImages = new HashMap<>();
+            cacheImages.put(cacheRef, runImage);
             when(docker.image()).thenReturn(image);
             when(docker.volume()).thenReturn(mock(DockerApi.VolumeApi.class));
+            when(image.inspect(any())).thenAnswer(call -> cacheImages.get(call.getArgument(0)));
+            when(image.inspect(any(), any())).thenAnswer(call -> cacheImages.get(call.getArgument(0)));
             when(image.pull(any(), any(), any(), any())).thenAnswer(call -> {
                 TotalProgressPullListener progress = call.getArgument(2);
                 progress.onStart(); progress.onFinish();
-                return request.getBuilder().equals(call.getArgument(0)) ? builderImage : runImage;
+                ImageReference ref = call.getArgument(0);
+                if (ref.inTaggedForm().equals(request.getBuilder().inTaggedForm())) return builderImage;
+                if (ref.inTaggedForm().equals(request.getRunImage().inTaggedForm())) return runImage;
+                if (cacheImages.containsKey(ref)) return cacheImages.get(ref);
+                throw new IllegalArgumentException("Unexpected image reference " + ref);
             });
-            doAnswer(call -> { images.remove(String.valueOf((Object) call.getArgument(0))); return null; })
+            doAnswer(call -> { cacheImages.remove(call.getArgument(0)); return null; })
                     .when(image).remove(any(), anyBoolean());
+            if (clean) Evidence.field("initialCachePresent", image.inspect(cacheRef) == runImage);
             var containers = mock(DockerApi.ContainerApi.class, call -> {
                 if ("wait".equals(call.getMethod().getName())) return ContainerStatus.of(0, null);
                 if (!"create".equals(call.getMethod().getName())) return RETURNS_DEFAULTS.answer(call);
@@ -84,7 +92,7 @@ public class RecordedBuild {
                 int flag = args.indexOf("-cache-image");
                 pair = flag >= 0 && flag + 1 < args.size() && name.equals(args.get(flag + 1));
                 if (clean) {
-                    retained = images.contains(cacheRef);
+                    retained = image.inspect(cacheRef) == runImage;
                     throw new AnalyzerReached();
                 }
                 boolean usesCache = Set.of("analyzer", "restorer", "exporter", "creator").contains(phase);

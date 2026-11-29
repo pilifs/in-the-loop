@@ -127,13 +127,25 @@ cd "$tree" || exit 2
 how=--offline; test -z "${ITL_READINESS_DOOR:-}" || how=
 if test -n "$public"; then
   # The public callers use the same source export, wrapper, toolchains and repository view as the landed tests.
-  export T_CLASSPATH="$work/classpath" T_JAR_PROJECTS="$JM" T_CASE="$c"
+  export T_CLASSPATH_PARTS="$work/classpaths" T_JAR_PROJECTS="$JM" T_RUNTIME_PROJECTS="$T_TEST_PROJECT"
+  if test "$c" = T10; then T_RUNTIME_PROJECTS+=" buildpack:spring-boot-buildpack-platform"; fi
+  mkdir -p "$T_CLASSPATH_PARTS" || exit 1
+  public_tasks=() parts=()
+  for project in $T_JAR_PROJECTS; do
+    public_tasks+=(":$project:publicCallerJar")
+    parts+=("$T_CLASSPATH_PARTS/${project//:/_}.jar")
+  done
+  for project in $T_RUNTIME_PROJECTS; do
+    public_tasks+=(":$project:publicCallerClasspath")
+    parts+=("$T_CLASSPATH_PARTS/${project//:/_}.runtime")
+  done
   "$gradle" $how ${init:+-I "$init"} -I "$public/classpath.gradle" \
     --no-daemon --console=plain --max-workers=4 --no-build-cache --no-scan \
     -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false \
     "-Porg.gradle.java.installations.paths=${paths%,}" -Pkotlin.compiler.execution.strategy=in-process \
-    -Dorg.gradle.jvmargs=-Xmx3g $skip ":$T_TEST_PROJECT:publicCallerClasspath" || exit 1
-  python3 "$public/measure.py" "$c" "$step" "$revision" "$T_CLASSPATH" "$out" "$tree" "$v"
+    -Dorg.gradle.jvmargs=-Xmx3g $skip "${public_tasks[@]}" || exit 1
+  awk 'NF && !seen[$0]++' "${parts[@]}" > "$work/classpath" || exit 1
+  python3 "$public/measure.py" "$c" "$step" "$revision" "$work/classpath" "$out" "$tree" "$v"
   exit $?
 fi
 echo "case=$c step=$step revision=$revision gradle=$v launcher=$launcher door=${ITL_READINESS_DOOR:-none} phase=${ITL_READINESS_PHASE:-} tasks=$jars$tasks"

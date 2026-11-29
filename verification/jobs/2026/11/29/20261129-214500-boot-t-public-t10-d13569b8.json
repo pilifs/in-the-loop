@@ -1,0 +1,55 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261129-214500-boot-t-public-t10-d13569b8",
+  "title": "T10 · buildpack cache selection on both pinned Spring Boot builds",
+  "description": "Build the prepared parent and merge offline. Compile the public caller, repeat each registered history in a fresh JVM, verify the selected product classes, and compare the measured fields with the independent predictions. The case is T10, Spring Boot PR 50899.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capabilities": [
+      "original-jvm-replay",
+      "java:public-caller-replay",
+      "java:registered-public-intent"
+    ]
+  },
+  "case": "T10",
+  "batch": {
+    "id": "boot-t-public",
+    "row": "T10",
+    "work": "d13569b8d0278011f98d88562a8045d8e77984f3f7679e77fbcd186e2b69ff81"
+  },
+  "submitted": {
+    "by": "Spring Boot T01–T10 domain run",
+    "at": "2026-11-29T21:45:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "2346e8f94aa8914900c1409ff8854795244797a615632adbdccfbd15ff08731a"
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "6m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Verify the classpath exporter and caller inputs",
+      "phase": "prepare",
+      "run": "echo '1ccecf349d2f85528fff82a02119b4c6dbf13a3331811299aeb7f4d0bfa2cf75  verification/merged-pr-links/t01-t10/callers/T10/PublicCaller.java' | sha256sum -c - && echo '30764bfac3423d7ba509673a569ae02f88dad7ef68ecb5c53a77f40ba4a300dc  verification/merged-pr-links/t01-t10/callers/T10/RecordedBuild.java' | sha256sum -c - && echo '29ac8c66f993461127fb8a1f79b6e7fcf0eae23841e3f995525b30a55b08ddf8  verification/merged-pr-links/t01-t10/callers/T10/old/OldCache.java' | sha256sum -c - && echo '8afe895b8c72b726f7cfc0e823751dd7c6a637b8bc8d11216ba80aa946eb790f  verification/merged-pr-links/t01-t10/classpath.gradle' | sha256sum -c - && echo '79dbb58beab8e382298a7d695750e1cce1ff480541f232c6897b2d279c3c8b2f  verification/setups/spring-boot-t01-t10/case_task.sh' | sha256sum -c -"
+    },
+    {
+      "name": "Compare original public callers",
+      "phase": "other",
+      "run": "python3 verification/merged-pr-links/t01-t10/replay.py T10"
+    }
+  ],
+  "outputs": [
+    "verification/merged-pr-links/t01-t10/measurements/T10.json"
+  ],
+  "supersedes": "20261129-214500-boot-t-public-t10-6fe4ef21"
+}
