@@ -18,6 +18,17 @@ Each entry has an id (`VF-NNN`, never reused), and these fields:
 
 ## Open
 
+### VF-090: two door gaps in jobs/readiness.py that an older Gradle build meets: the first source's version list, and an init script buildSrc never reads
+
+- **Status**: open, for an upcoming workflow brief (the user, 2026-11-29). Worked round per case in T08's task until then.
+- **Raised**: 2026-11-29 by the T01-T10 setup agent, for the owner of `jobs/readiness.py`, from T08 (Spring Boot #34958, Gradle 7.6.1; judgments J14, J19 and J20 in `verification/setups/spring-boot-t01-t10/judgments.json`).
+- **Found**:
+  - **The first source's version list wins.** The door answers a version-list request (`maven-metadata.xml`) from the first repository in the operation's order that has one. When that is a partial local mirror, it hides versions the build needs. T08's `spring-boot-autoconfigure` asked for `net.minidev:json-smart` in `[1.3.3,2.4.8]`; the S cache's full mirror, first in the batch's `resolveFrom`, listed none in range, and both revisions were withheld (readiness `87f8abf9ac95`). The workaround: T08's task carries its own repository order, with Maven Central first and the mirror last (J20, operation `3060f30da933`).
+  - **The init script doesn't reach buildSrc before Gradle 8.** The door's Gradle init script, named with `-I`, applies to the main build. Under Gradle 7, `buildSrc` is built on its own and searched only its own repositories, never the door, so its plugin (`io.spring.javaformat` 0.0.38) was not found (readiness `f869b164bf21`, no-progress). The workaround: `CASE_INIT_IN_HOME` lays the init script in the step's Gradle home (`init.d/`), which buildSrc does read (J14); J19 also turns buildSrc's checks off for this task.
+- **Needs**: both fixed in `jobs/readiness.py`, so that a case doesn't rediscover them. Merge or order version lists across sources instead of taking the first one found, or ask the outside sources' lists when a local mirror's is partial. Lay the init script where every build of a Gradle invocation reads it (the Gradle home's `init.d/`), or say in the readiness docs that `-I` misses buildSrc before Gradle 8.
+- **Tracked in**: this entry; the Proof Workflow brief (queue entry 35), whose project-knowledge section names it.
+- **Closes when**: a Gradle 7 build with a buildSrc plugin, and a version range that a partial mirror lists only in part, both resolve through the door with no per-case repository order or init placement.
+
 ### VF-089: a setup's resolution can be admitted before the setup's own commits land, and then runs on an outdated tree
 
 - **Status**: open, for an upcoming workflow brief (the user, 2026-11-29). Worked round by hand until then.

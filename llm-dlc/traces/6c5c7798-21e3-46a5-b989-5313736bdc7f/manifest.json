@@ -20167,6 +20167,22 @@
       "summary": "Record the watcher's ninth stop of the T01-T10 setup",
       "body": "The watcher stopped spring-boot-merged-pr-links-t01-t10-brief-setup with only T08's jobs left (D009).",
       "log_sha256": "a7c1e894cf480f84c8ef0ce3613aba4bd4bf1e5294c12f0ec488e7b5c09aa231"
+    },
+    {
+      "change_id": "vqytvmlspzsxpopowoouppqolkzquzon",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask T08's dependencies from Maven Central first, where the local mirror's version index hid what Gradle 7's range needs (verification pending)",
+      "body": "T08 (Spring Boot #34958 on Gradle 7.6.1): its resolution 20261129-204833-resolve-87f8abf9ac95-t08-spring-boot-349, run on a line holding the buildSrc fix, skipped buildSrc's tests as intended and built spring-boot-test. Readiness 87f8abf9ac95 was then withheld at the consumer stage, at the fix and at the parent, in the fetch run and offline: spring-boot-autoconfigure's compileClasspath found no net.minidev:json-smart in [1.3.3,2.4.8] (from com.nimbusds:oauth2-oidc-sdk 9.43.1), offered only 2.6.1 and 2.6.0. The door answers maven-metadata.xml from the first source in resolveFrom that holds one, and the S cache's full mirror, first in the batch's order, lists only those two versions.\n\nT08's task is replaced (setup.py add --replace) with the same steps and its own operation.repositories: Maven Central, plugins.gradle.org, repo.spring.io milestone and snapshot, and the S mirror last. The other nine cases keep the batch's order and their jobs. New operation 3060f30da933, job 20261129-063000-spring-boot-t01-t10-t08-landed-tests-c29ed767. Judgment J20 replaces J19; J8 stays until T08 is ready. The setup page's own section now matches J11-J13 (T01 on 9.4.0 and T08 on 7.6.1 from services.gradle.org, no stand-in) and lists T08's corrections. The record is written again: 9 of 10 ready, 20 judgments.",
+      "log_sha256": "a7c1e894cf480f84c8ef0ce3613aba4bd4bf1e5294c12f0ec488e7b5c09aa231"
+    },
+    {
+      "change_id": "vyqklsuzkxmttyynzyyvpuxxnxntolkl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup into the line",
+      "body": "The single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup (session 3c31f380-f285-48c4-857c-a3512aac5263) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "a7c1e894cf480f84c8ef0ce3613aba4bd4bf1e5294c12f0ec488e7b5c09aa231"
     }
   ],
   "logs": {
