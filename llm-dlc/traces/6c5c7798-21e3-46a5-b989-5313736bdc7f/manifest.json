@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "open",
+  "status": "ended",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,20 +12,20 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-11-29T23:24:59.611Z",
-  "duration_seconds": 1231053,
+  "ended": "2026-11-29T23:25:39.960Z",
+  "duration_seconds": 1231093,
   "stats": {
     "turns": 2121,
-    "api_calls": 8958,
+    "api_calls": 8959,
     "tool_calls": 7825,
     "tool_errors": 92,
     "compactions": 20,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 22346,
-      "output_tokens": 3579469,
-      "cache_read_input_tokens": 2898806677,
-      "cache_creation_input_tokens": 12250287
+      "input_tokens": 22348,
+      "output_tokens": 3579643,
+      "cache_read_input_tokens": 2899263729,
+      "cache_creation_input_tokens": 12251337
     }
   },
   "tools": {
@@ -371,24 +371,24 @@
     {
       "index": 20,
       "started": "2026-11-29T15:39:21.966Z",
-      "ended": "2026-11-29T23:24:59.611Z",
+      "ended": "2026-11-29T23:25:39.960Z",
       "turns": 68,
-      "api_calls": 326,
+      "api_calls": 327,
       "usage": {
-        "input_tokens": 800,
-        "output_tokens": 160279,
-        "cache_read_input_tokens": 107341664,
-        "cache_creation_input_tokens": 590191
+        "input_tokens": 802,
+        "output_tokens": 160453,
+        "cache_read_input_tokens": 107798716,
+        "cache_creation_input_tokens": 591241
       },
-      "peak_context_tokens": 457054
+      "peak_context_tokens": 458104
     }
   ],
   "log": {
-    "sha256": "62de0816eff7c282d66e01df0b72a84d7241ae5985d95444e057612a8a0a3bfd",
-    "bytes": 134646587,
-    "lines": 79490,
-    "gzip_bytes": 20665976,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/62de0816eff7c282d66e01df0b72a84d7241ae5985d95444e057612a8a0a3bfd.jsonl.gz"
+    "sha256": "849d56cf9693d098bf109eaea3796d99e0902d99facc607c261f510372e00f1f",
+    "bytes": 134664261,
+    "lines": 79499,
+    "gzip_bytes": 20668523,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/849d56cf9693d098bf109eaea3796d99e0902d99facc607c261f510372e00f1f.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -20511,6 +20511,14 @@
       "summary": "Admit the PR Proof Workflow setup's two resolutions again on the landed line (verification pending)",
       "body": "Both (JUnit #5839, Commons IO #879) were admitted at pqplsnkk before the setup's commits reached the line, ran without its case_task.sh and failed in seconds (VF-089). With the setup landed (ozwmnoms), the watcher admits them again, committed with their operations.",
       "log_sha256": "62de0816eff7c282d66e01df0b72a84d7241ae5985d95444e057612a8a0a3bfd"
+    },
+    {
+      "change_id": "svnxrrmysunqlsyrlrvvoomnkluokouk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261129-232505-resolve-e5c8629b9dd3-commons-io-879-comm: passed: 1 passed step(s) in 12m46s, peak 1.9 GiB (estimated 20m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-project-pr-proof-workflow-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "849d56cf9693d098bf109eaea3796d99e0902d99facc607c261f510372e00f1f"
     }
   ],
   "logs": {
@@ -24571,6 +24579,12 @@
       "lines": 16887,
       "gzip_bytes": 6472085,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/8481d8912521b7e2d2d92138ef19bfb0b655c666c3b6556fbcd002c65d3f6896.jsonl.gz"
+    },
+    "849d56cf9693d098bf109eaea3796d99e0902d99facc607c261f510372e00f1f": {
+      "bytes": 134664261,
+      "lines": 79499,
+      "gzip_bytes": 20668523,
+      "url": null
     },
     "84ba3108b4884d36a0d7a94f8ac80fa345f3a3160d631a47d02218c104ee7198": {
       "bytes": 86050634,
