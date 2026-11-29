@@ -1,0 +1,237 @@
+
+Welcome to Gradle 9.6.1!
+
+Here are the highlights of this release:
+ - Improved Configuration Cache hit rates
+ - Additional CLI rendering options
+ - Important project hierarchy lookup deprecations
+
+For more details see https://docs.gradle.org/9.6.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :plugins:cycle-detection-plugin:compileJava
+> Task :plugins:cycle-detection-plugin:pluginDescriptors
+> Task :plugins:cycle-detection-plugin:processResources
+> Task :plugins:cycle-detection-plugin:classes
+> Task :plugins:cycle-detection-plugin:jar
+
+> Task :buildSrc:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :core:spring-boot:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:spring-boot-autoconfigure:processResources
+> Task :module:spring-boot-actuator:processResources
+> Task :core:spring-boot-test:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :module:spring-boot-web-server:processResources
+> Task :module:spring-boot-actuator-autoconfigure:processResources
+> Task :module:spring-boot-health:processResources
+> Task :module:spring-boot-jms:processResources
+> Task :core:spring-boot:syncJavaTemplates
+> Task :module:spring-boot-persistence:processResources
+> Task :module:spring-boot-transaction:processResources
+> Task :module:spring-boot-jms:extractLegalResources
+> Task :core:spring-boot-autoconfigure-processor:compileJava
+> Task :core:spring-boot-autoconfigure-processor:processResources
+> Task :core:spring-boot-autoconfigure-processor:classes
+> Task :core:spring-boot-autoconfigure-processor:extractLegalResources
+> Task :core:spring-boot-autoconfigure-processor:jar
+> Task :core:spring-boot-autoconfigure:extractLegalResources
+> Task :core:spring-boot-autoconfigure:processTestFixturesResources NO-SOURCE
+> Task :core:spring-boot-test:processResources
+> Task :core:spring-boot-test:extractLegalResources
+> Task :module:spring-boot-health:extractLegalResources
+> Task :module:spring-boot-jms:processTestResources NO-SOURCE
+> Task :module:spring-boot-persistence:extractLegalResources
+> Task :module:spring-boot-transaction:extractLegalResources
+> Task :configuration-metadata:spring-boot-configuration-processor:compileJava
+> Task :configuration-metadata:spring-boot-configuration-processor:processResources
+> Task :configuration-metadata:spring-boot-configuration-processor:classes
+> Task :configuration-metadata:spring-boot-configuration-processor:extractLegalResources
+> Task :configuration-metadata:spring-boot-configuration-processor:jar
+> Task :core:spring-boot:processResources
+> Task :core:spring-boot:extractLegalResources
+> Task :core:spring-boot:processTestFixturesResources NO-SOURCE
+> Task :test-support:spring-boot-test-support:compileJava
+> Task :test-support:spring-boot-test-support:processResources NO-SOURCE
+> Task :test-support:spring-boot-test-support:classes
+> Task :test-support:spring-boot-test-support:extractLegalResources
+> Task :test-support:spring-boot-test-support:jar
+> Task :core:spring-boot:compileKotlin
+
+> Task :core:spring-boot:compileJava
+Note: GraalVmProcessor: writing GraalVM metadata for 12 Java classes to `META-INF/native-image/log4j-generated/org.springframework.boot/spring-boot-log4j/reflect-config.json`.
+Note: PluginProcessor: writing plugin descriptor for 13 Log4j Plugins to `META-INF/org/apache/logging/log4j/core/config/plugins/Log4j2Plugins.dat`.
+
+> Task :core:spring-boot:classes
+> Task :core:spring-boot-test:compileKotlin NO-SOURCE
+> Task :core:spring-boot:jar
+> Task :core:spring-boot:compileTestFixturesKotlin NO-SOURCE
+> Task :core:spring-boot:compileTestFixturesJava
+> Task :core:spring-boot:testFixturesClasses
+> Task :core:spring-boot:testFixturesJar
+> Task :core:spring-boot-autoconfigure:compileJava
+> Task :core:spring-boot-autoconfigure:classes
+> Task :core:spring-boot-autoconfigure:jar
+> Task :module:spring-boot-persistence:compileJava
+> Task :module:spring-boot-persistence:classes
+> Task :module:spring-boot-persistence:jar
+> Task :core:spring-boot-test:compileJava
+> Task :core:spring-boot-test:classes
+> Task :core:spring-boot-test:jar
+> Task :module:spring-boot-transaction:compileJava
+> Task :module:spring-boot-transaction:classes
+> Task :module:spring-boot-transaction:jar
+> Task :core:spring-boot-autoconfigure:compileTestFixturesJava
+> Task :core:spring-boot-autoconfigure:testFixturesClasses
+> Task :core:spring-boot-autoconfigure:testFixturesJar
+> Task :module:spring-boot-web-server:compileJava
+> Task :module:spring-boot-actuator:compileJava
+> Task :module:spring-boot-actuator-autoconfigure:compileJava
+> Task :module:spring-boot-health:compileJava
+> Task :module:spring-boot-health:classes
+> Task :module:spring-boot-health:jar
+> Task :module:spring-boot-jms:compileJava
+> Task :module:spring-boot-jms:classes
+> Task :module:spring-boot-jms:jar
+> Task :module:spring-boot-jms:publicCallerJar
+> Task :module:spring-boot-jms:compileTestJava
+> Task :module:spring-boot-jms:testClasses
+> Task :module:spring-boot-jms:publicCallerClasspath
+
+[Incubating] Problems report is available at: file:///tmp/T09-c_mytslq/.build-parent-Gkm8YO/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.6.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 30s
+63 actionable tasks: 63 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.1/userguide/configuration_cache_enabling.html
+warning: unknown enum constant Include.NON_EMPTY
+  reason: class file for com.fasterxml.jackson.annotation.JsonInclude$Include not found
+warning: unknown enum constant Include.NON_EMPTY
+warning: unknown enum constant Include.NON_EMPTY
+3 warnings
+T09 parent 6 histories recorded
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :plugins:cycle-detection-plugin:compileJava
+> Task :plugins:cycle-detection-plugin:pluginDescriptors
+> Task :plugins:cycle-detection-plugin:processResources
+> Task :plugins:cycle-detection-plugin:classes
+> Task :plugins:cycle-detection-plugin:jar
+
+> Task :buildSrc:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :core:spring-boot:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:spring-boot-autoconfigure:processResources
+> Task :module:spring-boot-actuator:processResources
+> Task :core:spring-boot-test:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :module:spring-boot-web-server:processResources
+> Task :module:spring-boot-actuator-autoconfigure:processResources
+> Task :module:spring-boot-health:processResources
+> Task :module:spring-boot-jms:processResources
+> Task :module:spring-boot-persistence:processResources
+> Task :module:spring-boot-transaction:processResources
+> Task :module:spring-boot-jms:extractLegalResources
+> Task :core:spring-boot:syncJavaTemplates
+> Task :core:spring-boot-autoconfigure-processor:compileJava
+> Task :core:spring-boot:processResources
+> Task :core:spring-boot-autoconfigure-processor:processResources
+> Task :core:spring-boot-autoconfigure-processor:classes
+> Task :core:spring-boot-autoconfigure-processor:extractLegalResources
+> Task :core:spring-boot-autoconfigure-processor:jar
+> Task :core:spring-boot:extractLegalResources
+> Task :core:spring-boot:processTestFixturesResources NO-SOURCE
+> Task :core:spring-boot-autoconfigure:extractLegalResources
+> Task :core:spring-boot-autoconfigure:processTestFixturesResources NO-SOURCE
+> Task :core:spring-boot-test:processResources
+> Task :core:spring-boot-test:extractLegalResources
+> Task :module:spring-boot-health:extractLegalResources
+> Task :module:spring-boot-jms:processTestResources NO-SOURCE
+> Task :module:spring-boot-persistence:extractLegalResources
+> Task :module:spring-boot-transaction:extractLegalResources
+> Task :configuration-metadata:spring-boot-configuration-processor:compileJava
+> Task :configuration-metadata:spring-boot-configuration-processor:processResources
+> Task :configuration-metadata:spring-boot-configuration-processor:classes
+> Task :configuration-metadata:spring-boot-configuration-processor:extractLegalResources
+> Task :configuration-metadata:spring-boot-configuration-processor:jar
+> Task :test-support:spring-boot-test-support:compileJava
+> Task :test-support:spring-boot-test-support:processResources NO-SOURCE
+> Task :test-support:spring-boot-test-support:classes
+> Task :test-support:spring-boot-test-support:extractLegalResources
+> Task :test-support:spring-boot-test-support:jar
+> Task :core:spring-boot:compileKotlin
+
+> Task :core:spring-boot:compileJava
+Note: GraalVmProcessor: writing GraalVM metadata for 12 Java classes to `META-INF/native-image/log4j-generated/org.springframework.boot/spring-boot-log4j/reflect-config.json`.
+Note: PluginProcessor: writing plugin descriptor for 13 Log4j Plugins to `META-INF/org/apache/logging/log4j/core/config/plugins/Log4j2Plugins.dat`.
+
+> Task :core:spring-boot:classes
+> Task :core:spring-boot-test:compileKotlin NO-SOURCE
+> Task :core:spring-boot:jar
+> Task :core:spring-boot:compileTestFixturesKotlin NO-SOURCE
+> Task :core:spring-boot:compileTestFixturesJava
+> Task :core:spring-boot:testFixturesClasses
+> Task :core:spring-boot:testFixturesJar
+> Task :core:spring-boot-test:compileJava
+> Task :core:spring-boot-test:classes
+> Task :core:spring-boot-test:jar
+> Task :core:spring-boot-autoconfigure:compileJava
+> Task :core:spring-boot-autoconfigure:classes
+> Task :core:spring-boot-autoconfigure:jar
+> Task :core:spring-boot-autoconfigure:compileTestFixturesJava
+> Task :core:spring-boot-autoconfigure:testFixturesClasses
+> Task :core:spring-boot-autoconfigure:testFixturesJar
+> Task :module:spring-boot-persistence:compileJava
+> Task :module:spring-boot-persistence:classes
+> Task :module:spring-boot-persistence:jar
+> Task :module:spring-boot-transaction:compileJava
+> Task :module:spring-boot-transaction:classes
+> Task :module:spring-boot-transaction:jar
+> Task :module:spring-boot-web-server:compileJava
+> Task :module:spring-boot-actuator:compileJava
+> Task :module:spring-boot-actuator-autoconfigure:compileJava
+> Task :module:spring-boot-health:compileJava
+> Task :module:spring-boot-health:classes
+> Task :module:spring-boot-health:jar
+> Task :module:spring-boot-jms:compileJava
+> Task :module:spring-boot-jms:classes
+> Task :module:spring-boot-jms:jar
+> Task :module:spring-boot-jms:publicCallerJar
+> Task :module:spring-boot-jms:compileTestJava
+> Task :module:spring-boot-jms:testClasses
+> Task :module:spring-boot-jms:publicCallerClasspath
+
+[Incubating] Problems report is available at: file:///tmp/T09-c_mytslq/.build-fix-cj570Q/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.6.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 45s
+63 actionable tasks: 63 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.1/userguide/configuration_cache_enabling.html
+T09 fix 6 histories recorded
