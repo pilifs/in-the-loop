@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-11-29T18:40:11.308Z",
-  "duration_seconds": 1213965,
+  "ended": "2026-11-29T18:43:38.047Z",
+  "duration_seconds": 1214171,
   "stats": {
-    "turns": 2061,
-    "api_calls": 8679,
-    "tool_calls": 7576,
-    "tool_errors": 83,
+    "turns": 2062,
+    "api_calls": 8681,
+    "tool_calls": 7577,
+    "tool_errors": 84,
     "compactions": 20,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 21660,
-      "output_tokens": 3445530,
-      "cache_read_input_tokens": 2799761794,
-      "cache_creation_input_tokens": 11997720
+      "input_tokens": 21666,
+      "output_tokens": 3446039,
+      "cache_read_input_tokens": 2800171737,
+      "cache_creation_input_tokens": 11999241
     }
   },
   "tools": {
-    "Bash": 7254,
+    "Bash": 7255,
     "SendMessage": 155,
     "Edit": 44,
     "ToolSearch": 29,
@@ -368,24 +368,24 @@
     {
       "index": 20,
       "started": "2026-11-29T15:39:21.966Z",
-      "ended": "2026-11-29T18:40:11.308Z",
-      "turns": 8,
-      "api_calls": 47,
+      "ended": "2026-11-29T18:43:38.047Z",
+      "turns": 9,
+      "api_calls": 49,
       "usage": {
-        "input_tokens": 114,
-        "output_tokens": 26340,
-        "cache_read_input_tokens": 8296781,
-        "cache_creation_input_tokens": 337624
+        "input_tokens": 120,
+        "output_tokens": 26849,
+        "cache_read_input_tokens": 8706724,
+        "cache_creation_input_tokens": 339145
       },
-      "peak_context_tokens": 204487
+      "peak_context_tokens": 206008
     }
   ],
   "log": {
-    "sha256": "9af996fa45dfa9a4c72c584e8c9b19be365821b4c803671b68ed6b9450c58418",
-    "bytes": 130476196,
-    "lines": 76931,
-    "gzip_bytes": 20098578,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/9af996fa45dfa9a4c72c584e8c9b19be365821b4c803671b68ed6b9450c58418.jsonl.gz"
+    "sha256": "ecd5e68f8f56b5372982bcdc8fbe13634b147ff2509b5b03483c530679635237",
+    "bytes": 130504466,
+    "lines": 76954,
+    "gzip_bytes": 20102306,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/ecd5e68f8f56b5372982bcdc8fbe13634b147ff2509b5b03483c530679635237.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -19726,12 +19726,12 @@
       "log_sha256": "e6644a6c98e7cba3e7b2a1c05ce499c9482ad116af207573819ab70309b028d5"
     },
     {
-      "change_id": "onmyuwpnrzzsurwzuwwzrowrqrtpykzm",
+      "change_id": "ovmwnuwzlwpuqtorxznklwvwzntqplno",
       "commit_id": null,
       "immutable": false,
-      "summary": "Lock the T01-T10 setup's inputs and submit its ten landed-tests readiness tasks (verification pending)",
-      "body": "The third pin job (20261129-063000-spring-boot-t01-t10-pin-6dc1cecb) passed, and setup.py lock composed the input lock from it: pinned, 30 entries, no problems. One revision's signature verifies (bf1b0f6e, T01's fix), one is not checked because its key is not among the batch's keys (5d49889b, T08's fix), and the other 18 are pinned by their ids alone. The four Gradle distributions (9.4.1, 9.6.1, 9.7.0, 7.6) are pinned by their publishers' checksums as trees held on this machine.\n\nsetup.py tasks wrote one readiness operation for each case (landed-tests at level tests-run, behind a Gradle door), and the manifest's ten jobs are submitted as batch spring-boot-t01-t10: 20261129-063000-spring-boot-t01-t10-t01-landed-tests-ae27d9e7 through -t10-landed-tests. The setup record was written into the setup page with setup.py record --into; it says nothing is ready yet, since no receipt has come back.",
-      "log_sha256": "337a0cf7c5a1f51fdf0bacdcf8d4102b31d5f4b2271a762cde26468bddeefa38"
+      "summary": "Redact the credentials of signed URLs, and keep the fetcher from writing any URL's query down (VF-088)",
+      "body": "repo.spring.io redirects a download to its JFrog S3 store with a presigned URL. Its query holds X-Amz-Credential, X-Amz-Signature and X-Amz-Security-Token: short-lived, anonymous, but credentials. Three resolutions withheld on that redirect at 14:47 on 2026-11-29 wrote the full URL into their refusal, and from there into the receipt, the log, result.json and changes.diff. No redaction rule matched, so 78 values reached origin/develop in 12 committed files. Two fixes. (1) A replacing redaction rule, signed-url, covering AWS SigV4 and SigV2, Google Cloud Storage, Azure SAS and CloudFront signed parameters. It matches only after ?, &, &amp;, \\u0026 or a percent-encoded %26 or %3F, so code and data that use the words Signature, Policy or sig elsewhere are left alone. The parameter's name stays and its value becomes [REDACTED:signed-url]. It is gated like the others, is in checkpoint.py's STRICT_KINDS so a checkpoint refuses an outgoing blob that holds one, and REDACTION_POLICY goes from 7 to 8. The rules are not stamped: sync.py stamp is the user's rescan. (2) jobs/readiness.py's Withheld keeps every URL in its reason, and the address asked, without query or fragment (shown, without_queries). The redirect and unlisted-source records do the same. The door and setup.py's refusedAt take theirs from Withheld. Verified with made-up values only: a test of the rule in every written form, with code and JSON controls left alone and the checkpoint's strict kinds; a test that a refusal, its asked address, a recorded redirect and an unlisted source keep no query; the gate test given signed-URL pieces. test_costs.py run --changed: 28 of 29 files passed on the first run, and the one failure, the gate test that lacked a sample for the new rule, passes after the fix, with test_performance.py whole passing again.",
+      "log_sha256": "0d727db7e86ee0f0226497871c072b87fec3eb18f313045a928fc6cb0e45d279"
     },
     {
       "change_id": "mumuxwwsllrosruktvynwvmrvsmromlq",
@@ -19772,6 +19772,14 @@
       "summary": "Admit T02's and T07's resolutions again under the fetch-judgment rule (verification pending)",
       "body": "T02 and T07 of the T01-T10 setup were withheld at the fetch stage on repo.spring.io's redirect to its S3 storage host, which the old rule refused. With the fetch-judgment change landed (wvoklnul), a redirect from an allowed source to another outside https host is followed and recorded in fetch.redirects, so the watcher admits the same two keys again; each job, committed with its operation on this line, runs readiness.py under the new rule. T01 and T08 come back through the setup agent's re-pin at their exact Gradle, with new keys, and T10 is the agent's to diagnose.",
       "log_sha256": "d2c189bc8ed9e6c07ec54aef1ae01a05e8cab6b52cfa7f079e2f760f8f37ab0c"
+    },
+    {
+      "change_id": "onmyuwpnrzzsurwzuwwzrowrqrtpykzm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the T01-T10 setup's inputs and submit its ten landed-tests readiness tasks (verification pending)",
+      "body": "The third pin job (20261129-063000-spring-boot-t01-t10-pin-6dc1cecb) passed, and setup.py lock composed the input lock from it: pinned, 30 entries, no problems. One revision's signature verifies (bf1b0f6e, T01's fix), one is not checked because its key is not among the batch's keys (5d49889b, T08's fix), and the other 18 are pinned by their ids alone. The four Gradle distributions (9.4.1, 9.6.1, 9.7.0, 7.6) are pinned by their publishers' checksums as trees held on this machine.\n\nsetup.py tasks wrote one readiness operation for each case (landed-tests at level tests-run, behind a Gradle door), and the manifest's ten jobs are submitted as batch spring-boot-t01-t10: 20261129-063000-spring-boot-t01-t10-t01-landed-tests-ae27d9e7 through -t10-landed-tests. The setup record was written into the setup page with setup.py record --into; it says nothing is ready yet, since no receipt has come back.",
+      "log_sha256": "337a0cf7c5a1f51fdf0bacdcf8d4102b31d5f4b2271a762cde26468bddeefa38"
     },
     {
       "change_id": "rwklvuwuuzkvrwxlwpsptqrmntxqqqkt",
@@ -19870,14 +19878,6 @@
       "log_sha256": "7e932bfabd556b1698a0016b3b773412f47e0a03c7daf6099f2b8b9192c2734b"
     },
     {
-      "change_id": "ovmwnuwzlwpuqtorxznklwvwzntqplno",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Redact the credentials of signed URLs, and keep the fetcher from writing any URL's query down (VF-088)",
-      "body": "repo.spring.io redirects a download to its JFrog S3 store with a presigned URL. Its query holds X-Amz-Credential, X-Amz-Signature and X-Amz-Security-Token: short-lived, anonymous, but credentials. Three resolutions withheld on that redirect at 14:47 on 2026-11-29 wrote the full URL into their refusal, and from there into the receipt, the log, result.json and changes.diff. No redaction rule matched, so 78 values reached origin/develop in 12 committed files. Two fixes. (1) A replacing redaction rule, signed-url, covering AWS SigV4 and SigV2, Google Cloud Storage, Azure SAS and CloudFront signed parameters. It matches only after ?, &, &amp;, \\u0026 or a percent-encoded %26 or %3F, so code and data that use the words Signature, Policy or sig elsewhere are left alone. The parameter's name stays and its value becomes [REDACTED:signed-url]. It is gated like the others, is in checkpoint.py's STRICT_KINDS so a checkpoint refuses an outgoing blob that holds one, and REDACTION_POLICY goes from 7 to 8. The rules are not stamped: sync.py stamp is the user's rescan. (2) jobs/readiness.py's Withheld keeps every URL in its reason, and the address asked, without query or fragment (shown, without_queries). The redirect and unlisted-source records do the same. The door and setup.py's refusedAt take theirs from Withheld. Verified with made-up values only: a test of the rule in every written form, with code and JSON controls left alone and the checkpoint's strict kinds; a test that a refusal, its asked address, a recorded redirect and an unlisted source keep no query; the gate test given signed-URL pieces. test_costs.py run --changed: 28 of 29 files passed on the first run, and the one failure, the gate test that lacked a sample for the new rule, passes after the fix, with test_performance.py whole passing again.",
-      "log_sha256": "0d727db7e86ee0f0226497871c072b87fec3eb18f313045a928fc6cb0e45d279"
-    },
-    {
       "change_id": "unxystkvmxvnkuxzvmnqyqwkyzlsxwpn",
       "commit_id": null,
       "immutable": false,
@@ -19924,6 +19924,14 @@
       "summary": "Record the VF-088 publication decisions and redaction stamp",
       "body": "Withhold 24 historical snapshots after verified private restores, record the reviewed prose false positive, and stamp the rescanned rules.",
       "log_sha256": "9af996fa45dfa9a4c72c584e8c9b19be365821b4c803671b68ed6b9450c58418"
+    },
+    {
+      "change_id": "nnwnlslqlnyxyopmkyrnwruykolopouz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Allow list: Filip Stankovic approved 1831d958, 30e7ebec, 45c332ce, 4699c553, 47529bce, 4b9a637a, 685113db, 685e7e20 and 15 more",
+      "body": "Filip Stankovic approved 23 value(s) at their terminal with sync.py allow; the command committed the decision itself.\n\n1831d958  long-token  sho…lt (46 chars): False positive: JUnit test method names in Spring Boot source code read by the Codex session of the overnight T01-T10 brief generation. Shown masked, the match is a long camel-case name followed by '() {' and '.run((context) ->' (review show 45c332ce), the shouldXWhenYIsConfigured naming of Spring Boot's tests; the long-token rule takes the long identifier for a token. The watcher read them masked only.\n30e7ebec  auth-header  coo…); (54 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\n45c332ce  long-token  sho…ed (70 chars): False positive: JUnit test method names in Spring Boot source code read by the Codex session of the overnight T01-T10 brief generation. Shown masked, the match is a long camel-case name followed by '() {' and '.run((context) ->' (review show 45c332ce), the shouldXWhenYIsConfigured naming of Spring Boot's tests; the long-token rule takes the long identifier for a token. The watcher read them masked only.\n4699c553  long-token  sho…ed (59 chars): False positive: JUnit test method names in Spring Boot source code read by the Codex session of the overnight T01-T10 brief generation. Shown masked, the match is a long camel-case name followed by '() {' and '.run((context) ->' (review show 45c332ce), the shouldXWhenYIsConfigured naming of Spring Boot's tests; the long-token rule takes the long identifier for a token. The watcher read them masked only.\n47529bce  auth-header  coo…r) (147 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\n4b9a637a  long-token  sho…ed (67 chars): False positive: JUnit test method names in Spring Boot source code read by the Codex session of the overnight T01-T10 brief generation. Shown masked, the match is a long camel-case name followed by '() {' and '.run((context) ->' (review show 45c332ce), the shouldXWhenYIsConfigured naming of Spring Boot's tests; the long-token rule takes the long identifier for a token. The watcher read them masked only.\n685113db  auth-header  coo…(\\ (548 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\n685e7e20  auth-header  coo…e) (34 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\n7bd180eb  auth-header  coo…); (85 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\n8500d094  long-token  o4u…Ks (43 chars): The SHA-256 fingerprint of an SSH public key, as ssh-keygen prints it for a commit signature the pin job verified (an input lock's signature entry: state verified, kind ssh). A fingerprint of a public key is public and gives no access.\n9580510f  auth-header  coo…); (64 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\na17ec195  auth-header  coo…e) (518 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\na430ea08  auth-header  coo…); (63 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\na8b5fb84  auth-header  coo…); (53 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\nacac86f1  auth-header  coo…er (97 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\nb5972f5b  auth-header  coo…); (59 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\ncc97181a  long-token  sho…ed (52 chars): False positive: JUnit test method names in Spring Boot source code read by the Codex session of the overnight T01-T10 brief generation. Shown masked, the match is a long camel-case name followed by '() {' and '.run((context) ->' (review show 45c332ce), the shouldXWhenYIsConfigured naming of Spring Boot's tests; the long-token rule takes the long identifier for a token. The watcher read them masked only.\nceb12aa1  auth-header  coo…); (60 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\ncf874841  auth-header  coo…); (61 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\nd60b976d  auth-header  coo…); (64 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\nd7035de1  auth-header  coo…); (53 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\nd728570e  auth-header  coo…); (55 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\neb5def05  auth-header  coo…); (57 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.",
+      "log_sha256": "ecd5e68f8f56b5372982bcdc8fbe13634b147ff2509b5b03483c530679635237"
     }
   ],
   "logs": {
@@ -26852,6 +26860,12 @@
       "lines": 31720,
       "gzip_bytes": 9680021,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/eca942c2da9ac9f6cab00628e0af5ab709dca60988344ae9309cf4ced3132699.jsonl.gz"
+    },
+    "ecd5e68f8f56b5372982bcdc8fbe13634b147ff2509b5b03483c530679635237": {
+      "bytes": 130504466,
+      "lines": 76954,
+      "gzip_bytes": 20102306,
+      "url": null
     },
     "ece6a08a99090d570ab0bb5ea35a86d15242cfb0667374d836cce5bdaff9610f": {
       "bytes": 13631119,

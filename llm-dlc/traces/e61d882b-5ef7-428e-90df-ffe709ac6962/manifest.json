@@ -17362,12 +17362,12 @@
       "log_sha256": "3da22c73eb045ae0916ed5303694e16b0ad34e6e54ba980df2c3d2c7423c9165"
     },
     {
-      "change_id": "onmyuwpnrzzsurwzuwwzrowrqrtpykzm",
+      "change_id": "ovmwnuwzlwpuqtorxznklwvwzntqplno",
       "commit_id": null,
       "immutable": false,
-      "summary": "Lock the T01-T10 setup's inputs and submit its ten landed-tests readiness tasks (verification pending)",
-      "body": "The third pin job (20261129-063000-spring-boot-t01-t10-pin-6dc1cecb) passed, and setup.py lock composed the input lock from it: pinned, 30 entries, no problems. One revision's signature verifies (bf1b0f6e, T01's fix), one is not checked because its key is not among the batch's keys (5d49889b, T08's fix), and the other 18 are pinned by their ids alone. The four Gradle distributions (9.4.1, 9.6.1, 9.7.0, 7.6) are pinned by their publishers' checksums as trees held on this machine.\n\nsetup.py tasks wrote one readiness operation for each case (landed-tests at level tests-run, behind a Gradle door), and the manifest's ten jobs are submitted as batch spring-boot-t01-t10: 20261129-063000-spring-boot-t01-t10-t01-landed-tests-ae27d9e7 through -t10-landed-tests. The setup record was written into the setup page with setup.py record --into; it says nothing is ready yet, since no receipt has come back.",
-      "log_sha256": "51d4a66abac61c61462df0697fb4b970cd91fe2760f9a4675afbadb32dc68018"
+      "summary": "Redact the credentials of signed URLs, and keep the fetcher from writing any URL's query down (VF-088)",
+      "body": "repo.spring.io redirects a download to its JFrog S3 store with a presigned URL. Its query holds X-Amz-Credential, X-Amz-Signature and X-Amz-Security-Token: short-lived, anonymous, but credentials. Three resolutions withheld on that redirect at 14:47 on 2026-11-29 wrote the full URL into their refusal, and from there into the receipt, the log, result.json and changes.diff. No redaction rule matched, so 78 values reached origin/develop in 12 committed files. Two fixes. (1) A replacing redaction rule, signed-url, covering AWS SigV4 and SigV2, Google Cloud Storage, Azure SAS and CloudFront signed parameters. It matches only after ?, &, &amp;, \\u0026 or a percent-encoded %26 or %3F, so code and data that use the words Signature, Policy or sig elsewhere are left alone. The parameter's name stays and its value becomes [REDACTED:signed-url]. It is gated like the others, is in checkpoint.py's STRICT_KINDS so a checkpoint refuses an outgoing blob that holds one, and REDACTION_POLICY goes from 7 to 8. The rules are not stamped: sync.py stamp is the user's rescan. (2) jobs/readiness.py's Withheld keeps every URL in its reason, and the address asked, without query or fragment (shown, without_queries). The redirect and unlisted-source records do the same. The door and setup.py's refusedAt take theirs from Withheld. Verified with made-up values only: a test of the rule in every written form, with code and JSON controls left alone and the checkpoint's strict kinds; a test that a refusal, its asked address, a recorded redirect and an unlisted source keep no query; the gate test given signed-URL pieces. test_costs.py run --changed: 28 of 29 files passed on the first run, and the one failure, the gate test that lacked a sample for the new rule, passes after the fix, with test_performance.py whole passing again.",
+      "log_sha256": "50a460f7fcb986a27127579866cc229bbabd4ebcde6b49b3feaa5c786eca3217"
     },
     {
       "change_id": "mumuxwwsllrosruktvynwvmrvsmromlq",
@@ -17407,6 +17407,14 @@
       "immutable": false,
       "summary": "Admit T02's and T07's resolutions again under the fetch-judgment rule (verification pending)",
       "body": "T02 and T07 of the T01-T10 setup were withheld at the fetch stage on repo.spring.io's redirect to its S3 storage host, which the old rule refused. With the fetch-judgment change landed (wvoklnul), a redirect from an allowed source to another outside https host is followed and recorded in fetch.redirects, so the watcher admits the same two keys again; each job, committed with its operation on this line, runs readiness.py under the new rule. T01 and T08 come back through the setup agent's re-pin at their exact Gradle, with new keys, and T10 is the agent's to diagnose.",
+      "log_sha256": "51d4a66abac61c61462df0697fb4b970cd91fe2760f9a4675afbadb32dc68018"
+    },
+    {
+      "change_id": "onmyuwpnrzzsurwzuwwzrowrqrtpykzm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the T01-T10 setup's inputs and submit its ten landed-tests readiness tasks (verification pending)",
+      "body": "The third pin job (20261129-063000-spring-boot-t01-t10-pin-6dc1cecb) passed, and setup.py lock composed the input lock from it: pinned, 30 entries, no problems. One revision's signature verifies (bf1b0f6e, T01's fix), one is not checked because its key is not among the batch's keys (5d49889b, T08's fix), and the other 18 are pinned by their ids alone. The four Gradle distributions (9.4.1, 9.6.1, 9.7.0, 7.6) are pinned by their publishers' checksums as trees held on this machine.\n\nsetup.py tasks wrote one readiness operation for each case (landed-tests at level tests-run, behind a Gradle door), and the manifest's ten jobs are submitted as batch spring-boot-t01-t10: 20261129-063000-spring-boot-t01-t10-t01-landed-tests-ae27d9e7 through -t10-landed-tests. The setup record was written into the setup page with setup.py record --into; it says nothing is ready yet, since no receipt has come back.",
       "log_sha256": "51d4a66abac61c61462df0697fb4b970cd91fe2760f9a4675afbadb32dc68018"
     },
     {
@@ -17504,14 +17512,6 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261129-063000-spring-boot-t01-t10-t01-landed-tests-9f4618ae: passed: 3 passed step(s) in 3m56s, peak 4.4 GiB (estimated 45m00s, 8.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "fd9ce5f138f0d5da33d7e267484258ddcad66d4843a012ce0d089efec0116c21"
-    },
-    {
-      "change_id": "ovmwnuwzlwpuqtorxznklwvwzntqplno",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Redact the credentials of signed URLs, and keep the fetcher from writing any URL's query down (VF-088)",
-      "body": "repo.spring.io redirects a download to its JFrog S3 store with a presigned URL. Its query holds X-Amz-Credential, X-Amz-Signature and X-Amz-Security-Token: short-lived, anonymous, but credentials. Three resolutions withheld on that redirect at 14:47 on 2026-11-29 wrote the full URL into their refusal, and from there into the receipt, the log, result.json and changes.diff. No redaction rule matched, so 78 values reached origin/develop in 12 committed files. Two fixes. (1) A replacing redaction rule, signed-url, covering AWS SigV4 and SigV2, Google Cloud Storage, Azure SAS and CloudFront signed parameters. It matches only after ?, &, &amp;, \\u0026 or a percent-encoded %26 or %3F, so code and data that use the words Signature, Policy or sig elsewhere are left alone. The parameter's name stays and its value becomes [REDACTED:signed-url]. It is gated like the others, is in checkpoint.py's STRICT_KINDS so a checkpoint refuses an outgoing blob that holds one, and REDACTION_POLICY goes from 7 to 8. The rules are not stamped: sync.py stamp is the user's rescan. (2) jobs/readiness.py's Withheld keeps every URL in its reason, and the address asked, without query or fragment (shown, without_queries). The redirect and unlisted-source records do the same. The door and setup.py's refusedAt take theirs from Withheld. Verified with made-up values only: a test of the rule in every written form, with code and JSON controls left alone and the checkpoint's strict kinds; a test that a refusal, its asked address, a recorded redirect and an unlisted source keep no query; the gate test given signed-URL pieces. test_costs.py run --changed: 28 of 29 files passed on the first run, and the one failure, the gate test that lacked a sample for the new rule, passes after the fix, with test_performance.py whole passing again.",
-      "log_sha256": "50a460f7fcb986a27127579866cc229bbabd4ebcde6b49b3feaa5c786eca3217"
     },
     {
       "change_id": "unxystkvmxvnkuxzvmnqyqwkyzlsxwpn",
