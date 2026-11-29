@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,8 +12,8 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-11-29T15:19:19.995Z",
-  "duration_seconds": 1046497,
+  "ended": "2026-11-29T15:31:16.527Z",
+  "duration_seconds": 1047213,
   "stats": {
     "turns": 396,
     "api_calls": 3946,
@@ -302,7 +302,7 @@
     {
       "index": 13,
       "started": "2026-11-29T14:53:46.770Z",
-      "ended": "2026-11-29T15:19:19.995Z",
+      "ended": "2026-11-29T15:31:16.527Z",
       "turns": 5,
       "api_calls": 36,
       "usage": {
@@ -315,11 +315,11 @@
     }
   ],
   "log": {
-    "sha256": "1aa17f788548cdd09756753de6cb248d08190b6be0d37ebdf0991d8f3b984950",
-    "bytes": 67128109,
-    "lines": 32640,
-    "gzip_bytes": 11250124,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/1aa17f788548cdd09756753de6cb248d08190b6be0d37ebdf0991d8f3b984950.jsonl.gz"
+    "sha256": "5b76ee61b8eb8a213088c416b56d0bf90b37fd9f500115d8725417819fa9ea5b",
+    "bytes": 67136220,
+    "lines": 32644,
+    "gzip_bytes": 11251740,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/5b76ee61b8eb8a213088c416b56d0bf90b37fd9f500115d8725417819fa9ea5b.jsonl.gz"
   },
   "subagents": [
     {
@@ -17448,6 +17448,38 @@
       "summary": "Queue the resolution of 3 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "1aa17f788548cdd09756753de6cb248d08190b6be0d37ebdf0991d8f3b984950"
+    },
+    {
+      "change_id": "vowpqxvumsovrntpstkwxzopnlxonops",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "VF-088: S3 presigned URLs pass redaction with their security token",
+      "body": "The T01-T10 setup agent found that pipeline.py status printed an S3 presigned address in full, with its X-Amz-Security-Token, and check did not flag it. The watcher counted (without printing) 4 such token values in the setup session's transcript and 2 in its own. No rule in redaction_rules.py covers X-Amz-* parameters. Nothing has been uploaded (checkpoints carry no logs); the finding asks for a redaction rule and a stamp before any upload, and for the fetcher to record redirect targets without their query.",
+      "log_sha256": "5b76ee61b8eb8a213088c416b56d0bf90b37fd9f500115d8725417819fa9ea5b"
+    },
+    {
+      "change_id": "xqlowxplxlknuonkuuolmmskkryyxowy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "VF-088: the S3 tokens are also in three committed job results, already on develop",
+      "body": "The watcher counted, printing nothing, 78 X-Amz-Security-Token values in 12 committed files of the T01, T02 and T07 resolutions withheld on 2026-11-29 (changes.diff, logs, the receipt copies under outputs/, result.json); those commits went to origin/develop with the day's checkpoints, whose scan has no rule for them. The committed receipts hold none. They are JFrog's anonymous ten-minute download credentials, long expired. The watcher holds further checkpoints until the user decides.",
+      "log_sha256": "5b76ee61b8eb8a213088c416b56d0bf90b37fd9f500115d8725417819fa9ea5b"
+    },
+    {
+      "change_id": "qvutqkroutmsuzmlopyoyuqqykpwuvqk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "5b76ee61b8eb8a213088c416b56d0bf90b37fd9f500115d8725417819fa9ea5b"
+    },
+    {
+      "change_id": "vxswxvltmqvnskmvqvtlrlspzvymykly",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261129-152734-resolve-f869b164bf21-t08-spring-boot-349: failed: 1 failed step(s) in 54.3s, peak 1.1 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "5b76ee61b8eb8a213088c416b56d0bf90b37fd9f500115d8725417819fa9ea5b"
     }
   ],
   "logs": {
@@ -18344,6 +18376,12 @@
       "lines": 24923,
       "gzip_bytes": 8990246,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/59e8155243346731e603c09e499f0eebfb38fe218a31f19e546582fc4c18900b.jsonl.gz"
+    },
+    "5b76ee61b8eb8a213088c416b56d0bf90b37fd9f500115d8725417819fa9ea5b": {
+      "bytes": 67136220,
+      "lines": 32644,
+      "gzip_bytes": 11251740,
+      "url": null
     },
     "5babe4b5b0217b71c8c131e81f63ef4ccc7d9694ff5e5b72687a30814ff172fb": {
       "bytes": 27413147,
