@@ -1,0 +1,152 @@
+{
+  "base": {
+    "path": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50",
+    "without": [
+      "artifacts",
+      "build",
+      "dl",
+      "downloads",
+      "gnupg",
+      "gradle-home",
+      "gradle-homes",
+      "keys",
+      "logs",
+      "m2",
+      "maven-settings.xml",
+      "notes",
+      "releases",
+      "slices",
+      "tmp",
+      "upstream",
+      "worktrees"
+    ],
+    "why": "The S batch's cache laid with its scripts (the init script that lets a --tests filter match nothing) and its unpacked Gradle distributions alone, which the lock pins. No Gradle cache, Maven repository, worktree or log of that setup: each pin's tree comes from the bare mirror by its commit id, and every dependency through the door, from the S cache's full mirror on this machine first."
+  },
+  "door": {
+    "tools": [
+      "gradle"
+    ]
+  },
+  "view": {
+    "env": "T_BASE"
+  },
+  "layout": {
+    "maven": "m2"
+  },
+  "rounds": 6,
+  "schema": "itl-readiness-operation/v1",
+  "title": "T01 (spring-boot #49285): build core:spring-boot and run the landed test classes, at the fix and at the parent",
+  "consumer": "T01",
+  "describes": {
+    "batch": "spring-boot-t01-t10",
+    "case": "T01",
+    "project": "https://github.com/spring-projects/spring-boot.git",
+    "pullRequest": "https://github.com/spring-projects/spring-boot/pull/49285",
+    "revisions": {
+      "fix": "bf1b0f6e32a91f2e56c8f6ea6a8aabae0bfe889a",
+      "parent": "bd663c155165ee58550ce67c93d1cff287a712a5"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-25",
+    "platform": "linux-x86_64",
+    "start": "the pins: empty dependency caches, the S cache's mirror first",
+    "jarProjects": [
+      "core:spring-boot"
+    ],
+    "landedTests": "every *Test(s) class the merge changed under a project's src/test/, *IntegrationTests left out; the brief cites log4j2 and logback ColorConverterTests",
+    "toolchain": {
+      "java": [
+        "8.0.512.0+9-tem",
+        "11.0.33.0+10-tem",
+        "17.0.21.0+9-tem",
+        "21.0.13.0+9-tem",
+        "25.0.5.0+8-tem"
+      ]
+    },
+    "wrapper": "the Gradle each pin's wrapper names"
+  },
+  "level": "tests-run",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+      "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+      "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "downloads/gradle-9.4.0-bin.zip",
+      "url": "https://services.gradle.org/distributions/gradle-9.4.0-bin.zip",
+      "sha256": "60ea723356d81263e8002fec0fcf9e2b0eee0c0850c7a3d7ab0a63f2ccc601f3"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/spring-boot-t01-t10/input-lock.json",
+    "entries": [
+      "revision:spring-boot@bd663c155165ee58550ce67c93d1cff287a712a5",
+      "revision:spring-boot@bf1b0f6e32a91f2e56c8f6ea6a8aabae0bfe889a",
+      "tool:gradle-9.4.0",
+      "tool:jdk-11",
+      "tool:jdk-17",
+      "tool:jdk-21",
+      "tool:jdk-25",
+      "tool:jdk-8"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=bf1b0f6e32a91f2e56c8f6ea6a8aabae0bfe889a CASE_PARENT=bd663c155165ee58550ce67c93d1cff287a712a5 bash verification/setups/spring-boot-t01-t10/case_task.sh T01 fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=bf1b0f6e32a91f2e56c8f6ea6a8aabae0bfe889a CASE_PARENT=bd663c155165ee58550ce67c93d1cff287a712a5 bash verification/setups/spring-boot-t01-t10/case_task.sh T01 parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600,
+    "tests": {
+      "reports": [
+        "reports/**/*.xml"
+      ],
+      "min": 1
+    },
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "tests-parent.json"
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "45m"
+  }
+}

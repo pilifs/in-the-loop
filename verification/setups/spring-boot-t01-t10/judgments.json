@@ -72,5 +72,21 @@
     "case": "T03",
     "rely": "may-not",
     "at": "2026-11-29T15:17:47+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Every case builds on the Gradle its own wrapper names (fix and parent agree in every case): 9.4.0 (T01), 9.4.1 (T03, T07), 9.6.1 (T02, T06, T09, T10), 9.7.0 (T04, T05), 7.6.1 (T08). 9.4.0 and 7.6.1 are the wrapper's distribution (wrapperOf) from https://services.gradle.org/distributions/, pinned by the publisher's .sha256 there and laid in the task's view at downloads/gradle-V-bin.zip, which case_task.sh unpacks in the step's scratch. 9.4.1, 9.6.1 and 9.7.0 are copies this machine already holds unpacked (9.4.1 from the P batch's cache, 9.6.1 and 9.7.0 from the S batch's), read as trees and pinned by the publisher checksums kept beside them. Gradle 9 is launched on JDK 25, Gradle 7.6.1 on JDK 17, with all five JDKs offered as toolchains.",
+    "why": "The wrappers do not pin their distributions (no distributionSha256Sum), so the request does. Pin job 20261129-063000-spring-boot-t01-t10-pin-03df1022 passed with the fetch-judgment rule (develop 84e1a5a2), under which the redirect behind services.gradle.org's .sha256 is followed: the lock pins gradle-9.4.0 at sha256 60ea7233... and gradle-7.6.1 at 6147605a..., the publisher's own checksums. A held tree needs no download; the three held trees are not compared with an archive, since this machine holds none of those archives, and the record says so.",
+    "rely": "may",
+    "supersedes": 2,
+    "at": "2026-11-29T15:25:50+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Corrected: only Gradle 9.4.0 (T01) and 7.6.1 (T08) are taken from services.gradle.org, as their wrappers' own distributions; every other case's Gradle is an unpacked distribution this machine already holds (J11 gives the whole route). The R batch's Gradle 7.6 and the use of 9.4.1 for T01 are no longer part of the setup.",
+    "why": "J6 was written when services.gradle.org's checksum redirect was refused by the guard (pin job 20261129-063000-spring-boot-t01-t10-pin-f0f26338); after the fetch-judgment change the pin 20261129-063000-spring-boot-t01-t10-pin-03df1022 pinned both exact versions from that source, so J6's statement that no distribution comes from there is no longer true.",
+    "rely": "may",
+    "supersedes": 6,
+    "at": "2026-11-29T15:25:50+00:00"
   }
 ]

@@ -4,15 +4,15 @@
   "state": "pinned",
   "request": {
     "path": "verification/setups/spring-boot-t01-t10/request.json",
-    "inputs": "f63c9054344d85ce22af331aab3d3c8113e025284ba6c5a3c99220953953af82"
+    "inputs": "0f0f0afbd1a74cfeedf5dadb274cb47dfc9abeffee828f9e041663ff9b611909"
   },
-  "pinnedAt": "2026-11-29T14:41:45+00:00",
+  "pinnedAt": "2026-11-29T15:21:37+00:00",
   "from": [
     {
       "row": "pin",
-      "job": "20261129-063000-spring-boot-t01-t10-pin-6dc1cecb",
+      "job": "20261129-063000-spring-boot-t01-t10-pin-03df1022",
       "status": "passed",
-      "sha256": "be167a83fcd28ad703a47ca571837b71b6d2c3377a483e8241382e829ac3b904"
+      "sha256": "9dcd178f51b7d46b85c76ca93d96ee2a191a2abed895c68bf6861cd6e198b827"
     }
   ],
   "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
@@ -41,7 +41,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.4.0-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.4.0"
       },
       "signature": {
         "state": "verified",
@@ -68,7 +68,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.4.0-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.4.0"
       },
       "signature": {
         "state": "missing"
@@ -354,7 +354,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-7.6.1-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-7.6.1"
       },
       "signature": {
         "state": "not-checked",
@@ -379,7 +379,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-7.6.1-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-7.6.1"
       },
       "signature": {
         "state": "missing"
@@ -548,6 +548,23 @@
       }
     },
     {
+      "id": "tool:gradle-9.4.0",
+      "kind": "gradle-distribution",
+      "version": "9.4.0",
+      "wrapperOf": {
+        "source": "spring-boot",
+        "revision": "bf1b0f6e32a91f2e56c8f6ea6a8aabae0bfe889a",
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.4.0-bin.zip",
+        "buildPins": false
+      },
+      "url": "https://services.gradle.org/distributions/gradle-9.4.0-bin.zip",
+      "sha256": "60ea723356d81263e8002fec0fcf9e2b0eee0c0850c7a3d7ab0a63f2ccc601f3",
+      "pinnedBy": [
+        "the publisher's checksum at https://services.gradle.org/distributions/gradle-9.4.0-bin.zip.sha256"
+      ],
+      "as": "downloads/gradle-9.4.0-bin.zip"
+    },
+    {
       "id": "tool:gradle-9.4.1",
       "kind": "gradle-distribution",
       "version": "9.4.1",
@@ -620,26 +637,21 @@
       }
     },
     {
-      "id": "tool:gradle-7.6",
+      "id": "tool:gradle-7.6.1",
       "kind": "gradle-distribution",
-      "version": "7.6",
-      "url": "https://services.gradle.org/distributions/gradle-7.6-bin.zip",
-      "held": {
-        "path": "~/.cache/in-the-loop/merged-pr-links-r01-r50/dl/gradle/gradle-7.6-bin.zip",
-        "sha256": "7ba68c54029790ab444b39d7e293d3236b2632631fb5f2e012bb28b4ff669e4b",
-        "bytes": 122031645
+      "version": "7.6.1",
+      "wrapperOf": {
+        "source": "spring-boot",
+        "revision": "5d49889bfde45ec0cf1d73b96ae61096add9dae7",
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-7.6.1-bin.zip",
+        "buildPins": false
       },
-      "sha256": "7ba68c54029790ab444b39d7e293d3236b2632631fb5f2e012bb28b4ff669e4b",
+      "url": "https://services.gradle.org/distributions/gradle-7.6.1-bin.zip",
+      "sha256": "6147605a23b4eff6c334927a86ff3508cb5d6722cd624c97ded4c2e8640f1f87",
       "pinnedBy": [
-        "the publisher's checksum, kept at ~/.cache/in-the-loop/merged-pr-links-r01-r50/dl/gradle/gradle-7.6-bin.zip.sha256"
+        "the publisher's checksum at https://services.gradle.org/distributions/gradle-7.6.1-bin.zip.sha256"
       ],
-      "unpacked": {
-        "path": "~/.cache/in-the-loop/merged-pr-links-r01-r50/tools/gradle-7.6",
-        "sha256": "f4254905823cf3319770a06d82feb4863e5c2915b7863d6c7483721426662420",
-        "files": 243,
-        "bytes": 135417479,
-        "comparedWithArchive": true
-      }
+      "as": "downloads/gradle-7.6.1-bin.zip"
     }
   ],
   "problems": []
