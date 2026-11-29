@@ -1,0 +1,661 @@
+--- /dev/null
++++ b/verification/readiness/receipts/4b611c8a93a4939ec7e13f7352630ead41bc25a8417ee9592f06e32d9b712f21.json
+@@ -0,0 +1,658 @@
++{
++  "schema": "itl-readiness-receipt/v1",
++  "key": "4b611c8a93a4939ec7e13f7352630ead41bc25a8417ee9592f06e32d9b712f21",
++  "operation": {
++    "base": {
++      "path": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50",
++      "without": [
++        "artifacts",
++        "build",
++        "dl",
++        "downloads",
++        "gnupg",
++        "gradle-home",
++        "gradle-homes",
++        "keys",
++        "logs",
++        "m2",
++        "maven-settings.xml",
++        "notes",
++        "releases",
++        "slices",
++        "tmp",
++        "upstream",
++        "worktrees"
++      ],
++      "why": "The S batch's cache laid with its scripts (the init script that lets a --tests filter match nothing) and its unpacked Gradle distributions alone, which the lock pins. No Gradle cache, Maven repository, worktree or log of that setup: each pin's tree comes from the bare mirror by its commit id, and every dependency through the door, from the S cache's full mirror on this machine first."
++    },
++    "door": {
++      "tools": [
++        "gradle"
++      ]
++    },
++    "view": {
++      "env": "T_BASE"
++    },
++    "layout": {
++      "maven": "m2"
++    },
++    "rounds": 6,
++    "schema": "itl-readiness-operation/v1",
++    "title": "T08 (spring-boot #34958): build spring-boot-project:spring-boot-actuator-autoconfigure and run the landed test classes, at the fix and at the parent",
++    "consumer": "T08",
++    "describes": {
++      "batch": "spring-boot-t01-t10",
++      "case": "T08",
++      "project": "https://github.com/spring-projects/spring-boot.git",
++      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/34958",
++      "revisions": {
++        "fix": "5d49889bfde45ec0cf1d73b96ae61096add9dae7",
++        "parent": "d4980ea9931c6f48641dd0316d1b1737a50a4a7a"
++      },
++      "task": "landed-tests",
++      "jdk": "jdk-25",
++      "platform": "linux-x86_64",
++      "start": "the pins: empty dependency caches, the S cache's mirror first",
++      "jarProjects": [
++        "spring-boot-project:spring-boot-actuator-autoconfigure"
++      ],
++      "landedTests": "every *Test(s) class the merge changed under a project's src/test/, *IntegrationTests left out; the brief cites OtlpPropertiesConfigAdapterTests",
++      "toolchain": {
++        "java": [
++          "8.0.512.0+9-tem",
++          "11.0.33.0+10-tem",
++          "17.0.21.0+9-tem",
++          "21.0.13.0+9-tem",
++          "25.0.5.0+8-tem"
++        ]
++      },
++      "wrapper": "the Gradle each pin's wrapper names",
++      "initScript": "the view's init script laid in the step's Gradle home (init.d/), not named with -I: Gradle 7.6.1 does not hand a -I script to buildSrc, whose io.spring.javaformat plugin then never asks the door"
++    },
++    "level": "tests-run",
++    "repositories": [
++      "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
++      "https://repo.maven.apache.org/maven2/",
++      "https://plugins.gradle.org/m2/",
++      "https://repo.spring.io/milestone/",
++      "https://repo.spring.io/snapshot/"
++    ],
++    "reads": [
++      "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
++      {
++        "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
++        "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++      },
++      {
++        "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
++        "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
++      },
++      {
++        "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
++        "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42"
++      },
++      {
++        "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
++        "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
++      },
++      {
++        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++      }
++    ],
++    "pinned": [
++      {
++        "path": "downloads/gradle-7.6.1-bin.zip",
++        "url": "https://services.gradle.org/distributions/gradle-7.6.1-bin.zip",
++        "sha256": "6147605a23b4eff6c334927a86ff3508cb5d6722cd624c97ded4c2e8640f1f87"
++      }
++    ],
++    "lock": {
++      "file": "verification/setups/spring-boot-t01-t10/input-lock.json",
++      "entries": [
++        "revision:spring-boot@5d49889bfde45ec0cf1d73b96ae61096add9dae7",
++        "revision:spring-boot@d4980ea9931c6f48641dd0316d1b1737a50a4a7a",
++        "tool:gradle-7.6.1",
++        "tool:jdk-11",
++        "tool:jdk-17",
++        "tool:jdk-21",
++        "tool:jdk-25",
++        "tool:jdk-8"
++      ]
++    },
++    "task": {
++      "steps": [
++        {
++          "name": "fix",
++          "run": "CASE_INIT_IN_HOME=1 CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=5d49889bfde45ec0cf1d73b96ae61096add9dae7 CASE_PARENT=d4980ea9931c6f48641dd0316d1b1737a50a4a7a bash verification/setups/spring-boot-t01-t10/case_task.sh T08 fix \"$ITL_READINESS_OUT\""
++        },
++        {
++          "name": "parent",
++          "run": "CASE_INIT_IN_HOME=1 CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=5d49889bfde45ec0cf1d73b96ae61096add9dae7 CASE_PARENT=d4980ea9931c6f48641dd0316d1b1737a50a4a7a bash verification/setups/spring-boot-t01-t10/case_task.sh T08 parent \"$ITL_READINESS_OUT\""
++        }
++      ],
++      "timeout": 3600,
++      "tests": {
++        "reports": [
++          "reports/**/*.xml"
++        ],
++        "min": 1
++      },
++      "independent": true
++    },
++    "outputs": [
++      {
++        "path": "tests-fix.json"
++      },
++      {
++        "path": "tests-parent.json"
++      }
++    ],
++    "resources": {
++      "cpus": 4,
++      "memory": "8G",
++      "duration": "45m"
++    },
++    "requestedBy": {
++      "missing": "readiness f869b164bf21 (T08 on its wrapper's Gradle 7.6.1) was withheld at the consumer stage (no-progress): buildSrc/build.gradle line 3 asks for the io.spring.javaformat plugin 0.0.38, and buildSrc searched only MavenRepo and the Gradle Central Plugin Repository, never the door, in the fetch run and both offline rounds alike: Gradle 7.6.1 does not hand the init script given with -I to buildSrc. The task now lays that script in the step's Gradle home (init.d/), which every build of the run reads, buildSrc included.",
++      "askedBy": "the setup agent of llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md (Claude Opus 5.5)"
++    }
++  },
++  "level": "tests-run",
++  "state": "failed",
++  "stage": "consumer",
++  "outcome": "no-progress",
++  "why": "it asks again for what it was given: io.spring.javaformat:io.spring.javaformat.gradle.plugin:0.0.38. The files are under m2/ in Maven's layout, and what asks now does not read them there: - Plugin Repositories (could not resolve plugin artifact 'io.spring.javaformat:io.spring.javaformat.gradle.plugin:0.0.38')",
++  "bundle": null,
++  "offline": {
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/home/filip/.cache/in-the-loop/spring-boot-pr-links-s01-s50",
++          "/home/filip/.cache/in-the-loop/readiness/staging/4b611c8a93a4939e-a956249f",
++          "/home/filip/.cache/in-the-loop/git-mirrors/spring-boot.git",
++          "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
++          "/home/filip/.sdkman/candidates/java/8.0.512.0+9-tem",
++          "/home/filip/.sdkman/candidates/java/11.0.33.0+10-tem",
++          "/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem",
++          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem"
++        ],
++        "workTree": "the task's own, as each round leaves it for the next"
++      },
++      "door": {
++        "state": "closed",
++        "address": "http://127.0.0.1:18480/",
++        "probe": {
++          "interfaces": [
++            "lo"
++          ],
++          "door": "closed",
++          "connect": "OSError: Network is unreachable"
++        },
++        "enforced": true
++      }
++    },
++    "steps": [
++      {
++        "name": "fix",
++        "run": "CASE_INIT_IN_HOME=1 CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=5d49889bfde45ec0cf1d73b96ae61096add9dae7 CASE_PARENT=d4980ea9931c6f48641dd0316d1b1737a50a4a7a bash verification/setups/spring-boot-t01-t10/case_task.sh T08 fix \"$ITL_READINESS_OUT\"",
++        "exitCode": 1,
++        "seconds": 3.9
++      },
++      {
++        "name": "parent",
++        "run": "CASE_INIT_IN_HOME=1 CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=5d49889bfde45ec0cf1d73b96ae61096add9dae7 CASE_PARENT=d4980ea9931c6f48641dd0316d1b1737a50a4a7a bash verification/setups/spring-boot-t01-t10/case_task.sh T08 parent \"$ITL_READINESS_OUT\"",
++        "exitCode": 1,
++        "seconds": 3.8
++      }
++    ],
++    "round": 2,
++    "log": "/home/filip/.cache/in-the-loop/readiness/work/4b611c8a93a4939e-bf6cbd84/consumer-2.log"
++  },
++  "rounds": [
++    {
++      "n": 1,
++      "fetched": [],
++      "missing": [
++        "io.spring.javaformat:io.spring.javaformat.gradle.plugin:0.0.38"
++      ],
++      "result": "failed",
++      "offlineSeconds": 9.9,
++      "door": {
++        "paths": 9,
++        "held": 0,
++        "staged": 7,
++        "notFound": 2
++      },
++      "upstream": {
++        "asked": 0,
++        "fetched": 0,
++        "reused": 0,
++        "absent": 0,
++        "outside": []
++      }
++    },
++    {
++      "n": 2,
++      "fetched": [
++        {
++          "path": "m2/io/spring/javaformat/io.spring.javaformat.gradle.plugin/0.0.38/io.spring.javaformat.gradle.plugin-0.0.38.pom",
++          "source": "https://repo.maven.apache.org/maven2/io/spring/javaformat/io.spring.javaformat.gradle.plugin/0.0.38/io.spring.javaformat.gradle.plugin-0.0.38.pom",
++          "bytes": 1632,
++          "verifiedBy": "the repository's sha1",
++          "reused": true,
++          "seconds": 0.003,
++          "phase": "before round 2"
++        },
++        {
++          "path": "m2/io/spring/javaformat/spring-javaformat-gradle/0.0.38/spring-javaformat-gradle-0.0.38.pom",
++          "source": "https://repo.maven.apache.org/maven2/io/spring/javaformat/spring-javaformat-gradle/0.0.38/spring-javaformat-gradle-0.0.38.pom",
++          "bytes": 1288,
++          "verifiedBy": "the repository's sha1",
++          "reused": true,
++          "seconds": 0.001,
++          "for": "the parent of io.spring.javaformat:io.spring.javaformat.gradle.plugin:0.0.38",
++          "phase": "before round 2"
++        },
++        {
++          "path": "m2/io/spring/javaformat/spring-javaformat-build/0.0.38/spring-javaformat-build-0.0.38.pom",
++          "source": "https://repo.maven.apache.org/maven2/io/spring/javaformat/spring-javaformat-build/0.0.38/spring-javaformat-build-0.0.38.pom",
++          "bytes": 1086,
++          "verifiedBy": "the repository's sha1",
++          "reused": true,
++          "seconds": 0.001,
++          "for": "the parent of io.spring.javaformat:spring-javaformat-gradle:0.0.38",
++          "phase": "before round 2"
++        }
++      ],
++      "missing": [
++        "io.spring.javaformat:io.spring.javaformat.gradle.plugin:0.0.38"
++      ],
++      "result": "failed",
++      "offlineSeconds": 7.8,
++      "door": {
++        "paths": 0,
++        "held": 0,
++        "staged": 0,
++        "notFound": 0
++      }
++    }
++  ],
++  "fetch": {
++    "files": 11,
++    "bytes": 133017021,
++    "seconds": 0.256,
++    "reused": 11,
++    "reusedBytes": 133017021,
++    "outside": {
++      "files": 0,
++      "bytes": 0
++    },
++    "doorAsked": {
++      "questions": 28,
++      "outside": 19
++    },
++    "unlistedMode": "warn",
++    "unlisted": [],
++    "redirects": [
++      {
++        "from": "https://plugins.gradle.org/m2/io/spring/ge/conventions/io.spring.ge.conventions.gradle.plugin/0.0.13/io.spring.ge.conventions.gradle.plugin-0.0.13.jar",
++        "to": "https://repo.maven.apache.org/maven2/io/spring/ge/conventions/io.spring.ge.conventions.gradle.plugin/0.0.13/io.spring.ge.conventions.gradle.plugin-0.0.13.jar",
++        "code": 303
++      }
++    ]
++  },
++  "base": {
++    "path": "/home/filip/.cache/in-the-loop/spring-boot-pr-links-s01-s50",
++    "without": [
++      "artifacts",
++      "build",
++      "dl",
++      "downloads",
++      "gnupg",
++      "gradle-home",
++      "gradle-homes",
++      "keys",
++      "logs",
++      "m2",
++      "maven-settings.xml",
++      "notes",
++      "releases",
++      "slices",
++      "tmp",
++      "upstream",
++      "worktrees"
++    ],
++    "reconstructed": true,
++    "why": "The S batch's cache laid with its scripts (the init script that lets a --tests filter match nothing) and its unpacked Gradle distributions alone, which the lock pins. No Gradle cache, Maven repository, worktree or log of that setup: each pin's tree comes from the bare mirror by its commit id, and every dependency through the door, from the S cache's full mirror on this machine first."
++  },
++  "reads": [
++    {
++      "path": "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
++      "verified": false
++    },
++    {
++      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
++      "verified": true,
++      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
++      "files": 399,
++      "bytes": 316636509
++    },
++    {
++      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
++      "verified": true,
++      "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7",
++      "files": 407,
++      "bytes": 205694412
++    },
++    {
++      "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
++      "verified": true,
++      "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
++      "files": 488,
++      "bytes": 325799546
++    },
++    {
++      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
++      "verified": true,
++      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
++      "files": 454,
++      "bytes": 332654293
++    },
++    {
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "verified": true,
++      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++      "files": 454,
++      "bytes": 361757417
++    }
++  ],
++  "resolvedBy": {
++    "job": "20261129-202101-resolve-4b611c8a93a4-t08-spring-boot-349",
++    "host": "claude-vm"
++  },
++  "startedAt": "2026-11-29T20:22:34+00:00",
++  "at": "2026-11-29T20:23:07+00:00",
++  "attempts": [],
++  "lock": {
++    "file": "verification/setups/spring-boot-t01-t10/input-lock.json",
++    "entries": [
++      "revision:spring-boot@5d49889bfde45ec0cf1d73b96ae61096add9dae7",
++      "revision:spring-boot@d4980ea9931c6f48641dd0316d1b1737a50a4a7a",
++      "tool:gradle-7.6.1",
++      "tool:jdk-11",
++      "tool:jdk-17",
++      "tool:jdk-21",
++      "tool:jdk-25",
++      "tool:jdk-8"
++    ]
++  },
++  "fetchRun": {
++    "exitedZero": false,
++    "seconds": 13.8,
++    "slot": {
++      "slot": 1,
++      "of": 10,
++      "waitedSeconds": 0.0
++    },
++    "steps": [
++      {
++        "name": "fix",
++        "run": "CASE_INIT_IN_HOME=1 CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=5d49889bfde45ec0cf1d73b96ae61096add9dae7 CASE_PARENT=d4980ea9931c6f48641dd0316d1b1737a50a4a7a bash verification/setups/spring-boot-t01-t10/case_task.sh T08 fix \"$ITL_READINESS_OUT\"",
++        "exitCode": 1,
++        "seconds": 9.6
++      },
++      {
++        "name": "parent",
++        "run": "CASE_INIT_IN_HOME=1 CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=5d49889bfde45ec0cf1d73b96ae61096add9dae7 CASE_PARENT=d4980ea9931c6f48641dd0316d1b1737a50a4a7a bash verification/setups/spring-boot-t01-t10/case_task.sh T08 parent \"$ITL_READINESS_OUT\"",
++        "exitCode": 1,
++        "seconds": 4.0
++      }
++    ],
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/home/filip/.cache/in-the-loop/spring-boot-pr-links-s01-s50",
++          "/home/filip/.cache/in-the-loop/readiness/staging/4b611c8a93a4939e-a956249f",
++          "/home/filip/.cache/in-the-loop/git-mirrors/spring-boot.git",
++          "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
++          "/home/filip/.sdkman/candidates/java/8.0.512.0+9-tem",
++          "/home/filip/.sdkman/candidates/java/11.0.33.0+10-tem",
++          "/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem",
++          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem"
++        ],
++        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away"
++      },
++      "door": {
++        "state": "open",
++        "address": "http://127.0.0.1:18480/",
++        "probe": {
++          "interfaces": [
++            "lo"
++          ],
++          "door": "open",
++          "connect": "OSError: Network is unreachable"
++        },
++        "enforced": true
++      }
++    },
++    "log": "/home/filip/.cache/in-the-loop/readiness/work/4b611c8a93a4939e-bf6cbd84/consumer-fetch.log",
++    "door": {
++      "requests": 9,
++      "paths": 9,
++      "served": {
++        "held": 0,
++        "staged": 0,
++        "upstream": 7,
++        "unverified": 0
++      },
++      "unverifiable": [],
++      "refused": [],
++      "notFound": 2
++    },
++    "upstream": {
++      "asked": 28,
++      "fetched": 0,
++      "reused": 7,
++      "absent": 21,
++      "outside": [
++        {
++          "url": "https://repo.maven.apache.org/maven2/com/gradle/enterprise/com.gradle.enterprise.gradle.plugin/3.12.5/com.gradle.enterprise.gradle.plugin-3.12.5.pom",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://plugins.gradle.org/m2/com/gradle/enterprise/com.gradle.enterprise.gradle.plugin/3.12.5/com.gradle.enterprise.gradle.plugin-3.12.5.pom",
++          "outcome": "reused",
++          "bytes": 668,
++          "seconds": 0.003
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/io/spring/ge/conventions/io.spring.ge.conventions.gradle.plugin/0.0.13/io.spring.ge.conventions.gradle.plugin-0.0.13.pom",
++          "outcome": "reused",
++          "bytes": 1598,
++          "seconds": 0.001
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/com/gradle/gradle-enterprise-gradle-plugin/3.12.5/gradle-enterprise-gradle-plugin-3.12.5.pom",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://plugins.gradle.org/m2/com/gradle/gradle-enterprise-gradle-plugin/3.12.5/gradle-enterprise-gradle-plugin-3.12.5.pom",
++          "outcome": "reused",
++          "bytes": 773,
++          "seconds": 0.003
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/com/gradle/gradle-enterprise-gradle-plugin/3.12.5/gradle-enterprise-gradle-plugin-3.12.5.module",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://plugins.gradle.org/m2/com/gradle/gradle-enterprise-gradle-plugin/3.12.5/gradle-enterprise-gradle-plugin-3.12.5.module",
++          "outcome": "reused",
++          "bytes": 3681,
++          "seconds": 0.002
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/io/spring/ge/conventions/gradle-enterprise-conventions-gradle-plugin/0.0.13/gradle-enterprise-conventions-gradle-plugin-0.0.13.pom",
++          "outcome": "reused",
++          "bytes": 1351,
++          "seconds": 0.001
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/com/gradle/enterprise/com.gradle.enterprise.gradle.plugin/3.12.5/com.gradle.enterprise.gradle.plugin-3.12.5.jar",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://plugins.gradle.org/m2/com/gradle/enterprise/com.gradle.enterprise.gradle.plugin/3.12.5/com.gradle.enterprise.gradle.plugin-3.12.5.jar",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://repo.spring.io/milestone/com/gradle/enterprise/com.gradle.enterprise.gradle.plugin/3.12.5/com.gradle.enterprise.gradle.plugin-3.12.5.jar",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://repo.spring.io/snapshot/com/gradle/enterprise/com.gradle.enterprise.gradle.plugin/3.12.5/com.gradle.enterprise.gradle.plugin-3.12.5.jar",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/io/spring/ge/conventions/io.spring.ge.conventions.gradle.plugin/0.0.13/io.spring.ge.conventions.gradle.plugin-0.0.13.jar",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://plugins.gradle.org/m2/io/spring/ge/conventions/io.spring.ge.conventions.gradle.plugin/0.0.13/io.spring.ge.conventions.gradle.plugin-0.0.13.jar",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://repo.spring.io/milestone/io/spring/ge/conventions/io.spring.ge.conventions.gradle.plugin/0.0.13/io.spring.ge.conventions.gradle.plugin-0.0.13.jar",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://repo.spring.io/snapshot/io/spring/ge/conventions/io.spring.ge.conventions.gradle.plugin/0.0.13/io.spring.ge.conventions.gradle.plugin-0.0.13.jar",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/io/spring/ge/conventions/gradle-enterprise-conventions-gradle-plugin/0.0.13/gradle-enterprise-conventions-gradle-plugin-0.0.13.jar",
++          "outcome": "reused",
++          "bytes": 17926,
++          "seconds": 0.002
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/com/gradle/gradle-enterprise-gradle-plugin/3.12.5/gradle-enterprise-gradle-plugin-3.12.5.jar",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://plugins.gradle.org/m2/com/gradle/gradle-enterprise-gradle-plugin/3.12.5/gradle-enterprise-gradle-plugin-3.12.5.jar",
++          "outcome": "reused",
++          "bytes": 10934378,
++          "seconds": 0.015
++        }
++      ]
++    },
++    "fetched": [
++      {
++        "path": "downloads/gradle-7.6.1-bin.zip",
++        "source": "https://services.gradle.org/distributions/gradle-7.6.1-bin.zip",
++        "bytes": 122052640,
++        "verifiedBy": "the operation's sha256",
++        "reused": true,
++        "seconds": 0.224,
++        "phase": "pinned"
++      },
++      {
++        "path": "m2/com/gradle/enterprise/com.gradle.enterprise.gradle.plugin/3.12.5/com.gradle.enterprise.gradle.plugin-3.12.5.pom",
++        "source": "https://plugins.gradle.org/m2/com/gradle/enterprise/com.gradle.enterprise.gradle.plugin/3.12.5/com.gradle.enterprise.gradle.plugin-3.12.5.pom",
++        "bytes": 668,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.003,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/io/spring/ge/conventions/io.spring.ge.conventions.gradle.plugin/0.0.13/io.spring.ge.conventions.gradle.plugin-0.0.13.pom",
++        "source": "https://repo.maven.apache.org/maven2/io/spring/ge/conventions/io.spring.ge.conventions.gradle.plugin/0.0.13/io.spring.ge.conventions.gradle.plugin-0.0.13.pom",
++        "bytes": 1598,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/com/gradle/gradle-enterprise-gradle-plugin/3.12.5/gradle-enterprise-gradle-plugin-3.12.5.pom",
++        "source": "https://plugins.gradle.org/m2/com/gradle/gradle-enterprise-gradle-plugin/3.12.5/gradle-enterprise-gradle-plugin-3.12.5.pom",
++        "bytes": 773,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.003,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/com/gradle/gradle-enterprise-gradle-plugin/3.12.5/gradle-enterprise-gradle-plugin-3.12.5.module",
++        "source": "https://plugins.gradle.org/m2/com/gradle/gradle-enterprise-gradle-plugin/3.12.5/gradle-enterprise-gradle-plugin-3.12.5.module",
++        "bytes": 3681,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.002,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/io/spring/ge/conventions/gradle-enterprise-conventions-gradle-plugin/0.0.13/gradle-enterprise-conventions-gradle-plugin-0.0.13.pom",
++        "source": "https://repo.maven.apache.org/maven2/io/spring/ge/conventions/gradle-enterprise-conventions-gradle-plugin/0.0.13/gradle-enterprise-conventions-gradle-plugin-0.0.13.pom",
++        "bytes": 1351,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/io/spring/ge/conventions/gradle-enterprise-conventions-gradle-plugin/0.0.13/gradle-enterprise-conventions-gradle-plugin-0.0.13.jar",
++        "source": "https://repo.maven.apache.org/maven2/io/spring/ge/conventions/gradle-enterprise-conventions-gradle-plugin/0.0.13/gradle-enterprise-conventions-gradle-plugin-0.0.13.jar",
++        "bytes": 17926,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.002,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/com/gradle/gradle-enterprise-gradle-plugin/3.12.5/gradle-enterprise-gradle-plugin-3.12.5.jar",
++        "source": "https://plugins.gradle.org/m2/com/gradle/gradle-enterprise-gradle-plugin/3.12.5/gradle-enterprise-gradle-plugin-3.12.5.jar",
++        "bytes": 10934378,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.015,
++        "phase": "the fetch run"
++      }
++    ]
++  },
++  "starts": {
++    "fetchRun": 1,
++    "offline": 2
++  }
++}
