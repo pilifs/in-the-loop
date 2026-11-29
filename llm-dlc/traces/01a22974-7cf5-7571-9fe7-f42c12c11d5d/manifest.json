@@ -55,8 +55,8 @@
   "commits": [
     {
       "change_id": "xzmqmovloppyntwtytpzpwkywuwuovnt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6718e86c27e7f06a473263cb469e80d726548fa9",
+      "immutable": true,
       "summary": "Time JMS warnings and connection closes (verification pending)",
       "body": "The prior run timed the return or exception from Connection.start(). Capture the instant and thread of each close, timeout warning, metadata read and health return on a shared monotonic clock. This lets a reader distinguish the 100 ms deadline from the one-second provider delay and locate the second close after an early failure. Keep the six original predictions and the configuration-only scope of the oversized duration.\n\nAll 46 tests across the five affected suites passed. The JDK parsed the revised caller. The manifest selected only T09 and emitted job 20261129-214500-boot-t-public-t09-878376f3 to compare both original deployments offline.",
       "log_sha256": "099bbeec45eef5895002273f56af0c29eeb83a12c78e38379721aaa6f24b3fad"

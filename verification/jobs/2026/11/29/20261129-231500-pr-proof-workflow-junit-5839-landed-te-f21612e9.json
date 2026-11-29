@@ -1,0 +1,82 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9",
+  "title": "junit-5839: landed-tests on the prepared inputs",
+  "description": "A task of the setup pr-proof-workflow (request verification/setups/pr-proof-workflow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "pr-proof-workflow"
+    ]
+  },
+  "expected": "fix and parent build their jars and run their landed test classes with no network on the prepared inputs, and pass; the fix's changed test files laid over the parent fail (the transplant step exits 0 when they do)",
+  "case": "junit-5839",
+  "batch": {
+    "id": "pr-proof-workflow",
+    "row": "junit-5839-landed-tests",
+    "work": "f21612e986aff76a493103e532bf77d23b0e0f090f1a1f5296f67d2bf43100c6"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/in-the-loop-project-pr-proof-workflow-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-11-29T23:15:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "45m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=7e7183fe2989400b98c8ef06981ab0ae3e62d6d8 CASE_PARENT=f8686f1e6482e41bd40548fd08c5340f414b968f bash verification/setups/pr-proof-workflow/case_task.sh junit-5839 fix verification/setups/pr-proof-workflow/out/junit-5839/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 20,
+          "reports": [
+            "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/reports/fix/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=7e7183fe2989400b98c8ef06981ab0ae3e62d6d8 CASE_PARENT=f8686f1e6482e41bd40548fd08c5340f414b968f bash verification/setups/pr-proof-workflow/case_task.sh junit-5839 parent verification/setups/pr-proof-workflow/out/junit-5839/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 20,
+          "reports": [
+            "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/reports/parent/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=7e7183fe2989400b98c8ef06981ab0ae3e62d6d8 CASE_PARENT=f8686f1e6482e41bd40548fd08c5340f414b968f bash verification/setups/pr-proof-workflow/case_task.sh junit-5839 transplant verification/setups/pr-proof-workflow/out/junit-5839/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/tests-fix.json",
+    "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/tests-parent.json",
+    "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/artifacts-fix.json",
+    "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/artifacts-parent.json",
+    {
+      "path": "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/tests-transplant.json",
+      "required": false
+    }
+  ]
+}

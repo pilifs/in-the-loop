@@ -1,0 +1,380 @@
+{
+  "schema": "itl-setup-request/v1",
+  "batch": "pr-proof-workflow",
+  "created": "2026-11-29T23:15:00+00:00",
+  "title": "Setup for the PR Proof Workflow brief: the two calibration pull requests it names (Commons IO #879, JUnit #5839), both pins built, with their landed tests run at the fix, at the parent, and laid over the parent",
+  "askedBy": "the setup agent of llm-dlc/loops/in-the-loop-project-pr-proof-workflow-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+  "sources": [
+    {
+      "name": "commons-io",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-io.git",
+      "url": "https://github.com/apache/commons-io.git"
+    },
+    {
+      "name": "junit-framework",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/junit-framework.git",
+      "url": "https://github.com/junit-team/junit-framework.git"
+    }
+  ],
+  "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/"
+  ],
+  "tools": [
+    {
+      "id": "jdk-17",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem"
+    },
+    {
+      "id": "jdk-21",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    },
+    {
+      "id": "jdk-24",
+      "kind": "jdk",
+      "path": "~/.cache/in-the-loop/merged-pr-links/tools/jdk-24.0.2+12"
+    },
+    {
+      "id": "jdk-25",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem"
+    },
+    {
+      "id": "maven-3.10.0",
+      "kind": "tree",
+      "path": "~/.sdkman/candidates/maven/3.10.0"
+    },
+    {
+      "id": "gradle-9.6.1",
+      "kind": "gradle-distribution",
+      "version": "9.6.1",
+      "wrapperOf": {
+        "source": "junit-framework",
+        "revision": "7e7183fe2989400b98c8ef06981ab0ae3e62d6d8"
+      },
+      "path": "~/.cache/in-the-loop/merged-pr-links-r01-r50/dl/gradle/gradle-9.6.1-bin.zip",
+      "checksumFile": "~/.cache/in-the-loop/merged-pr-links-r01-r50/dl/gradle/gradle-9.6.1-bin.zip.sha256",
+      "tree": "~/.cache/in-the-loop/merged-pr-links-r01-r50/tools/gradle-9.6.1"
+    }
+  ],
+  "operation": {
+    "base": {
+      "path": "~/.cache/in-the-loop/merged-pr-links-r01-r50",
+      "without": [
+        "artifacts",
+        "build",
+        "dl",
+        "gnupg-A",
+        "gnupg-B",
+        "gnupg-C",
+        "gnupg-D",
+        "gradle-home",
+        "keys",
+        "keys-A",
+        "keys-B",
+        "keys-C",
+        "keys-D",
+        "logs",
+        "m2",
+        "maven-settings-ec.xml",
+        "maven-settings.xml",
+        "notes",
+        "releases",
+        "resolve",
+        "scripts",
+        "slices",
+        "tmp",
+        "toolchains.xml",
+        "upstream",
+        "worktrees"
+      ],
+      "why": "The R01-R50 campaign's cache laid with its unpacked tools alone: no Maven repository, Gradle cache, worktree, build, log or script of that campaign. Each pin's tree comes from the bare mirror by its commit id, and every dependency through the door, from the S batch's full mirror on this machine first, then Maven Central and the Gradle plugin portal."
+    },
+    "view": {
+      "env": "PR_BASE"
+    },
+    "rounds": 6,
+    "describes": {
+      "platform": "linux-x86_64",
+      "start": "the pins: empty dependency caches, the S cache's mirror first"
+    }
+  },
+  "cases": [
+    {
+      "case": "commons-io-879",
+      "source": "commons-io",
+      "pullRequest": "https://github.com/apache/commons-io/pull/879",
+      "revisions": {
+        "fix": "4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce",
+        "parent": "16bcc65a493123dfc1eeba7b3943a69acf03e47c"
+      },
+      "jdk": "jdk-21",
+      "tools": [
+        "jdk-21",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "commons-io-879 (Commons IO #879): package the jar and run BOMInputStreamTest, at the fix and at the parent",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce CASE_PARENT=16bcc65a493123dfc1eeba7b3943a69acf03e47c bash verification/setups/pr-proof-workflow/case_task.sh commons-io-879 fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce CASE_PARENT=16bcc65a493123dfc1eeba7b3943a69acf03e47c bash verification/setups/pr-proof-workflow/case_task.sh commons-io-879 parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 10
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-fix.json"
+            },
+            {
+              "path": "artifacts-parent.json"
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "20m"
+          },
+          "describes": {
+            "jarProjects": [
+              "commons-io"
+            ],
+            "landedTests": "every *Test(s) class the landing changed under src/test/java: BOMInputStreamTest",
+            "toolchain": {
+              "java": [
+                "21.0.13.0+9-tem"
+              ]
+            },
+            "build": "Maven 3.10.0 on JDK 21, rat, checkstyle, spotbugs, pmd, japicmp, javadoc, jacoco, animal-sniffer, cyclonedx and spdx skipped (examples/338's captured builds skipped the first four and javadoc)"
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce CASE_PARENT=16bcc65a493123dfc1eeba7b3943a69acf03e47c bash verification/setups/pr-proof-workflow/case_task.sh commons-io-879 fix verification/setups/pr-proof-workflow/out/commons-io-879/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 10,
+                    "reports": [
+                      "verification/setups/pr-proof-workflow/out/commons-io-879/landed-tests/reports/fix/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce CASE_PARENT=16bcc65a493123dfc1eeba7b3943a69acf03e47c bash verification/setups/pr-proof-workflow/case_task.sh commons-io-879 parent verification/setups/pr-proof-workflow/out/commons-io-879/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 10,
+                    "reports": [
+                      "verification/setups/pr-proof-workflow/out/commons-io-879/landed-tests/reports/parent/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce CASE_PARENT=16bcc65a493123dfc1eeba7b3943a69acf03e47c bash verification/setups/pr-proof-workflow/case_task.sh commons-io-879 transplant verification/setups/pr-proof-workflow/out/commons-io-879/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/pr-proof-workflow/out/commons-io-879/landed-tests/tests-fix.json",
+              "verification/setups/pr-proof-workflow/out/commons-io-879/landed-tests/tests-parent.json",
+              "verification/setups/pr-proof-workflow/out/commons-io-879/landed-tests/artifacts-fix.json",
+              "verification/setups/pr-proof-workflow/out/commons-io-879/landed-tests/artifacts-parent.json",
+              {
+                "path": "verification/setups/pr-proof-workflow/out/commons-io-879/landed-tests/tests-transplant.json",
+                "required": false
+              }
+            ],
+            "resources": {
+              "cpus": 2,
+              "memory": "4G",
+              "duration": "20m"
+            },
+            "expected": "fix and parent build their jars and run their landed test classes with no network on the prepared inputs, and pass; the fix's changed test files laid over the parent fail (the transplant step exits 0 when they do)"
+          }
+        }
+      ]
+    },
+    {
+      "case": "junit-5839",
+      "source": "junit-framework",
+      "pullRequest": "https://github.com/junit-team/junit-framework/pull/5839",
+      "revisions": {
+        "fix": "7e7183fe2989400b98c8ef06981ab0ae3e62d6d8",
+        "parent": "f8686f1e6482e41bd40548fd08c5340f414b968f"
+      },
+      "jdk": "jdk-25",
+      "tools": [
+        "jdk-17",
+        "jdk-21",
+        "jdk-24",
+        "jdk-25",
+        "gradle-9.6.1"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "junit-5839 (JUnit #5839): build the platform and jupiter jars and run SuiteEngineTests and BeforeAndAfterSuiteTests, at the fix and at the parent",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=7e7183fe2989400b98c8ef06981ab0ae3e62d6d8 CASE_PARENT=f8686f1e6482e41bd40548fd08c5340f414b968f bash verification/setups/pr-proof-workflow/case_task.sh junit-5839 fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=7e7183fe2989400b98c8ef06981ab0ae3e62d6d8 CASE_PARENT=f8686f1e6482e41bd40548fd08c5340f414b968f bash verification/setups/pr-proof-workflow/case_task.sh junit-5839 parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 20
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-fix.json"
+            },
+            {
+              "path": "artifacts-parent.json"
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "8G",
+            "duration": "45m"
+          },
+          "describes": {
+            "jarProjects": [
+              "junit-platform-suite-engine",
+              "junit-platform-suite-api",
+              "junit-platform-launcher",
+              "junit-platform-engine",
+              "junit-platform-commons",
+              "junit-jupiter-api",
+              "junit-jupiter-engine",
+              "junit-jupiter-params"
+            ],
+            "landedTests": "every *Test(s) class the landing changed under src/test/java: platform-tests' SuiteEngineTests and BeforeAndAfterSuiteTests (SuiteEventConditions, a new helper, is laid over the parent only in the transplant)",
+            "toolchain": {
+              "java": [
+                "17.0.21.0+9-tem",
+                "21.0.13.0+9-tem",
+                "24.0.2+12",
+                "25.0.5.0+8-tem"
+              ]
+            },
+            "wrapper": "Gradle 9.6.1, the distribution both pins' wrappers name, run unpacked",
+            "checkout": "a standalone depth-1 clone of the mirror's refs/pins/SIDE-SHA (the build runs git rev-parse HEAD)"
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=7e7183fe2989400b98c8ef06981ab0ae3e62d6d8 CASE_PARENT=f8686f1e6482e41bd40548fd08c5340f414b968f bash verification/setups/pr-proof-workflow/case_task.sh junit-5839 fix verification/setups/pr-proof-workflow/out/junit-5839/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 20,
+                    "reports": [
+                      "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/reports/fix/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=7e7183fe2989400b98c8ef06981ab0ae3e62d6d8 CASE_PARENT=f8686f1e6482e41bd40548fd08c5340f414b968f bash verification/setups/pr-proof-workflow/case_task.sh junit-5839 parent verification/setups/pr-proof-workflow/out/junit-5839/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 20,
+                    "reports": [
+                      "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/reports/parent/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=7e7183fe2989400b98c8ef06981ab0ae3e62d6d8 CASE_PARENT=f8686f1e6482e41bd40548fd08c5340f414b968f bash verification/setups/pr-proof-workflow/case_task.sh junit-5839 transplant verification/setups/pr-proof-workflow/out/junit-5839/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/tests-fix.json",
+              "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/tests-parent.json",
+              "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/artifacts-fix.json",
+              "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/artifacts-parent.json",
+              {
+                "path": "verification/setups/pr-proof-workflow/out/junit-5839/landed-tests/tests-transplant.json",
+                "required": false
+              }
+            ],
+            "resources": {
+              "cpus": 4,
+              "memory": "8G",
+              "duration": "45m"
+            },
+            "expected": "fix and parent build their jars and run their landed test classes with no network on the prepared inputs, and pass; the fix's changed test files laid over the parent fail (the transplant step exits 0 when they do)"
+          }
+        }
+      ]
+    }
+  ]
+}

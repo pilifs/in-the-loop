@@ -1,0 +1,39 @@
+[
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Build configuration: Maven 3.10.0 on JDK 21, package with the landed BOMInputStreamTest selected, rat, checkstyle, spotbugs, pmd, japicmp, javadoc, jacoco, animal-sniffer, cyclonedx and spdx skipped; each tree from git archive of the pin",
+    "why": "It is the configuration examples/338's captured builds (records/build-parent.json, build-fix.json) used for these two pins, with tests now run; the skipped plugins check or report and change no class the proof reads",
+    "case": "commons-io-879",
+    "rely": "may",
+    "at": "2026-11-29T23:18:02+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Build configuration: Gradle 9.6.1 unpacked, on JDK 25 with toolchains 17, 21, 24 and 25 (JDK 24 the earlier setup's checked Temurin 24.0.2+12), no build cache, no retries, no predictive test selection, a standalone depth-1 clone of the mirror's refs/pins/SIDE-SHA",
+    "why": "It is what the R01-R50 setup's job 20261126-172339-setup-build-junit-at-both-pins-of-5839-a ran on these exact pins (59 tests passing at each pin, SuiteEngineTests#dynamicSuite failing with the fix's tests on the parent); the build runs git rev-parse HEAD, so a git archive tree would not configure",
+    "case": "junit-5839",
+    "rely": "may",
+    "at": "2026-11-29T23:18:02+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Dependencies through the door alone, from the S batch's full mirror on this machine, then Maven Central and the Gradle plugin portal; no Maven repository or Gradle cache of an earlier campaign is held",
+    "why": "Each file is then verified against its repository's checksum and the receipt says where it came from; an old cache would serve files nothing checks and hide a missing input. The pool reuses what earlier resolutions fetched",
+    "rely": "may",
+    "at": "2026-11-29T23:18:02+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "The previously unworked PR and the blocker exercise are not set up here",
+    "why": "The brief asks that PR to be chosen, with its reason recorded, before any result is seen, and started from the documented entry on an empty profile: choosing or preparing it here would decide for the domain work and spoil the exercise. The blocker exercise starts from a receipt the project run produces. Their setup is the Proof Workflow's own or a mid-proof setup.py add",
+    "rely": "may-not",
+    "at": "2026-11-29T23:18:02+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "tests-run is the level asked for both tasks, and it is setup evidence only",
+    "why": "It shows each pin builds offline on prepared inputs and its landed tests ran (and, in the consuming job, that the fix's tests fail on the parent). It is not a formal result, a finite JVM observation for a claim, or a replay of the historic receipts of examples 338 and 586; the brief requires those to stay distinguishable",
+    "rely": "may-not",
+    "at": "2026-11-29T23:18:02+00:00"
+  }
+]

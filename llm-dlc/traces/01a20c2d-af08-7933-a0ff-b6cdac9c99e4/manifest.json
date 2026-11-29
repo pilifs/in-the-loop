@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": "Review and implement `~/code/scripts/analysis/beyond-jbmc-java-change-verification-campaign.md`. The last few runs have gone quite well, so be aspirational with how you approach the work to maximize q",
   "client": {
@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-11-29T22:57:22.870Z",
-  "duration_seconds": 492392,
+  "ended": "2026-11-29T23:04:42.797Z",
+  "duration_seconds": 492832,
   "stats": {
-    "turns": 49,
-    "api_calls": 8221,
-    "tool_calls": 20172,
+    "turns": 50,
+    "api_calls": 8237,
+    "tool_calls": 20220,
     "tool_errors": 425,
-    "compactions": 35,
+    "compactions": 36,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 10793723,
-      "output_tokens": 4838584,
-      "cache_read_input_tokens": 2237273856,
+      "input_tokens": 10866708,
+      "output_tokens": 4854299,
+      "cache_read_input_tokens": 2239027456,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 11050,
-    "exec": 7803,
+    "Bash": 11085,
+    "exec": 7816,
     "apply_patch": 1034,
     "wait": 128,
     "sleep": 110,
@@ -1279,24 +1279,38 @@
     {
       "index": 35,
       "started": "2026-11-29T22:38:29.505Z",
-      "ended": "2026-11-29T22:57:22.870Z",
+      "ended": "2026-11-29T23:00:29.523Z",
       "turns": 1,
-      "api_calls": 81,
+      "api_calls": 86,
       "usage": {
-        "input_tokens": 158813,
-        "output_tokens": 40329,
-        "cache_read_input_tokens": 12027904,
+        "input_tokens": 160781,
+        "output_tokens": 45541,
+        "cache_read_input_tokens": 13069056,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 206645
+      "peak_context_tokens": 209884
+    },
+    {
+      "index": 36,
+      "started": "2026-11-29T23:00:29.529Z",
+      "ended": "2026-11-29T23:04:42.797Z",
+      "turns": 1,
+      "api_calls": 11,
+      "usage": {
+        "input_tokens": 71017,
+        "output_tokens": 10503,
+        "cache_read_input_tokens": 712448,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 91480
     }
   ],
   "log": {
-    "sha256": "b222c5c1d0f0ebd31de82aeb016a0eb5fc9b64e48b67942103d5a2f285f449bb",
-    "bytes": 132779210,
-    "lines": 64807,
-    "gzip_bytes": 24080820,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/b222c5c1d0f0ebd31de82aeb016a0eb5fc9b64e48b67942103d5a2f285f449bb.jsonl.gz"
+    "sha256": "58c371d00b5159de63f19333215f58ba035771e3974dad39f35f539b2b3439a3",
+    "bytes": 133549403,
+    "lines": 64956,
+    "gzip_bytes": 24238558,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/58c371d00b5159de63f19333215f58ba035771e3974dad39f35f539b2b3439a3.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4590,72 +4604,72 @@
     },
     {
       "change_id": "krwxtytzwksoyurxwluywmwnuxqlnovx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "5b30a9df589c98b1685c385e4e459ea80356fecb",
+      "immutable": true,
       "summary": "Register ten Spring Boot caller comparisons (verification pending)",
       "body": "Freeze the histories, per-side predictions, independent controls and falsifiers for 49 questions before scoring. Ten public callers use the pinned Gradle builds and the existing offline readiness views. The compatibility checks reuse parent-compiled bytecode. The archive identity and duration representability cases keep their narrower controls distinct from the unmeasured outcomes.\n\nThe 65 affected Python suites passed. The manifest validated all ten jobs. The scorer distinguished an absent measurement, a match and a refutation, and rejected a changed registration, mismatched common caller and missing field. Batch boot-t-public, jobs 20261129-214500-boot-t-public-t01-f8ef7081 through 20261129-214500-boot-t-public-t10-6fe4ef21, builds the twenty pinned deployments and measures the public calls.",
       "log_sha256": "c962696c8cc38a155514997f17103f9666dbf89676c2cb32a08d8fab37bb1166"
     },
     {
       "change_id": "kwlupnxtsktqyvtksorquyqrkommoyqw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fd182f0c0f85e72558c1a01d1eb9c4a6068e74b0",
+      "immutable": true,
       "summary": "Allow list: agent proposed e4a67b9a",
       "body": "agent proposed 1 value(s) with sync.py allow propose; the command committed the proposal itself. A proposal waives nothing until a person approves it.\n\ne4a67b9a  long-token  sho…et (49 chars): The value is a public JUnit method name in OpenTelemetryTracingAutoConfigurationTests at Spring Boot commit 1dab448cc973. The finding ID computed from the method declaration matches exactly.",
       "log_sha256": "c7eb739452ed02f99a9883ad62c3fbe252b396b4c0a16c8648fa0dfdcc279ca6"
     },
     {
       "change_id": "nxyznvwqxozrrwvxoyuoqpyovsqssykr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "161cdfe09b86bebef5ffac7784613fc94ddc600b",
+      "immutable": true,
       "summary": "Capture SBOM exceptions and ended spans (verification pending)",
       "body": "The parent tools runner prints an unknown-command diagnostic and throws while parsing its remaining destination arguments. Retain the full stream, terminal exception, and independent file observation. Use the OpenTelemetry factory’s declared SpanProcessor type for the in-memory exporter. Both changes retain the original predictions.\n\nAll three affected suites passed. javap on the prepared SDK confirmed the factory descriptor. Jobs 20261129-214500-boot-t-public-t04-8732eff1 and 20261129-214500-boot-t-public-t05-af47b5a5 verify the caller source digests and repeat the original parent and merge calls.",
       "log_sha256": "cf6665e0e0eb6e962d6db4a6702bf7f0e9e4d0d55c1ae17577bd286da4a59bc2"
     },
     {
       "change_id": "wvkqynuklpzpnlomqmsspyrsxyovlotq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c4b9dffd53973ac3664a7ebd613c2e90a5fcc118",
+      "immutable": true,
       "summary": "Allow list: agent proposed 99feca37",
       "body": "agent proposed 1 value(s) with sync.py allow propose; the command committed the proposal itself. A proposal waives nothing until a person approves it.\n\n99feca37  long-token  RXJ…o= (332 chars): The value is the public Spring Boot tools CLI help and unknown-command diagnostic, encoded as a byte observation by the T05 caller. Decoding the captured parent output reproduces nine lines of usage and command descriptions. Its finding ID matches the recorded stdout.",
       "log_sha256": "d28fd392b0f61e434f991d889339c58d79769c7c9498cf7b5ce2281d8d1d1a09"
     },
     {
       "change_id": "skpoqksoktsuwozlzropxqpqxqkoowky",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "902c5109f32096d3b9c7fa9cec6d1cb07cc6ad91",
+      "immutable": true,
       "summary": "Read each Boot runtime in its owning project (verification pending)",
       "body": "The Compose project detected a synthetic dependency cycle in the first export, and Gradle refused to resolve the buildpack test classpath from the plugin project. Each project now writes its own ordered runtime and JAR path. The job joins those lists outside Gradle. The buildpack recorder supports a readable preexisting image and a real removal from its in-memory inventory. The JMS caller names its exception imports explicitly.\n\nThe affected test selector passed all 65 suites. The shell passed syntax validation and the three revised manifest rows verified their input digests. Jobs 20261129-214500-boot-t-public-t07-5593c47c, 20261129-214500-boot-t-public-t09-6023fd81 and 20261129-214500-boot-t-public-t10-d13569b8 repeat the registered API calls on the original builds.",
       "log_sha256": "199054453c47ac20c10d7c29899902eaa78bd04ed479c96aadb5cdd420bfac80"
     },
     {
       "change_id": "vvmvsuuyutnroswyrxosttlolzlxntzk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "36264aba9153a74dbbda74b6947ad04e04f53cf4",
+      "immutable": true,
       "summary": "Read the archive entries and test path existence (verification pending)",
       "body": "Strengthen two observations after the first successful comparisons. Read both archive entries before and after distinct-file SBOM output and compare their contents. Require an initially absent temp sentinel and inspect file existence and directory type separately on the unchanged parent subclass binary.\n\nBoth callers parsed on the JDK. A standalone control distinguished a regular file from an absent path and read both entry byte streams. All 16 tests across the recipe, batch fanout and PR qualification suites passed. Jobs 20261129-214500-boot-t-public-t05-e1f4d165 and 20261129-214500-boot-t-public-t06-2bdc5ebd repeat these readbacks at their original revisions.",
       "log_sha256": "6cffaac89b0ea9a32120b01e7022ed352f6180b37a155439d2fb96566be9d06d"
     },
     {
       "change_id": "zzpqkyvlrlvxwxormmksnkworpymmkpr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c998f984f008bb6c6050eeb974a8fd671ff8ab05",
+      "immutable": true,
       "summary": "Record 49 public predictions across ten Spring Boot changes",
       "body": "Register examples 638–647 with their original parent and merge measurements. All forty intent, variation, control and challenge predictions matched, as did seven of the nine remaining-defect predictions. The same-file archive state and the oversized-duration watchdog outcome remain open. The scorecard preserves the stricter SBOM help prediction alongside the actual wording of the brief.\n\nThe ten selected jobs launched 98 fresh JVMs. Repeating the archive and directory cases with stronger file readbacks reproduced every registered field. Verified 17 immutable job definitions, result receipts and output digests: twelve passed and five early harness failures have passing replacements. The separate audit reproduced the lifecycle command arrays and detected a deliberately reversed argument pair. All 30 affected suites, the ten example validations, their schemas and 62 local links passed.",
       "log_sha256": "c1bf801118d1307cfd0d936bc57d76ac7dd054130a52f0cce69b60d4bb9e9add"
     },
     {
       "change_id": "xzmqmovloppyntwtytpzpwkywuwuovnt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6718e86c27e7f06a473263cb469e80d726548fa9",
+      "immutable": true,
       "summary": "Time JMS warnings and connection closes (verification pending)",
       "body": "The prior run timed the return or exception from Connection.start(). Capture the instant and thread of each close, timeout warning, metadata read and health return on a shared monotonic clock. This lets a reader distinguish the 100 ms deadline from the one-second provider delay and locate the second close after an early failure. Keep the six original predictions and the configuration-only scope of the oversized duration.\n\nAll 46 tests across the five affected suites passed. The JDK parsed the revised caller. The manifest selected only T09 and emitted job 20261129-214500-boot-t-public-t09-878376f3 to compare both original deployments offline.",
       "log_sha256": "91d547dc0336f869eb2930421a92444d7d10934ee4545fc0885c0fd68876bf3b"
     },
     {
       "change_id": "nrwsuyrnruuvquluxlnlpunvtozxmnuo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ef3f6b55052785b08db82bdf2ff1d74cf1870f74",
+      "immutable": true,
       "summary": "Verify Spring Boot help bytes and JMS cleanup timing",
       "body": "The JMS comparison passed on both pinned deployments in job 20261129-214500-boot-t-public-t09-878376f3. A delayed start saw the merged watchdog close at 105.43 ms and the exception at 105.60 ms. After an immediate provider failure, health returned at about 3 ms on both sides. The second close came at 5,002.34 ms on the parent and 104.10 ms on the merge. Every original registered field reproduced.\n\nCheck the entire SBOM help output against the two upstream fixtures, the destination bytes against the independent stream, and the clean-cache analyzer command against its recorded flag and image. Verify 16 original source and fixture blobs offline. The parent parser rejects the option before interpreting its value, and the parent JMS factory receives only the connection factory. Keep both unmeasured public histories open. The overall result remains 47 of 49 brief predictions matched on both revisions.\n\nAll 31 affected suites passed, including three new unit regressions. Both updated examples passed archived replay, all ten example schemas and evidence manifests validated, and 63 local links resolved. Collection rechecked 18 original job specifications, receipts and output files, producing the same ledger and measurements. The cost inventory lint passed.",
       "log_sha256": "b222c5c1d0f0ebd31de82aeb016a0eb5fc9b64e48b67942103d5a2f285f449bb"
@@ -5117,6 +5131,12 @@
       "lines": 50087,
       "gzip_bytes": 18430211,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/5833b6c91596e7b85f8e2cd8ab90a1025b7d20b17d3213198ba31d02a9bf742c.jsonl.gz"
+    },
+    "58c371d00b5159de63f19333215f58ba035771e3974dad39f35f539b2b3439a3": {
+      "bytes": 133549403,
+      "lines": 64956,
+      "gzip_bytes": 24238558,
+      "url": null
     },
     "5a07a9eb9174dba20c130f903e6306514a9e808e017d8e050d46b413e7df4775": {
       "bytes": 126543129,
