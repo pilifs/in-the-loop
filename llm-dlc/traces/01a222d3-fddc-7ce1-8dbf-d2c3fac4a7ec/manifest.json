@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": "I'd like you to do some (read-only!) investigation work on my project here so we can better understand a data loss issue that happened. Here's a note from another agent:\n\nThe VF-080 recovery you asked",
   "client": {
@@ -328,14 +328,6 @@
       "log_sha256": "5b3f114b29adb30fa3008968b80cba830510e2f4d2df51a3af54272cca1ba38c"
     },
     {
-      "change_id": "ymzlmsnmsuxtwrsryyrqvpyzmtxslwkx",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Resume the brief queue after VF-088",
-      "body": "At the user's word the queue is released: the VF-088 fix is landed, the user's publication decisions and stamp are recorded, VF-088 is closed without a history rewrite, and develop is checkpointed at 0eb5f996a6af. Entry 34's setup (T01-T10) continues next.",
-      "log_sha256": "5b3f114b29adb30fa3008968b80cba830510e2f4d2df51a3af54272cca1ba38c"
-    },
-    {
       "change_id": "kozlzxpusoxzoplkqvnptyykywyqpxqt",
       "commit_id": null,
       "immutable": false,
@@ -357,6 +349,14 @@
       "immutable": false,
       "summary": "Lock the re-pinned T01-T10 inputs and submit T01's, T08's and T10's new readiness tasks (verification pending)",
       "body": "Pin job 20261129-063000-spring-boot-t01-t10-pin-03df1022 passed, and setup.py lock composed a pinned lock of 31 entries with no problems. It pins Gradle 9.4.0 (T01) and 7.6.1 (T08), the versions their wrappers name, by the publisher's checksums at services.gradle.org, whose redirect the fetch-judgment rule now follows. setup.py tasks wrote three new readiness operations: T01 3d5c8752, T08 f869b164 and T10 2346e8f9 (T10's corrected task). The other seven kept their keys. Their jobs are 20261129-063000-spring-boot-t01-t10-t01-landed-tests-9f4618ae, -t08-landed-tests-de6122f7 and -t10-landed-tests-5758089b, in batch spring-boot-t01-t10.\n\nJ11 replaces J2 with the final Gradle route: every case is built with its wrapper's own Gradle, 9.4.0 and 7.6.1 from services.gradle.org, and the others from unpacked copies this machine holds. J12 replaces J6, which said no distribution came from there. J7 and J8 (T01 on 9.4.1, T08 on 7.6) stay until T01 and T08 are ready on their exact versions. T02 and T07 resolved under the new rule (receipts f8edd867 and 3cc3ec92 ready, with no unlisted source, and redirects from plugins.gradle.org to Central and from repo.spring.io to its S3 store). The setup record, written into the setup page, now has 7 of 10 tasks ready.",
+      "log_sha256": "5b3f114b29adb30fa3008968b80cba830510e2f4d2df51a3af54272cca1ba38c"
+    },
+    {
+      "change_id": "ymzlmsnmsuxtwrsryyrqvpyzmtxslwkx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Resume the brief queue after VF-088",
+      "body": "At the user's word the queue is released: the VF-088 fix is landed, the user's publication decisions and stamp are recorded, VF-088 is closed without a history rewrite, and develop is checkpointed at 0eb5f996a6af. Entry 34's setup (T01-T10) continues next.",
       "log_sha256": "5b3f114b29adb30fa3008968b80cba830510e2f4d2df51a3af54272cca1ba38c"
     },
     {

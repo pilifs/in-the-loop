@@ -19961,14 +19961,6 @@
       "log_sha256": "04aaf8eca3ca390ca4f5db8eee731d345620bf948fffd6b46c8f6f5b1f5b1bde"
     },
     {
-      "change_id": "ymzlmsnmsuxtwrsryyrqvpyzmtxslwkx",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Resume the brief queue after VF-088",
-      "body": "At the user's word the queue is released: the VF-088 fix is landed, the user's publication decisions and stamp are recorded, VF-088 is closed without a history rewrite, and develop is checkpointed at 0eb5f996a6af. Entry 34's setup (T01-T10) continues next.",
-      "log_sha256": "04b2f5bc7e4bbdc86df8cec4d59d290cfbede338c02a136a7f222a7ed5c13b5b"
-    },
-    {
       "change_id": "kozlzxpusoxzoplkqvnptyykywyqpxqt",
       "commit_id": null,
       "immutable": false,
@@ -19993,6 +19985,14 @@
       "log_sha256": "b6a6c05538a3c8d90301eb2f03c51952b8ba5da5145cbd0eba57e0e8a4bfa52a"
     },
     {
+      "change_id": "ymzlmsnmsuxtwrsryyrqvpyzmtxslwkx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Resume the brief queue after VF-088",
+      "body": "At the user's word the queue is released: the VF-088 fix is landed, the user's publication decisions and stamp are recorded, VF-088 is closed without a history rewrite, and develop is checkpointed at 0eb5f996a6af. Entry 34's setup (T01-T10) continues next.",
+      "log_sha256": "04b2f5bc7e4bbdc86df8cec4d59d290cfbede338c02a136a7f222a7ed5c13b5b"
+    },
+    {
       "change_id": "lnzlmwzkmoxyvklxtxxqvuvqzwpzxrwq",
       "commit_id": null,
       "immutable": false,
@@ -20006,6 +20006,14 @@
       "immutable": false,
       "summary": "Allow list: Filip Stankovic approved 8d9c7310",
       "body": "Filip Stankovic approved 1 value(s) at their terminal with sync.py allow; the command committed the decision itself.\n\n8d9c7310  long-token  202…s- (53 chars): The 53-character match is the prefix of this setup's job ids, 20261129-063000-spring-boot-t01-t10-tNN-landed-tests- (date, time, batch name, case and task), quoted in this session's summary; no secret",
+      "log_sha256": "fde7efdf4151fb24ba2e909af0682d52af9b02e15aa82a6634a4c2a11ec7afb7"
+    },
+    {
+      "change_id": "kzpomnynoyxuznltpotksspmpruwrkws",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the two workflows in queued briefs 35 and 36: the Proof Workflow (project) and the Brief Workflow (product)",
+      "body": "The user, 2026-11-29: the two ways work enters in-the-loop are called the Proof Workflow, referred to as project, and the Brief Workflow, referred to as product. The Proof Workflow takes a Java PR URL or a list of them, and always runs generate brief first. The Brief Workflow takes a supplied brief as written, whose goals may be wider than any PR. Brief 35 (in-the-loop-project-pr-proof-workflow) gains a naming block after its header, which also says that the brief itself is a Brief Workflow run building the Proof Workflow. Its comparison table is renamed and gains a 'First step' row (generate brief, always, against the supplied brief with no generation), and five phrases change from project PR or product brief to the two names. Brief 36 (in-the-loop-proof-assembly-line) says that it is a Brief Workflow run and that the assembly line applies to Proof Workflow items, with Brief Workflow runs staying serial. Its admission row names the generate brief step, and two phrases are renamed. The analysis-folder originals were edited identically. Text only: no test reads these files.",
       "log_sha256": "fde7efdf4151fb24ba2e909af0682d52af9b02e15aa82a6634a4c2a11ec7afb7"
     }
   ],
