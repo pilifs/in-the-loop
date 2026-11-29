@@ -1,0 +1,299 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261129-231953-resolve-bc9d931e70f7-junit-5839-junit-58",
+  "title": "Resolve readiness bc9d931e70f7: junit-5839 (JUnit #5839): build the platform and jupiter jars and run SuiteEngineTests and BeforeAndAfterSuiteTests, at the fix and at the parent",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 2.6s, peak 471.7 MiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/11/29/20261129-231953-resolve-bc9d931e70f7-junit-5839-junit-58.json",
+    "sha256": "7cdc0f45c0b8f0d6b7a94a37112df004824b26169695b6dc44a9f35306ba69c5",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261129-231953-resolve-bc9d931e70f7-junit-5839-junit-58",
+      "title": "Resolve readiness bc9d931e70f7: junit-5839 (JUnit #5839): build the platform and jupiter jars and run SuiteEngineTests and BeforeAndAfterSuiteTests, at the fix and at the parent",
+      "description": "Makes the operation in verification/readiness/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9"
+        ],
+        "paths": [
+          "verification/readiness/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "junit-5839",
+      "submitted": {
+        "at": "2026-11-29T23:19:53+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the in-the-loop-project-pr-proof-workflow-setup run",
+        "phase": "watcher"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "8G",
+        "duration": "45m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json --receipt verification/readiness/receipts/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "315d2dd520c3538ce9b8832df44c6ded6b00f1bb",
+  "startedAt": "2026-11-29T23:21:34+00:00",
+  "finishedAt": "2026-11-29T23:21:47+00:00",
+  "wallSeconds": 13.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2243679,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 12884901888,
+    "timeoutSeconds": 10800.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 8589934592,
+    "durationSeconds": 2700.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 494641152,
+    "wallSeconds": 2.6,
+    "cpuSeconds": 1.8,
+    "memoryOfEstimate": 0.06,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json --receipt verification/readiness/receipts/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 10800.0,
+      "cancelled": false,
+      "wallSeconds": 2.626,
+      "cpuSeconds": 1.847,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 494641152,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 373,
+        "sha256": "fac2c118d0dadfb0f728ebdd526c5307eace8ea64a0961a058383c913746b9b9",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness bc9d931e70f7: failed after a fetch run and 1 round(s), 0 file(s) fetched; withheld at the consumer stage (undiagnosed): step fix exited 127 offline and named nothing it lacks: --- fix bash: verification/setups/pr-proof-workflow/case_task.sh: No such file or directory --- parent bash: verif"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json",
+      "change": "added",
+      "bytes": 15092,
+      "sha256": "d312b9c533d1a1137bef08243560c62363dbea89ff331a73eb6fca509df22b17",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-11-29T23:22:20+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/readiness/receipts/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "de5df88a7506ba76a13a2cd9a56935fdb70b95b620e7df87ae6f8a00f540635b"
+  },
+  "attempt": {
+    "id": "20261129-231953-resolve-bc9d931e70f7-junit-5839-junit-58.001.cc02a5",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-231953-resolve-bc9d931e70f7-junit-5839-junit-58/001-cc02a5",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 9.9,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261129-231953-resolve-bc9d931e70f7-junit-5839-junit-58.001.cc02a5"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 101.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 13.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 9.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 2.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 2.6
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15",
+        "verdict": "withheld",
+        "stage": "consumer",
+        "outcome": "undiagnosed",
+        "why": "step fix exited 127 offline and named nothing it lacks: --- fix bash: verification/setups/pr-proof-workflow/case_task.sh: No such file or directory --- parent bash: verification/setups/pr-proof-workflow/case_task.sh: No such file or directory",
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 0,
+          "bytes": 0,
+          "seconds": 0,
+          "reused": 0,
+          "reusedBytes": 0,
+          "outside": {
+            "files": 0,
+            "bytes": 0
+          },
+          "doorAsked": {
+            "questions": 0,
+            "outside": 0
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": []
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261129T232147Z-112736fb7ca5fba2",
+      "outputs": "20261129T232147Z-1355737c4b43e374",
+      "diff": "20261129T232147Z-156177bad0a727fd",
+      "workdir": "20261129T232207Z-5610726bd663a1a2"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-231953-resolve-bc9d931e70f7-junit-5839-junit-58/001-cc02a5/work"
+}

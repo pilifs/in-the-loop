@@ -1,0 +1,390 @@
+{
+  "schema": "itl-readiness-receipt/v1",
+  "key": "e5c8629b9dd36a9f522dd98f8ac174c7742901bbe59d2d77a7d185ee3a2fe991",
+  "operation": {
+    "base": {
+      "path": "~/.cache/in-the-loop/merged-pr-links-r01-r50",
+      "without": [
+        "artifacts",
+        "build",
+        "dl",
+        "gnupg-A",
+        "gnupg-B",
+        "gnupg-C",
+        "gnupg-D",
+        "gradle-home",
+        "keys",
+        "keys-A",
+        "keys-B",
+        "keys-C",
+        "keys-D",
+        "logs",
+        "m2",
+        "maven-settings-ec.xml",
+        "maven-settings.xml",
+        "notes",
+        "releases",
+        "resolve",
+        "scripts",
+        "slices",
+        "tmp",
+        "toolchains.xml",
+        "upstream",
+        "worktrees"
+      ],
+      "why": "The R01-R50 campaign's cache laid with its unpacked tools alone: no Maven repository, Gradle cache, worktree, build, log or script of that campaign. Each pin's tree comes from the bare mirror by its commit id, and every dependency through the door, from the S batch's full mirror on this machine first, then Maven Central and the Gradle plugin portal."
+    },
+    "view": {
+      "env": "PR_BASE"
+    },
+    "rounds": 6,
+    "door": {
+      "tools": [
+        "maven"
+      ]
+    },
+    "schema": "itl-readiness-operation/v1",
+    "title": "commons-io-879 (Commons IO #879): package the jar and run BOMInputStreamTest, at the fix and at the parent",
+    "consumer": "commons-io-879",
+    "describes": {
+      "batch": "pr-proof-workflow",
+      "case": "commons-io-879",
+      "project": "https://github.com/apache/commons-io.git",
+      "pullRequest": "https://github.com/apache/commons-io/pull/879",
+      "revisions": {
+        "fix": "4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce",
+        "parent": "16bcc65a493123dfc1eeba7b3943a69acf03e47c"
+      },
+      "task": "landed-tests",
+      "jdk": "jdk-21",
+      "platform": "linux-x86_64",
+      "start": "the pins: empty dependency caches, the S cache's mirror first",
+      "jarProjects": [
+        "commons-io"
+      ],
+      "landedTests": "every *Test(s) class the landing changed under src/test/java: BOMInputStreamTest",
+      "toolchain": {
+        "java": [
+          "21.0.13.0+9-tem"
+        ]
+      },
+      "build": "Maven 3.10.0 on JDK 21, rat, checkstyle, spotbugs, pmd, japicmp, javadoc, jacoco, animal-sniffer, cyclonedx and spdx skipped (examples/338's captured builds skipped the first four and javadoc)"
+    },
+    "level": "tests-run",
+    "repositories": [
+      "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+      "https://repo.maven.apache.org/maven2/",
+      "https://plugins.gradle.org/m2/"
+    ],
+    "reads": [
+      "~/.cache/in-the-loop/git-mirrors/commons-io.git",
+      {
+        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+      },
+      {
+        "path": "~/.sdkman/candidates/maven/3.10.0",
+        "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+      }
+    ],
+    "lock": {
+      "file": "verification/setups/pr-proof-workflow/input-lock.json",
+      "entries": [
+        "revision:commons-io@16bcc65a493123dfc1eeba7b3943a69acf03e47c",
+        "revision:commons-io@4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce",
+        "tool:jdk-21",
+        "tool:maven-3.10.0"
+      ]
+    },
+    "task": {
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce CASE_PARENT=16bcc65a493123dfc1eeba7b3943a69acf03e47c bash verification/setups/pr-proof-workflow/case_task.sh commons-io-879 fix \"$ITL_READINESS_OUT\""
+        },
+        {
+          "name": "parent",
+          "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce CASE_PARENT=16bcc65a493123dfc1eeba7b3943a69acf03e47c bash verification/setups/pr-proof-workflow/case_task.sh commons-io-879 parent \"$ITL_READINESS_OUT\""
+        }
+      ],
+      "timeout": 3600,
+      "tests": {
+        "reports": [
+          "reports/**/TEST-*.xml"
+        ],
+        "min": 10
+      },
+      "independent": true
+    },
+    "outputs": [
+      {
+        "path": "tests-fix.json"
+      },
+      {
+        "path": "tests-parent.json"
+      },
+      {
+        "path": "artifacts-fix.json"
+      },
+      {
+        "path": "artifacts-parent.json"
+      }
+    ],
+    "resources": {
+      "cpus": 2,
+      "memory": "4G",
+      "duration": "20m"
+    }
+  },
+  "level": "tests-run",
+  "state": "failed",
+  "stage": "consumer",
+  "outcome": "undiagnosed",
+  "why": "step fix exited 127 offline and named nothing it lacks: --- fix bash: verification/setups/pr-proof-workflow/case_task.sh: No such file or directory --- parent bash: verification/setups/pr-proof-workflow/case_task.sh: No such file or directory",
+  "bundle": null,
+  "offline": {
+    "network": {
+      "mode": "none",
+      "enforced": true,
+      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+      "probe": {
+        "interfaces": [
+          "lo"
+        ],
+        "connect": "OSError: Network is unreachable",
+        "lookup": "gaierror: Temporary failure in name resolution",
+        "processes": 2,
+        "sockets": []
+      },
+      "alone": {
+        "home": "empty, of this run",
+        "tmp": "empty, of this run",
+        "reads": [
+          "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50",
+          "/home/filip/.cache/in-the-loop/readiness/staging/e5c8629b9dd36a9f-4f4a034a",
+          "/home/filip/.cache/in-the-loop/git-mirrors/commons-io.git",
+          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "/home/filip/.sdkman/candidates/maven/3.10.0"
+        ],
+        "workTree": "the task's own, as each round leaves it for the next"
+      },
+      "door": {
+        "state": "closed",
+        "address": "http://127.0.0.1:18480/",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "door": "closed",
+          "connect": "OSError: Network is unreachable"
+        },
+        "enforced": true
+      }
+    },
+    "steps": [
+      {
+        "name": "fix",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce CASE_PARENT=16bcc65a493123dfc1eeba7b3943a69acf03e47c bash verification/setups/pr-proof-workflow/case_task.sh commons-io-879 fix \"$ITL_READINESS_OUT\"",
+        "exitCode": 127,
+        "seconds": 0.1
+      },
+      {
+        "name": "parent",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce CASE_PARENT=16bcc65a493123dfc1eeba7b3943a69acf03e47c bash verification/setups/pr-proof-workflow/case_task.sh commons-io-879 parent \"$ITL_READINESS_OUT\"",
+        "exitCode": 127,
+        "seconds": 0.1
+      }
+    ],
+    "round": 1,
+    "log": "/home/filip/.cache/in-the-loop/readiness/work/e5c8629b9dd36a9f-7b9f938d/consumer-1.log"
+  },
+  "rounds": [
+    {
+      "n": 1,
+      "fetched": [],
+      "missing": [],
+      "result": "failed",
+      "offlineSeconds": 0.3,
+      "door": {
+        "paths": 0,
+        "held": 0,
+        "staged": 0,
+        "notFound": 0
+      }
+    }
+  ],
+  "fetch": {
+    "files": 0,
+    "bytes": 0,
+    "seconds": 0,
+    "reused": 0,
+    "reusedBytes": 0,
+    "outside": {
+      "files": 0,
+      "bytes": 0
+    },
+    "doorAsked": {
+      "questions": 0,
+      "outside": 0
+    },
+    "unlistedMode": "warn",
+    "unlisted": [],
+    "redirects": []
+  },
+  "base": {
+    "path": "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50",
+    "without": [
+      "artifacts",
+      "build",
+      "dl",
+      "gnupg-A",
+      "gnupg-B",
+      "gnupg-C",
+      "gnupg-D",
+      "gradle-home",
+      "keys",
+      "keys-A",
+      "keys-B",
+      "keys-C",
+      "keys-D",
+      "logs",
+      "m2",
+      "maven-settings-ec.xml",
+      "maven-settings.xml",
+      "notes",
+      "releases",
+      "resolve",
+      "scripts",
+      "slices",
+      "tmp",
+      "toolchains.xml",
+      "upstream",
+      "worktrees"
+    ],
+    "reconstructed": true,
+    "why": "The R01-R50 campaign's cache laid with its unpacked tools alone: no Maven repository, Gradle cache, worktree, build, log or script of that campaign. Each pin's tree comes from the bare mirror by its commit id, and every dependency through the door, from the S batch's full mirror on this machine first, then Maven Central and the Gradle plugin portal."
+  },
+  "reads": [
+    {
+      "path": "~/.cache/in-the-loop/git-mirrors/commons-io.git",
+      "verified": false
+    },
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "verified": true,
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "files": 454,
+      "bytes": 361757417
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "verified": true,
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+      "files": 113,
+      "bytes": 11784219
+    }
+  ],
+  "resolvedBy": {
+    "job": "20261129-231953-resolve-e5c8629b9dd3-commons-io-879-comm",
+    "host": "claude-vm"
+  },
+  "startedAt": "2026-11-29T23:21:44+00:00",
+  "at": "2026-11-29T23:21:45+00:00",
+  "attempts": [],
+  "lock": {
+    "file": "verification/setups/pr-proof-workflow/input-lock.json",
+    "entries": [
+      "revision:commons-io@16bcc65a493123dfc1eeba7b3943a69acf03e47c",
+      "revision:commons-io@4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce",
+      "tool:jdk-21",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "fetchRun": {
+    "exitedZero": false,
+    "seconds": 0.5,
+    "slot": {
+      "slot": 1,
+      "of": 10,
+      "waitedSeconds": 0.0
+    },
+    "steps": [
+      {
+        "name": "fix",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce CASE_PARENT=16bcc65a493123dfc1eeba7b3943a69acf03e47c bash verification/setups/pr-proof-workflow/case_task.sh commons-io-879 fix \"$ITL_READINESS_OUT\"",
+        "exitCode": 127,
+        "seconds": 0.2
+      },
+      {
+        "name": "parent",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce CASE_PARENT=16bcc65a493123dfc1eeba7b3943a69acf03e47c bash verification/setups/pr-proof-workflow/case_task.sh commons-io-879 parent \"$ITL_READINESS_OUT\"",
+        "exitCode": 127,
+        "seconds": 0.2
+      }
+    ],
+    "network": {
+      "mode": "none",
+      "enforced": true,
+      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+      "probe": {
+        "interfaces": [
+          "lo"
+        ],
+        "connect": "OSError: Network is unreachable",
+        "lookup": "gaierror: Temporary failure in name resolution",
+        "processes": 2,
+        "sockets": []
+      },
+      "alone": {
+        "home": "empty, of this run",
+        "tmp": "empty, of this run",
+        "reads": [
+          "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50",
+          "/home/filip/.cache/in-the-loop/readiness/staging/e5c8629b9dd36a9f-4f4a034a",
+          "/home/filip/.cache/in-the-loop/git-mirrors/commons-io.git",
+          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "/home/filip/.sdkman/candidates/maven/3.10.0"
+        ],
+        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away"
+      },
+      "door": {
+        "state": "open",
+        "address": "http://127.0.0.1:18480/",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "door": "open",
+          "connect": "OSError: Network is unreachable"
+        },
+        "enforced": true
+      }
+    },
+    "log": "/home/filip/.cache/in-the-loop/readiness/work/e5c8629b9dd36a9f-7b9f938d/consumer-fetch.log",
+    "door": {
+      "requests": 0,
+      "paths": 0,
+      "served": {
+        "held": 0,
+        "staged": 0,
+        "upstream": 0,
+        "unverified": 0
+      },
+      "unverifiable": [],
+      "refused": [],
+      "notFound": 0
+    },
+    "upstream": {
+      "asked": 0,
+      "fetched": 0,
+      "reused": 0,
+      "absent": 0,
+      "outside": []
+    },
+    "fetched": []
+  },
+  "starts": {
+    "fetchRun": 1,
+    "offline": 1
+  }
+}
