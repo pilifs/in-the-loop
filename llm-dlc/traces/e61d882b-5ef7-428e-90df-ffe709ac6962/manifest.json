@@ -12,37 +12,37 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-11-29T15:08:53.715Z",
-  "duration_seconds": 1045870,
+  "ended": "2026-11-29T15:19:19.995Z",
+  "duration_seconds": 1046497,
   "stats": {
-    "turns": 395,
-    "api_calls": 3938,
-    "tool_calls": 3452,
+    "turns": 396,
+    "api_calls": 3946,
+    "tool_calls": 3460,
     "tool_errors": 31,
     "compactions": 13,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 108827,
-      "output_tokens": 2477138,
-      "cache_read_input_tokens": 1355561356,
-      "cache_creation_input_tokens": 8290551
+      "input_tokens": 108849,
+      "output_tokens": 2480017,
+      "cache_read_input_tokens": 1357239045,
+      "cache_creation_input_tokens": 8296355
     }
   },
   "tools": {
-    "Bash": 3066,
+    "Bash": 3069,
     "SendMessage": 134,
     "Edit": 83,
     "Read": 59,
     "Write": 44,
-    "ToolSearch": 21,
+    "ToolSearch": 23,
     "AskUserQuestion": 9,
     "ListAgents": 9,
     "Agent": 7,
-    "CronCreate": 5,
+    "CronCreate": 6,
+    "CronDelete": 4,
     "Monitor": 4,
-    "CronDelete": 3,
     "TaskStop": 3,
-    "CronList": 1,
+    "CronList": 2,
     "PushNotification": 1,
     "Skill": 1,
     "WebFetch": 1,
@@ -302,24 +302,24 @@
     {
       "index": 13,
       "started": "2026-11-29T14:53:46.770Z",
-      "ended": "2026-11-29T15:08:53.715Z",
-      "turns": 4,
-      "api_calls": 28,
+      "ended": "2026-11-29T15:19:19.995Z",
+      "turns": 5,
+      "api_calls": 36,
       "usage": {
-        "input_tokens": 68,
-        "output_tokens": 19602,
-        "cache_read_input_tokens": 5216730,
-        "cache_creation_input_tokens": 178729
+        "input_tokens": 90,
+        "output_tokens": 22481,
+        "cache_read_input_tokens": 6894419,
+        "cache_creation_input_tokens": 184533
       },
-      "peak_context_tokens": 207125
+      "peak_context_tokens": 212929
     }
   ],
   "log": {
-    "sha256": "51d4a66abac61c61462df0697fb4b970cd91fe2760f9a4675afbadb32dc68018",
-    "bytes": 67036912,
-    "lines": 32576,
-    "gzip_bytes": 11237952,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/51d4a66abac61c61462df0697fb4b970cd91fe2760f9a4675afbadb32dc68018.jsonl.gz"
+    "sha256": "1aa17f788548cdd09756753de6cb248d08190b6be0d37ebdf0991d8f3b984950",
+    "bytes": 67128109,
+    "lines": 32640,
+    "gzip_bytes": 11250124,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/1aa17f788548cdd09756753de6cb248d08190b6be0d37ebdf0991d8f3b984950.jsonl.gz"
   },
   "subagents": [
     {
@@ -17362,6 +17362,14 @@
       "log_sha256": "3da22c73eb045ae0916ed5303694e16b0ad34e6e54ba980df2c3d2c7423c9165"
     },
     {
+      "change_id": "onmyuwpnrzzsurwzuwwzrowrqrtpykzm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the T01-T10 setup's inputs and submit its ten landed-tests readiness tasks (verification pending)",
+      "body": "The third pin job (20261129-063000-spring-boot-t01-t10-pin-6dc1cecb) passed, and setup.py lock composed the input lock from it: pinned, 30 entries, no problems. One revision's signature verifies (bf1b0f6e, T01's fix), one is not checked because its key is not among the batch's keys (5d49889b, T08's fix), and the other 18 are pinned by their ids alone. The four Gradle distributions (9.4.1, 9.6.1, 9.7.0, 7.6) are pinned by their publishers' checksums as trees held on this machine.\n\nsetup.py tasks wrote one readiness operation for each case (landed-tests at level tests-run, behind a Gradle door), and the manifest's ten jobs are submitted as batch spring-boot-t01-t10: 20261129-063000-spring-boot-t01-t10-t01-landed-tests-ae27d9e7 through -t10-landed-tests. The setup record was written into the setup page with setup.py record --into; it says nothing is ready yet, since no receipt has come back.",
+      "log_sha256": "51d4a66abac61c61462df0697fb4b970cd91fe2760f9a4675afbadb32dc68018"
+    },
+    {
       "change_id": "mumuxwwsllrosruktvynwvmrvsmromlq",
       "commit_id": null,
       "immutable": false,
@@ -17402,20 +17410,20 @@
       "log_sha256": "51d4a66abac61c61462df0697fb4b970cd91fe2760f9a4675afbadb32dc68018"
     },
     {
-      "change_id": "onmyuwpnrzzsurwzuwwzrowrqrtpykzm",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Lock the T01-T10 setup's inputs and submit its ten landed-tests readiness tasks (verification pending)",
-      "body": "The third pin job (20261129-063000-spring-boot-t01-t10-pin-6dc1cecb) passed, and setup.py lock composed the input lock from it: pinned, 30 entries, no problems. One revision's signature verifies (bf1b0f6e, T01's fix), one is not checked because its key is not among the batch's keys (5d49889b, T08's fix), and the other 18 are pinned by their ids alone. The four Gradle distributions (9.4.1, 9.6.1, 9.7.0, 7.6) are pinned by their publishers' checksums as trees held on this machine.\n\nsetup.py tasks wrote one readiness operation for each case (landed-tests at level tests-run, behind a Gradle door), and the manifest's ten jobs are submitted as batch spring-boot-t01-t10: 20261129-063000-spring-boot-t01-t10-t01-landed-tests-ae27d9e7 through -t10-landed-tests. The setup record was written into the setup page with setup.py record --into; it says nothing is ready yet, since no receipt has come back.",
-      "log_sha256": "51d4a66abac61c61462df0697fb4b970cd91fe2760f9a4675afbadb32dc68018"
-    },
-    {
       "change_id": "rwklvuwuuzkvrwxlwpsptqrmntxqqqkt",
       "commit_id": null,
       "immutable": false,
       "summary": "Merge the single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup into the line",
       "body": "The single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup (session 3c31f380-f285-48c4-857c-a3512aac5263) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "51d4a66abac61c61462df0697fb4b970cd91fe2760f9a4675afbadb32dc68018"
+    },
+    {
+      "change_id": "ytnvlztsuryrstmvmyzzzxyxqknvltwl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261129-151152-resolve-3cc3ec92999c-t07-spring-boot-501: passed: 1 passed step(s) in 7m32s, peak 6.0 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the spring-boot-merged-pr-links-t01-t10-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "1aa17f788548cdd09756753de6cb248d08190b6be0d37ebdf0991d8f3b984950"
     }
   ],
   "logs": {
@@ -17646,6 +17654,12 @@
       "lines": 18545,
       "gzip_bytes": 7159981,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/1a0faa1d7f4e12f7019f830e1cfe8e3028498e6ab621af577a104b6390119cfb.jsonl.gz"
+    },
+    "1aa17f788548cdd09756753de6cb248d08190b6be0d37ebdf0991d8f3b984950": {
+      "bytes": 67128109,
+      "lines": 32640,
+      "gzip_bytes": 11250124,
+      "url": null
     },
     "1b67d5664bdff400dab92044d1d3ff2479b1a922ff05994838a5c799e5e830c5": {
       "bytes": 65372371,
