@@ -19,9 +19,10 @@
 # TestKit or a container). Test source sets that need Docker or the network (dockerTest, intTest) are not run.
 #
 # The base ($T_BASE, the operation's view) is the S batch's cache laid with its scripts and its unpacked Gradle
-# distributions alone. The Gradle a pin's wrapper names is taken from the base's tools/ where it is held there, and
-# otherwise from the pinned distribution the view holds at downloads/gradle-VERSION-bin.zip, unpacked in the step's
-# scratch. Behind a door (ITL_READINESS_DOOR) Gradle is given the view's init script and is not told --offline.
+# distributions alone. The Gradle is CASE_GRADLE where the step gives it (a pinned unpacked distribution, which may
+# be a near release of the wrapper's own, as the setup record says); otherwise the one a pin's wrapper names, taken
+# from the base's tools/ where it is held there, or from the pinned distribution the view holds at
+# downloads/gradle-VERSION-bin.zip, unpacked in the step's scratch. Behind a door (ITL_READINESS_DOOR) Gradle is given the view's init script and is not told --offline.
 set -uo pipefail
 c=$1 step=$2 out=$3
 base="${T_BASE:?the readiness view of the base of the case}"
@@ -69,7 +70,14 @@ done < <(printf '%s\n' "$landed" | grep -E '^.+/src/test/(java|kotlin)/.+Tests?\
 jars=""; test "$step" = transplant || for m in $JM; do jars="$jars :$m:jar"; done
 v=$(sed -n 's#^distributionUrl=.*gradle-\(.*\)-bin.zip#\1#p' "$tree/gradle/wrapper/gradle-wrapper.properties")
 test -n "$v" || { echo "no Gradle wrapper version at $revision"; exit 2; }
-if test -x "$base/tools/gradle-$v/bin/gradle"; then gradle="$base/tools/gradle-$v/bin/gradle"
+if test -n "${CASE_GRADLE:-}"; then
+  # A pinned unpacked distribution the request names for the case (a tool `tree`, among the operation's reads), used
+  # where the wrapper's own version is held nowhere on this machine and cannot be pinned from an allowed source.
+  test -x "$CASE_GRADLE/bin/gradle" || { echo "CASE_GRADLE $CASE_GRADLE has no bin/gradle"; exit 2; }
+  gradle="$CASE_GRADLE/bin/gradle"; used=$(basename "$CASE_GRADLE"); used=${used#gradle-}
+  test "$used" = "$v" || echo "Gradle $used is used in place of the $v the wrapper at $revision names (the setup's judgment, recorded)"
+  v=$used
+elif test -x "$base/tools/gradle-$v/bin/gradle"; then gradle="$base/tools/gradle-$v/bin/gradle"
 elif test -f "$base/downloads/gradle-$v-bin.zip"; then
   dist="${ITL_READINESS_SCRATCH:-$work}/gradle-dist-$v"
   test -x "$dist/gradle-$v/bin/gradle" || { rm -rf "$dist" && mkdir -p "$dist" && unzip -q "$base/downloads/gradle-$v-bin.zip" -d "$dist"; } || { echo "unzip of gradle $v failed"; exit 2; }

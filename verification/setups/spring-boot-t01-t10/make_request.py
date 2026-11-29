@@ -1,4 +1,4 @@
-# make_request.py [GRADLE-BY-CASE-JSON [GRADLE-TOOLS-JSON]] : writes request.json beside it (run from the repository root). The request is the record; this only keeps its ten rows alike.
+# make_request.py [GRADLE-BY-CASE-JSON [GRADLE-TOOLS-JSON [GRADLE-TREE-BY-CASE-JSON]]] : writes request.json beside it (run from the repository root). The request is the record; this only keeps its ten rows alike.
 import json, sys
 F = "verification/setups/spring-boot-t01-t10"
 CACHE = "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50"
@@ -19,9 +19,12 @@ CASES = [  # case, PR, parent, fix, jar projects, landed tests the brief cites
 gradle = json.loads(sys.argv[1]) if len(sys.argv) > 1 else {}   # case -> [gradle tool ids], once the pins are in the mirror
 tools = [{"id": f"jdk-{n.split('.')[0]}", "kind": "jdk", "path": f"~/.sdkman/candidates/java/{n}"} for n in JAVA]
 tools += json.loads(sys.argv[2]) if len(sys.argv) > 2 else []
+trees = json.loads(sys.argv[3]) if len(sys.argv) > 3 else {}   # case -> the pinned unpacked Gradle its steps are given (CASE_GRADLE), a ~/ path
 rows = []
 for case, pr, parent, fix, jars, cited in CASES:
     given = f'CASE_MIRROR="$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git" CASE_FIX={fix} CASE_PARENT={parent} '
+    if case in trees:
+        given += f'CASE_GRADLE="$HOME/{trees[case][2:]}" '
     out = f"{F}/out/{case}/landed-tests"
     step = lambda s, where, **more: {"name": s, "run": f"{given}bash {F}/case_task.sh {case} {s} {where}", **more}
     rows.append({
@@ -36,7 +39,7 @@ for case, pr, parent, fix, jars, cited in CASES:
             "outputs": [{"path": "tests-fix.json"}, {"path": "tests-parent.json"}],
             "resources": {"cpus": 4, "memory": "8G", "duration": "45m"},
             "describes": {"jarProjects": jars, "landedTests": f"every *Test(s) class the merge changed under a project's src/test/, *IntegrationTests left out; the brief cites {cited}",
-                          "toolchain": {"java": JAVA}, "wrapper": "the Gradle each pin's wrapper names"},
+                          "toolchain": {"java": JAVA}, "wrapper": f"the pinned distribution at {trees[case]} (CASE_GRADLE), which may be a near release of the one the wrapper names: see the setup record" if case in trees else "the Gradle each pin's wrapper names"},
             "consumer": {"stopOnFailure": False,
                          "steps": [step("fix", out, phase="test", promises={"tests": {"min": 1, "reports": [f"{out}/reports/fix/**/*.xml"]}}),
                                    step("parent", out, phase="test"), step("transplant", out, phase="test")],

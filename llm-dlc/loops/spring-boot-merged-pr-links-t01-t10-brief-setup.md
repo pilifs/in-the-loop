@@ -56,19 +56,27 @@ by `make_request.py` beside it so that the rows stay alike):
   `https://github.com/spring-projects/` on 2026-11-29 at 14:19, and the pin was resubmitted, unchanged, as
   `20261129-142200-pin-the-inputs-of-the-setup-spring-boot`. That job passed in 51 s: all 20 commits are in the
   mirror, and the lock it gave was pinned (26 entries, no problems).
-- **Gradle, as each pin's wrapper names it.** Read from the mirror once the commits were there; the two sides of
-  every pair agree, and no wrapper pins its distribution:
+- **Gradle: what each pin's wrapper names, or the nearest release this machine holds.** Read from the mirror once
+  the commits were there; the two sides of every pair agree, and no wrapper pins its distribution. A first plan
+  took 9.4.0, 9.4.1 and 7.6.1 from services.gradle.org, and its pin (`20261129-063000-spring-boot-t01-t10-pin-f0f26338`)
+  was blocked on exactly those three: asking for each publisher's `.sha256` came back `unauthorized-source`, the
+  redirect guard refusing the host services.gradle.org sends on to (the zip, asked at the same address when a task
+  is resolved, would meet the same refusal). So every Gradle is now an unpacked distribution this machine already
+  holds, pinned by the publisher's checksum kept beside it and read by the task as a tree, and two cases are built
+  with a near release of their wrapper's (judgments recorded, `rely: may-not` on the wrapper's own version):
 
-  | Gradle | Cases | How a task gets it |
-  |---|---|---|
-  | 9.4.0 | T01 | `wrapperOf` the fix, laid in the view at `downloads/gradle-9.4.0-bin.zip` |
-  | 9.4.1 | T03, T07 | `wrapperOf` the fix, at `downloads/gradle-9.4.1-bin.zip` |
-  | 9.6.1 | T02, T06, T09, T10 | the S cache's unpacked tree, by the publisher checksum it kept |
-  | 9.7.0 | T04, T05 | the S cache's unpacked tree, by the publisher checksum it kept |
-  | 7.6.1 | T08 | `wrapperOf` the fix, at `downloads/gradle-7.6.1-bin.zip`, launched on JDK 17 |
+  | Gradle used | Wrapper names | Cases | Held at (`~/.cache/in-the-loop/…`) |
+  |---|---|---|---|
+  | 9.4.1 | 9.4.0 | T01 | `spring-pr-links-p01-p30/tools/gradle-9.4.1` (its checksum agrees with the Q batch's) |
+  | 9.4.1 | 9.4.1 | T03, T07 | the same |
+  | 9.6.1 | 9.6.1 | T02, T06, T09, T10 | `spring-boot-pr-links-s01-s50/tools/gradle-9.6.1` |
+  | 9.7.0 | 9.7.0 | T04, T05 | `spring-boot-pr-links-s01-s50/tools/gradle-9.7.0` |
+  | 7.6 | 7.6.1 | T08, on JDK 17 | `merged-pr-links-r01-r50/tools/gradle-7.6`, compared with the held zip |
 
-  Adding them changed what is pinned, so the request was pinned again
-  (`20261129-063000-spring-boot-t01-t10-pin-f0f26338`); its lock, and then the ten task jobs, follow.
+  `case_task.sh` takes the tree a step is given (`CASE_GRADLE`) and prints any substitution in its log. The exact
+  9.4.0 and 7.6.1 would need the host Gradle's downloads redirect to, allowed by the user; nothing waits on it.
+  The request was pinned again (`20261129-063000-spring-boot-t01-t10-pin-6dc1cecb`); its lock, and then the ten task
+  jobs, follow.
 
 ## Setup record
 

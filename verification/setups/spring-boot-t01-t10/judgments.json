@@ -33,5 +33,28 @@
     "why": "Every claim in the brief is a public-API observation on the built jars of one or two modules, run in an in-memory JVM fixture; a receipt showing those modules built and their landed tests ran offline on the prepared inputs is what a domain agent needs to compile and run its own drivers on both pins. No claim needs a packaged application, a server, Docker or a network.",
     "rely": "may",
     "at": "2026-11-29T14:29:37+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Replaces the second judgment's download route: no Gradle distribution is taken from services.gradle.org. Every case's Gradle is an unpacked distribution this machine already holds, pinned by the publisher's checksum kept beside it and read by the task as a tree: 9.6.1 and 9.7.0 from the S batch's cache (as before), 9.4.1 from the P batch's cache (~/.cache/in-the-loop/spring-pr-links-p01-p30), 7.6 from the R batch's cache, where the held zip is also compared with the tree.",
+    "why": "The pin job 20261129-063000-spring-boot-t01-t10-pin-f0f26338 was blocked on gradle-9.4.0, gradle-9.4.1 and gradle-7.6.1: asking services.gradle.org for each .sha256 came back unauthorized-source, which is the redirect guard refusing the host services.gradle.org sends on to; the zip itself, fetched at resolution from the same address, would meet the same guard. Distributions held here need no permission. The P batch's 9.4.1 checksum agrees with the Q batch's, and the three kept 7.6 checksums agree with each other and with the held zip.",
+    "rely": "may",
+    "at": "2026-11-29T14:40:21+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "T01's fix and parent are built with Gradle 9.4.1, a patch release after the 9.4.0 their wrappers name (case_task.sh prints the substitution in each step's log).",
+    "why": "Gradle 9.4.0 is held nowhere on this machine and cannot be pinned from an allowed source (its publisher's checksum redirects to a host not allowed); 9.4.1 is the next patch release in the same line, held unpacked with its publisher checksum, and both sides of the case run on the same one. A domain agent may not say the case was built with the wrapper's own Gradle; what the landed tests show at fix and parent is unaffected by that unless a test reads the Gradle version.",
+    "case": "T01",
+    "rely": "may-not",
+    "at": "2026-11-29T14:40:21+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "T08's fix and parent (Spring Boot 3.1, 2023) are built with Gradle 7.6, the release before the 7.6.1 their wrappers name, launched on JDK 17.",
+    "why": "Gradle 7.6.1 is held nowhere on this machine and cannot be pinned from an allowed source; 7.6 is held both as the publisher's zip and unpacked, with three kept publisher checksums that agree with the zip. 7.6.1 is a patch release of 7.6. If the build needs something 7.6.1 fixed, the task's job will fail and say so, and the exact version then needs a source the user allows. A domain agent may not say the case was built with the wrapper's own Gradle.",
+    "case": "T08",
+    "rely": "may-not",
+    "at": "2026-11-29T14:40:22+00:00"
   }
 ]
