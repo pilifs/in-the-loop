@@ -178,14 +178,15 @@ def changes(old, new):
         before, after = old.winners.get(owner), new.winners.get(owner)
         old_defs = [(i, d.entry, d.sha) for i, d in old.physical.get(owner, ())]
         new_defs = [(i, d.entry, d.sha) for i, d in new.physical.get(owner, ())]
-        if old_defs == new_defs:
+        # The same multi-release JAR can select different bytes on two JDKs.
+        if old_defs == new_defs and (before[1].sha if before else None) == (after[1].sha if after else None):
             continue
         old_methods = fingerprints(before[1]) if before else {}
         new_methods = fingerprints(after[1]) if after else {}
         differences = []
         for name, desc in sorted(old_methods.keys() | new_methods.keys()):
             a, b = old_methods.get((name, desc)), new_methods.get((name, desc))
-            if a == b:
+            if a and b and a[0] == b[0]:
                 continue
             member = selector(owner, name, desc)
             targets.add(member)

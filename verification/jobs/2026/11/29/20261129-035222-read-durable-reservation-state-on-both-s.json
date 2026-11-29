@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261129-035222-read-durable-reservation-state-on-both-s",
+  "title": "Read durable reservation state on both Spring MySQL deployments",
+  "description": "Replay the original Spring JDBC ID reservations on a fresh digest-pinned MySQL sidecar. Compare original public failures, subsequent allocations and durable rows from another physical connection on each revision against the registered histories.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:replay"
+    ]
+  },
+  "expected": "Six stored histories agree with independent durable row observations, including 98 after rollback and 100 after commit with failed restoration.",
+  "submitted": {
+    "at": "2026-11-29T03:52:22+00:00",
+    "session": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+    "run": "single-preservation-and-unexamined-bytecode"
+  },
+  "requires": [
+    "docker",
+    "javac",
+    "java"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "1G",
+    "duration": "40s",
+    "timeout": "3m"
+  },
+  "steps": [
+    {
+      "name": "Recompile the identical original caller and repeat all six database histories",
+      "run": "python3 examples/tools/validate_example.py --replay 457",
+      "cwd": "."
+    }
+  ]
+}

@@ -11,7 +11,7 @@ import sys
 import tempfile
 import time
 
-from targets import change_evidence, change_inventory, entry_binding, entry_discovery, runtime_jar, runtime_jdk, upgrade_replay
+from targets import change_evidence, change_inventory, entry_binding, entry_discovery, preservation_review, runtime_jar, runtime_jdk, upgrade_replay
 from targets.change_inventory import digest
 
 HERE = Path(__file__).resolve().parent
@@ -241,6 +241,8 @@ def compare(args, *, original_binary=True, archive_index=None):
         node["observerProvenance"] = ({"kind": "generated", "bundle": basis["generatedObserver"],
                                       "classes": record["compiled"], "assertedSides": spec["assertedSides"]}
                                      if "generatedObserver" in spec else {"kind": "authored"})
+        if row.get("intentSource"):
+            node["intentSource"] = row["intentSource"]
         node["traceInput"] = list(getattr(args, "changed_selector", []))
         node["entryBindings"] = {s: digest(bindings[s][spec["entry"]]) for s in graphs}
         plan["claims"].append(node)
@@ -367,6 +369,12 @@ def compare(args, *, original_binary=True, archive_index=None):
                 node.update(status="open", firstOpenDependency="deployment changed before plan publication")
         plan["counts"] = {cohort: dict(Counter(n["status"] for n in plan["claims"] if n["cohort"] == cohort))
                           for cohort in ("registered", "additional", "control")}
+    plan["preservation"] = preservation_review.project(plan, args.output.parent)
+    if previous is not None:
+        prior = previous.get("preservation") or preservation_review.project(previous, args.previous.parent)
+        before = {r["id"] for r in prior["bytecode"]["methods"] if not r["checks"]}
+        plan["delta"]["newlyCheckedMethods"] = [r["id"] for r in plan["preservation"]["bytecode"]["methods"]
+                                                if r["checks"] and r["id"] in before]
     return plan
 
 
@@ -467,6 +475,10 @@ def saved_bindings(report, receipt_root=None):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
+    review = sub.add_parser("review", help="show preservation, adverse observations and unexamined changed methods")
+    review.add_argument("report", type=Path)
+    review.add_argument("--format", choices=("md", "json"), default="md")
+    review.add_argument("--output", type=Path)
     saved = sub.add_parser("bindings", help="read and check saved entry records offline")
     saved.add_argument("report", type=Path)
     saved.add_argument("--output", type=Path)
@@ -502,6 +514,15 @@ def main(argv=None):
     if getattr(args, "probe_limit", 0) < 0:
         parser.error("--probe-limit must be nonnegative")
     try:
+        if args.command == "review":
+            result = preservation_review.project(json.loads(args.report.read_bytes()), args.report.parent)
+            body = json.dumps(result, indent=2) if args.format == "json" else preservation_review.render(result)
+            if args.output:
+                args.output.parent.mkdir(parents=True, exist_ok=True)
+                args.output.write_text(body + "\n")
+            else:
+                print(body)
+            return 0
         if args.command == "helper-table":
             from targets import observer_generation
             change_evidence.write_json(args.output, observer_generation.helper_table(args.report, args.bundle, args.jdk))
@@ -518,7 +539,10 @@ def main(argv=None):
                 print(json.dumps(account, indent=2))
             return 0
         plan = example_plan(args.number) if args.command == "example" else compare(args)
+        if "preservation" not in plan:
+            plan["preservation"] = preservation_review.project(plan, args.output.parent)
         change_evidence.write_json(args.output, plan)
+        args.output.with_suffix(".preservation.md").write_text(preservation_review.render(plan["preservation"]) + "\n")
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
         parser.exit(1, f"change plan: {error}\n")
     print(f"{len(plan['claims'])} claims in {args.output}")

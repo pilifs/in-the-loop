@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261129-035222-replay-retrofit-wire-preservation-on-the",
+  "title": "Replay Retrofit Wire preservation on the original JVM deployments",
+  "description": "On pinned Retrofit and Wire artifacts, execute both registered phone values in each public conversion direction from cold and resumed plans. Compare every observed value and escaping exception to an independently recomputed clean run and the original oracle. Check the order of both Okio providers as an attribution control.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:replay",
+      "jvmcontract:observations"
+    ]
+  },
+  "expected": "Two stable response reads, two independently reproduced request failures, and successful writes with the newer Okio provider first.",
+  "submitted": {
+    "at": "2026-11-29T03:52:22+00:00",
+    "session": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+    "run": "single-preservation-and-unexamined-bytecode"
+  },
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 3.0,
+    "memory": "2G",
+    "duration": "5m",
+    "timeout": "18m"
+  },
+  "steps": [
+    {
+      "name": "Compare every cold, warm and provider-order outcome",
+      "run": "python3 lib/benchmark/change-verification/wire_matrix.py --output verification/preservation/wire/summary.json",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/preservation/wire"
+  ]
+}
