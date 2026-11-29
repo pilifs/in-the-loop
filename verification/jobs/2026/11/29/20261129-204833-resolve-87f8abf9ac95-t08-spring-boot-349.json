@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261129-204833-resolve-87f8abf9ac95-t08-spring-boot-349",
+  "title": "Resolve readiness 87f8abf9ac95: T08 (spring-boot #34958): build spring-boot-project:spring-boot-actuator-autoconfigure and run the landed test classes, at the fix and at the parent",
+  "description": "Makes the operation in verification/readiness/87f8abf9ac957fba5aceb122a8542fae9f1ba2bc522cc1bed6dc68c35b7725c0.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261129-063000-spring-boot-t01-t10-t08-landed-tests-c18c60c8.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "87f8abf9ac957fba5aceb122a8542fae9f1ba2bc522cc1bed6dc68c35b7725c0"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261129-063000-spring-boot-t01-t10-t08-landed-tests-c18c60c8"
+    ],
+    "paths": [
+      "verification/readiness/87f8abf9ac957fba5aceb122a8542fae9f1ba2bc522cc1bed6dc68c35b7725c0.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "T08",
+  "submitted": {
+    "at": "2026-11-29T20:48:33+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "phase": "watcher"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "45m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/87f8abf9ac957fba5aceb122a8542fae9f1ba2bc522cc1bed6dc68c35b7725c0.json --receipt verification/readiness/receipts/87f8abf9ac957fba5aceb122a8542fae9f1ba2bc522cc1bed6dc68c35b7725c0.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/87f8abf9ac957fba5aceb122a8542fae9f1ba2bc522cc1bed6dc68c35b7725c0.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
