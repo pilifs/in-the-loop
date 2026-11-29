@@ -11,7 +11,7 @@ request of this run left the machine, and nothing of the run is submitted until 
 | Step | State | What is in the repository |
 |---|---|---|
 | 1. The two requests and the forecast | **approved** by the watcher, 2026-11-29 01:25 UTC (below) | Case 1's two operations, case 2's setup request and its manifest (not submitted), the forecast as data ([`forecast.json`](../../verification/merged-pr-links/s01-s50/door-online/forecast.json)), the checker that holds a receipt to it ([`check.py`](../../verification/merged-pr-links/s01-s50/door-online/check.py)), and this page. One change to the product, so that case 2 is held to the brief's own stop rule (see *What changed before the run*) |
-| 2. Case 1: S48's closure from Maven Central | **submitted**: its consumer waits for its resolution, which the keeper admits | consumer job `20261129-011510-read-s48-s-upstream-maven-plugin-wars-on`; the operation's record `verification/readiness/48822672963f….json` |
+| 2. Case 1: S48's closure from Maven Central | **submitted; its first resolution failed before any request** (below, *The first admission*); the cause is fixed on this line, and the resolution waits for the watcher's `resolve 48822672963f --again` | consumer job `20261129-011510-read-s48-s-upstream-maven-plugin-wars-on`; the operation's record `verification/readiness/48822672963f….json`; resolution job `20261129-011558-resolve-48822672963f-build-and-read-the` (failed in 0.2 s) |
 | 3. Case 2: S16's released inputs from M4 | not started | |
 | 4. The setup-as-a-tool page, VF-076, and what the forecast did not say | not started | |
 
@@ -101,6 +101,39 @@ The checker was tried before the run on gate 2's own receipt and bundle, with th
 Central's: it gives 523 requests, 282 questions, 240 files from Central with the copy's SHA-1 each, 42 absent, and
 no stop. With a host the forecast does not name, 1,125 requests, a refusal and a warnings line put in, it names
 each of the four and exits 1.
+
+### The first admission (2026-11-29 01:16 UTC): no request left the machine
+
+The watcher's keeper admitted the resolution a minute after the consumer was committed (job
+`20261129-011558-resolve-48822672963f-build-and-read-the`, commit `611d6b61` on the default line). The job failed
+in 0.2 s, in its first line: `FileNotFoundError: … verification/readiness/48822672963f….json`. It never reached
+the fetcher. The machine's fetch queue (`~/.cache/in-the-loop/fetch-queue.lock`) was last written on 2026-11-28 at
+18:39, for loopback, and the runner's readiness store still does not exist. No stop rule applies, since nothing
+was asked.
+
+**Why.** The consumer and its operation are committed on this run's line, and the keeper works in the default
+checkout. `pipeline.py resolve` saw that and, as designed, read the operation at the asking job's commit and wrote
+it into the default checkout, "so that the commit which admits the resolution job carries what it resolves". But
+the keeper's admission commit was `sync.py commit --only verification/jobs`: the job file alone. The operation
+stayed in the working copy until the next collection committed it (`6eb83c31`). A resolution job runs on the tree
+of its own commit, so it ran with no operation. The tests did not see this. The pipeline's test of an operation
+from another line commits everything, and the keeper's stand-in pipeline wrote no operation. This is the first
+request ever submitted from a run's own workspace and resolved by the machine's keeper: the gates of the
+setup-as-a-tool run each had a runner of their own.
+
+**The fix, on this line.** `resolve --json` names each written row's operation file (`operation`). The keeper's
+admission commits it with the job (`queue_keeping.admit`), and the printed form says to commit both.
+`test_a_readiness_request_nothing_answers_is_admitted_once_by_a_commit_and_then_run` now has its stand-in write the
+operation as the pipeline does, and requires the admission commit to hold both files. The test of an operation from
+another line requires `resolve` to name it. The fix reaches the keeper when this line lands. This key does not need
+it: its operation is now committed on the default line (`6eb83c31`), so a resolution admitted again runs on a tree
+that has it.
+
+**What is the watcher's.** The request is now `failed`, which the keeper does not admit again by itself. Its cause
+was the admission, not the request, the door or a repository. The brief's "don't retry beyond what the fetcher
+does" is about requests to a repository, and none was made. So the next step is the watcher's, from the default
+checkout: `python3 jobs/pipeline.py resolve 48822672963f --again`, then a commit of the job it writes. The forecast
+stands as approved: nothing about the request changed.
 
 ### Case 1, a second time under another key
 

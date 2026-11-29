@@ -335,8 +335,11 @@ class DelayedSetup(unittest.TestCase):
         self.assertIsNone(pipeline.grant_source(machine.with_name(pipeline.GRANTS), self.url, "again", pipeline.now()))
         listed = json.loads(self.repo.pipeline("sources", "--json", env=env).stdout)
         self.assertEqual(([(a["url"], a["granted"]["reason"]) for a in listed["allowed"]], listed["asked"]), ([(self.url, "the made-up repository")], []))
-        resolver = json.loads(self.repo.pipeline("resolve", "--json", env=env).stdout)["written"][0]["job"]
+        row = json.loads(self.repo.pipeline("resolve", "--json", env=env).stdout)["written"][0]
+        resolver = row["job"]
         self.assertEqual(readiness.key(json.loads(request.read_text())), key)     # read at the asking job's commit, and written here
+        # and named, so that the commit which admits the job carries it (queue_keeping.admit): the job runs on that tree.
+        self.assertEqual(row["operation"], f"verification/readiness/{key}.json")
         self.repo.commit("admit the resolution, now that its source is allowed")
         out = self.repo.pipeline("run", "--rev", "HEAD", env=env).stdout
         self.assertIn(f"{resolver}: passed", out)

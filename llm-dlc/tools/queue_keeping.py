@@ -167,7 +167,11 @@ def admit(run: Run, status: dict) -> dict | None:
                             "read why; the job that asks stays waiting until this is put right"} \
                 if said["skipped"] else None
         jobs = [row["job"] for row in said["written"]]
-        c = subprocess.run([sys.executable, str(root / "llm-dlc" / "tools" / "sync.py"), "commit", "--only", "verification/jobs",
+        # The operations go in the same commit as their jobs: `resolve` writes one here when the job that asks was
+        # committed on another line, and a resolution job runs on the tree of its own commit. With the jobs alone (until
+        # 2026-11-29) the first resolution of a request from a run's workspace ran with no operation, and failed at once.
+        operations = sorted({row["operation"] for row in said["written"] if row.get("operation")})
+        c = subprocess.run([sys.executable, str(root / "llm-dlc" / "tools" / "sync.py"), "commit", "--only", "verification/jobs", *operations,
                             "-m", f"Queue the resolution of {len(jobs)} readiness request(s) (verification pending)",
                             "-m", "Jobs: " + ", ".join(jobs) + ". Each makes ready, once, what the jobs that wait for it asked for: " +
                                   "; ".join(f"{row['key'][:12]} for {', '.join(row['wantedBy'])}" for row in said["written"]) +

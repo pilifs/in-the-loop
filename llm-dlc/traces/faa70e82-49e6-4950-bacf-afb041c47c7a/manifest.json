@@ -12,27 +12,29 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-29T00:47:26.009Z",
-  "ended": "2026-11-29T01:15:22.504Z",
-  "duration_seconds": 1676,
+  "ended": "2026-11-29T01:40:59.204Z",
+  "duration_seconds": 3213,
   "stats": {
     "turns": 5,
-    "api_calls": 107,
-    "tool_calls": 110,
-    "tool_errors": 0,
+    "api_calls": 145,
+    "tool_calls": 150,
+    "tool_errors": 1,
     "compactions": 1,
     "peak_context_tokens": 269835,
     "usage": {
-      "input_tokens": 214,
-      "output_tokens": 92930,
-      "cache_read_input_tokens": 16344200,
-      "cache_creation_input_tokens": 314973
+      "input_tokens": 292,
+      "output_tokens": 109463,
+      "cache_read_input_tokens": 19869871,
+      "cache_creation_input_tokens": 363659
     }
   },
   "tools": {
-    "Bash": 98,
+    "Bash": 135,
     "Edit": 6,
     "Read": 3,
-    "Write": 3
+    "Write": 3,
+    "ToolSearch": 2,
+    "TaskStop": 1
   },
   "files_touched": [
     "jobs/README.md",
@@ -61,24 +63,24 @@
     {
       "index": 1,
       "started": "2026-11-29T01:14:16.559Z",
-      "ended": "2026-11-29T01:15:22.504Z",
+      "ended": "2026-11-29T01:40:59.204Z",
       "turns": 4,
-      "api_calls": 11,
+      "api_calls": 49,
       "usage": {
-        "input_tokens": 22,
-        "output_tokens": 4331,
-        "cache_read_input_tokens": 615044,
-        "cache_creation_input_tokens": 56861
+        "input_tokens": 100,
+        "output_tokens": 20864,
+        "cache_read_input_tokens": 4140715,
+        "cache_creation_input_tokens": 105547
       },
-      "peak_context_tokens": 70514
+      "peak_context_tokens": 119200
     }
   ],
   "log": {
-    "sha256": "ef789ca31cc897df7677317230d73e62786e1657a281d456203fd6ad9b455aa2",
-    "bytes": 2924814,
-    "lines": 989,
-    "gzip_bytes": 532720,
-    "path": "llm-dlc/traces/faa70e82-49e6-4950-bacf-afb041c47c7a/logs/ef789ca31cc897df7677317230d73e62786e1657a281d456203fd6ad9b455aa2.jsonl.gz"
+    "sha256": "09821673f4165b71b3d0106abd901d930890d1589b7b2b27608bbafba4ac820d",
+    "bytes": 3608527,
+    "lines": 1320,
+    "gzip_bytes": 639455,
+    "path": "llm-dlc/traces/faa70e82-49e6-4950-bacf-afb041c47c7a/logs/09821673f4165b71b3d0106abd901d930890d1589b7b2b27608bbafba4ac820d.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -105,9 +107,23 @@
       "summary": "Submit case 1 of the door-online run: S48's Maven plugin closure, resolved through the door from this machine's mirror and then Maven Central (verification pending)",
       "body": "The watcher approved the forecast under the user's delegation (the results page, 2026-11-29 01:25 UTC). This submits case 1's consumer, job 20261129-011510-read-s48-s-upstream-maven-plugin-wars-on. It waits with --needs-readiness on verification/merged-pr-links/s01-s50/door-online/s48-central.json (key 48822672963f...). The keeper admits the operation's resolution on the machine's own runner, and that runner authorises only the sources in fetch_allow. The forecast is 523 requests to repo.maven.apache.org: 240 files and the pinned Maven distribution, and 42 paths Central does not have. The consumer reads the four WARs on the bundle with no network and compares its readbacks with the committed ones. check.py case1 holds the receipt to the forecast and to the brief's stop rules. Case 1 again and case 2 are submitted only once check.py names no stop.",
       "log_sha256": "ef789ca31cc897df7677317230d73e62786e1657a281d456203fd6ad9b455aa2"
+    },
+    {
+      "change_id": "svzqkoyxvkqzyvtozwmtkursrpmrokqn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Commit a readiness request's operation with the resolution job that admits it, so that the job finds what it resolves",
+      "body": "The first real resolution of the door-online run (job 20261129-011558-resolve-48822672963f-build-and-read-the) failed in 0.2 s with FileNotFoundError on its own operation, before it reached the fetcher. No request left the machine: the fetch queue was last written on 2026-11-28, for loopback. The consumer and its operation are committed on the run's line. pipeline.py resolve, run by the watcher's keeper in the default checkout, wrote the operation there from the asking job's commit, as designed. But the keeper's admission commit took only verification/jobs, so the resolution job ran on a tree with no operation. Now resolve --json names each row's operation file, queue_keeping.admit commits it with the job, and the printed form says to commit both.",
+      "log_sha256": "09821673f4165b71b3d0106abd901d930890d1589b7b2b27608bbafba4ac820d"
     }
   ],
   "logs": {
+    "09821673f4165b71b3d0106abd901d930890d1589b7b2b27608bbafba4ac820d": {
+      "bytes": 3608527,
+      "lines": 1320,
+      "gzip_bytes": 639455,
+      "url": null
+    },
     "43f82810b6bd3f9ac7537cb0da681308769aa5d3ad58f6c5aed7790d1d5ef053": {
       "bytes": 2175535,
       "lines": 790,
