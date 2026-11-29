@@ -1,0 +1,307 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261129-042341-run-exceptional-and-aliased-frame-counte",
+  "title": "Run exceptional and aliased frame countermodels for preservation",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1m13s, peak 2.9 GiB (estimated 2m00s, 2.0 GiB); signals: cargo:tests×1",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/11/29/20261129-042341-run-exceptional-and-aliased-frame-counte.json",
+    "sha256": "a7a9bd541d222b6d1df9b8a5502e848834e7cfb907cb87d95e9deb08ed62d708",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261129-042341-run-exceptional-and-aliased-frame-counte",
+      "title": "Run exceptional and aliased frame countermodels for preservation",
+      "description": "Exercise the repository frame tests on their original JVM controls and the verifier for differently named locations, aliasing, and writes before an exceptional exit. Preserve the outcome for each individual test.",
+      "purpose": "test",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove"
+        ]
+      },
+      "expected": "All three frame tests run, exposing incorrect write sets while allowing the declared protected fields on both exits.",
+      "submitted": {
+        "at": "2026-11-29T04:23:41+00:00",
+        "session": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+        "run": "single-preservation-and-unexamined-bytecode"
+      },
+      "requires": [
+        "cargo",
+        "java",
+        "javac",
+        "jbmc"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "2G",
+        "duration": "2m",
+        "timeout": "8m"
+      },
+      "steps": [
+        {
+          "name": "Run all three frame countermodel tests",
+          "run": "cargo test --manifest-path lib/Cargo.toml --test frame_countermodels -- --include-ignored",
+          "cwd": ".",
+          "promises": {
+            "tests": {
+              "min": 3
+            }
+          }
+        }
+      ]
+    }
+  },
+  "sourceCommit": "6d9c82f8d7177e57585a89b578e417788fc364d0",
+  "startedAt": "2026-11-29T04:29:14+00:00",
+  "finishedAt": "2026-11-29T04:30:42+00:00",
+  "wallSeconds": 88.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 4151731,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 480.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 120.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 3157848064,
+    "wallSeconds": 73.8,
+    "cpuSeconds": 121.7,
+    "memoryOfEstimate": 1.47,
+    "durationOfEstimate": 0.62
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Run all three frame countermodel tests",
+      "run": "cargo test --manifest-path lib/Cargo.toml --test frame_countermodels -- --include-ignored",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 480.0,
+      "cancelled": false,
+      "wallSeconds": 73.802,
+      "cpuSeconds": 121.733,
+      "cpuThrottledSeconds": 22.284,
+      "peakMemoryBytes": 3157848064,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-all-three-frame-countermod.log",
+        "lines": 67,
+        "bytes": 2385,
+        "sha256": "124523f411d98f4c4e764643b9ab72503ce8ca3ec8d2b4275a0066286218df32",
+        "truncated": false
+      },
+      "signalCounts": {
+        "cargo:tests": 1
+      },
+      "signals": [
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 66,
+          "text": "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.71s",
+          "groups": [
+            "ok",
+            "3",
+            "0"
+          ]
+        }
+      ],
+      "tail": [
+        "   Compiling anstream v1.0.0",
+        "   Compiling num-integer v0.1.47",
+        "   Compiling cadical v0.1.16",
+        "   Compiling stacker v0.1.25",
+        "   Compiling aho-corasick v1.1.5",
+        "   Compiling simd-adler32 v0.3.10",
+        "   Compiling heck v0.5.0",
+        "   Compiling adler2 v2.0.1",
+        "   Compiling regex-syntax v0.8.11",
+        "   Compiling strsim v0.11.1",
+        "   Compiling clap_lex v1.1.1",
+        "   Compiling serde_json v1.0.154",
+        "   Compiling serde v1.0.229",
+        "   Compiling linux-raw-sys v0.12.1",
+        "   Compiling bitflags v2.13.2",
+        "   Compiling regex-automata v0.4.18",
+        "   Compiling clap_builder v4.6.7",
+        "   Compiling miniz_oxide v0.9.1",
+        "   Compiling clap_derive v4.6.7",
+        "   Compiling num-bigint v0.4.8",
+        "   Compiling serde_derive v1.0.229",
+        "   Compiling once_cell v1.21.4",
+        "   Compiling itoa v1.0.18",
+        "   Compiling fastrand v2.5.0",
+        "   Compiling tempfile v3.27.0",
+        "   Compiling flate2 v1.1.10",
+        "   Compiling num-rational v0.4.2",
+        "   Compiling clap v4.6.7",
+        "   Compiling regex v1.13.1",
+        "   Compiling jvmcontract v0.1.0 (/home/filip/code/in-the-loop/verification/.state/attempts/20261129-042341-run-exceptional-and-aliased-frame-counte/001-1c9500/work/lib)",
+        "    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 12s",
+        "     Running tests/frame_countermodels.rs (lib/target/debug/deps/frame_countermodels-fb7f15dad8b8cea7)",
+        "",
+        "running 3 tests",
+        "test a_write_set_that_names_what_a_jvm_sees_written_is_proved ... ok",
+        "test each_protected_field_a_frame_misses_is_written_on_a_jvm ... ok",
+        "test a_write_set_is_not_proved_where_a_jvm_sees_a_field_it_does_not_name_written ... ok",
+        "",
+        "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.71s",
+        ""
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      },
+      "evidence": [
+        {
+          "source": "log: cargo test",
+          "runs": 1,
+          "suites": [],
+          "executed": 3,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 3
+          },
+          "unmet": []
+        }
+      ]
+    }
+  ],
+  "outputs": [],
+  "collected": {
+    "at": "2026-11-29T04:30:54+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "9371a724da782f0e07608862d2f9ced086fd25da110d8bef7f39a84d00dd47d9"
+  },
+  "attempt": {
+    "id": "20261129-042341-run-exceptional-and-aliased-frame-counte.001.1c9500",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-042341-run-exceptional-and-aliased-frame-counte/001-1c9500",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 14.6,
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 333.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 88.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 14.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 73.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 121.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 73.8
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261129T043042Z-620724c0b7807b06"
+    }
+  }
+}
