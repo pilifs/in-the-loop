@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-11-29T05:58:41.089Z",
-  "duration_seconds": 1168274,
+  "ended": "2026-11-29T06:04:40.880Z",
+  "duration_seconds": 1168634,
   "stats": {
-    "turns": 2018,
-    "api_calls": 8474,
-    "tool_calls": 7386,
-    "tool_errors": 77,
+    "turns": 2019,
+    "api_calls": 8483,
+    "tool_calls": 7395,
+    "tool_errors": 78,
     "compactions": 19,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 21144,
-      "output_tokens": 3349053,
-      "cache_read_input_tokens": 2696785117,
-      "cache_creation_input_tokens": 10995144
+      "input_tokens": 21164,
+      "output_tokens": 3352968,
+      "cache_read_input_tokens": 2701679360,
+      "cache_creation_input_tokens": 11003580
     }
   },
   "tools": {
-    "Bash": 7078,
+    "Bash": 7087,
     "SendMessage": 143,
     "Edit": 44,
     "ToolSearch": 28,
@@ -354,24 +354,24 @@
     {
       "index": 19,
       "started": "2026-11-27T20:35:39.144Z",
-      "ended": "2026-11-29T05:58:41.089Z",
-      "turns": 147,
-      "api_calls": 668,
+      "ended": "2026-11-29T06:04:40.880Z",
+      "turns": 148,
+      "api_calls": 677,
       "usage": {
-        "input_tokens": 1670,
-        "output_tokens": 195990,
-        "cache_read_input_tokens": 202771104,
-        "cache_creation_input_tokens": 806010
+        "input_tokens": 1690,
+        "output_tokens": 199905,
+        "cache_read_input_tokens": 207665347,
+        "cache_creation_input_tokens": 814446
       },
-      "peak_context_tokens": 539842
+      "peak_context_tokens": 548276
     }
   ],
   "log": {
-    "sha256": "c7772bb5237b418a33f5d28462821a786485fa6a3cdd603ffaad7fd40c904bc8",
-    "bytes": 125998099,
-    "lines": 74675,
-    "gzip_bytes": 19262697,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/c7772bb5237b418a33f5d28462821a786485fa6a3cdd603ffaad7fd40c904bc8.jsonl.gz"
+    "sha256": "c257ee7dcab69e2d2f58ee771a13d905ac85934af6131b37973154bf3bc9a5f4",
+    "bytes": 126214220,
+    "lines": 74762,
+    "gzip_bytes": 19304118,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/c257ee7dcab69e2d2f58ee771a13d905ac85934af6131b37973154bf3bc9a5f4.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -19446,6 +19446,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
       "log_sha256": "c7772bb5237b418a33f5d28462821a786485fa6a3cdd603ffaad7fd40c904bc8"
+    },
+    {
+      "change_id": "xoxnuyuwqntvvklvsqmyzvtrnwkqtqww",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Allow list: agent proposed d60b976d, d7035de1, d728570e, a8b5fb84, 9580510f, ceb12aa1, 7bd180eb, 685e7e20 and 9 more",
+      "body": "agent proposed 17 value(s) with sync.py allow propose; the command committed the proposal itself. A proposal waives nothing until a person approves it.\n\nd60b976d  auth-header  coo…); (64 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\nd7035de1  auth-header  coo…); (53 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\nd728570e  auth-header  coo…); (55 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\na8b5fb84  auth-header  coo…); (53 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\n9580510f  auth-header  coo…); (64 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\nceb12aa1  auth-header  coo…); (60 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\n7bd180eb  auth-header  coo…); (85 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\n685e7e20  auth-header  coo…e) (34 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\ncf874841  auth-header  coo…); (61 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\n30e7ebec  auth-header  coo…); (54 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\na430ea08  auth-header  coo…); (63 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\nb5972f5b  auth-header  coo…); (59 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\neb5def05  auth-header  coo…); (57 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\nacac86f1  auth-header  coo…er (97 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\na17ec195  auth-header  coo…e) (518 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\n47529bce  auth-header  coo…r) (147 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.\n685113db  auth-header  coo…(\\ (548 chars): False positive: Spring Boot source code read by the Codex sessions of the overnight runs (T01-T10 brief generation and preservation), not a header. Shown masked, each match is PropertyMapper code that maps session-cookie properties, e.g. 'map = PropertyMapper.get(); map.from(cookie...)' (review show a17ec195, d7035de1); the word cookie trips the auth-header rule. The watcher read them masked only.",
+      "log_sha256": "c257ee7dcab69e2d2f58ee771a13d905ac85934af6131b37973154bf3bc9a5f4"
     }
   ],
   "logs": {
@@ -24938,6 +24946,12 @@
       "lines": 28806,
       "gzip_bytes": 9277513,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/c1fc9b12a3e0b0e4296f414f31be77c8f5c82b94d5f09c1627c6a11db62b63c0.jsonl.gz"
+    },
+    "c257ee7dcab69e2d2f58ee771a13d905ac85934af6131b37973154bf3bc9a5f4": {
+      "bytes": 126214220,
+      "lines": 74762,
+      "gzip_bytes": 19304118,
+      "url": null
     },
     "c25c19662654340d47821775c3385e27bbc896a2f23de0d02a27c5a1d7dea82a": {
       "bytes": 81105796,
