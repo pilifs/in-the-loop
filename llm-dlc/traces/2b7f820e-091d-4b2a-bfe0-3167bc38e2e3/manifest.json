@@ -1,0 +1,86 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "2b7f820e-091d-4b2a-bfe0-3167bc38e2e3",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `llm-dlc/loops/in-the-loop-project-pr-proof-workflow-brief.md`. Your role is strictly limited to setup, and you do it through the `/run-setup` skill (`.claude/skills/run-se",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.332"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T23:09:18.835Z",
+  "ended": "2026-11-29T23:16:29.230Z",
+  "duration_seconds": 430,
+  "stats": {
+    "turns": 1,
+    "api_calls": 43,
+    "tool_calls": 44,
+    "tool_errors": 1,
+    "compactions": 0,
+    "peak_context_tokens": 158112,
+    "usage": {
+      "input_tokens": 88,
+      "output_tokens": 37139,
+      "cache_read_input_tokens": 4365410,
+      "cache_creation_input_tokens": 146389
+    }
+  },
+  "tools": {
+    "Bash": 40,
+    "Write": 2,
+    "Edit": 1,
+    "Skill": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/in-the-loop-project-pr-proof-workflow-brief-setup.md",
+    "verification/setups/pr-proof-workflow/case_task.sh"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-11-29T23:09:18.835Z",
+      "ended": "2026-11-29T23:16:29.230Z",
+      "turns": 1,
+      "api_calls": 43,
+      "usage": {
+        "input_tokens": 88,
+        "output_tokens": 37139,
+        "cache_read_input_tokens": 4365410,
+        "cache_creation_input_tokens": 146389
+      },
+      "peak_context_tokens": 158112
+    }
+  ],
+  "log": {
+    "sha256": "d60a31c0ffb883975128d51602d0399b1f4407cd7963ab7a841887522ddf4cc0",
+    "bytes": 1177623,
+    "lines": 375,
+    "gzip_bytes": 227297,
+    "path": "llm-dlc/traces/2b7f820e-091d-4b2a-bfe0-3167bc38e2e3/logs/d60a31c0ffb883975128d51602d0399b1f4407cd7963ab7a841887522ddf4cc0.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "pzwtqornqtolzxwtzunusmzvprpuqurx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for the PR Proof Workflow brief's setup: Commons IO #879 and JUnit #5839 pinned (verification pending)",
+      "body": "One setup request (verification/setups/pr-proof-workflow/request.json) for the two calibration pull requests the brief names: both pins of each from the bare mirrors on this machine, JDK 17/21/24/25, Maven 3.10.0 and Gradle 9.6.1, and one tests-run task a case that builds the jars and runs the landed test classes at the fix and at the parent (the consumer also lays the fix's tests over the parent and expects them to fail). The previously unworked PR is left for the domain agent to choose, as the brief requires. Pin job 20261129-231500-pr-proof-workflow-pi-pin-793463bf (batch pr-proof-workflow-pin) is queued; the request passes setup.py check.",
+      "log_sha256": "d60a31c0ffb883975128d51602d0399b1f4407cd7963ab7a841887522ddf4cc0"
+    }
+  ],
+  "logs": {
+    "d60a31c0ffb883975128d51602d0399b1f4407cd7963ab7a841887522ddf4cc0": {
+      "bytes": 1177623,
+      "lines": 375,
+      "gzip_bytes": 227297,
+      "url": null
+    }
+  },
+  "redaction_policy": 8,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}
