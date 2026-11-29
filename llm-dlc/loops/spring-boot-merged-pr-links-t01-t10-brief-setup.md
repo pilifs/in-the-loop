@@ -54,11 +54,21 @@ by `make_request.py` beside it so that the rows stay alike):
   fetch`). Its first job (`20261129-063000-…-pin-07b807ed`) was blocked, as expected, on 21 problems: GitHub was
   not an allowed source, and so none of the 20 revisions was in the mirror. The user allowed
   `https://github.com/spring-projects/` on 2026-11-29 at 14:19, and the pin was resubmitted, unchanged, as
-  `20261129-142200-pin-the-inputs-of-the-setup-spring-boot`. The blocked lock is kept until it has run.
-- **Gradle versions are not yet known**, since no tree of these pins is on the machine. Once the mirror holds the
-  commits, each pin's wrapper will be read and named as a tool: a version the S cache holds unpacked (9.5.0 to
-  9.9.2) by its tree and kept checksum, any other by `wrapperOf` with the distribution pinned into the view, and
-  the request pinned again. T08 (2023) will need a Gradle 8.
+  `20261129-142200-pin-the-inputs-of-the-setup-spring-boot`. That job passed in 51 s: all 20 commits are in the
+  mirror, and the lock it gave was pinned (26 entries, no problems).
+- **Gradle, as each pin's wrapper names it.** Read from the mirror once the commits were there; the two sides of
+  every pair agree, and no wrapper pins its distribution:
+
+  | Gradle | Cases | How a task gets it |
+  |---|---|---|
+  | 9.4.0 | T01 | `wrapperOf` the fix, laid in the view at `downloads/gradle-9.4.0-bin.zip` |
+  | 9.4.1 | T03, T07 | `wrapperOf` the fix, at `downloads/gradle-9.4.1-bin.zip` |
+  | 9.6.1 | T02, T06, T09, T10 | the S cache's unpacked tree, by the publisher checksum it kept |
+  | 9.7.0 | T04, T05 | the S cache's unpacked tree, by the publisher checksum it kept |
+  | 7.6.1 | T08 | `wrapperOf` the fix, at `downloads/gradle-7.6.1-bin.zip`, launched on JDK 17 |
+
+  Adding them changed what is pinned, so the request was pinned again
+  (`20261129-063000-spring-boot-t01-t10-pin-f0f26338`); its lock, and then the ten task jobs, follow.
 
 ## Setup record
 

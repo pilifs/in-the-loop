@@ -495,14 +495,14 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 
 | Role | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|---|
-| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 2026 | 2394 | open |
-| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 386 | 2083 | open |
+| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 2030 | 2398 | open |
+| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 386 | 2087 | open |
 
 **Every other session:**
 
 | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|
-| 2026-11-29 06:00 UTC | [3c31f380-f285-48c4-857c-a3512aac5263](traces/3c31f380-f285-48c4-857c-a3512aac5263/summary.md) | 6 | 2 | open |
+| 2026-11-29 06:00 UTC | [3c31f380-f285-48c4-857c-a3512aac5263](traces/3c31f380-f285-48c4-857c-a3512aac5263/summary.md) | 11 | 7 | open |
 | 2026-11-29 05:57 UTC | [01a225e0-fbb6-7602-82f6-97a6b9510d52](traces/01a225e0-fbb6-7602-82f6-97a6b9510d52/summary.md) | 0 | 0 | ended |
 | 2026-11-29 05:57 UTC | [01a225e0-fb92-7a12-a0f3-b3956cc0ba96](traces/01a225e0-fb92-7a12-a0f3-b3956cc0ba96/summary.md) | 0 | 0 | ended |
 | 2026-11-29 05:57 UTC | [01a225e0-e42d-7d21-bc29-86a0049d9469](traces/01a225e0-e42d-7d21-bc29-86a0049d9469/summary.md) | 0 | 0 | ended |
