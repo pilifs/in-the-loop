@@ -1,0 +1,278 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261129-011558-resolve-48822672963f-build-and-read-the",
+  "title": "Resolve readiness 48822672963f: Build and read the upstream Maven plugin's WARs on both pins of Spring Boot S48, behind a door that asks Maven Central",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 0.2s, peak 19.1 MiB (estimated 30m00s, 6.0 GiB)",
+  "attention": [
+    "declared output verification/readiness/receipts/48822672963fc61eaf40fd1835b0642e4e4238f1d796bb5c1d8ca6d2e3d24066.json was not produced",
+    "step 1 (resolve) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/11/29/20261129-011558-resolve-48822672963f-build-and-read-the.json",
+    "sha256": "3cc682c995938da0b4f8c9ac914f653406c1b2989bbc8a49b676cd7220b2cd8f",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261129-011558-resolve-48822672963f-build-and-read-the",
+      "title": "Resolve readiness 48822672963f: Build and read the upstream Maven plugin's WARs on both pins of Spring Boot S48, behind a door that asks Maven Central",
+      "description": "Makes the operation in verification/readiness/48822672963fc61eaf40fd1835b0642e4e4238f1d796bb5c1d8ca6d2e3d24066.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261129-011510-read-s48-s-upstream-maven-plugin-wars-on.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "48822672963fc61eaf40fd1835b0642e4e4238f1d796bb5c1d8ca6d2e3d24066"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261129-011510-read-s48-s-upstream-maven-plugin-wars-on"
+        ],
+        "paths": [
+          "verification/readiness/48822672963fc61eaf40fd1835b0642e4e4238f1d796bb5c1d8ca6d2e3d24066.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "S48",
+      "submitted": {
+        "at": "2026-11-29T01:15:58+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the in-the-loop-door-online-follow-up run",
+        "phase": "watcher"
+      },
+      "priority": 10,
+      "requires": [
+        "java",
+        "javac",
+        "git"
+      ],
+      "resources": {
+        "cpus": 6,
+        "memory": "6G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/48822672963fc61eaf40fd1835b0642e4e4238f1d796bb5c1d8ca6d2e3d24066.json --receipt verification/readiness/receipts/48822672963fc61eaf40fd1835b0642e4e4238f1d796bb5c1d8ca6d2e3d24066.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/48822672963fc61eaf40fd1835b0642e4e4238f1d796bb5c1d8ca6d2e3d24066.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "611d6b61a434d9b904d9be2e48d490a4bfc2a5e4",
+  "startedAt": "2026-11-29T01:16:58+00:00",
+  "finishedAt": "2026-11-29T01:17:07+00:00",
+  "wallSeconds": 9.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1945522,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 6.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 6.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 20037632,
+    "wallSeconds": 0.2,
+    "cpuSeconds": 0.1,
+    "memoryOfEstimate": 0.0,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/48822672963fc61eaf40fd1835b0642e4e4238f1d796bb5c1d8ca6d2e3d24066.json --receipt verification/readiness/receipts/48822672963fc61eaf40fd1835b0642e4e4238f1d796bb5c1d8ca6d2e3d24066.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 0.201,
+      "cpuSeconds": 0.097,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 20037632,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 14,
+        "bytes": 1151,
+        "sha256": "e53a16434d3e1806f039474cbb8c544e137504d9ff6644c6310bff7b8d479a81",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "Traceback (most recent call last):",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261129-011558-resolve-48822672963f-build-and-read-the/001-4fa40c/work/jobs/readiness.py\", line 1586, in <module>",
+        "    sys.exit(main())",
+        "             ~~~~^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261129-011558-resolve-48822672963f-build-and-read-the/001-4fa40c/work/jobs/readiness.py\", line 1563, in main",
+        "    operation = json.loads(Path(args.operation).read_text())",
+        "                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^",
+        "  File \"/usr/lib/python3.14/pathlib/__init__.py\", line 788, in read_text",
+        "    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:",
+        "         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/usr/lib/python3.14/pathlib/__init__.py\", line 772, in open",
+        "    return io.open(self, mode, buffering, encoding, errors, newline)",
+        "           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "FileNotFoundError: [Errno 2] No such file or directory: 'verification/readiness/48822672963fc61eaf40fd1835b0642e4e4238f1d796bb5c1d8ca6d2e3d24066.json'"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [],
+  "collected": {
+    "at": "2026-11-29T01:17:42+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [],
+    "why": "not applied: the job failed",
+    "staged": "caba5fc810a8c662655fd920935045bef78813d3f64681ba841683d8996a07dd"
+  },
+  "attempt": {
+    "id": "20261129-011558-resolve-48822672963f-build-and-read-the.001.4fa40c",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-011558-resolve-48822672963f-build-and-read-the/001-4fa40c",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 8.4,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/48822672963fc61eaf40fd1835b0642e4e4238f1d796bb5c1d8ca6d2e3d24066.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "missing",
+      "files": {},
+      "producer": "20261129-011558-resolve-48822672963f-build-and-read-the.001.4fa40c"
+    }
+  ],
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 60.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 9.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 8.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 0.2
+    }
+  },
+  "conclusion": {
+    "verdict": "none",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "48822672963fc61eaf40fd1835b0642e4e4238f1d796bb5c1d8ca6d2e3d24066",
+        "verdict": "none",
+        "why": "the job left no receipt"
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261129T011707Z-23113933df715136",
+      "outputs": "20261129T011707Z-2411626a9bbd59a6",
+      "workdir": "20261129T011711Z-2597085f01c4c127"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-011558-resolve-48822672963f-build-and-read-the/001-4fa40c/work"
+}

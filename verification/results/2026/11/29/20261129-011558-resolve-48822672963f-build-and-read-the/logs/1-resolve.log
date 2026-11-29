@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-011558-resolve-48822672963f-build-and-read-the/001-4fa40c/work/jobs/readiness.py", line 1586, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-011558-resolve-48822672963f-build-and-read-the/001-4fa40c/work/jobs/readiness.py", line 1563, in main
+    operation = json.loads(Path(args.operation).read_text())
+                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 788, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 772, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'verification/readiness/48822672963fc61eaf40fd1835b0642e4e4238f1d796bb5c1d8ca6d2e3d24066.json'
