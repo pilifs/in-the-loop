@@ -12,31 +12,31 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-11-29T02:34:04.711Z",
-  "duration_seconds": 1155998,
+  "ended": "2026-11-29T02:37:39.051Z",
+  "duration_seconds": 1156212,
   "stats": {
     "turns": 1970,
-    "api_calls": 8280,
-    "tool_calls": 7212,
+    "api_calls": 8294,
+    "tool_calls": 7230,
     "tool_errors": 77,
     "compactions": 19,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 20658,
-      "output_tokens": 3290890,
-      "cache_read_input_tokens": 2605172769,
-      "cache_creation_input_tokens": 10855836
+      "input_tokens": 20686,
+      "output_tokens": 3296639,
+      "cache_read_input_tokens": 2610866975,
+      "cache_creation_input_tokens": 10867756
     }
   },
   "tools": {
-    "Bash": 6910,
+    "Bash": 6924,
     "SendMessage": 142,
-    "Edit": 42,
+    "Edit": 44,
     "ToolSearch": 28,
     "Write": 24,
     "TaskStop": 17,
     "AskUserQuestion": 15,
-    "Read": 11,
+    "Read": 13,
     "ListAgents": 9,
     "Skill": 5,
     "Monitor": 3,
@@ -60,9 +60,11 @@
     "llm-dlc/loops/in-the-loop-blind-caller-and-pr-verification-brief.md",
     "llm-dlc/operating-notes.md",
     "llm-dlc/prove-plan.schema.json",
+    "llm-dlc/tools/single_run.py",
     "llm-dlc/tools/sync.py",
     "llm-dlc/tools/test_brief_run.py",
     "llm-dlc/tools/test_review.py",
+    "llm-dlc/tools/test_single_run.py",
     "verification/findings.md",
     "verification/test_pipeline.py",
     "~/.cache/in-the-loop/r2-originals-setup.md",
@@ -352,24 +354,24 @@
     {
       "index": 19,
       "started": "2026-11-27T20:35:39.144Z",
-      "ended": "2026-11-29T02:34:04.711Z",
+      "ended": "2026-11-29T02:37:39.051Z",
       "turns": 99,
-      "api_calls": 474,
+      "api_calls": 488,
       "usage": {
-        "input_tokens": 1184,
-        "output_tokens": 137827,
-        "cache_read_input_tokens": 111158756,
-        "cache_creation_input_tokens": 666702
+        "input_tokens": 1212,
+        "output_tokens": 143576,
+        "cache_read_input_tokens": 116852962,
+        "cache_creation_input_tokens": 678622
       },
-      "peak_context_tokens": 400532
+      "peak_context_tokens": 412452
     }
   ],
   "log": {
-    "sha256": "008b7f5f921fbe0baeb69ee1b0abdf722707295132d9064bdee77d644ef8b484",
-    "bytes": 123604262,
-    "lines": 72946,
-    "gzip_bytes": 18940177,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/008b7f5f921fbe0baeb69ee1b0abdf722707295132d9064bdee77d644ef8b484.jsonl.gz"
+    "sha256": "2c7537c3e9e1a66a074a5605fb1a86b42c5a4dfa6ea62ba7ddd6eafee61c963f",
+    "bytes": 123789648,
+    "lines": 73081,
+    "gzip_bytes": 18961071,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/2c7537c3e9e1a66a074a5605fb1a86b42c5a4dfa6ea62ba7ddd6eafee61c963f.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -18876,6 +18878,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
       "log_sha256": "008b7f5f921fbe0baeb69ee1b0abdf722707295132d9064bdee77d644ef8b484"
+    },
+    {
+      "change_id": "kuspuskoynqokuywkvpspszswtstpokp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Clear a run's landed mark when a new leg starts, so the queue lands that leg too",
+      "body": "Overnight on 2026-11-29 the watcher landed the door-online run's first leg by hand, started a second leg, and then ran brief_queue.py next --finished. Its domain-land step read the run's landed mark, which the first leg's landing had left, and skipped the second leg's four commits. The next step's own guard (setup-start refuses while the workspace has commits the line lacks) caught it, and the watcher landed them with single_run.py land. single_run.py start now sets landed to None for every new leg. test_a_restart_keeps_the_leg_befores_limits_and_says_so marks the first leg landed and checks the restart clears it: it fails without the change and passes with it. The tests the change selects pass, 5 of 5 files.",
+      "log_sha256": "2c7537c3e9e1a66a074a5605fb1a86b42c5a4dfa6ea62ba7ddd6eafee61c963f"
     }
   ],
   "logs": {
@@ -20222,6 +20232,12 @@
       "lines": 44104,
       "gzip_bytes": 12645232,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/2c52204b45ad83bc6624ad6acff0bf7752c21527974029033f919f3e759d75d9.jsonl.gz"
+    },
+    "2c7537c3e9e1a66a074a5605fb1a86b42c5a4dfa6ea62ba7ddd6eafee61c963f": {
+      "bytes": 123789648,
+      "lines": 73081,
+      "gzip_bytes": 18961071,
+      "url": null
     },
     "2cde9a65ad8f6af119bc6125ecb40b215c8713256a3ca00f4a904d2e31e5a830": {
       "bytes": 112616002,

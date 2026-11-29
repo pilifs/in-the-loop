@@ -493,9 +493,12 @@ class SingleRunTest(unittest.TestCase):
         started = self.start("--prompt", PROMPT, "--cycles", 1)
         self.assertNotIn("keptFromTheLegBefore", started)
         self.assertEqual(self.wait(kind="ended")["event"]["status"], 0)
+        # a landing of this leg is not one of the next: the queue lands a run only while its mark is empty
+        single_run.Run(self.root, "thing").update(landed="made-up landing of the leg before")
         # a bare restart: the count of cycles and the queue left alone are the leg before's, not the defaults
         with mock.patch.dict(os.environ, {"STANDIN_MODES": "commit"}):
             again = json.loads(self.tool("start", "thing", "--memory", "none", "--verdict-wait", 30)[1])
+        self.assertFalse(single_run.Run(self.root, "thing").read().get("landed"))
         self.assertEqual((again["cycles"], again["verificationQueue"]), (1, "off"))
         self.assertEqual(len(again["keptFromTheLegBefore"]), 2)
         self.assertIn("--cycles 0 removes the limit", again["keptFromTheLegBefore"][0])

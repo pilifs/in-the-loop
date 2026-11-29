@@ -392,6 +392,9 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
                effort=a.effort or data.get("effort") or EFFORT, memory=memory, cycles=cycles,
                verdictWait=a.verdict_wait or data.get("verdictWait") or VERDICT_WAIT, verification=queue,
                base=data.get("base") or base, legs=legs, told=[], lastSummary=None, loop=None,
+               # A new leg's commits are not landed yet, whatever an earlier leg's landing left here: the queue's
+               # domain-land step reads this, and once skipped the leg's commits for a landing of the leg before.
+               landed=None,
                **({"compactAt": compact_at} if compact_at else {}),
                **({"interval": a.summary_interval} if a.summary_interval else {}), **(extra or {}))
     pid = run_common.detached([sys.executable, str(Path(__file__).resolve()), "--root", str(run.root), "loop", run.name],
