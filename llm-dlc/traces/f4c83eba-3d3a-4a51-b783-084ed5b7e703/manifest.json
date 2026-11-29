@@ -12,27 +12,27 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-29T02:34:15.293Z",
-  "ended": "2026-11-29T02:50:51.466Z",
-  "duration_seconds": 996,
+  "ended": "2026-11-29T02:51:17.528Z",
+  "duration_seconds": 1022,
   "stats": {
     "turns": 6,
-    "api_calls": 84,
-    "tool_calls": 88,
+    "api_calls": 85,
+    "tool_calls": 90,
     "tool_errors": 3,
     "compactions": 1,
     "peak_context_tokens": 207995,
     "usage": {
-      "input_tokens": 170,
-      "output_tokens": 65790,
-      "cache_read_input_tokens": 9489736,
-      "cache_creation_input_tokens": 266700
+      "input_tokens": 172,
+      "output_tokens": 66836,
+      "cache_read_input_tokens": 9575745,
+      "cache_creation_input_tokens": 267614
     }
   },
   "tools": {
-    "Bash": 81,
+    "Bash": 82,
     "Read": 3,
     "Write": 3,
-    "Edit": 1
+    "Edit": 2
   },
   "files_touched": [
     "llm-dlc/loops/in-the-loop-preservation-and-unexamined-bytecode-brief-setup.md",
@@ -58,24 +58,24 @@
     {
       "index": 1,
       "started": "2026-11-29T02:47:58.361Z",
-      "ended": "2026-11-29T02:50:51.466Z",
+      "ended": "2026-11-29T02:51:17.528Z",
       "turns": 5,
-      "api_calls": 17,
+      "api_calls": 18,
       "usage": {
-        "input_tokens": 36,
-        "output_tokens": 8741,
-        "cache_read_input_tokens": 1135368,
-        "cache_creation_input_tokens": 72358
+        "input_tokens": 38,
+        "output_tokens": 9787,
+        "cache_read_input_tokens": 1221377,
+        "cache_creation_input_tokens": 73272
       },
-      "peak_context_tokens": 86011
+      "peak_context_tokens": 86925
     }
   ],
   "log": {
-    "sha256": "a1804fa17930b44bd308b3af9053a7e43ddd3ee139972803d9de1bfbea128890",
-    "bytes": 2301461,
-    "lines": 688,
-    "gzip_bytes": 466676,
-    "path": "llm-dlc/traces/f4c83eba-3d3a-4a51-b783-084ed5b7e703/logs/a1804fa17930b44bd308b3af9053a7e43ddd3ee139972803d9de1bfbea128890.jsonl.gz"
+    "sha256": "6b93e786f3a062111a5ef8e811eb1e05cd83be83d3324823983dcbf70549c7c6",
+    "bytes": 2335912,
+    "lines": 704,
+    "gzip_bytes": 472155,
+    "path": "llm-dlc/traces/f4c83eba-3d3a-4a51-b783-084ed5b7e703/logs/6b93e786f3a062111a5ef8e811eb1e05cd83be83d3324823983dcbf70549c7c6.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -94,9 +94,23 @@
       "summary": "Pin the preservation and unexamined bytecode setup's inputs again, with Ant's digest named as a sha512 (verification pending)",
       "body": "The first pin job (20261129-024500-preservation-bytecod-pin-7e330a62) was blocked on one problem of the request's: Ant 1.10.15's kept publisher checksum is a .sha512, and a tool's digest kind is taken from its sha256/sha512 key, which the request did not give, so it was read as a sha256. Every revision was found in its mirror and no signature failed. The request now names the publisher's sha512 (the value the R campaign kept beside the archive), and the pin is submitted again as job 20261129-024500-preservation-bytecod-pin-0da53727, which supersedes the first. setup.py check accepts the request.",
       "log_sha256": "a1804fa17930b44bd308b3af9053a7e43ddd3ee139972803d9de1bfbea128890"
+    },
+    {
+      "change_id": "qzmozuuxywqxtnqoyoqolyvvoywxvptl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say on the preservation setup page what the first pin job found of each signature, and why it was pinned again",
+      "body": "Nine revisions (all five real-world fix pins) verify by GitHub's web-flow key, commons-collections' parent is signed by a key outside the batch's folder, and fastutil's parent and the Wire and Log4j revisions are unsigned; the first pin was blocked only by the request's Ant digest, now named as a sha512. Page text only.",
+      "log_sha256": "6b93e786f3a062111a5ef8e811eb1e05cd83be83d3324823983dcbf70549c7c6"
     }
   ],
   "logs": {
+    "6b93e786f3a062111a5ef8e811eb1e05cd83be83d3324823983dcbf70549c7c6": {
+      "bytes": 2335912,
+      "lines": 704,
+      "gzip_bytes": 472155,
+      "url": null
+    },
     "a1804fa17930b44bd308b3af9053a7e43ddd3ee139972803d9de1bfbea128890": {
       "bytes": 2301461,
       "lines": 688,
