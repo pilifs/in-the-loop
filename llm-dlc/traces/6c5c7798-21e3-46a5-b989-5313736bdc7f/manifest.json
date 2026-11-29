@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-11-29T02:37:39.051Z",
-  "duration_seconds": 1156212,
+  "ended": "2026-11-29T02:47:03.473Z",
+  "duration_seconds": 1156777,
   "stats": {
-    "turns": 1970,
-    "api_calls": 8294,
-    "tool_calls": 7230,
+    "turns": 1972,
+    "api_calls": 8302,
+    "tool_calls": 7236,
     "tool_errors": 77,
     "compactions": 19,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 20686,
-      "output_tokens": 3296639,
-      "cache_read_input_tokens": 2610866975,
-      "cache_creation_input_tokens": 10867756
+      "input_tokens": 20706,
+      "output_tokens": 3299118,
+      "cache_read_input_tokens": 2614188760,
+      "cache_creation_input_tokens": 10874789
     }
   },
   "tools": {
-    "Bash": 6924,
+    "Bash": 6930,
     "SendMessage": 142,
     "Edit": 44,
     "ToolSearch": 28,
@@ -354,24 +354,24 @@
     {
       "index": 19,
       "started": "2026-11-27T20:35:39.144Z",
-      "ended": "2026-11-29T02:37:39.051Z",
-      "turns": 99,
-      "api_calls": 488,
+      "ended": "2026-11-29T02:47:03.473Z",
+      "turns": 101,
+      "api_calls": 496,
       "usage": {
-        "input_tokens": 1212,
-        "output_tokens": 143576,
-        "cache_read_input_tokens": 116852962,
-        "cache_creation_input_tokens": 678622
+        "input_tokens": 1232,
+        "output_tokens": 146055,
+        "cache_read_input_tokens": 120174747,
+        "cache_creation_input_tokens": 685655
       },
-      "peak_context_tokens": 412452
+      "peak_context_tokens": 419485
     }
   ],
   "log": {
-    "sha256": "2c7537c3e9e1a66a074a5605fb1a86b42c5a4dfa6ea62ba7ddd6eafee61c963f",
-    "bytes": 123789648,
-    "lines": 73081,
-    "gzip_bytes": 18961071,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/2c7537c3e9e1a66a074a5605fb1a86b42c5a4dfa6ea62ba7ddd6eafee61c963f.jsonl.gz"
+    "sha256": "7d3b0cd506ecd8628e6b43ecba2c0ba1fbdbd0de95a28def9c9913bfe3858eda",
+    "bytes": 123888153,
+    "lines": 73157,
+    "gzip_bytes": 18974531,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/7d3b0cd506ecd8628e6b43ecba2c0ba1fbdbd0de95a28def9c9913bfe3858eda.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -18873,19 +18873,27 @@
     },
     {
       "change_id": "rqzssvznlqzsmxvxuprqrrloovksmrok",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "5e088fa9b23e0c8197cf10130e1ed9a3bcb6b68c",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
       "log_sha256": "008b7f5f921fbe0baeb69ee1b0abdf722707295132d9064bdee77d644ef8b484"
     },
     {
       "change_id": "kuspuskoynqokuywkvpspszswtstpokp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "256db36e5062370d59660ee01ea207f15fc34a5b",
+      "immutable": true,
       "summary": "Clear a run's landed mark when a new leg starts, so the queue lands that leg too",
       "body": "Overnight on 2026-11-29 the watcher landed the door-online run's first leg by hand, started a second leg, and then ran brief_queue.py next --finished. Its domain-land step read the run's landed mark, which the first leg's landing had left, and skipped the second leg's four commits. The next step's own guard (setup-start refuses while the workspace has commits the line lacks) caught it, and the watcher landed them with single_run.py land. single_run.py start now sets landed to None for every new leg. test_a_restart_keeps_the_leg_befores_limits_and_says_so marks the first leg landed and checks the restart clears it: it fails without the change and passes with it. The tests the change selects pass, 5 of 5 files.",
       "log_sha256": "2c7537c3e9e1a66a074a5605fb1a86b42c5a4dfa6ea62ba7ddd6eafee61c963f"
+    },
+    {
+      "change_id": "tlzoouknzxrxstypmwqxrslypuuzoqwr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261129-024500-preservation-bytecod-pin-7e330a62: failed: 1 failed step(s) in 5.0s, peak 1.5 GiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Collected by the watcher of the preservation-and-unexamined-bytecode-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "7d3b0cd506ecd8628e6b43ecba2c0ba1fbdbd0de95a28def9c9913bfe3858eda"
     }
   ],
   "logs": {
@@ -22367,6 +22375,12 @@
       "bytes": 121412998,
       "lines": 71290,
       "gzip_bytes": 18652323,
+      "url": null
+    },
+    "7d3b0cd506ecd8628e6b43ecba2c0ba1fbdbd0de95a28def9c9913bfe3858eda": {
+      "bytes": 123888153,
+      "lines": 73157,
+      "gzip_bytes": 18974531,
       "url": null
     },
     "7d50e475f7e837c36ebb2002d61581cee3dccd32821ede071f29704a26d1ddeb": {
