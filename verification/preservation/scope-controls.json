@@ -1,0 +1,415 @@
+{
+  "legacyScopes": {
+    "007": {
+      "record": {
+        "file": "examples/007-doubled-group-discount-proved-confined/result.json",
+        "sha256": "1f6734d683b438568396b0d284a6783cccde0af41cbffe906911ae7ef565e08a"
+      },
+      "original": "verified",
+      "witness": null,
+      "scope": "legacy whole-input exclusion of the eight-seat tier; historical JBMC receipt"
+    },
+    "008": {
+      "record": {
+        "file": "examples/008-percentage-rewrite-leaks-outside-new-tier/result.json",
+        "sha256": "2ee526a8cdef4801d162ee7271450c379bdd5a6eb5c486a8b961695a5a680c37"
+      },
+      "original": "violation",
+      "witness": {
+        "input": "totalCents(priceCents=13, seats=7)",
+        "contract": "82",
+        "actual": "81"
+      },
+      "scope": "legacy whole-input exclusion of the eight-seat tier; historical JBMC receipt"
+    },
+    "144": {
+      "record": {
+        "file": "examples/144-a-short-table-scan-declared-as-the-intended-change-whose-proof-covers-no-table-at-the-default-bound/result.json",
+        "sha256": "6ec2f60999a68444a77d1669e4061f451ad7840f5fdcde2aafe167c54a1167e9"
+      },
+      "original": "established",
+      "preservationCredit": false,
+      "reason": "The verdict is vacuous: no input in the domain reaches the calls, every one being among the intended inputs (--unchanged-unless); the proof covers no input and says nothing."
+    }
+  },
+  "scopedSibling": {
+    "finiteJvm": [
+      {
+        "prior": "e8b529d250d8cb7ab739540c69b51cd7095d28beb72174243dbfa0fd10908181",
+        "fields": [
+          "first return"
+        ],
+        "status": "established",
+        "unapprovedChecks": 2,
+        "witnesses": []
+      },
+      {
+        "prior": "5f4b5933422ca1013df04e58f53981d59214658d7a1eb2148c781b013a26693a",
+        "fields": [
+          "second return"
+        ],
+        "status": "established",
+        "unapprovedChecks": 2,
+        "witnesses": []
+      },
+      {
+        "prior": "b4ea46652256fa90444f6c0674eccb51aee94634ec649e8c0a51d60189c270ac",
+        "fields": [
+          "return"
+        ],
+        "status": "established",
+        "unapprovedChecks": 1,
+        "witnesses": []
+      },
+      {
+        "prior": "0f3a295346bd3dcc55358dffc00efe958e5ec07087c236a28fc5abca22efa327",
+        "fields": [
+          "callback count"
+        ],
+        "status": "refuted",
+        "unapprovedChecks": 2,
+        "witnesses": [
+          {
+            "input": 1,
+            "field": "callback count",
+            "old": 1,
+            "new": 2,
+            "expected": 1
+          }
+        ]
+      }
+    ],
+    "checkerRoutes": [
+      {
+        "request": {
+          "entry": "fixture.Methods#c(ILjava/util/function/IntConsumer;)I",
+          "observations": [
+            {
+              "kind": "result"
+            },
+            {
+              "kind": "effect",
+              "call": "java.util.function.IntConsumer#accept(I)V"
+            }
+          ],
+          "precondition": null,
+          "nullable": [],
+          "aliases": [],
+          "bounds": {},
+          "environment": {},
+          "gaps": "strict",
+          "allowed": {
+            "fieldChanges": [
+              {
+                "inputEquals": 1,
+                "field": "return",
+                "expectedNew": 2,
+                "decision": "fixture review approving only the return on input 1"
+              }
+            ]
+          },
+          "route": "ordinary equivalence",
+          "engine": "native",
+          "exit": null,
+          "depth": null,
+          "identity": null,
+          "admittedWitnesses": null
+        },
+        "id": "22de2f0cc7aad100695bbdfa1837082b5961e7e3ba403d59852413d0de23be69",
+        "semanticId": "a0913b8f9e32c06524c802da02bfb70072b813704f19e6dc6b29c4d474c1fd7f",
+        "status": "unsupported",
+        "reason": "this checker route has no lowering for a field-specific finite approval"
+      },
+      {
+        "request": {
+          "entry": "fixture.Methods#c(ILjava/util/function/IntConsumer;)I",
+          "observations": [
+            {
+              "kind": "result"
+            },
+            {
+              "kind": "effect",
+              "call": "java.util.function.IntConsumer#accept(I)V"
+            }
+          ],
+          "precondition": null,
+          "nullable": [],
+          "aliases": [],
+          "bounds": {},
+          "environment": {},
+          "gaps": "strict",
+          "allowed": {
+            "fieldChanges": [
+              {
+                "inputEquals": 1,
+                "field": "return",
+                "expectedNew": 2,
+                "decision": "fixture review approving only the return on input 1"
+              }
+            ]
+          },
+          "route": "ordinary equivalence",
+          "engine": "jbmc",
+          "exit": null,
+          "depth": null,
+          "identity": null,
+          "admittedWitnesses": null
+        },
+        "id": "303d42b7f0bc725606349d40a65875b3b52e28ca9ca493f5691e4d3a9e00712c",
+        "semanticId": "a0913b8f9e32c06524c802da02bfb70072b813704f19e6dc6b29c4d474c1fd7f",
+        "status": "unsupported",
+        "reason": "this checker route has no lowering for a field-specific finite approval"
+      },
+      {
+        "request": {
+          "entry": "fixture.Methods#c(ILjava/util/function/IntConsumer;)I",
+          "observations": [
+            {
+              "kind": "result"
+            },
+            {
+              "kind": "effect",
+              "call": "java.util.function.IntConsumer#accept(I)V"
+            }
+          ],
+          "precondition": null,
+          "nullable": [],
+          "aliases": [],
+          "bounds": {},
+          "environment": {},
+          "gaps": "strict",
+          "allowed": {
+            "fieldChanges": [
+              {
+                "inputEquals": 1,
+                "field": "return",
+                "expectedNew": 2,
+                "decision": "fixture review approving only the return on input 1"
+              }
+            ]
+          },
+          "route": "generic paired execution",
+          "engine": "native",
+          "exit": null,
+          "depth": null,
+          "identity": null,
+          "admittedWitnesses": null
+        },
+        "id": "7acde243299eb692199b24b7959d1049b01fd46b0a97014caf4ad09b1ef8f07e",
+        "semanticId": "a0913b8f9e32c06524c802da02bfb70072b813704f19e6dc6b29c4d474c1fd7f",
+        "status": "unsupported",
+        "reason": "this checker route has no lowering for a field-specific finite approval"
+      },
+      {
+        "request": {
+          "entry": "fixture.Methods#c(ILjava/util/function/IntConsumer;)I",
+          "observations": [
+            {
+              "kind": "result"
+            },
+            {
+              "kind": "effect",
+              "call": "java.util.function.IntConsumer#accept(I)V"
+            }
+          ],
+          "precondition": null,
+          "nullable": [],
+          "aliases": [],
+          "bounds": {},
+          "environment": {},
+          "gaps": "strict",
+          "allowed": {
+            "fieldChanges": [
+              {
+                "inputEquals": 1,
+                "field": "return",
+                "expectedNew": 2,
+                "decision": "fixture review approving only the return on input 1"
+              }
+            ]
+          },
+          "route": "generic paired execution",
+          "engine": "jbmc",
+          "exit": null,
+          "depth": null,
+          "identity": null,
+          "admittedWitnesses": null
+        },
+        "id": "b2f04410cedb2eff5250c4125d04652b6e704f321f84a156865f33bfbfdc6d06",
+        "semanticId": "a0913b8f9e32c06524c802da02bfb70072b813704f19e6dc6b29c4d474c1fd7f",
+        "status": "unsupported",
+        "reason": "this checker route has no lowering for a field-specific finite approval"
+      },
+      {
+        "request": {
+          "entry": "fixture.Methods#c(ILjava/util/function/IntConsumer;)I",
+          "observations": [
+            {
+              "kind": "result"
+            },
+            {
+              "kind": "effect",
+              "call": "java.util.function.IntConsumer#accept(I)V"
+            }
+          ],
+          "precondition": null,
+          "nullable": [],
+          "aliases": [],
+          "bounds": {},
+          "environment": {},
+          "gaps": "strict",
+          "allowed": {
+            "fieldChanges": [
+              {
+                "inputEquals": 1,
+                "field": "return",
+                "expectedNew": 2,
+                "decision": "fixture review approving only the return on input 1"
+              }
+            ]
+          },
+          "route": "explicit array roots",
+          "engine": "native",
+          "exit": null,
+          "depth": null,
+          "identity": null,
+          "admittedWitnesses": null
+        },
+        "id": "717aab786953b26cceae3dce350826e0625ed5727bf7281ee474ecda61b96a3b",
+        "semanticId": "a0913b8f9e32c06524c802da02bfb70072b813704f19e6dc6b29c4d474c1fd7f",
+        "status": "unsupported",
+        "reason": "this checker route has no lowering for a field-specific finite approval"
+      },
+      {
+        "request": {
+          "entry": "fixture.Methods#c(ILjava/util/function/IntConsumer;)I",
+          "observations": [
+            {
+              "kind": "result"
+            },
+            {
+              "kind": "effect",
+              "call": "java.util.function.IntConsumer#accept(I)V"
+            }
+          ],
+          "precondition": null,
+          "nullable": [],
+          "aliases": [],
+          "bounds": {},
+          "environment": {},
+          "gaps": "strict",
+          "allowed": {
+            "fieldChanges": [
+              {
+                "inputEquals": 1,
+                "field": "return",
+                "expectedNew": 2,
+                "decision": "fixture review approving only the return on input 1"
+              }
+            ]
+          },
+          "route": "explicit array roots",
+          "engine": "jbmc",
+          "exit": null,
+          "depth": null,
+          "identity": null,
+          "admittedWitnesses": null
+        },
+        "id": "68df45b77339f69a9d064b3f235ff84265593d1e89a12ae7344da2f9b4840af5",
+        "semanticId": "a0913b8f9e32c06524c802da02bfb70072b813704f19e6dc6b29c4d474c1fd7f",
+        "status": "unsupported",
+        "reason": "this checker route has no lowering for a field-specific finite approval"
+      }
+    ]
+  },
+  "refusedWeakerEvidence": [
+    {
+      "example": "197",
+      "change": "identity",
+      "offered": "clone the shared argument",
+      "status": "open",
+      "why": {
+        "missing": [],
+        "different": [
+          "identity"
+        ]
+      }
+    },
+    {
+      "example": "197",
+      "change": "observable",
+      "offered": [
+        "left root"
+      ],
+      "status": "open",
+      "why": {
+        "missing": [],
+        "different": [
+          "observable"
+        ]
+      }
+    },
+    {
+      "example": "197",
+      "change": "bounds",
+      "offered": {
+        "maxLength": 1
+      },
+      "status": "open",
+      "why": {
+        "missing": [],
+        "different": [
+          "bounds"
+        ]
+      }
+    },
+    {
+      "example": "314",
+      "change": "exit",
+      "offered": "normal returns only",
+      "status": "open",
+      "why": {
+        "missing": [],
+        "different": [
+          "exit"
+        ]
+      }
+    },
+    {
+      "example": "314",
+      "change": "identity",
+      "offered": "a fresh destination",
+      "status": "open",
+      "why": {
+        "missing": [],
+        "different": [
+          "identity"
+        ]
+      }
+    }
+  ],
+  "exceptionMessages": {
+    "record": "verification/restart-exception-message-policy.json",
+    "JDK": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+    "exactMessage": "/ by zero",
+    "rejections": {
+      "default": 37908,
+      "fastThrow": 44625,
+      "fullExceptions": 0,
+      "interpreter": 0
+    },
+    "condition": "exception messages require a recorded JDK and launch policy"
+  },
+  "durableRows": {
+    "record": "examples/457-spring-mysql-id-reservations/observations.json",
+    "sha256": "7b33b203bef60953fc1153a39c5aa08417174db27dd099a82066b715d0faee42",
+    "caller": {
+      "PublicCaller$Reservations$1.class": "3ec671ba3889dcfdfb0f8c050ea4f3ca9ccff4e2256c2520306f23f48069c742",
+      "PublicCaller$Reservations.class": "6854a5169c254a0386cf7f009007340c7f852bfacc8f66d4ac841c8c75f1de86",
+      "PublicCaller.class": "c8df8bf28cadf8196af1984579f44a358302aadaae266fe222e757992d13b72c",
+      "UpgradeObservation.class": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13"
+    },
+    "required": "a new physical MySQL connection reading the actual committed rows",
+    "attemptedSql": "insufficient for the durable observation"
+  }
+}

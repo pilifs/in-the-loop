@@ -50,8 +50,14 @@ class PreservationScope(unittest.TestCase):
             return preservation_routes.import_proof(dispatch,claim,actual,{"sha256":change_inventory.file_digest(before)})
         requested=json.loads((example/"claims/right-root.json").read_bytes())
         self.assertEqual(qualify(requested)["status"],"refuted")
+        native = preservation_routes.dispatch(requested,target,"explicit array roots","native")
+        jbmc = preservation_routes.dispatch(requested,target,"explicit array roots","jbmc")
+        self.assertNotEqual(native["id"],jbmc["id"])
+        self.assertEqual(native["semanticId"],jbmc["semanticId"])
         stronger=json.loads((example/"claims/both-roots.json").read_bytes())
         self.assertEqual(qualify(stronger)["status"],"open")
+        self.assertEqual(qualify({**requested,"bounds":{**requested["bounds"], "maxArrayLength":3}})["status"],"open")
+        self.assertEqual(qualify({**requested,"admittedWitnesses":[]})["status"],"open")
         self.assertEqual(qualify({**requested,"boundEnvironment":{"modelDigest":"different"}})["status"],"open")
         self.assertEqual(qualify({**requested,"allowedChange":"left != null"})["status"],"unsupported")
         self.assertEqual(qualify({**requested,"historyDepth":2})["status"],"open")
@@ -70,6 +76,10 @@ class PreservationScope(unittest.TestCase):
         post=preservation_scope.reassess(rec,specs,[dec],prior=prior)
         self.assertEqual([r["status"] for r in post["prior"]],["refuted","refuted"])
         self.assertEqual([r["status"] for r in post["claims"]],["vacuous","refuted"])
+        region={k:v for k,v in dec.items() if k!="inputEquals"}
+        region["where"]={"op":"ge","path":[],"value":1}
+        scoped=preservation_scope.reassess(rec,specs,[region],prior=prior)
+        self.assertEqual([r["status"] for r in scoped["claims"]],["vacuous","refuted"])
         with self.assertRaisesRegex(ValueError,"out-of-domain"):
             preservation_scope.reassess(rec,specs,[{**dec,"inputEquals":3}],prior=prior)
         stale=copy.deepcopy(rec);stale["measurements"]["new"]["rows"][0][1]=9
@@ -80,6 +90,8 @@ class PreservationScope(unittest.TestCase):
         old={"call":[(2,"java.util.Optional#orElseGet(Ljava/util/function/Supplier;)Ljava/lang/Object;")]}
         new={"call":[(4,"p.Fallback#get()I"),(7,"java.util.Optional#orElse(Ljava/lang/Object;)Ljava/lang/Object;")]}
         self.assertIn("callback count and order",preservation_candidates.classify(old,new))
+        self.assertIn("callback count and order",preservation_candidates.classify(
+            {"call":[(1,"p.F#get()I")],"guarded call":[(1,"p.F#get()I")]},{"call":[(5,"p.F#get()I")]}))
         with self.assertRaisesRegex(ValueError,"three"):
             preservation_candidates.nominate({}, {}, budget=4)
 

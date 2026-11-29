@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import zipfile
 
 from targets import change_evidence, change_inventory, entry_binding, entry_discovery, preservation_review, runtime_jar, runtime_jdk, upgrade_replay
 from targets.change_inventory import digest
@@ -21,24 +22,24 @@ SCHEMA = "java-change-plan/v1"
 
 def delta(previous, current):
     def subjects(report):
-        return {n["id"]: (n["claimKey"], n["executionKey"], n["status"]) for n in report["claims"]}
+        return {n["id"]: (n.get("claimKey"), n.get("executionKey"), n.get("status")) for n in report.get("claims",[])}
     old, new = subjects(previous), subjects(current)
     launches = {}
     for side in ("old", "new"):
         for kind in ("production", "test"):
-            before = previous["launches"][side].get(kind) or {}
+            before = previous.get("launches",{}).get(side,{}).get(kind) or {}
             after = current["launches"][side].get(kind) or {}
             changed = {k: {"before": before.get(k), "after": after.get(k)} for k in
                        ("classpath", "jdk", "environment", "environmentFiles", "manifestClassPath") if before.get(k) != after.get(k)}
             if changed:
                 launches[f"{side}/{kind}"] = changed
-    before_entries = {c["entry"] for c in previous["inventory"]["candidates"]}
+    before_entries = {c["entry"] for c in previous.get("inventory",{}).get("candidates",[])}
     after_entries = {c["entry"] for c in current["inventory"]["candidates"]}
     return {"previousAssessments": {n["id"]: {"claimKey":n["claimKey"],"status":n["status"],
-                                              "receipt":n.get("receipt")} for n in previous["claims"]
+                                              "receipt":n.get("receipt")} for n in previous.get("claims",[])
                                      if n["id"] in new and old[n["id"]][0] != new[n["id"]][0]},
             "added": sorted(new.keys() - old.keys()), "removed": sorted(old.keys() - new.keys()),
-            "launchChanges": launches, "toolIdentityChanged": previous["tools"] != current["tools"],
+            "launchChanges": launches, "toolIdentityChanged": previous.get("tools") != current["tools"],
             "addedEntries": sorted(after_entries - before_entries), "removedEntries": sorted(before_entries - after_entries),
             "changed": {k: {"before": old[k], "after": new[k]} for k in sorted(old.keys() & new.keys())
                         if old[k] != new[k]}}
@@ -348,11 +349,23 @@ def compare(args, *, original_binary=True, archive_index=None):
         approved_entry = registration["entry"]
         if approved_entry not in declared:
             raise ValueError("the preservation domain must name a registered or approved public entry")
-        specifications = registration["projections"]
+        from targets import preservation_candidates, preservation_observer
+        blocker = problems.get(approved_entry)
+        specifications = registration.get("projections")
+        if specifications is None:
+            selected = registration["selected"]
+            specifications = [selected]
+            try:
+                ranked = plan.get("preservationCandidates") or preservation_candidates.nominate(snapshots, inventory, [approved_entry])
+                preview = preservation_observer.generate(snapshots, approved_entry, registration["domain"], ranked["candidates"])
+                specifications = preservation_candidates.projections(preview["columns"], selected, registration.get("properties"))
+            except (ValueError,KeyError) as error:
+                blocker = str(error)
         registered_names = {n["id"] for n in plan["claims"]}
+        # An existing selected claim keeps its original assessment. Generated siblings get new identities.
+        specifications = [p for p in specifications if p["name"] not in registered_names or p.get("cohort") != "registered"]
         if any(p["name"] in registered_names for p in specifications):
             raise ValueError("additional preservation checks need their own frozen names")
-        blocker = problems.get(approved_entry)
         if args.run and not blocker:
             try:
                 for side, launch in (("old",old),("new",new)):
@@ -365,7 +378,7 @@ def compare(args, *, original_binary=True, archive_index=None):
                 blocker = str(error)
         if not args.run or blocker:
             for spec in specifications:
-                plan["claims"].append({"id":spec["name"],"claimKey":digest([registration,spec]),"executionKey":None,
+                plan["claims"].append({"id":spec["name"],"claimKey":preservation_experiment.question_key(approved_entry,registration["domain"],spec),"executionKey":None,
                     "entry":approved_entry,"cohort":spec.get("cohort","additional"),"domain":registration["domain"],
                     "statement":spec["fields"],"intent":spec.get("relation","equal"),"assumptions":registration.get("assumptions",[]),
                     "status":"open","firstOpenDependency":blocker or "original caller executions"})
@@ -423,8 +436,10 @@ def compare(args, *, original_binary=True, archive_index=None):
     if previous is not None:
         prior = previous.get("preservation") or preservation_review.project(previous, args.previous.parent)
         before = {r["id"] for r in prior["bytecode"]["methods"] if not r["checks"]}
-        plan["delta"]["newlyCheckedMethods"] = [r["id"] for r in plan["preservation"]["bytecode"]["methods"]
+        plan["delta"]["newlyCheckedMethods"] = ([r["id"] for r in plan["preservation"]["bytecode"]["methods"]
                                                 if r["checks"] and r["id"] in before]
+                                               if prior["bytecode"]["localized"] is not None and
+                                               prior["pair"] == plan["preservation"]["pair"] else None)
     return plan
 
 
@@ -580,12 +595,20 @@ def main(argv=None):
             record = preservation_review.read_receipt(args.report.parent, nodes[0]["receipt"])
             if record is None or not all(n["receipt"] == nodes[0]["receipt"] for n in nodes):
                 raise ValueError("the original measured evidence is unavailable or changed")
-            change_evidence.write_json(args.output, preservation_scope.reassess(record,
-                [n["preservationSpecification"] for n in nodes],decision["fieldChanges"],prior=[n["claimKey"] for n in nodes]))
+            result = preservation_scope.reassess(record,[n["preservationSpecification"] for n in nodes],decision["fieldChanges"],
+                                                prior=[n.get("assessmentKey",n["claimKey"]) for n in nodes])
+            result["sourceReport"] = {"path":os.path.relpath(args.report.resolve(),args.output.resolve().parent),
+                                      "sha256":upgrade_replay.sha(args.report)}
+            if args.output.resolve() in (args.report.resolve(),args.decisions.resolve()):
+                raise ValueError("a reviewed assessment needs its own output file")
+            if args.output.exists() and json.loads(args.output.read_bytes()) != result:
+                raise ValueError("another retained assessment already occupies this output")
+            change_evidence.write_json(args.output, result)
             return 0
         if args.command == "review":
             result = preservation_review.project(json.loads(args.report.read_bytes()), args.report.parent)
-            body = json.dumps(result, indent=2) if args.format == "json" else preservation_review.render(result)
+            base = os.path.relpath(args.report.resolve().parent,args.output.resolve().parent) if args.output else args.report.resolve().parent
+            body = json.dumps(result, indent=2) if args.format == "json" else preservation_review.render(result,evidence_base=base)
             if args.output:
                 args.output.parent.mkdir(parents=True, exist_ok=True)
                 args.output.write_text(body + "\n")
@@ -612,7 +635,13 @@ def main(argv=None):
             plan["preservation"] = preservation_review.project(plan, args.output.parent)
         change_evidence.write_json(args.output, plan)
         args.output.with_suffix(".preservation.md").write_text(preservation_review.render(plan["preservation"]) + "\n")
-    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
+    except (OSError, ValueError, KeyError, zipfile.BadZipFile, subprocess.SubprocessError) as error:
+        if args.command in ("upgrade","application"):
+            missing = {"schema":SCHEMA,"change":"prepared application change","executionState":"blocked","claims":[],
+                       "inventory":{"inputMode":"unavailable","firstBlocker":str(error),"candidates":[]}}
+            missing["preservation"] = preservation_review.project(missing)
+            target = args.output if not args.output.exists() else args.output.with_suffix(".unavailable.json")
+            change_evidence.write_json(target,missing)
         parser.exit(1, f"change plan: {error}\n")
     print(f"{len(plan['claims'])} claims in {args.output}")
     return 0

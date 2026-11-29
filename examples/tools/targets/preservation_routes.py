@@ -9,7 +9,7 @@ def dispatch(claim, target, route, engine):
     request = {"entry":target,"observations":observations,"precondition":claim.get("assume"),"nullable":claim.get("nullable",[]),
                "aliases":claim.get("mayAlias",[]),"bounds":claim.get("bounds",{}),"environment":claim.get("boundEnvironment",{}),
                "gaps":claim.get("gaps","strict"),"allowed":claim.get("allowedChange"),"route":route,"engine":engine,
-               "exit":claim.get("exitKind"),"depth":claim.get("historyDepth"),"identity":claim.get("identityRule")}
+               "exit":claim.get("exitKind"),"depth":claim.get("historyDepth"),"identity":claim.get("identityRule"),"admittedWitnesses":claim.get("admittedWitnesses")}
     reason = None
     if route == "explicit array roots":
         if request["allowed"]:
@@ -17,14 +17,20 @@ def dispatch(claim, target, route, engine):
         elif any(k not in ("result","exception","array-parameter") for k in kinds):
             reason = "explicit roots cannot measure this projection"
     elif route == "generic paired execution":
-        if "array-parameter" in kinds or request["aliases"]:
+        if any(k not in ("result","exception") for k in kinds) or request["aliases"]:
             reason = "generic pairing does not compare selected post-state or qualify shared primitive array roots"
     elif route == "ordinary equivalence":
         if request["precondition"] or request["aliases"]:
             reason = "the requested precondition or explicit shared roots dispatch to a paired harness"
     else:
         reason = "unsupported preservation route"
-    return {"request":request,"id":digest(request),"status":"unsupported" if reason else "eligible","reason":reason}
+    if isinstance(request["allowed"],(dict,list)):
+        reason = "this checker route has no lowering for a field-specific finite approval"
+    if not observations or any(not isinstance(o,dict) for o in observations):
+        reason = "the requested route needs explicit typed observation descriptors"
+    semantic = {k:v for k,v in request.items() if k not in ("route","engine")}
+    return {"request":request,"id":digest(request),"semanticId":digest(["bounded checker",semantic]),
+            "status":"unsupported" if reason else "eligible","reason":reason}
 
 
 def import_proof(dispatch_record, claim, raw, evidence):
@@ -44,6 +50,13 @@ def import_proof(dispatch_record, claim, raw, evidence):
             reason = "a different engine or fallback supplied the statement"
         elif stated.get("gap_mode") != request["gaps"]:
             reason = "the checker's gap policy differs from the request"
+        elif any((stated.get("bounds") or {}).get(actual_name)!=request["bounds"][requested_name]
+                 for requested_name, actual_name in (("unwind","unwind"),("maxArrayLength","max_array_length"))
+                 if requested_name in request["bounds"]):
+            reason = "the checker returned a different bounded domain"
+        elif raw.get("verdict")=="violation" and request["admittedWitnesses"] is not None and (
+                not witness or witness.get("inputs") not in request["admittedWitnesses"]):
+            reason = "the witness is outside the registered input histories"
         elif vacuity == "vacuous":
             reason = "all inputs were excluded"
         elif any(request[k] is not None for k in ("exit","depth","identity")):
@@ -55,7 +68,7 @@ def import_proof(dispatch_record, claim, raw, evidence):
             reason = qualification.check(claim,{"target":request["entry"]},raw,request["bounds"].get("maxArrayLength"))
     status = ("unsupported" if dispatch_record["status"]=="unsupported" else "open" if reason else
               "established" if raw["verdict"]=="verified" else "refuted")
-    return {"requestId":dispatch_record["id"],"status":status,"firstBlocker":reason,"actual":actual,"evidence":evidence}
+    return {"requestId":dispatch_record["id"],"semanticId":dispatch_record["semanticId"],"status":status,"firstBlocker":reason,"actual":actual,"evidence":evidence}
 
 
 def bound_result(plan, attachment, root):

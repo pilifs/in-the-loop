@@ -133,7 +133,7 @@ def public_entries(plan, inventory, claims):
 
 def method_inventory(plan, inventory, pair, claims, ties, hits):
     definitions = inventory.get("changedDefinitions")
-    unknown = {k: inventory[k] for k in ("unknownEdges", "truncated", "discoveryMisses","unreadable") if inventory.get(k)}
+    unknown = {k: inventory[k] for k in ("unknownEdges", "truncated", "discoveryMisses","unreadable","firstBlocker") if inventory.get(k)}
     launches = production(plan)
     partial = [inventory["scopeLimit"]] if inventory.get("scopeLimit") else []
     for side, launch in launches.items():
@@ -187,10 +187,30 @@ def method_inventory(plan, inventory, pair, claims, ties, hits):
             rows[identity] = {"id": identity, "entry": entry, "owner": owner, "change": member["change"],
                               "sides": sides, "staticClaims": sorted(static[entry]), "bodyHits": hits.get(entry, {}),
                               "checks": checked, "remaining": "other observations, inputs and histories outside these checks"}
+    questions = {c["id"]:c for c in claims}
+    for row in rows.values():
+        roles = list(dict.fromkeys(row["sides"][s]["role"] for s in SIDES if s in row["sides"]))
+        row["role"] = " to ".join(roles) or "unknown"
+        fields = []
+        for check in row["checks"]:
+            source = questions.get(check["claim"],{})
+            check.setdefault("scope",{"domain":source.get("domain"),"assumptions":source.get("assumptions"),"pair":pair})
+            observed=check["observation"]
+            fields.extend(observed if isinstance(observed,list) else [observed])
+        rendered=" ".join(str(f).lower() for f in fields)
+        missing = []
+        if "[" in row["entry"].partition("(")[2].partition(")")[0] and not any(f in rendered for f in ("root","destination","post-state","bytes")):
+            missing.append("post-state of the caller-owned array arguments")
+        if "Ljava/util/function/" in row["entry"] or "callback" in rendered:
+            missing += [f for f in ("callback count","callback order","callback arguments") if f not in rendered]
+        row["openObservations"] = missing
+        if missing:
+            row["remaining"] = ", ".join(missing) + ", plus inputs and histories outside the recorded scopes"
     residual = [r for r in rows.values() if not r["checks"]]
     with_links = sum(bool(r["staticClaims"] or r["bodyHits"]) for r in residual)
     return {"status": "unavailable" if definitions is None else "partial" if partial or inventory.get("classLevelCandidates") else "complete",
-            "scope": pair, "methods": list(rows.values()), "localized": len(rows) if definitions is not None else None,
+            "scope": pair, "methods": list(rows.values()),
+            "byRole":dict(Counter(r["role"] for r in rows.values())) if definitions is not None else None, "localized": len(rows) if definitions is not None else None,
             "unexamined": len(residual) if definitions is not None else None,
             "onlyStaticOrExecuted": with_links if definitions is not None else None,
             "noEvidence": len(residual)-with_links if definitions is not None else None,
@@ -220,7 +240,10 @@ def receipt_links(plan, node, claim, evidence, hits, ties):
                 decision = preservation_scope.qualify(node.get("preservationContract",actual),actual,score["status"],
                     evidence=node["receipt"],vacuity="non-vacuous" if score["inputs"] else "vacuous",
                     witness=next(iter(score["witnesses"]),None))
-                if score["id"] != claim["claimKey"] or decision["status"] != claim["status"] or decision["firstBlocker"]:
+                question = preservation_experiment.question_key(basis["entry"],basis["domain"],spec)
+                if (score["id"] != node.get("assessmentKey",claim["claimKey"]) or
+                        "assessmentKey" in node and question != claim["claimKey"] or
+                        decision["status"] != claim["status"] or decision["firstBlocker"]):
                     reason = decision["firstBlocker"] or "the statement or score differs from the retained original observations"
             except (ValueError, KeyError, TypeError) as error:
                 reason = str(error)
@@ -267,6 +290,25 @@ def receipt_links(plan, node, claim, evidence, hits, ties):
 
 
 def project(plan, root=None):
+    if plan.get("schema") == "preservation-assessment/v1":
+        original = {r["id"]:r for r in plan["prior"]}
+        claims = []
+        for r in plan["prior"]:
+            witnesses = [{"status":"refuted","arguments":w["input"],"old":w["old"],"new":w["new"]} for w in r["witnesses"]]
+            claims.append({"id":r.get("name",r["id"]),"claimKey":r["id"],"cohort":"registered",
+                           "statement":r["fields"],"status":r["status"],"scope":r["quantifier"],"children":witnesses,
+                           "source":plan.get("sourceReport") or plan["measurement"]})
+        for row in plan["claims"]:
+            if not row.get("prior"):
+                continue
+            previous = original[row["prior"]]
+            claims.append({"id":"reviewed "+previous.get("name",row["prior"]),"claimKey":digest([plan["id"],row["prior"]]),
+                "cohort":"additional","status":row["status"],"statement":row["fields"],"scope":previous["quantifier"],
+                "intent":{"fieldChanges":plan["decisions"]},"intentSource":{"kind":"user decision","record":plan["decisions"]},
+                "source":plan.get("sourceReport") or plan["measurement"],
+                "firstOpenDependency":"all inputs in this scope were approved" if row["status"]=="vacuous" else None,
+                "children":[{"status":"refuted","arguments":w["input"],"old":w["old"],"new":w["new"]} for w in row["witnesses"]]})
+        return project({"schema":"java-change-plan/v1","change":"Reviewed measurement "+plan["measurement"],"claims":claims})
     if plan.get("schema") == "prove-plan/v1":
         staged = []
         for example in plan["examples"]:
@@ -299,6 +341,7 @@ def project(plan, root=None):
         claims.append(claim)
         if profile == "supplied deployments":
             receipt_links(plan, node, claim, evidence, hits, ties)
+    outcomes = defaultdict(list)
     for ref in plan.get("preservationProofs", []):
         from targets import preservation_routes
         checked = preservation_routes.bound_result(plan, ref, root)
@@ -312,6 +355,7 @@ def project(plan, root=None):
                "witness":None,"observations":[],"proof":checked.get("actual")}
         claims.append(row)
         if checked["status"] in DECIDED:
+            outcomes[checked["semanticId"]].append({"claim":row["id"],"status":row["status"]})
             ties.setdefault(entry,[]).append({"claim":row["id"],"status":row["status"],"observation":row["observation"],
                                                "tie":"direct checker target","receipt":ref})
     hits = {entry: {s: sorted(ids) for s, ids in sides.items()} for entry, sides in hits.items()}
@@ -337,6 +381,9 @@ def project(plan, root=None):
             "phase": plan.get("executionState", "saved"), "claims": claims, "frameworkObligations": obligations,
             "entries": entries, "rankedEntries": inventory.get("candidateCount", len(entries)),
             "candidates":plan.get("preservationCandidates"),
+            "disputes":[{"statement":statement,"checks":items,"status":"disputed",
+                         "next":"adjudicate the witness on the original deployment"}
+                        for statement,items in outcomes.items() if len({r["status"] for r in items})>1],
             "bytecode": method_inventory(plan, inventory, pair, claims, ties, hits)}
 
 
@@ -348,10 +395,12 @@ def display(value):
     return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, sort_keys=True)
 
 
-def render(review, *, details=True, source=None):
+def render(review, *, details=True, source=None, evidence_base=None):
     claims, entries, obligations, inv = (review[k] for k in ("claims", "entries", "frameworkObligations", "bytecode"))
     def link(label, anchor):
         return f"[{label}]({source or ''}#{anchor})"
+    def evidence_path(path):
+        return str(Path(evidence_base) / path) if evidence_base else path
     lines = ["## Preservation review", ""]
     for cohort in ("registered", "additional", "control"):
         selected = [c for c in claims if c["cohort"] == cohort]
@@ -372,6 +421,10 @@ def render(review, *, details=True, source=None):
                 (c["allowedDifference"].get("allowedChanges") or c["allowedDifference"].get("fieldChanges"))]
     lines.append("- Allowed differences " + (", ".join(link(c["name"], c["id"]) for c in approved) if approved else
                                               "none recorded explicitly") + ".")
+    for c in approved:
+        lines.append(f"  {link(c['name'],c['id'])} applies {display(c['allowedDifference'])}. Source {display(c['source'])}.")
+    for example, boundary in review.get("historicalBoundaries",{}).items():
+        lines.append(f"- Recorded boundary for example {example}: {boundary}")
     first = next((c for c in claims if c["cohort"] == "registered" and c["status"] == "established"), None)
     if first:
         lines.append(f"- Established {link(first['name'], first['id'])}. {first['observation'] or ''}")
@@ -391,14 +444,24 @@ def render(review, *, details=True, source=None):
         n = sum(e["selected"] for e in entries)
         lines.append(f"- Public entries {link(f'{n} of {len(entries)} in scope', 'entries')}, "
                      f"{link(str(len(entries)-n) + ' outside', 'entries')}.")
+    if review["rankedEntries"] is not None and review["rankedEntries"] > len(entries):
+        lines.append(f"- The entry list retained {len(entries)} rows from {review['rankedEntries']} ranked candidates.")
     if inv["localized"] is None:
         lines.append("- Changed-method denominator **unavailable from this run**.")
+        if inv["unknown"].get("firstBlocker"):
+            lines.append(f"- First inventory blocker: {inv['unknown']['firstBlocker']}.")
+
     else:
         lines.append(f"- {link(str(inv['unexamined'])+' of '+str(inv['localized'])+' localized changed methods', 'bytecode')} "
                      f"have no qualified check tied to an observable ({inv['status']}). "
                      f"{inv['onlyStaticOrExecuted']} have static or execution evidence only, {inv['noEvidence']} have none.")
+        if inv.get("byRole"):
+            lines.append("- Localized methods by provider " + link(", ".join(f"{count} {role}" for role,count in sorted(inv["byRole"].items())),"bytecode") + ".")
         lines.append(f"- {len(inv['changedClasses'] or [])} effective changed classes, {len(inv['uncertainClasses'] or [])} class-level uncertainties, "
-                     f"{len(inv['changedResources'] or [])} changed resources, {review['rankedEntries']} ranked entries.")
+                     f"{len(inv['changedResources']) if inv['changedResources'] is not None else 'unknown number of'} changed resources, {review['rankedEntries']} ranked entries.")
+    for disputed in review.get("disputes",[]):
+        lines.append("- Disputed checker outcomes. " + ", ".join(link(r["status"],r["claim"]) for r in disputed["checks"]) +
+                     ". Adjudicate the witness on the original deployment.")
     first_open = next((r for r in obligations if r["firstBlocker"]), None)
     missing = next((e for e in entries if not e["selected"]), None)
     if entries and obligations:
@@ -428,7 +491,7 @@ def render(review, *, details=True, source=None):
             if anchor == "bytecode":
                 origins = ", ".join(f"{side} {details['role']} `{(details.get('origin') or {}).get('classSha256','unknown')[:12]}`"
                                     for side,details in row["sides"].items())
-                checks = ", ".join(f"{display(c['observation'])} ({c['status']})" for c in row["checks"])
+                checks = ", ".join(link(f"{display(c['observation'])} ({c['status']})", c["claim"]) for c in row["checks"])
                 lines.append(f"- `{label}` ({row['change']}). {origins}. {len(row['staticClaims'])} static links. "
                              f"Body hits on {', '.join(row['bodyHits']) or 'neither side'}. "
                              f"Checked observations: {checks or 'none'}. Remaining: {row['remaining']}.")
@@ -441,9 +504,9 @@ def render(review, *, details=True, source=None):
                 lines.append(f"- `{row['method']}` · {label}. {row['reason']}. {row['oracle']}.")
             else:
                 lines.extend([f"**{label}** · {row['profile']} · {row['status']}", "",
-                              f"Observation: {display(row['observation'])}.",
-                              f"Intent and source: {display(row['allowedDifference'])}, {display(row['source'])}.",
-                              f"Domain: {display(row['domain'])}. Assumptions: {display(row.get('assumptions'))}."])
+                              f"The observation is {display(row['observation'])}.",
+                              f"The recorded intent is {display(row['allowedDifference'])}, supplied by {display(row['source'])}.",
+                              f"The domain is {display(row['domain'])}. Recorded assumptions are {display(row.get('assumptions'))}."])
                 if row["firstBlocker"] is not None:
                     lines.append(f"First missing evidence: {display(row['firstBlocker'])}.")
                 if row["witness"]:
@@ -451,7 +514,7 @@ def render(review, *, details=True, source=None):
             lines.append("")
             evidence = row.get("evidence")
             for corroboration in row.get("corroboration",[]):
-                lines.append(f"[{corroboration['name']}](<{corroboration['receipt']['path']}>), {corroboration['quantifier']}.")
+                lines.append(f"[{corroboration['name']}](<{evidence_path(corroboration['receipt']['path'])}>), {corroboration['quantifier']}.")
             if isinstance(evidence, dict) and evidence.get("path"):
-                lines += [f"[Original evidence](<{evidence['path']}>).", ""]
+                lines += [f"[Original evidence](<{evidence_path(evidence['path'])}>).", ""]
     return "\n".join(lines)

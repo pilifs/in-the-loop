@@ -1,0 +1,426 @@
+[
+  {
+    "id": "20261129-035222-read-durable-reservation-state-on-both-s",
+    "status": "passed",
+    "execution": {
+      "status": "passed",
+      "steps": {
+        "planned": 1,
+        "preparation": 0,
+        "ran": 1,
+        "asExpected": 1,
+        "skipped": 0
+      },
+      "skipped": [],
+      "stopped": null
+    },
+    "fulfillment": {
+      "state": "fulfilled",
+      "unmet": []
+    },
+    "source": "36295292c3851b213000320359cf837ca52853fa",
+    "collector": "19a0753facbf1f6078de3b6e6b29692755be6d1b",
+    "result": "verification/results/2026/11/29/20261129-035222-read-durable-reservation-state-on-both-s/result.json",
+    "sha256": "e5d2c8f9af48bae86e49aece5645faeed3c5c13cb04bbba59585bdc9916750db",
+    "wallSeconds": 218.0,
+    "summary": "passed: 1 passed step(s) in 3m27s, peak 262.0 MiB (estimated 40.0s, 1.0 GiB)",
+    "outputs": []
+  },
+  {
+    "id": "20261129-035222-replay-retrofit-wire-preservation-on-the",
+    "status": "failed",
+    "execution": {
+      "status": "failed",
+      "steps": {
+        "planned": 1,
+        "preparation": 1,
+        "ran": 1,
+        "asExpected": 0,
+        "skipped": 0
+      },
+      "skipped": [],
+      "stopped": {
+        "step": 1,
+        "name": "Compare every cold, warm and provider-order outcome",
+        "reason": "exit",
+        "exitCode": 1
+      }
+    },
+    "fulfillment": {
+      "state": "unfulfilled",
+      "unmet": [
+        {
+          "kind": "step",
+          "step": 1,
+          "why": "exit 1, expected 0"
+        },
+        {
+          "kind": "output",
+          "path": "verification/preservation/wire",
+          "state": "missing",
+          "why": "required output verification/preservation/wire is not there (missing)"
+        }
+      ]
+    },
+    "source": "36295292c3851b213000320359cf837ca52853fa",
+    "collector": "3c30c93e0628fd7e0c5f1efe048b28fc879e729b",
+    "result": "verification/results/2026/11/29/20261129-035222-replay-retrofit-wire-preservation-on-the/result.json",
+    "sha256": "87896106b654fc457d4a8fc18ca5f99defd203bd99b3cca2f1367d8d1d838425",
+    "wallSeconds": 208.0,
+    "summary": "failed: 1 failed step(s) in 5.4s, peak 180.7 MiB (estimated 5m00s, 2.0 GiB); not fulfilled: required output verification/preservation/wire is not there (missing)",
+    "outputs": []
+  },
+  {
+    "id": "20261129-041249-check-all-three-197-observables-with-nat",
+    "status": "passed",
+    "execution": {
+      "status": "passed",
+      "steps": {
+        "planned": 1,
+        "preparation": 1,
+        "ran": 1,
+        "asExpected": 1,
+        "skipped": 0
+      },
+      "skipped": [],
+      "stopped": null
+    },
+    "fulfillment": {
+      "state": "fulfilled",
+      "unmet": []
+    },
+    "source": "6d9c82f8d7177e57585a89b578e417788fc364d0",
+    "collector": "b4eb24f8eec6a11b4cb7d6a571eb6feaf7b647ce",
+    "result": "verification/results/2026/11/29/20261129-041249-check-all-three-197-observables-with-nat/result.json",
+    "sha256": "2063ee96ec1a12e95c866f891aede2f631b0c5ad0b7d2c342fc4b03236376942",
+    "wallSeconds": 216.0,
+    "summary": "passed: 1 passed step(s) in 6.8s, peak 79.9 MiB (estimated 2m00s, 2.0 GiB); 6 output file(s) changed",
+    "outputs": [
+      {
+        "path": "verification/preservation/checked-routes/jbmc-both-roots.json",
+        "bytes": 20207,
+        "sha256": "9e643f9a636c8a52ed763153371604b4966c4a2b928561d739b12b198a578d49"
+      },
+      {
+        "path": "verification/preservation/checked-routes/jbmc-return-only.json",
+        "bytes": 14284,
+        "sha256": "666e196a0496d59ddcfc7e259d26ae65980cb236dd4c1d344b8168804d4df1d6"
+      },
+      {
+        "path": "verification/preservation/checked-routes/jbmc-right-root.json",
+        "bytes": 19897,
+        "sha256": "58253bc225556452a93f56450f1418c0942fef00f409509b2cf9889805ce1d34"
+      },
+      {
+        "path": "verification/preservation/checked-routes/native-both-roots.json",
+        "bytes": 21135,
+        "sha256": "a87b43c4b9656e178720f336ec6490b940819ce4c4d15116d7b024a679845a6e"
+      },
+      {
+        "path": "verification/preservation/checked-routes/native-return-only.json",
+        "bytes": 15130,
+        "sha256": "681417a768fd6e68bd636a7328c206db15e85b628c00c902232d73187d02808a"
+      },
+      {
+        "path": "verification/preservation/checked-routes/native-right-root.json",
+        "bytes": 20897,
+        "sha256": "55d85f601832ef8c0ea84d010e231fc50d2fe8183a9916ffa63b391948398ab0"
+      }
+    ],
+    "routes": {
+      "jbmc-both-roots": {
+        "verdict": "violation",
+        "observations": {
+          "result": "unselected",
+          "exceptions": "unselected",
+          "arrays": [
+            "left",
+            "right"
+          ]
+        },
+        "bounds": {
+          "unwind": 8,
+          "max_array_length": 2,
+          "complete": false
+        },
+        "replay": {
+          "by": "jvm",
+          "reproduced": true
+        }
+      },
+      "jbmc-return-only": {
+        "verdict": "verified",
+        "observations": {
+          "result": "return value and whether one was returned",
+          "exceptions": "unselected"
+        },
+        "bounds": {
+          "unwind": 8,
+          "max_array_length": 2,
+          "complete": true
+        },
+        "replay": null
+      },
+      "jbmc-right-root": {
+        "verdict": "violation",
+        "observations": {
+          "result": "unselected",
+          "exceptions": "unselected",
+          "arrays": [
+            "right"
+          ]
+        },
+        "bounds": {
+          "unwind": 8,
+          "max_array_length": 2,
+          "complete": false
+        },
+        "replay": {
+          "by": "jvm",
+          "reproduced": true
+        }
+      },
+      "native-both-roots": {
+        "verdict": "violation",
+        "observations": {
+          "result": "unselected",
+          "exceptions": "unselected",
+          "arrays": [
+            "left",
+            "right"
+          ]
+        },
+        "bounds": {
+          "unwind": 8,
+          "max_array_length": 2,
+          "complete": false
+        },
+        "replay": {
+          "by": "jvm",
+          "reproduced": true
+        }
+      },
+      "native-return-only": {
+        "verdict": "verified",
+        "observations": {
+          "result": "return value and whether one was returned",
+          "exceptions": "unselected"
+        },
+        "bounds": {
+          "unwind": 8,
+          "max_array_length": 2,
+          "complete": true
+        },
+        "replay": null
+      },
+      "native-right-root": {
+        "verdict": "violation",
+        "observations": {
+          "result": "unselected",
+          "exceptions": "unselected",
+          "arrays": [
+            "right"
+          ]
+        },
+        "bounds": {
+          "unwind": 8,
+          "max_array_length": 2,
+          "complete": false
+        },
+        "replay": {
+          "by": "jvm",
+          "reproduced": true
+        }
+      }
+    }
+  },
+  {
+    "id": "20261129-041302-repeat-public-wire-conversions-through-q",
+    "status": "passed",
+    "execution": {
+      "status": "passed",
+      "steps": {
+        "planned": 1,
+        "preparation": 0,
+        "ran": 1,
+        "asExpected": 1,
+        "skipped": 0
+      },
+      "skipped": [],
+      "stopped": null
+    },
+    "fulfillment": {
+      "state": "fulfilled",
+      "unmet": []
+    },
+    "source": "6d9c82f8d7177e57585a89b578e417788fc364d0",
+    "collector": "df4969ad4870e66a8f68ee8bfd8ad8d9f20ab695",
+    "result": "verification/results/2026/11/29/20261129-041302-repeat-public-wire-conversions-through-q/result.json",
+    "sha256": "f2788669e807bbd35a4b088a11b52c79977c45554aa6e2e3ac48412d718afbb0",
+    "wallSeconds": 442.0,
+    "summary": "passed: 1 passed step(s) in 3m52s, peak 481.9 MiB (estimated 5m00s, 2.0 GiB); 3 output file(s) changed",
+    "outputs": [
+      {
+        "path": "verification/preservation/wire/request.json",
+        "bytes": 18170,
+        "sha256": "d7417d529fdf8c74f0cc84b9ded3d027c6a7145b9d8501573dd177e1e0a663da"
+      },
+      {
+        "path": "verification/preservation/wire/response.json",
+        "bytes": 15906,
+        "sha256": "72961259dc9089ee78fb8887f8df6d07468e8d69f3734dc9b5dadb4f9e48e012"
+      },
+      {
+        "path": "verification/preservation/wire/summary.json",
+        "bytes": 4791691,
+        "sha256": "70670af888bdd02857bf65de12c28a9716492c05a948e7fb62406369715dc7e9"
+      }
+    ],
+    "wire": [
+      {
+        "scenario": "cold",
+        "matchedClean": true,
+        "outcomes": {
+          "response": {
+            "status": "established",
+            "inputs": 2
+          },
+          "request": {
+            "status": "refuted",
+            "inputs": 2
+          }
+        }
+      },
+      {
+        "scenario": "exact",
+        "matchedClean": true,
+        "outcomes": {
+          "response": {
+            "status": "established",
+            "inputs": 2
+          },
+          "request": {
+            "status": "refuted",
+            "inputs": 2
+          }
+        }
+      },
+      {
+        "scenario": "test-only edit",
+        "matchedClean": true,
+        "outcomes": {
+          "response": {
+            "status": "established",
+            "inputs": 2
+          },
+          "request": {
+            "status": "refuted",
+            "inputs": 2
+          }
+        }
+      },
+      {
+        "scenario": "runtime resource",
+        "matchedClean": true,
+        "outcomes": {
+          "response": {
+            "status": "established",
+            "inputs": 2
+          },
+          "request": {
+            "status": "refuted",
+            "inputs": 2
+          }
+        }
+      },
+      {
+        "scenario": "old provider first",
+        "matchedClean": true,
+        "outcomes": {
+          "response": {
+            "status": "established",
+            "inputs": 2
+          },
+          "request": {
+            "status": "refuted",
+            "inputs": 2
+          }
+        }
+      },
+      {
+        "scenario": "new provider first",
+        "matchedClean": true,
+        "outcomes": {
+          "response": {
+            "status": "established",
+            "inputs": 2
+          },
+          "request": {
+            "status": "established",
+            "inputs": 2
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "20261129-042341-independently-repeat-ten-generated-publi",
+    "status": "passed",
+    "execution": {
+      "status": "passed",
+      "steps": {
+        "planned": 1,
+        "preparation": 0,
+        "ran": 1,
+        "asExpected": 1,
+        "skipped": 0
+      },
+      "skipped": [],
+      "stopped": null
+    },
+    "fulfillment": {
+      "state": "fulfilled",
+      "unmet": []
+    },
+    "source": "6d9c82f8d7177e57585a89b578e417788fc364d0",
+    "collector": "b4eb24f8eec6a11b4cb7d6a571eb6feaf7b647ce",
+    "result": "verification/results/2026/11/29/20261129-042341-independently-repeat-ten-generated-publi/result.json",
+    "sha256": "66eaa542b0a71c511edfdaa18232e7405bdab204a3929ad33421dfa26f558e8d",
+    "wallSeconds": 236.0,
+    "summary": "passed: 1 passed step(s) in 26.7s, peak 114.5 MiB (estimated 2m00s, 900.0 MiB); 1 output file(s) changed",
+    "outputs": [
+      {
+        "path": "verification/preservation/independent-scorecard.json",
+        "bytes": 6641,
+        "sha256": "517d6f6ba2e5e08568f463125297c983da2079291d1836234565c7b76e1e2703"
+      }
+    ]
+  },
+  {
+    "id": "20261129-042341-run-exceptional-and-aliased-frame-counte",
+    "status": "passed",
+    "execution": {
+      "status": "passed",
+      "steps": {
+        "planned": 1,
+        "preparation": 0,
+        "ran": 1,
+        "asExpected": 1,
+        "skipped": 0
+      },
+      "skipped": [],
+      "stopped": null
+    },
+    "fulfillment": {
+      "state": "fulfilled",
+      "unmet": []
+    },
+    "source": "6d9c82f8d7177e57585a89b578e417788fc364d0",
+    "collector": "bdec62abd2b6f8c088d5f34437f2b1737884b883",
+    "result": "verification/results/2026/11/29/20261129-042341-run-exceptional-and-aliased-frame-counte/result.json",
+    "sha256": "cdb5d24c84fc1b52e524125d31ca9a48c0d773114dde052315a66ba38af2c32b",
+    "wallSeconds": 88.0,
+    "summary": "passed: 1 passed step(s) in 1m13s, peak 2.9 GiB (estimated 2m00s, 2.0 GiB); signals: cargo:tests\u00d71",
+    "outputs": []
+  }
+]

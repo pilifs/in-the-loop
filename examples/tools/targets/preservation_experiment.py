@@ -202,6 +202,10 @@ def capture(classpaths, jdks, entry, domain, cache=None, *, budget=3, control_re
     return record
 
 
+def question_key(entry, domain, specification):
+    return change_inventory.digest({"entry":entry,"domain":domain,"specification":specification})
+
+
 def attach(plan, record, specifications, root):
     """Bind the finite comparison to the exact public deployment pair and publish its raw fields once."""
     if (record["columns"] != record["basis"].get("columns") or record["identity"] != change_inventory.digest(record["basis"]) or
@@ -228,10 +232,12 @@ def attach(plan, record, specifications, root):
         first = score["witnesses"][0] if score["witnesses"] else None
         from targets import preservation_scope
         actual_scope = statement(record,score)
-        requested = next(s for s in specifications if s["name"] == name).get("contract", actual_scope)
+        specification = next(s for s in specifications if s["name"] == name)
+        requested = specification.get("contract", actual_scope)
         assessment = preservation_scope.qualify(requested,actual_scope,score["status"],evidence=ref,
                          vacuity="non-vacuous" if score["inputs"] else "vacuous",witness=first)
-        plan["claims"].append({"preservationContract":requested,"qualification":assessment,"id":name,"claimKey":score["id"],"executionKey":record["identity"],
+        plan["claims"].append({"preservationContract":requested,"qualification":assessment,"id":name,"claimKey":question_key(basis["entry"],basis["domain"],specification),
+                               "assessmentKey":score["id"],"executionKey":record["identity"],
                                "entry":basis["entry"],"cohort":score.get("cohort","additional"),
                                "statement":", ".join(score["fields"]),"domain":basis["domain"],
                                "scope":"fresh receiver and original public JVM entry, finite admitted inputs",

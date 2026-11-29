@@ -31,7 +31,7 @@ def qualify(request, actual, outcome, *, evidence, vacuity=None, witness=None):
 
 def reconcile(results):
     decided = {r["status"] for r in results if r["status"] in ("established","refuted")}
-    if len({r["requestId"] for r in results}) != 1:
+    if len({r.get("semanticId",r["requestId"]) for r in results}) != 1:
         raise ValueError("only results for the same requested statement can be compared")
     return "disputed" if len(decided)>1 else next(iter(decided),"open")
 
@@ -94,6 +94,30 @@ def field_outcome(old, new, permitted):
     return digest(value)==digest(json.loads(new["return"]))
 
 
+def admitted_inputs(rule, inputs):
+    if "inputEquals" in rule:
+        return [value for value in inputs if digest(value) == digest(rule["inputEquals"])]
+    predicate = rule["where"]
+    if not isinstance(predicate,dict) or set(predicate)!={"path","op","value"} or not isinstance(predicate["path"],list):
+        raise ValueError("a finite region requires an input path, comparison and value")
+    operation = predicate["op"]
+    if operation not in ("eq","lt","le","gt","ge"):
+        raise ValueError("unsupported input region comparison")
+    expected = predicate["value"]
+    matches = []
+    for value in inputs:
+        field = _get(value,predicate["path"])
+        if operation=="eq":
+            holds = digest(field)==digest(expected)
+        elif type(field) not in (int,float) or type(expected) not in (int,float):
+            raise ValueError("ordered input regions require numeric operands")
+        else:
+            holds = {"lt":field<expected,"le":field<=expected,"gt":field>expected,"ge":field>=expected}[operation]
+        if holds:
+            matches.append(value)
+    return matches
+
+
 def reassess(measurement, specs, approvals, *, prior):
     """Each decision creates a distinct assessment; sibling fields still have to agree."""
     from targets import preservation_experiment
@@ -102,21 +126,24 @@ def reassess(measurement, specs, approvals, *, prior):
     original=preservation_experiment.assess(measurement["columns"],measurement["measurements"],specs,measurement["identity"])
     if prior != [r["id"] for r in original]:
         raise ValueError("decision names another original assessment")
-    seen=set()
     columns=measurement["columns"]
     old=measurement["measurements"]["old"]["rows"]
     new={digest(row[0]):row for row in measurement["measurements"]["new"]["rows"]}
-    domain={digest(row[0]) for row in old}
     fields={f for spec in specs if spec.get("relation","equal")=="equal" for f in spec["fields"]}
     permitted={}
     for rule in approvals:
-        if set(rule)!={"inputEquals","field","expectedNew","decision"} or not isinstance(rule["decision"],str) or not rule["decision"].strip():
+        fixed={"field","expectedNew","decision"}
+        if (set(rule) not in (fixed|{"inputEquals"},fixed|{"where"}) or
+                not isinstance(rule["decision"],str) or not rule["decision"].strip()):
             raise ValueError("missing a decision, observable, input predicate or exact allowed relation")
-        cell=(digest(rule["inputEquals"]),rule["field"])
-        if cell[0] not in domain or cell[1] not in fields or cell in seen:
+        matches=admitted_inputs(rule,[row[0] for row in old])
+        if not matches or rule["field"] not in fields:
             raise ValueError("ambiguous or out-of-domain field approval")
-        permitted[cell]=rule["expectedNew"]
-        seen.add(cell)
+        for value in matches:
+            cell=(digest(value),rule["field"])
+            if cell in permitted:
+                raise ValueError("overlapping field approvals")
+            permitted[cell]=rule["expectedNew"]
     rows=[]
     for spec,previous in zip(specs,original):
         if spec.get("relation","equal")!="equal":

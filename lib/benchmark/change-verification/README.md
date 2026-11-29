@@ -23,6 +23,24 @@ Each workflow names a finite observation specification, an original-entry Java o
 
 The JVM must reach the selected invocation twice on each input and load the tracked provider. An escaping exception also needs two matching call frames on the original client. One witnessed difference can refute the finite preservation claim. Establishment requires coverage of every declared input and a closed deterministic environment under the listed assumptions. Earlier startup failures keep their own evidence. Cache entries bind the full ordered runtime, JDK, compiled observer, fixture and checker identities and proof settings. The runner replays divergent outcomes when resuming. An unresolved initializer, a matching gap description or a single captured receiver never establishes a caller.
 
+## Reading preservation and scope
+
+Use `python3 examples/tools/build.py --change-plan review FILE` for a saved plan, a Wire evaluation, a saved discovery ranking or a Stage 2 handoff. Add `--format json` for the records behind the counts. Each new application plan carries that review and writes a sibling `.preservation.md` with its evidence links. The ordinary watcher uses the same records for a planning preview, a live run and its final summary. Its `start --change-plan FILE` option takes a path in the run workspace. An archived plan can be read with `python3 llm-dlc/tools/single_run.py summary NAME --change-plan FILE`.
+
+On an application comparison, `--preserve-domain FILE` admits a finite public input shape. For the Optional fixture the entire registration is shown below. Supply the public selector with `--entry` or in the existing workflows. The program ranks changed bytecode sites, selects up to three additional obligations and identifies each proposed readback. The two deployments run the same generated class files. Each side repeats the observations in a fresh JVM. The existing registered questions keep their identities.
+
+```json
+{
+  "entry": "optionalgrid.Choice#choose(Ljava/util/Optional;Loptionalgrid/Fallback;)I",
+  "domain": {"values": [null, 0, 1, 2], "size": 4},
+  "selected": {"name": "value", "fields": ["return"]}
+}
+```
+
+The optional `properties` map records the independent contract for a named measured field. `--impact` adds the checker's paired dependency-closure invalidations as static links. `--preservation-proof FILE` imports a direct checker receipt keyed to the same ordered graphs, effective classes and scope. A missing scope or weaker projection stays open. [Generated input shapes](../../../examples/tools/targets/preservation_observer.py) · [Direct proof example](../../../verification/preservation/proof_binding.py)
+
+Use `--change-plan assess-fields --report FILE --decisions DECISIONS --output NEW` for a new assessment of retained fields. Decisions name the measurement identity and a set of `fieldChanges`. Each change names the observed field, its exact `expectedNew` value, the decision's source, and either an `inputEquals` value or a `where` predicate over the finite domain. A predicate such as `{"path":[],"op":"ge","value":8}` selects numeric inputs of eight or more. Other fields on those same inputs keep their original comparison. A predicate that admits the entire domain leaves the preservation complement vacuous for that field. [Scoped sibling-effect control](../../../verification/preservation/controls.json)
+
 The evaluations can be repeated from the setup recorded in the brief.
 
 | Command from the repository root | Evidence |

@@ -1,12 +1,13 @@
 ## Preservation review
 
-- Registered checks [1 established](#claim-f039b8247addb70ea0c6c934).
-- Additional checks [1 refuted](#claim-e65f2f20c7785976a749f849).
+- Registered checks [1 established](#claim-9d8c96547c2cf2010eb5d8f6).
+- Additional checks [1 refuted](#claim-022a4939d8195b81196b8f57).
 - Allowed differences none recorded explicitly.
-- Established [rejection and key lookup](#claim-f039b8247addb70ea0c6c934). rejection, key lookup
-- Refuted [underlying view and rebuild](#claim-e65f2f20c7785976a749f849). Input b gave [["a", "b"], "throws java.lang.IllegalArgumentException"] on the parent and [["a"], null] on the landing runtime. Classification: observed difference pending review.
+- Established [rejection and key lookup](#claim-9d8c96547c2cf2010eb5d8f6). rejection, key lookup
+- Refuted [underlying view and rebuild](#claim-022a4939d8195b81196b8f57). Input b gave [["a", "b"], "throws java.lang.IllegalArgumentException"] on the parent and [["a"], null] on the landing runtime. Classification: observed difference pending review.
 - Public entries [1 of 2 in scope](#entries), [1 outside](#entries).
 - [0 of 1 localized changed methods](#bytecode) have no qualified check tied to an observable (partial). 0 have static or execution evidence only, 0 have none.
+- Localized methods by provider [1 application](#bytecode).
 - 1 effective changed classes, 1 class-level uncertainties, 0 changed resources, 2 ranked entries.
 - First missing public check [org.apache.commons.collections4.collection.IndexedCollection#addAll(Ljava/util/Collection;)Z](#entry-8d5cf88b7f7cb89d78236e54). choose a public receiver, input and readback.
 - Additional observations [3 selected](#candidates) and 1 deferred. The default allowance is 3.
@@ -14,24 +15,24 @@
 <a id="claims"></a>
 ### Claims and observations
 
-<a id="claim-f039b8247addb70ea0c6c934"></a>
+<a id="claim-9d8c96547c2cf2010eb5d8f6"></a>
 **rejection and key lookup** · supplied deployments · established
 
-Observation: rejection, key lookup.
-Intent and source: equal, {"kind": "selected claim", "record": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b"}.
-Domain: {"shape": "indexed collection", "size": 2}. Assumptions: ["same serialized input history and isolated single-threaded JVM environment"].
+The observation is rejection, key lookup.
+The recorded intent is equal, supplied by {"kind": "selected claim", "record": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836"}.
+The domain is {"shape": "indexed collection", "size": 2}. Recorded assumptions are ["same serialized input history and isolated single-threaded JVM environment"].
 
-[Original evidence](<receipts/26c45a91cc75b99174ab42077aa9d7f4d3cf1e8cf7051630f57b8af76a60923c.json>).
+[Original evidence](<receipts/29d627bd94bf07692797d258845f687ed31dbc3e5c665e9af70c85687c7ba8c8.json>).
 
-<a id="claim-e65f2f20c7785976a749f849"></a>
+<a id="claim-022a4939d8195b81196b8f57"></a>
 **underlying view and rebuild** · supplied deployments · refuted
 
-Observation: caller-owned view, rebuild.
-Intent and source: equal, {"kind": "inferred default", "record": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b"}.
-Domain: {"shape": "indexed collection", "size": 2}. Assumptions: ["same serialized input history and isolated single-threaded JVM environment"].
+The observation is caller-owned view, rebuild.
+The recorded intent is equal, supplied by {"kind": "inferred default", "record": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836"}.
+The domain is {"shape": "indexed collection", "size": 2}. Recorded assumptions are ["same serialized input history and isolated single-threaded JVM environment"].
 Witness: {"arguments": "b", "classification": "observed difference pending review", "new": [["a"], null], "old": [["a", "b"], "throws java.lang.IllegalArgumentException"], "status": "refuted"}.
 
-[Original evidence](<receipts/26c45a91cc75b99174ab42077aa9d7f4d3cf1e8cf7051630f57b8af76a60923c.json>).
+[Original evidence](<receipts/29d627bd94bf07692797d258845f687ed31dbc3e5c665e9af70c85687c7ba8c8.json>).
 
 
 <a id="entries"></a>
@@ -52,21 +53,21 @@ Witness: {"arguments": "b", "classification": "observed difference pending revie
 ### Changed bytecode
 
 <a id="method-32400b5fb66c3bb38892e36a"></a>
-- `org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z` (changed). old application `d9db129fdcae`, new application `4bc76711ce28`. 2 static links. Body hits on neither side. Checked observations: ["rejection", "key lookup"] (established), ["caller-owned view", "rebuild"] (refuted). Remaining: other observations, inputs and histories outside these checks.
+- `org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z` (changed). old application `d9db129fdcae`, new application `4bc76711ce28`. 2 static links. Body hits on neither side. Checked observations: [["rejection", "key lookup"] (established)](#claim-9d8c96547c2cf2010eb5d8f6), [["caller-owned view", "rebuild"] (refuted)](#claim-022a4939d8195b81196b8f57). Remaining: other observations, inputs and histories outside these checks.
 
 
 <a id="candidates"></a>
 ### Additional candidates
 
-<a id="e22367c7768b4546874ded15111485a0e6d8e8a0bbdf99d6a144b0bfa02bf919"></a>
+<a id="5be4e9796eb4269cab26c4114eb7127dc41303031d0f8902f296a00286f2b9e3"></a>
 - `org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z` · callback count and order. changed operation on a public path. record callback invocations on the supplied object, including arguments.
 
-<a id="ce26a0b3c2f58275bd5a756c6ae3aad7774874273cf5c1839bb5ea5e855f681a"></a>
+<a id="abc75b837473e0d8bb5b96b1b5bcc6539c6d921bb96859a5b2beca98649a1e1a"></a>
 - `org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z` · exceptional post-state. changed operation on a public path. catch the escaping exception and inspect the same destination or receiver.
 
-<a id="a9728ab4960f52093cec280188b8df84e803b047df469f42c5758af9bc61e671"></a>
+<a id="bbab228aad85eb682c6515247b87dad21e05325fdc5e0c1267b0923c6f48778b"></a>
 - `org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z` · reuse after a call. changed operation on a public path. read the same receiver and caller-owned views, then repeat a legal operation.
 
-<a id="4df045e1a93b0fc30ba505ed08bf1849f50b717642ad44e88655b7036df00883"></a>
+<a id="ac4415d8ebaad2a1ebd0de0faa7f97fc3ff2b5303ccccf2f6b5804d3ad336574"></a>
 - `org.apache.commons.collections4.collection.IndexedCollection#add(Ljava/lang/Object;)Z` · public linkage. additional-obligation budget exhausted. invoke the original public operation on both provider graphs.
 

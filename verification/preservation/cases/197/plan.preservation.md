@@ -1,47 +1,48 @@
 ## Preservation review
 
-- Registered checks [1 established](#claim-c41211404b9d56202a656a9e).
-- Additional checks [2 refuted](#claim-8c7fe21a7a0af63a88d63993).
+- Registered checks [1 established](#claim-5088b069a884b0e28da60c2d).
+- Additional checks [2 refuted](#claim-1ed25adf2805348941e513fb).
 - Allowed differences none recorded explicitly.
-- Established [returned value](#claim-c41211404b9d56202a656a9e). return
-- Refuted [right root](#claim-8c7fe21a7a0af63a88d63993). Input [[0],[0],true] gave [[1]] on the parent and [[0]] on the landing runtime. Classification: observed difference pending review.
-- Refuted [both roots](#claim-774eaafa79d70016f3bc7113). Input [[0],[0],false] gave [[1], [0]] on the parent and [[0], [0]] on the landing runtime. Classification: observed difference pending review.
+- Established [returned value](#claim-5088b069a884b0e28da60c2d). return
+- Refuted [right root](#claim-1ed25adf2805348941e513fb). Input [[0],[0],true] gave [[1]] on the parent and [[0]] on the landing runtime. Classification: observed difference pending review.
+- Refuted [both roots](#claim-9c555a86f93f4ccacba06a17). Input [[0],[0],false] gave [[1], [0]] on the parent and [[0], [0]] on the landing runtime. Classification: observed difference pending review.
 - Public entries [1 of 1 in scope](#entries), [0 outside](#entries).
 - [0 of 1 localized changed methods](#bytecode) have no qualified check tied to an observable (partial). 0 have static or execution evidence only, 0 have none.
+- Localized methods by provider [1 application](#bytecode).
 - 1 effective changed classes, 0 class-level uncertainties, 0 changed resources, 1 ranked entries.
 - Additional observations [2 selected](#candidates) and 0 deferred. The default allowance is 3.
 
 <a id="claims"></a>
 ### Claims and observations
 
-<a id="claim-c41211404b9d56202a656a9e"></a>
+<a id="claim-5088b069a884b0e28da60c2d"></a>
 **returned value** · supplied deployments · established
 
-Observation: return.
-Intent and source: equal, {"kind": "selected claim", "record": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b"}.
-Domain: {"allowAlias": true, "cells": [0, 1], "maxLength": 2, "shape": "two integer array roots", "size": 71}. Assumptions: ["same serialized input history and isolated single-threaded JVM environment"].
+The observation is return.
+The recorded intent is equal, supplied by {"kind": "selected claim", "record": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836"}.
+The domain is {"allowAlias": true, "cells": [0, 1], "maxLength": 2, "shape": "two integer array roots", "size": 71}. Recorded assumptions are ["same serialized input history and isolated single-threaded JVM environment"].
 
-[Original evidence](<receipts/50cb3424668cd31a088aef400e2d965ac9f26e3e8a107e072ceea0dfa696fc14.json>).
+[Original evidence](<receipts/d0b724b785bc27cba1c06f4e9807bc548bf7764ccbb49b80ee47f1b100ee13c0.json>).
 
-<a id="claim-8c7fe21a7a0af63a88d63993"></a>
+<a id="claim-1ed25adf2805348941e513fb"></a>
 **right root** · supplied deployments · refuted
 
-Observation: right root.
-Intent and source: equal, {"kind": "inferred default", "record": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b"}.
-Domain: {"allowAlias": true, "cells": [0, 1], "maxLength": 2, "shape": "two integer array roots", "size": 71}. Assumptions: ["same serialized input history and isolated single-threaded JVM environment"].
+The observation is right root.
+The recorded intent is equal, supplied by {"kind": "inferred default", "record": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836"}.
+The domain is {"allowAlias": true, "cells": [0, 1], "maxLength": 2, "shape": "two integer array roots", "size": 71}. Recorded assumptions are ["same serialized input history and isolated single-threaded JVM environment"].
 Witness: {"arguments": "[[0],[0],true]", "classification": "observed difference pending review", "new": [[0]], "old": [[1]], "status": "refuted"}.
 
-[Original evidence](<receipts/50cb3424668cd31a088aef400e2d965ac9f26e3e8a107e072ceea0dfa696fc14.json>).
+[Original evidence](<receipts/d0b724b785bc27cba1c06f4e9807bc548bf7764ccbb49b80ee47f1b100ee13c0.json>).
 
-<a id="claim-774eaafa79d70016f3bc7113"></a>
+<a id="claim-9c555a86f93f4ccacba06a17"></a>
 **both roots** · supplied deployments · refuted
 
-Observation: left root, right root.
-Intent and source: equal, {"kind": "inferred default", "record": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b"}.
-Domain: {"allowAlias": true, "cells": [0, 1], "maxLength": 2, "shape": "two integer array roots", "size": 71}. Assumptions: ["same serialized input history and isolated single-threaded JVM environment"].
+The observation is left root, right root.
+The recorded intent is equal, supplied by {"kind": "inferred default", "record": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836"}.
+The domain is {"allowAlias": true, "cells": [0, 1], "maxLength": 2, "shape": "two integer array roots", "size": 71}. Recorded assumptions are ["same serialized input history and isolated single-threaded JVM environment"].
 Witness: {"arguments": "[[0],[0],false]", "classification": "observed difference pending review", "new": [[0], [0]], "old": [[1], [0]], "status": "refuted"}.
 
-[Original evidence](<receipts/50cb3424668cd31a088aef400e2d965ac9f26e3e8a107e072ceea0dfa696fc14.json>).
+[Original evidence](<receipts/d0b724b785bc27cba1c06f4e9807bc548bf7764ccbb49b80ee47f1b100ee13c0.json>).
 
 
 <a id="entries"></a>
@@ -59,15 +60,15 @@ Witness: {"arguments": "[[0],[0],false]", "classification": "observed difference
 ### Changed bytecode
 
 <a id="method-8668476b7ee70c00aed024f8"></a>
-- `arrays.Update#apply([I[I)I` (changed). old application `54bd955f2707`, new application `30002afbf965`. 3 static links. Body hits on neither side. Checked observations: ["return"] (established), ["right root"] (refuted), ["left root", "right root"] (refuted). Remaining: other observations, inputs and histories outside these checks.
+- `arrays.Update#apply([I[I)I` (changed). old application `54bd955f2707`, new application `30002afbf965`. 3 static links. Body hits on neither side. Checked observations: [["return"] (established)](#claim-5088b069a884b0e28da60c2d), [["right root"] (refuted)](#claim-1ed25adf2805348941e513fb), [["left root", "right root"] (refuted)](#claim-9c555a86f93f4ccacba06a17). Remaining: other observations, inputs and histories outside these checks.
 
 
 <a id="candidates"></a>
 ### Additional candidates
 
-<a id="5d906ab045ad2e275afbd633d2e7700e05d8028e7bd59933423d1bb6564893d0"></a>
+<a id="78032d9c7e19f101e0f685e2323aa34491bb961b718e74e5d0c98d5270cc9be4"></a>
 - `arrays.Update#apply([I[I)I` · argument post-state. changed operation on a public path. read the original array roots, retaining aliases.
 
-<a id="5dc2906603d3341af5804ba3c9be0fc05b5c23851572409d449e95d10794b797"></a>
+<a id="72274c4856f08c1873f2ec70ccb84dd605e0f7b7953c25542e858a0c75075e19"></a>
 - `arrays.Update#apply([I[I)I` · reuse after a call. changed operation on a public path. read the same receiver and caller-owned views, then repeat a legal operation.
 

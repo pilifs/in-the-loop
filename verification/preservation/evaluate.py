@@ -40,7 +40,7 @@ def check(directory):
         specs=[node["preservationSpecification"] for node in plan["claims"]]
         scored=preservation_experiment.assess(data["columns"],data["measurements"],specs,data["identity"])
         require([row["differences"] for row in scored]==COUNTS[name],f"{name} expected projections or counts differ")
-        require(all(row["claimKey"]==s["id"] for row,s in zip(plan["claims"],scored,strict=True)),f"{name} claim key mismatch")
+        require(all(row.get("assessmentKey",row["claimKey"])==s["id"] for row,s in zip(plan["claims"],scored,strict=True)),f"{name} claim key mismatch")
         rows={side:obs["rows"] for side,obs in data["measurements"].items()}
         byinput={side:{change_inventory.digest(r[0]):r for r in items} for side,items in rows.items()}
         def at(side,input_value):

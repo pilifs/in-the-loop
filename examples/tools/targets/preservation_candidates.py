@@ -15,7 +15,7 @@ POLICY = (
     ("boundary invariant", "compare the result with a separately registered bound or reference", 6),
     ("public linkage", "invoke the original public operation on both provider graphs", 7),
 )
-IDENTITY = digest({"ranking": POLICY, "budget": BUDGET, "version": 1})
+IDENTITY = digest({"ranking": POLICY, "budget": BUDGET, "version": 2})
 
 
 def sites(data):
@@ -23,7 +23,14 @@ def sites(data):
     result = {}
     for member, (_, code, handlers) in methods.items():
         found = defaultdict(list)
-        for pc, op in instructions(code or b""):
+        code = code or b""
+        decoded = list(instructions(code))
+        guarded = []
+        for pc,op in decoded:
+            if 0x99 <= op <= 0xa6 or op in (0xc6,0xc7):
+                destination = pc + int.from_bytes(code[pc+1:pc+3],"big",signed=True)
+                guarded.append((min(pc,destination),max(pc,destination)))
+        for pc, op in decoded:
             event = None
             if 0xb2 <= op <= 0xb9:
                 target = runtime_jar._member_ref(pool, pool[int.from_bytes(code[pc+1:pc+3], "big")][1])
@@ -38,6 +45,8 @@ def sites(data):
                 event = ("throw", "athrow")
             if event:
                 found[event[0]].append((pc, event[1]))
+                if event[0]=="call" and any(lo < pc < hi for lo,hi in guarded):
+                    found["guarded call"].append((pc,event[1]))
         if handlers:
             found["handler"].append((None, str(handlers)))
         result[member] = dict(found)
@@ -53,7 +62,8 @@ def classify(before, after):
     names = {method(c) for c in calls}
     kinds = set(before) | set(after)
     rules = {}
-    if old_calls != new_calls and (names & {"orElseGet","apply","accept","run","getAsInt","call"} or
+    moved = targets(before,"guarded call") != targets(after,"guarded call")
+    if moved or old_calls != new_calls and (names & {"orElseGet","apply","accept","run","getAsInt","call"} or
                                    any("java.util.function." in c for c in calls)):
         rules["callback count and order"] = "call"
     writes_array = "array write" in kinds or any(c.startswith("java.lang.System#arraycopy(") for c in calls)
@@ -115,3 +125,38 @@ def nominate(views, inventory, declared=(), budget=BUDGET):
         row["reason"] = ("changed operation on a public path" if row["selected"] else
                          "no public invocation path" if not row["publicEntries"] else "additional-obligation budget exhausted")
     return {"policy": IDENTITY, "budget": budget, "candidates": rows, "outsideRankedPublicPaths":outside}
+
+
+def projections(columns, primary, properties=None):
+    """Choose sibling observations before scoring. Only the public field layout and selected question enter."""
+    if not primary.get("fields") or any(f not in columns[1:] for f in primary["fields"]):
+        raise ValueError("the selected question has no matching public readback")
+    rows = [{**primary, "cohort":"registered"}]
+    remaining = [f for f in columns[1:] if f not in primary["fields"]]
+    # Preserve alias scopes independently. For an interrupted history keep the readback and next operation together.
+    groups = []
+    if remaining == ["left root", "right root"]:
+        groups = [["right root"],remaining]
+    elif "bounds agree" in remaining:
+        groups = [["bounds agree"]]
+    else:
+        companions = {"caller-owned view":"rebuild", "cursor":"bytes after following write", "contains key":"retry"}
+        while remaining:
+            first = remaining.pop(0)
+            group = [first]
+            if companions.get(first) in remaining:
+                group.append(companions[first])
+                remaining.remove(companions[first])
+            groups.append(group)
+    independent = dict(properties or {})
+    if "bounds agree" in remaining or "bounds agree" in columns:
+        independent.setdefault("bounds agree", "axis-aligned bounds are the coordinate extrema of a nonempty polygon in the identity transform")
+    for fields in groups[:BUDGET]:
+        item = {"name":" and ".join(fields), "fields":fields, "cohort":"additional"}
+        if len(fields)==1 and fields[0] in independent:
+            source = independent[fields[0]]
+            if not isinstance(source,(str,dict)) or not source:
+                raise ValueError("a property needs an identified independent contract")
+            item.update(relation="true-on-each",oracle=source)
+        rows.append(item)
+    return rows

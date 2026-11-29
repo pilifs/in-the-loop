@@ -292,8 +292,8 @@
           "gaps": "no model substitutions"
         },
         "evidence": {
-          "path": "receipts/477c147d7176c17a977d2251d36d0ff63a1922a11fab4c8f121f476de2cc97e4.json",
-          "sha256": "f7885b0f69db15d6112e26505199ff345fd5bedbdc4e13b57ff72ab26997d82f"
+          "path": "receipts/eef118b9d292b9116930dc5e1825bc6e7b3dc16cb942259a9e7d7c9cfb7e168b.json",
+          "sha256": "8b3b1c8b4be0b16aca1377190b8c326c9b5a9f85a85faacffd713e417688c8ea"
         },
         "status": "refuted",
         "firstBlocker": null,
@@ -310,8 +310,9 @@
         }
       },
       "id": "returned delay",
-      "claimKey": "e22922e3e360b08cdad2e2b016ae4991f2d2cc1393b643364e9ee32309c37baa",
-      "executionKey": "8a7e2158296f1fe682a1cbeb42ac0a8d07caf5645060e4b50960bf2ea159386b",
+      "claimKey": "f1f06a8f14a0ce90db726e3a56960d2a0815ee3fed2b38fe727815ff28cb6a8f",
+      "assessmentKey": "670ad1b94f4200e448925cc2d60c04e69b5c42d48cc364288e2c2cb188c6ac40",
+      "executionKey": "319f339395e9f58aca44014058818c9355ec27ca4e35c73f2030235852f550fd",
       "entry": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
       "cohort": "registered",
       "statement": "return",
@@ -326,14 +327,14 @@
       "intent": "equal",
       "intentSource": {
         "kind": "selected claim",
-        "record": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b"
+        "record": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836"
       },
       "rule": "all registered finite inputs",
       "status": "refuted",
       "firstOpenDependency": null,
       "receipt": {
-        "path": "receipts/477c147d7176c17a977d2251d36d0ff63a1922a11fab4c8f121f476de2cc97e4.json",
-        "sha256": "f7885b0f69db15d6112e26505199ff345fd5bedbdc4e13b57ff72ab26997d82f"
+        "path": "receipts/eef118b9d292b9116930dc5e1825bc6e7b3dc16cb942259a9e7d7c9cfb7e168b.json",
+        "sha256": "8b3b1c8b4be0b16aca1377190b8c326c9b5a9f85a85faacffd713e417688c8ea"
       },
       "preservationSpecification": {
         "name": "returned delay",
@@ -487,8 +488,8 @@
           "gaps": "no model substitutions"
         },
         "evidence": {
-          "path": "receipts/477c147d7176c17a977d2251d36d0ff63a1922a11fab4c8f121f476de2cc97e4.json",
-          "sha256": "f7885b0f69db15d6112e26505199ff345fd5bedbdc4e13b57ff72ab26997d82f"
+          "path": "receipts/eef118b9d292b9116930dc5e1825bc6e7b3dc16cb942259a9e7d7c9cfb7e168b.json",
+          "sha256": "8b3b1c8b4be0b16aca1377190b8c326c9b5a9f85a85faacffd713e417688c8ea"
         },
         "status": "refuted",
         "firstBlocker": null,
@@ -505,8 +506,9 @@
         }
       },
       "id": "stated delay interval",
-      "claimKey": "d4ad6452d82dff6d0a26d8ec2b3bd187331bc0275cd98ec010e8fe8571ff4be2",
-      "executionKey": "8a7e2158296f1fe682a1cbeb42ac0a8d07caf5645060e4b50960bf2ea159386b",
+      "claimKey": "120aaa9b1b2894ea53701f4642aff23bddc91e7fa13a7922b75a9f53473dcf48",
+      "assessmentKey": "9d9c15697f459e5011a614b37b1bbe6a81c560f4b094f215602844970ab4c573",
+      "executionKey": "319f339395e9f58aca44014058818c9355ec27ca4e35c73f2030235852f550fd",
       "entry": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
       "cohort": "additional",
       "statement": "within declared bounds",
@@ -521,14 +523,19 @@
       "intent": "true-on-each",
       "intentSource": {
         "kind": "independent invariant",
-        "record": "quorum Backoff delayMillis contract: attempt >= 0 and cap >= base > 0 imply base <= delay <= cap"
+        "record": {
+          "source": "examples/apps/quorum/src/contract/properties.contract",
+          "appliesTo": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
+          "precondition": "attempt >= 0 and capMillis >= baseMillis > 0",
+          "relation": "baseMillis <= result <= capMillis"
+        }
       },
       "rule": "all registered finite inputs",
       "status": "refuted",
       "firstOpenDependency": null,
       "receipt": {
-        "path": "receipts/477c147d7176c17a977d2251d36d0ff63a1922a11fab4c8f121f476de2cc97e4.json",
-        "sha256": "f7885b0f69db15d6112e26505199ff345fd5bedbdc4e13b57ff72ab26997d82f"
+        "path": "receipts/eef118b9d292b9116930dc5e1825bc6e7b3dc16cb942259a9e7d7c9cfb7e168b.json",
+        "sha256": "8b3b1c8b4be0b16aca1377190b8c326c9b5a9f85a85faacffd713e417688c8ea"
       },
       "preservationSpecification": {
         "name": "stated delay interval",
@@ -537,7 +544,12 @@
         ],
         "cohort": "additional",
         "relation": "true-on-each",
-        "oracle": "quorum Backoff delayMillis contract: attempt >= 0 and cap >= base > 0 imply base <= delay <= cap"
+        "oracle": {
+          "source": "examples/apps/quorum/src/contract/properties.contract",
+          "appliesTo": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
+          "precondition": "attempt >= 0 and capMillis >= baseMillis > 0",
+          "relation": "baseMillis <= result <= capMillis"
+        }
       },
       "children": [
         {
@@ -556,12 +568,35 @@
       "differences": 1
     }
   ],
+  "generatedProjections": [
+    {
+      "name": "returned delay",
+      "fields": [
+        "return"
+      ],
+      "cohort": "registered"
+    },
+    {
+      "name": "within declared bounds",
+      "fields": [
+        "within declared bounds"
+      ],
+      "cohort": "additional",
+      "relation": "true-on-each",
+      "oracle": {
+        "source": "examples/apps/quorum/src/contract/properties.contract",
+        "appliesTo": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
+        "precondition": "attempt >= 0 and capMillis >= baseMillis > 0",
+        "relation": "baseMillis <= result <= capMillis"
+      }
+    }
+  ],
   "preservationCandidates": {
-    "policy": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b",
+    "policy": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836",
     "budget": 3,
     "candidates": [
       {
-        "id": "cd44d0ce2474a9d1cada654335c29ca5fa8b623b8cb002c77e3d0952d789fb3c",
+        "id": "4a9c5a821c5bd070713bd311c12a29118b038c97081a79bcd4261b26d2829699",
         "method": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
         "observation": "exceptional post-state",
         "oracle": "catch the escaping exception and inspect the same destination or receiver",
@@ -591,7 +626,7 @@
         "reason": "changed operation on a public path"
       },
       {
-        "id": "7db4b81542731f8aea2c82d536ac4f7b889605f57c82d4e8720abefab752314f",
+        "id": "1828f3d397c882b51d6d0ac7e16336aee96dc205c76021f6232866f3d8b5ce50",
         "method": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
         "observation": "boundary invariant",
         "oracle": "compare the result with a separately registered bound or reference",
@@ -625,7 +660,7 @@
         "reason": "changed operation on a public path"
       },
       {
-        "id": "a781507855a18be637b76244ac6749751e2630c3a8a247ec89c68795a13e56eb",
+        "id": "2625eb7d69d768e2698b11e4f5b776ba4dfd2e5d4804f62f738d7ac581e79a09",
         "method": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
         "observation": "public linkage",
         "oracle": "invoke the original public operation on both provider graphs",
@@ -668,18 +703,18 @@
     "phase": "complete",
     "claims": [
       {
-        "id": "claim-06284a250b7f0aa6dc2f6e28",
+        "id": "claim-032c7da29d87e61ea5e9695d",
         "name": "returned delay",
         "cohort": "registered",
         "profile": "supplied deployments",
         "source": {
           "kind": "selected claim",
-          "record": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b"
+          "record": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836"
         },
         "entry": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
         "pair": "pair-299e1bc7e64fadffd34d749e",
-        "claimKey": "e22922e3e360b08cdad2e2b016ae4991f2d2cc1393b643364e9ee32309c37baa",
-        "executionKey": "8a7e2158296f1fe682a1cbeb42ac0a8d07caf5645060e4b50960bf2ea159386b",
+        "claimKey": "f1f06a8f14a0ce90db726e3a56960d2a0815ee3fed2b38fe727815ff28cb6a8f",
+        "executionKey": "319f339395e9f58aca44014058818c9355ec27ca4e35c73f2030235852f550fd",
         "domain": {
           "shape": "bounded delay",
           "size": 8
@@ -693,8 +728,8 @@
         "status": "refuted",
         "recordedStatus": "refuted",
         "evidence": {
-          "path": "receipts/477c147d7176c17a977d2251d36d0ff63a1922a11fab4c8f121f476de2cc97e4.json",
-          "sha256": "f7885b0f69db15d6112e26505199ff345fd5bedbdc4e13b57ff72ab26997d82f"
+          "path": "receipts/eef118b9d292b9116930dc5e1825bc6e7b3dc16cb942259a9e7d7c9cfb7e168b.json",
+          "sha256": "8b3b1c8b4be0b16aca1377190b8c326c9b5a9f85a85faacffd713e417688c8ea"
         },
         "witness": {
           "arguments": 62,
@@ -723,18 +758,23 @@
         ]
       },
       {
-        "id": "claim-b5f0eb790b8de591cde5726a",
+        "id": "claim-cb283de76cfeac6819410caf",
         "name": "stated delay interval",
         "cohort": "additional",
         "profile": "supplied deployments",
         "source": {
           "kind": "independent invariant",
-          "record": "quorum Backoff delayMillis contract: attempt >= 0 and cap >= base > 0 imply base <= delay <= cap"
+          "record": {
+            "source": "examples/apps/quorum/src/contract/properties.contract",
+            "appliesTo": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
+            "precondition": "attempt >= 0 and capMillis >= baseMillis > 0",
+            "relation": "baseMillis <= result <= capMillis"
+          }
         },
         "entry": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
         "pair": "pair-299e1bc7e64fadffd34d749e",
-        "claimKey": "d4ad6452d82dff6d0a26d8ec2b3bd187331bc0275cd98ec010e8fe8571ff4be2",
-        "executionKey": "8a7e2158296f1fe682a1cbeb42ac0a8d07caf5645060e4b50960bf2ea159386b",
+        "claimKey": "120aaa9b1b2894ea53701f4642aff23bddc91e7fa13a7922b75a9f53473dcf48",
+        "executionKey": "319f339395e9f58aca44014058818c9355ec27ca4e35c73f2030235852f550fd",
         "domain": {
           "shape": "bounded delay",
           "size": 8
@@ -748,8 +788,8 @@
         "status": "refuted",
         "recordedStatus": "refuted",
         "evidence": {
-          "path": "receipts/477c147d7176c17a977d2251d36d0ff63a1922a11fab4c8f121f476de2cc97e4.json",
-          "sha256": "f7885b0f69db15d6112e26505199ff345fd5bedbdc4e13b57ff72ab26997d82f"
+          "path": "receipts/eef118b9d292b9116930dc5e1825bc6e7b3dc16cb942259a9e7d7c9cfb7e168b.json",
+          "sha256": "8b3b1c8b4be0b16aca1377190b8c326c9b5a9f85a85faacffd713e417688c8ea"
         },
         "witness": {
           "arguments": 63,
@@ -783,8 +823,8 @@
       {
         "entry": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
         "workflows": [
-          "claim-06284a250b7f0aa6dc2f6e28",
-          "claim-b5f0eb790b8de591cde5726a"
+          "claim-032c7da29d87e61ea5e9695d",
+          "claim-cb283de76cfeac6819410caf"
         ],
         "selected": true,
         "reason": "public workflow",
@@ -795,11 +835,11 @@
     ],
     "rankedEntries": 1,
     "candidates": {
-      "policy": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b",
+      "policy": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836",
       "budget": 3,
       "candidates": [
         {
-          "id": "cd44d0ce2474a9d1cada654335c29ca5fa8b623b8cb002c77e3d0952d789fb3c",
+          "id": "4a9c5a821c5bd070713bd311c12a29118b038c97081a79bcd4261b26d2829699",
           "method": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
           "observation": "exceptional post-state",
           "oracle": "catch the escaping exception and inspect the same destination or receiver",
@@ -829,7 +869,7 @@
           "reason": "changed operation on a public path"
         },
         {
-          "id": "7db4b81542731f8aea2c82d536ac4f7b889605f57c82d4e8720abefab752314f",
+          "id": "1828f3d397c882b51d6d0ac7e16336aee96dc205c76021f6232866f3d8b5ce50",
           "method": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
           "observation": "boundary invariant",
           "oracle": "compare the result with a separately registered bound or reference",
@@ -863,7 +903,7 @@
           "reason": "changed operation on a public path"
         },
         {
-          "id": "a781507855a18be637b76244ac6749751e2630c3a8a247ec89c68795a13e56eb",
+          "id": "2625eb7d69d768e2698b11e4f5b776ba4dfd2e5d4804f62f738d7ac581e79a09",
           "method": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
           "observation": "public linkage",
           "oracle": "invoke the original public operation on both provider graphs",
@@ -899,6 +939,7 @@
       ],
       "outsideRankedPublicPaths": []
     },
+    "disputes": [],
     "bytecode": {
       "status": "partial",
       "scope": "pair-299e1bc7e64fadffd34d749e",
@@ -947,13 +988,13 @@
             }
           },
           "staticClaims": [
-            "claim-06284a250b7f0aa6dc2f6e28",
-            "claim-b5f0eb790b8de591cde5726a"
+            "claim-032c7da29d87e61ea5e9695d",
+            "claim-cb283de76cfeac6819410caf"
           ],
           "bodyHits": {},
           "checks": [
             {
-              "claim": "claim-06284a250b7f0aa6dc2f6e28",
+              "claim": "claim-032c7da29d87e61ea5e9695d",
               "observation": [
                 "return"
               ],
@@ -965,12 +1006,22 @@
                 "new": "b512e2ca31a0679eb708a040c06ee4bf868552a9d328cc0c0f767df1a9983360"
               },
               "receipt": {
-                "path": "receipts/477c147d7176c17a977d2251d36d0ff63a1922a11fab4c8f121f476de2cc97e4.json",
-                "sha256": "f7885b0f69db15d6112e26505199ff345fd5bedbdc4e13b57ff72ab26997d82f"
+                "path": "receipts/eef118b9d292b9116930dc5e1825bc6e7b3dc16cb942259a9e7d7c9cfb7e168b.json",
+                "sha256": "8b3b1c8b4be0b16aca1377190b8c326c9b5a9f85a85faacffd713e417688c8ea"
+              },
+              "scope": {
+                "domain": {
+                  "shape": "bounded delay",
+                  "size": 8
+                },
+                "assumptions": [
+                  "same serialized input history and isolated single-threaded JVM environment"
+                ],
+                "pair": "pair-299e1bc7e64fadffd34d749e"
               }
             },
             {
-              "claim": "claim-b5f0eb790b8de591cde5726a",
+              "claim": "claim-cb283de76cfeac6819410caf",
               "observation": [
                 "within declared bounds"
               ],
@@ -982,14 +1033,29 @@
                 "new": "b512e2ca31a0679eb708a040c06ee4bf868552a9d328cc0c0f767df1a9983360"
               },
               "receipt": {
-                "path": "receipts/477c147d7176c17a977d2251d36d0ff63a1922a11fab4c8f121f476de2cc97e4.json",
-                "sha256": "f7885b0f69db15d6112e26505199ff345fd5bedbdc4e13b57ff72ab26997d82f"
+                "path": "receipts/eef118b9d292b9116930dc5e1825bc6e7b3dc16cb942259a9e7d7c9cfb7e168b.json",
+                "sha256": "8b3b1c8b4be0b16aca1377190b8c326c9b5a9f85a85faacffd713e417688c8ea"
+              },
+              "scope": {
+                "domain": {
+                  "shape": "bounded delay",
+                  "size": 8
+                },
+                "assumptions": [
+                  "same serialized input history and isolated single-threaded JVM environment"
+                ],
+                "pair": "pair-299e1bc7e64fadffd34d749e"
               }
             }
           ],
-          "remaining": "other observations, inputs and histories outside these checks"
+          "remaining": "other observations, inputs and histories outside these checks",
+          "role": "application",
+          "openObservations": []
         }
       ],
+      "byRole": {
+        "application": 1
+      },
       "localized": 1,
       "unexamined": 0,
       "onlyStaticOrExecuted": 0,

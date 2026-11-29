@@ -1,0 +1,331 @@
+{
+  "schema": "preservation-experiment/v1",
+  "identity": "fa1766fcc498087bfe75a1d95ad788aa4a66366ed765469c1142e7d0a56e1581",
+  "basis": {
+    "entry": "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V",
+    "domain": {
+      "shape": "seekable output",
+      "size": 2
+    },
+    "policy": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836",
+    "budget": 3,
+    "inputIdentities": "5ee011e57aa5953bc2fe919717603d51642835954a883d4b522041770df579b8",
+    "columns": [
+      "input",
+      "bytes",
+      "cursor",
+      "bytes after following write"
+    ],
+    "source": "66dc35d3736a9d1428c6a2182b0f6c25c03ee647215c2e89415937dfd3d22cfd",
+    "support": "85a6417df6abb433636df5024c225792e3ed4c0b0181a3f87eb3d2a3209c91b6",
+    "launchFlags": [
+      "-Xmx192m",
+      "-XX:-UsePerfData",
+      "-Duser.timezone=UTC",
+      "-Duser.language=en",
+      "-Duser.country=US"
+    ],
+    "jdks": {
+      "old": {
+        "release": {
+          "JAVA_VERSION": "17.0.21",
+          "JAVA_RUNTIME_VERSION": "17.0.21+9",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+          "OS_ARCH": "x86_64"
+        },
+        "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+      },
+      "new": {
+        "release": {
+          "JAVA_VERSION": "17.0.21",
+          "JAVA_RUNTIME_VERSION": "17.0.21+9",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+          "OS_ARCH": "x86_64"
+        },
+        "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+      }
+    },
+    "providers": {
+      "old": [
+        "39192ea4f289399af2dceb8c1b4210e4903d936c293411b479087396cb6011ba"
+      ],
+      "new": [
+        "7cc54ed66ebdf7f122bdccf42de453146ee588a12497fccf4c4a8b5e1e10d2f1"
+      ]
+    },
+    "reader": "0c946a944bf06a4925b0680bc162fc401c21e432835e26489e28541a240fa133",
+    "context": null,
+    "registration": "db3fafd3c51a159576798b4eeceab836e393f3c3a649493c4309211351c8d284"
+  },
+  "registration": {
+    "policy": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836",
+    "budget": 3,
+    "candidates": [
+      {
+        "id": "e04ea9c3e46ef19a7dae3de0d2e3d735e028822f1f4d0d984b98e092ddd71cc6",
+        "method": "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V",
+        "observation": "argument post-state",
+        "oracle": "read the original array roots, retaining aliases",
+        "publicEntries": [
+          "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([B)V",
+          "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V"
+        ],
+        "registeredEntries": [
+          "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V"
+        ],
+        "sites": {
+          "old": [
+            [
+              3,
+              "it.unimi.dsi.fastutil.bytes.ByteArrays#ensureOffsetLength([BII)V"
+            ],
+            [
+              35,
+              "it.unimi.dsi.fastutil.bytes.ByteArrays#grow([BII)[B"
+            ],
+            [
+              52,
+              "java.lang.System#arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V"
+            ]
+          ],
+          "new": [
+            [
+              3,
+              "it.unimi.dsi.fastutil.bytes.ByteArrays#ensureOffsetLength([BII)V"
+            ],
+            [
+              35,
+              "it.unimi.dsi.fastutil.bytes.ByteArrays#grow([BII)[B"
+            ],
+            [
+              52,
+              "java.lang.System#arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V"
+            ]
+          ]
+        },
+        "costRank": 3,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      },
+      {
+        "id": "534cb9e07b62cdd4ba29c251c5fe858333c448fde119e448e17a2b32c20d5dc4",
+        "method": "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V",
+        "observation": "reuse after a call",
+        "oracle": "read the same receiver and caller-owned views, then repeat a legal operation",
+        "publicEntries": [
+          "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([B)V",
+          "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V"
+        ],
+        "registeredEntries": [
+          "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V"
+        ],
+        "sites": {
+          "old": [
+            [
+              38,
+              "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#array[B"
+            ],
+            [
+              77,
+              "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#positionI"
+            ],
+            [
+              80,
+              "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#lengthI"
+            ]
+          ],
+          "new": [
+            [
+              38,
+              "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#array[B"
+            ],
+            [
+              62,
+              "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#positionI"
+            ],
+            [
+              81,
+              "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#lengthI"
+            ]
+          ]
+        },
+        "costRank": 5,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      },
+      {
+        "id": "e7df8273478acf255fc3488d55f83f9db7a5548c15d5554fafa76b5f15342f76",
+        "method": "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V",
+        "observation": "boundary invariant",
+        "oracle": "compare the result with a separately registered bound or reference",
+        "publicEntries": [
+          "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([B)V",
+          "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V"
+        ],
+        "registeredEntries": [
+          "it.unimi.dsi.fastutil.io.FastByteArrayOutputStream#write([BII)V"
+        ],
+        "sites": {
+          "old": [
+            [
+              11,
+              "96"
+            ],
+            [
+              30,
+              "96"
+            ],
+            [
+              60,
+              "96"
+            ],
+            [
+              75,
+              "96"
+            ]
+          ],
+          "new": [
+            [
+              11,
+              "96"
+            ],
+            [
+              30,
+              "96"
+            ],
+            [
+              61,
+              "96"
+            ]
+          ]
+        },
+        "costRank": 6,
+        "control": "same public operation on an ordinary input or equivalent implementation",
+        "selected": true,
+        "reason": "changed operation on a public path"
+      }
+    ],
+    "outsideRankedPublicPaths": []
+  },
+  "caller": {
+    "PreservationHistories.class": "830d49e630d0b5f7c29d2982acd9b714848bb6c93fa65be1b2ce7c240c607b27",
+    "PreservationProbe.class": "d52f486adc142b2d8d24f6e4818a5d7ef47d9a87f32c16b605bed6fcd61c660e"
+  },
+  "columns": [
+    "input",
+    "bytes",
+    "cursor",
+    "bytes after following write"
+  ],
+  "measurements": {
+    "old": {
+      "rows": [
+        [
+          false,
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            8,
+            9,
+            7
+          ],
+          8,
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            8,
+            9,
+            7,
+            6
+          ]
+        ],
+        [
+          true,
+          [
+            8,
+            9,
+            7,
+            4,
+            5
+          ],
+          0,
+          [
+            6,
+            9,
+            7,
+            4,
+            5
+          ]
+        ]
+      ],
+      "replayDigest": "80784aab6e9c7b2329a55917b0497edf9be793ab1a3f4da49af3dcec17a7f87c",
+      "domainSize": 2,
+      "classSha256": "b0ff1b98a957e282215987ab2beb11de0eba785f6f4a53342596f9bf9600a26f",
+      "providerSha256": "39192ea4f289399af2dceb8c1b4210e4903d936c293411b479087396cb6011ba"
+    },
+    "new": {
+      "rows": [
+        [
+          false,
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            8,
+            9,
+            7
+          ],
+          8,
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            8,
+            9,
+            7,
+            6
+          ]
+        ],
+        [
+          true,
+          [
+            8,
+            9,
+            7,
+            4,
+            5
+          ],
+          3,
+          [
+            8,
+            9,
+            7,
+            6,
+            5
+          ]
+        ]
+      ],
+      "replayDigest": "21d050cdadcee125e154479c97a2d699d9fee51cc208ffcffe1f7d224ea74304",
+      "domainSize": 2,
+      "classSha256": "ec6e4cf7f6cc79ebf956b84303d4587cfdc47f21182b9cdc0c5133f7e24f9dc8",
+      "providerSha256": "7cc54ed66ebdf7f122bdccf42de453146ee588a12497fccf4c4a8b5e1e10d2f1"
+    }
+  },
+  "sha256": "824351b76902e72fb251802a9d744e8e00ab4cf1e72ee4f24f89bf2fcbadc5da",
+  "reuse": "executed",
+  "launches": 4
+}

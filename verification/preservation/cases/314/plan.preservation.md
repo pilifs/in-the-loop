@@ -1,36 +1,37 @@
 ## Preservation review
 
-- Registered checks [1 established](#claim-d990ada0b2c566e03dec4435).
-- Additional checks [1 refuted](#claim-a9d43eb410b9bd379fda3219).
+- Registered checks [1 established](#claim-125e1ec872701e7638f00b18).
+- Additional checks [1 refuted](#claim-0b398f37408d8c9ba6579316).
 - Allowed differences none recorded explicitly.
-- Established [exit class](#claim-d990ada0b2c566e03dec4435). exit
-- Refuted [original destination after either exit](#claim-a9d43eb410b9bd379fda3219). Input [null, 1] gave [[null, "x"]] on the parent and [["x", "x"]] on the landing runtime. Classification: observed difference pending review.
+- Established [exit class](#claim-125e1ec872701e7638f00b18). exit
+- Refuted [original destination after either exit](#claim-0b398f37408d8c9ba6579316). Input [null, 1] gave [[null, "x"]] on the parent and [["x", "x"]] on the landing runtime. Classification: observed difference pending review.
 - Public entries [1 of 1 in scope](#entries), [0 outside](#entries).
 - [0 of 1 localized changed methods](#bytecode) have no qualified check tied to an observable (partial). 0 have static or execution evidence only, 0 have none.
+- Localized methods by provider [1 application](#bytecode).
 - 1 effective changed classes, 0 class-level uncertainties, 0 changed resources, 1 ranked entries.
-- Additional observations [3 selected](#candidates) and 0 deferred. The default allowance is 3.
+- Additional observations [3 selected](#candidates) and 1 deferred. The default allowance is 3.
 
 <a id="claims"></a>
 ### Claims and observations
 
-<a id="claim-d990ada0b2c566e03dec4435"></a>
+<a id="claim-125e1ec872701e7638f00b18"></a>
 **exit class** · supplied deployments · established
 
-Observation: exit.
-Intent and source: equal, {"kind": "selected claim", "record": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b"}.
-Domain: {"cells": [null, "A", 1], "maxLength": 3, "shape": "reference array copy", "size": 40}. Assumptions: ["same serialized input history and isolated single-threaded JVM environment"].
+The observation is exit.
+The recorded intent is equal, supplied by {"kind": "selected claim", "record": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836"}.
+The domain is {"cells": [null, "A", 1], "maxLength": 3, "shape": "reference array copy", "size": 40}. Recorded assumptions are ["same serialized input history and isolated single-threaded JVM environment"].
 
-[Original evidence](<receipts/9099501753a73296988c80a46b7bb99fcd7e0cbfae9dd662c290d472f1ca89f6.json>).
+[Original evidence](<receipts/fb24ddc352a481060f2f5ec193b6414ae8fbabc2876f60ee2db67154d5b5ac64.json>).
 
-<a id="claim-a9d43eb410b9bd379fda3219"></a>
+<a id="claim-0b398f37408d8c9ba6579316"></a>
 **original destination after either exit** · supplied deployments · refuted
 
-Observation: destination.
-Intent and source: equal, {"kind": "inferred default", "record": "be09454d1669f9c70bff7118672b33c084b7821fa34d532237acab2e5683b73b"}.
-Domain: {"cells": [null, "A", 1], "maxLength": 3, "shape": "reference array copy", "size": 40}. Assumptions: ["same serialized input history and isolated single-threaded JVM environment"].
+The observation is destination.
+The recorded intent is equal, supplied by {"kind": "inferred default", "record": "67690725f2064e62099d147cc49ab70985d1d8dd31ed92d0a34b7aca1a031836"}.
+The domain is {"cells": [null, "A", 1], "maxLength": 3, "shape": "reference array copy", "size": 40}. Recorded assumptions are ["same serialized input history and isolated single-threaded JVM environment"].
 Witness: {"arguments": [null, 1], "classification": "observed difference pending review", "new": [["x", "x"]], "old": [[null, "x"]], "status": "refuted"}.
 
-[Original evidence](<receipts/9099501753a73296988c80a46b7bb99fcd7e0cbfae9dd662c290d472f1ca89f6.json>).
+[Original evidence](<receipts/fb24ddc352a481060f2f5ec193b6414ae8fbabc2876f60ee2db67154d5b5ac64.json>).
 
 
 <a id="entries"></a>
@@ -48,18 +49,21 @@ Witness: {"arguments": [null, 1], "classification": "observed difference pending
 ### Changed bytecode
 
 <a id="method-8096a80286a35f271a48299b"></a>
-- `copy.Copy#transfer([Ljava/lang/Object;[Ljava/lang/String;)V` (changed). old application `64e90efeef7e`, new application `07697af7d959`. 2 static links. Body hits on neither side. Checked observations: ["exit"] (established), ["destination"] (refuted). Remaining: other observations, inputs and histories outside these checks.
+- `copy.Copy#transfer([Ljava/lang/Object;[Ljava/lang/String;)V` (changed). old application `64e90efeef7e`, new application `07697af7d959`. 2 static links. Body hits on neither side. Checked observations: [["exit"] (established)](#claim-125e1ec872701e7638f00b18), [["destination"] (refuted)](#claim-0b398f37408d8c9ba6579316). Remaining: other observations, inputs and histories outside these checks.
 
 
 <a id="candidates"></a>
 ### Additional candidates
 
-<a id="c18acafea5b73197d63b4a86fb61b387e3f41afed845e6b81b54d446ea318d8b"></a>
+<a id="3228c478bd80cd74297dee0691a38b6b2e59b9d083ef5b1041224647c5b63573"></a>
+- `copy.Copy#transfer([Ljava/lang/Object;[Ljava/lang/String;)V` · callback count and order. changed operation on a public path. record callback invocations on the supplied object, including arguments.
+
+<a id="66b0e23baac4f168a9279efe358fd2d914261f318777201bbfebb41948e5f436"></a>
 - `copy.Copy#transfer([Ljava/lang/Object;[Ljava/lang/String;)V` · exceptional post-state. changed operation on a public path. catch the escaping exception and inspect the same destination or receiver.
 
-<a id="6a6f2096fc764ea34451b0bdbee9d8f62e9c8b8a0bbe54a5027c5e2089ed5f7b"></a>
+<a id="655d5c5d8c1e37e51acc0ea68435997fe25ba6566e3f6f225407d32aad6b1f31"></a>
 - `copy.Copy#transfer([Ljava/lang/Object;[Ljava/lang/String;)V` · argument post-state. changed operation on a public path. read the original array roots, retaining aliases.
 
-<a id="64f55c289d81a7f63a302749ba96a04f25b5e3813b5b4fe96d487ed24321f681"></a>
-- `copy.Copy#transfer([Ljava/lang/Object;[Ljava/lang/String;)V` · public linkage. changed operation on a public path. invoke the original public operation on both provider graphs.
+<a id="80fc82b3f5ab2e1f0a350fa6eea5d3df67bd983451264a23ed32ceb99b261ad3"></a>
+- `copy.Copy#transfer([Ljava/lang/Object;[Ljava/lang/String;)V` · public linkage. additional-obligation budget exhausted. invoke the original public operation on both provider graphs.
 

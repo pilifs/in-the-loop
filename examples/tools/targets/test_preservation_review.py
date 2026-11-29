@@ -60,6 +60,19 @@ class PreservationReview(unittest.TestCase):
             claims.append({**claims[0], "id": "a3"})
             ties["A"].append({**ties["A"][0], "claim": "a3"})
 
+    def test_reviewed_stage_two_keeps_the_original_source_and_exposes_unavailable_inventory(self):
+        registration = {"id":"write","source":{"kind":"inferred default","record":"changed writer"},
+                        "entry":"p.Write#apply(I)V","revisions":{"old":"a","new":"b"},
+                        "domain":[0,1],"history":["write","read"],"observation":"same receiver state","comparison":"equal"}
+        plan = {"schema":"prove-plan/v1","request":"Compare the writer","examples":[
+            {"id":"001","boundary":"allow one return difference","preservationObligations":[registration]}]}
+        view = review.project(plan)
+        self.assertEqual(view["claims"][0]["source"],registration["source"])
+        self.assertEqual(view["claims"][0]["domain"]["history"],["write","read"])
+        self.assertEqual(view["claims"][0]["status"],"pending")
+        self.assertIsNone(view["bytecode"]["localized"])
+        self.assertIn("allow one return difference",review.render(view,details=False))
+
     def test_no_inventory_differs_from_an_empty_complete_inventory(self):
         plan = {"schema":"java-change-plan/v1", "launches": {s:{"production":{"key":s}} for s in review.SIDES}}
         unknown = review.project(plan)

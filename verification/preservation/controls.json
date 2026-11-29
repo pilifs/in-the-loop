@@ -116,7 +116,12 @@
               ],
               "status": "established",
               "tie": "original call with returned value or ordered callback readback",
-              "measurement": "1298a10679049040ceedb3ded641687e2b4b1f6b8667a093d6b5cb3ec4371dbc"
+              "measurement": "1298a10679049040ceedb3ded641687e2b4b1f6b8667a093d6b5cb3ec4371dbc",
+              "scope": {
+                "domain": null,
+                "assumptions": null,
+                "pair": "pair-f740d4b25d2c3a7d611d3503"
+              }
             },
             {
               "claim": "5f4b5933422ca1013df04e58f53981d59214658d7a1eb2148c781b013a26693a",
@@ -125,10 +130,19 @@
               ],
               "status": "established",
               "tie": "original call with returned value or ordered callback readback",
-              "measurement": "1298a10679049040ceedb3ded641687e2b4b1f6b8667a093d6b5cb3ec4371dbc"
+              "measurement": "1298a10679049040ceedb3ded641687e2b4b1f6b8667a093d6b5cb3ec4371dbc",
+              "scope": {
+                "domain": null,
+                "assumptions": null,
+                "pair": "pair-f740d4b25d2c3a7d611d3503"
+              }
             }
           ],
-          "remaining": "caller-owned array post-state"
+          "remaining": "caller-owned array post-state",
+          "role": "application",
+          "openObservations": [
+            "post-state of the caller-owned array arguments"
+          ]
         },
         {
           "id": "method-0c492ae4d4d9fceffa894711",
@@ -186,7 +200,9 @@
             ]
           },
           "checks": [],
-          "remaining": "other observations, inputs and histories outside these checks"
+          "remaining": "other observations, inputs and histories outside these checks",
+          "role": "application",
+          "openObservations": []
         },
         {
           "id": "method-2531e13d7d69ec8fae34dcd3",
@@ -244,7 +260,12 @@
               ],
               "status": "refuted",
               "tie": "original call with returned value or ordered callback readback",
-              "measurement": "1298a10679049040ceedb3ded641687e2b4b1f6b8667a093d6b5cb3ec4371dbc"
+              "measurement": "1298a10679049040ceedb3ded641687e2b4b1f6b8667a093d6b5cb3ec4371dbc",
+              "scope": {
+                "domain": null,
+                "assumptions": null,
+                "pair": "pair-f740d4b25d2c3a7d611d3503"
+              }
             },
             {
               "claim": "0f3a295346bd3dcc55358dffc00efe958e5ec07087c236a28fc5abca22efa327",
@@ -253,10 +274,20 @@
               ],
               "status": "refuted",
               "tie": "original call with returned value or ordered callback readback",
-              "measurement": "1298a10679049040ceedb3ded641687e2b4b1f6b8667a093d6b5cb3ec4371dbc"
+              "measurement": "1298a10679049040ceedb3ded641687e2b4b1f6b8667a093d6b5cb3ec4371dbc",
+              "scope": {
+                "domain": null,
+                "assumptions": null,
+                "pair": "pair-f740d4b25d2c3a7d611d3503"
+              }
             }
           ],
-          "remaining": "other observations, inputs and histories outside these checks"
+          "remaining": "callback order, callback arguments, plus inputs and histories outside the recorded scopes",
+          "role": "application",
+          "openObservations": [
+            "callback order",
+            "callback arguments"
+          ]
         },
         {
           "id": "method-873a67b92938def445a5fd83",
@@ -304,9 +335,14 @@
           "staticClaims": [],
           "bodyHits": {},
           "checks": [],
-          "remaining": "other observations, inputs and histories outside these checks"
+          "remaining": "other observations, inputs and histories outside these checks",
+          "role": "application",
+          "openObservations": []
         }
       ],
+      "byRole": {
+        "application": 4
+      },
       "localized": 4,
       "unexamined": 2,
       "onlyStaticOrExecuted": 1,

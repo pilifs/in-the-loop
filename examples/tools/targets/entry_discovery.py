@@ -166,7 +166,12 @@ class View:
                             "classSha256": definition.sha, "release": definition.release or None,
                             "selected": selected, "reason": reason})
             if member is not None:
-                methods = definition.methods()
+                try:
+                    methods = definition.methods()
+                except (ValueError, IndexError, KeyError, struct.error, UnicodeError) as error:
+                    self.unreadable[owner] = str(error)
+                    origins[-1]["member"] = {"name":member[0],"descriptor":member[1],"declared":None,"blocker":str(error)}
+                    continue
                 flags = methods[member][0] if member in methods else None
                 origins[-1]["member"] = {"name": member[0], "descriptor": member[1], "declared": flags is not None,
                                          "overloads": sorted(desc for name,desc in methods if name == member[0]),

@@ -265,7 +265,15 @@
       "new": []
     },
     "source": "examples/apps/quorum/src/main/java/net/terminalvalue/quorum/backoff/Backoff.java",
-    "patch": "change.patch"
+    "patch": "change.patch",
+    "properties": {
+      "within declared bounds": {
+        "source": "examples/apps/quorum/src/contract/properties.contract",
+        "appliesTo": "net.terminalvalue.quorum.backoff.Backoff#delayMillis(IJJ)J",
+        "precondition": "attempt >= 0 and capMillis >= baseMillis > 0",
+        "relation": "baseMillis <= result <= capMillis"
+      }
+    }
   },
   {
     "id": "451",

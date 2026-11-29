@@ -11,7 +11,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/"examples/tools"))
 from targets import change_evidence, change_inventory, entry_discovery, preservation_experiment as experiment, preservation_review
-from targets import public_comparison
+from targets import public_comparison, preservation_candidates
 from targets.runtime_jar import internal, parse_target
 
 HERE = Path(__file__).resolve().parent
@@ -76,7 +76,16 @@ def run(case, output, work):
     inv["scopeLimit"]="only the registered public owner was localized"
     plan={"schema":"java-change-plan/v1","change":case["title"],"executionState":"complete","launches":launches,
           "inventory":inv,"claims":[]}
-    scores = experiment.attach(plan,record,case["projections"],output)
+    nominated = preservation_candidates.projections(record["columns"],case["projections"][0],case.get("properties"))
+    actual_fields = [r["fields"] for r in nominated]
+    requested_fields = [r["fields"] for r in case["projections"]]
+    if actual_fields != requested_fields or any(r.get("relation","equal") != e.get("relation","equal")
+                                                for r,e in zip(nominated,case["projections"],strict=True)):
+        raise ValueError("the generated sibling projections differ from the independent scoring registration")
+    # User-visible names are the registration's. Field selection is complete before the scoring labels are applied.
+    plan["generatedProjections"] = nominated
+    scored_projections=[{**r,"name":label["name"]} for r,label in zip(nominated,case["projections"],strict=True)]
+    scores = experiment.attach(plan,record,scored_projections,output)
     results = [{"status":r["status"],"name":r["name"],"inputs":r["inputs"],"differences":r["differences"],
                 "classification":sorted({w["classification"] for w in r["witnesses"]}), "witness":next(iter(r["witnesses"]),None)}
                for r in scores]
