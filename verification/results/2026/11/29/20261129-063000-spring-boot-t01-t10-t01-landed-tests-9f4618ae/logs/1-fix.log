@@ -1,0 +1,76 @@
+case=T01 step=fix revision=bf1b0f6e32a91f2e56c8f6ea6a8aabae0bfe889a gradle=9.4.0 launcher=25.0.5.0+8-tem door=http://127.0.0.1:18480/ phase=offline tasks= :core:spring-boot:jar :core:spring-boot:test --tests org.springframework.boot.logging.log4j2.ColorConverterTests --tests org.springframework.boot.logging.logback.ColorConverterTests
+
+Welcome to Gradle 9.4.0!
+
+Here are the highlights of this release:
+ - Java 26 support
+ - Non-class-based JVM tests
+ - Enhanced console progress bar
+
+For more details see https://docs.gradle.org/9.4.0/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.4.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :plugins:cycle-detection-plugin:compileJava
+> Task :plugins:cycle-detection-plugin:pluginDescriptors
+> Task :plugins:cycle-detection-plugin:processResources
+> Task :plugins:cycle-detection-plugin:classes
+> Task :plugins:cycle-detection-plugin:jar
+
+> Task :buildSrc:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:check
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+> Task :buildSrc:jar
+> Task :core:spring-boot:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:spring-boot:syncJavaTemplates
+> Task :configuration-metadata:spring-boot-configuration-processor:compileJava
+> Task :configuration-metadata:spring-boot-configuration-processor:processResources
+> Task :configuration-metadata:spring-boot-configuration-processor:classes
+> Task :configuration-metadata:spring-boot-configuration-processor:extractLegalResources
+> Task :configuration-metadata:spring-boot-configuration-processor:jar
+> Task :core:spring-boot:processResources
+> Task :core:spring-boot:extractLegalResources
+> Task :core:spring-boot:processTestFixturesResources NO-SOURCE
+> Task :core:spring-boot:processTestResources
+> Task :test-support:spring-boot-test-support:compileJava
+> Task :test-support:spring-boot-test-support:processResources NO-SOURCE
+> Task :test-support:spring-boot-test-support:classes
+> Task :test-support:spring-boot-test-support:extractLegalResources
+> Task :test-support:spring-boot-test-support:jar
+> Task :core:spring-boot:compileKotlin
+
+> Task :core:spring-boot:compileJava
+Note: GraalVmProcessor: writing GraalVM metadata for 12 Java classes to `META-INF/native-image/log4j-generated/org.springframework.boot/spring-boot-log4j/reflect-config.json`.
+Note: PluginProcessor: writing plugin descriptor for 13 Log4j Plugins to `META-INF/org/apache/logging/log4j/core/config/plugins/Log4j2Plugins.dat`.
+
+> Task :core:spring-boot:classes
+> Task :core:spring-boot:jar
+> Task :core:spring-boot:compileTestFixturesKotlin NO-SOURCE
+> Task :core:spring-boot:compileTestFixturesJava
+> Task :core:spring-boot:testFixturesClasses
+> Task :core:spring-boot:testFixturesJar
+> Task :core:spring-boot:compileTestKotlin
+> Task :core:spring-boot:compileTestJava
+> Task :core:spring-boot:testClasses
+> Task :core:spring-boot:test
+
+[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261129-063000-spring-boot-t01-t10-t01-landed-tests-9f4618ae/001-bc12c3/work/verification/setups/spring-boot-t01-t10/out/T01/landed-tests/.build-fix-bkH8DW/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.4.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 58s
+28 actionable tasks: 28 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.4.0/userguide/configuration_cache_enabling.html
+gradle-exit=0
+{"case": "T01", "classes": [{"class": "org.springframework.boot.logging.log4j2.ColorConverterTests", "errors": 0, "failures": 0, "skipped": 0, "suites": 1, "tests": 32}, {"class": "org.springframework.boot.logging.logback.ColorConverterTests", "errors": 0, "failures": 0, "skipped": 0, "suites": 1, "tests": 32}], "gradle": "9.4.0", "gradleExit": 0, "revision": "bf1b0f6e32a91f2e56c8f6ea6a8aabae0bfe889a", "step": "fix"}
