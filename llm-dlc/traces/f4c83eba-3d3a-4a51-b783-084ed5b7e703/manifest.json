@@ -12,26 +12,26 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-29T02:34:15.293Z",
-  "ended": "2026-11-29T02:57:44.291Z",
-  "duration_seconds": 1409,
+  "ended": "2026-11-29T03:05:49.418Z",
+  "duration_seconds": 1894,
   "stats": {
-    "turns": 11,
-    "api_calls": 104,
-    "tool_calls": 109,
+    "turns": 16,
+    "api_calls": 129,
+    "tool_calls": 135,
     "tool_errors": 3,
-    "compactions": 2,
+    "compactions": 3,
     "peak_context_tokens": 207995,
     "usage": {
-      "input_tokens": 212,
-      "output_tokens": 75037,
-      "cache_read_input_tokens": 10798164,
-      "cache_creation_input_tokens": 332697
+      "input_tokens": 264,
+      "output_tokens": 88376,
+      "cache_read_input_tokens": 12686489,
+      "cache_creation_input_tokens": 423329
     }
   },
   "tools": {
-    "Bash": 99,
-    "Edit": 4,
-    "Read": 3,
+    "Bash": 121,
+    "Edit": 6,
+    "Read": 5,
     "Write": 3
   },
   "files_touched": [
@@ -72,24 +72,38 @@
     {
       "index": 2,
       "started": "2026-11-29T02:52:52.897Z",
-      "ended": "2026-11-29T02:57:44.291Z",
+      "ended": "2026-11-29T02:58:46.342Z",
       "turns": 5,
-      "api_calls": 18,
+      "api_calls": 19,
       "usage": {
-        "input_tokens": 38,
-        "output_tokens": 7573,
-        "cache_read_input_tokens": 1135496,
-        "cache_creation_input_tokens": 63581
+        "input_tokens": 40,
+        "output_tokens": 8502,
+        "cache_read_input_tokens": 1212728,
+        "cache_creation_input_tokens": 64079
       },
-      "peak_context_tokens": 77234
+      "peak_context_tokens": 77732
+    },
+    {
+      "index": 3,
+      "started": "2026-11-29T02:59:27.143Z",
+      "ended": "2026-11-29T03:05:49.418Z",
+      "turns": 5,
+      "api_calls": 24,
+      "usage": {
+        "input_tokens": 50,
+        "output_tokens": 12410,
+        "cache_read_input_tokens": 1811093,
+        "cache_creation_input_tokens": 90134
+      },
+      "peak_context_tokens": 103787
     }
   ],
   "log": {
-    "sha256": "580060fef7bd6aaa99b89cb1798842b95b622fea625d05ee4a0d6b148a15649e",
-    "bytes": 3126974,
-    "lines": 941,
-    "gzip_bytes": 652042,
-    "path": "llm-dlc/traces/f4c83eba-3d3a-4a51-b783-084ed5b7e703/logs/580060fef7bd6aaa99b89cb1798842b95b622fea625d05ee4a0d6b148a15649e.jsonl.gz"
+    "sha256": "e73f976260d0f20ee0d602a1c57621624bd976574435487e45f856fef3b49f63",
+    "bytes": 4115596,
+    "lines": 1232,
+    "gzip_bytes": 867879,
+    "path": "llm-dlc/traces/f4c83eba-3d3a-4a51-b783-084ed5b7e703/logs/e73f976260d0f20ee0d602a1c57621624bd976574435487e45f856fef3b49f63.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -172,6 +186,46 @@
       "summary": "Correct the preservation setup page's count of revisions signed by GitHub's web-flow key, and say the second pin passed",
       "body": "The input lock lists eight revisions verified by GitHub's web-flow key: both pins of 538, 451 and 457, and the fix pins of 539 and 551. The page said nine, and the lock's commit message (mpvmyloyrlrn) said ten; both were miscounts. The recorded judgments carry no count and are unchanged. The page also now says the second pin job, 20261129-024500-preservation-bytecod-pin-0da53727, passed with 30 entries and no problems.",
       "log_sha256": "580060fef7bd6aaa99b89cb1798842b95b622fea625d05ee4a0d6b148a15649e"
+    },
+    {
+      "change_id": "ztsnoyvsoounoumxxnurrkonpvkzyxtq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 5 readiness request(s) (verification pending)",
+      "body": "",
+      "log_sha256": "e73f976260d0f20ee0d602a1c57621624bd976574435487e45f856fef3b49f63"
+    },
+    {
+      "change_id": "wnvworpuvtwynulyntwokzsmxzlqnpkt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 5 job(s)",
+      "body": "Outputs applied for 0 of the 5 job(s); 5 kept under outputs/, not applied (the job didn't pass). 20261129-025742-resolve-23afc523d7cd-451-libgdx-7278-int: failed: 1 failed step(s) in 2.0s, peak 279.8 MiB (estimated 30m00s, 6.0 GiB); 1 output file(s) changed 20261129-025742-resolve-8f5a7287f6fa-538-eclipse-collect: failed: 1 failed step(s) in 2.8s, peak 492.0 MiB (estimated 1h00m, 8.0 GiB); 1 output file(s) changed 20261129-025742-resolve-99db8b010dd5-551-fastutil-384-fa: failed: 1 failed step(s) in 1.6s, peak 222.2 MiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed 20261129-025742-resolve-c6e240858b70-457-spring-framewor: failed: 1 failed step(s) in 2.2s, peak 463.1 MiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed 20261129-025742-resolve-d9150ed9847a-539-commons-collect: failed: 1 failed step(s) in 2.8s, peak 538.4 MiB (estimated 20m00s, 4.0 GiB); 1 output file(s) changed Collected by the watcher of the preservation-and-unexamined-bytecode-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "e73f976260d0f20ee0d602a1c57621624bd976574435487e45f856fef3b49f63"
+    },
+    {
+      "change_id": "olrlskvxluklntqxmskmlymspmtpxpxz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's third stop of preservation's setup run",
+      "body": "The watcher stopped preservation-and-unexamined-bytecode-setup while its batch of ten jobs ran (D003), as the setup page says.",
+      "log_sha256": "e73f976260d0f20ee0d602a1c57621624bd976574435487e45f856fef3b49f63"
+    },
+    {
+      "change_id": "nmqmkrkrwkwkkponulyyortrrstppllx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run preservation-and-unexamined-bytecode-setup into the line",
+      "body": "The single-agent run preservation-and-unexamined-bytecode-setup (session f4c83eba-3d3a-4a51-b783-084ed5b7e703) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "e73f976260d0f20ee0d602a1c57621624bd976574435487e45f856fef3b49f63"
+    },
+    {
+      "change_id": "xvkzlspwxspoomstqookwwozozyknyvk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix the preservation setup's task script, which withheld all five landed-test readinesses, and record them as withheld",
+      "body": "All five first resolutions of batch preservation-bytecode (20261129-025742-resolve-8f5a7287f6fa, -d9150ed9847a, -99db8b010dd5, -23afc523d7cd, -c6e240858b70) were withheld at the consumer stage as undiagnosed. Both steps of each exited 2 before any build, because verification/setups/preservation-bytecode/case_task.sh did not parse under bash 5.3: the apostrophe in the message of ${PRESERVATION_BASE:?...} on line 21 opened a quote, and bash reported it at line 107. The message is reworded without it. bash -n now passes, and setup.py tasks writes byte-identical operations and manifest, so the five operations keep their keys and are resolved again with `python3 jobs/pipeline.py resolve KEY --again` by whoever keeps the queue. Nothing was fetched for them.\n\nThe judgment is recorded with setup.py judge, the setup page says what happened, and setup.py record --into wrote its Setup record as it stands now (5 asked, 0 ready, 5 withheld). The record is written again once the receipts of the second resolutions are in.",
+      "log_sha256": "e73f976260d0f20ee0d602a1c57621624bd976574435487e45f856fef3b49f63"
     }
   ],
   "logs": {
@@ -203,6 +257,12 @@
       "bytes": 3059180,
       "lines": 903,
       "gzip_bytes": 643875,
+      "url": null
+    },
+    "e73f976260d0f20ee0d602a1c57621624bd976574435487e45f856fef3b49f63": {
+      "bytes": 4115596,
+      "lines": 1232,
+      "gzip_bytes": 867879,
       "url": null
     },
     "f221b6d2a6e68ce1402a4e88026ceeffc25924e24e06eae360fef21bcd463201": {
