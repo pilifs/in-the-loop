@@ -12,31 +12,31 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-11-29T05:39:58.395Z",
-  "duration_seconds": 1167152,
+  "ended": "2026-11-29T05:50:30.734Z",
+  "duration_seconds": 1167784,
   "stats": {
-    "turns": 2015,
-    "api_calls": 8460,
-    "tool_calls": 7371,
+    "turns": 2016,
+    "api_calls": 8467,
+    "tool_calls": 7379,
     "tool_errors": 77,
     "compactions": 19,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 21110,
-      "output_tokens": 3344229,
-      "cache_read_input_tokens": 2689328349,
-      "cache_creation_input_tokens": 10981849
+      "input_tokens": 21126,
+      "output_tokens": 3346637,
+      "cache_read_input_tokens": 2693035611,
+      "cache_creation_input_tokens": 10988066
     }
   },
   "tools": {
-    "Bash": 7064,
+    "Bash": 7071,
     "SendMessage": 143,
     "Edit": 44,
     "ToolSearch": 28,
     "Write": 24,
     "TaskStop": 17,
     "AskUserQuestion": 15,
-    "Read": 13,
+    "Read": 14,
     "ListAgents": 9,
     "Skill": 5,
     "Monitor": 3,
@@ -354,24 +354,24 @@
     {
       "index": 19,
       "started": "2026-11-27T20:35:39.144Z",
-      "ended": "2026-11-29T05:39:58.395Z",
-      "turns": 144,
-      "api_calls": 654,
+      "ended": "2026-11-29T05:50:30.734Z",
+      "turns": 145,
+      "api_calls": 661,
       "usage": {
-        "input_tokens": 1636,
-        "output_tokens": 191166,
-        "cache_read_input_tokens": 195314336,
-        "cache_creation_input_tokens": 792715
+        "input_tokens": 1652,
+        "output_tokens": 193574,
+        "cache_read_input_tokens": 199021598,
+        "cache_creation_input_tokens": 798932
       },
-      "peak_context_tokens": 526547
+      "peak_context_tokens": 532762
     }
   ],
   "log": {
-    "sha256": "cf9cace729997d7bbfea5e772cd4b910305b3ba62ae8daa8f570317e284aa77e",
-    "bytes": 125768714,
-    "lines": 74536,
-    "gzip_bytes": 19224891,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/cf9cace729997d7bbfea5e772cd4b910305b3ba62ae8daa8f570317e284aa77e.jsonl.gz"
+    "sha256": "7c5286f5f8a247da14624d9d02f27b4ac1af357d8b6fd2df512b214aa45bc93d",
+    "bytes": 125902580,
+    "lines": 74603,
+    "gzip_bytes": 19249052,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/7c5286f5f8a247da14624d9d02f27b4ac1af357d8b6fd2df512b214aa45bc93d.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -19374,6 +19374,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
       "log_sha256": "cf9cace729997d7bbfea5e772cd4b910305b3ba62ae8daa8f570317e284aa77e"
+    },
+    {
+      "change_id": "tqtmotrvylouupyxrmkotovuloxtmlrw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add the preservation run's 16 scripts to the script inventory",
+      "body": "The default run after preservation's landing failed one test, test_script_inventory: the preservation domain run and its setup added 16 scripts under verification/ (verification/preservation/*.py and the setup's case_task.sh) with no inventory row. The watcher regenerated it with jobs/script_inventory.py --write (123 scripts now), which also refreshes existing rows' last jobs from history, and the test passes.",
+      "log_sha256": "7c5286f5f8a247da14624d9d02f27b4ac1af357d8b6fd2df512b214aa45bc93d"
     }
   ],
   "logs": {
@@ -22910,6 +22918,12 @@
       "lines": 16855,
       "gzip_bytes": 6466234,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/7c198109efb86f5e179b9ee2a863473d1eb888e818f15283d544f973789e5b0b.jsonl.gz"
+    },
+    "7c5286f5f8a247da14624d9d02f27b4ac1af357d8b6fd2df512b214aa45bc93d": {
+      "bytes": 125902580,
+      "lines": 74603,
+      "gzip_bytes": 19249052,
+      "url": null
     },
     "7c5abbf2afea612a83efb9288ea82e974a0e137d883ed1e57ee53096bdececd2": {
       "bytes": 88904963,

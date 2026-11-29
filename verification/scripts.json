@@ -1657,8 +1657,8 @@
    "owner": "merged-pr-links",
    "jobs": 2,
    "lastJob": "20261129-021203-read-s48-s-upstream-maven-plugin-wars-on",
-   "lastJobStatus": null,
-   "lastWorkedAt": null,
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "a49bab3711b382ad79d000729f110e647981b74f",
    "replayCheck": {
     "kind": "test",
     "by": "verification/merged-pr-links/s01-s50/door-online/test_check.py"
@@ -1834,9 +1834,9 @@
    "why": "a test names it, and the default test run runs that test",
    "owner": "merged-pr-links",
    "jobs": 8,
-   "lastJob": "20261127-145103-read-both-original-maven-wars-with-a-pin",
+   "lastJob": "20261129-021203-read-s48-s-upstream-maven-plugin-wars-on",
    "lastJobStatus": "passed",
-   "lastWorkedAt": "ac3239d19d9c77e30049f444d2aba5e93fd17e57",
+   "lastWorkedAt": "a49bab3711b382ad79d000729f110e647981b74f",
    "replayCheck": {
     "kind": "test",
     "by": "verification/merged-pr-links/s01-s50/maven-war/test_replay.py"
@@ -1856,7 +1856,7 @@
     "verification/merged-pr-links/s01-s50/maven-war/readiness-operation.json",
     "verification/readiness/0c6971591623c0755286d02dc7f7a600677679731356b0802e2cc50a4d1f95ee.json"
    ],
-   "pagesCount": 8,
+   "pagesCount": 9,
    "records": [
     "llm-dlc/loops/in-the-loop-door-online-follow-up-results.md",
     "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief.md",
@@ -2178,6 +2178,330 @@
    "recordsCount": 36
   },
   {
+   "script": "verification/preservation/campaign.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "preservation",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/blind-caller/strict_helper.py",
+    "verification/preservation/entrypoint.py",
+    "verification/preservation/external_evidence.py",
+    "verification/preservation/release.py",
+    "verification/preservation/replay.py",
+    "verification/preservation/resume.py"
+   ],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/preservation/collect.py",
+   "class": "orphan candidate",
+   "why": "no caller of any kind was found",
+   "owner": "preservation",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/preservation/controls.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "preservation",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/blind-caller/strict_helper.py",
+    "verification/preservation/external_evidence.py",
+    "verification/preservation/replay.py"
+   ],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/preservation/entrypoint.py",
+   "class": "orphan candidate",
+   "why": "no caller of any kind was found",
+   "owner": "preservation",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/preservation/evaluate.py",
+   "class": "historical-only tool",
+   "why": "nothing but historical tools call it: it stays with them",
+   "owner": "preservation",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/preservation/replay.py"
+   ],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/preservation/external_evidence.py",
+   "class": "historical-only tool",
+   "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
+   "owner": "preservation",
+   "jobs": 1,
+   "lastJob": "20261129-045105-select-external-readbacks-blind-then-rep",
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "4978438645f0611abb5326f103823e27e45fa639",
+   "replayCheck": {
+    "kind": "job",
+    "by": "20261129-045105-select-external-readbacks-blind-then-rep",
+    "at": "4978438645f0611abb5326f103823e27e45fa639"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/preservation/inventory_control.py",
+   "class": "historical-only tool",
+   "why": "nothing but historical tools call it: it stays with them",
+   "owner": "preservation",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/preservation/replay.py"
+   ],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/preservation/log4j_inventory.py",
+   "class": "orphan candidate",
+   "why": "no caller of any kind was found",
+   "owner": "preservation",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/preservation/proof_binding.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "preservation",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "lib/benchmark/change-verification/README.md"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/preservation/release.py",
+   "class": "historical-only tool",
+   "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
+   "owner": "preservation",
+   "jobs": 2,
+   "lastJob": "20261129-052436-verify-live-preservation-scope-and-resid",
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "f08a8e6df42f16f2c94755ea322e15488e0f620d",
+   "replayCheck": {
+    "kind": "job",
+    "by": "20261129-052436-verify-live-preservation-scope-and-resid",
+    "at": "f08a8e6df42f16f2c94755ea322e15488e0f620d"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/preservation/replay.py",
+   "class": "historical-only tool",
+   "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
+   "owner": "preservation",
+   "jobs": 1,
+   "lastJob": "20261129-042341-independently-repeat-ten-generated-publi",
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "6d9c82f8d7177e57585a89b578e417788fc364d0",
+   "replayCheck": {
+    "kind": "job",
+    "by": "20261129-042341-independently-repeat-ten-generated-publi",
+    "at": "6d9c82f8d7177e57585a89b578e417788fc364d0"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/preservation/resume.py",
+   "class": "orphan candidate",
+   "why": "no caller of any kind was found",
+   "owner": "preservation",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/preservation/route_audit.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "preservation",
+   "jobs": 1,
+   "lastJob": "20261129-041249-check-all-three-197-observables-with-nat",
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "6d9c82f8d7177e57585a89b578e417788fc364d0",
+   "replayCheck": {
+    "kind": "job",
+    "by": "20261129-041249-check-all-three-197-observables-with-nat",
+    "at": "6d9c82f8d7177e57585a89b578e417788fc364d0"
+   },
+   "tests": [],
+   "code": [
+    "verification/preservation/proof_binding.py",
+    "verification/preservation/replay.py"
+   ],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/preservation/scope_controls.py",
+   "class": "orphan candidate",
+   "why": "no caller of any kind was found",
+   "owner": "preservation",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/preservation/watcher_check.py",
+   "class": "orphan candidate",
+   "why": "no caller of any kind was found",
+   "owner": "preservation",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/product-behaviour/audit.py",
    "class": "historical-only tool",
    "why": "a run's record names it, and no job, test, code or live page does: it stays for that record's reader",
@@ -2394,6 +2718,36 @@
    "pagesCount": 0,
    "records": [],
    "recordsCount": 0
+  },
+  {
+   "script": "verification/setups/preservation-bytecode/case_task.sh",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "setups",
+   "jobs": 14,
+   "lastJob": "20261129-024500-preservation-bytecod-551-landed-tests-b0fcf811",
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "781edeec2d5c8ab59fdbb9683dd55d795a164b88",
+   "replayCheck": {
+    "kind": "job",
+    "by": "20261129-024500-preservation-bytecod-551-landed-tests-b0fcf811",
+    "at": "781edeec2d5c8ab59fdbb9683dd55d795a164b88"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/readiness/23afc523d7cd43e682a1517f5f224c80a90afd2901323e875227352edc7bed32.json",
+    "verification/readiness/8f5a7287f6faf393131c95cbab17f71c216fd03b9dcd35713046ce6a2dc4503b.json",
+    "verification/readiness/99db8b010dd5c6b44f2c6465cb7c9afb3c43cca19872c5f9bac8bc8304b1da0e.json",
+    "verification/readiness/c6e240858b70587d91268134d64cb50c0301f0fc9aae540ec1fcd609cc1adbf1.json",
+    "verification/readiness/ce4c8ba9c42efcebdfe94f37021f85f0244add759dd0e5cc7ae9138e2e9196fa.json",
+    "verification/readiness/d9150ed9847a326281d40c67c39ce8ed1818a203af5c2e927cad841ddd11d1f2.json"
+   ],
+   "pagesCount": 16,
+   "records": [
+    "llm-dlc/loops/in-the-loop-preservation-and-unexamined-bytecode-brief-setup.md"
+   ],
+   "recordsCount": 1
   },
   {
    "script": "verification/startup-facts/spring_declaration.py",
@@ -2683,14 +3037,14 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 107,
+  "of": 123,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 6,
-   "supported campaign replay": 46,
-   "historical-only tool": 40,
-   "orphan candidate": 12
+   "supported campaign replay": 51,
+   "historical-only tool": 45,
+   "orphan candidate": 18
   }
  }
 }
