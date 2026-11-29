@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "Review and implement `~/code/scripts/analysis/beyond-jbmc-java-change-verification-campaign.md`. The last few runs have gone quite well, so be aspirational with how you approach the work to maximize q",
   "client": {
@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-11-29T05:39:43.938Z",
-  "duration_seconds": 430133,
+  "ended": "2026-11-29T21:58:26.991Z",
+  "duration_seconds": 488856,
   "stats": {
-    "turns": 47,
-    "api_calls": 7897,
-    "tool_calls": 19374,
-    "tool_errors": 414,
+    "turns": 48,
+    "api_calls": 7968,
+    "tool_calls": 19565,
+    "tool_errors": 417,
     "compactions": 34,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 10376371,
-      "output_tokens": 4687933,
-      "cache_read_input_tokens": 2158040064,
+      "input_tokens": 10580107,
+      "output_tokens": 4727572,
+      "cache_read_input_tokens": 2172748928,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 10607,
-    "exec": 7488,
-    "apply_patch": 1001,
+    "Bash": 10718,
+    "exec": 7559,
+    "apply_patch": 1010,
     "wait": 128,
     "sleep": 103,
     "send_message": 35,
@@ -466,6 +466,13 @@
     "verification/merged-pr-links/s01-s50/webflux-2017/reconstruct.py",
     "verification/merged-pr-links/s01-s50/webflux-2017/replay.py",
     "verification/merged-pr-links/s01-s50/workspace.py",
+    "verification/merged-pr-links/t01-t10/Evidence.java",
+    "verification/merged-pr-links/t01-t10/assess.py",
+    "verification/merged-pr-links/t01-t10/batch.json",
+    "verification/merged-pr-links/t01-t10/callers/T05/PublicCaller.java",
+    "verification/merged-pr-links/t01-t10/callers/T09/PublicCaller.java",
+    "verification/merged-pr-links/t01-t10/measure.py",
+    "verification/merged-pr-links/t01-t10/replay.py",
     "verification/merged-pr-links/upstream/JacksonWrapping.java",
     "verification/merged-pr-links/upstream/README.md",
     "verification/merged-pr-links/upstream/recheck.py",
@@ -486,6 +493,7 @@
     "verification/product-behaviour/qualify.py",
     "verification/product-behaviour/register.py",
     "verification/product-behaviour/transfer_controls.py",
+    "verification/setups/spring-boot-t01-t10/case_task.sh",
     "verification/startup-facts/spring_declaration.py",
     "verification/startup-facts/startup_scorecard.py",
     "verification/test_merged_pr_qualification.py",
@@ -1251,24 +1259,24 @@
     {
       "index": 34,
       "started": "2026-11-29T05:36:11.903Z",
-      "ended": "2026-11-29T05:39:43.938Z",
-      "turns": 1,
-      "api_calls": 12,
+      "ended": "2026-11-29T21:58:26.991Z",
+      "turns": 2,
+      "api_calls": 83,
       "usage": {
-        "input_tokens": 62624,
-        "output_tokens": 8286,
-        "cache_read_input_tokens": 733440,
+        "input_tokens": 266360,
+        "output_tokens": 47925,
+        "cache_read_input_tokens": 15442304,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 81576
+      "peak_context_tokens": 251623
     }
   ],
   "log": {
-    "sha256": "8c47883b77a18e7f9b4df6992fe6821c8258609d40141e546d1598afd628392d",
-    "bytes": 127609364,
-    "lines": 62342,
-    "gzip_bytes": 23195363,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/8c47883b77a18e7f9b4df6992fe6821c8258609d40141e546d1598afd628392d.jsonl.gz"
+    "sha256": "c962696c8cc38a155514997f17103f9666dbf89676c2cb32a08d8fab37bb1166",
+    "bytes": 129480702,
+    "lines": 62891,
+    "gzip_bytes": 23544322,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/c962696c8cc38a155514997f17103f9666dbf89676c2cb32a08d8fab37bb1166.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4559,6 +4567,14 @@
       "summary": "Document baggage tagging, SBOM readback and path compatibility",
       "body": "Trace the managed Micrometer bridge and conditions, compare archive bytes and help order, and specify checks on existing ApplicationTemp subclasses. Audited six cases, 28 claims and 32 source links. No repository tests were selected for the two Markdown files.",
       "log_sha256": "8c47883b77a18e7f9b4df6992fe6821c8258609d40141e546d1598afd628392d"
+    },
+    {
+      "change_id": "krwxtytzwksoyurxwluywmwnuxqlnovx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register ten Spring Boot caller comparisons (verification pending)",
+      "body": "Freeze the histories, per-side predictions, independent controls and falsifiers for 49 questions before scoring. Ten public callers use the pinned Gradle builds and the existing offline readiness views. The compatibility checks reuse parent-compiled bytecode. The archive identity and duration representability cases keep their narrower controls distinct from the unmeasured outcomes.\n\nThe 65 affected Python suites passed. The manifest validated all ten jobs. The scorer distinguished an absent measurement, a match and a refutation, and rejected a changed registration, mismatched common caller and missing field. Batch boot-t-public, jobs 20261129-214500-boot-t-public-t01-f8ef7081 through 20261129-214500-boot-t-public-t10-6fe4ef21, builds the twenty pinned deployments and measures the public calls.",
+      "log_sha256": "c962696c8cc38a155514997f17103f9666dbf89676c2cb32a08d8fab37bb1166"
     }
   ],
   "logs": {
@@ -5503,6 +5519,12 @@
       "lines": 12226,
       "gzip_bytes": 4131422,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/c946f7b89cb7e41e9ba663f2b123c9cc6844655b1a19459cab7fd48a429d6fa6.jsonl.gz"
+    },
+    "c962696c8cc38a155514997f17103f9666dbf89676c2cb32a08d8fab37bb1166": {
+      "bytes": 129480702,
+      "lines": 62891,
+      "gzip_bytes": 23544322,
+      "url": null
     },
     "c99b6404f763e01132d529e89ab424db35711d1c7eba1235cef7abaacd836d77": {
       "bytes": 44157696,

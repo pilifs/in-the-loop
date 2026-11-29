@@ -1,0 +1,183 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "boot-t-public",
+  "title": "Observe the ten Spring Boot changes through public callers on both original revisions",
+  "created": "2026-11-29T21:45:00Z",
+  "submitted": {
+    "by": "Spring Boot T01–T10 domain run"
+  },
+  "template": {
+    "title": "{row} · {name} on both pinned Spring Boot builds",
+    "description": "Build the prepared parent and merge offline. Compile the public caller, repeat each registered history in a fresh JVM, verify the selected product classes, and compare the measured fields with the independent predictions. The case is {row}, Spring Boot PR {pr}.",
+    "case": "{row}",
+    "purpose": "verify",
+    "workload": "generic",
+    "labels": {
+      "capabilities": [
+        "original-jvm-replay",
+        "java:public-caller-replay",
+        "java:registered-public-intent"
+      ]
+    },
+    "resources": {
+      "cpus": 4,
+      "memory": "8G",
+      "duration": "6m"
+    },
+    "environment": {
+      "network": "none"
+    },
+    "steps": [
+      {
+        "name": "Compare original public callers",
+        "phase": "other",
+        "run": "python3 verification/merged-pr-links/t01-t10/replay.py {row}"
+      }
+    ],
+    "outputs": [
+      "verification/merged-pr-links/t01-t10/measurements/{row}.json"
+    ]
+  },
+  "rows": [
+    {
+      "row": "T01",
+      "vars": {
+        "pr": "49285",
+        "name": "console style order"
+      },
+      "override": {
+        "needs": [
+          {
+            "readiness": "3d5c8752acf627ad6ddf9adb032183cb56dc049b920c7a8aba98d6c7d09bdf1b"
+          }
+        ]
+      }
+    },
+    {
+      "row": "T02",
+      "vars": {
+        "pr": "50891",
+        "name": "retry policy budget"
+      },
+      "override": {
+        "needs": [
+          {
+            "readiness": "f8edd86766f3eacf9a8fd1fd427c17a9f4790a71927e6d7ca99b946a0a0e0d36"
+          }
+        ]
+      }
+    },
+    {
+      "row": "T03",
+      "vars": {
+        "pr": "49883",
+        "name": "session timeout provider"
+      },
+      "override": {
+        "needs": [
+          {
+            "readiness": "2a9c3460984bce2765af99c830bacd046525330696d965b06fa85232aa131ca4"
+          }
+        ]
+      }
+    },
+    {
+      "row": "T04",
+      "vars": {
+        "pr": "51656",
+        "name": "span start baggage"
+      },
+      "override": {
+        "needs": [
+          {
+            "readiness": "7c90bd1e6c488438d6d93cd100974bb85e9dd44eea8411026a1c91ab955c4a45"
+          }
+        ]
+      }
+    },
+    {
+      "row": "T05",
+      "vars": {
+        "pr": "51505",
+        "name": "manifest sbom bytes"
+      },
+      "override": {
+        "needs": [
+          {
+            "readiness": "1e015abb7d98c48c8e02f8d564a34ee0703f1d88d1c92815e40844c215137625"
+          }
+        ]
+      }
+    },
+    {
+      "row": "T06",
+      "vars": {
+        "pr": "50194",
+        "name": "nio directory dispatch"
+      },
+      "override": {
+        "needs": [
+          {
+            "readiness": "f6c072aecbbf5f43b8462183f10cdf3c3a6bc96021873b1e700a7d46f310a610"
+          }
+        ]
+      }
+    },
+    {
+      "row": "T07",
+      "vars": {
+        "pr": "50119",
+        "name": "compose elasticsearch node"
+      },
+      "override": {
+        "needs": [
+          {
+            "readiness": "3cc3ec92999c37ba71f42d7a8b1e6ea1c6e7def7c6dbcea855a4d2e0eb665121"
+          }
+        ]
+      }
+    },
+    {
+      "row": "T08",
+      "vars": {
+        "pr": "34958",
+        "name": "otlp temporality precedence"
+      },
+      "override": {
+        "needs": [
+          {
+            "readiness": "3060f30da9333bbe4ff48c9b91538914115b68689da29deb298377eb7de6b7f2"
+          }
+        ]
+      }
+    },
+    {
+      "row": "T09",
+      "vars": {
+        "pr": "50957",
+        "name": "jms health deadline"
+      },
+      "override": {
+        "needs": [
+          {
+            "readiness": "fc415a510af11c5df30343ca8ac13ae48917303451a471c64181c5b80a15ecfb"
+          }
+        ]
+      }
+    },
+    {
+      "row": "T10",
+      "vars": {
+        "pr": "50899",
+        "name": "buildpack cache selection"
+      },
+      "override": {
+        "needs": [
+          {
+            "readiness": "2346e8f94aa8914900c1409ff8854795244797a615632adbdccfbd15ff08731a"
+          }
+        ]
+      }
+    }
+  ]
+}

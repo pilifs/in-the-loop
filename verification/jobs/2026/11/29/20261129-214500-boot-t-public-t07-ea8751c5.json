@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261129-214500-boot-t-public-t07-ea8751c5",
+  "title": "T07 · compose elasticsearch node on both pinned Spring Boot builds",
+  "description": "Build the prepared parent and merge offline. Compile the public caller, repeat each registered history in a fresh JVM, verify the selected product classes, and compare the measured fields with the independent predictions. The case is T07, Spring Boot PR 50119.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capabilities": [
+      "original-jvm-replay",
+      "java:public-caller-replay",
+      "java:registered-public-intent"
+    ]
+  },
+  "case": "T07",
+  "batch": {
+    "id": "boot-t-public",
+    "row": "T07",
+    "work": "ea8751c5bb2e761fd521166453cd71b8e7a1014389c5d95b0e592e8d4f83a011"
+  },
+  "submitted": {
+    "by": "Spring Boot T01–T10 domain run",
+    "at": "2026-11-29T21:45:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "3cc3ec92999c37ba71f42d7a8b1e6ea1c6e7def7c6dbcea855a4d2e0eb665121"
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "6m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare original public callers",
+      "phase": "other",
+      "run": "python3 verification/merged-pr-links/t01-t10/replay.py T07"
+    }
+  ],
+  "outputs": [
+    "verification/merged-pr-links/t01-t10/measurements/T07.json"
+  ]
+}

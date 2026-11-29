@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261129-214500-boot-t-public-t03-c5611542",
+  "title": "T03 · session timeout provider on both pinned Spring Boot builds",
+  "description": "Build the prepared parent and merge offline. Compile the public caller, repeat each registered history in a fresh JVM, verify the selected product classes, and compare the measured fields with the independent predictions. The case is T03, Spring Boot PR 49883.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capabilities": [
+      "original-jvm-replay",
+      "java:public-caller-replay",
+      "java:registered-public-intent"
+    ]
+  },
+  "case": "T03",
+  "batch": {
+    "id": "boot-t-public",
+    "row": "T03",
+    "work": "c5611542b913291cb83402ec36ad7a9442b35f35fe7c3a2a76f6b6135b42f4e9"
+  },
+  "submitted": {
+    "by": "Spring Boot T01–T10 domain run",
+    "at": "2026-11-29T21:45:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "2a9c3460984bce2765af99c830bacd046525330696d965b06fa85232aa131ca4"
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "6m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare original public callers",
+      "phase": "other",
+      "run": "python3 verification/merged-pr-links/t01-t10/replay.py T03"
+    }
+  ],
+  "outputs": [
+    "verification/merged-pr-links/t01-t10/measurements/T03.json"
+  ]
+}

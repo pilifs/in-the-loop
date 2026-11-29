@@ -1,0 +1,21 @@
+// Export the ordered public runtime while the exact pinned project outputs still exist.
+gradle.projectsEvaluated {
+    def project = gradle.rootProject.findProject(':' + System.getenv('T_TEST_PROJECT'))
+    if (project == null) {
+        return // included builds also read init scripts
+    }
+    def jars = System.getenv('T_JAR_PROJECTS').split(' ').collect {
+        gradle.rootProject.project(':' + it).tasks.named('jar')
+    }
+    def runtime = project.sourceSets.test.runtimeClasspath
+    if (System.getenv('T_CASE') == 'T10') {
+        runtime = runtime + gradle.rootProject.project(':buildpack:spring-boot-buildpack-platform').sourceSets.test.runtimeClasspath
+    }
+    project.tasks.register('publicCallerClasspath') {
+        dependsOn jars, runtime
+        doLast {
+            def files = (jars.collect { it.get().archiveFile.get().asFile } + runtime.files).unique()
+            new File(System.getenv('T_CLASSPATH')).text = files.findAll { it.exists() }.collect { it.absolutePath }.join('\n') + '\n'
+        }
+    }
+}
