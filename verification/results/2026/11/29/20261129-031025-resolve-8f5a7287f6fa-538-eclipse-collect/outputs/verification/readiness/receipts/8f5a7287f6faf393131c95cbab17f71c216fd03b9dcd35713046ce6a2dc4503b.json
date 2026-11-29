@@ -1,0 +1,530 @@
+{
+  "schema": "itl-readiness-receipt/v1",
+  "key": "8f5a7287f6faf393131c95cbab17f71c216fd03b9dcd35713046ce6a2dc4503b",
+  "operation": {
+    "view": {
+      "env": "PRESERVATION_BASE"
+    },
+    "layout": {
+      "maven": "m2"
+    },
+    "rounds": 6,
+    "base": {
+      "path": "~/.cache/in-the-loop/merged-pr-links-r01-r50",
+      "without": [
+        "artifacts",
+        "build",
+        "dl",
+        "gnupg-A",
+        "gnupg-B",
+        "gnupg-C",
+        "gnupg-D",
+        "gradle-home",
+        "keys",
+        "keys-A",
+        "keys-B",
+        "keys-C",
+        "keys-D",
+        "logs",
+        "notes",
+        "releases",
+        "resolve",
+        "scripts",
+        "slices",
+        "tmp",
+        "upstream",
+        "worktrees",
+        "m2/org/eclipse/collections"
+      ],
+      "why": "The R01-R50 campaign's cache: its Maven repository (what the campaign resolved for R01, R02 and the rest), without eclipse-collections' own modules that campaign built and installed, and without its worktrees, builds, logs and scripts. Each pin's tree comes from the bare mirror by its commit id."
+    },
+    "door": {
+      "tools": [
+        "maven"
+      ],
+      "held": [
+        {
+          "layout": "maven",
+          "path": "m2"
+        }
+      ]
+    },
+    "schema": "itl-readiness-operation/v1",
+    "title": "538 (eclipse-collections #1786): the map and bimap tests at the fix, and the fix's test files on the parent",
+    "consumer": "538",
+    "describes": {
+      "batch": "preservation-bytecode",
+      "case": "538",
+      "project": "https://github.com/eclipse-collections/eclipse-collections.git",
+      "pullRequest": "https://github.com/eclipse-collections/eclipse-collections/pull/1786",
+      "revisions": {
+        "fix": "4af700cda608e6817d7d17ab340b91442278cf14",
+        "parent": "3b3c55a47406ca11ece6c077b96c9564f73dfc53"
+      },
+      "task": "landed-tests",
+      "jdk": "jdk-17",
+      "platform": "linux-x86_64",
+      "build": "Maven 3.10.0 on JDK 17",
+      "landedTests": "map and bimap *Test of unit-tests and unit-tests-java8",
+      "expectedOnParent": "the throwing-callback assertions of updateValue and updateValueWith fail (15 in the R01 setup)"
+    },
+    "level": "tests-run",
+    "repositories": [
+      "https://repo.maven.apache.org/maven2/",
+      "https://plugins.gradle.org/m2/"
+    ],
+    "reads": [
+      "~/.cache/in-the-loop/git-mirrors/eclipse-collections.git",
+      {
+        "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+        "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+      },
+      {
+        "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+        "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
+      },
+      {
+        "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+        "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42"
+      },
+      {
+        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+      },
+      {
+        "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+        "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+      },
+      {
+        "path": "~/.sdkman/candidates/maven/3.10.0",
+        "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+      }
+    ],
+    "lock": {
+      "file": "verification/setups/preservation-bytecode/input-lock.json",
+      "entries": [
+        "revision:eclipse-collections@3b3c55a47406ca11ece6c077b96c9564f73dfc53",
+        "revision:eclipse-collections@4af700cda608e6817d7d17ab340b91442278cf14",
+        "tool:jdk-11",
+        "tool:jdk-17",
+        "tool:jdk-21",
+        "tool:jdk-25",
+        "tool:jdk-8",
+        "tool:maven-3.10.0"
+      ]
+    },
+    "task": {
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/eclipse-collections.git\" CASE_FIX=4af700cda608e6817d7d17ab340b91442278cf14 CASE_PARENT=3b3c55a47406ca11ece6c077b96c9564f73dfc53 bash verification/setups/preservation-bytecode/case_task.sh 538 fix \"$ITL_READINESS_OUT\""
+        },
+        {
+          "name": "parent",
+          "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/eclipse-collections.git\" CASE_FIX=4af700cda608e6817d7d17ab340b91442278cf14 CASE_PARENT=3b3c55a47406ca11ece6c077b96c9564f73dfc53 bash verification/setups/preservation-bytecode/case_task.sh 538 parent \"$ITL_READINESS_OUT\""
+        }
+      ],
+      "timeout": 3600,
+      "tests": {
+        "reports": [
+          "reports/**/TEST-*.xml"
+        ],
+        "min": 1000,
+        "failing": [
+          "updateValue",
+          "updateValueWith"
+        ]
+      },
+      "independent": true
+    },
+    "outputs": [
+      {
+        "path": "tests-fix.json"
+      },
+      {
+        "path": "tests-parent.json"
+      }
+    ],
+    "resources": {
+      "cpus": 4,
+      "memory": "8G",
+      "duration": "60m"
+    }
+  },
+  "level": "tests-run",
+  "state": "failed",
+  "stage": "level",
+  "outcome": "tests-not-as-declared",
+  "why": "the task ran through, and at the level tests-run that is not enough: failed, and was not expected to: org.eclipse.collections.test.map.mutable.SynchronizedMutableMapTest.MutableMapIterable_updateValue, org.eclipse.collections.test.map.mutable.UnifiedMapTest.MutableMapIterable_updateValue, org.eclipse.collections.test.map.mutable.strategy.UnifiedMapWithHashingStrategyTest.MutableMapIterable_updateValue",
+  "bundle": null,
+  "offline": {
+    "network": {
+      "mode": "none",
+      "enforced": true,
+      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+      "probe": {
+        "interfaces": [
+          "lo"
+        ],
+        "connect": "OSError: Network is unreachable",
+        "lookup": "gaierror: Temporary failure in name resolution",
+        "processes": 2,
+        "sockets": []
+      },
+      "alone": {
+        "home": "empty, of this run",
+        "tmp": "empty, of this run",
+        "reads": [
+          "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50",
+          "/home/filip/.cache/in-the-loop/readiness/staging/8f5a7287f6faf393-4cdfc3c9",
+          "/home/filip/.cache/in-the-loop/git-mirrors/eclipse-collections.git",
+          "/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "/home/filip/.sdkman/candidates/java/8.0.512.0+9-tem",
+          "/home/filip/.sdkman/candidates/java/11.0.33.0+10-tem",
+          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "/home/filip/.sdkman/candidates/maven/3.10.0"
+        ],
+        "workTree": "the task's own, as each round leaves it for the next"
+      },
+      "door": {
+        "state": "closed",
+        "address": "http://127.0.0.1:18480/",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "door": "closed",
+          "connect": "OSError: Network is unreachable"
+        },
+        "enforced": true
+      }
+    },
+    "steps": [
+      {
+        "name": "fix",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/eclipse-collections.git\" CASE_FIX=4af700cda608e6817d7d17ab340b91442278cf14 CASE_PARENT=3b3c55a47406ca11ece6c077b96c9564f73dfc53 bash verification/setups/preservation-bytecode/case_task.sh 538 fix \"$ITL_READINESS_OUT\"",
+        "exitCode": 0,
+        "seconds": 138.3
+      },
+      {
+        "name": "parent",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/eclipse-collections.git\" CASE_FIX=4af700cda608e6817d7d17ab340b91442278cf14 CASE_PARENT=3b3c55a47406ca11ece6c077b96c9564f73dfc53 bash verification/setups/preservation-bytecode/case_task.sh 538 parent \"$ITL_READINESS_OUT\"",
+        "exitCode": 0,
+        "seconds": 119.0
+      }
+    ],
+    "round": 1,
+    "log": "/home/filip/.cache/in-the-loop/readiness/work/8f5a7287f6faf393-85784447/consumer-1.log",
+    "outputs": [
+      {
+        "path": "tests-fix.json",
+        "sha256": "509a5c79cd82a0e9a8dc7c4ff54429be91185124ad88d857ea8581b0c647087a"
+      },
+      {
+        "path": "tests-parent.json",
+        "sha256": "6623078ff9ed15949a951ffb00252c08b3089348d93a79a680cf13b70c316ce6"
+      }
+    ],
+    "evidence": {
+      "source": "junit-xml",
+      "reports": 2898,
+      "executed": 241388,
+      "failed": 15,
+      "errors": 0,
+      "skipped": 0,
+      "suites": [
+        "org.eclipse.collections.impl.bimap.immutable.ImmutableHashBiMap2Test",
+        "org.eclipse.collections.impl.bimap.immutable.ImmutableHashBiMapInverse2Test",
+        "org.eclipse.collections.impl.bimap.immutable.ImmutableHashBiMapInverseTest",
+        "org.eclipse.collections.impl.bimap.immutable.ImmutableHashBiMapTest",
+        "org.eclipse.collections.impl.bimap.mutable.HashBiMapEntrySetTest",
+        "org.eclipse.collections.impl.bimap.mutable.HashBiMapInverseEntrySetTest",
+        "org.eclipse.collections.impl.bimap.mutable.HashBiMapInverseKeySetTest",
+        "org.eclipse.collections.impl.bimap.mutable.HashBiMapInverseTest",
+        "org.eclipse.collections.impl.bimap.mutable.HashBiMapInverseValuesTest",
+        "org.eclipse.collections.impl.bimap.mutable.HashBiMapKeySetTest",
+        "org.eclipse.collections.impl.bimap.mutable.HashBiMapTest",
+        "org.eclipse.collections.impl.bimap.mutable.HashBiMapValuesTest",
+        "org.eclipse.collections.impl.bimap.mutable.SynchronizedBiMapCustomLockTest",
+        "org.eclipse.collections.impl.bimap.mutable.SynchronizedBiMapTest",
+        "org.eclipse.collections.impl.bimap.mutable.UnmodifiableBiMapTest",
+        "org.eclipse.collections.impl.map.fixed.DoubletonMapTest",
+        "org.eclipse.collections.impl.map.fixed.EmptyMapTest",
+        "org.eclipse.collections.impl.map.fixed.SingletonMapTest",
+        "org.eclipse.collections.impl.map.fixed.TripletonMapTest",
+        "org.eclipse.collections.impl.map.immutable.ImmutableDoubletonMapTest",
+        "org.eclipse.collections.impl.map.immutable.ImmutableEmptyMapTest",
+        "org.eclipse.collections.impl.map.immutable.ImmutableMapFactoryTest",
+        "org.eclipse.collections.impl.map.immutable.ImmutableQuadrupletonMapTest",
+        "org.eclipse.collections.impl.map.immutable.ImmutableSingletonMapTest",
+        "org.eclipse.collections.impl.map.immutable.ImmutableTripletonMapTest",
+        "org.eclipse.collections.impl.map.immutable.ImmutableUnifiedMap2Test",
+        "org.eclipse.collections.impl.map.immutable.ImmutableUnifiedMapTest",
+        "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteBooleanEmptyMapTest",
+        "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteBooleanHashMapKeyValuesViewTest",
+        "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteBooleanHashMapTest",
+        "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteBooleanSingletonMapTest",
+        "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteByteEmptyMapTest",
+        "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteByteHashMapKeyValuesViewTest",
+        "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteByteHashMapTest",
+        "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteByteMapKeySetTest",
+        "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteByteSingletonMapTest",
+        "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteCharEmptyMapTest",
+        "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteCharHashMapKeyValuesViewTest",
+        "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteCharHashMapTest",
+        "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteCharSingletonMapTest",
+        "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteDoubleEmptyMapTest",
+        "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteDoubleHashMapKeyValuesViewTest",
+        "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteDoubleHashMapTest",
+        "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteDoubleSingletonMapTest",
+        "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteFloatEmptyMapTest",
+        "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteFloatHashMapKeyValuesViewTest",
+        "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteFloatHashMapTest",
+        "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteFloatSingletonMapTest",
+        "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteIntEmptyMapTest",
+        "org.eclipse.collections.impl.map.immutable.primitive.ImmutableByteIntHashMapKeyValuesViewTest"
+      ],
+      "promised": {
+        "min": 1000,
+        "failing": [
+          "updateValue",
+          "updateValueWith"
+        ]
+      },
+      "unmet": [
+        "failed, and was not expected to: org.eclipse.collections.test.map.mutable.SynchronizedMutableMapTest.MutableMapIterable_updateValue, org.eclipse.collections.test.map.mutable.UnifiedMapTest.MutableMapIterable_updateValue, org.eclipse.collections.test.map.mutable.strategy.UnifiedMapWithHashingStrategyTest.MutableMapIterable_updateValue"
+      ]
+    }
+  },
+  "rounds": [
+    {
+      "n": 1,
+      "fetched": [],
+      "missing": [],
+      "result": null,
+      "offlineSeconds": 257.5,
+      "door": {
+        "paths": 577,
+        "held": 577,
+        "staged": 0,
+        "notFound": 0
+      }
+    }
+  ],
+  "fetch": {
+    "files": 0,
+    "bytes": 0,
+    "seconds": 0,
+    "reused": 0,
+    "reusedBytes": 0,
+    "outside": {
+      "files": 0,
+      "bytes": 0
+    },
+    "doorAsked": {
+      "questions": 0,
+      "outside": 0
+    }
+  },
+  "base": {
+    "path": "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50",
+    "without": [
+      "artifacts",
+      "build",
+      "dl",
+      "gnupg-A",
+      "gnupg-B",
+      "gnupg-C",
+      "gnupg-D",
+      "gradle-home",
+      "keys",
+      "keys-A",
+      "keys-B",
+      "keys-C",
+      "keys-D",
+      "logs",
+      "notes",
+      "releases",
+      "resolve",
+      "scripts",
+      "slices",
+      "tmp",
+      "upstream",
+      "worktrees",
+      "m2/org/eclipse/collections"
+    ],
+    "reconstructed": true,
+    "why": "The R01-R50 campaign's cache: its Maven repository (what the campaign resolved for R01, R02 and the rest), without eclipse-collections' own modules that campaign built and installed, and without its worktrees, builds, logs and scripts. Each pin's tree comes from the bare mirror by its commit id."
+  },
+  "reads": [
+    {
+      "path": "~/.cache/in-the-loop/git-mirrors/eclipse-collections.git",
+      "verified": false
+    },
+    {
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "verified": true,
+      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+      "files": 454,
+      "bytes": 332654293
+    },
+    {
+      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+      "verified": true,
+      "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7",
+      "files": 407,
+      "bytes": 205694412
+    },
+    {
+      "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+      "verified": true,
+      "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
+      "files": 488,
+      "bytes": 325799546
+    },
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "verified": true,
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "files": 454,
+      "bytes": 361757417
+    },
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "verified": true,
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "files": 399,
+      "bytes": 316636509
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "verified": true,
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+      "files": 113,
+      "bytes": 11784219
+    }
+  ],
+  "resolvedBy": {
+    "job": "20261129-031025-resolve-8f5a7287f6fa-538-eclipse-collect",
+    "host": "claude-vm"
+  },
+  "startedAt": "2026-11-29T03:11:14+00:00",
+  "at": "2026-11-29T03:19:55+00:00",
+  "attempts": [
+    {
+      "state": "failed",
+      "stage": "consumer",
+      "outcome": "undiagnosed",
+      "at": "2026-11-29T02:59:20+00:00",
+      "resolvedBy": {
+        "job": "20261129-025742-resolve-8f5a7287f6fa-538-eclipse-collect",
+        "host": "claude-vm"
+      }
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/preservation-bytecode/input-lock.json",
+    "entries": [
+      "revision:eclipse-collections@3b3c55a47406ca11ece6c077b96c9564f73dfc53",
+      "revision:eclipse-collections@4af700cda608e6817d7d17ab340b91442278cf14",
+      "tool:jdk-11",
+      "tool:jdk-17",
+      "tool:jdk-21",
+      "tool:jdk-25",
+      "tool:jdk-8",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "fetchRun": {
+    "exitedZero": true,
+    "seconds": 261.8,
+    "slot": {
+      "slot": 4,
+      "of": 10,
+      "waitedSeconds": 0.0
+    },
+    "steps": [
+      {
+        "name": "fix",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/eclipse-collections.git\" CASE_FIX=4af700cda608e6817d7d17ab340b91442278cf14 CASE_PARENT=3b3c55a47406ca11ece6c077b96c9564f73dfc53 bash verification/setups/preservation-bytecode/case_task.sh 538 fix \"$ITL_READINESS_OUT\"",
+        "exitCode": 0,
+        "seconds": 142.8
+      },
+      {
+        "name": "parent",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/eclipse-collections.git\" CASE_FIX=4af700cda608e6817d7d17ab340b91442278cf14 CASE_PARENT=3b3c55a47406ca11ece6c077b96c9564f73dfc53 bash verification/setups/preservation-bytecode/case_task.sh 538 parent \"$ITL_READINESS_OUT\"",
+        "exitCode": 0,
+        "seconds": 118.7
+      }
+    ],
+    "network": {
+      "mode": "none",
+      "enforced": true,
+      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+      "probe": {
+        "interfaces": [
+          "lo"
+        ],
+        "connect": "OSError: Network is unreachable",
+        "lookup": "gaierror: Temporary failure in name resolution",
+        "processes": 2,
+        "sockets": []
+      },
+      "alone": {
+        "home": "empty, of this run",
+        "tmp": "empty, of this run",
+        "reads": [
+          "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50",
+          "/home/filip/.cache/in-the-loop/readiness/staging/8f5a7287f6faf393-4cdfc3c9",
+          "/home/filip/.cache/in-the-loop/git-mirrors/eclipse-collections.git",
+          "/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "/home/filip/.sdkman/candidates/java/8.0.512.0+9-tem",
+          "/home/filip/.sdkman/candidates/java/11.0.33.0+10-tem",
+          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "/home/filip/.sdkman/candidates/maven/3.10.0"
+        ],
+        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away"
+      },
+      "door": {
+        "state": "open",
+        "address": "http://127.0.0.1:18480/",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "door": "open",
+          "connect": "OSError: Network is unreachable"
+        },
+        "enforced": true
+      }
+    },
+    "log": "/home/filip/.cache/in-the-loop/readiness/work/8f5a7287f6faf393-85784447/consumer-fetch.log",
+    "door": {
+      "requests": 1154,
+      "paths": 577,
+      "served": {
+        "held": 577,
+        "staged": 0,
+        "upstream": 0,
+        "unverified": 0
+      },
+      "unverifiable": [],
+      "refused": [],
+      "notFound": 0
+    },
+    "upstream": {
+      "asked": 0,
+      "fetched": 0,
+      "reused": 0,
+      "absent": 0,
+      "outside": []
+    },
+    "fetched": []
+  },
+  "starts": {
+    "fetchRun": 1,
+    "offline": 1
+  }
+}

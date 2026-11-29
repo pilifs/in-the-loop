@@ -1,0 +1,295 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261129-031025-resolve-8f5a7287f6fa-538-eclipse-collect",
+  "title": "Resolve readiness 8f5a7287f6fa: 538 (eclipse-collections #1786): the map and bimap tests at the fix, and the fix's test files on the parent",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 8m41s, peak 3.7 GiB (estimated 1h00m, 8.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/11/29/20261129-031025-resolve-8f5a7287f6fa-538-eclipse-collect.json",
+    "sha256": "135a3647859c8a10c15ed863ddb1d78a4fe5b8d2c682d51f4dcf8b725dd26725",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261129-031025-resolve-8f5a7287f6fa-538-eclipse-collect",
+      "title": "Resolve readiness 8f5a7287f6fa: 538 (eclipse-collections #1786): the map and bimap tests at the fix, and the fix's test files on the parent",
+      "description": "Makes the operation in verification/readiness/8f5a7287f6faf393131c95cbab17f71c216fd03b9dcd35713046ce6a2dc4503b.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261129-024500-preservation-bytecod-538-landed-tests-53bfbbce.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "8f5a7287f6faf393131c95cbab17f71c216fd03b9dcd35713046ce6a2dc4503b"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261129-024500-preservation-bytecod-538-landed-tests-53bfbbce"
+        ],
+        "paths": [
+          "verification/readiness/8f5a7287f6faf393131c95cbab17f71c216fd03b9dcd35713046ce6a2dc4503b.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "538",
+      "submitted": {
+        "at": "2026-11-29T03:10:25+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "phase": "watcher"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "8G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/8f5a7287f6faf393131c95cbab17f71c216fd03b9dcd35713046ce6a2dc4503b.json --receipt verification/readiness/receipts/8f5a7287f6faf393131c95cbab17f71c216fd03b9dcd35713046ce6a2dc4503b.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/8f5a7287f6faf393131c95cbab17f71c216fd03b9dcd35713046ce6a2dc4503b.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "8fe1ee1208acb2e2b937326f78099b1baf00c926",
+  "startedAt": "2026-11-29T03:10:58+00:00",
+  "finishedAt": "2026-11-29T03:19:55+00:00",
+  "wallSeconds": 537.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3295890,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 12884901888,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 8589934592,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 3985121280,
+    "wallSeconds": 521.6,
+    "cpuSeconds": 1154.2,
+    "memoryOfEstimate": 0.46,
+    "durationOfEstimate": 0.14
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/8f5a7287f6faf393131c95cbab17f71c216fd03b9dcd35713046ce6a2dc4503b.json --receipt verification/readiness/receipts/8f5a7287f6faf393131c95cbab17f71c216fd03b9dcd35713046ce6a2dc4503b.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 521.596,
+      "cpuSeconds": 1154.193,
+      "cpuThrottledSeconds": 6.955,
+      "peakMemoryBytes": 3985121280,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 542,
+        "sha256": "6e64ac7cd9388e3f128ae097aa3319eead8c046e141e121fe9f1f151d4b74eda",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness 8f5a7287f6fa: failed after a fetch run and 1 round(s), 0 file(s) fetched; withheld at the level stage (tests-not-as-declared): the task ran through, and at the level tests-run that is not enough: failed, and was not expected to: org.eclipse.collections.test.map.mutable.SynchronizedMutableM"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/8f5a7287f6faf393131c95cbab17f71c216fd03b9dcd35713046ce6a2dc4503b.json",
+      "change": "added",
+      "bytes": 20293,
+      "sha256": "0da30ec3c57352e09077ecabf2cbe06c6df270e9e63d95da6264c8b9de819a5c",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-11-29T03:20:33+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/readiness/receipts/8f5a7287f6faf393131c95cbab17f71c216fd03b9dcd35713046ce6a2dc4503b.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "639fb6f813855388d0383baac190e5e57471774674f8fcf24de62c275b27d8b3"
+  },
+  "attempt": {
+    "id": "20261129-031025-resolve-8f5a7287f6fa-538-eclipse-collect.001.c15267",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-031025-resolve-8f5a7287f6fa-538-eclipse-collect/001-c15267",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 15.8,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/8f5a7287f6faf393131c95cbab17f71c216fd03b9dcd35713046ce6a2dc4503b.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261129-031025-resolve-8f5a7287f6fa-538-eclipse-collect.001.c15267"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 33.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 537.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 15.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 521.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1154.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 521.6
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "8f5a7287f6faf393131c95cbab17f71c216fd03b9dcd35713046ce6a2dc4503b",
+        "verdict": "withheld",
+        "stage": "level",
+        "outcome": "tests-not-as-declared",
+        "why": "the task ran through, and at the level tests-run that is not enough: failed, and was not expected to: org.eclipse.collections.test.map.mutable.SynchronizedMutableMapTest.MutableMapIterable_updateValue, org.eclipse.collections.test.map.mutable.UnifiedMapTest.MutableMapIterable_updateValue, org.eclipse.collections.test.map.mutable.strategy.UnifiedMapWithHashingStrategyTest.MutableMapIterable_updateValue",
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 0,
+          "bytes": 0,
+          "seconds": 0,
+          "reused": 0,
+          "reusedBytes": 0,
+          "outside": {
+            "files": 0,
+            "bytes": 0
+          },
+          "doorAsked": {
+            "questions": 0,
+            "outside": 0
+          }
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261129T031955Z-537121840e3eda8e",
+      "outputs": "20261129T031955Z-559181a1b1fe1586",
+      "diff": "20261129T031955Z-578962d25733b6dd",
+      "workdir": "20261129T032011Z-7310291754177af9"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-031025-resolve-8f5a7287f6fa-538-eclipse-collect/001-c15267/work"
+}
