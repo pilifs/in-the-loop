@@ -155,5 +155,23 @@
     "rely": "may-not",
     "supersedes": 19,
     "at": "2026-11-29T21:12:42+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md (Claude Opus 5.5)",
+    "what": "T08's fix and parent (Spring Boot 3.1, 2023) are built with Gradle 7.6.1, the version their wrappers name, pinned from https://services.gradle.org/distributions/ by its published sha256 (pin 03df1022), launched on JDK 17; no stand-in is used.",
+    "why": "Readiness 3060f30da933 is ready at tests-run on 7.6.1 (its bundle holds downloads/gradle-7.6.1-bin.zip), and landed-tests job 20261129-063000-spring-boot-t01-t10-t08-landed-tests-c29ed767 passed: OtlpPropertiesConfigAdapterTests ran 5 tests and OtlpPropertiesTests 1 at the fix, 3 and 1 at the parent, all passing offline, and the landed tests laid over the parent do not compile (cannot find symbol), as expected. J8's 7.6 stand-in is no longer needed.",
+    "case": "T08",
+    "rely": "may",
+    "supersedes": 8,
+    "at": "2026-11-29T21:36:37+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief.md (Claude Opus 5.5)",
+    "what": "T08 is ready at tests-run by readiness 3060f30da933 (J20's corrected task: CASE_INIT_IN_HOME, CASE_BUILDSRC_CHECKS_OFF, and its own operation.repositories, Maven Central first and the S mirror last), resolved by 20261129-211414-resolve-3060f30da933-t08-spring-boot-349 on a line holding the script. buildSrc's own checks are not run, which says nothing about the landed tests.",
+    "why": "J20 waited on this resolution. It came back ready in one round, with an offline run that passed (137 s, door: 2033 paths, 2020 staged, 13 not found). With Central's version index first, json-smart's range [1.3.3,2.4.8] resolved. Fetched 2021 files (767 MB, 781 files and 261 MB of them outside the machine, the rest reused). fetch.unlisted is empty and the receipt has no warnings. Redirects followed from listed sources: plugins.gradle.org to repo.maven.apache.org (187, 303) and repo.spring.io to its S3 host (10, 302).",
+    "case": "T08",
+    "rely": "may",
+    "supersedes": 20,
+    "at": "2026-11-29T21:36:37+00:00"
   }
 ]
