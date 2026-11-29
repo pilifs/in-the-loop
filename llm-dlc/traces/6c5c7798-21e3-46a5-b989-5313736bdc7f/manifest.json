@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-11-29T03:20:32.982Z",
-  "duration_seconds": 1158786,
+  "ended": "2026-11-29T03:21:20.432Z",
+  "duration_seconds": 1158834,
   "stats": {
-    "turns": 1988,
-    "api_calls": 8370,
-    "tool_calls": 7298,
+    "turns": 1989,
+    "api_calls": 8373,
+    "tool_calls": 7301,
     "tool_errors": 77,
     "compactions": 19,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 20874,
-      "output_tokens": 3320321,
-      "cache_read_input_tokens": 2644299821,
-      "cache_creation_input_tokens": 10924769
+      "input_tokens": 20882,
+      "output_tokens": 3321007,
+      "cache_read_input_tokens": 2645709821,
+      "cache_creation_input_tokens": 10926607
     }
   },
   "tools": {
-    "Bash": 6992,
+    "Bash": 6995,
     "SendMessage": 142,
     "Edit": 44,
     "ToolSearch": 28,
@@ -354,24 +354,24 @@
     {
       "index": 19,
       "started": "2026-11-27T20:35:39.144Z",
-      "ended": "2026-11-29T03:20:32.982Z",
-      "turns": 117,
-      "api_calls": 564,
+      "ended": "2026-11-29T03:21:20.432Z",
+      "turns": 118,
+      "api_calls": 567,
       "usage": {
-        "input_tokens": 1400,
-        "output_tokens": 167258,
-        "cache_read_input_tokens": 150285808,
-        "cache_creation_input_tokens": 735635
+        "input_tokens": 1408,
+        "output_tokens": 167944,
+        "cache_read_input_tokens": 151695808,
+        "cache_creation_input_tokens": 737473
       },
-      "peak_context_tokens": 469465
+      "peak_context_tokens": 471303
     }
   ],
   "log": {
-    "sha256": "c5a8350b9941ebd02b7338062ce7440804f4bf43e2bcda4120cd3a8408d9b29a",
-    "bytes": 124767415,
-    "lines": 73778,
-    "gzip_bytes": 19095422,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/c5a8350b9941ebd02b7338062ce7440804f4bf43e2bcda4120cd3a8408d9b29a.jsonl.gz"
+    "sha256": "5b4156bbfcadb5b12c17dc1fb5c603311114540e9f2a9ddf372e9e9d4a2d5aa3",
+    "bytes": 124797239,
+    "lines": 73805,
+    "gzip_bytes": 19098214,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/5b4156bbfcadb5b12c17dc1fb5c603311114540e9f2a9ddf372e9e9d4a2d5aa3.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -19000,19 +19000,19 @@
       "log_sha256": "8424b2fcfed932aa9370e740212054c36b932e9157a9c0721a055424c09440ae"
     },
     {
-      "change_id": "ztswozkzwunvozlozlylkxpopzvzwpoz",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record the watcher's fourth stop of preservation's setup run",
-      "body": "The watcher stopped preservation-and-unexamined-bytecode-setup after its agent fixed its task script (D004), so the watcher can land the fix and re-admit the five resolutions.",
-      "log_sha256": "f943c3391cfa44d8b50036d7550b991e04389ac426acf64bfd7a97604f24952d"
-    },
-    {
       "change_id": "xvkzlspwxspoomstqookwwozozyknyvk",
       "commit_id": null,
       "immutable": false,
       "summary": "Fix the preservation setup's task script, which withheld all five landed-test readinesses, and record them as withheld",
       "body": "All five first resolutions of batch preservation-bytecode (20261129-025742-resolve-8f5a7287f6fa, -d9150ed9847a, -99db8b010dd5, -23afc523d7cd, -c6e240858b70) were withheld at the consumer stage as undiagnosed. Both steps of each exited 2 before any build, because verification/setups/preservation-bytecode/case_task.sh did not parse under bash 5.3: the apostrophe in the message of ${PRESERVATION_BASE:?...} on line 21 opened a quote, and bash reported it at line 107. The message is reworded without it. bash -n now passes, and setup.py tasks writes byte-identical operations and manifest, so the five operations keep their keys and are resolved again with `python3 jobs/pipeline.py resolve KEY --again` by whoever keeps the queue. Nothing was fetched for them.\n\nThe judgment is recorded with setup.py judge, the setup page says what happened, and setup.py record --into wrote its Setup record as it stands now (5 asked, 0 ready, 5 withheld). The record is written again once the receipts of the second resolutions are in.",
+      "log_sha256": "f943c3391cfa44d8b50036d7550b991e04389ac426acf64bfd7a97604f24952d"
+    },
+    {
+      "change_id": "ztswozkzwunvozlozlylkxpopzvzwpoz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's fourth stop of preservation's setup run",
+      "body": "The watcher stopped preservation-and-unexamined-bytecode-setup after its agent fixed its task script (D004), so the watcher can land the fix and re-admit the five resolutions.",
       "log_sha256": "f943c3391cfa44d8b50036d7550b991e04389ac426acf64bfd7a97604f24952d"
     },
     {
@@ -19086,6 +19086,14 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261129-031025-resolve-8f5a7287f6fa-538-eclipse-collect: failed: 1 failed step(s) in 8m41s, peak 3.7 GiB (estimated 1h00m, 8.0 GiB); 1 output file(s) changed Collected by the watcher of the preservation-and-unexamined-bytecode-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "c5a8350b9941ebd02b7338062ce7440804f4bf43e2bcda4120cd3a8408d9b29a"
+    },
+    {
+      "change_id": "sksqnynsoxollxtmrusopvyttyzqzqtr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
+      "body": "",
+      "log_sha256": "5b4156bbfcadb5b12c17dc1fb5c603311114540e9f2a9ddf372e9e9d4a2d5aa3"
     }
   ],
   "logs": {
@@ -21656,6 +21664,12 @@
       "lines": 31981,
       "gzip_bytes": 9709283,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/5aca79e17f40248e6bba47e3ad6c9dcf52aed750f7215e9494438376922214f0.jsonl.gz"
+    },
+    "5b4156bbfcadb5b12c17dc1fb5c603311114540e9f2a9ddf372e9e9d4a2d5aa3": {
+      "bytes": 124797239,
+      "lines": 73805,
+      "gzip_bytes": 19098214,
+      "url": null
     },
     "5b6a44e7f1307ddf731a6e56f1d6996f8166952ef4009e9679e98d248cc457be": {
       "bytes": 99073893,

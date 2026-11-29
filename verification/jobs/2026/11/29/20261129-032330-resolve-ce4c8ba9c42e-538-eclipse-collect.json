@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261129-032330-resolve-ce4c8ba9c42e-538-eclipse-collect",
+  "title": "Resolve readiness ce4c8ba9c42e: 538 (eclipse-collections #1786): the map and bimap tests at the fix, and the fix's test files on the parent",
+  "description": "Makes the operation in verification/readiness/ce4c8ba9c42efcebdfe94f37021f85f0244add759dd0e5cc7ae9138e2e9196fa.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261129-024500-preservation-bytecod-538-landed-tests-d1a97653.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "ce4c8ba9c42efcebdfe94f37021f85f0244add759dd0e5cc7ae9138e2e9196fa"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261129-024500-preservation-bytecod-538-landed-tests-d1a97653"
+    ],
+    "paths": [
+      "verification/readiness/ce4c8ba9c42efcebdfe94f37021f85f0244add759dd0e5cc7ae9138e2e9196fa.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "538",
+  "submitted": {
+    "at": "2026-11-29T03:23:30+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the preservation-and-unexamined-bytecode-setup run",
+    "phase": "watcher"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/ce4c8ba9c42efcebdfe94f37021f85f0244add759dd0e5cc7ae9138e2e9196fa.json --receipt verification/readiness/receipts/ce4c8ba9c42efcebdfe94f37021f85f0244add759dd0e5cc7ae9138e2e9196fa.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/ce4c8ba9c42efcebdfe94f37021f85f0244add759dd0e5cc7ae9138e2e9196fa.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
