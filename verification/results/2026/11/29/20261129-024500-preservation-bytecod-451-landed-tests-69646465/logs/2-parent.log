@@ -1,0 +1,76 @@
+transplanted gdx/test/com/badlogic/gdx/math/IntersectorTest.java
+case=451 step=parent revision=0de4d893abc4d02d8e1bf949edda4a9d5c547e18 door=http://127.0.0.1:18480/ phase=offline
+
+Welcome to Gradle 8.4!
+
+Here are the highlights of this release:
+ - Compiling and testing with Java 21
+ - Faster Java compilation on Windows
+ - Role focused dependency configurations creation
+
+For more details see https://docs.gradle.org/8.4/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.4/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Shared read-only dependency cache is an incubating feature.
+Configuration on demand is an incubating feature.
+
+> Task :gdx:compileJava
+warning: [options] source value 7 is obsolete and will be removed in a future release
+warning: [options] target value 7 is obsolete and will be removed in a future release
+warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+3 warnings
+
+> Task :gdx:processResources
+> Task :gdx:classes
+> Task :gdx:jar
+
+> Task :gdx:compileTestJava
+warning: [options] source value 7 is obsolete and will be removed in a future release
+warning: [options] target value 7 is obsolete and will be removed in a future release
+warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.
+3 warnings
+
+> Task :gdx:processTestResources NO-SOURCE
+> Task :gdx:testClasses
+
+> Task :gdx:test FAILED
+
+com.badlogic.gdx.math.IntersectorTest > testSplitTriangle PASSED
+
+com.badlogic.gdx.math.IntersectorTest > testIntersectPolygons FAILED
+    java.lang.IllegalArgumentException at IntersectorTest.java:230
+
+com.badlogic.gdx.math.IntersectorTest > testIsPointInTriangle2D PASSED
+
+com.badlogic.gdx.math.IntersectorTest > testIsPointInTriangle3D PASSED
+
+com.badlogic.gdx.math.IntersectorTest > testIntersectPlanes PASSED
+
+com.badlogic.gdx.math.IntersectorTest > intersectSegmentCircle PASSED
+
+6 tests completed, 1 failed
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':gdx:test'.
+> There were failing tests. See the report at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-451-landed-tests-69646465/001-28eab1/work/verification/setups/preservation-bytecode/out/451/landed-tests/.build-parent-JytHLT/tree/gdx/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.4/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 17s
+5 actionable tasks: 5 executed
+build-exit=1
+{"buildExit": 1, "case": "451", "errors": 0, "failing": ["com.badlogic.gdx.math.IntersectorTest.testIntersectPolygons"], "failures": 1, "reports": 1, "revision": "0de4d893abc4d02d8e1bf949edda4a9d5c547e18", "skipped": 0, "step": "parent", "tests": 6}
