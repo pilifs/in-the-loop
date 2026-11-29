@@ -20119,6 +20119,22 @@
       "summary": "Record the watcher's eighth stop of the T01-T10 setup",
       "body": "The watcher stopped spring-boot-merged-pr-links-t01-t10-brief-setup with only T08's jobs left (D008).",
       "log_sha256": "fb7e810904d96200c7932b31c5a08d153343710aa3a2b1b51af32aa8d176f1c5"
+    },
+    {
+      "change_id": "rywxstuppwtstxoyuptpuzxkqzoonkrm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record T10 ready, and correct T08's task once more for Gradle 7's buildSrc checks (verification pending)",
+      "body": "T10 is ready at tests-run by readiness 2346e8f94aa8, resolved again by the watcher on a line holding its CASE_LEAVE_OUT filter; its landed-tests job 20261129-063000-spring-boot-t01-t10-t10-landed-tests-5758089b passed (BuildRequestTests, LifecycleTests, PhaseTests and BootBuildImageTests: 51, 36, 12 and 44 tests at the fix, 50, 34, 11 and 40 at the parent; laid over the parent the landed tests do not compile). J18 replaces J15.\n\nT08 on Gradle 7.6.1: the init.d route (CASE_INIT_IN_HOME) worked, and the door served buildSrc's io.spring.javaformat 0.0.38, but readiness 4b611c8a93a4 was withheld because Gradle 7.6.1 refuses -x :buildSrc:test (buildSrc is not a project of the root build before Gradle 8). The task is replaced again: its steps also set CASE_BUILDSRC_CHECKS_OFF, for which case_task.sh gives no -x :buildSrc:... and lays an init.d script that disables buildSrc's Test, Checkstyle and checkFormat tasks in the buildSrc build alone; steps without it run as before. New operation 87f8abf9ac95, job 20261129-063000-spring-boot-t01-t10-t08-landed-tests-c18c60c8 (J19 replaces J14; J8 stays until it is ready). The setup record is written again into the setup page: 9 of 10 ready.\n\nVerified: setup.py check accepts the request, bash -n accepts case_task.sh, the other nine rows kept their jobs. No receipt lists a fetch.unlisted source. Nothing was fetched or built in this session.",
+      "log_sha256": "fb7e810904d96200c7932b31c5a08d153343710aa3a2b1b51af32aa8d176f1c5"
+    },
+    {
+      "change_id": "rqollzxnxpmoulvptuxlzotssmxzyvrk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup into the line",
+      "body": "The single-agent run spring-boot-merged-pr-links-t01-t10-brief-setup (session 3c31f380-f285-48c4-857c-a3512aac5263) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "fb7e810904d96200c7932b31c5a08d153343710aa3a2b1b51af32aa8d176f1c5"
     }
   ],
   "logs": {

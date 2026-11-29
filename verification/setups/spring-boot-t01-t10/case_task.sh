@@ -28,6 +28,10 @@
 # CASE_INIT_IN_HOME, where a step gives it, lays that init script in the step's Gradle home (init.d/) instead of
 # naming it with -I: a Gradle before 8 does not hand a -I script to buildSrc, whose plugins then never ask the door
 # (T08's task, on Gradle 7.6.1, by the setup record's judgment). Unset, nothing changes.
+# CASE_BUILDSRC_CHECKS_OFF, where a step gives it, does not name buildSrc's checks with -x :buildSrc:... (a Gradle
+# before 8 refuses the path: "project 'buildSrc' not found in root project") and instead lays an init script in the
+# step's Gradle home (init.d/) that disables, in the buildSrc build alone, its Test and Checkstyle tasks and its
+# checkFormat ones: what the -x flags leave out on Gradle 8 and later, where buildSrc is an included build. T08's task.
 set -uo pipefail
 c=$1 step=$2 out=$3
 base="${T_BASE:?the readiness view of the base of the case}"
@@ -98,6 +102,20 @@ if test -n "${CASE_INIT_IN_HOME:-}" && test -n "$init"; then
   mkdir -p "$GRADLE_USER_HOME/init.d" && cp "$init" "$GRADLE_USER_HOME/init.d/itl-readiness.init.gradle" || { echo "could not lay the init script in $GRADLE_USER_HOME/init.d"; exit 2; }
   echo "the view's init script is laid in the Gradle home's init.d (CASE_INIT_IN_HOME), so that buildSrc reads it too"; init=
 fi
+skip="-x :buildSrc:test -x :buildSrc:checkstyleMain -x :buildSrc:checkstyleTest -x :buildSrc:checkFormat"
+if test -n "${CASE_BUILDSRC_CHECKS_OFF:-}"; then
+  mkdir -p "$GRADLE_USER_HOME/init.d" && cat > "$GRADLE_USER_HOME/init.d/itl-buildsrc-checks-off.init.gradle" <<'GR' || { echo "could not lay the buildSrc init script in $GRADLE_USER_HOME/init.d"; exit 2; }
+// case_task.sh (CASE_BUILDSRC_CHECKS_OFF): in the buildSrc build alone, its tests and style checks do not run.
+gradle.rootProject { p ->
+  if (p.name == 'buildSrc') {
+    p.tasks.configureEach { t ->
+      if (t instanceof Test || t instanceof Checkstyle || t.name.startsWith('checkFormat')) { t.enabled = false }
+    }
+  }
+}
+GR
+  echo "buildSrc's tests and checks are disabled by an init script in the Gradle home's init.d (CASE_BUILDSRC_CHECKS_OFF), not named with -x"; skip=
+fi
 cd "$tree" || exit 2
 how=--offline; test -z "${ITL_READINESS_DOOR:-}" || how=
 echo "case=$c step=$step revision=$revision gradle=$v launcher=$launcher door=${ITL_READINESS_DOOR:-none} phase=${ITL_READINESS_PHASE:-} tasks=$jars$tasks"
@@ -109,7 +127,7 @@ if test -n "$jars$tasks"; then
     --no-daemon --console=plain --max-workers="${GRADLE_WORKERS:-4}" --no-build-cache -Dorg.gradle.caching=false --no-scan \
     -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false \
     "-Porg.gradle.java.installations.paths=${paths%,}" -Pkotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs=-Xmx3g \
-    -x :buildSrc:test -x :buildSrc:checkstyleMain -x :buildSrc:checkstyleTest -x :buildSrc:checkFormat --continue $jars $tasks 2>&1 | tee "$work/gradle.log"
+    $skip --continue $jars $tasks 2>&1 | tee "$work/gradle.log"
   rc=${PIPESTATUS[0]}
 fi
 echo "gradle-exit=$rc"
