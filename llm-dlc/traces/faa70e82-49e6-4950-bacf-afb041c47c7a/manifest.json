@@ -1,0 +1,89 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "faa70e82-49e6-4950-bacf-afb041c47c7a",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Review and implement `~/code/scripts/analysis/in-the-loop-door-online-follow-up.md`. The last few runs have gone quite well, so be aspirational with how you approach the work to maximize quality and e",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.332"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T00:47:26.009Z",
+  "ended": "2026-11-29T01:09:50.617Z",
+  "duration_seconds": 1345,
+  "stats": {
+    "turns": 1,
+    "api_calls": 91,
+    "tool_calls": 94,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 264233,
+    "usage": {
+      "input_tokens": 182,
+      "output_tokens": 85067,
+      "cache_read_input_tokens": 14394869,
+      "cache_creation_input_tokens": 252510
+    }
+  },
+  "tools": {
+    "Bash": 85,
+    "Edit": 5,
+    "Read": 2,
+    "Write": 2
+  },
+  "files_touched": [
+    "jobs/README.md",
+    "jobs/setup.py",
+    "jobs/test_setup.py",
+    "llm-dlc/loops/in-the-loop-door-online-follow-up-results.md",
+    "verification/merged-pr-links/s01-s50/door-online/check.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-11-29T00:47:26.009Z",
+      "ended": "2026-11-29T01:09:50.617Z",
+      "turns": 1,
+      "api_calls": 91,
+      "usage": {
+        "input_tokens": 182,
+        "output_tokens": 85067,
+        "cache_read_input_tokens": 14394869,
+        "cache_creation_input_tokens": 252510
+      },
+      "peak_context_tokens": 264233
+    }
+  ],
+  "log": {
+    "sha256": "43f82810b6bd3f9ac7537cb0da681308769aa5d3ad58f6c5aed7790d1d5ef053",
+    "bytes": 2175535,
+    "lines": 790,
+    "gzip_bytes": 346782,
+    "path": "llm-dlc/traces/faa70e82-49e6-4950-bacf-afb041c47c7a/logs/43f82810b6bd3f9ac7537cb0da681308769aa5d3ad58f6c5aed7790d1d5ef053.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "qvomlollltqnzvqnxutspxwvyxvtnvzu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Write the door-online run's two requests and its forecast, for the watcher to approve before any request leaves the machine",
+      "body": "Step 1 of llm-dlc/loops/in-the-loop-door-online-follow-up.md. Case 1 is S48's Maven plugin closure through the door from Maven Central: gate 2's operation with the S cache's full mirror first, then https://repo.maven.apache.org/maven2/, and the pinned Maven distribution at Central's own address (verification/merged-pr-links/s01-s50/door-online/s48-central.json, plus s48-central-again.json, the same closure under another key, for the pool). Case 2 is S16's released inputs with 2.0.0.M4 from https://repo.spring.io/milestone/ added before M3 and M2 (verification/setups/s16-online/request.json and its manifest). Nothing is submitted. The run's results page (llm-dlc/loops/in-the-loop-door-online-follow-up-results.md) has the forecast, the stop rules, the commands, and a line for the watcher's approval, which the next cycle reads before it submits anything.\n\nThe forecast is also data (forecast.json), and check.py holds a receipt or a released-input output to it and names each stop rule that holds. Case 1 forecast: 240 files, 10,772,864 bytes, with their .sha1 (480 requests), 42 absent paths and the distribution: 523 requests to repo.maven.apache.org, no warning. None of the 240 is in the mirror, checked file by file. Run on gate 2's own receipt and bundle, rewritten as if from Central, check.py gives exactly that, and each of the 240 has the copy's SHA-1. With a stray host, 1,125 requests, a refusal and a warnings line put in, it reports all four. Three things in the brief do not match the code, and the page says why for each. Central may hold some of the 42 paths the stand-in lacked, so the count can rise. The second resolution asks Central again for each absent path, because the pool keeps files and not answers. S16's landing (2017-07-03) came before M3 (2017-07-26), not after, so M4 is likely to differ as well.\n\nOne product change, so case 2 can be held to the brief's stop rule ('a file comes with no checksum beside it'). jobs/setup.py's released-input job now holds each fetched file to the .sha1 beside it, as a door holds what it stages. A file with none is unverifiable and never read. One that does not match is digest-mismatch, which blocks the lock as a failed signature does. Files on this machine are checked against a .sha1 beside them where there is one, and each file's verifiedBy says which. The lock schema and jobs/README.md are updated, and a new tool-tier test serves a release on loopback to show each finding and the exact requests (file, .sha1, the JAR's .asc). Case 2's forecast is therefore 20 requests, where the brief allowed 24. Tests: test_costs.py run --changed, 69 of 69 passed; test_setup.WhatThePinJobFinds 11 of 11.",
+      "log_sha256": "43f82810b6bd3f9ac7537cb0da681308769aa5d3ad58f6c5aed7790d1d5ef053"
+    }
+  ],
+  "logs": {
+    "43f82810b6bd3f9ac7537cb0da681308769aa5d3ad58f6c5aed7790d1d5ef053": {
+      "bytes": 2175535,
+      "lines": 790,
+      "gzip_bytes": 346782,
+      "url": null
+    }
+  },
+  "redaction_policy": 7,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}

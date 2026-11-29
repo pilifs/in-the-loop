@@ -832,6 +832,63 @@ class WhatThePinJobFinds(Fixture):
         self.assertTrue(any("S48: its released-input setup is not a build of the revision" in line for line in done["rely"]["mayNot"]))
 
     @cost("tool")
+    def test_a_release_fetched_from_a_repository_is_held_to_the_sha1_beside_each_file_as_a_door_holds_what_it_stages(self):
+        def zipped(text):
+            out = io.BytesIO()
+            with zipfile.ZipFile(out, "w") as z:
+                z.writestr("a/B.java", text)
+            return out.getvalue()
+        good, classes = zipped("class B { int answer() { return 42; } }\n"), b"the released classes\n"
+        self.publish("m/g/made-up/1.1/made-up-1.1-sources.jar", good)
+        self.publish("m/g/made-up/1.1/made-up-1.1.jar", classes)
+        self.publish("m/g/made-up/1.2/made-up-1.2-sources.jar", good)
+        self.publish("m/g/made-up/1.2/made-up-1.2.jar", b"other classes\n", checksum=False)
+        (self.repository / "m/g/made-up/1.2/made-up-1.2.jar.sha1").write_text(hashlib.sha1(classes).hexdigest() + "\n")    # another file's
+        self.publish("m/g/made-up/1.3/made-up-1.3-sources.jar", good, checksum=False)                                        # nothing vouches for it
+        self.publish("m/g/made-up/1.3/made-up-1.3.jar", classes)
+        at = lambda v, name: f"{self.url}m/g/made-up/{v}/{name}"     # noqa: E731
+        candidate = lambda v: {"coordinates": f"g:made-up:{v}", "sources": at(v, f"made-up-{v}-sources.jar"), "jar": at(v, f"made-up-{v}.jar")}  # noqa: E731
+        match = lambda asked: setup.released(asked, "S48", self.dir / "scratch", [self.url], [])     # noqa: E731
+        asked = self.request()
+        asked["cases"][0]["released"] = {"candidates": [candidate("1.1")]}
+        Quiet.seen = []
+        said = match(asked)
+        entry, = said["entries"]
+        self.assertEqual((said["state"], [s["verifiedBy"] for s in entry["sources"]], [(j["verifiedBy"], j["signature"]) for j in entry["jars"]]),
+                         ("matched", [setup.VOUCHED_BY_REPOSITORY], [(setup.VOUCHED_BY_REPOSITORY, {"state": "missing"})]))
+        # Each file once, the checksum beside each, and the signature beside the JAR: what a forecast of the requests counts.
+        self.assertEqual(sorted(Quiet.seen), sorted("/m/g/made-up/1.1/" + name for name in (
+            "made-up-1.1-sources.jar", "made-up-1.1-sources.jar.sha1", "made-up-1.1.jar", "made-up-1.1.jar.sha1", "made-up-1.1.jar.asc")))
+        self.assertEqual(setup.lock_problems({"schema": setup.LOCK, "batch": "made-up", "state": "pinned", "problems": [], "entries": said["entries"]}), [])
+        # A JAR that is not what its repository's checksum says blocks, as a signature that fails does: no entry, and
+        # the candidate is not passed over for the next one. Sources with no checksum beside them are never read.
+        asked["cases"][0]["released"] = {"candidates": [candidate("1.2"), candidate("1.3"), candidate("1.1")]}
+        found = match(asked)
+        self.assertEqual((found["state"], found["entries"], [c["state"] for c in found["candidates"]]), ("digest-mismatch", [], ["digest-mismatch", "unverifiable", "matched"]))
+        self.assertIn("made-up-1.2.jar is not what the repository's own .sha1 says", found["candidates"][0]["why"])
+        self.assertIn("with no .sha1 beside it", found["candidates"][1]["why"])
+        self.assertEqual(found["candidates"][1]["sources"], [])
+        self.assertFalse(list((self.dir / "scratch").rglob("made-up-1.2.jar")) + list((self.dir / "scratch").rglob("made-up-1.3-sources.jar")))   # nothing of either kept
+        outputs = {"verification/setups/made-up/pins.json": self.pin(asked), "verification/setups/made-up/released-S48.json": found}
+        with unittest.mock.patch.object(setup, "batch_rows", return_value={"pin": {"id": "the-pin-job"}, "released-S48": {"id": "the-released-job"}}), \
+                unittest.mock.patch.object(setup, "output_of", side_effect=lambda job, path: (json.dumps(outputs[path]).encode(), "passed")), \
+                unittest.mock.patch.object(setup, "ROOT", self.dir):
+            lock = setup.compose_lock(asked, "request.json", {"jobs": []})
+        self.assertEqual(lock["state"], "blocked")
+        self.assertIn("case S48: released candidate g:made-up:1.2: ", lock["problems"][0])
+        # On this machine: held to the .sha1 beside a file where there is one, and said where there is none.
+        here = self.dir / "here"
+        here.mkdir()
+        for name, data in (("made-up-1.1-sources.jar", good), ("made-up-1.1.jar", classes)):
+            (here / name).write_bytes(data)
+        (here / "made-up-1.1.jar.sha1").write_text(hashlib.sha1(classes).hexdigest() + "\n")
+        asked["cases"][0]["released"] = {"candidates": [{"coordinates": "g:made-up:1.1", "sources": str(here / "made-up-1.1-sources.jar"), "jar": str(here / "made-up-1.1.jar")}]}
+        entry, = match(asked)["entries"]
+        self.assertEqual(([s["verifiedBy"] for s in entry["sources"]], [j["verifiedBy"] for j in entry["jars"]]), ([setup.VOUCHED_BY_NOTHING], [setup.VOUCHED_HERE]))
+        (here / "made-up-1.1.jar.sha1").write_text("0" * 40 + "\n")
+        self.assertEqual(match(asked)["state"], "digest-mismatch")
+
+    @cost("tool")
     @unittest.skipUnless(shutil.which("gpgv"), "gpgv is not on this machine")
     def test_a_signature_that_is_there_and_cannot_be_read_blocks_as_one_that_fails_does_on_a_commit_a_tag_and_a_released_jar(self):
         garbage = b"-----BEGIN PGP SIGNATURE-----\n\nbm90IGEgc2lnbmF0dXJlIGF0IGFsbA==\n-----END PGP SIGNATURE-----\n"

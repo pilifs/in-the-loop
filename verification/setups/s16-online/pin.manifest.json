@@ -1,0 +1,75 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "s16-online-pin",
+  "title": "Pin the inputs of the setup s16-online",
+  "created": "2026-11-29T01:00:00+00:00",
+  "submitted": {
+    "by": "the agent of the door-online-follow-up run (llm-dlc/loops/in-the-loop-door-online-follow-up.md, case 2), following the /run-setup skill's steps"
+  },
+  "template": {
+    "purpose": "resolve",
+    "labels": {
+      "setup": [
+        "s16-online"
+      ]
+    },
+    "requires": [
+      "git"
+    ],
+    "resources": {
+      "cpus": 1,
+      "memory": "1G",
+      "duration": "5m"
+    }
+  },
+  "rows": [
+    {
+      "row": "pin",
+      "override": {
+        "title": "Pin the inputs of the setup s16-online",
+        "description": "The pin job of the setup request verification/setups/s16-online/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. It reads what this machine holds and has no network.",
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "pin",
+            "phase": "prepare",
+            "run": "python3 jobs/setup.py pin verification/setups/s16-online/request.json --run --out verification/setups/s16-online/pins.json --inputs af50c264f9806b5245ac6776ee76c4bb62b061d197ade8f2da34f973b91d01a5"
+          }
+        ],
+        "outputs": [
+          "verification/setups/s16-online/pins.json"
+        ],
+        "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)"
+      }
+    },
+    {
+      "row": "released-S16",
+      "override": {
+        "title": "Match released inputs for S16 of the setup s16-online",
+        "case": "S16",
+        "description": "A released-input job of the setup request verification/setups/s16-online/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+        "needs": [
+          {
+            "row": "pin"
+          }
+        ],
+        "environment": {
+          "network": "fetch"
+        },
+        "steps": [
+          {
+            "name": "match",
+            "phase": "prepare",
+            "run": "python3 jobs/setup.py released verification/setups/s16-online/request.json --case S16 --run --out verification/setups/s16-online/released-S16.json --inputs af50c264f9806b5245ac6776ee76c4bb62b061d197ade8f2da34f973b91d01a5"
+          }
+        ],
+        "outputs": [
+          "verification/setups/s16-online/released-S16.json"
+        ],
+        "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin"
+      }
+    }
+  ]
+}

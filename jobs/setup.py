@@ -64,7 +64,9 @@ operation names the entries it uses (`lock`), so its receipt does.
 
 A **released-input job** is for a pin whose build cannot be configured: it compares the git blob ids of the
 case's changed files with the same files in each candidate release's sources artifact, and records the match
-with its evidence. That is a released-input setup, not a build of the revision, and the record says which claims
+with its evidence. A candidate's file fetched from a repository is held to the `.sha1` beside it, as a door holds
+what it stages: one with none is `unverifiable` and never read, and one that is not what it says blocks the lock
+(`digest-mismatch`), as a signature that fails does. That is a released-input setup, not a build of the revision, and the record says which claims
 it can support.
 
 The **setup record** (`itl-setup-record/v1`, and the section `## Setup record` of a page) has five sections,
@@ -695,15 +697,47 @@ def blob_id(data: bytes) -> str:
     return hashlib.sha1(b"blob %d\x00" % len(data) + data).hexdigest()
 
 
-def local_file(named: str, scratch: Path, allow, local) -> Path:
-    """A candidate's artifact: a file on this machine, or one fetched under the fetcher's rule into the job's scratch."""
+VOUCHED_BY_REPOSITORY = "the repository's sha1"
+VOUCHED_HERE = "the .sha1 beside it on this machine"
+VOUCHED_BY_NOTHING = "nothing: a file on this machine with no checksum beside it"
+BLOCKS = ("signature-failed", "digest-mismatch")     # a released candidate's findings that block the lock: not left out and passed over
+
+
+def first_word(path: Path) -> str:
+    return (path.read_text(errors="replace").split() or [""])[0].lower()
+
+
+def local_file(named: str, scratch: Path, allow, local) -> tuple[Path, str]:
+    """A candidate's artifact, and what vouches for its bytes. Fetched under the fetcher's rule into the job's scratch,
+    a file is held to its repository's own SHA-1, asked for beside it at the same address, as a door holds what it
+    stages (jobs/door.py): a file with none is `unverifiable`, and one that is not what it says is `digest-mismatch`
+    (raised as readiness.Withheld, and nothing of it is kept). A file on this machine is held to the `.sha1` beside it
+    when there is one, and the answer says when there is none."""
     if "://" not in named:
-        return Path(named).expanduser()
+        path = Path(named).expanduser()
+        beside = Path(str(path) + ".sha1")
+        if not (path.is_file() and beside.is_file()):
+            return path, VOUCHED_BY_NOTHING
+        if readiness.digest(path, "sha1") != first_word(beside):
+            raise readiness.Withheld("fetch", "digest-mismatch", f"{named} is not what the .sha1 beside it says")
+        return path, VOUCHED_HERE
     dest = scratch / hashlib.sha256(named.encode()).hexdigest()[:16] / named.rsplit("/", 1)[-1]
-    if not dest.is_file():
+    vouching = dest.with_name(dest.name + ".sha1")
+    if not (dest.is_file() and vouching.is_file()):      # a file two candidates name is asked for once
         dest.parent.mkdir(parents=True, exist_ok=True)
         readiness.download(named, dest, allow)
-    return dest
+        try:
+            readiness.download(named + ".sha1", vouching, allow)
+        except readiness.Withheld as e:
+            dest.unlink(missing_ok=True)
+            if e.outcome == "absent":
+                raise readiness.Withheld("fetch", "unverifiable", f"{named} is in the repository with no .sha1 beside it: nothing vouches for it") from None
+            raise
+    if readiness.digest(dest, "sha1") != first_word(vouching):
+        dest.unlink(missing_ok=True)
+        vouching.unlink(missing_ok=True)
+        raise readiness.Withheld("fetch", "digest-mismatch", f"{named} is not what the repository's own .sha1 says")
+    return dest, VOUCHED_BY_REPOSITORY
 
 
 def entry_for(path: str, names: set) -> str | None:
@@ -773,10 +807,10 @@ def released(request: dict, case_name: str, scratch: Path, allow=None, local=Non
         try:
             archives = []
             for named in several(candidate["sources"]):
-                sources = local_file(named, scratch, allow, local)
+                sources, vouched = local_file(named, scratch, allow, local)
                 archive = zipfile.ZipFile(sources)
                 archives.append((named, archive, set(archive.namelist())))
-                said["sources"].append({"path": named, "sha256": readiness.digest(sources), "bytes": sources.stat().st_size})
+                said["sources"].append({"path": named, "sha256": readiness.digest(sources), "bytes": sources.stat().st_size, "verifiedBy": vouched})
             for row in rows:
                 found = {"path": row["path"], **({"blob": row["blob"]} if "blob" in row else {"absentAtRevision": True}), "matches": False}
                 for named, archive, names in archives:
@@ -792,23 +826,31 @@ def released(request: dict, case_name: str, scratch: Path, allow=None, local=Non
                     found["matches"] = "entry" not in found
                 said["files"].append(found)
                 said["matched"] += found["matches"]
-        except (OSError, zipfile.BadZipFile, zipfile.LargeZipFile, readiness.Withheld, RuntimeError, NotImplementedError) as e:
+        except readiness.Withheld as e:
+            # Not what its repository's checksum says: a finding that blocks, as a signature that fails does. With nothing
+            # to vouch for it: never read, as a door never stages such a file. Otherwise it could not be had.
+            said.update(state=e.outcome if e.outcome in ("digest-mismatch", "unverifiable") else "unreadable",
+                        why=(e.why if e.outcome in ("digest-mismatch", "unverifiable") else f"its sources artifact could not be had: {e.outcome}: {e.why}")[:300])
+            continue
+        except (OSError, zipfile.BadZipFile, zipfile.LargeZipFile, RuntimeError, NotImplementedError) as e:
             said.update(state="unreadable", why=f"its sources artifact could not be read: {type(e).__name__}: {e}"[:300])
             continue
         said["state"] = "matched" if rows and said["matched"] == len(rows) else "partial" if said["matched"] else "no-match"
         for named in several(candidate.get("jar")):
             try:
-                jar = local_file(named, scratch, allow, local)
+                jar, vouched = local_file(named, scratch, allow, local)
             except readiness.Withheld as e:
                 said.setdefault("jarsNotHere", []).append({"path": named, "why": e.outcome})
+                if e.outcome == "digest-mismatch":
+                    said.update(state="digest-mismatch", why=e.why)
                 continue
             if not jar.is_file():
                 said.setdefault("jarsNotHere", []).append({"path": named, "why": "not a file on this machine"})
                 continue
             asc, instead = signature_beside(named, jar, scratch, allow)
             signature = instead or verify(jar.read_bytes(), asc, keys, scratch / "sig" / f"released-{n}-{len(said['jars'])}")
-            said["jars"].append({"path": named, "sha256": readiness.digest(jar), "bytes": jar.stat().st_size, "signature": signature})
-            if signature["state"] == "failed":
+            said["jars"].append({"path": named, "sha256": readiness.digest(jar), "bytes": jar.stat().st_size, "verifiedBy": vouched, "signature": signature})
+            if signature["state"] == "failed" and said["state"] not in BLOCKS:
                 said.update(state="signature-failed", why=f"the signature beside {named} does not verify ({signature.get('why')})")
         if said["state"] == "matched" and not said["jars"]:
             said.update(state="no-jar", why="its sources match, and no JAR of it is on this machine to be pinned by its digest: a released input is the JAR")
@@ -823,9 +865,9 @@ def released(request: dict, case_name: str, scratch: Path, allow=None, local=Non
                             "supports": "claims about the behaviour of the released classes whose sources are the revision's changed files, byte for byte"
                                         if not named_files else "claims about the behaviour of the released classes whose sources are the files the request named, byte for byte",
                             "doesNotSupport": "a build of the revision: its other modules, its build and its tests were not built or run from this input"})
-    failed = [c for c in candidates if c.get("state") == "signature-failed"]
+    failed = [c for c in candidates if c.get("state") in BLOCKS]
     return {"schema": RELEASED, "batch": request["batch"], "case": case_name, "revision": {"as": side, "commit": commit}, "inputs": inputs_digest(request),
-            "state": "signature-failed" if failed else "matched" if entries else "no-match", "matchedAt": now(),
+            "state": failed[0]["state"] if failed else "matched" if entries else "no-match", "matchedAt": now(),
             **({"job": os.environ["VERIFY_JOB_ID"]} if os.environ.get("VERIFY_JOB_ID") else {}),
             "chosen": chosen, "files": rows, "candidates": candidates, "entries": [] if failed else entries}
 
@@ -981,10 +1023,11 @@ def compose_lock(request: dict, request_path: str, view: dict) -> dict:
             said.update(sha256=sha256(raw), matched=document["state"], **({"chosen": document["chosen"]} if document.get("chosen") else {}),
                         candidates=[{"coordinates": c["coordinates"], "state": c.get("state"), "matched": c["matched"], "of": c["of"],
                                      **({"why": c["why"]} if c.get("why") else {})} for c in document["candidates"]])
-            # A signature that fails to verify blocks a pin, and a released input is one: the candidate is not left out and passed over.
+            # A signature that fails to verify blocks a pin, and a released input is one; so does a file that is not what its
+            # repository's checksum says. The candidate is not left out and passed over.
             problems_ += [f"case {row.removeprefix('released-')}: released candidate {c['coordinates']}: {c.get('why')}. Such a release is not used on anyone's "
                           "judgment: take the candidate out of the request, or have the artifact put right, and pin again"
-                          for c in document["candidates"] if c.get("state") == "signature-failed"]
+                          for c in document["candidates"] if c.get("state") in BLOCKS]
         sources.append(said)
     return {"schema": LOCK, "batch": request["batch"], "state": "blocked" if problems_ else pins["state"],
             "request": {"path": request_path, "inputs": asked},
