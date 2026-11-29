@@ -1078,7 +1078,21 @@ class ASetupThroughThePipeline(Fixture):
         page = setup.sections((self.repo.dir / "SETUP.md").read_text())
         self.assertEqual(sorted(page), sorted(name for name, _ in setup.SECTIONS))
         self.assertIn(f"S48: build at `builds`, by receipt `verification/readiness/receipts/{task['key']}.json`", page["ready"])
-        self.assertIn("S48 is set up from its own build at both pins. By the setup agent of the made-up run", page["judgments"])
+        self.assertIn("J1. S48: S48 is set up from its own build at both pins. By the setup agent of the made-up run", page["judgments"])
+        # A call is withdrawn by the one that replaces it: both stay in the record, and only the later one is relied on.
+        with self.fetching_nothing():
+            self.setup("judge", "request.json", "--by", "the setup agent", "--what", "S48 builds with the wrapper's own tool.",
+                       "--why", "the first plan", "--case", "S48", "--rely", "may")
+            self.setup("judge", "request.json", "--by", "the setup agent", "--what", "S48 builds with the machine's copy of the tool.",
+                       "--why", "the wrapper's download was refused", "--case", "S48", "--rely", "may", "--supersedes", "2")
+            self.assertIn("superseded already, by J3", self.setup("judge", "request.json", "--by", "x", "--what", "y", "--why", "z", "--supersedes", "2", check=False).stderr)
+            self.assertIn("no judgment J9", self.setup("judge", "request.json", "--by", "x", "--what", "y", "--why", "z", "--supersedes", "9", check=False).stderr)
+            self.setup("record", "request.json", "--into", "SETUP.md")
+        page = setup.sections((self.repo.dir / "SETUP.md").read_text())
+        self.assertIn("J2. ~~withdrawn, replaced by J3~~ S48: S48 builds with the wrapper's own tool.", page["judgments"])
+        self.assertIn("Replaces J2.", page["judgments"])
+        self.assertNotIn("the wrapper's own tool", page["rely"])
+        self.assertIn("the machine's copy of the tool", page["rely"])
         self.assertIn("is pinned by its id alone: its signature is missing", page["rely"])
         # Mid-proof: the domain agent's work on the same case reaches a task the setup never ran. It says the case,
         # the task and what it is missing; that is one more operation of the same request, and one more job that waits.

@@ -88,7 +88,9 @@ give is refused by whatever reads it. You don't run a job's own step yourself (`
      the same is a judgment call to record (step 5), and it is then not a released input.
 
 5. **Record.** Each decision that was yours goes in with its reason: `python3 jobs/setup.py judge REQUEST --by
-   WHO --what TEXT --why TEXT [--case C] [--rely may|may-not]`. These are yours to make and to record: which
+   WHO --what TEXT --why TEXT [--case C] [--rely may|may-not]`. A call that turns out wrong is replaced, not
+   deleted: `--supersedes N` names the earlier call (the record numbers them J1, J2, ...), which stays in the record
+   marked withdrawn and is no longer under what a domain agent may rely on. These are yours to make and to record: which
    build configuration to try; whether to fall back to released inputs, and on what evidence; whether a
    receipt's level is enough for the claims the brief makes; when to stop and report. Then `python3
    jobs/setup.py record REQUEST [--into PAGE]` writes the **setup record**, always in the same five sections:

@@ -13,7 +13,7 @@ runs it: only the `--run` forms do work, and those are the steps of jobs.
     python3 jobs/setup.py lock REQUEST                 compose the input lock from what those jobs wrote
     python3 jobs/setup.py tasks REQUEST                from the lock: a readiness operation a task, and their manifest
     python3 jobs/setup.py add REQUEST --case C --task FILE --missing TEXT --by WHO     one more task, asked mid-proof
-    python3 jobs/setup.py judge REQUEST --by WHO --what TEXT --why TEXT                record a judgment call
+    python3 jobs/setup.py judge REQUEST --by WHO --what TEXT --why TEXT [--supersedes N]  record a judgment call (or replace J<N>)
     python3 jobs/setup.py record REQUEST [--into FILE] the setup record, from the lock and the receipts
 
     python3 jobs/setup.py pin REQUEST --run --out FILE                the pin job's step
@@ -1349,6 +1349,14 @@ def record(request: dict, request_path: str, lock: dict | None, view: dict, judg
                 withheld.append({"case": source["row"].removeprefix("released-"), "task": "released inputs", "stage": "match", "outcome": source.get("matched") or "not-run",
                                  "why": why if source.get("matched") else "its job has written nothing yet"})
                 may_not.append(f"{source['row'].removeprefix('released-')}: no released input: no candidate release is the revision's changed files.")
+    # Each call on file has its number (1, 2, ...: its place in judgments.json, which is only ever appended to). A call
+    # that a later one supersedes (`judge --supersedes N`) stays, as history, marked with what replaced it, and is no
+    # longer one a domain agent may or may not rely on: the later call says that.
+    judgments = [{**call, "n": n} for n, call in enumerate(judgments, 1)]
+    for call in judgments:
+        later = [c for c in judgments if c.get("supersedes") == call["n"]]
+        if later:
+            call["supersededBy"] = later[-1]["n"]
     for proposal in request.get("replacements") or []:
         judgments = [*judgments, {"by": request.get("askedBy") or "the request", "what": f"proposes {proposal['standIn']} as the stand-in for {proposal['dead']}, which is gone",
                                   "why": proposal["evidence"], "rely": "may-not",
@@ -1356,7 +1364,7 @@ def record(request: dict, request_path: str, lock: dict | None, view: dict, judg
     judgments = [{**call, **{k: one_line(call[k]) for k in ("by", "what", "why", "note", "case") if call.get(k)}} for call in judgments]
     asked = [{**row, **{k: one_line(row[k]) for k in ("missing", "askedBy") if row.get(k)}} for row in asked]
     for call in judgments:
-        if call.get("rely") in ("may", "may-not"):
+        if call.get("rely") in ("may", "may-not") and not call.get("supersededBy"):
             (may if call["rely"] == "may" else may_not).append(f"{(call['case'] + ': ') if call.get('case') else ''}{call['what']} ({call['by']}: {call['why']})")
     may, may_not = [one_line(line) for line in may], [one_line(line) for line in may_not]
     withheld = [{**row, **({"why": one_line(row["why"])} if row.get("why") else {})} for row in withheld]
@@ -1392,7 +1400,9 @@ def render(document: dict) -> str:
     withheld = [(f"{r['case']}: {r['task']}" + (f" at `{r['level']}`" if r.get("level") else "") if r.get("case") else r["what"])
                 + (f": withheld at the {r['stage']} stage ({r['outcome']})" if r.get("stage") else "") + f": {r['why']}"
                 + (f" Asked: `{r['asked']}`." if r.get("asked") else "") for r in document["withheld"]]
-    calls = [f"{(c['case'] + ': ') if c.get('case') else ''}{c['what']} By {c['by']}: {c['why']}" + (f" ({c['note']})" if c.get("note") else "") for c in document["judgments"]]
+    calls = [(f"J{c['n']}. " if c.get("n") else "") + (f"~~withdrawn, replaced by J{c['supersededBy']}~~ " if c.get("supersededBy") else "")
+             + f"{(c['case'] + ': ') if c.get('case') else ''}{c['what']} By {c['by']}: {c['why']}" + (f" ({c['note']})" if c.get("note") else "")
+             + (f" Replaces J{c['supersedes']}." if c.get("supersedes") else "") for c in document["judgments"]]
     rely = "**May rely on:**\n\n" + lines(document["rely"]["may"]) + "\n\n**May not rely on:**\n\n" + lines(document["rely"]["mayNot"])
     bodies = {"asked": lines(asked), "ready": lines(ready), "withheld": lines(withheld), "judgments": lines(calls), "rely": rely}
     return HEADING + "\n\n" + f"Written by `jobs/setup.py record` from `{document['request']}`, its input lock and its receipts: write it again rather than edit it.\n\n" + \
@@ -1545,10 +1555,20 @@ def read_judgments(request: dict) -> list[dict]:
 def cmd_judge(args) -> int:
     request = load(args.request)
     target = ROOT / folder_of(request) / "judgments.json"
+    calls = read_judgments(request)
+    if args.supersedes is not None:
+        # A call is withdrawn by the one that replaces it, never by deleting it: the record keeps both, and the old one
+        # is marked and no longer counted under what may or may not be relied on.
+        if not 1 <= args.supersedes <= len(calls):
+            raise Problem(f"--supersedes {args.supersedes}: there is no judgment J{args.supersedes} on file ({len(calls)} so far; "
+                          "`setup.py record` numbers them)")
+        taken = next((n for n, c in enumerate(calls, 1) if c.get("supersedes") == args.supersedes), None)
+        if taken:
+            raise Problem(f"J{args.supersedes} is superseded already, by J{taken}: supersede J{taken} instead")
     call = {"by": one_line(args.by), "what": one_line(args.what), "why": one_line(args.why), **({"case": args.case} if args.case else {}),
-            **({"rely": args.rely} if args.rely else {}), "at": now()}
-    write_json(target, [*read_judgments(request), call])
-    print(json.dumps({"judgments": rel(target), "recorded": call}, indent=1))
+            **({"rely": args.rely} if args.rely else {}), **({"supersedes": args.supersedes} if args.supersedes is not None else {}), "at": now()}
+    write_json(target, [*calls, call])
+    print(json.dumps({"judgments": rel(target), "number": f"J{len(calls) + 1}", "recorded": call}, indent=1))
     return 0
 
 
@@ -1614,6 +1634,8 @@ def main(argv=None) -> int:
             p.add_argument("--what", required=True)
             p.add_argument("--why", required=True)
             p.add_argument("--rely", choices=["may", "may-not"], help="whether a domain agent may rely on what it decides")
+            p.add_argument("--supersedes", type=int, metavar="N", help="the number of an earlier call this one replaces (J3 is 3): "
+                           "the earlier one stays in the record, marked withdrawn, and is no longer relied on")
         if name == "record":
             p.add_argument("--into", help="a page whose `## Setup record` section is written (or replaced) as well")
     args = parser.parse_args(argv)

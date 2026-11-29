@@ -415,7 +415,7 @@ python3 jobs/pipeline.py submit --manifest FOLDER/pin.manifest.json     # ... co
 python3 jobs/setup.py lock REQUEST        # the input lock, composed from what those jobs wrote
 python3 jobs/setup.py tasks REQUEST       # a readiness operation a task, and the manifest of their jobs
 python3 jobs/pipeline.py submit --manifest FOLDER/tasks.manifest.json   # ... commit, wait --batch BATCH
-python3 jobs/setup.py judge REQUEST --by WHO --what TEXT --why TEXT     # a judgment call, for the record
+python3 jobs/setup.py judge REQUEST --by WHO --what TEXT --why TEXT     # a judgment call, for the record (--supersedes N replaces J<N>)
 python3 jobs/setup.py record REQUEST [--into PAGE]                      # the setup record
 python3 jobs/setup.py add REQUEST --case C --task FILE --missing TEXT --by WHO   # one more task, mid-proof
 ```
