@@ -65,5 +65,18 @@
     "what": "Put right the fault that withheld all five landed-test readinesses (8f5a7287 538, d9150ed9 539, 99db8b01 551, 23afc523 451, c6e24085 457) and have them resolved again with the same operations, not new tasks",
     "why": "Each first resolution (20261129-025742-resolve-…) was withheld at the consumer stage as undiagnosed: both steps exited 2 before any build, because case_task.sh did not parse under bash 5.3 (an apostrophe in the message of ${PRESERVATION_BASE:?…} on line 21 opened a quote, which bash reported at line 107). That is the request's own fault, not the cases' or the inputs'. Only the message text changed, so no task's steps, base or reads changed and each operation keeps its key; bash -n now passes. Nothing was fetched for these, so nothing is to be asked again: `python3 jobs/pipeline.py resolve KEY --again`, run by whoever keeps the queue, resolves each.",
     "at": "2026-11-29T03:05:16+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Give each landed-test task a job of its own (the task's consumer) that holds each side to its own tests: the fix step to half the task's minimum with no failure, and the parent step to half the minimum with the task's named failures, each reading its reports under the task's output folder, and running the parent although the fix failed",
+    "why": "With the readinesses of 539, 551, 451 and 457 ready (receipts with 66, 10, 12 and 24 tests from junit-xml reports, the named failures alone failing on the parent), their task jobs still failed: the job setup.py writes gives every step the task's whole promise, so the fix step alone was held to the total of both sides and to the parent's failures, and it looked for reports/**/TEST-*.xml at the root of the checkout, where the step writes none (539 33 tests from the log, short of 60; 551 and 451 no report found). The consumer key is the request's way to give the job other steps; it is not part of the operation, so the four keys and their receipts stand.",
+    "at": "2026-11-29T03:22:38+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Add MutableMapIterable_updateValue to 538's expected failures on the parent, and have its task resolved again under the new operation (ce4c8ba9c42e)",
+    "why": "The second resolution of 8f5a7287f6fa ran both sides offline (241,388 tests in 2,898 reports, the fix side clean) and was withheld as tests-not-as-declared: of the 15 failures on the parent, the same number as the R01 setup saw, three are the throwing-callback assertion of updateValue as unit-tests-java8 names it (MutableMapIterable_updateValue in SynchronizedMutableMapTest, UnifiedMapTest and UnifiedMapWithHashingStrategyTest), which the declared names updateValue and updateValueWith do not match. The expected failures were named too narrowly; nothing else failed.",
+    "case": "538",
+    "at": "2026-11-29T03:22:38+00:00"
   }
 ]

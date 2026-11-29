@@ -19150,6 +19150,22 @@
       "summary": "Record the watcher's fifth stop of preservation's setup run",
       "body": "The watcher stopped preservation-and-unexamined-bytecode-setup while its batch of six jobs ran (D005), as the setup page says.",
       "log_sha256": "75ecb5f019e78cd0cea418f2db0bbc7f62a54779fb084a7add62260a5decd0e2"
+    },
+    {
+      "change_id": "mnxwsmqxxqqsusmnontmoynnmozoxxpk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give preservation's landed-test tasks jobs that hold each side to its own tests, and declare 538's third failing name (verification pending)",
+      "body": "The second resolutions of preservation-bytecode made 539, 551, 451 and 457 ready at tests-run (receipts d9150ed9847a, 99db8b010dd5, 23afc523d7cd, c6e240858b70: 66, 10, 12 and 24 tests from JUnit XML reports, the named failures alone failing on the parent). Their task jobs still failed, because the job setup.py writes by default gives each step the task's whole test promise, so the fix step alone was held to both sides' total and to the parent's failures, and it looked for reports at the root of the checkout rather than in the task's output folder. Each task now has a consumer (a request key that is not part of the operation, so the four receipts stand) with each side held to half the task's minimum, the named failures on the parent alone, the reports read in the task's output folder, and the parent run even when the fix fails.\n\n538's second resolution (8f5a7287f6fa) ran both sides offline, 241,388 tests with the fix side clean, and was withheld as tests-not-as-declared. It failed the same 15 tests on the parent as the R01 setup did, but three are the updateValue assertion under the name unit-tests-java8 gives it (MutableMapIterable_updateValue), which the declared names did not match. Declaring it gives 538 a new operation, ce4c8ba9c42e, which the queue resolves as a new one. Both decisions are recorded with setup.py judge, and setup.py record --into rewrote the setup page's record: 5 asked, 4 ready, 1 (538) not resolved yet. setup.py check passes on the request, and setup.py tasks left the other four keys unchanged.",
+      "log_sha256": "75ecb5f019e78cd0cea418f2db0bbc7f62a54779fb084a7add62260a5decd0e2"
+    },
+    {
+      "change_id": "rmtmqqztmtwkyyqsrvknyzozvyynlsxz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run preservation-and-unexamined-bytecode-setup into the line",
+      "body": "The single-agent run preservation-and-unexamined-bytecode-setup (session f4c83eba-3d3a-4a51-b783-084ed5b7e703) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "75ecb5f019e78cd0cea418f2db0bbc7f62a54779fb084a7add62260a5decd0e2"
     }
   ],
   "logs": {
