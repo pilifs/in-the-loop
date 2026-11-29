@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-011510-read-s48-s-upstream-maven-plugin-wars-on/001-2f653f/work/verification/merged-pr-links/s01-s50/maven-war/replay.py", line 204, in <module>
+    result = run(args.side,args.check_inputs,args.fetch)
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-011510-read-s48-s-upstream-maven-plugin-wars-on/001-2f653f/work/verification/merged-pr-links/s01-s50/maven-war/replay.py", line 94, in run
+    with tempfile.TemporaryDirectory(prefix="boot-maven-war-",dir=temp_root) as tmp:
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/tempfile.py", line 907, in __init__
+    self.name = mkdtemp(suffix, prefix, dir)
+                ~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/tempfile.py", line 381, in mkdtemp
+    _os.mkdir(file, 0o700)
+    ~~~~~~~~~^^^^^^^^^^^^^
+OSError: [Errno 30] Read-only file system: '/home/filip/code/in-the-loop/verification/.state/attempts/20261129-011510-read-s48-s-upstream-maven-plugin-wars-on/001-2f653f/readiness/48822672963fc61e/tmp/boot-maven-war-au0_4of1'
