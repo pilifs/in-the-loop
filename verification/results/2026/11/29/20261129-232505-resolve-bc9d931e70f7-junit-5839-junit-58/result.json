@@ -1,0 +1,396 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261129-232505-resolve-bc9d931e70f7-junit-5839-junit-58",
+  "title": "Resolve readiness bc9d931e70f7: junit-5839 (JUnit #5839): build the platform and jupiter jars and run SuiteEngineTests and BeforeAndAfterSuiteTests, at the fix and at the parent",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 17m57s, peak 7.6 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) was held back 13m46s by its 4-CPU quota in 17m57s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/11/29/20261129-232505-resolve-bc9d931e70f7-junit-5839-junit-58.json",
+    "sha256": "1ece4f5bf65b679e1ee3ccca96e85a77dbed85cd6cfe63429fb015dc2e22cd17",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261129-232505-resolve-bc9d931e70f7-junit-5839-junit-58",
+      "title": "Resolve readiness bc9d931e70f7: junit-5839 (JUnit #5839): build the platform and jupiter jars and run SuiteEngineTests and BeforeAndAfterSuiteTests, at the fix and at the parent",
+      "description": "Makes the operation in verification/readiness/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9"
+        ],
+        "paths": [
+          "verification/readiness/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "junit-5839",
+      "submitted": {
+        "at": "2026-11-29T23:25:05+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "phase": "watcher"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "8G",
+        "duration": "45m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json --receipt verification/readiness/receipts/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "0524c16d71292382e7a84ecb854c869e72cf6737",
+  "startedAt": "2026-11-29T23:25:51+00:00",
+  "finishedAt": "2026-11-29T23:43:59+00:00",
+  "wallSeconds": 1088.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2264030,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 12884901888,
+    "timeoutSeconds": 10800.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 8589934592,
+    "durationSeconds": 2700.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 8141938688,
+    "wallSeconds": 1078.0,
+    "cpuSeconds": 2297.9,
+    "memoryOfEstimate": 0.95,
+    "durationOfEstimate": 0.4
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json --receipt verification/readiness/receipts/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 10800.0,
+      "cancelled": false,
+      "wallSeconds": 1077.954,
+      "cpuSeconds": 2297.886,
+      "cpuThrottledSeconds": 826.0,
+      "peakMemoryBytes": 8141938688,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 84,
+        "sha256": "2963bdc10b5b569ce0f88e74dad834658057bc46bdbd06092385dbe433103776",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness bc9d931e70f7: ready after a fetch run and 1 round(s), 650 file(s) fetched"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json",
+      "change": "added",
+      "bytes": 813646,
+      "sha256": "4d738323a89ff493a1ac62774fa09460d886111a632b2f790552795d7a63c335",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-11-29T23:44:27+00:00",
+    "applied": [
+      "verification/readiness/receipts/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "75a36896f556194f460c14cb1118c9aa0c9cbe6256652df2859a4309e5cc3a7a"
+  },
+  "attempt": {
+    "id": "20261129-232505-resolve-bc9d931e70f7-junit-5839-junit-58.001.4f2b85",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-232505-resolve-bc9d931e70f7-junit-5839-junit-58/001-4f2b85",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 9.7,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261129-232505-resolve-bc9d931e70f7-junit-5839-junit-58.001.4f2b85"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 46.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 1088.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 9.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1078.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 2297.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 1078.0
+    }
+  },
+  "conclusion": {
+    "verdict": "ready",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15",
+        "verdict": "ready",
+        "stage": null,
+        "outcome": "ready",
+        "why": null,
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 650,
+          "bytes": 334913861,
+          "seconds": 378.229,
+          "reused": 315,
+          "reusedBytes": 158843157,
+          "outside": {
+            "files": 288,
+            "bytes": 160680682
+          },
+          "doorAsked": {
+            "questions": 1060,
+            "outside": 393
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/kotlin/gradle-kotlin-dsl-plugins/6.6.4/gradle-kotlin-dsl-plugins-6.6.4.pom",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle.kotlin/gradle-kotlin-dsl-plugins/6.6.4/76dfad2d2cf156c42c7d9ddab57874a35d84bb84a448e7885bf311f4dc3d7c4e/gradle-kotlin-dsl-plugins-6.6.4.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/kotlin/gradle-kotlin-dsl-plugins/6.6.4/gradle-kotlin-dsl-plugins-6.6.4.module",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle.kotlin/gradle-kotlin-dsl-plugins/6.6.4/f7d9c2cb045422afc8d0cdc1427a9cec1cd75b3d28675be50525490986eec453/gradle-kotlin-dsl-plugins-6.6.4.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/kotlin/gradle-kotlin-dsl-plugins/6.6.4/gradle-kotlin-dsl-plugins-6.6.4.jar",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle.kotlin/gradle-kotlin-dsl-plugins/6.6.4/2d7e76a0df263fdce7ef450c78936217812eed548e8dfc2b6d237d2db50e56d4/gradle-kotlin-dsl-plugins-6.6.4.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradlex/build-parameters/1.4.5/build-parameters-1.4.5.pom",
+              "to": "https://plugins-artifacts.gradle.org/org.gradlex/build-parameters/1.4.5/6ea0c8b7bbb2e7cc0516974073070247f6b3d0d032b4e26e90ddef765ef9fe35/build-parameters-1.4.5.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradlex/build-parameters/1.4.5/build-parameters-1.4.5.module",
+              "to": "https://plugins-artifacts.gradle.org/org.gradlex/build-parameters/1.4.5/62dfbbc9681c8069363ddaca1c808c8ba4b2081063c5e9a04d5a20bf5d7d78ee/build-parameters-1.4.5.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradlex/build-parameters/1.4.5/build-parameters-1.4.5.jar",
+              "to": "https://plugins-artifacts.gradle.org/org.gradlex/build-parameters/1.4.5/6c0ea99fdfd4b265f5a33b159dd27655a224d87067df08a1fe6977dcd470abf1/build-parameters-1.4.5.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradle/common-custom-user-data-gradle-plugin/2.7.0/common-custom-user-data-gradle-plugin-2.7.0.pom",
+              "to": "https://plugins-artifacts.gradle.org/com.gradle/common-custom-user-data-gradle-plugin/2.7.0/94f8c8b616c93ef4366d57ffa788155ba283ca3ddd6e64be38962fa2b319633c/common-custom-user-data-gradle-plugin-2.7.0.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradle/common-custom-user-data-gradle-plugin/2.7.0/common-custom-user-data-gradle-plugin-2.7.0.module",
+              "to": "https://plugins-artifacts.gradle.org/com.gradle/common-custom-user-data-gradle-plugin/2.7.0/ab7449d9cc026490a565139f05f87821e4202b9202001da492f470871f223b50/common-custom-user-data-gradle-plugin-2.7.0.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradle/develocity-gradle-plugin/4.5.0/develocity-gradle-plugin-4.5.0.pom",
+              "to": "https://plugins-artifacts.gradle.org/com.gradle/develocity-gradle-plugin/4.5.0/72b70bf0dd975a0a8dc9039445cf54b0337eba7747dd286b4340c8c623a53180/develocity-gradle-plugin-4.5.0.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradle/develocity-gradle-plugin/4.5.0/develocity-gradle-plugin-4.5.0.module",
+              "to": "https://plugins-artifacts.gradle.org/com.gradle/develocity-gradle-plugin/4.5.0/86e6a989b63e444fff4e3be376707aa6eeedc66af8e3cca07afe1ca310d4688e/develocity-gradle-plugin-4.5.0.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/toolchains/foojay-resolver/1.0.0/foojay-resolver-1.0.0.pom",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle.toolchains/foojay-resolver/1.0.0/9bc48b49e422d9edabc396ac18d8b041dfc22212d7fae8e35667d285d481029a/foojay-resolver-1.0.0.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/toolchains/foojay-resolver/1.0.0/foojay-resolver-1.0.0.module",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle.toolchains/foojay-resolver/1.0.0/6190cf0e42e664c11e1ac0a785699ab02b549cea34392c679f36d8a2c550fcb9/foojay-resolver-1.0.0.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/me/champeau/jmh/jmh-gradle-plugin/0.7.3/jmh-gradle-plugin-0.7.3.pom",
+              "to": "https://plugins-artifacts.gradle.org/me.champeau.jmh/jmh-gradle-plugin/0.7.3/ab4d59377ceb8b503f1f27ad120e778e92b67d39c0bff77165fbfbd3565c0982/jmh-gradle-plugin-0.7.3.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/me/champeau/jmh/jmh-gradle-plugin/0.7.3/jmh-gradle-plugin-0.7.3.module",
+              "to": "https://plugins-artifacts.gradle.org/me.champeau.jmh/jmh-gradle-plugin/0.7.3/3487d1aba24fe0af527c6d5f78b5f0e8fd64fe9878708b460e6600e39a47bc43/jmh-gradle-plugin-0.7.3.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-nullaway-plugin/3.1.0/gradle-nullaway-plugin-3.1.0.pom",
+              "to": "https://plugins-artifacts.gradle.org/net.ltgt.gradle/gradle-nullaway-plugin/3.1.0/58e1c37028cce7a413704ea2004a6c0a8e6ffc91b68aa6b7b19fc7f691186537/gradle-nullaway-plugin-3.1.0.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-nullaway-plugin/3.1.0/gradle-nullaway-plugin-3.1.0.module",
+              "to": "https://plugins-artifacts.gradle.org/net.ltgt.gradle/gradle-nullaway-plugin/3.1.0/b4851590c61b5082ae37d0e376140d69cfa4e6235d4786a3749bd74fb8eeb258/gradle-nullaway-plugin-3.1.0.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradleup/nmcp/settings/com.gradleup.nmcp.settings.gradle.plugin/1.6.1/com.gradleup.nmcp.settings.gradle.plugin-1.6.1.jar",
+              "to": "https://repo.maven.apache.org/maven2/com/gradleup/nmcp/settings/com.gradleup.nmcp.settings.gradle.plugin/1.6.1/com.gradleup.nmcp.settings.gradle.plugin-1.6.1.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradle/common-custom-user-data-gradle-plugin/2.7.0/common-custom-user-data-gradle-plugin-2.7.0.jar",
+              "to": "https://plugins-artifacts.gradle.org/com.gradle/common-custom-user-data-gradle-plugin/2.7.0/9a55a9ab94c9ffc58840b462b23ee2608d8efe6a0c83559dbe760cb811ca8913/common-custom-user-data-gradle-plugin-2.7.0.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradle/develocity-gradle-plugin/4.5.0/develocity-gradle-plugin-4.5.0.jar",
+              "to": "https://plugins-artifacts.gradle.org/com.gradle/develocity-gradle-plugin/4.5.0/bd3b878babefd50886181bc8edaec20a426ea409e8ac63f924ffaf1c8693dce5/develocity-gradle-plugin-4.5.0.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/toolchains/foojay-resolver/1.0.0/foojay-resolver-1.0.0.jar",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle.toolchains/foojay-resolver/1.0.0/78b86a47dfdf7697c9bd15da78983fd80da7247d6e02fc106bdf07e0388b60a8/foojay-resolver-1.0.0.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/me/champeau/jmh/jmh-gradle-plugin/0.7.3/jmh-gradle-plugin-0.7.3.jar",
+              "to": "https://plugins-artifacts.gradle.org/me.champeau.jmh/jmh-gradle-plugin/0.7.3/d7097e619541d90e0a970b2a68573e22ad01d2999ee5365d56d59830765bf98f/jmh-gradle-plugin-0.7.3.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-nullaway-plugin/3.1.0/gradle-nullaway-plugin-3.1.0.jar",
+              "to": "https://plugins-artifacts.gradle.org/net.ltgt.gradle/gradle-nullaway-plugin/3.1.0/dec9c53e88e6c2889e08dbbe259bbba4222532d32402fd4b75264ec106a13dcb/gradle-nullaway-plugin-3.1.0.jar",
+              "code": 303
+            }
+          ]
+        },
+        "reused": false,
+        "bundleDigest": "7ca890c0fbfcf343bd254a30e244c8f35204c94403ff3f6e9b4598912ab8a622",
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261129T234359Z-32640474eacae9af",
+      "outputs": "20261129T234359Z-3568345a1e5b07a2",
+      "diff": "20261129T234359Z-383400e93778784d"
+    }
+  }
+}
