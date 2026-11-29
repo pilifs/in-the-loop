@@ -1,0 +1,248 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261129-024500-preservation-bytecod-pin-0da53727",
+  "title": "Pin the inputs of the setup preservation-bytecode",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 5.0s, peak 1.5 GiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/11/29/20261129-024500-preservation-bytecod-pin-0da53727.json",
+    "sha256": "e3177ac4e68ff2c135217cffa06bb1b2fef6038baf2769b04a06ffa2abd8885f",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261129-024500-preservation-bytecod-pin-0da53727",
+      "title": "Pin the inputs of the setup preservation-bytecode",
+      "description": "The pin job of the setup request verification/setups/preservation-bytecode/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. It reads what this machine holds and has no network.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "preservation-bytecode"
+        ]
+      },
+      "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+      "case": "pin",
+      "batch": {
+        "id": "preservation-bytecode-pin",
+        "row": "pin",
+        "work": "0da537272f6f932fc5383e9ee3b3dd1c1f3a33766ba3757d0bf18ab61496be7e"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/in-the-loop-preservation-and-unexamined-bytecode-brief.md, following the /run-setup skill's steps",
+        "at": "2026-11-29T02:45:00+00:00"
+      },
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "1G",
+        "duration": "5m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "pin",
+          "phase": "prepare",
+          "run": "python3 jobs/setup.py pin verification/setups/preservation-bytecode/request.json --run --out verification/setups/preservation-bytecode/pins.json --inputs f8ea961698881ae701cd1692eb47e55c7b88577731da465c6f86d72dadbf3dae"
+        }
+      ],
+      "outputs": [
+        "verification/setups/preservation-bytecode/pins.json"
+      ],
+      "supersedes": "20261129-024500-preservation-bytecod-pin-7e330a62"
+    }
+  },
+  "sourceCommit": "276e5664d1259197ffa6563f124649759bd0e070",
+  "startedAt": "2026-11-29T02:51:20+00:00",
+  "finishedAt": "2026-11-29T02:51:33+00:00",
+  "wallSeconds": 13.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3211174,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 1610612736,
+    "timeoutSeconds": 1200.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1610612736,
+    "wallSeconds": 5.0,
+    "cpuSeconds": 4.2,
+    "memoryOfEstimate": 1.5,
+    "durationOfEstimate": 0.02
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "pin",
+      "run": "python3 jobs/setup.py pin verification/setups/preservation-bytecode/request.json --run --out verification/setups/preservation-bytecode/pins.json --inputs f8ea961698881ae701cd1692eb47e55c7b88577731da465c6f86d72dadbf3dae",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1200.0,
+      "cancelled": false,
+      "wallSeconds": 5.011,
+      "cpuSeconds": 4.176,
+      "cpuThrottledSeconds": 0.016,
+      "peakMemoryBytes": 1610612736,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 1254,
+      "log": {
+        "path": "logs/1-pin.log",
+        "lines": 1,
+        "bytes": 19,
+        "sha256": "88ad118d9defc504d700d640529449603f22a34f63389e47a35c3c9f460a66b2",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pinned: 30 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "prepare",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/preservation-bytecode/pins.json",
+      "change": "added",
+      "bytes": 16885,
+      "sha256": "79560c474e083e45d8db5b2a861b1176ec068d955e2d277ddc45838affbe9165",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-11-29T02:52:07+00:00",
+    "applied": [
+      "verification/setups/preservation-bytecode/pins.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "100cb2993c6e91a4f7e9ed0fe4c0767c38d38d94b19457aa3c684aa59155cf9a"
+  },
+  "attempt": {
+    "id": "20261129-024500-preservation-bytecod-pin-0da53727.001.ab3863",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261129-024500-preservation-bytecod-pin-0da53727/001-ab3863",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 8.8,
+  "declared": [
+    {
+      "path": "verification/setups/preservation-bytecode/pins.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261129-024500-preservation-bytecod-pin-0da53727.001.ab3863"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 380.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 13.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 8.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 5.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 4.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "prepare": 5.0
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261129T025133Z-9847024c2528b1d7",
+      "outputs": "20261129T025134Z-0085661efa69d49f",
+      "diff": "20261129T025134Z-028169404fb72714"
+    }
+  }
+}
