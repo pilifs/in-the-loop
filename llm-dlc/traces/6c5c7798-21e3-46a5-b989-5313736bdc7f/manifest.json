@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-11-29T01:44:10.864Z",
-  "duration_seconds": 1153004,
+  "ended": "2026-11-29T01:45:42.543Z",
+  "duration_seconds": 1153096,
   "stats": {
     "turns": 1959,
-    "api_calls": 8217,
-    "tool_calls": 7156,
+    "api_calls": 8221,
+    "tool_calls": 7160,
     "tool_errors": 76,
     "compactions": 19,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 20508,
-      "output_tokens": 3271587,
-      "cache_read_input_tokens": 2581229457,
-      "cache_creation_input_tokens": 10815351
+      "input_tokens": 20516,
+      "output_tokens": 3272658,
+      "cache_read_input_tokens": 2582672564,
+      "cache_creation_input_tokens": 10817061
     }
   },
   "tools": {
-    "Bash": 6855,
+    "Bash": 6859,
     "SendMessage": 141,
     "Edit": 42,
     "ToolSearch": 28,
@@ -352,24 +352,24 @@
     {
       "index": 19,
       "started": "2026-11-27T20:35:39.144Z",
-      "ended": "2026-11-29T01:44:10.864Z",
+      "ended": "2026-11-29T01:45:42.543Z",
       "turns": 88,
-      "api_calls": 411,
+      "api_calls": 415,
       "usage": {
-        "input_tokens": 1034,
-        "output_tokens": 118524,
-        "cache_read_input_tokens": 87215444,
-        "cache_creation_input_tokens": 626217
+        "input_tokens": 1042,
+        "output_tokens": 119595,
+        "cache_read_input_tokens": 88658551,
+        "cache_creation_input_tokens": 627927
       },
-      "peak_context_tokens": 360047
+      "peak_context_tokens": 361757
     }
   ],
   "log": {
-    "sha256": "c589dcdab3670937c6c01155de5c66bd63e7596cf9c1c81dc9c8eb38fe71ba09",
-    "bytes": 122871468,
-    "lines": 72396,
-    "gzip_bytes": 18839114,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/c589dcdab3670937c6c01155de5c66bd63e7596cf9c1c81dc9c8eb38fe71ba09.jsonl.gz"
+    "sha256": "078b1cc362bed4fd488ac5e5e97bc12280ddfed1fe72ddc30c0861a79b926c54",
+    "bytes": 122934816,
+    "lines": 72434,
+    "gzip_bytes": 18851305,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/078b1cc362bed4fd488ac5e5e97bc12280ddfed1fe72ddc30c0861a79b926c54.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -18740,6 +18740,14 @@
       "summary": "Merge the single-agent run in-the-loop-door-online-follow-up into the line",
       "body": "The single-agent run in-the-loop-door-online-follow-up (session faa70e82-49e6-4950-bacf-afb041c47c7a) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "c589dcdab3670937c6c01155de5c66bd63e7596cf9c1c81dc9c8eb38fe71ba09"
+    },
+    {
+      "change_id": "szovwwxwvmxqkksksxtxwotrmopnvnmw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Admit case 1's resolution again, now that its operation goes with it (verification pending)",
+      "body": "The door-online run's case 1 (S48's Maven plugin closure from this machine's mirror, then Maven Central) failed its first resolution in 0.2 s before any request left the machine: the admitting commit lacked the operation file. The run fixed the admission (svzqkoyx, landed in xmmqlvpn) and asked the watcher to admit it again. This is within the forecast the watcher approved under the user's delegation (523 requests to repo.maven.apache.org, stop above 1,046), and it is no retry against a repository, since none was asked. Job: 20261129-014547-resolve-48822672963f-build-and-read-the.",
+      "log_sha256": "078b1cc362bed4fd488ac5e5e97bc12280ddfed1fe72ddc30c0861a79b926c54"
     }
   ],
   "logs": {
@@ -19030,6 +19038,12 @@
       "lines": 42881,
       "gzip_bytes": 12398822,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/07872dbb85c3318e143f73887a9219977db17f3b9880fb43fbdfe7e3015c6277.jsonl.gz"
+    },
+    "078b1cc362bed4fd488ac5e5e97bc12280ddfed1fe72ddc30c0861a79b926c54": {
+      "bytes": 122934816,
+      "lines": 72434,
+      "gzip_bytes": 18851305,
+      "url": null
     },
     "07ad902d0d852421dd685fa0a878b7dca6cb7ded82e3435ed3d46d11f3de0607": {
       "bytes": 58570914,

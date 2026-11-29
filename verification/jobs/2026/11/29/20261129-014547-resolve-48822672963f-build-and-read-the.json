@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261129-014547-resolve-48822672963f-build-and-read-the",
+  "title": "Resolve readiness 48822672963f: Build and read the upstream Maven plugin's WARs on both pins of Spring Boot S48, behind a door that asks Maven Central",
+  "description": "Makes the operation in verification/readiness/48822672963fc61eaf40fd1835b0642e4e4238f1d796bb5c1d8ca6d2e3d24066.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261129-011510-read-s48-s-upstream-maven-plugin-wars-on.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "48822672963fc61eaf40fd1835b0642e4e4238f1d796bb5c1d8ca6d2e3d24066"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261129-011510-read-s48-s-upstream-maven-plugin-wars-on"
+    ],
+    "paths": [
+      "verification/readiness/48822672963fc61eaf40fd1835b0642e4e4238f1d796bb5c1d8ca6d2e3d24066.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "S48",
+  "submitted": {
+    "at": "2026-11-29T01:45:47+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "phase": "watcher"
+  },
+  "priority": 10,
+  "requires": [
+    "java",
+    "javac",
+    "git"
+  ],
+  "resources": {
+    "cpus": 6,
+    "memory": "6G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/48822672963fc61eaf40fd1835b0642e4e4238f1d796bb5c1d8ca6d2e3d24066.json --receipt verification/readiness/receipts/48822672963fc61eaf40fd1835b0642e4e4238f1d796bb5c1d8ca6d2e3d24066.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/48822672963fc61eaf40fd1835b0642e4e4238f1d796bb5c1d8ca6d2e3d24066.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
