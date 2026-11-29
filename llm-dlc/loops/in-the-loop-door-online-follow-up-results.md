@@ -11,8 +11,8 @@ request of this run left the machine, and nothing of the run is submitted until 
 | Step | State | What is in the repository |
 |---|---|---|
 | 1. The two requests and the forecast | **approved** by the watcher, 2026-11-29 01:25 UTC (below) | Case 1's two operations, case 2's setup request and its manifest (not submitted), the forecast as data ([`forecast.json`](../../verification/merged-pr-links/s01-s50/door-online/forecast.json)), the checker that holds a receipt to it ([`check.py`](../../verification/merged-pr-links/s01-s50/door-online/check.py)), and this page. One change to the product, so that case 2 is held to the brief's own stop rule (see *What changed before the run*) |
-| 2. Case 1: S48's closure from Maven Central | **submitted; its first resolution failed before any request** (below, *The first admission*); the cause is fixed on this line, and the resolution waits for the watcher's `resolve 48822672963f --again` | consumer job `20261129-011510-read-s48-s-upstream-maven-plugin-wars-on`; the operation's record `verification/readiness/48822672963f….json`; resolution job `20261129-011558-resolve-48822672963f-build-and-read-the` (failed in 0.2 s) |
-| 3. Case 2: S16's released inputs from M4 | not started | |
+| 2. Case 1: S48's closure from Maven Central | **ready, as forecast to the request, no stop** (below, *The receipt*); the consumer failed before building on a temporary-folder rule of `replay.py`, fixed, and is submitted again | resolution `20261129-014547-resolve-48822672963f-build-and-read-the` (passed; the first admission's, `…011558…`, failed before any request, *The first admission*); the receipt `verification/readiness/receipts/48822672963f….json`; consumer `20261129-021203-read-s48-s-upstream-maven-plugin-wars-on` (pending; the first, `…011510…`, failed in 0.2 s). Case 1 again: its operation's record `verification/readiness/0c6971591623….json` and consumer `20261129-021211-look-at-the-view-of-s48-s-closure-resolv` (pending) |
+| 3. Case 2: S16's released inputs from M4 | **submitted** with case 1 again, as the approval admits once `check.py case1` names no stop | batch `s16-online-pin`: pin job `20261129-010000-s16-online-pin-pin-9d6ac008` (offline, from this machine's mirror), then released-input job `20261129-010000-s16-online-pin-released-s16-579b49a8` (asks `repo.spring.io/milestone/` alone) |
 | 4. The setup-as-a-tool page, VF-076, and what the forecast did not say | not started | |
 
 ## The approval (step 1)
@@ -134,6 +134,49 @@ was the admission, not the request, the door or a repository. The brief's "don't
 does" is about requests to a repository, and none was made. So the next step is the watcher's, from the default
 checkout: `python3 jobs/pipeline.py resolve 48822672963f --again`, then a commit of the job it writes. The forecast
 stands as approved: nothing about the request changed.
+
+### The receipt (2026-11-29 01:58 UTC): as forecast, to the request
+
+The watcher admitted the resolution again at 01:45 (job `20261129-014547-resolve-48822672963f-build-and-read-the`,
+commit `szovwwxw`, after this line's fix had landed in `xmmqlvpn`). It passed in 12 min 12 s: one fetch run of
+428.6 s and one offline run of 301.8 s, then the bundle. `check.py case1` names **no stop**.
+
+| What | Forecast | Receipt |
+|---|---|---|
+| Hosts asked outside | `repo.maven.apache.org` | `repo.maven.apache.org` alone |
+| Files Central is asked for and has | 240, 10,772,864 bytes, each with its `.sha1` | **240, 10,772,864 bytes**, each verified by its `.sha1`; no path the forecast did not name, and none it named left unasked |
+| …against the copy gate 2 used | the copy's SHA-1 each | **240 the same**, 0 differ, 0 not in the copy |
+| Paths Central does not have | 42 | **42**, by name: 33 JARs beside a BOM's POM and 3 indexes of versions of Spring Boot `4.0.9-SNAPSHOT` (the 36 on the Maven side), and the 6 JARs Gradle probes for beside a plugin's marker |
+| The BOM the base is laid without | from the mirror, no request to Central | from the mirror: `fetch` counts 242 files, of which 241 are outside |
+| The pinned Maven distribution | 1 file, 9,620,438 bytes, by the operation's SHA-512 | the same, from Central's own address |
+| Requests to `repo.maven.apache.org` | 523; 282 questions | **523; 282 questions** (565 asked of the door's repositories, the mirror first) |
+| Time waiting on Central | at least 105 s | 135.3 s for the 240 files |
+| `fetch.outside` | 241 files, 20,393,302 bytes | **241 files, 20,393,302 bytes** |
+| Door | 2,008 paths, 1,725 from the base | 2,008 paths (10,932 requests), 1,725 held, 241 from upstream, 0 unverified, 0 refused, 42 not found |
+| `warnings` | none | **none** |
+| Starts | one fetch run, one offline run | one fetch run, one offline run; fetch slot 1 of 10, no wait |
+
+The machine's fetch queue holds `repo.maven.apache.org` last asked at 01:51:13, the end of the fetch run. The
+resolution job's peak was 6.7 GiB, over its 6 GiB estimate (the operation's `resources`) and under its 9 GiB limit.
+
+So the qualifier that gate 2 carried, "resolved through the door from a local copy", is answered: the same 240
+files, byte for byte by SHA-1, came from Maven Central, and the copy is an input of nothing in this run.
+
+### The first consumer: failed in 0.2 s, before building
+
+The consumer `20261129-011510-read-s48-s-upstream-maven-plugin-wars-on` ran on the bundle at 01:59 and failed in
+its first step: `OSError: [Errno 30] Read-only file system: …/readiness/48822672963fc61e/tmp/boot-maven-war-…`.
+Its step set `TMPDIR="$PWD/tmp"`, a folder of the attempt's own work tree. But `replay.py` (of `../maven-war`)
+took a `TMPDIR` only under `~/.cache/in-the-loop`, and anything else went to the cache's `tmp/`. In a readiness
+view that is the view's: read-only, and left out of the base. Gate 2's consumer passed only because its inner
+runner's work tree was under `~/.cache`. The resolution's own task was not affected: it names
+`$ITL_READINESS_OUT/tmp`, which is under the runner's store.
+
+**The fix** (`ytnynqus`): `replay.py` takes any `TMPDIR` that is not under `/tmp` (memory on this machine), in a
+function of its own (`temp_folder`), with a unit test of the four cases. The operation does not pin `replay.py`, so
+the key and the receipt stand. The consumer is submitted again with the same steps
+(`20261129-021203-read-s48-s-upstream-maven-plugin-wars-on`). It asks for nothing new: the receipt is ready, and
+the job runs on the bundle with no network.
 
 ### Case 1, a second time under another key
 

@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261129-021211-look-at-the-view-of-s48-s-closure-resolv",
+  "title": "Look at the view of S48's closure resolved a second time, under another key",
+  "description": "Case 1 again of the door-online run (llm-dlc/loops/in-the-loop-door-online-follow-up.md): the same operation as case 1 with one more sentence, so another key, resolved after case 1's was ready, to see the runner's pool answer for what the first resolution fetched from Maven Central. This consumer only looks at its view: the pinned Maven distribution has the SHA-512 the operation pins, and the Maven plugin plugin's JAR, which only Central had, is among the fetched modules. What the resolution asked of Central is read from its receipt by door-online/check.py case1again, not here.",
+  "purpose": "test",
+  "case": "S48",
+  "submitted": {
+    "at": "2026-11-29T02:12:11+00:00",
+    "session": "faa70e82-49e6-4950-bacf-afb041c47c7a",
+    "run": "single-in-the-loop-door-online-follow-up"
+  },
+  "needs": [
+    {
+      "readiness": "0c6971591623c0755286d02dc7f7a600677679731356b0802e2cc50a4d1f95ee"
+    }
+  ],
+  "resources": {
+    "cpus": 1.0,
+    "memory": "1G",
+    "duration": "2m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "view",
+      "run": "echo \"d9ccd44ba2991586e359c29eb86780ae8ff4ec1b88b0b8af3af074803472690cf2017782a9c4401343c62cbcd056231db9612e1e551cbd9747c21746d732c015  $SPRING_BOOT_S_CACHE/downloads/apache-maven-3.9.13-bin.tar.gz\" | sha512sum -c - && test -s \"$ITL_READINESS_FETCHED_M2/org/apache/maven/plugins/maven-plugin-plugin/3.6.1/maven-plugin-plugin-3.6.1.jar\" && echo \"the distribution and the plugin JAR are in the view\"",
+      "cwd": ".",
+      "phase": "test"
+    }
+  ]
+}
