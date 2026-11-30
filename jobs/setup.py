@@ -227,6 +227,17 @@ def problems(request) -> list[str]:
             if "/pull/" in link and re.match(r"https?://", url) and link.split("/pull/")[0].rstrip("/").lower() != ours:
                 found.append(f"case {name}: its pull request is {link}, and its source is {url}: another repository's")
         revisions = case.get("revisions")
+        if comparison := case.get("comparison"):
+            if not isinstance(comparison, str) or not inside(comparison) or not comparison.startswith("verification/projects/"):
+                found.append(f"case {name}: comparison must name a project comparison in this checkout")
+            else:
+                try:
+                    pair = json.loads((ROOT / comparison).read_text())
+                    if (pair["schema"] != "project-pr-comparison/v1" or pair["url"] != case.get("pullRequest")
+                            or revisions != {"parent": pair["before"], "fix": pair["after"]}):
+                        found.append(f"case {name}: setup revisions or URL differ from {comparison}")
+                except (OSError, ValueError, KeyError, TypeError):
+                    found.append(f"case {name}: missing or invalid immutable comparison {comparison}")
         if revisions is None and not case.get("pullRequest"):
             found.append(f"case {name}: its `revisions` (each a full commit id), or the `pullRequest` that names them")
         elif revisions is not None and not (isinstance(revisions, dict) and revisions and all(isinstance(v, str) and SHA.fullmatch(v) for v in revisions.values())):

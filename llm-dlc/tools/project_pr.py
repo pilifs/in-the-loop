@@ -1,0 +1,204 @@
+"""Immutable GitHub comparisons for the project Proof Workflow. Only public metadata is read here."""
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+import re
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+
+
+PROJECTS = Path("verification/projects")
+URL = re.compile(r"https://github\.com/([A-Za-z0-9][A-Za-z0-9-]*)/([A-Za-z0-9_.-]+)/pull/([1-9][0-9]*)/?", re.I)
+SHA = re.compile(r"[0-9a-f]{40}")
+
+
+class Problem(ValueError):
+    """A public fact that could not be established."""
+
+
+def identity(url):
+    match = URL.fullmatch(url.strip())
+    if not match or match[2] in (".", ".."):
+        raise Problem("expected a public https://github.com/OWNER/REPO/pull/NUMBER URL")
+    return tuple(value.lower() for value in match.groups())
+
+
+def canonical(url):
+    owner, repo, number = identity(url)
+    return f"https://github.com/{owner}/{repo}/pull/{number}"
+
+
+def github(path):
+    request = Request("https://api.github.com/repos/" + path, headers={
+        "Accept": "application/vnd.github+json", "User-Agent": "in-the-loop-pr-review"})
+    try:
+        with urlopen(request, timeout=20) as response:
+            return json.load(response)
+    except HTTPError as exc:
+        raise Problem(f"GitHub metadata {path.split('?')[0]} returned HTTP {exc.code}") from None
+    except (URLError, OSError, ValueError) as exc:
+        raise Problem(f"GitHub metadata {path.split('?')[0]} could not be read ({type(exc).__name__})") from None
+
+
+def sha(value, role):
+    if not isinstance(value, str) or not SHA.fullmatch(value):
+        raise Problem(f"missing full commit ID for {role}")
+    return value
+
+
+def file_changes(files):
+    """Compare complete per-file edits, including moves, ignoring hunk offsets after a rebase."""
+    changes = {}
+    for item in files:
+        patch = item.get("patch")
+        if patch is None:
+            raise Problem("the complete landed range needs a file patch GitHub omitted")
+        edits = [line for line in patch.splitlines() if line.startswith(("+", "-"))]
+        if (sum(line.startswith("+") for line in edits) != item.get("additions")
+                or sum(line.startswith("-") for line in edits) != item.get("deletions")):
+            raise Problem("the complete landed range needs an untruncated file patch")
+        key = item["filename"], item["status"], item.get("previous_filename", "")
+        if key in changes:
+            raise Problem("GitHub returned a duplicate file in the landed comparison")
+        changes[key] = (item.get("sha"), tuple(line for line in patch.splitlines() if not line.startswith("@@")))
+    return changes
+
+
+def comparison(url, get=github):
+    url = canonical(url)
+    owner, repo, number = identity(url)
+    repository = f"{owner}/{repo}"
+    resource = f"{repository}/pulls/{number}"
+    pr = get(resource)
+    if pr.get("number") != int(number) or pr.get("base", {}).get("repo", {}).get("full_name", "").lower() != repository:
+        raise Problem("GitHub returned a different pull request or repository")
+    head = sha(pr.get("head", {}).get("sha"), "submitted head")
+    tip = sha(pr["base"].get("sha"), "target tip")
+    if pr.get("merged") is True:
+        after = sha(pr.get("merge_commit_sha"), "landed commit")
+        commit = get(f"{repository}/commits/{after}")
+        if commit.get("sha") != after:
+            raise Problem("the landed commit response does not match the requested commit")
+        parents = [sha(p.get("sha"), "landed parent") for p in commit["parents"]]
+        if not parents:
+            raise Problem("missing parent before the landed change")
+        before = parents[0]
+        count = pr.get("commits")
+        if len(parents) == 2 and parents[1] == head:
+            method = "first parent of merge with submitted head"
+        elif len(parents) == 1 and count == 1:
+            method = "first parent of single-commit landing"
+        elif len(parents) == 1 and isinstance(count, int) and 1 < count <= 250:
+            # A single-parent landing can be either one squash or a series of rebased commits.
+            # Commit counts or matching subjects alone cannot distinguish these histories.
+            size = pr.get("changed_files")
+            if not isinstance(size, int) or not 0 < size < 300:
+                raise Problem("missing complete file inventory to identify the parent before the landed change")
+            files = []
+            for page in range(1, (size + 99) // 100 + 1):
+                files.extend(get(f"{resource}/files?per_page=100&page={page}"))
+            if len(files) != size:
+                raise Problem("missing files from the submitted PR aggregate")
+            expected = file_changes(files)
+
+            def covers(start):
+                result = get(f"{repository}/compare/{start}...{after}")
+                return (result.get("merge_base_commit", {}).get("sha") == start
+                        and file_changes(result.get("files", [])) == expected)
+
+            if covers(before):
+                method = "single-parent landing matches complete PR patch"
+            else:
+                for _ in range(count - 1):
+                    previous = get(f"{repository}/commits/{before}")
+                    if previous.get("sha") != before or len(previous["parents"]) != 1:
+                        raise Problem("missing unambiguous parent before the rebased PR series")
+                    before = sha(previous["parents"][0].get("sha"), "parent before rebased PR")
+                if not covers(before):
+                    raise Problem("the candidate rebased range does not match the complete submitted PR patch")
+                method = f"complete PR patch matches {count} first-parent commits"
+        else:
+            raise Problem("missing evidence tying the full landed range to the submitted head")
+        kind = "landed"
+    elif pr.get("merged") is False and pr.get("state") == "open":
+        compare = get(f"{repository}/compare/{tip}...{head}")
+        before = sha(compare.get("merge_base_commit", {}).get("sha"), "merge base of target tip and submitted head")
+        after, kind, method = head, "proposed", "merge base to submitted head"
+    else:
+        raise Problem("the pull request closed without a landed change")
+    if before == after:
+        raise Problem("the comparison contains no change between the selected revisions")
+    return {"schema": "project-pr-comparison/v1", "url": url, "kind": kind, "title": pr["title"],
+            "before": before, "after": after, "submittedHead": head, "targetTip": tip, "method": method,
+            "compare": f"https://github.com/{repository}/compare/{before}...{after}"}
+
+
+def folder(record):
+    base = PROJECTS.joinpath(*identity(record["url"]))
+    if "before" in record:
+        return base / (sha(record["before"], "before") + "-" + sha(record["after"], "after"))
+    return base / "unresolved"
+
+
+def run_name(record):
+    owner, repo, number = identity(record["url"])
+    key = hashlib.sha256(folder(record).as_posix().encode()).hexdigest()[:12]
+    return f"pr-{re.sub('[^a-z0-9-]', '-', repo)[:15]}-{number[:8]}-{key}"
+
+
+def setup_request(root, record):
+    """Reuse a prepared case only at the exact pair. Otherwise give setup both immutable revisions."""
+    revisions = {"parent": record["before"], "fix": record["after"]}
+    setups = root / "verification/setups"
+    for path in sorted(setups.glob("*/setup-record.json")):
+        ready = json.loads(path.read_text())
+        for asked in ready.get("asked", []):
+            if (str(asked.get("pullRequest", "")).lower() == record["url"] and asked.get("revisions") == revisions
+                    and any(row["case"] == asked["case"] for row in ready.get("ready", []))):
+                return {"request": str(path.with_name("request.json").relative_to(root)), "case": asked["case"],
+                        "record": str(path.relative_to(root)), "created": False}
+    owner, repo, number = identity(record["url"])
+    name = record["entry"]
+    request = {"schema": "itl-setup-request/v1", "batch": name, "created": record["submittedAt"],
+               "title": record["title"], "askedBy": "Proof Workflow", "pinNetwork": "fetch",
+               "sources": [{"name": repo, "url": f"https://github.com/{owner}/{repo}.git",
+                            "mirror": f"~/.cache/in-the-loop/git-mirrors/{owner}/{repo}.git"}],
+               "cases": [{"case": f"pr-{number}", "source": repo, "pullRequest": record["url"],
+                          "comparison": str(folder(record) / "comparison.json"), "revisions": revisions, "tasks": []}]}
+    path = setups / name / "request.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists():
+        existing = json.loads(path.read_text())
+        if not any(case.get("pullRequest") == record["url"] and case.get("revisions") == revisions
+                   for case in existing.get("cases", [])):
+            raise Problem(f"the existing setup at {path.relative_to(root)} belongs to a different comparison")
+    else:
+        path.write_text(json.dumps(request, indent=2) + "\n")
+    return {"request": str(path.relative_to(root)), "case": f"pr-{number}", "created": True,
+            "record": str(path.with_name("setup-record.json").relative_to(root))}
+
+
+def history(root, url):
+    base = root / PROJECTS.joinpath(*identity(url))
+    records = []
+    for path in base.glob("*/comparison.json"):
+        record = json.loads(path.read_text())
+        if record.get("url") != canonical(url) or root / folder(record) != path.parent:
+            raise Problem(f"comparison identity disagrees with {path.relative_to(root)}")
+        records.append(record)
+    return sorted(records, key=lambda row: row["submittedAt"], reverse=True)
+
+
+def lookup(root, url, revision=None):
+    records = history(root, url)
+    if revision:
+        if not re.fullmatch(r"[0-9a-f]{7,40}", revision):
+            raise Problem("give at least seven hexadecimal digits of the submitted or landed revision")
+        records = [r for r in records if any(r.get(k, "").startswith(revision) for k in ("after", "submittedHead"))]
+        if len(records) > 1:
+            raise Problem("the revision selects multiple comparisons; open the exact report path from status")
+    if not records:
+        raise Problem(f"no recorded comparison for {canonical(url)}" + (f" at {revision}" if revision else ""))
+    return records[0]

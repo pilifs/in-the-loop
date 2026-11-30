@@ -26,6 +26,8 @@ flowchart TD
 
 The diagram follows a queued brief that needs setup. A list of PRs first goes through brief generation. A prepared brief can skip setup. Both kinds of job in the diagram use the same runner. A single task may use a checker **and** an original-JVM control. The arrow back into verification is the agent’s decision about what to try next. The watcher can also land a useful result that leaves a claim open. The final arrow means the next brief starts from a tree with more evidence and better tools. A recurring gap can give a brief author a new question.
 
+The **Proof Workflow** starts with `brief_queue.py prove` and a public PR URL or list. Each PR has its own revision-bound comparison under `verification/projects/`. Generation carries the pair and setup request into a project-scoped domain run. The **Brief Workflow** starts with `brief_queue.py add` and the supplied product brief. Its PR examples do not change its objective. Both workflows use the watcher, setup jobs and verification routes above. [Maintainer quickstart](llm-dlc/project-proof.md)
+
 ## How a change is proven
 
 ### 1. Register an observable claim

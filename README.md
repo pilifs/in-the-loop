@@ -2,6 +2,8 @@
 
 **What a change to Java code does to its callers, stated as claims and answered by a checker or the original JVM.**
 
+Maintainers can submit a public Java PR URL, check its pinned revisions and reopen its review from the same checkout. [Proof Workflow quickstart](llm-dlc/project-proof.md)
+
 Given two revisions of a Java application or library, in-the-loop checks what a caller should see change and what
 it should still be able to rely on. A domain agent states the claims. A checker can establish one within its
 stated bounds, find a counterexample, or leave it open with a reason. Runs can also report exactly what an original
