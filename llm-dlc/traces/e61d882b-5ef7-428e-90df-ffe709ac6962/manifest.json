@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-11-30T00:27:15.607Z",
-  "duration_seconds": 1079372,
+  "ended": "2026-11-30T00:57:19.419Z",
+  "duration_seconds": 1081176,
   "stats": {
     "turns": 414,
-    "api_calls": 4155,
-    "tool_calls": 3646,
+    "api_calls": 4158,
+    "tool_calls": 3648,
     "tool_errors": 33,
     "compactions": 13,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 109355,
-      "output_tokens": 2610182,
-      "cache_read_input_tokens": 1427620809,
-      "cache_creation_input_tokens": 8542496
+      "input_tokens": 109363,
+      "output_tokens": 2611870,
+      "cache_read_input_tokens": 1429002252,
+      "cache_creation_input_tokens": 8545943
     }
   },
   "tools": {
-    "Bash": 3237,
+    "Bash": 3239,
     "SendMessage": 143,
     "Edit": 83,
     "Read": 61,
@@ -302,24 +302,24 @@
     {
       "index": 13,
       "started": "2026-11-29T14:53:46.770Z",
-      "ended": "2026-11-30T00:27:15.607Z",
+      "ended": "2026-11-30T00:57:19.419Z",
       "turns": 23,
-      "api_calls": 245,
+      "api_calls": 248,
       "usage": {
-        "input_tokens": 596,
-        "output_tokens": 152646,
-        "cache_read_input_tokens": 77276183,
-        "cache_creation_input_tokens": 430674
+        "input_tokens": 604,
+        "output_tokens": 154334,
+        "cache_read_input_tokens": 78657626,
+        "cache_creation_input_tokens": 434121
       },
-      "peak_context_tokens": 459070
+      "peak_context_tokens": 462517
     }
   ],
   "log": {
-    "sha256": "f3cfb44832671d719cdcec9e390a742f207e27eba269df39dd3e3ec6743be078",
-    "bytes": 70221798,
-    "lines": 34383,
-    "gzip_bytes": 11667841,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/f3cfb44832671d719cdcec9e390a742f207e27eba269df39dd3e3ec6743be078.jsonl.gz"
+    "sha256": "15cfb6b4bf9216b59da05e0d0650bffd25d16a4faa3710002be4f2330ca1aed4",
+    "bytes": 70260671,
+    "lines": 34407,
+    "gzip_bytes": 11673012,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/15cfb6b4bf9216b59da05e0d0650bffd25d16a4faa3710002be4f2330ca1aed4.jsonl.gz"
   },
   "subagents": [
     {
@@ -18240,6 +18240,54 @@
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 0 of the 2 job(s); 1 declared or produced none; 1 kept under outputs/, not applied (the job didn't pass). 20261130-001446-pr-junit-framework-5-review-2f7f4665: failed: 1 failed step(s) in 6m17s, peak 5.4 GiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed 20261130-003052-resolve-5422a4fa4ef3-build-the-two-compl: failed: 1 failed step(s) in 3.0s, peak 156.1 MiB (estimated 3m00s, 2.0 GiB) Collected by the watcher of the in-the-loop-project-pr-proof-workflow run, which keeps the queue while the run is under way.",
       "log_sha256": "f3cfb44832671d719cdcec9e390a742f207e27eba269df39dd3e3ec6743be078"
+    },
+    {
+      "change_id": "wrwntzkpwkklztsmsrvnvuzvwnpvsumm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
+      "body": "",
+      "log_sha256": "15cfb6b4bf9216b59da05e0d0650bffd25d16a4faa3710002be4f2330ca1aed4"
+    },
+    {
+      "change_id": "kwqrllpwpqzzppkwoytvpoqpumlzzrks",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261130-001320-pr-commons-cli-443-4-pr-443-original-jars-652b3c34: passed: 1 passed step(s) in 2.8s, peak 138.0 MiB (estimated 3m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261130-003724-resolve-ac3ecfb51729-build-the-two-compl: passed: 1 passed step(s) in 3.2s, peak 162.9 MiB (estimated 3m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-project-pr-proof-workflow run, which keeps the queue while the run is under way.",
+      "log_sha256": "15cfb6b4bf9216b59da05e0d0650bffd25d16a4faa3710002be4f2330ca1aed4"
+    },
+    {
+      "change_id": "nywvnqpqunwlxqwknpsyvpquwlmurryn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261130-001320-pr-commons-cli-443-4-review-da6f2e38: passed: 1 passed step(s) in 4.2s, peak 162.1 MiB (estimated 10m00s, 6.0 GiB); 8 output file(s) changed Applied 8 output(s). Collected by the watcher of the in-the-loop-project-pr-proof-workflow run, which keeps the queue while the run is under way.",
+      "log_sha256": "15cfb6b4bf9216b59da05e0d0650bffd25d16a4faa3710002be4f2330ca1aed4"
+    },
+    {
+      "change_id": "ptntltysxupmlnzpvvkyvrutwkqvpqzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261130-001446-pr-junit-framework-5-review-256113fe: passed: 1 passed step(s) in 6m16s, peak 5.3 GiB (estimated 10m00s, 6.0 GiB); 4 output file(s) changed Applied 4 output(s). Collected by the watcher of the in-the-loop-project-pr-proof-workflow run, which keeps the queue while the run is under way.",
+      "log_sha256": "15cfb6b4bf9216b59da05e0d0650bffd25d16a4faa3710002be4f2330ca1aed4"
+    },
+    {
+      "change_id": "mzntyukolpmwpoowkkmorqzzwvsntprw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261130-001320-pr-commons-cli-443-4-review-fa3238f9: passed: 1 passed step(s) in 5.6s, peak 164.0 MiB (estimated 10m00s, 6.0 GiB); 8 output file(s) changed Applied 8 output(s). Collected by the watcher of the in-the-loop-project-pr-proof-workflow run, which keeps the queue while the run is under way.",
+      "log_sha256": "15cfb6b4bf9216b59da05e0d0650bffd25d16a4faa3710002be4f2330ca1aed4"
+    },
+    {
+      "change_id": "oqlpkztzqkuxsptqpqkozwzzvxnxrluz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261130-005622-project-proof-gradle-t08-915e2f71: passed: 1 passed step(s) in 1m47s, peak 4.3 GiB (estimated 4m00s, 7.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-project-pr-proof-workflow run, which keeps the queue while the run is under way.",
+      "log_sha256": "15cfb6b4bf9216b59da05e0d0650bffd25d16a4faa3710002be4f2330ca1aed4"
     }
   ],
   "logs": {
@@ -18416,6 +18464,12 @@
       "lines": 23141,
       "gzip_bytes": 8331697,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/15520c96ebe08b540be269f158d8d0fdc3dd4dc8961fc2f8b50852ff074a6cc5.jsonl.gz"
+    },
+    "15cfb6b4bf9216b59da05e0d0650bffd25d16a4faa3710002be4f2330ca1aed4": {
+      "bytes": 70260671,
+      "lines": 34407,
+      "gzip_bytes": 11673012,
+      "url": null
     },
     "161bea04915bac5830aa6c543b115550996cb85db8cc1f00e897b93dd059c8d8": {
       "bytes": 48774502,

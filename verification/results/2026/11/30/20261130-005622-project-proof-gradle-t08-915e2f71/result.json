@@ -1,0 +1,404 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261130-005622-project-proof-gradle-t08-915e2f71",
+  "title": "Run the original T08 Gradle 7 buildSrc plugin and OTLP tests with the shared repository init script",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1m47s, peak 4.3 GiB (estimated 4m00s, 7.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/11/30/20261130-005622-project-proof-gradle-t08-915e2f71.json",
+    "sha256": "1483e7228e8e06c1fbfb666b4d36efc3c70a417191c3acd087c0e645b12350d9",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261130-005622-project-proof-gradle-t08-915e2f71",
+      "title": "Run the original T08 Gradle 7 buildSrc plugin and OTLP tests with the shared repository init script",
+      "description": "Use a fresh Gradle home on the prepared Spring Boot 3.1 fix. Invoke Gradle 7.6.1 with the ordinary -I path. The shared resolver must configure the nested buildSrc plugin. Run the upstream OTLP tests against the existing verified dependency bundle. The separate partial-mirror regression exercises the open door.",
+      "purpose": "test",
+      "labels": {
+        "capability": [
+          "readiness:gradle-buildsrc",
+          "public:tests"
+        ]
+      },
+      "expected": "The buildSrc plugin resolves through the shared init script and at least six original tests run and pass offline.",
+      "case": "gradle7-buildsrc",
+      "batch": {
+        "id": "project-proof-gradle7",
+        "row": "t08",
+        "work": "915e2f71b1438d8b4573d0358bb2809e06966ef5b427eb945274cbffa63a2e31"
+      },
+      "submitted": {
+        "at": "2026-11-30T00:56:22.043615+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "3060f30da9333bbe4ff48c9b91538914115b68689da29deb298377eb7de6b7f2"
+        }
+      ],
+      "resources": {
+        "cpus": 4,
+        "memory": "7G",
+        "duration": "4m",
+        "timeout": "15m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Run original Gradle 7 OTLP tests",
+          "phase": "test",
+          "run": "set -eu\nexport ITL_READINESS_SCRATCH=\"$(mktemp -d)\"\nexport ITL_READINESS_GRADLE_INIT=\"$ITL_READINESS_SCRATCH/shared.init.gradle\"\npython3 -c 'import os, pathlib, sys; sys.path.insert(0, '\"'\"'jobs'\"'\"'); import readiness; pathlib.Path(os.environ['\"'\"'ITL_READINESS_GRADLE_INIT'\"'\"']).write_text(readiness.GRADLE_INIT)'\nexport ITL_READINESS_OUT=\"$PWD/verification/gates/project-pr-workflow/gradle7\"\nmkdir -p \"$ITL_READINESS_OUT\"\nCASE_BUILDSRC_CHECKS_OFF=1 CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=5d49889bfde45ec0cf1d73b96ae61096add9dae7 CASE_PARENT=d4980ea9931c6f48641dd0316d1b1737a50a4a7a bash verification/setups/spring-boot-t01-t10/case_task.sh T08 fix \"$ITL_READINESS_OUT\"",
+          "promises": {
+            "tests": {
+              "min": 6,
+              "reports": [
+                "verification/gates/project-pr-workflow/gradle7/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        }
+      ],
+      "outputs": [
+        "verification/gates/project-pr-workflow/gradle7/tests-fix.json"
+      ]
+    }
+  },
+  "sourceCommit": "731628ddccffbed54592be5739e0935847fb42f1",
+  "startedAt": "2026-11-30T01:00:16+00:00",
+  "finishedAt": "2026-11-30T01:02:16+00:00",
+  "wallSeconds": 120.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2916994,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 11274289152,
+    "timeoutSeconds": 900.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 7516192768,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 4670279680,
+    "wallSeconds": 107.1,
+    "cpuSeconds": 245.1,
+    "memoryOfEstimate": 0.62,
+    "durationOfEstimate": 0.45
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Run original Gradle 7 OTLP tests",
+      "run": "set -eu\nexport ITL_READINESS_SCRATCH=\"$(mktemp -d)\"\nexport ITL_READINESS_GRADLE_INIT=\"$ITL_READINESS_SCRATCH/shared.init.gradle\"\npython3 -c 'import os, pathlib, sys; sys.path.insert(0, '\"'\"'jobs'\"'\"'); import readiness; pathlib.Path(os.environ['\"'\"'ITL_READINESS_GRADLE_INIT'\"'\"']).write_text(readiness.GRADLE_INIT)'\nexport ITL_READINESS_OUT=\"$PWD/verification/gates/project-pr-workflow/gradle7\"\nmkdir -p \"$ITL_READINESS_OUT\"\nCASE_BUILDSRC_CHECKS_OFF=1 CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=5d49889bfde45ec0cf1d73b96ae61096add9dae7 CASE_PARENT=d4980ea9931c6f48641dd0316d1b1737a50a4a7a bash verification/setups/spring-boot-t01-t10/case_task.sh T08 fix \"$ITL_READINESS_OUT\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 900.0,
+      "cancelled": false,
+      "wallSeconds": 107.066,
+      "cpuSeconds": 245.108,
+      "cpuThrottledSeconds": 15.204,
+      "peakMemoryBytes": 4670279680,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-original-gradle-7-otlp-tes.log",
+        "lines": 101,
+        "bytes": 6415,
+        "sha256": "e8344cf2035d72788a6bedf9fa270bab3e884795fcbc046bdf6afff5cffef572",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :spring-boot-project:spring-boot:processResources",
+        "> Task :spring-boot-project:spring-boot:extractLegalResources",
+        "> Task :spring-boot-project:spring-boot:compileKotlin",
+        "",
+        "> Task :spring-boot-project:spring-boot:compileJava",
+        "Note: Processing Log4j annotations",
+        "Note: Annotations processed",
+        "Note: Processing Log4j annotations",
+        "Note: No elements to process",
+        "",
+        "> Task :spring-boot-project:spring-boot:classes",
+        "> Task :spring-boot-project:spring-boot-autoconfigure:compileKotlin NO-SOURCE",
+        "> Task :spring-boot-project:spring-boot:jar",
+        "> Task :spring-boot-project:spring-boot-test:compileKotlin",
+        "> Task :spring-boot-project:spring-boot-actuator:compileJava",
+        "> Task :spring-boot-project:spring-boot-actuator:classes",
+        "> Task :spring-boot-project:spring-boot-actuator:jar",
+        "> Task :spring-boot-project:spring-boot-test:compileJava",
+        "> Task :spring-boot-project:spring-boot-test:classes",
+        "> Task :spring-boot-project:spring-boot-test:jar",
+        "> Task :spring-boot-project:spring-boot-autoconfigure:compileJava",
+        "> Task :spring-boot-project:spring-boot-autoconfigure:classes",
+        "> Task :spring-boot-project:spring-boot-autoconfigure:jar",
+        "> Task :spring-boot-project:spring-boot-actuator-autoconfigure:compileJava",
+        "> Task :spring-boot-project:spring-boot-actuator-autoconfigure:classes",
+        "> Task :spring-boot-project:spring-boot-actuator-autoconfigure:jar",
+        "> Task :spring-boot-project:spring-boot-actuator-autoconfigure:compileTestJava",
+        "> Task :spring-boot-project:spring-boot-actuator-autoconfigure:testClasses",
+        "> Task :spring-boot-project:spring-boot-actuator-autoconfigure:test",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 8.0.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "See https://docs.gradle.org/7.6.1/userguide/command_line_interface.html#sec:command_line_warnings",
+        "",
+        "BUILD SUCCESSFUL in 1m 44s",
+        "45 actionable tasks: 45 executed",
+        "gradle-exit=0",
+        "{\"case\": \"T08\", \"classes\": [{\"class\": \"org.springframework.boot.actuate.autoconfigure.metrics.export.otlp.OtlpPropertiesConfigAdapterTests\", \"errors\": 0, \"failures\": 0, \"skipped\": 0, \"suites\": 1, \"tests\": 5}, {\"class\": \"org.springframework.boot.actuate.autoconfigure.metrics.export.otlp.OtlpPropertie"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 2,
+          "suites": [
+            "org.springframework.boot.actuate.autoconfigure.metrics.export.otlp.OtlpPropertiesConfigAdapterTests",
+            "org.springframework.boot.actuate.autoconfigure.metrics.export.otlp.OtlpPropertiesTests"
+          ],
+          "executed": 6,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 6
+          },
+          "unmet": []
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/gates/project-pr-workflow/gradle7/tests-fix.json",
+      "change": "added",
+      "bytes": 485,
+      "sha256": "34dd7574ee1e6b290349e50a8d317318c82ff130dc46a618b5eba5520160398a",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-11-30T01:02:48+00:00",
+    "applied": [
+      "verification/gates/project-pr-workflow/gradle7/tests-fix.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "355d0e52656547687f3e877ade79d95c6436eb005577afa3804abe655a0228c1"
+  },
+  "attempt": {
+    "id": "20261130-005622-project-proof-gradle-t08-915e2f71.001.bb1586",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261130-005622-project-proof-gradle-t08-915e2f71/001-bb1586",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "3060f30da9333bbe4ff48c9b91538914115b68689da29deb298377eb7de6b7f2",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261130-005622-project-proof-gradle-t08-915e2f71/001-bb1586/readiness/3060f30da9333bbe",
+      "env": "T_BASE",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261130-005622-project-proof-gradle-t08-915e2f71/001-bb1586/readiness/3060f30da9333bbe/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261130-005622-project-proof-gradle-t08-915e2f71/001-bb1586/readiness/3060f30da9333bbe/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261130-005622-project-proof-gradle-t08-915e2f71/001-bb1586/readiness/3060f30da9333bbe/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "4b66a1e76cd127b2dedb60d1f824332961b59083e12057c963d1b0edfa5b77c8",
+      "receiptAt": "2026-11-29T21:30:37+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+          "verified": true,
+          "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7",
+          "files": 407,
+          "bytes": 205694412
+        },
+        {
+          "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+          "verified": true,
+          "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
+          "files": 488,
+          "bytes": 325799546
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261129-211414-resolve-3060f30da933-t08-spring-boot-349",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 11.8,
+  "declared": [
+    {
+      "path": "verification/gates/project-pr-workflow/gradle7/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261130-005622-project-proof-gradle-t08-915e2f71.001.bb1586"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 234.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 120.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 11.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 107.1,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 245.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 107.1
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261130T010216Z-08931324f21ee4a7",
+      "outputs": "20261130T010216Z-1169851638d8c3ac",
+      "diff": "20261130T010216Z-13894726bb18e6a3"
+    }
+  }
+}
