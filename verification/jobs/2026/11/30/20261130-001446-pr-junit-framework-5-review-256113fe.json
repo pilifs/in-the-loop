@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261130-001446-pr-junit-framework-5-review-256113fe",
+  "title": "Review https://github.com/junit-team/junit-framework/pull/5839 on the pinned landed change",
+  "description": "A suite containing only two successful dynamic leaves should itself succeed. An empty dynamic container must still fail the no-tests check.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-junit-framework-5839-1c0bc5216158",
+  "batch": {
+    "id": "pr-junit-framework-5839-1c0bc5216158-proof",
+    "row": "review",
+    "work": "256113fe7410e1005f6c7b50f6cf87f4573e5b15653a8c91d8fbdd7feb9455a7"
+  },
+  "submitted": {
+    "at": "2026-11-30T00:14:46Z"
+  },
+  "needs": [
+    {
+      "readiness": "bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/junit-team/junit-framework/5839/f8686f1e6482e41bd40548fd08c5340f414b968f-7e7183fe2989400b98c8ef06981ab0ae3e62d6d8 0247e9c0633cdcbf4753f6425cb4bc7fb425653b74333f951ee5aa8a13cd7e8d",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/junit-team/junit-framework/5839/f8686f1e6482e41bd40548fd08c5340f414b968f-7e7183fe2989400b98c8ef06981ab0ae3e62d6d8/runs"
+  ],
+  "supersedes": "20261130-001446-pr-junit-framework-5-review-2f7f4665"
+}

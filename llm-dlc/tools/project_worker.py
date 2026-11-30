@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import zipfile
 
 from project_evidence import ROOT, digest, load, work_key, write
 from project_pr import Problem, folder
@@ -32,9 +33,15 @@ def original_jars(handoff, task):
     return sides
 
 
-def rebuilt(handoff, task, work):
+def rebuilt(handoff, task, work, fresh=False):
     if not os.environ.get("ITL_READINESS_VIEW"):
-        raise Problem(f"run the build on its prepared inputs with --needs-readiness {task['operation']}")
+        from readiness import check_reads
+        operation = load(ROOT / task["operation"])
+        if operation.get("door") or operation.get("repositories") or operation.get("pinned"):
+            raise Problem(f"run the build on its prepared inputs with --needs-readiness {task['operation']}")
+        # A source-only task can rebuild the hash-locked jars in the verification job that owns the checker.
+        # The source commits and JDK tree are checked again and every resulting JAR must match the setup receipt.
+        check_reads(operation)
     request = load(ROOT / handoff["setup"]["request"])
     case = next(c for c in request["cases"] if c["case"] == handoff["setup"]["case"])
     build = next(t for t in case["tasks"] if t["name"] == task["task"])
@@ -43,12 +50,29 @@ def rebuilt(handoff, task, work):
     env = {**os.environ, "CASE_JARS_TO": str(kept), "ITL_READINESS_OUT": str(out)}
     for step in build["steps"]:
         subprocess.run(["bash", "-eu", "-o", "pipefail", "-c", step["run"]], env=env, cwd=ROOT, check=True)
-    for side, entries in original_jars(handoff, task).items():
+    jars = original_jars(handoff, task)
+    changes = []
+    for side, entries in jars.items():
+        manifest = load(out / f"artifacts-{side}.json") if fresh else None
+        if manifest and (manifest["revision"] != handoff["revisions"][side] or manifest["case"] != case["case"]):
+            raise Problem("fresh build manifest identifies the wrong source")
         for row in entries:
             path = kept / side / row["name"]
-            if not path.is_file() or digest(path.read_bytes()) != row["sha256"]:
+            actual = digest(path.read_bytes())
+            if actual == row["sha256"]:
+                continue
+            if not fresh:
                 raise Problem(f"the rebuilt {side} {row['name']} differs from setup; compare the two builds")
-    return kept
+            new = next((j for j in manifest["jars"] if j["name"] == row["name"]), None)
+            if not new or new["sha256"] != actual or new["changedClasses"] != row["changedClasses"]:
+                raise Problem(f"{side} {row['name']} differs from its fresh build receipt or the pinned changed classes")
+            with zipfile.ZipFile(path) as jar:
+                if any(digest(jar.read(n)) != sha for n, sha in new["changedClasses"].items()):
+                    raise Problem(f"{side} {row['name']} did not contain the attested changed classes")
+            changes.append({"side": side, "jar": row["name"], "setupSha256": row["sha256"], "executedSha256": actual,
+                            "changedClasses": new["changedClasses"]})
+            row["sha256"] = actual
+    return kept, jars, changes
 
 
 def run_targets(plan, handoff, task, asset, out, work, result):
@@ -56,7 +80,7 @@ def run_targets(plan, handoff, task, asset, out, work, result):
     jars = original_jars(handoff, task)
     cache = runtime_maven.Cache()
     if not all(cache.path(a["sha256"]).is_file() for entries in jars.values() for a in entries):
-        kept = rebuilt(handoff, task, work)
+        kept, _, _ = rebuilt(handoff, task, work)
         os.environ["TARGETS_CACHE"] = str(work / "cache")
         runtime_maven.CACHE = work / "cache"
         for side, entries in jars.items():
@@ -93,8 +117,10 @@ def run_targets(plan, handoff, task, asset, out, work, result):
 
 def run_public(plan, handoff, task, asset, out, work, result):
     from targets import runtime_jdk
-    jars = original_jars(handoff, task)
-    kept = rebuilt(handoff, task, work)
+    kept, jars, changes = rebuilt(handoff, task, work, plan["route"].get("attestFreshBuild", False))
+    if changes:
+        write(out / "fresh-builds.json", changes)
+        result["freshBuilds"] = "fresh-builds.json"
     case = work / "public"
     shutil.copytree(asset / "caller", case / "caller")
     comparison = load(asset / "comparison.json")
@@ -144,12 +170,52 @@ def run_public(plan, handoff, task, asset, out, work, result):
                 bound[name][side].append({"file": item, "sha256": expected})
     write(case / "runtime.json", runtime)
     os.environ.update(PUBLIC_COMPARISON_CACHE=str(cache), PUBLIC_COMPARISON_JDK=str(jdk))
+    if plan["route"].get("discovery"):
+        from targets import project_packet, public_observation
+        request = load(ROOT / handoff["setup"]["request"])
+        subject = next(c for c in request["cases"] if c["case"] == handoff["setup"]["case"])
+        mirror = Path(next(s["mirror"] for s in request["sources"] if s["name"] == subject["source"])).expanduser()
+        pair = {"url": plan["url"], "title": plan["summary"], "before": plan["revisions"]["parent"],
+                "after": plan["revisions"]["fix"]}
+        order = {key: [(cache / a["file"], a["sha256"]) for a in bound["pins"][side]]
+                 for key, side in (("old", "parent"), ("new", "fix"))}
+        packet, inventory = project_packet.assemble(work / "packet", pair, jdk, mirror, order)
+        write(out / "packet.json", packet)
+        write(out / "inventory.json", inventory)
+        discovered = public_observation.watch(plan["url"], work / "packet", work / "discovery")
+        write(out / "discovery.json", discovered)
+        result["inventory"] = "inventory.json"
     measured = public_comparison.replay(case, record=True, authored=True)
     write(out / "runtime.json", runtime)
     write(out / "observations.json", measured)
     result.update(classpath=bound, observations="observations.json", jdk=runtime_jdk.release(jdk)["JAVA_VERSION"])
     result["rows"] = [{"claim": row["id"], "kind": "finite", "side": row["side"], "outcome": row["outcome"]}
                       for deployment in measured["deployments"].values() for row in deployment["observations"]]
+    if spec := plan["route"].get("formalAttempt"):
+        classes = work / "checker-caller"
+        classes.mkdir()
+        before = os.pathsep.join(str(cache / f["file"]) for f in bound["pins"]["parent"])
+        subprocess.run([jdk / "bin/javac", "-parameters", "-cp", before, "-d", classes,
+                        *sorted((asset / "caller").rglob("*.java"))], check=True)
+        for side, cp in bound["pins"].items():
+            invocation = [os.environ["JVMCONTRACT"], "prove", spec["entry"], "--classes", str(classes),
+                          "--classpath", os.pathsep.join(str(cache / a["file"]) for a in cp), "--engine", "native",
+                          "--gaps", "strict", "--assume", spec["assume"], "--assert", spec["assert"],
+                          "--timeout", "60", "--unwind", "32", "--max-array-length", "96", "--json"]
+            run = subprocess.run(invocation, env={**os.environ, "JAVA_HOME": str(jdk),
+                       "PATH": str(jdk / "bin") + os.pathsep + os.environ["PATH"]}, capture_output=True, timeout=100)
+            try:
+                verdicts = json.loads(run.stdout)
+            except ValueError:
+                verdicts = []
+            output = f"native-{side}.json"
+            write(out / output, {"argv": invocation, "exitCode": run.returncode, "verdicts": verdicts,
+                                 "stdout": run.stdout.decode(errors="replace"), "stderr": run.stderr.decode(errors="replace")})
+            first = verdicts[0] if isinstance(verdicts, list) and verdicts else {}
+            blocker = (first.get("problem") or first.get("reason") or run.stderr.decode(errors="replace").strip()
+                       or f"qualify the checker candidate {first.get('verdict', 'without a verdict')} independently")
+            result["rows"].append({"claim": spec["claim"], "side": side, "kind": "open",
+                                   "blocker": str(blocker)[:900], "receipt": f"runs/{result['job']}/{output}"})
 
 
 def main(directory):

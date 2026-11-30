@@ -64,7 +64,7 @@ def watch(url, packet, work, execute=False):
     packet = packet.resolve()
     if not (packet/"packet.json").is_file():
         return {"schema":"public-observation-review/v1","url":url,"stoppedAt":"original deployment",
-                "ownerDecision":"Which pinned parent and landing artifacts, in launch order and with which JDK, form the public deployment?",
+                "ownerDecision":None, "firstOpenDependency":"setup must produce the ordered original artifacts and pinned JDK",
                 "packet":str(packet)}
     metadata = json.loads((packet/"packet.json").read_bytes())
     if canonical_url(metadata["url"]) != url:
@@ -76,7 +76,7 @@ def watch(url, packet, work, execute=False):
             if decision:
                 result = {"schema": "public-observation-review/v1", "url": url,
                           "deployment": deployment.get("name", "original"), "side": side,
-                          "stoppedAt": "original loader binding", "ownerDecision": decision,
+                          "stoppedAt": "original loader binding", "ownerDecision": None, "firstOpenDependency": decision,
                           "loader": deployment[side].get("loader"), "packet": str(packet)}
                 change_evidence.write_json(work / "review.json", result)
                 return result

@@ -15,14 +15,12 @@
       "domain": "One short or long option, width 80, left padding 3 or 4, ASCII headings and version text.",
       "basis": "The Options header is seven characters. Three padding spaces put the version field at column 10. The old option prefix is five characters.",
       "expected": {
-        "parent": [
-          8,
-          8
-        ],
-        "fix": [
-          10,
-          10
-        ]
+        "parent": {
+          "return": "8,8"
+        },
+        "fix": {
+          "return": "10,10"
+        }
       }
     },
     {
@@ -32,14 +30,12 @@
       "domain": "One short or long option, width 80, left padding 3 or 4, ASCII headings and version text.",
       "basis": "Four spaces follow the seven-character header. The old prefix grows from five to six characters.",
       "expected": {
-        "parent": [
-          10,
-          10
-        ],
-        "fix": [
-          11,
-          11
-        ]
+        "parent": {
+          "return": "10,10"
+        },
+        "fix": {
+          "return": "11,11"
+        }
       }
     },
     {
@@ -49,14 +45,12 @@
       "domain": "One short or long option, width 80, left padding 3 or 4, ASCII headings and version text.",
       "basis": "The prefix occupies 14 characters including leading padding. It is already wider than the header.",
       "expected": {
-        "parent": [
-          17,
-          17
-        ],
-        "fix": [
-          17,
-          17
-        ]
+        "parent": {
+          "return": "17,17"
+        },
+        "fix": {
+          "return": "17,17"
+        }
       }
     },
     {
@@ -66,17 +60,36 @@
       "domain": "One short or long option, width 80, left padding 3 or 4, ASCII headings and version text.",
       "basis": "Version width may move Description, but it cancels from the horizontal position of Since.",
       "expected": {
-        "parent": [
-          8,
-          8
-        ],
-        "fix": [
-          10,
-          10
-        ]
+        "parent": {
+          "return": "8,8"
+        },
+        "fix": {
+          "return": "10,10"
+        }
       }
+    },
+    {
+      "id": "all-padding",
+      "role": "Formal obligation",
+      "statement": "For a single short option, the version starts beneath Since at the seven-character header width plus left padding.",
+      "domain": "One ASCII option and version, width 80, padding 3 through 8. The checker uses strict gaps, unwind 32 and maximum array length 96.",
+      "basis": "The public header has seven characters and the header and row reserve the same version column."
     }
   ],
   "questions": [],
-  "priorWork": "No profile, previous case or harness for Commons CLI #443 was found in this checkout."
+  "priorWork": "No profile, previous case or harness for Commons CLI #443 was found in this checkout.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/public",
+    "setupTask": "original-jars",
+    "provider": "org.apache.commons.cli.HelpFormatter",
+    "discovery": true,
+    "sourceOnly": true,
+    "formalAttempt": {
+      "claim": "all-padding",
+      "entry": "PublicCaller#aligned(int)",
+      "assume": "padding >= 3 && padding <= 8",
+      "assert": "result"
+    }
+  }
 }

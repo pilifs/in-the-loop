@@ -10,7 +10,8 @@
   "route": {
     "kind": "public-comparison",
     "asset": "examples/586-junit-dynamic-suite-leaves",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "attestFreshBuild": true
   },
   "claims": [
     {
@@ -56,6 +57,6 @@
       }
     }
   ],
-  "priorWork": "Reuses example 586\u2019s original public caller, independent predictions, runtime dependency order and provider checks. The prepared build supplies the bytes for this run.",
+  "priorWork": "Reuses example 586\u2019s original public caller, independent predictions, runtime dependency order and provider checks. The prepared build supplies the bytes for this run. The first rebuild differed in whole-JAR hashes. The retry records the full hashes of its own two fresh builds and checks changed classes against setup before the listener launches.",
   "questions": []
 }

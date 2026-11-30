@@ -1,0 +1,87 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/commons-cli/pull/443",
+  "revisions": {
+    "parent": "340b50c30ef3774403518e4210c17bbf61572635",
+    "fix": "b263d66d990f30200ed9e647f7f227d9db784330"
+  },
+  "entry": "org.apache.commons.cli.HelpFormatter#printHelp",
+  "questions": [
+    {
+      "id": "alignment",
+      "role": "Intent",
+      "args": [
+        "alignment"
+      ],
+      "history": "One short option with a version and left padding 3. Read the zero-based offsets of Since in the header and the version in the row.",
+      "prediction": "{'parent': {'return': '8,8'}, 'fix': {'return': '10,10'}}",
+      "basis": "The Options header is seven characters. Three padding spaces put the version field at column 10. The old option prefix is five characters.",
+      "refutation": "Either zero-based field offset differs from the registered value.",
+      "expected": {
+        "parent": {
+          "return": "8,8"
+        },
+        "fix": {
+          "return": "10,10"
+        }
+      }
+    },
+    {
+      "id": "padding",
+      "role": "Variation",
+      "args": [
+        "padding"
+      ],
+      "history": "Change only left padding from 3 to 4.",
+      "prediction": "{'parent': {'return': '10,10'}, 'fix': {'return': '11,11'}}",
+      "basis": "Four spaces follow the seven-character header. The old prefix grows from five to six characters.",
+      "refutation": "Either zero-based field offset differs from the registered value.",
+      "expected": {
+        "parent": {
+          "return": "10,10"
+        },
+        "fix": {
+          "return": "11,11"
+        }
+      }
+    },
+    {
+      "id": "wide",
+      "role": "Control",
+      "args": [
+        "wide"
+      ],
+      "history": "Use the option -n,--number and left padding 3.",
+      "prediction": "{'parent': {'return': '17,17'}, 'fix': {'return': '17,17'}}",
+      "basis": "The prefix occupies 14 characters including leading padding. It is already wider than the header.",
+      "refutation": "Either zero-based field offset differs from the registered value.",
+      "expected": {
+        "parent": {
+          "return": "17,17"
+        },
+        "fix": {
+          "return": "17,17"
+        }
+      }
+    },
+    {
+      "id": "version",
+      "role": "Challenge",
+      "args": [
+        "version"
+      ],
+      "history": "Replace the short version with a longer one, holding the short option and left padding 3 fixed.",
+      "prediction": "{'parent': {'return': '8,8'}, 'fix': {'return': '10,10'}}",
+      "basis": "Version width may move Description, but it cancels from the horizontal position of Since.",
+      "refutation": "Either zero-based field offset differs from the registered value.",
+      "expected": {
+        "parent": {
+          "return": "8,8"
+        },
+        "fix": {
+          "return": "10,10"
+        }
+      }
+    }
+  ]
+}

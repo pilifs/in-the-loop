@@ -156,14 +156,16 @@ def job_manifest(root, pair):
     ready = load(root / directory / "handoff.json")
     task = next(row for row in ready["tasks"] if row["task"] == plan["route"]["setupTask"])
     formal = plan["route"]["kind"] == "numbered-target"
+    checker = formal or bool(plan["route"].get("formalAttempt"))
     # A numbered target can restore its captured, digest-verified build products. A public caller builds on its
     # own closed setup view. A target whose products are absent can request the same view on its next attempt.
-    needs = [] if formal and not plan["route"].get("rebuild") else [{"readiness": task["receiptKey"]}]
+    needs = ([{"job": task["job"]}] if plan["route"].get("sourceOnly") else
+             [] if formal and not plan["route"].get("rebuild") else [{"readiness": task["receiptKey"]}])
     command = f"python3 llm-dlc/tools/project_worker.py {directory} {work_key(root, root / directory)}"
     spec = {"title": f"Review {pair['url']} on the pinned {pair['kind']} change", "description": plan["summary"],
-            "purpose": "verify" if formal else "test", "workload": "verification" if formal else "generic",
+            "purpose": "verify" if checker else "test", "workload": "verification" if checker else "generic",
             "case": pair["entry"], "labels": {"capability": ["jvmcontract:prove", "target:replay"] if formal else ["public:jvm"]},
-            "requires": ["java", "javac", "jvmcontract"] if formal else ["java", "javac"], "needs": needs,
+            "requires": ["java", "javac", "jvmcontract"] if checker else ["java", "javac"], "needs": needs,
             "environment": {"network": "none"}, "resources": {"cpus": 3, "memory": "6G", "duration": "10m"},
             "steps": [{"name": "Check registered project claims", "run": command, "phase": "proof" if formal else "other"}],
             "outputs": [str(directory / "runs")],
