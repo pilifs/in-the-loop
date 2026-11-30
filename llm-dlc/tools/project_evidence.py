@@ -23,11 +23,97 @@ def load(path):
     return json.loads(Path(path).read_bytes())
 
 
+def within(directory, name):
+    path = directory / name
+    if not job_setup.inside(str(name)) or not path.resolve().is_relative_to(directory.resolve()):
+        raise project_pr.Problem(f"evidence path leaves its registered directory: {name}")
+    return path
+
+
 def write(path, document):
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
     tmp.write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n")
     os.replace(tmp, path)
+
+
+def registered_plan(directory, pair):
+    plan = load(directory / "plan.json")
+    if (plan.get("schema") != "project-review-plan/v1" or plan.get("url") != pair["url"] or
+            plan.get("revisions") != {"parent": pair["before"], "fix": pair["after"]}):
+        raise project_pr.Problem("the registered plan does not identify the submitted PR and exact comparison")
+    rows = plan.get("claims")
+    if (not isinstance(rows, list) or not rows or
+            any(not isinstance(r, dict) or not all(isinstance(r.get(k), str) and r[k].strip()
+                for k in ("id", "statement", "role", "basis", "domain")) for r in rows) or
+            len({r["id"] for r in rows}) != len(rows)):
+        raise project_pr.Problem("register each material claim once with a statement, role, domain and independent basis")
+    return plan
+
+
+def original_jars(handoff, task):
+    sides = {}
+    for output in task["outputs"]:
+        doc = output["contents"]
+        for side, entry in doc.get("sides", {}).items():
+            if entry["revision"] != handoff["revisions"].get(side):
+                raise project_pr.Problem("artifact inventory belongs to another revision")
+            sides[side] = entry["classpath"]
+        if "jars" in doc:
+            side = doc["step"]
+            if doc["revision"] != handoff["revisions"].get(side):
+                raise project_pr.Problem("setup artifact manifest belongs to another revision")
+            sides[side] = doc["jars"]
+    if set(sides) != {"parent", "fix"} or not all(sides.values()):
+        raise project_pr.Problem("request a setup task that records both original artifact inventories")
+    return sides
+
+
+def ordered_inputs(root, pair, plan, handoff):
+    """The project agent's launch order, with setup's actual artifact identities in that order."""
+    route = plan["route"]
+    task = next((t for t in handoff["tasks"] if t["task"] == route.get("setupTask")), None)
+    if not task:
+        raise project_pr.Problem("recover the setup task for the original launch order")
+    jars = original_jars(handoff, task)
+    asset = within(root, route["asset"])
+    launches = {}
+    if route["kind"] == "numbered-target":
+        target = load(asset / "target.json")
+        captures = target["preparation"].get("capturedBuilds", {})
+        sides = {}
+        for side, revision in handoff["revisions"].items():
+            if side not in captures:
+                raise project_pr.Problem(f"recover the numbered target's ordered {side} original deployment")
+            capture = load(within(asset, captures[side]))
+            if capture["recipe"]["commit"] != revision:
+                raise project_pr.Problem("the target's build record names another revision")
+            rows = capture["artifacts"]
+            originals = {r["sha256"] for r in rows if r["role"] == "original"}
+            if not originals or not originals <= {r["sha256"] for r in jars[side]}:
+                raise project_pr.Problem(f"the {side} original classes were prepared from another archive")
+            sides[side] = [{"file": r["path"], "role": r["role"], "sha256": r["sha256"]} for r in rows]
+        launches["pins"] = sides
+    elif (asset / "runtime.json").is_file():
+        runtime = load(asset / "runtime.json")
+        for name, deploy in runtime["deployments"].items():
+            launches[name] = {}
+            for side, order in deploy["classpath"].items():
+                built = {r["name"]: r["sha256"] for r in jars[side]}
+                if len(built) != len(jars[side]):
+                    raise project_pr.Problem(f"capture the full module paths for duplicate {side} artifact names")
+                launches[name][side] = [
+                    {"file": path, "role": "original" if Path(path).name in built else "dependency",
+                     "sha256": built.get(Path(path).name) or runtime["sha256"][path]} for path in order]
+    else:
+        recorded = next((o["contents"]["sides"] for o in task["outputs"] if "sides" in o["contents"]), {})
+        if set(recorded) != {"parent", "fix"}:
+            raise project_pr.Problem("capture the ordered runtime classpath in the build task or the case's runtime.json")
+        launches["pins"] = {s: [{"file": a["name"], "sha256": a["sha256"]} for a in row["classpath"]]
+                            for s, row in recorded.items()}
+    return {"schema": "project-original-deployment/v1", "url": pair["url"], "revisions": handoff["revisions"],
+            "inputLockSha256": handoff["lockSha256"], "jdk": handoff["jdk"],
+            "readiness": task["receiptKey"], "setupJob": task["job"], "orderedClasspaths": launches}
 
 
 def added_file(diff, name):
@@ -101,7 +187,9 @@ def handoff(root, pair, view):
     record = load(root / folder / "setup-record.json")
     if lock["state"] != "pinned":
         raise project_pr.Problem("setup must resolve its blocked input lock")
-    case = next(c for c in request["cases"] if c["case"] == source["case"])
+    case = next((c for c in request["cases"] if c["case"] == source["case"]), None)
+    if not case:
+        raise project_pr.Problem(f"the setup request is missing its registered case {source['case']}")
     revisions = {"parent": pair["before"], "fix": pair["after"]}
     locked = {c["as"]: entry["commit"] for entry in lock["entries"] if entry["kind"] == "revision"
               and entry["source"] == case["source"] for c in entry["cases"] if c["case"] == case["case"]}
@@ -147,20 +235,25 @@ def work_key(root, directory):
     inputs += [asset / name for name in ("comparison.json", "runtime.json", "target.json", "example.json") if (asset / name).exists()]
     for name in ("caller", "claims", "controls", "driver", "adapter"):
         inputs += sorted(p for p in (asset / name).rglob("*") if p.is_file() and "__pycache__" not in p.parts)
-    return digest(json.dumps([(str(p.relative_to(root)), digest(p.read_bytes())) for p in inputs]).encode())
+    return digest(json.dumps([(str(p.relative_to(root)), digest(within(root, p.relative_to(root)).read_bytes()))
+                              for p in inputs]).encode())
 
 
 def job_manifest(root, pair):
     directory = project_pr.folder(pair)
-    plan = load(root / directory / "plan.json")
+    plan = registered_plan(root / directory, pair)
     ready = load(root / directory / "handoff.json")
-    task = next(row for row in ready["tasks"] if row["task"] == plan["route"]["setupTask"])
+    if plan.get("route", {}).get("kind") not in ("public-comparison", "numbered-target"):
+        raise project_pr.Problem("select a numbered target or an original public comparison for the registered claim")
+    task = next((row for row in ready["tasks"] if row["task"] == plan["route"].get("setupTask")), None)
+    if not task:
+        raise project_pr.Problem("request the missing setup task with jobs/setup.py add and refresh the project handoff")
     formal = plan["route"]["kind"] == "numbered-target"
     checker = formal or bool(plan["route"].get("formalAttempt"))
-    # A numbered target can restore its captured, digest-verified build products. A public caller builds on its
-    # own closed setup view. A target whose products are absent can request the same view on its next attempt.
+    # The source-only route rechecks the locked reads and both output digests inside the checker job.
+    # Every other fresh checkout can rebuild from its dependency bundle in an empty job home.
     needs = ([{"job": task["job"]}] if plan["route"].get("sourceOnly") else
-             [] if formal and not plan["route"].get("rebuild") else [{"readiness": task["receiptKey"]}])
+             [{"readiness": task["receiptKey"]}])
     command = f"python3 llm-dlc/tools/project_worker.py {directory} {work_key(root, root / directory)}"
     spec = {"title": f"Review {pair['url']} on the pinned {pair['kind']} change", "description": plan["summary"],
             "purpose": "verify" if checker else "test", "workload": "verification" if checker else "generic",

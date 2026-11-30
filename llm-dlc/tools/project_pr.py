@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 from urllib.error import HTTPError, URLError
@@ -16,6 +17,17 @@ SHA = re.compile(r"[0-9a-f]{40}")
 
 class Problem(ValueError):
     """A public fact that could not be established."""
+
+
+def atomic_text(path, content):
+    temporary = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    temporary.write_text(content)
+    os.replace(temporary, path)
+
+
+def public_reason(reason):
+    """Runner diagnostics may include ephemeral signed query strings on repository redirects."""
+    return re.sub(r"(https?://[^?\s]+)\?\S+", r"\1", reason)[:900]
 
 
 def identity(url):
@@ -105,20 +117,31 @@ def comparison(url, get=github):
 
             def covers(start):
                 result = get(f"{repository}/compare/{start}...{after}")
-                return (result.get("merge_base_commit", {}).get("sha") == start
-                        and file_changes(result.get("files", [])) == expected)
+                candidates = result.get("files", [])
+                names = {(f["filename"], f["status"], f.get("previous_filename", "")) for f in candidates}
+                return (result.get("merge_base_commit", {}).get("sha") == start and names == expected.keys()
+                        and file_changes(candidates) == expected)
 
-            if covers(before):
+            direct = covers(before)
+            start = before
+            for _ in range(count - 1):
+                previous = get(f"{repository}/commits/{start}")
+                if previous.get("sha") != start:
+                    raise Problem("missing first-parent history to identify the landed range")
+                if len(previous["parents"]) != 1:
+                    start = None
+                    break
+                start = sha(previous["parents"][0].get("sha"), "parent before rebased PR")
+            series = start is not None and covers(start)
+            if direct and series and head != after:
+                raise Problem("the parent before the landed PR is ambiguous: both squash and rebase ranges match")
+            if direct and not series:
                 method = "single-parent landing matches complete PR patch"
-            else:
-                for _ in range(count - 1):
-                    previous = get(f"{repository}/commits/{before}")
-                    if previous.get("sha") != before or len(previous["parents"]) != 1:
-                        raise Problem("missing unambiguous parent before the rebased PR series")
-                    before = sha(previous["parents"][0].get("sha"), "parent before rebased PR")
-                if not covers(before):
-                    raise Problem("the candidate rebased range does not match the complete submitted PR patch")
+            elif series:
+                before = start
                 method = f"complete PR patch matches {count} first-parent commits"
+            else:
+                raise Problem("the candidate rebased range does not match the complete submitted PR patch")
         else:
             raise Problem("missing evidence tying the full landed range to the submitted head")
         kind = "landed"
@@ -138,7 +161,11 @@ def comparison(url, get=github):
 def folder(record):
     base = PROJECTS.joinpath(*identity(record["url"]))
     if "before" in record:
-        return base / (sha(record["before"], "before") + "-" + sha(record["after"], "after"))
+        variant = record.get("variant", "")
+        if variant and (variant != record["kind"] or variant not in ("proposed", "landed")):
+            raise Problem("unrecognized project comparison variant")
+        name = sha(record["before"], "before") + "-" + sha(record["after"], "after")
+        return base / (name + ("-" + variant if variant else ""))
     return base / "unresolved"
 
 
@@ -175,9 +202,14 @@ def setup_request(root, record):
                    for case in existing.get("cases", [])):
             raise Problem(f"the existing setup at {path.relative_to(root)} belongs to a different comparison")
     else:
-        path.write_text(json.dumps(request, indent=2) + "\n")
+        atomic_text(path, json.dumps(request, indent=2) + "\n")
     return {"request": str(path.relative_to(root)), "case": f"pr-{number}", "created": True,
             "record": str(path.with_name("setup-record.json").relative_to(root))}
+
+
+def project_hints(root, url):
+    owner, repo, _ = identity(url)
+    return [str(p.relative_to(root)) for p in sorted((root / PROJECTS / owner / repo).glob("*/*/hints.md"))]
 
 
 def history(root, url):
@@ -197,7 +229,7 @@ def lookup(root, url, revision=None):
         if not re.fullmatch(r"[0-9a-f]{7,40}", revision):
             raise Problem("give at least seven hexadecimal digits of the submitted or landed revision")
         records = [r for r in records if any(r.get(k, "").startswith(revision) for k in ("after", "submittedHead"))]
-        if len(records) > 1:
+        if len({(r["before"], r["after"]) for r in records}) > 1:
             raise Problem("the revision selects multiple comparisons; open the exact report path from status")
     if not records:
         raise Problem(f"no recorded comparison for {canonical(url)}" + (f" at {revision}" if revision else ""))

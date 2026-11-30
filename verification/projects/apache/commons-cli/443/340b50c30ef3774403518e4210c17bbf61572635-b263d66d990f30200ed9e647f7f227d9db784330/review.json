@@ -1,0 +1,406 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/commons-cli/pull/443",
+  "kind": "proposed",
+  "summary": "Printing help for short options should leave a full padding gap after the Options header and align the version beneath Since.",
+  "revisions": {
+    "parent": "340b50c30ef3774403518e4210c17bbf61572635",
+    "fix": "b263d66d990f30200ed9e647f7f227d9db784330"
+  },
+  "compare": "https://github.com/apache/commons-cli/compare/340b50c30ef3774403518e4210c17bbf61572635...b263d66d990f30200ed9e647f7f227d9db784330",
+  "submittedHead": "b263d66d990f30200ed9e647f7f227d9db784330",
+  "targetTip": "340b50c30ef3774403518e4210c17bbf61572635",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "alignment",
+      "role": "Intent",
+      "statement": "One short option with a version and left padding 3. Read the zero-based offsets of Since in the header and the version in the row.",
+      "domain": "One short or long option, width 80, left padding 3 or 4, ASCII headings and version text.",
+      "basis": "The Options header is seven characters. Three padding spaces put the version field at column 10. The old option prefix is five characters.",
+      "expected": {
+        "parent": {
+          "return": "8,8"
+        },
+        "fix": {
+          "return": "10,10"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "alignment",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "8,8"
+          },
+          "receipt": "runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/observations.json"
+        },
+        "fix": {
+          "claim": "alignment",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "10,10"
+          },
+          "receipt": "runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/observations.json"
+        }
+      }
+    },
+    {
+      "id": "padding",
+      "role": "Variation",
+      "statement": "Change only left padding from 3 to 4.",
+      "domain": "One short or long option, width 80, left padding 3 or 4, ASCII headings and version text.",
+      "basis": "Four spaces follow the seven-character header. The old prefix grows from five to six characters.",
+      "expected": {
+        "parent": {
+          "return": "10,10"
+        },
+        "fix": {
+          "return": "11,11"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "padding",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "10,10"
+          },
+          "receipt": "runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/observations.json"
+        },
+        "fix": {
+          "claim": "padding",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "11,11"
+          },
+          "receipt": "runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/observations.json"
+        }
+      }
+    },
+    {
+      "id": "wide",
+      "role": "Control",
+      "statement": "Use the option -n,--number and left padding 3.",
+      "domain": "One short or long option, width 80, left padding 3 or 4, ASCII headings and version text.",
+      "basis": "The prefix occupies 14 characters including leading padding. It is already wider than the header.",
+      "expected": {
+        "parent": {
+          "return": "17,17"
+        },
+        "fix": {
+          "return": "17,17"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "wide",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "17,17"
+          },
+          "receipt": "runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/observations.json"
+        },
+        "fix": {
+          "claim": "wide",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "17,17"
+          },
+          "receipt": "runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/observations.json"
+        }
+      }
+    },
+    {
+      "id": "version",
+      "role": "Challenge",
+      "statement": "Replace the short version with a longer one, holding the short option and left padding 3 fixed.",
+      "domain": "One short or long option, width 80, left padding 3 or 4, ASCII headings and version text.",
+      "basis": "Version width may move Description, but it cancels from the horizontal position of Since.",
+      "expected": {
+        "parent": {
+          "return": "8,8"
+        },
+        "fix": {
+          "return": "10,10"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "version",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "8,8"
+          },
+          "receipt": "runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/observations.json"
+        },
+        "fix": {
+          "claim": "version",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "10,10"
+          },
+          "receipt": "runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/observations.json"
+        }
+      }
+    },
+    {
+      "id": "all-padding",
+      "role": "Formal obligation",
+      "statement": "For a single short option, the version starts beneath Since at the seven-character header width plus left padding.",
+      "domain": "One ASCII option and version, width 80, padding 3 through 8. The checker uses strict gaps, unwind 32 and maximum array length 96.",
+      "basis": "The public header has seven characters and the header and row reserve the same version column.",
+      "sides": {
+        "parent": {
+          "claim": "all-padding",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "receipt": "runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/native-parent.json",
+          "conclusion": "refuted by original JVM",
+          "witnesses": [
+            [
+              "3"
+            ],
+            [
+              "4"
+            ],
+            [
+              "6"
+            ],
+            [
+              "7"
+            ],
+            [
+              "8"
+            ]
+          ],
+          "observations": [
+            {
+              "args": [
+                "3"
+              ],
+              "value": false
+            },
+            {
+              "args": [
+                "4"
+              ],
+              "value": false
+            },
+            {
+              "args": [
+                "5"
+              ],
+              "value": true
+            },
+            {
+              "args": [
+                "6"
+              ],
+              "value": false
+            },
+            {
+              "args": [
+                "7"
+              ],
+              "value": false
+            },
+            {
+              "args": [
+                "8"
+              ],
+              "value": false
+            }
+          ],
+          "formalConclusion": "open",
+          "checkerBlocker": "outside the fragment: reads static field java.lang.System.out"
+        },
+        "fix": {
+          "claim": "all-padding",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "receipt": "runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/native-fix.json",
+          "conclusion": "refuted by original JVM",
+          "witnesses": [
+            [
+              "6"
+            ],
+            [
+              "7"
+            ],
+            [
+              "8"
+            ]
+          ],
+          "observations": [
+            {
+              "args": [
+                "3"
+              ],
+              "value": true
+            },
+            {
+              "args": [
+                "4"
+              ],
+              "value": true
+            },
+            {
+              "args": [
+                "5"
+              ],
+              "value": true
+            },
+            {
+              "args": [
+                "6"
+              ],
+              "value": false
+            },
+            {
+              "args": [
+                "7"
+              ],
+              "value": false
+            },
+            {
+              "args": [
+                "8"
+              ],
+              "value": false
+            }
+          ],
+          "formalConclusion": "open",
+          "checkerBlocker": "outside the fragment: reads static field java.lang.System.out"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261130-001320-pr-commons-cli-443-4-review-da6f2e38",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "a7ffb3c2c797067ba2104ea5b9e84c1fd475a01e",
+      "finishedAt": "2026-11-30T00:42:18+00:00",
+      "receiptSha256": "bf8e59275905b43436d9536dcfea9ce4e4b5cd9b182bbc2fc723d38a3328fb3b",
+      "specification": "../../../../../jobs/2026/11/30/20261130-001320-pr-commons-cli-443-4-review-da6f2e38.json",
+      "previousRegistration": "recorded against the preceding version of the plan or setup",
+      "evidence": "runs/20261130-001320-pr-commons-cli-443-4-review-da6f2e38/execution.json"
+    },
+    {
+      "job": "20261130-001320-pr-commons-cli-443-4-review-fa3238f9",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "56e33b0012b1586f0d3e767652e887fe1c74ce24",
+      "finishedAt": "2026-11-30T00:47:34+00:00",
+      "receiptSha256": "fcfb2fd007967ac00e6b43325d4e8019f9307af11ce6a0ef204d9a2bbd032180",
+      "specification": "../../../../../jobs/2026/11/30/20261130-001320-pr-commons-cli-443-4-review-fa3238f9.json",
+      "evidence": "runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "setup": {
+    "lock": "verification/setups/pr-commons-cli-443-4dde07de0306/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "original-jars",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/ac3ecfb517294e59396f279a488cc0119c525fef4d975c311615b68f332edc6d.json",
+        "job": "20261130-001320-pr-commons-cli-443-4-pr-443-original-jars-652b3c34",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "wide"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [
+      "all-padding"
+    ],
+    "changedMethodDenominator": null,
+    "inventory": {
+      "changedMethods": [
+        "org.apache.commons.cli.HelpFormatter#appendOptions(Ljava/lang/Appendable;ILorg/apache/commons/cli/Options;II)Ljava/lang/Appendable;"
+      ],
+      "denominator": null,
+      "classLevelCandidates": [
+        "org/apache/commons/cli/HelpFormatter"
+      ],
+      "unreadable": {},
+      "scope": "effective original class definitions on both registered classpaths",
+      "receipt": "runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/inventory.json"
+    },
+    "untiedChanges": [
+      "org.apache.commons.cli.HelpFormatter#appendOptions(Ljava/lang/Appendable;ILorg/apache/commons/cli/Options;II)Ljava/lang/Appendable;"
+    ]
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 10
+    },
+    "timeToFirstUsefulSeconds": 1738.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": "No profile, previous case or harness for Commons CLI #443 was found in this checkout.",
+  "originalDeployment": "original-deployment.json"
+}

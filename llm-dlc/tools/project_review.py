@@ -1,0 +1,359 @@
+"""Build the maintainer's PR review from the frozen plan and the collector's verified job outputs."""
+from __future__ import annotations
+
+from collections import Counter
+from datetime import datetime
+import json
+import os
+from pathlib import Path
+import sys
+
+from project_evidence import JobOutput, ROOT, digest, job_setup, load, ordered_inputs, original_jars, registered_plan, within, write
+from project_pr import Problem, atomic_text, folder, public_reason
+
+sys.path.insert(0, str(ROOT / "examples/tools"))
+from targets import public_comparison, workflow
+import build
+import result_format
+
+
+def relative(path, directory):
+    return os.path.relpath(path, directory)
+
+
+def verify_target(directory, row, plan, handoff, job):
+    base = directory / "runs" / job
+    receipt = base / row["receipt"]
+    if not receipt.resolve().is_relative_to(base.resolve()):
+        raise Problem("target receipt outside this run")
+    ident, side = row["execution"], row["side"]
+    source = next(c for c in plan["claims"] if c["id"] == row["claim"])
+    task = source["tasks"][side]
+    if receipt != base / "receipts" / task / ident / "result.json":
+        raise Problem("receipt path does not bind the requested execution and task")
+    data = load(receipt)
+    frozen = load(receipt.parent / "plan.json")
+    execution = receipt.parent.parent / "executions" / ident
+    attempt = load(execution / "attempt.json")
+    if (attempt.get("job") != job or attempt.get("id") != ident or attempt.get("task") != task
+            or frozen["key"] != workflow.canonical_digest(frozen["inputs"])
+            or frozen["inputs"]["task"] != task or frozen["inputs"]["revisions"] != [side]):
+        raise Problem("the qualified receipt was not produced for this job, revision and task")
+    claim = frozen["inputs"]["claim"]
+    actual_claim = within(within(ROOT, plan["route"]["asset"]), claim["file"])
+    if digest(actual_claim.read_bytes()) != claim["sha256"]:
+        raise Problem("the target receipt evaluated another claim")
+    if (data["format"] != 2 or data["claim"]["target"]["revisions"] != {side: handoff["revisions"][side]}
+            or data["conclusion"]["attempt"] != ident or data["conclusion"]["claim"] != data["claim"]["id"]):
+        raise Problem("the target conclusion belongs to another revision or claim")
+    try:
+        build.check_result(receipt.parent, result_format.view(data))
+    except SystemExit as exc:
+        raise Problem(f"the qualified target bundle failed validation: {exc}") from None
+    records = load(receipt.parent / "records/execution.json")["records"]
+    verifier = next(r for r in records if r["kind"] == "verifier")["identities"]
+    control = next(r for r in records if r["kind"] == "jvm-control" and r["status"] == "exited" and r["exitCode"] == 0)
+    prepared = {a["sha256"] for t in handoff["tasks"] for output in t["outputs"]
+                if output["contents"].get("step") == side for a in output["contents"].get("jars", [])}
+    cp = verifier["classpath"][side]
+    originals = [a["sha256"] for a in cp if a["role"] == "original"]
+    if (not originals or not set(originals) <= prepared or verifier["commits"] != {side: handoff["revisions"][side]}
+            or control["identities"]["commit"] != handoff["revisions"][side] or verifier["executionId"] != ident
+            or control["identities"]["executionId"] != ident or verifier["gaps"] != "strict"):
+        raise Problem("the strict checker and the public JVM control must bind the original setup bytes")
+    lock = load(ROOT / handoff["lock"])
+    jdk = next(t for t in lock["entries"] if t["id"] == handoff["jdk"]["id"])
+    if any(ids.get("jdkRelease", {}).get(k) != value for ids in (control["identities"], verifier)
+           for k, value in jdk["release"].items()):
+        raise Problem("the checker or JVM control ran on a different JDK release than setup")
+    status = data["conclusion"]["status"]
+    result = {"claim": row["claim"], "side": side, "kind": "open", "conclusion": status,
+              "receipt": relative(receipt, directory), "bytecode": originals, "checkedEntry": verifier["checkedEntry"],
+              "bounds": verifier["bounds"], "assume": claim.get("assume"), "assert": claim.get("assert"),
+              "jdk": verifier.get("jdk"), "engine": verifier["engine"]}
+    if adapter := claim.get("adapter"):
+        correspondence = load(execution / "correspondence.json")
+        if not any(c["revision"] == side and c["entry"] == adapter["entry"] and c["cases"] == adapter["cases"]
+                   and not c["disagreements"] for c in correspondence):
+            raise Problem("the declared adapter has no successful correspondence control on this deployment")
+        result.update(correspondence=relative(execution / "correspondence.json", directory), mapping=adapter["mapping"])
+    if status == "established" and data["conclusion"]["vacuous"] is False:
+        result["kind"] = "formal proof"
+    elif status == "refuted" and (data["evidence"].get("replay") or {}).get("reproduced") is True:
+        result.update(kind="qualified counterexample", witness=data["evidence"].get("counterexamples"))
+    else:
+        result["blocker"] = data["evidence"].get("problem") or "the checker has no independently qualified conclusion"
+    return result
+
+
+def finite(directory, row, plan, raw, observations):
+    side, ident = row["side"], row["claim"]
+    claim = next(c for c in plan["claims"] if c["id"] == ident)
+    measured = [r for deployment in observations["deployments"].values() for r in deployment["observations"]
+                if r["id"] == ident and r["side"] == side]
+    if len(measured) != 1 or measured[0]["outcome"] != row["outcome"] or not raw.get("classpath"):
+        raise Problem("finite observation disagrees with the original JVM output or lacks its classpath")
+    expected = claim.get("expected", {}).get(side)
+    agrees = expected is None or public_comparison.agrees(expected, row["outcome"])
+    return {"claim": ident, "side": side, "kind": "finite original JVM",
+            "conclusion": "observed only" if expected is None else "matched" if agrees else "unexpected difference",
+            "observation": row["outcome"], "receipt": f"runs/{raw['job']}/observations.json"}
+
+
+def collect(root, pair, view):
+    directory = root / folder(pair)
+    plan = registered_plan(directory, pair)
+    handoff = load(directory / "handoff.json") if (directory / "handoff.json").is_file() else None
+    current = {j["id"]: j for j in view["jobs"]}
+    batch = root / "verification/batches" / (pair["entry"] + "-proof.json")
+    history = load(batch)["rows"]["review"]["history"] if batch.exists() else []
+    attempts, conclusions = [], {}
+    pending = False
+    first_useful = None
+    inventory = None
+    fresh_builds = []
+    for item in history:
+        job = item["job"]
+        state = current.get(job, {})
+        reason = "awaiting a collected job receipt"
+        attempt = {"job": job, "state": state.get("state", "unknown")}
+        attempts.append(attempt)
+        if not state.get("result") or state["result"].get("where") in ("staged", "staged-elsewhere"):
+            attempt["blocker"] = public_reason(state.get("why", "")) or reason
+            if job == history[-1]["job"] and attempt["state"] not in ("blocked", "invalid"):
+                pending = True
+            continue
+        evidence = JobOutput(root, job, state["result"])
+        receipt = evidence.receipt
+        attempt.update(status=receipt["status"], execution=receipt.get("execution"), fulfillment=receipt.get("fulfillment"),
+                       sourceCommit=receipt["sourceCommit"], finishedAt=receipt["finishedAt"], receiptSha256=digest(evidence.raw),
+                       specification=relative(root / receipt["job"]["path"], directory))
+        prefix = (folder(pair) / "runs" / job).as_posix() + "/"
+        for name in evidence.outputs:
+            if name.startswith(prefix):
+                content = evidence.output(name)
+                dest = root / name
+                if dest.exists() and dest.read_bytes() != content:
+                    raise Problem(f"previously retained evidence differs at {name}")
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                if not dest.exists():
+                    dest.write_bytes(content)
+        out = directory / "runs" / job
+        path = out / "execution.json"
+        if not path.exists():
+            attempt["blocker"] = next(iter(receipt.get("attention", [])), "the job produced no execution record")
+            continue
+        raw = load(path)
+        if raw.get("blocker"):
+            attempt["blocker"] = raw["blocker"]
+        if raw.get("job") != job or raw["url"] != pair["url"] or raw["revisions"] != plan["revisions"]:
+            raise Problem("the collected job output belongs to a different project comparison")
+        if (raw["planSha256"] != digest((directory / "plan.json").read_bytes()) or not handoff
+                or raw["handoffSha256"] != digest((directory / "handoff.json").read_bytes())):
+            if not attempt.get("blocker"):
+                attempt["previousRegistration"] = "recorded against the preceding version of the plan or setup"
+            attempt["evidence"] = relative(path, directory)
+            if (receipt["status"] == "passed" and (receipt.get("fulfillment") or {}).get("state") == "fulfilled"
+                    and any(r["kind"] in ("finite", "target") for r in raw["rows"])):
+                earlier = job_setup.shown(receipt["sourceCommit"], str(folder(pair) / "plan.json"))
+                if earlier and digest(earlier) == raw["planSha256"] and first_useful is None:
+                    first_useful = receipt["finishedAt"]
+            continue
+        attempt["evidence"] = relative(path, directory)
+        if receipt["status"] != "passed" or (receipt.get("fulfillment") or {}).get("state") != "fulfilled":
+            attempt.setdefault("blocker", next(iter(receipt.get("attention", [])), "the job did not fulfill its outputs"))
+            continue
+        observations = load(out / "observations.json") if raw.get("observations") else {}
+        if observations:
+            asset = within(root, plan["route"]["asset"])
+            runtime = load(out / "runtime.json")
+            if (observations["comparisonSha256"] != digest((asset / "comparison.json").read_bytes())
+                    or observations["runtimeSha256"] != digest((out / "runtime.json").read_bytes())
+                    or any(digest(within(asset, name).read_bytes()) != sha for name, sha in observations["inputs"].items())):
+                raise Problem("finite JVM observations do not bind the registered caller, comparison and runtime")
+            task = next(t for t in handoff["tasks"] if t["task"] == plan["route"]["setupTask"])
+            originals = original_jars(handoff, task)
+            changes = load(out / "fresh-builds.json") if raw.get("freshBuilds") else []
+            for name, deploy in runtime["deployments"].items():
+                for side, names in deploy["classpath"].items():
+                    order = [{"file": n, "sha256": runtime["sha256"][n]} for n in names]
+                    if order != raw["classpath"][name][side]:
+                        raise Problem("recorded runtime order differs from the executed classpath")
+                    previous = {r["name"]: r for r in originals[side]}
+                    for c in (c for c in changes if c["side"] == side):
+                        old = previous[c["jar"]]
+                        if old["sha256"] != c["setupSha256"] or old["changedClasses"] != c["changedClasses"]:
+                            raise Problem("fresh-build attestation differs from setup")
+                    executed = {c["jar"]: c["executedSha256"] for c in changes if c["side"] == side}
+                    for position in deploy["providers"].values():
+                        provider = order[position]
+                        jar = Path(provider["file"]).name
+                        if jar not in previous or provider["sha256"] != executed.get(jar, previous[jar]["sha256"]):
+                            raise Problem("the observed public provider is not the setup-bound original")
+            if changes:
+                fresh_builds.append(relative(out / "fresh-builds.json", directory))
+        if raw.get("inventory"):
+            inventory = {**load(out / "inventory.json"), "receipt": relative(out / "inventory.json", directory)}
+        for row in raw["rows"]:
+            if row["kind"] == "target":
+                answer = verify_target(directory, row, plan, handoff, job)
+            elif row["kind"] == "finite":
+                answer = finite(directory, row, plan, raw, observations)
+            else:
+                answer = {**row, "conclusion": "open"}
+                formal = plan.get("route", {}).get("formalAttempt", {})
+                if row["claim"] == formal.get("claim") and "replay" in formal:
+                    direct_path = within(directory, row["receipt"])
+                    if direct_path.parent != out:
+                        raise Problem("the native attempt is outside this project execution")
+                    direct = load(direct_path)
+                    readbacks = direct.get("jvmReadbacks", [])
+                    if ([r["args"] for r in readbacks] != formal["replay"]["inputs"] or not readbacks
+                            or any(type(r["value"]) != bool for r in readbacks)
+                            or direct["classpath"] != raw["classpath"]["pins"][row["side"]]
+                            or not direct.get("callerClassSha256") or formal["assert"] != "result"):
+                        raise Problem("boolean JVM readbacks do not match the registered inputs and classpath")
+                    witnesses = [r["args"] for r in readbacks if not r["value"]]
+                    answer.update(kind="finite original JVM", conclusion="refuted by original JVM" if witnesses else
+                                  "matched on every replayed input", witnesses=witnesses, observations=readbacks,
+                                  formalConclusion="open", checkerBlocker=row["blocker"])
+                    answer.pop("blocker", None)
+            key = answer["claim"], answer["side"]
+            if key in conclusions and conclusions[key]["kind"] != "open" and conclusions[key]["conclusion"] != answer["conclusion"]:
+                raise Problem(f"successful attempts disagree on {key}")
+            conclusions[key] = answer
+            if answer["kind"] != "open" and first_useful is None:
+                first_useful = receipt["finishedAt"]
+    claims = []
+    for claim in plan["claims"]:
+        sides = {}
+        for side in ("parent", "fix"):
+            sides[side] = conclusions.get((claim["id"], side)) or {"kind": "open", "conclusion": "open",
+                "blocker": claim.get("blocker") or plan.get("blocker") or (attempts[-1].get("blocker") if attempts else None)
+                           or "prepare and run the registered claim on its original deployment"}
+        claims.append({**claim, "sides": sides})
+    totals = Counter(s["kind"] for c in claims for s in c["sides"].values())
+    elapsed = (datetime.fromisoformat(first_useful) - datetime.fromisoformat(pair["submittedAt"])).total_seconds() if first_useful else None
+    state = "waiting for jobs" if pending else "reported"
+    if not history and not plan.get("blocker") and not all(c.get("blocker") for c in claims):
+        state = "awaiting verification job" if handoff else "awaiting setup"
+    return {"schema": "project-pr-review/v1", "workflow": "Proof Workflow", "url": pair["url"], "kind": pair["kind"],
+            "summary": plan["summary"], "revisions": plan["revisions"], "compare": pair["compare"],
+            "submittedHead": pair["submittedHead"], "targetTip": pair["targetTip"], "previousReport": pair.get("previousReport"),
+            "state": state, "claims": claims, "attempts": attempts, "freshBuilds": fresh_builds,
+            "setup": handoff and {"lock": handoff["lock"], "jdk": handoff["jdk"], "tasks": [
+                {k: t[k] for k in ("task", "level", "receipt", "job", "jobStatus")} for t in handoff["tasks"]]},
+            "preservation": {"controls": [c["id"] for c in claims if c["role"].lower() == "control"],
+                "unexpectedDifferences": [c["id"] for c in claims if any(s["conclusion"] == "unexpected difference" for s in c["sides"].values())],
+                "contradictedProperties": [c["id"] for c in claims if any(s["conclusion"] == "refuted by original JVM" for s in c["sides"].values())],
+                "changedMethodDenominator": inventory and inventory.get("denominator"), "inventory": inventory,
+                "untiedChanges": inventory.get("changedMethods", []) if inventory else None},
+            "metrics": {"sideConclusions": dict(totals), "timeToFirstUsefulSeconds": elapsed, "maintainerQuestions": len(plan.get("questions", [])),
+                        "openFormalSides": sum(s.get("formalConclusion") == "open" or s["kind"] == "open"
+                                               for c in claims for s in c["sides"].values() if c["role"] == "Formal obligation")},
+            "questions": plan.get("questions", []), "priorWork": plan.get("priorWork")}
+
+
+def render(review):
+    primary = next((c for c in review["claims"] if c["role"].lower() == "intent"), None)
+    lines = ["# Proof Workflow review", "", review["summary"], ""]
+    if review.get("questions"):
+        lines += ["## Maintainer input", ""]
+        for question in review["questions"]:
+            lines.append("- " + (question["question"] if isinstance(question, dict) else question))
+        lines.append("")
+    if primary:
+        for side, row in primary["sides"].items():
+            label = "Parent" if side == "parent" else "Submitted revision"
+            if row["kind"] == "qualified counterexample":
+                witness = next(iter(row.get("witness") or []), {})
+                lines.append(f"**{label}.** The checker found a counterexample at `{witness.get('input', 'the recorded input')}`. "
+                             "The original JVM reproduced it.")
+            elif row["kind"] == "formal proof":
+                lines.append(f"**{label}.** The strict {row['engine']} checker established the property for "
+                             f"`{row['assume']}`. {primary['domain']}")
+            elif "observation" in row:
+                lines.append(f"**{label}.** The original JVM returned `{json.dumps(row['observation'], ensure_ascii=False)}`.")
+            else:
+                lines.append(f"**{label}.** Open. {row.get('blocker', '')}")
+            lines.append("")
+    lines += [
+             f"[{review['kind'].capitalize()} comparison]({review['compare']}) · [Submitted PR]({review['url']}) · "
+             "[Registered plan](plan.json) · [Setup and original bytes](handoff.json)", "", "## Caller claims", ""]
+    for claim in review["claims"]:
+        lines += [f"### {claim['role']} · {claim['id']}", "", claim["statement"], "", claim["domain"], "", claim["basis"], ""]
+        for side, row in claim["sides"].items():
+            detail = row.get("blocker")
+            if "observation" in row:
+                detail = json.dumps(row["observation"], ensure_ascii=False)
+            message = f"- **{side}** · {row['kind']} · {row['conclusion']}."
+            if detail:
+                message += " " + detail
+            if row.get("bounds"):
+                message += f" Assumption `{row['assume']}`, assertion `{row['assert']}`, bounds `{json.dumps(row['bounds'])}`."
+                message += " Original JAR SHA-256 " + ", ".join(f"`{sha}`" for sha in row["bytecode"]) + "."
+            if row.get("observations"):
+                message += f" {len(row['observations'])} direct predicate readbacks."
+                if row["witnesses"]:
+                    message += " Violating input(s) " + ", ".join(" ".join(a) for a in row["witnesses"]) + "."
+                message += f" The strict checker remains open at `{row['checkerBlocker']}`."
+            if row.get("receipt"):
+                message += f" [Evidence]({row['receipt']})"
+            if row.get("correspondence"):
+                message += f" [Adapter correspondence]({row['correspondence']})"
+            lines.append(message)
+        lines.append("")
+    coverage = review["preservation"]
+    lines += ["## Preservation and coverage", "", "Registered controls include " + (", ".join(coverage["controls"]) or "no explicit control") + ".",
+              "", f"The finite observations recorded {len(coverage['unexpectedDifferences'])} unexpected differences."]
+    if coverage.get("contradictedProperties"):
+        lines += ["", "Direct JVM counterexamples refuted the proposed property " + ", ".join(coverage["contradictedProperties"]) + "."]
+    if coverage["changedMethodDenominator"] is None:
+        lines += ["", "The changed-method denominator is unknown."]
+        if coverage.get("inventory"):
+            lines += ["", f"The inventory lists {len(coverage['untiedChanges'] or [])} changed method(s) without a method-level "
+                      f"observation. [Bytecode coverage]({coverage['inventory']['receipt']})"]
+    else:
+        lines += ["", f"The original classpath inventory found {coverage['changedMethodDenominator']} changed method(s). "
+                  f"{len(coverage['untiedChanges'])} lack a method-level observation. [Changed methods]({coverage['inventory']['receipt']})"]
+    lines += ["", "## Execution", "", f"{len(review['attempts'])} job attempt(s). {review['metrics']['maintainerQuestions']} maintainer question(s)."]
+    if review.get("originalDeployment"):
+        lines += ["", f"[Setup-bound original artifacts in launch order, JDK and task receipt]({review['originalDeployment']})"]
+    if review.get("originalDeploymentBlocker"):
+        lines += ["", "Original deployment remains open. " + review["originalDeploymentBlocker"]]
+    if review["metrics"]["timeToFirstUsefulSeconds"] is not None:
+        lines.append(f"The first useful job result arrived {review['metrics']['timeToFirstUsefulSeconds'] / 60:.1f} minutes after submission.")
+    for attempt in review["attempts"]:
+        if why := attempt.get("blocker"):
+            lines += ["", f"Earlier stop in `{attempt['job']}`. {why}"]
+        if attempt.get("specification"):
+            lines += ["", f"[`{attempt['job']}` job specification]({attempt['specification']})"]
+    for path in review.get("freshBuilds", []):
+        lines += ["", f"The rerun recorded the exact rebuilt archives used by the caller and checked their changed classes. [Build differences]({path})"]
+    for attempt in reversed(review["attempts"]):
+        if attempt.get("status") == "passed" and attempt.get("evidence"):
+            lines += ["", f"[Execution record and original classpath]({attempt['evidence']})"]
+            break
+    if review.get("priorWork"):
+        lines += ["", review["priorWork"]]
+    lines += ["", "[Job states, qualified conclusions and reproduction details](review.json)"]
+    return "\n".join(lines) + "\n"
+
+
+def publish(root, pair, view):
+    directory = root / folder(pair)
+    review = collect(root, pair, view)
+    plan = load(directory / "plan.json")
+    if review["setup"] and plan.get("route"):
+        try:
+            order = ordered_inputs(root, pair, plan, load(directory / "handoff.json"))
+        except (FileNotFoundError, KeyError, Problem) as exc:
+            if any(s["kind"] != "open" for c in review["claims"] for s in c["sides"].values()):
+                raise
+            review["originalDeploymentBlocker"] = str(exc)
+        else:
+            write(directory / "original-deployment.json", order)
+            review["originalDeployment"] = "original-deployment.json"
+    write(directory / "review.json", review)
+    atomic_text(directory / "review.md", render(review))
+    return review

@@ -30,9 +30,7 @@ def intent_decision(choices):
             names = [f["name"] if isinstance(f, dict) else f for f in row["observationFields"]]
             labels.append(row["entry"] + " (" + ", ".join(names) + ")")
         return "Which measured public observation matters to your caller, " + " or ".join(labels) + "?"
-    if qualified:
-        return None
-    return next((row["reason"] for row in choices if row.get("reason")), None)
+    return None
 
 
 def report(prediction, measurement=None):
@@ -47,13 +45,14 @@ def report(prediction, measurement=None):
                         "scope":"registered finite public history","stoppedAt":row.get("stoppedAt","frozen prediction"),
                         "reason":row.get("reason"),"evidence":row.get("evidence",{})})
     if not choices:
-        decision = prediction["firstOpenDependency"]
+        decision, blocker = None, prediction["firstOpenDependency"]
     else:
         decision = intent_decision(choices)
-        if not decision and len(choices) > 1 and not measurement:
-            decision = "Which proposed public history should be measured first?"
+        blocker = None if decision else next((row["reason"] for row in choices if row.get("reason")), None)
+        if not measurement and not blocker:
+            blocker = "measure the registered public candidates on both original deployments"
     return {"schema":"public-observation-review/v1","url":prediction["url"],"assistance":prediction["assistance"],
-            "primary":prediction["primary"],"candidates":choices,"ownerDecision":decision}
+            "primary":prediction["primary"],"candidates":choices,"ownerDecision":decision,"firstOpenDependency":blocker}
 
 
 def watch(url, packet, work, execute=False):

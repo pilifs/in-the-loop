@@ -1,0 +1,233 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/junit-team/junit-framework/pull/5839",
+  "kind": "landed",
+  "summary": "A suite containing only two successful dynamic leaves should itself succeed. An empty dynamic container must still fail the no-tests check.",
+  "revisions": {
+    "parent": "f8686f1e6482e41bd40548fd08c5340f414b968f",
+    "fix": "7e7183fe2989400b98c8ef06981ab0ae3e62d6d8"
+  },
+  "compare": "https://github.com/junit-team/junit-framework/compare/f8686f1e6482e41bd40548fd08c5340f414b968f...7e7183fe2989400b98c8ef06981ab0ae3e62d6d8",
+  "submittedHead": "a9b9d4af8c1ad500904b9bbeb0166d102243f913",
+  "targetTip": "f8686f1e6482e41bd40548fd08c5340f414b968f",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "junit-team/junit-framework#5839.1",
+      "role": "Intent",
+      "statement": "Execute the suite with two dynamic leaves.",
+      "basis": "Two successful test-finished events with distinct IDs establish that tests ran. The pinned SuiteEngineTests separately requires both child successes and the suite success.",
+      "domain": "Three concrete dynamic-suite histories observed by a Launcher listener in fresh JVMs.",
+      "expected": {
+        "parent": {
+          "return": "leaves=[A, B],unique=2,suite=FAILED/NoTestsDiscoveredException"
+        },
+        "fix": {
+          "return": "leaves=[A, B],unique=2,suite=SUCCESSFUL"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "junit-team/junit-framework#5839.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "leaves=[A, B],unique=2,suite=FAILED/NoTestsDiscoveredException"
+          },
+          "receipt": "runs/20261130-001446-pr-junit-framework-5-review-256113fe/observations.json"
+        },
+        "fix": {
+          "claim": "junit-team/junit-framework#5839.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "leaves=[A, B],unique=2,suite=SUCCESSFUL"
+          },
+          "receipt": "runs/20261130-001446-pr-junit-framework-5-review-256113fe/observations.json"
+        }
+      }
+    },
+    {
+      "id": "junit-team/junit-framework#5839.2",
+      "role": "Control",
+      "statement": "Return an empty stream from the only factory, with failIfNoTests=true.",
+      "basis": "The annotation defaults to requiring tests, and the pinned emptyDynamicSuiteFails case checks this policy.",
+      "domain": "Three concrete dynamic-suite histories observed by a Launcher listener in fresh JVMs.",
+      "expected": {
+        "parent": {
+          "return": "leaves=[],unique=0,suite=FAILED/NoTestsDiscoveredException"
+        },
+        "fix": {
+          "return": "leaves=[],unique=0,suite=FAILED/NoTestsDiscoveredException"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "junit-team/junit-framework#5839.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "leaves=[],unique=0,suite=FAILED/NoTestsDiscoveredException"
+          },
+          "receipt": "runs/20261130-001446-pr-junit-framework-5-review-256113fe/observations.json"
+        },
+        "fix": {
+          "claim": "junit-team/junit-framework#5839.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "leaves=[],unique=0,suite=FAILED/NoTestsDiscoveredException"
+          },
+          "receipt": "runs/20261130-001446-pr-junit-framework-5-review-256113fe/observations.json"
+        }
+      }
+    },
+    {
+      "id": "junit-team/junit-framework#5839.3",
+      "role": "Challenge",
+      "statement": "Wrap the same A and B factories’ dynamic leaves in a single DynamicContainer. Repeat with that container empty.",
+      "basis": "A container is registered dynamically too. Its node groups children, while the two finished leaves independently establish the count.",
+      "domain": "Three concrete dynamic-suite histories observed by a Launcher listener in fresh JVMs.",
+      "expected": {
+        "fix": {
+          "return": "leaves=[A, B],unique=2,suite=SUCCESSFUL / leaves=[],unique=0,suite=FAILED/NoTestsDiscoveredException"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "junit-team/junit-framework#5839.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "observed only",
+          "observation": {
+            "return": "leaves=[A, B],unique=2,suite=FAILED/NoTestsDiscoveredException / leaves=[],unique=0,suite=FAILED/NoTestsDiscoveredException"
+          },
+          "receipt": "runs/20261130-001446-pr-junit-framework-5-review-256113fe/observations.json"
+        },
+        "fix": {
+          "claim": "junit-team/junit-framework#5839.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "leaves=[A, B],unique=2,suite=SUCCESSFUL / leaves=[],unique=0,suite=FAILED/NoTestsDiscoveredException"
+          },
+          "receipt": "runs/20261130-001446-pr-junit-framework-5-review-256113fe/observations.json"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261130-001446-pr-junit-framework-5-review-2f7f4665",
+      "state": "recorded-elsewhere",
+      "status": "failed",
+      "execution": {
+        "status": "failed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 0,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": {
+          "step": 1,
+          "name": "Check registered project claims",
+          "reason": "exit",
+          "exitCode": 1
+        }
+      },
+      "fulfillment": {
+        "state": "unfulfilled",
+        "unmet": [
+          {
+            "kind": "step",
+            "step": 1,
+            "why": "exit 1, expected 0"
+          }
+        ]
+      },
+      "sourceCommit": "03627df810ca733cf857e08a32f03d2fd4f9e73d",
+      "finishedAt": "2026-11-30T00:30:59+00:00",
+      "receiptSha256": "796637bc8c86deddc1eb6e0d717945a95c3f2cd29e6d2014fed367857d6e4c36",
+      "specification": "../../../../../jobs/2026/11/30/20261130-001446-pr-junit-framework-5-review-2f7f4665.json",
+      "blocker": "the rebuilt fix junit-jupiter-api-6.2.0-SNAPSHOT.jar differs from setup; compare the two builds",
+      "evidence": "runs/20261130-001446-pr-junit-framework-5-review-2f7f4665/execution.json"
+    },
+    {
+      "job": "20261130-001446-pr-junit-framework-5-review-256113fe",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "c7982e46d4f1a4338a58b23a837a9c9ef469883d",
+      "finishedAt": "2026-11-30T00:45:12+00:00",
+      "receiptSha256": "a8ed9d6105c9d8de2b4877455314eaa3188bbac8c3cf33ec113b56ac00e328e0",
+      "specification": "../../../../../jobs/2026/11/30/20261130-001446-pr-junit-framework-5-review-256113fe.json",
+      "evidence": "runs/20261130-001446-pr-junit-framework-5-review-256113fe/execution.json"
+    }
+  ],
+  "freshBuilds": [
+    "runs/20261130-001446-pr-junit-framework-5-review-256113fe/fresh-builds.json"
+  ],
+  "setup": {
+    "lock": "verification/setups/pr-proof-workflow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json",
+        "job": "20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "junit-team/junit-framework#5839.2"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 6
+    },
+    "timeToFirstUsefulSeconds": 1826.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "Reuses example 586’s original public caller, independent predictions, runtime dependency order and provider checks. The prepared build supplies the bytes for this run. The first rebuild differed in whole-JAR hashes. The retry records the full hashes of its own two fresh builds and checks changed classes against setup before the listener launches.",
+  "originalDeployment": "original-deployment.json"
+}

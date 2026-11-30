@@ -8,29 +8,11 @@ import sys
 import tempfile
 import zipfile
 
-from project_evidence import ROOT, digest, load, work_key, write
+from project_evidence import ROOT, digest, load, original_jars, work_key, write
 from project_pr import Problem, folder
 
 sys.path.insert(0, str(ROOT / "examples/tools"))
 from targets import interfaces, public_comparison, route, runtime_maven
-
-
-def original_jars(handoff, task):
-    sides = {}
-    for output in task["outputs"]:
-        doc = output["contents"]
-        for side, entry in doc.get("sides", {}).items():
-            if entry["revision"] != handoff["revisions"].get(side):
-                raise Problem("artifact inventory belongs to another revision")
-            sides[side] = entry["classpath"]
-        if "jars" in doc:
-            side = doc["step"]
-            if doc["revision"] != handoff["revisions"].get(side):
-                raise Problem("setup artifact manifest belongs to another revision")
-            sides[side] = doc["jars"]
-    if set(sides) != {"parent", "fix"} or not all(sides.values()):
-        raise Problem("request a setup task that records both original artifact inventories")
-    return sides
 
 
 def rebuilt(handoff, task, work, fresh=False):
@@ -99,6 +81,10 @@ def run_targets(plan, handoff, task, asset, out, work, result):
             prior = set((asset / "receipts" / name / "executions").glob("*"))
             receipt = route.run(asset, example, target, name, work / "proof", shared=shared, checker_seconds=120)
             attempts = set((asset / "receipts" / name / "executions").glob("*")) - prior
+            if isinstance(receipt, interfaces.Unsupported) and not attempts:
+                result["rows"].append({"claim": claim["id"], "side": side, "task": name, "kind": "open",
+                                       "stage": receipt.stage, "blocker": receipt.describe()})
+                continue
             if len(attempts) != 1:
                 raise Problem(f"{name}: expected one new execution, found {len(attempts)}")
             execution = attempts.pop()
@@ -112,12 +98,14 @@ def run_targets(plan, handoff, task, asset, out, work, result):
                     raise Problem(f"{name}: receipt belongs to another execution")
                 shutil.copytree((asset / receipt.path).parent, saved / execution.name)
                 row.update(kind="target", receipt=f"receipts/{name}/{execution.name}/result.json")
+                print(f"{asset.name}: task {name}: {receipt.status} ({receipt.execution}), receipt {row['receipt']}")
             result["rows"].append(row)
 
 
 def run_public(plan, handoff, task, asset, out, work, result):
     from targets import runtime_jdk
-    kept, jars, changes = rebuilt(handoff, task, work, plan["route"].get("attestFreshBuild", False))
+    manifests = {o["contents"].get("step") for o in task["outputs"] if "jars" in o["contents"]}
+    kept, jars, changes = rebuilt(handoff, task, work, plan["route"].get("attestFreshBuild", manifests == {"parent", "fix"}))
     if changes:
         write(out / "fresh-builds.json", changes)
         result["freshBuilds"] = "fresh-builds.json"
@@ -212,18 +200,24 @@ def run_public(plan, handoff, task, asset, out, work, result):
                           "--classpath", classpath, "--engine", "native",
                           "--gaps", "strict", "--assume", spec["assume"], "--assert", spec["assert"],
                           "--timeout", "60", "--unwind", "32", "--max-array-length", "96", "--json"]
-            run = subprocess.run(invocation, env={**os.environ, "JAVA_HOME": str(jdk),
-                       "PATH": str(jdk / "bin") + os.pathsep + os.environ["PATH"]}, capture_output=True, timeout=100)
             try:
-                verdicts = json.loads(run.stdout)
+                run = subprocess.run(invocation, env={**os.environ, "JAVA_HOME": str(jdk),
+                           "PATH": str(jdk / "bin") + os.pathsep + os.environ["PATH"]}, capture_output=True, timeout=100)
+                code, stdout, stderr = run.returncode, run.stdout, run.stderr
+            except subprocess.TimeoutExpired as exc:
+                code, stdout, stderr = None, exc.stdout or b"", (exc.stderr or b"") + b"\nchecker wall-time limit of 100 seconds"
+            except OSError as exc:
+                code, stdout, stderr = None, b"", f"start the declared checker: {exc}".encode()
+            try:
+                verdicts = json.loads(stdout)
             except ValueError:
                 verdicts = []
             output = f"native-{side}.json"
-            write(out / output, {"argv": invocation, "exitCode": run.returncode, "verdicts": verdicts,
+            write(out / output, {"argv": invocation, "exitCode": code, "verdicts": verdicts,
                                  "jvmReadbacks": samples, "callerClassSha256": {p.name: digest(p.read_bytes()) for p in classes.rglob("*.class")},
-                                 "classpath": cp, "stdout": run.stdout.decode(errors="replace"), "stderr": run.stderr.decode(errors="replace")})
+                                 "classpath": cp, "stdout": stdout.decode(errors="replace"), "stderr": stderr.decode(errors="replace")})
             first = verdicts[0] if isinstance(verdicts, list) and verdicts else {}
-            blocker = (first.get("problem") or first.get("reason") or run.stderr.decode(errors="replace").strip()
+            blocker = (first.get("problem") or first.get("reason") or stderr.decode(errors="replace").strip()
                        or f"qualify the checker candidate {first.get('verdict', 'without a verdict')} independently")
             result["rows"].append({"claim": spec["claim"], "side": side, "kind": "open",
                                    "blocker": str(blocker)[:900], "receipt": f"runs/{result['job']}/{output}"})

@@ -1,0 +1,152 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/junit-team/junit-framework/pull/5839",
+  "revisions": {
+    "parent": "f8686f1e6482e41bd40548fd08c5340f414b968f",
+    "fix": "7e7183fe2989400b98c8ef06981ab0ae3e62d6d8"
+  },
+  "job": "20261130-001446-pr-junit-framework-5-review-256113fe",
+  "planSha256": "cfc4226ce5e52a1fd8d72f056e85a6cfff527069e74db852d8bc8237f9d50371",
+  "handoffSha256": "7013cf6f318b90316d47b50a05832622469ae15557a8d6758f6048100d078f6c",
+  "rows": [
+    {
+      "claim": "junit-team/junit-framework#5839.1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "leaves=[A, B],unique=2,suite=FAILED/NoTestsDiscoveredException"
+      }
+    },
+    {
+      "claim": "junit-team/junit-framework#5839.2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "leaves=[],unique=0,suite=FAILED/NoTestsDiscoveredException"
+      }
+    },
+    {
+      "claim": "junit-team/junit-framework#5839.3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "leaves=[A, B],unique=2,suite=FAILED/NoTestsDiscoveredException / leaves=[],unique=0,suite=FAILED/NoTestsDiscoveredException"
+      }
+    },
+    {
+      "claim": "junit-team/junit-framework#5839.1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "leaves=[A, B],unique=2,suite=SUCCESSFUL"
+      }
+    },
+    {
+      "claim": "junit-team/junit-framework#5839.2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "leaves=[],unique=0,suite=FAILED/NoTestsDiscoveredException"
+      }
+    },
+    {
+      "claim": "junit-team/junit-framework#5839.3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "leaves=[A, B],unique=2,suite=SUCCESSFUL / leaves=[],unique=0,suite=FAILED/NoTestsDiscoveredException"
+      }
+    }
+  ],
+  "freshBuilds": "fresh-builds.json",
+  "classpath": {
+    "pins": {
+      "parent": [
+        {
+          "file": "artifacts/R49-parent/junit-platform-suite-engine-6.2.0-SNAPSHOT.jar",
+          "sha256": "4be1cbf0aeffdccf476dcf77745c9680dfe8ede5c51057e3bcb9ec5043cc83cf"
+        },
+        {
+          "file": "artifacts/R49-parent/junit-platform-launcher-6.2.0-SNAPSHOT.jar",
+          "sha256": "64f8165b9dbd212f8665f55a2e5972db6a33f7f7b02d4963c8da496448627844"
+        },
+        {
+          "file": "artifacts/R49-parent/junit-platform-engine-6.2.0-SNAPSHOT.jar",
+          "sha256": "377215342513f2626361f2e1deaeb2edde9beac29005c563c50d6c12593a8af8"
+        },
+        {
+          "file": "artifacts/R49-parent/junit-platform-suite-api-6.2.0-SNAPSHOT.jar",
+          "sha256": "a2aae926f26d5e972b4dea3c5387d9db213cdc531619235c6bd79eb4147f9a24"
+        },
+        {
+          "file": "artifacts/R49-parent/junit-platform-commons-6.2.0-SNAPSHOT.jar",
+          "sha256": "542536abcdac21aa776dd0412a8061a9c671f38a40d9703818ddab13e4bf3551"
+        },
+        {
+          "file": "gradle-home/caches/modules-2/files-2.1/org.opentest4j/opentest4j/1.3.0/152ea56b3a72f655d4fd677fc0ef2596c3dd5e6e/opentest4j-1.3.0.jar",
+          "sha256": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b"
+        },
+        {
+          "file": "artifacts/R49-parent/junit-jupiter-api-6.2.0-SNAPSHOT.jar",
+          "sha256": "2bbf98fcacd2a488507177759b35350365d351248d57d3e44e170832866ce1b1"
+        },
+        {
+          "file": "artifacts/R49-parent/junit-jupiter-engine-6.2.0-SNAPSHOT.jar",
+          "sha256": "e4af68fab64c7b933637f294c64854a1c25b637b6be6c98624e8157236bc8ead"
+        },
+        {
+          "file": "artifacts/R49-parent/junit-jupiter-params-6.2.0-SNAPSHOT.jar",
+          "sha256": "e83b5a515ca2d6b2b713999ab2597537dbf41a5ccf79c9e90bd5b73c96fcd678"
+        },
+        {
+          "file": "gradle-home/caches/modules-2/files-2.1/org.apiguardian/apiguardian-api/1.1.2/a231e0d844d2721b0fa1b238006d15c6ded6842a/apiguardian-api-1.1.2.jar",
+          "sha256": "b509448ac506d607319f182537f0b35d71007582ec741832a1f111e5b5b70b38"
+        }
+      ],
+      "fix": [
+        {
+          "file": "artifacts/R49-fix/junit-platform-suite-engine-6.2.0-SNAPSHOT.jar",
+          "sha256": "81316c1cb1b83b6cdc2218698d306956346b50718257c5c67e816e14eafcc199"
+        },
+        {
+          "file": "artifacts/R49-fix/junit-platform-launcher-6.2.0-SNAPSHOT.jar",
+          "sha256": "7b1784504874dfb3e9ef346fc7a8074eabc845690556a4e0d5fe9afbedcde181"
+        },
+        {
+          "file": "artifacts/R49-fix/junit-platform-engine-6.2.0-SNAPSHOT.jar",
+          "sha256": "77544e51e420185fbbbad8e9380ffaa18eb55716bd9019846ec778d447025119"
+        },
+        {
+          "file": "artifacts/R49-fix/junit-platform-suite-api-6.2.0-SNAPSHOT.jar",
+          "sha256": "964e4a30f33a6d185d355b1e1c088b6953852aaea8d973e0dd13fefa9424e42b"
+        },
+        {
+          "file": "artifacts/R49-fix/junit-platform-commons-6.2.0-SNAPSHOT.jar",
+          "sha256": "557c4d1c060ae2179e59c9ff6e4aaf734d4335c76af3e06fe639ef684afe976b"
+        },
+        {
+          "file": "gradle-home/caches/modules-2/files-2.1/org.opentest4j/opentest4j/1.3.0/152ea56b3a72f655d4fd677fc0ef2596c3dd5e6e/opentest4j-1.3.0.jar",
+          "sha256": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b"
+        },
+        {
+          "file": "artifacts/R49-fix/junit-jupiter-api-6.2.0-SNAPSHOT.jar",
+          "sha256": "9b760867a49d8d59b6a825d0b124199c286411d48d8b0431a908cedfbc5a36a9"
+        },
+        {
+          "file": "artifacts/R49-fix/junit-jupiter-engine-6.2.0-SNAPSHOT.jar",
+          "sha256": "1977493ebb4cea9c20dff31f802f083d5f0c754a4abadd098562374d2d71551e"
+        },
+        {
+          "file": "artifacts/R49-fix/junit-jupiter-params-6.2.0-SNAPSHOT.jar",
+          "sha256": "710766c9985a7357e0a53ab78d3dae995010aceb2b5bbd703a34f1216516714d"
+        },
+        {
+          "file": "gradle-home/caches/modules-2/files-2.1/org.apiguardian/apiguardian-api/1.1.2/a231e0d844d2721b0fa1b238006d15c6ded6842a/apiguardian-api-1.1.2.jar",
+          "sha256": "b509448ac506d607319f182537f0b35d71007582ec741832a1f111e5b5b70b38"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json",
+  "jdk": "25.0.5"
+}

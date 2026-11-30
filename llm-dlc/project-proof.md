@@ -15,3 +15,13 @@ For an open PR the comparison starts at the merge base and ends at the submitted
 To commission work on this verification product, submit the written brief with `python3 llm-dlc/tools/brief_queue.py add path/to/brief.md`. The **Brief Workflow** keeps its existing settings, including `--no-setup`. Links used as examples in the brief remain examples.
 
 The project worker runs `brief_queue.py project-setup URL --revision SHA` after setup. It verifies the input lock, each task's offline receipt and the collector digests of the original artifact inventories. The resulting `handoff.json` names the JDK, immutable revisions and job receipts. If a small inventory was retained only in the collector's patch, the worker reconstructs it and checks its byte count and digest.
+
+Once the plan selects a caller, `original-deployment.json` combines those inventories with its actual launch order. It retains the order on each side, including runtime dependencies. A multi-JAR inventory alone leaves the order open until the worker recovers it.
+
+## Worker handoff
+
+The watcher writes that handoff when it lands setup. The project agent freezes `plan.json` beside `comparison.json`, with the URL, parent and fix IDs, caller-visible summary, questions, and one row per claim. Each row names its role, statement, domain and independent basis. A numbered-target row names its task on each side. A public-comparison row uses the public caller's question ID and expected results. Its route names the asset directory, setup task and kind, `numbered-target` or `public-comparison`. An explicitly blocked claim records its first operation and the evidence for the stop. The agent can request a missing task with `jobs/setup.py add` and reopen the same pair.
+
+The worker runs `brief_queue.py project-job URL --revision SHA`, submits the printed manifest with `python3 jobs/pipeline.py submit --manifest FILE` and commits it with the job. After collection, `brief_queue.py project-publish URL --revision SHA` verifies the outputs and renders the review. The watcher checks the same review at completion. A qualified target receipt, a finite JVM observation, a setup receipt and an open checker obligation are shown separately. The job ledger retains earlier attempts.
+
+Project-specific hints can live in `hints.md` beside their source review. Later submissions for the same repository name these files in their comparison record. The worker checks the hint's module, release family and substitutions against the new artifacts before reusing it. [Worked reviews and setup limits](loops/in-the-loop-project-pr-proof-workflow-brief-results.md)

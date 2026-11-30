@@ -7,6 +7,8 @@ from unittest.mock import patch
 
 import brief_queue as queue
 import project_pr
+import project_evidence
+import project_review
 
 
 URL = "https://github.com/Example/Library/pull/17"
@@ -26,6 +28,53 @@ def api(routes):
 
 
 class ProjectComparison(unittest.TestCase):
+    def test_generation_handover_requires_verified_pins_and_keeps_the_project_prompt(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(queue, "commit"):
+            root = Path(tmp)
+            (root / queue.LOOPS).mkdir(parents=True)
+            routes = {"pulls/17": metadata(), f"compare/{D}...{B}": {"merge_base_commit": {"sha": A}}}
+            row, = queue.submit_project(root, URL, api(routes))
+            data = queue.read(root)
+            entry, = data["entries"]
+            brief = root / entry["brief"]
+            brief.write_text("# The project change\n\n" + row["url"])
+            with self.assertRaisesRegex(queue.Problem, "verified before"):
+                queue.written_brief(root, data, entry)
+            brief.write_text(brief.read_text() + "\n" + row["compare"] + "\n" + row["setup"]["request"])
+            queue.written_brief(root, data, entry)
+            child = data["entries"][1]
+            self.assertEqual(child["project"], entry["project"])
+            self.assertEqual(queue.workflow_name(child), "Proof Workflow")
+            settings = queue.effective({"defaults": {"setup": "none"}}, child)
+            self.assertEqual(settings["prompt"], "project")
+            self.assertEqual(queue.steps_of(settings), queue.STEPS_SETUP + queue.STEPS_DOMAIN)
+            (root / queue.LOOPS / "domain-prompt-project.md").write_text(
+                (Path(__file__).parents[1] / "loops/domain-prompt-project.md").read_text())
+            with patch.object(Path, "home", return_value=root):
+                first, cont = queue.prompt_files(root, child, settings)
+                for prompt in (first, cont):
+                    self.assertIn(row["before"], prompt.read_text())
+                    self.assertIn(row["setup"]["request"], prompt.read_text())
+            with self.assertRaisesRegex(queue.Problem, "registered project plan"):
+                queue.step(root, data, child, settings, "checkpoint", True)
+
+    def test_reference_to_original_job_output_can_be_recovered_from_verified_patch_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            job = "20261130-010000-example"
+            base = root / "verification/results/2026/11/30" / job
+            base.mkdir(parents=True)
+            rel = "verification/record.json"
+            original = b"{}\n"
+            (base / "result.json").write_text(json.dumps({"id": job, "outputs": [
+                {"path": rel, "sha256": project_evidence.digest(original), "bytes": len(original)}]}))
+            (root / rel).write_text("different")
+            patch_file = base / "changes.diff"
+            patch_file.write_text(f"--- /dev/null\n+++ b/{rel}\n@@ -0,0 +1 @@\n+{{}}\n")
+            self.assertEqual(project_evidence.JobOutput(root, job).output(rel), original)
+            patch_file.write_text(patch_file.read_text().replace("+{}", "+[]"))
+            with self.assertRaisesRegex(project_pr.Problem, "recorded digest"):
+                project_evidence.JobOutput(root, job).output(rel)
     def test_rebased_series_checks_the_entire_patch_and_refuses_an_ambiguous_range(self):
         change = {"filename": "A.java", "status": "modified", "sha": B, "additions": 1, "deletions": 1,
                   "patch": "@@ -4,1 +4,1 @@\n-before\n+after"}
@@ -35,6 +84,9 @@ class ProjectComparison(unittest.TestCase):
                   f"compare/{A}...{E}": {"merge_base_commit": {"sha": A}, "files": [change]}}
         self.assertEqual(project_pr.comparison(URL, api(routes))["before"], A)
         routes[f"compare/{C}...{E}"]["files"] = [change]
+        with self.assertRaisesRegex(project_pr.Problem, "ambiguous"):
+            project_pr.comparison(URL, api(routes))
+        routes[f"compare/{A}...{E}"]["files"] = []
         self.assertEqual(project_pr.comparison(URL, api(routes))["before"], C)
         routes[f"compare/{C}...{E}"]["files"] = []
         routes[f"compare/{A}...{E}"]["files"] = []
@@ -54,13 +106,22 @@ class ProjectComparison(unittest.TestCase):
             self.assertEqual(len(queue.read(root)["entries"]), 1)
             request = json.loads((root / first["setup"]["request"]).read_text())
             self.assertEqual(request["cases"][0]["revisions"], {"parent": A, "fix": B})
+            hint = Path(first["report"]).with_name("hints.md")
+            (root / hint).write_text("Rebind the formatter fixture to the new JAR.")
             pr["head"]["sha"] = C
             routes[f"compare/{D}...{C}"] = {"merge_base_commit": {"sha": A}}
             second, = queue.submit_project(root, URL, api(routes))
             self.assertEqual(second["previousReport"], first["report"])
+            self.assertEqual(second["projectHints"], [str(hint)])
             (root / queue.QUEUE).unlink()
             self.assertEqual(queue.project_status(root, URL, B)["report"], first["report"])
             self.assertNotEqual(first["report"], second["report"])
+            pr.update(merged=True, state="closed", commits=1, merge_commit_sha=C)
+            routes[f"commits/{C}"] = {"sha": C, "parents": [{"sha": A}]}
+            landed, = queue.submit_project(root, URL, api(routes))
+            self.assertNotEqual(landed["report"], second["report"])
+            self.assertEqual(landed["previousReport"], second["report"])
+            self.assertEqual(queue.project_status(root, URL, C)["kind"], "landed")
 
     def test_missing_pin_gets_a_report_and_product_brief_with_link_keeps_its_scope(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(queue, "commit"):
@@ -69,11 +130,57 @@ class ProjectComparison(unittest.TestCase):
             pr["head"] = {}
             row, = queue.submit_project(root, URL, api({"pulls/17": pr}))
             self.assertIn("submitted head", (root / row["report"]).read_text())
+            self.assertEqual(queue.describe(root)["queue"][0]["nextStep"], "generate-start")
             brief = root / "product.md"
             brief.write_text("# Improve the checker\n\nExercise its limitation with " + URL + ".\n")
             entry = queue.make_entry(root, {"entries": []}, brief, over={"setup": "none"})
             self.assertEqual(queue.workflow_name(entry), "Brief Workflow")
             self.assertEqual(queue.steps_of(queue.effective({"defaults": {}}, entry)), queue.STEPS_DOMAIN)
+
+    def test_supplied_product_brief_can_use_the_project_failure_without_generating_a_new_project(self):
+        fixture = Path(__file__).with_name("fixtures") / "project-build-correspondence-brief.md"
+        text = fixture.read_text()
+        receipt = fixture.parent / text.split("[First execution record](", 1)[1].split(")", 1)[0]
+        stop = json.loads(receipt.read_text())
+        self.assertIn("differs from setup", stop["blocker"])
+        with tempfile.TemporaryDirectory() as tmp, patch.object(queue, "commit"):
+            root = Path(tmp)
+            entry = queue.add(root, fixture, over={"setup": "none"})
+            self.assertEqual(queue.workflow_name(entry), "Brief Workflow")
+            self.assertEqual((root / entry["copy"]).read_text(), text)
+            self.assertEqual(queue.effective(queue.read(root), entry)["prompt"], "aspirational")
+            self.assertNotIn("project", entry)
+            self.assertIn(stop["url"], text)
+            directory = receipt.resolve().parents[2]
+            review = project_evidence.load(directory / "review.json")
+            retry = project_evidence.load(directory / review["attempts"][-1]["evidence"])
+            observations = project_evidence.load(directory / "runs" / retry["job"] / "observations.json")
+            answer = project_review.finite(directory, retry["rows"][0], project_evidence.load(directory / "plan.json"),
+                                            retry, observations)
+            self.assertEqual(answer["kind"], "finite original JVM")
+            self.assertIn(stop["blocker"], project_review.render(review))
+
+    def test_formal_qualification_rejects_a_receipt_from_another_job_or_original_jar(self):
+        pair = project_pr.lookup(project_evidence.ROOT, "https://github.com/apache/commons-io/pull/879")
+        directory = project_evidence.ROOT / project_pr.folder(pair)
+        run = next((directory / "runs").glob("*/execution.json"))
+        original = project_evidence.load(run)
+        row = next(r for r in original["rows"] if r["task"] == "bytes-parent")
+        plan = project_evidence.load(directory / "plan.json")
+        handoff = project_evidence.load(directory / "handoff.json")
+        verified = project_review.verify_target(directory, row, plan, handoff, original["job"])
+        self.assertEqual(verified["kind"], "qualified counterexample")
+        self.assertIn("code=13", verified["witness"][0]["input"])
+        wrong = dict(row, side="fix")
+        with self.assertRaisesRegex(project_pr.Problem, "receipt path"):
+            project_review.verify_target(directory, wrong, plan, handoff, original["job"])
+        for item in handoff["tasks"][0]["outputs"]:
+            for jar in item["contents"]["jars"]:
+                jar["sha256"] = "0" * 64
+        with self.assertRaisesRegex(project_pr.Problem, "original setup bytes"):
+            project_review.verify_target(directory, row, plan, handoff, original["job"])
+        with self.assertRaisesRegex(project_pr.Problem, "another archive"):
+            project_evidence.ordered_inputs(project_evidence.ROOT, pair, plan, handoff)
 
 
 if __name__ == "__main__":
