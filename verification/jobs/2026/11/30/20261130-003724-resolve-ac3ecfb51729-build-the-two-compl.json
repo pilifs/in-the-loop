@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261130-003724-resolve-ac3ecfb51729-build-the-two-compl",
+  "title": "Resolve readiness ac3ecfb51729: Build the two complete Commons CLI Java trees and hash the outputs",
+  "description": "Makes the operation in verification/readiness/ac3ecfb517294e59396f279a488cc0119c525fef4d975c311615b68f332edc6d.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261130-001320-pr-commons-cli-443-4-pr-443-original-jars-652b3c34.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "ac3ecfb517294e59396f279a488cc0119c525fef4d975c311615b68f332edc6d"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261130-001320-pr-commons-cli-443-4-pr-443-original-jars-652b3c34"
+    ],
+    "paths": [
+      "verification/readiness/ac3ecfb517294e59396f279a488cc0119c525fef4d975c311615b68f332edc6d.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "pr-443",
+  "submitted": {
+    "at": "2026-11-30T00:37:24+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the in-the-loop-project-pr-proof-workflow run",
+    "phase": "watcher"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "2G",
+    "duration": "3m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/ac3ecfb517294e59396f279a488cc0119c525fef4d975c311615b68f332edc6d.json --receipt verification/readiness/receipts/ac3ecfb517294e59396f279a488cc0119c525fef4d975c311615b68f332edc6d.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/ac3ecfb517294e59396f279a488cc0119c525fef4d975c311615b68f332edc6d.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
