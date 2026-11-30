@@ -1,0 +1,75 @@
+--- /dev/null
++++ b/verification/setups/pr-commons-cli-443-4dde07de0306/pins.json
+@@ -0,0 +1,72 @@
++{
++  "schema": "itl-input-pins/v1",
++  "batch": "pr-commons-cli-443-4dde07de0306",
++  "state": "pinned",
++  "pinnedAt": "2026-11-30T00:16:52+00:00",
++  "job": "20261130-001320-pr-commons-cli-443-4-pin-ff0be1bb",
++  "inputs": "621a3da10bd7937cfde400c2da117659bfad7600ea325ac94b62108fc9a54ce7",
++  "keys": null,
++  "entries": [
++    {
++      "id": "source:commons-cli",
++      "kind": "git-mirror",
++      "name": "commons-cli",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-cli.git",
++      "url": "https://github.com/apache/commons-cli.git",
++      "how": "fetched"
++    },
++    {
++      "id": "revision:commons-cli@340b50c30ef3774403518e4210c17bbf61572635",
++      "kind": "revision",
++      "source": "commons-cli",
++      "commit": "340b50c30ef3774403518e4210c17bbf61572635",
++      "cases": [
++        {
++          "case": "pr-443",
++          "as": "parent"
++        }
++      ],
++      "inMirror": true,
++      "tree": "ff867591a352a55b636f3fd6c84372312336e407",
++      "signature": {
++        "state": "not-checked",
++        "kind": "openpgp",
++        "key": "530AA5F25C25011F",
++        "why": "its key is not among the batch's keys, and no key is looked up outside"
++      }
++    },
++    {
++      "id": "revision:commons-cli@b263d66d990f30200ed9e647f7f227d9db784330",
++      "kind": "revision",
++      "source": "commons-cli",
++      "commit": "b263d66d990f30200ed9e647f7f227d9db784330",
++      "cases": [
++        {
++          "case": "pr-443",
++          "as": "fix"
++        }
++      ],
++      "inMirror": true,
++      "tree": "42fe529f1685e40b9ee0070b0f7e8395b6416fa6",
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "tool:jdk-21",
++      "kind": "jdk",
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "tree": {
++        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++        "files": 454,
++        "bytes": 361757417
++      },
++      "release": {
++        "JAVA_VERSION": "21.0.13",
++        "IMPLEMENTOR": "Eclipse Adoptium",
++        "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS"
++      }
++    }
++  ],
++  "problems": []
++}
