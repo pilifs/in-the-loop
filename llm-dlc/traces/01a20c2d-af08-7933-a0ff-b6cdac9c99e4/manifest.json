@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-11-30T00:41:24.704Z",
-  "duration_seconds": 498634,
+  "ended": "2026-11-30T00:46:21.521Z",
+  "duration_seconds": 498931,
   "stats": {
     "turns": 51,
-    "api_calls": 8383,
-    "tool_calls": 20532,
+    "api_calls": 8404,
+    "tool_calls": 20575,
     "tool_errors": 433,
     "compactions": 36,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 11307562,
-      "output_tokens": 4943102,
-      "cache_read_input_tokens": 2274814464,
+      "input_tokens": 11318023,
+      "output_tokens": 4953388,
+      "cache_read_input_tokens": 2281636352,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 11226,
-    "exec": 7962,
-    "apply_patch": 1059,
+    "Bash": 11245,
+    "exec": 7982,
+    "apply_patch": 1063,
     "wait": 128,
     "sleep": 110,
     "send_message": 35,
@@ -218,9 +218,12 @@
     "examples/tools/targets/workflow.py",
     "examples/tools/test_build.py",
     "examples/tools/validate_example.py",
+    "jobs/README.md",
     "jobs/pipeline.py",
     "jobs/readiness.py",
     "jobs/setup.py",
+    "jobs/test_delayed_setup.py",
+    "jobs/test_readiness.py",
     "lib/README.md",
     "lib/benchmark/beyond-jbmc/README.md",
     "lib/benchmark/beyond-jbmc/additional_controls.py",
@@ -410,6 +413,7 @@
     "llm-dlc/runtime.md",
     "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/changes.py",
+    "llm-dlc/tools/fixtures/project-build-correspondence-brief.md",
     "llm-dlc/tools/project_evidence.py",
     "llm-dlc/tools/project_pr.py",
     "llm-dlc/tools/project_review.py",
@@ -1312,24 +1316,24 @@
     {
       "index": 36,
       "started": "2026-11-29T23:00:29.529Z",
-      "ended": "2026-11-30T00:41:24.704Z",
+      "ended": "2026-11-30T00:46:21.521Z",
       "turns": 2,
-      "api_calls": 157,
+      "api_calls": 178,
       "usage": {
-        "input_tokens": 511871,
-        "output_tokens": 99306,
-        "cache_read_input_tokens": 36499456,
+        "input_tokens": 522332,
+        "output_tokens": 109592,
+        "cache_read_input_tokens": 43321344,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 330534
+      "peak_context_tokens": 350065
     }
   ],
   "log": {
-    "sha256": "cb29ec6a0f9852ad1ff5b3b7f8a403cbb3e64d32997d44e600dcef71145865a9",
-    "bytes": 136221891,
-    "lines": 66058,
-    "gzip_bytes": 24780297,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/cb29ec6a0f9852ad1ff5b3b7f8a403cbb3e64d32997d44e600dcef71145865a9.jsonl.gz"
+    "sha256": "804fdaf1c9e4c8603abca1ea20eaa0dc247ab2c51bba03babf78c19a46bf6609",
+    "bytes": 136459356,
+    "lines": 66209,
+    "gzip_bytes": 24816962,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/804fdaf1c9e4c8603abca1ea20eaa0dc247ab2c51bba03babf78c19a46bf6609.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4910,20 +4914,28 @@
       "log_sha256": "781546bed5dcab4c8887c0105e38a739b3a54b6d71484e20b70dba23a6f03375"
     },
     {
-      "change_id": "mpxkxnlnwktksstouzouqnxpnrmvpxup",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "cb29ec6a0f9852ad1ff5b3b7f8a403cbb3e64d32997d44e600dcef71145865a9"
-    },
-    {
       "change_id": "ouvmtspvwusnzlzqkwxlvvzmomxyznnx",
       "commit_id": null,
       "immutable": false,
       "summary": "Run the new project comparison on its source-only deployments (verification pending)",
       "body": "Both pinned Commons CLI production trees compiled offline with no fetched dependencies. The setup record names the two earlier stops and the compiler scope. The verified handoff matches both revision IDs and the two different HelpFormatter class digests. Job 20261130-001320-pr-commons-cli-443-4-review-da6f2e38 runs the four public formatting histories, inventories the original classpaths and asks the strict native checker about the broader padding property.",
       "log_sha256": "cb29ec6a0f9852ad1ff5b3b7f8a403cbb3e64d32997d44e600dcef71145865a9"
+    },
+    {
+      "change_id": "upzqnrwsrsqrkprmyrtsylxsqvvpoxtv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "804fdaf1c9e4c8603abca1ea20eaa0dc247ab2c51bba03babf78c19a46bf6609"
+    },
+    {
+      "change_id": "yopnszpnpmxwuzlsvlszpqsxpsryumlw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replay the Commons CLI predicate over its registered domain (verification pending)",
+      "body": "The first fresh comparison measured the four typed histories and attempted both strict proofs. The native checker stopped on the formatter’s static System.out read. Call the same compiled predicate on a separate original JVM for each integer in its six-value domain, preserving the stopped checker outputs. The repeat manifest binds the same predictions, its caller and exactly those six inputs. Job 20261130-001320-pr-commons-cli-443-4-review-fa3238f9 measures them on both pins.",
+      "log_sha256": "804fdaf1c9e4c8603abca1ea20eaa0dc247ab2c51bba03babf78c19a46bf6609"
     }
   ],
   "logs": {
@@ -5562,6 +5574,12 @@
       "lines": 908,
       "gzip_bytes": 575374,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/7f98fa8256fb85b3d92503dab626a3c518dcde62b652498d697280ba5bd50da8.jsonl.gz"
+    },
+    "804fdaf1c9e4c8603abca1ea20eaa0dc247ab2c51bba03babf78c19a46bf6609": {
+      "bytes": 136459356,
+      "lines": 66209,
+      "gzip_bytes": 24816962,
+      "url": null
     },
     "81309f623b199aa241ef1069c88019e1f0a15c1ffa1a12c3fba6ed4254017a42": {
       "bytes": 97458188,

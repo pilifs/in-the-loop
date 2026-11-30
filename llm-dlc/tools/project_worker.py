@@ -198,8 +198,18 @@ def run_public(plan, handoff, task, asset, out, work, result):
         subprocess.run([jdk / "bin/javac", "-parameters", "-cp", before, "-d", classes,
                         *sorted((asset / "caller").rglob("*.java"))], check=True)
         for side, cp in bound["pins"].items():
+            classpath = os.pathsep.join(str(cache / a["file"]) for a in cp)
+            samples = []
+            if replay := spec.get("replay"):
+                for args in replay["inputs"]:
+                    measured = subprocess.run([jdk / "bin/java", "-cp", str(classes) + os.pathsep + classpath,
+                                               replay["main"], *args], text=True, capture_output=True, timeout=15, check=True)
+                    value = measured.stdout.strip()
+                    if value not in ("true", "false"):
+                        raise Problem("a registered boolean JVM readback returned an unexpected value")
+                    samples.append({"args": args, "value": value == "true"})
             invocation = [os.environ["JVMCONTRACT"], "prove", spec["entry"], "--classes", str(classes),
-                          "--classpath", os.pathsep.join(str(cache / a["file"]) for a in cp), "--engine", "native",
+                          "--classpath", classpath, "--engine", "native",
                           "--gaps", "strict", "--assume", spec["assume"], "--assert", spec["assert"],
                           "--timeout", "60", "--unwind", "32", "--max-array-length", "96", "--json"]
             run = subprocess.run(invocation, env={**os.environ, "JAVA_HOME": str(jdk),
@@ -210,7 +220,8 @@ def run_public(plan, handoff, task, asset, out, work, result):
                 verdicts = []
             output = f"native-{side}.json"
             write(out / output, {"argv": invocation, "exitCode": run.returncode, "verdicts": verdicts,
-                                 "stdout": run.stdout.decode(errors="replace"), "stderr": run.stderr.decode(errors="replace")})
+                                 "jvmReadbacks": samples, "callerClassSha256": {p.name: digest(p.read_bytes()) for p in classes.rglob("*.class")},
+                                 "classpath": cp, "stdout": run.stdout.decode(errors="replace"), "stderr": run.stderr.decode(errors="replace")})
             first = verdicts[0] if isinstance(verdicts, list) and verdicts else {}
             blocker = (first.get("problem") or first.get("reason") or run.stderr.decode(errors="replace").strip()
                        or f"qualify the checker candidate {first.get('verdict', 'without a verdict')} independently")

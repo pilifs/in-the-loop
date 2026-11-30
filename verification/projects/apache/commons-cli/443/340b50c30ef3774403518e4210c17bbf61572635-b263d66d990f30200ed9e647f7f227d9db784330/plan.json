@@ -89,7 +89,30 @@
       "claim": "all-padding",
       "entry": "PublicCaller#aligned(int)",
       "assume": "padding >= 3 && padding <= 8",
-      "assert": "result"
+      "assert": "result",
+      "replay": {
+        "main": "PublicCaller",
+        "inputs": [
+          [
+            "3"
+          ],
+          [
+            "4"
+          ],
+          [
+            "5"
+          ],
+          [
+            "6"
+          ],
+          [
+            "7"
+          ],
+          [
+            "8"
+          ]
+        ]
+      }
     }
   }
 }

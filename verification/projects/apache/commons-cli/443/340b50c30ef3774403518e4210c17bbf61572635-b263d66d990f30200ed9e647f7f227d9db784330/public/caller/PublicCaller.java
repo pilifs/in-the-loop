@@ -39,4 +39,8 @@ public class PublicCaller {
         int[] offsets = columns(padding, false, "1.0");
         return offsets[0] == 7 + padding && offsets[1] == offsets[0];
     }
+
+    public static void main(String[] args) {
+        System.out.println(aligned(Integer.parseInt(args[0])));
+    }
 }
