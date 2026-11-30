@@ -1,0 +1,70 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/commons-cli/pull/443",
+  "revisions": {
+    "parent": "340b50c30ef3774403518e4210c17bbf61572635",
+    "fix": "b263d66d990f30200ed9e647f7f227d9db784330"
+  },
+  "setup": {
+    "request": "verification/setups/pr-commons-cli-443-4dde07de0306/request.json",
+    "case": "pr-443",
+    "created": true,
+    "record": "verification/setups/pr-commons-cli-443-4dde07de0306/setup-record.json"
+  },
+  "lock": "verification/setups/pr-commons-cli-443-4dde07de0306/input-lock.json",
+  "lockSha256": "b79718469257f94ae317f14311f973591d6b21b4b94e00964362e1e27a769f44",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "original-jars",
+      "level": "builds",
+      "operation": "verification/readiness/ac3ecfb517294e59396f279a488cc0119c525fef4d975c311615b68f332edc6d.json",
+      "receipt": "verification/readiness/receipts/ac3ecfb517294e59396f279a488cc0119c525fef4d975c311615b68f332edc6d.json",
+      "receiptKey": "ac3ecfb517294e59396f279a488cc0119c525fef4d975c311615b68f332edc6d",
+      "job": "20261130-001320-pr-commons-cli-443-4-pr-443-original-jars-652b3c34",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "62d75ad2ca0471fb061152f2dafb508d0afaec8056bfc2405a9f922ea094b7da",
+      "testsExecuted": null,
+      "outputs": [
+        {
+          "path": "verification/setups/pr-commons-cli-443-4dde07de0306/out/pr-443/original-jars/deployment.json",
+          "sha256": "1dcfede78da69ee5fcf0ee62598bb9da20b585a568d8904e58ef3cb2a9c3f985",
+          "contents": {
+            "case": "pr-443",
+            "jdk": "jdk-21",
+            "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
+            "build": "All original src/main/java and src/main/resources, javac --release 8 on JDK 21",
+            "sides": {
+              "parent": {
+                "revision": "340b50c30ef3774403518e4210c17bbf61572635",
+                "classpath": [
+                  {
+                    "name": "original.jar",
+                    "sha256": "d89b8ce9bff2fd619865c571d4c54efcec62de1f98c4a1f473369c2edfa473dc",
+                    "bytes": 87582
+                  }
+                ],
+                "formatterSha256": "ed15ca6f5b67fe9ca0fb7b68b7898c6e58d106da4e4f35e4e17793a8aac9bee5"
+              },
+              "fix": {
+                "revision": "b263d66d990f30200ed9e647f7f227d9db784330",
+                "classpath": [
+                  {
+                    "name": "original.jar",
+                    "sha256": "6b46b19dcbb142b853efcf2082e7968341262337f144b899ad3d99c360061bb5",
+                    "bytes": 87595
+                  }
+                ],
+                "formatterSha256": "6d7c93483e1690a30bc72a25840e347185f04cd7545869223ee496f19508b07e"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
