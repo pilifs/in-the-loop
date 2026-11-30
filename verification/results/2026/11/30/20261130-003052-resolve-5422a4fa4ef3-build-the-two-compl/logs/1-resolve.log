@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261130-003052-resolve-5422a4fa4ef3-build-the-two-compl/001-d20a06/work/jobs/readiness.py", line 1704, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261130-003052-resolve-5422a4fa4ef3-build-the-two-compl/001-d20a06/work/jobs/readiness.py", line 1691, in main
+    receipt = resolve(operation, store, Path.cwd(), work, allow, by={"job": os.environ.get("VERIFY_JOB_ID")})
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261130-003052-resolve-5422a4fa4ef3-build-the-two-compl/001-d20a06/work/jobs/readiness.py", line 1329, in resolve
+    return _resolve(operation, store, cwd, work, allow, by)
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261130-003052-resolve-5422a4fa4ef3-build-the-two-compl/001-d20a06/work/jobs/readiness.py", line 1542, in _resolve
+    rows, wrong = check_outputs(operation, out, cwd)
+                  ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261130-003052-resolve-5422a4fa4ef3-build-the-two-compl/001-d20a06/work/jobs/readiness.py", line 1299, in check_outputs
+    path = out / spec["path"]
+                 ~~~~^^^^^^^^
+TypeError: string indices must be integers, not 'str'
