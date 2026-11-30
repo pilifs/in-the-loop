@@ -1,0 +1,1039 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261130-001416-pr-commons-io-879-0f-review-d861f463",
+  "title": "Review https://github.com/apache/commons-io/pull/879 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 12.0s, peak 133.9 MiB (estimated 10m00s, 6.0 GiB); 92 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/11/30/20261130-001416-pr-commons-io-879-0f-review-d861f463.json",
+    "sha256": "35976ee280ecba35b3cc0cc525f24e4cba1857f323e17ecc7e403a579f97d1f8",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261130-001416-pr-commons-io-879-0f-review-d861f463",
+      "title": "Review https://github.com/apache/commons-io/pull/879 on the pinned landed change",
+      "description": "Resetting a byte-order-mark stream can change which remaining bytes a caller reads. Compare the public stream against an independent byte table on both original versions.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove",
+          "target:replay"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-commons-io-879-0f0080995bae",
+      "batch": {
+        "id": "pr-commons-io-879-0f0080995bae-proof",
+        "row": "review",
+        "work": "d861f463ca7be6b7b40b09c8115eb6e50b482b2dfab268ed85d6a5bb51b3d168"
+      },
+      "submitted": {
+        "at": "2026-11-30T00:14:16Z"
+      },
+      "needs": [],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "6G",
+        "duration": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce 07872368476a2962676c64e719e2e7204a488facb8ee151ea72a8740d81190ed",
+          "phase": "proof"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs"
+      ]
+    }
+  },
+  "sourceCommit": "03627df810ca733cf857e08a32f03d2fd4f9e73d",
+  "startedAt": "2026-11-30T00:24:30+00:00",
+  "finishedAt": "2026-11-30T00:28:17+00:00",
+  "wallSeconds": 227.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2623755,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 2400.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 140365824,
+    "wallSeconds": 12.0,
+    "cpuSeconds": 14.8,
+    "memoryOfEstimate": 0.02,
+    "durationOfEstimate": 0.02
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 0,
+      "name": "build jvmcontract",
+      "run": "/home/filip/.local/bin/cargo build --release --manifest-path lib/Cargo.toml",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 3600,
+      "cancelled": false,
+      "wallSeconds": 204.771,
+      "cpuSeconds": 204.855,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 2724900864,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/0-build-jvmcontract.log",
+        "lines": 2,
+        "bytes": 228,
+        "sha256": "e436367e548e4b5f678e2e03b8cb74c0f134120933475ad04b80311fe0241893",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "   Compiling jvmcontract v0.1.0 (/home/filip/code/in-the-loop/verification/.state/attempts/20261130-001416-pr-commons-io-879-0f-review-d861f463/001-1d49f2/work/lib)",
+        "    Finished `release` profile [optimized] target(s) in 3m 24s"
+      ]
+    },
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce 07872368476a2962676c64e719e2e7204a488facb8ee151ea72a8740d81190ed",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2400.0,
+      "cancelled": false,
+      "wallSeconds": 12.029,
+      "cpuSeconds": 14.791,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 140365824,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/execution.json",
+      "change": "added",
+      "bytes": 1944,
+      "sha256": "ff88e34588c1606dd2114bee603f6317d096c09718ff200c231100fc9b3a47a9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-fix/20261130T002808Z-8f3ce9d4/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "d8b17cc5811d0ff361358c58c45e1b745fe2070883609628a4f38ece81ab67b9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-fix/20261130T002808Z-8f3ce9d4/plan.json",
+      "change": "added",
+      "bytes": 6818,
+      "sha256": "385ea4ede257e1e083282e93a438a66fd2d3a837481fb72e0c266b6a20354300",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-fix/20261130T002808Z-8f3ce9d4/records/control-fix-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-fix/20261130T002808Z-8f3ce9d4/records/control-fix-jdk21.stdout",
+      "change": "added",
+      "bytes": 5675,
+      "sha256": "cbcdb11e775367267938eb421edc685e4f147a6744ed3cf7d1e7ec323954cb12",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-fix/20261130T002808Z-8f3ce9d4/records/controls.json",
+      "change": "added",
+      "bytes": 20436,
+      "sha256": "dab8425ce8d37e2db4c82a27e26adb98811aacf680d6d788f0e2be51a629ec9d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-fix/20261130T002808Z-8f3ce9d4/records/execution.json",
+      "change": "added",
+      "bytes": 41721,
+      "sha256": "4ff60f8d8c80aeeda77ee2cd525c8f1d4931fc978625785fe1eef0b78e3ecbad",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-fix/20261130T002808Z-8f3ce9d4/records/streams.json",
+      "change": "added",
+      "bytes": 1945,
+      "sha256": "9ad6dadeb95f2a1ada2f125dc3052bf157b1137b79e47bb51fb94bf45895b5bf",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-fix/20261130T002808Z-8f3ce9d4/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 279,
+      "sha256": "940f112710c283a3927cb218e057d0440639858409a8b06495dd29580b527165",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-fix/20261130T002808Z-8f3ce9d4/records/verifier.json",
+      "change": "added",
+      "bytes": 20401,
+      "sha256": "90116959a85a8241598a040e5018e20dc1221fc06b0e47ac091869555f28f676",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-fix/20261130T002808Z-8f3ce9d4/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-fix/20261130T002808Z-8f3ce9d4/records/verifier.stdout",
+      "change": "added",
+      "bytes": 5257,
+      "sha256": "308dc524deb731bc5e3c627ea7681fb05ecf1edcc797741242f694d2dfa1d42a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-fix/20261130T002808Z-8f3ce9d4/result.json",
+      "change": "added",
+      "bytes": 16427,
+      "sha256": "510108ea5656602b29b6530c39f823a1568d3e177d0611b5dee743573cfa92b6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-fix/executions/20261130T002808Z-8f3ce9d4/attempt.json",
+      "change": "added",
+      "bytes": 17896,
+      "sha256": "a18146a5789b6bbb9d82f7214f5532138af0aa40655585122229dfd6b643d517",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-fix/executions/20261130T002808Z-8f3ce9d4/checker.json",
+      "change": "added",
+      "bytes": 6583,
+      "sha256": "af3f92b72893316f86b30893f774280afa3a85ac4c5051a18a5060ff89606023",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-fix/executions/20261130T002808Z-8f3ce9d4/correspondence.json",
+      "change": "added",
+      "bytes": 1976,
+      "sha256": "11a4c93c49891e64cf3879a86f3f3e9c7d1361bfa26b4ed4696f43f915160aca",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-parent/20261130T002805Z-cddf9034/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "6e6a671ae579aa065ef64212442ee149fb783b9d068dc45206b85d1d7abab88a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-parent/20261130T002805Z-cddf9034/plan.json",
+      "change": "added",
+      "bytes": 6723,
+      "sha256": "5d14bce94f3940dfafebc581ec4f841d9147039541c7b819bfdcb21d7acdfb5a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-parent/20261130T002805Z-cddf9034/records/control-parent-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-parent/20261130T002805Z-cddf9034/records/control-parent-jdk21.stdout",
+      "change": "added",
+      "bytes": 5770,
+      "sha256": "c1cf602ad5f58ad69fdebb64b9bd3aa222a187101f8b60d0a34723f54a5b8cdf",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-parent/20261130T002805Z-cddf9034/records/controls.json",
+      "change": "added",
+      "bytes": 20955,
+      "sha256": "67313a96dafb8544d5bafaff19d1fafb94e7c2504fa4a4ef197fd9c8738db219",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-parent/20261130T002805Z-cddf9034/records/execution.json",
+      "change": "added",
+      "bytes": 45355,
+      "sha256": "3e485632e692ed04acf2c62234367b81d9848251f4bc02f1552c2c0977ba7c2f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-parent/20261130T002805Z-cddf9034/records/streams.json",
+      "change": "added",
+      "bytes": 1969,
+      "sha256": "6606a560a2fe71f672fbd862bbd76ff266cc6ae77b8c0c9e3b89cfe960f8d4c8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-parent/20261130T002805Z-cddf9034/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 541,
+      "sha256": "1e462a8f88515ea7caa39b225c2f6c6f6a395a47218684654df1af3582e5e05d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-parent/20261130T002805Z-cddf9034/records/verifier.json",
+      "change": "added",
+      "bytes": 20964,
+      "sha256": "3146e8dc095a9832779fccb26305092338ef69df9921a92c66116a224ef27e76",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-parent/20261130T002805Z-cddf9034/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-parent/20261130T002805Z-cddf9034/records/verifier.stdout",
+      "change": "added",
+      "bytes": 5720,
+      "sha256": "ba2a4948b9320a7f183a06cea0a723c8bac9f64ec1dd6d06cc6d5038a86dd468",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-parent/20261130T002805Z-cddf9034/result.json",
+      "change": "added",
+      "bytes": 17246,
+      "sha256": "b1c72c2d9d921ea328cf77041a6066e09f477cb1bee625ea2ffe87ead93d2b86",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-parent/executions/20261130T002805Z-cddf9034/attempt.json",
+      "change": "added",
+      "bytes": 18073,
+      "sha256": "951d79563522b4d36235318c0995bdeadada499b14e491c50fd1a5cdd8ea873c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-parent/executions/20261130T002805Z-cddf9034/checker.json",
+      "change": "added",
+      "bytes": 7079,
+      "sha256": "c6486ddb9e5a1672042d8b0fc3b8753a8b3ed52bc026ee897b47be690135e31c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-parent/executions/20261130T002805Z-cddf9034/correspondence.json",
+      "change": "added",
+      "bytes": 1979,
+      "sha256": "51bdfd384f818c5e4b68012eca60b8f67981582a159b7d30d21c5635359f87bc",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-parent/executions/20261130T002805Z-cddf9034/replay.json",
+      "change": "added",
+      "bytes": 1998,
+      "sha256": "df46ceff7c599eb842edaec7e44efef5b6543934b9bd9d9ca2bebdf0e6b1a8d9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-fix/20261130T002816Z-12801e44/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "c2f83a82ba1e410bdced3c2240147e893aaec30c8a1caae14e78f9a8df359385",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-fix/20261130T002816Z-12801e44/plan.json",
+      "change": "added",
+      "bytes": 6728,
+      "sha256": "69baf86b2391c4823b27f6bf10162371193f09a64f34ddbd38872a62c3f3e049",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-fix/20261130T002816Z-12801e44/records/control-fix-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-fix/20261130T002816Z-12801e44/records/control-fix-jdk21.stdout",
+      "change": "added",
+      "bytes": 5675,
+      "sha256": "cbcdb11e775367267938eb421edc685e4f147a6744ed3cf7d1e7ec323954cb12",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-fix/20261130T002816Z-12801e44/records/controls.json",
+      "change": "added",
+      "bytes": 20434,
+      "sha256": "293a38d6ca02258bc02c338db2058f68aceaa3c8eb029c4ba2109ae251a3df1d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-fix/20261130T002816Z-12801e44/records/execution.json",
+      "change": "added",
+      "bytes": 41695,
+      "sha256": "e87e397ed945241bf220500bf03f9cce1991ddcb1563629b6834e89cd2180907",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-fix/20261130T002816Z-12801e44/records/streams.json",
+      "change": "added",
+      "bytes": 1945,
+      "sha256": "b6bdffde6cd917109b6989ae1328d5b77015974598ceadebb77e1a982760fba5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-fix/20261130T002816Z-12801e44/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 275,
+      "sha256": "33667bce8b83477794c435c18783069f2b1a18b22683c793569f66eaa3bdb3c3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-fix/20261130T002816Z-12801e44/records/verifier.json",
+      "change": "added",
+      "bytes": 20375,
+      "sha256": "0b25fcfe7252c919a86589907578bb3483af13ab0a07a89184912aa5b8427bc6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-fix/20261130T002816Z-12801e44/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-fix/20261130T002816Z-12801e44/records/verifier.stdout",
+      "change": "added",
+      "bytes": 5250,
+      "sha256": "1d0045ba9989dd9d27216b4ac98d048b894e38b018e7f87e1ae2900cb36ecd15",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-fix/20261130T002816Z-12801e44/result.json",
+      "change": "added",
+      "bytes": 16372,
+      "sha256": "d0626612075ae3453af81452a320a5691481f6f1fadf70d36c7c3ed689ee1f5f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-fix/executions/20261130T002816Z-12801e44/attempt.json",
+      "change": "added",
+      "bytes": 17875,
+      "sha256": "96f18e54af4bd617541751aa22605ad0464b93b85c06f40457d7bb4626ff2009",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-fix/executions/20261130T002816Z-12801e44/checker.json",
+      "change": "added",
+      "bytes": 6574,
+      "sha256": "b2d54292d9e12a6d4c4613ab7f754f560bd0f9ad70c51976adc3a8bb627083ae",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-fix/executions/20261130T002816Z-12801e44/correspondence.json",
+      "change": "added",
+      "bytes": 1974,
+      "sha256": "02146b499c0fa7902240d816bb2b3e13ed80064c6b3050c35a898821826699e3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-parent/20261130T002814Z-a3c651b9/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "78217ca5d4616fb8592ce12119f8e7e243eaa2aa09768fa8225164fe842c86f7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-parent/20261130T002814Z-a3c651b9/plan.json",
+      "change": "added",
+      "bytes": 6637,
+      "sha256": "5084f2e988fb21fa455e5bf4f2f2f525acced7102052e9c3aa194993a198d6d5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-parent/20261130T002814Z-a3c651b9/records/control-parent-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-parent/20261130T002814Z-a3c651b9/records/control-parent-jdk21.stdout",
+      "change": "added",
+      "bytes": 5770,
+      "sha256": "c1cf602ad5f58ad69fdebb64b9bd3aa222a187101f8b60d0a34723f54a5b8cdf",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-parent/20261130T002814Z-a3c651b9/records/controls.json",
+      "change": "added",
+      "bytes": 20953,
+      "sha256": "2837fb6fb0978f5ddf2d59cf38eb803f7b652a236227185f17eb861ba4263431",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-parent/20261130T002814Z-a3c651b9/records/execution.json",
+      "change": "added",
+      "bytes": 42258,
+      "sha256": "dd7a1df675186ecff88cc32fbc6b584891fcff5989d44314ce5ed5268710ed23",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-parent/20261130T002814Z-a3c651b9/records/streams.json",
+      "change": "added",
+      "bytes": 1969,
+      "sha256": "154a3d9861d49930d575ba1fe212d7692807cdc46eb501b429411fe2c376be2a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-parent/20261130T002814Z-a3c651b9/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 275,
+      "sha256": "afc9d006ca9eb83431464c196874607615efd37d920af6016ee3a3abeb8f3fe2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-parent/20261130T002814Z-a3c651b9/records/verifier.json",
+      "change": "added",
+      "bytes": 20425,
+      "sha256": "4d19a1804f5b4b88236c2ef42e1fd9429b608e9afabe6c814fe93430802bd473",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-parent/20261130T002814Z-a3c651b9/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-parent/20261130T002814Z-a3c651b9/records/verifier.stdout",
+      "change": "added",
+      "bytes": 5248,
+      "sha256": "e1cb5140dcf1ceb18b50b86d7047d93b106f7dcd34a2f0cf7f25e0d1827ea44f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-parent/20261130T002814Z-a3c651b9/result.json",
+      "change": "added",
+      "bytes": 16424,
+      "sha256": "79b2180e82d11d0dbf9aa462e0ed6dd413cbb8c0bd950584fcd315bd94be1839",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-parent/executions/20261130T002814Z-a3c651b9/attempt.json",
+      "change": "added",
+      "bytes": 17937,
+      "sha256": "064d37fc7a39b6c76166ea161b7ba70d267db23d37dd318503cb9c262a187e5f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-parent/executions/20261130T002814Z-a3c651b9/checker.json",
+      "change": "added",
+      "bytes": 6581,
+      "sha256": "f0e00874ca0c0ea06bd6f7afad8e1185b475051193fd90121ee8a788c3d1f85b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-parent/executions/20261130T002814Z-a3c651b9/correspondence.json",
+      "change": "added",
+      "bytes": 1977,
+      "sha256": "8fbfdca2f61eb3e29e63ae9c0e04fe9c7169969e05f7158fca2c90f6f02b83f0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-fix/20261130T002812Z-f13700b0/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "5df4f21b7e68980c4b5d15690e0586300d2c0038eb83a56b1b3fb50de17aeaec",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-fix/20261130T002812Z-f13700b0/plan.json",
+      "change": "added",
+      "bytes": 6928,
+      "sha256": "c981cb52d66705102346eaf7767e3ea2efb33998f674cf95c2cb197fe4d354b6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-fix/20261130T002812Z-f13700b0/records/control-fix-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-fix/20261130T002812Z-f13700b0/records/control-fix-jdk21.stdout",
+      "change": "added",
+      "bytes": 5675,
+      "sha256": "cbcdb11e775367267938eb421edc685e4f147a6744ed3cf7d1e7ec323954cb12",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-fix/20261130T002812Z-f13700b0/records/controls.json",
+      "change": "added",
+      "bytes": 20444,
+      "sha256": "84555abfb8a6ef53736467c1a7b7603979f7ef7ee5cf5766bfd942a2ced64a55",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-fix/20261130T002812Z-f13700b0/records/execution.json",
+      "change": "added",
+      "bytes": 41822,
+      "sha256": "b97ef1bcb3e18c36d1c775cb23167b90abdce77848671bdd2fadf6f3f5b6816c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-fix/20261130T002812Z-f13700b0/records/streams.json",
+      "change": "added",
+      "bytes": 1945,
+      "sha256": "f631d43416df945c25126389448cadbaab13defe308e2c54f703e08f3abffd9f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-fix/20261130T002812Z-f13700b0/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 296,
+      "sha256": "9bbd4160e9e5e08c1b4fbb0c4d0c3854926303a02a3342e0390e2bc2243b4aac",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-fix/20261130T002812Z-f13700b0/records/verifier.json",
+      "change": "added",
+      "bytes": 20502,
+      "sha256": "251b56d1cce913445f25aae96941a66f6a06aeebd2c8dea96fd9fff514d53883",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-fix/20261130T002812Z-f13700b0/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-fix/20261130T002812Z-f13700b0/records/verifier.stdout",
+      "change": "added",
+      "bytes": 5316,
+      "sha256": "4ea7c066bc0bba548cdc2f04e69bbd7e5b9113b91dbb5e7df630b471974e4c64",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-fix/20261130T002812Z-f13700b0/result.json",
+      "change": "added",
+      "bytes": 16587,
+      "sha256": "9ff440ebd6ef055167cfea83dd4a66f150af6d23fac424d7583b31af77f6b171",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-fix/executions/20261130T002812Z-f13700b0/attempt.json",
+      "change": "added",
+      "bytes": 17947,
+      "sha256": "dddf68d5feaf87fd5abb7be1b28d4696ad8d85701498a9cdcd2fc99920068abb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-fix/executions/20261130T002812Z-f13700b0/checker.json",
+      "change": "added",
+      "bytes": 6659,
+      "sha256": "72f84fcad0157dfe149647930989a072d6cccbd750babf4bd8f9db892fe49169",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-fix/executions/20261130T002812Z-f13700b0/correspondence.json",
+      "change": "added",
+      "bytes": 1976,
+      "sha256": "11a4c93c49891e64cf3879a86f3f3e9c7d1361bfa26b4ed4696f43f915160aca",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-parent/20261130T002811Z-21aca6b7/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "c6788e76fb784ef2faa5b07a77bc3c4fce98d91a780d83babb2ea5b68373d1c7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-parent/20261130T002811Z-21aca6b7/plan.json",
+      "change": "added",
+      "bytes": 6837,
+      "sha256": "0338b636faa055581daf1c11e30d8293d4ecf6bc69893b62a77bba2ab6413d44",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-parent/20261130T002811Z-21aca6b7/records/control-parent-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-parent/20261130T002811Z-21aca6b7/records/control-parent-jdk21.stdout",
+      "change": "added",
+      "bytes": 5770,
+      "sha256": "c1cf602ad5f58ad69fdebb64b9bd3aa222a187101f8b60d0a34723f54a5b8cdf",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-parent/20261130T002811Z-21aca6b7/records/controls.json",
+      "change": "added",
+      "bytes": 20963,
+      "sha256": "697355fab319f4e077652d42d1a6e8d3bef1b0e5c949e422fff27f3277acd82e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-parent/20261130T002811Z-21aca6b7/records/execution.json",
+      "change": "added",
+      "bytes": 42392,
+      "sha256": "c7fc96859cfa5d651f5b24ad0cda20f3863a311edb7fc5b6d6915509c47db93b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-parent/20261130T002811Z-21aca6b7/records/streams.json",
+      "change": "added",
+      "bytes": 1969,
+      "sha256": "d21a79b49498ee23b2909ed35243d0b83f787846c0eaaecb6572496967fb7c15",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-parent/20261130T002811Z-21aca6b7/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 296,
+      "sha256": "72122d2bf1fb8744baddb3031705745de7e89ec43d0a8ab0562a060e81c14548",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-parent/20261130T002811Z-21aca6b7/records/verifier.json",
+      "change": "added",
+      "bytes": 20559,
+      "sha256": "f5611b2db1b4b1914bb9c17234b17b015420fcf02608989adcf3a9ee85929b5f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-parent/20261130T002811Z-21aca6b7/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-parent/20261130T002811Z-21aca6b7/records/verifier.stdout",
+      "change": "added",
+      "bytes": 5322,
+      "sha256": "c133561c40fc435b7ec90bac79df88d2db1e0a2c429b768fa848f73d7cf31e93",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-parent/20261130T002811Z-21aca6b7/result.json",
+      "change": "added",
+      "bytes": 16647,
+      "sha256": "2fa1435b31e3314ff67d597bd4573581544e66702b8725fb2fc54d03aae43f0b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-parent/executions/20261130T002811Z-21aca6b7/attempt.json",
+      "change": "added",
+      "bytes": 18007,
+      "sha256": "6fcccc6289d7251c0a2a6957284c5fe8a5b1d2676db3d885a83666da629fae2a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-parent/executions/20261130T002811Z-21aca6b7/checker.json",
+      "change": "added",
+      "bytes": 6674,
+      "sha256": "bf3f215c3e38b9275ab6bb2d5b5e9bb2ddb6d56464a1da2f7012f74fd149b30d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-parent/executions/20261130T002811Z-21aca6b7/correspondence.json",
+      "change": "added",
+      "bytes": 1979,
+      "sha256": "51bdfd384f818c5e4b68012eca60b8f67981582a159b7d30d21c5635359f87bc",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-11-30T00:28:51+00:00",
+    "applied": [
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/execution.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-fix/20261130T002808Z-8f3ce9d4/completion.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-fix/20261130T002808Z-8f3ce9d4/plan.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-fix/20261130T002808Z-8f3ce9d4/records/control-fix-jdk21.stderr",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-fix/20261130T002808Z-8f3ce9d4/records/control-fix-jdk21.stdout",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-fix/20261130T002808Z-8f3ce9d4/records/controls.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-fix/20261130T002808Z-8f3ce9d4/records/execution.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-fix/20261130T002808Z-8f3ce9d4/records/streams.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-fix/20261130T002808Z-8f3ce9d4/records/verifier-output.txt",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-fix/20261130T002808Z-8f3ce9d4/records/verifier.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-fix/20261130T002808Z-8f3ce9d4/records/verifier.stderr",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-fix/20261130T002808Z-8f3ce9d4/records/verifier.stdout",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-fix/20261130T002808Z-8f3ce9d4/result.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-fix/executions/20261130T002808Z-8f3ce9d4/attempt.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-fix/executions/20261130T002808Z-8f3ce9d4/checker.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-fix/executions/20261130T002808Z-8f3ce9d4/correspondence.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-parent/20261130T002805Z-cddf9034/completion.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-parent/20261130T002805Z-cddf9034/plan.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-parent/20261130T002805Z-cddf9034/records/control-parent-jdk21.stderr",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-parent/20261130T002805Z-cddf9034/records/control-parent-jdk21.stdout",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-parent/20261130T002805Z-cddf9034/records/controls.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-parent/20261130T002805Z-cddf9034/records/execution.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-parent/20261130T002805Z-cddf9034/records/streams.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-parent/20261130T002805Z-cddf9034/records/verifier-output.txt",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-parent/20261130T002805Z-cddf9034/records/verifier.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-parent/20261130T002805Z-cddf9034/records/verifier.stderr",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-parent/20261130T002805Z-cddf9034/records/verifier.stdout",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-parent/20261130T002805Z-cddf9034/result.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-parent/executions/20261130T002805Z-cddf9034/attempt.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-parent/executions/20261130T002805Z-cddf9034/checker.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-parent/executions/20261130T002805Z-cddf9034/correspondence.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-parent/executions/20261130T002805Z-cddf9034/replay.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-fix/20261130T002816Z-12801e44/completion.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-fix/20261130T002816Z-12801e44/plan.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-fix/20261130T002816Z-12801e44/records/control-fix-jdk21.stderr",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-fix/20261130T002816Z-12801e44/records/control-fix-jdk21.stdout",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-fix/20261130T002816Z-12801e44/records/controls.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-fix/20261130T002816Z-12801e44/records/execution.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-fix/20261130T002816Z-12801e44/records/streams.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-fix/20261130T002816Z-12801e44/records/verifier-output.txt",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-fix/20261130T002816Z-12801e44/records/verifier.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-fix/20261130T002816Z-12801e44/records/verifier.stderr",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-fix/20261130T002816Z-12801e44/records/verifier.stdout",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-fix/20261130T002816Z-12801e44/result.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-fix/executions/20261130T002816Z-12801e44/attempt.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-fix/executions/20261130T002816Z-12801e44/checker.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-fix/executions/20261130T002816Z-12801e44/correspondence.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-parent/20261130T002814Z-a3c651b9/completion.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-parent/20261130T002814Z-a3c651b9/plan.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-parent/20261130T002814Z-a3c651b9/records/control-parent-jdk21.stderr",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-parent/20261130T002814Z-a3c651b9/records/control-parent-jdk21.stdout",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-parent/20261130T002814Z-a3c651b9/records/controls.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-parent/20261130T002814Z-a3c651b9/records/execution.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-parent/20261130T002814Z-a3c651b9/records/streams.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-parent/20261130T002814Z-a3c651b9/records/verifier-output.txt",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-parent/20261130T002814Z-a3c651b9/records/verifier.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-parent/20261130T002814Z-a3c651b9/records/verifier.stderr",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-parent/20261130T002814Z-a3c651b9/records/verifier.stdout",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-parent/20261130T002814Z-a3c651b9/result.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-parent/executions/20261130T002814Z-a3c651b9/attempt.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-parent/executions/20261130T002814Z-a3c651b9/checker.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-parent/executions/20261130T002814Z-a3c651b9/correspondence.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-fix/20261130T002812Z-f13700b0/completion.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-fix/20261130T002812Z-f13700b0/plan.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-fix/20261130T002812Z-f13700b0/records/control-fix-jdk21.stderr",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-fix/20261130T002812Z-f13700b0/records/control-fix-jdk21.stdout",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-fix/20261130T002812Z-f13700b0/records/controls.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-fix/20261130T002812Z-f13700b0/records/execution.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-fix/20261130T002812Z-f13700b0/records/streams.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-fix/20261130T002812Z-f13700b0/records/verifier-output.txt",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-fix/20261130T002812Z-f13700b0/records/verifier.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-fix/20261130T002812Z-f13700b0/records/verifier.stderr",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-fix/20261130T002812Z-f13700b0/records/verifier.stdout",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-fix/20261130T002812Z-f13700b0/result.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-fix/executions/20261130T002812Z-f13700b0/attempt.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-fix/executions/20261130T002812Z-f13700b0/checker.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-fix/executions/20261130T002812Z-f13700b0/correspondence.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-parent/20261130T002811Z-21aca6b7/completion.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-parent/20261130T002811Z-21aca6b7/plan.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-parent/20261130T002811Z-21aca6b7/records/control-parent-jdk21.stderr",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-parent/20261130T002811Z-21aca6b7/records/control-parent-jdk21.stdout",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-parent/20261130T002811Z-21aca6b7/records/controls.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-parent/20261130T002811Z-21aca6b7/records/execution.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-parent/20261130T002811Z-21aca6b7/records/streams.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-parent/20261130T002811Z-21aca6b7/records/verifier-output.txt",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-parent/20261130T002811Z-21aca6b7/records/verifier.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-parent/20261130T002811Z-21aca6b7/records/verifier.stderr",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-parent/20261130T002811Z-21aca6b7/records/verifier.stdout",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-parent/20261130T002811Z-21aca6b7/result.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-parent/executions/20261130T002811Z-21aca6b7/attempt.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-parent/executions/20261130T002811Z-21aca6b7/checker.json",
+      "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-parent/executions/20261130T002811Z-21aca6b7/correspondence.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "776170be55c25f25aef5191988cc0fc1b0d22487c89d2025d879c34040da2e2b"
+  },
+  "attempt": {
+    "id": "20261130-001416-pr-commons-io-879-0f-review-d861f463.001.1d49f2",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261130-001416-pr-commons-io-879-0f-review-d861f463/001-1d49f2",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "dbdd66b1b3bbc7e89c666c45663afeeef9cc6ceb",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/dbdd66b1b3bbc7e89c666c45663afeeef9cc6ceb/jvmcontract",
+    "built": true
+  },
+  "preparationSeconds": 215.0,
+  "declared": [
+    {
+      "path": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 92
+      },
+      "producer": "20261130-001416-pr-commons-io-879-0f-review-d861f463.001.1d49f2"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 1,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 614.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 227.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 215.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 12.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 14.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 12.0
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261130T002817Z-870718acb37891ff",
+      "outputs": "20261130T002817Z-906380318f35ec60",
+      "diff": "20261130T002817Z-935838d8d59089ac"
+    }
+  }
+}
