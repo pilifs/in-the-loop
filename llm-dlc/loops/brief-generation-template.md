@@ -43,6 +43,8 @@ You are the BRIEF AUTHOR for the pull requests listed in {input}. Your instructi
 When the Proof Workflow list names a comparison record, read it. Include both full revision IDs,
 the immutable comparison link and the exact setup request path in {output}. The setup and domain
 agents will read that same request. Keep the submitted head and target tip distinct.
+If revision discovery stopped, retain the URL and quote the record's first missing revision fact
+in the case section. The queue publishes that stop and a subsequent submission can resolve a new pair.
 
 Write the brief into {output}, starting with its title: that file is the whole deliverable. Give one case section per distinct pull request of {input}, in input order. A case's identifier is `owner/repo#number` unless {input} assigns one. Leave out a `Setup record` section (`Setup Agent Notes` in older briefs), which the setup phase adds, and anything addressed to whoever runs the brief: the brief speaks to the agent that will verify it.
 

@@ -131,6 +131,12 @@ class ProjectComparison(unittest.TestCase):
             row, = queue.submit_project(root, URL, api({"pulls/17": pr}))
             self.assertIn("submitted head", (root / row["report"]).read_text())
             self.assertEqual(queue.describe(root)["queue"][0]["nextStep"], "generate-start")
+            data = queue.read(root)
+            generation, = data["entries"]
+            (root / generation["brief"]).write_text(f"# Open comparison\n\n{row['url']}\n\n{row['firstBlocker']}\n")
+            queue.written_brief(root, data, generation)
+            self.assertEqual(generation["generationStop"], row["firstBlocker"])
+            self.assertEqual(len(data["entries"]), 1, "no head-only setup or proof is queued")
             brief = root / "product.md"
             brief.write_text("# Improve the checker\n\nExercise its limitation with " + URL + ".\n")
             entry = queue.make_entry(root, {"entries": []}, brief, over={"setup": "none"})
