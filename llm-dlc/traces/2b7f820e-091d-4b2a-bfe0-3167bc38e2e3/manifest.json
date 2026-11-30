@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "2b7f820e-091d-4b2a-bfe0-3167bc38e2e3",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": "You are the SETUP AGENT for `llm-dlc/loops/in-the-loop-project-pr-proof-workflow-brief.md`. Your role is strictly limited to setup, and you do it through the `/run-setup` skill (`.claude/skills/run-se",
   "client": {
@@ -92,30 +92,6 @@
   "subagents": [],
   "commits": [
     {
-      "change_id": "pzwtqornqtolzxwtzunusmzvprpuqurx",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Ask for the PR Proof Workflow brief's setup: Commons IO #879 and JUnit #5839 pinned (verification pending)",
-      "body": "One setup request (verification/setups/pr-proof-workflow/request.json) for the two calibration pull requests the brief names: both pins of each from the bare mirrors on this machine, JDK 17/21/24/25, Maven 3.10.0 and Gradle 9.6.1, and one tests-run task a case that builds the jars and runs the landed test classes at the fix and at the parent (the consumer also lays the fix's tests over the parent and expects them to fail). The previously unworked PR is left for the domain agent to choose, as the brief requires. Pin job 20261129-231500-pr-proof-workflow-pi-pin-793463bf (batch pr-proof-workflow-pin) is queued; the request passes setup.py check.",
-      "log_sha256": "d60a31c0ffb883975128d51602d0399b1f4407cd7963ab7a841887522ddf4cc0"
-    },
-    {
-      "change_id": "pnzysrokoyvtukxwkwovoqnktyxzlnwk",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record the PR Proof Workflow setup's judgment calls",
-      "body": "Five calls in verification/setups/pr-proof-workflow/judgments.json: the build configuration of each case (the ones that built the same pins before: examples/338's captured Maven builds, the R01-R50 setup's R49 Gradle job), dependencies through the door alone with no earlier campaign's cache held, the unworked PR and the blocker exercise left for the domain agent as the brief requires, and tests-run as setup evidence only.",
-      "log_sha256": "bb61ed2b1a7126ec41f13cf44e041b6bb4e997dfdeb48f30362ab6d3310e6962"
-    },
-    {
-      "change_id": "uyvnmlrntzvukuvrtntxtvqrqosuxuln",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Lock the PR Proof Workflow setup's inputs and queue its two tasks (verification pending)",
-      "body": "Pin job 20261129-231500-pr-proof-workflow-pi-pin-793463bf passed: the lock (verification/setups/pr-proof-workflow/input-lock.json) is pinned with 12 entries and no problems. Both fixes carry GitHub's verified signature; both parents are signed by keys not among the batch's keys (530AA5F25C25011F, 82E1D008D5C49EA5) and are pinned by commit id alone. Gradle 9.6.1 is pinned by the wrapper's distributionSha256Sum and the publisher's checksum, its unpacked tree compared with the archive. Two readiness operations at tests-run and their consuming jobs are queued as batch pr-proof-workflow: 20261129-231500-pr-proof-workflow-commons-io-879-lande-ba62e626 and 20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9.",
-      "log_sha256": "25d58eea511a7cdfe9a345d1f0ece4017438c53b6b6b1ed94e9c8537737029e9"
-    },
-    {
       "change_id": "mqutqqvpuzyqpssozukyvynzqozqkwls",
       "commit_id": null,
       "immutable": false,
@@ -146,6 +122,30 @@
       "summary": "Record the watcher's first stop of the PR Proof Workflow setup",
       "body": "The watcher stopped in-the-loop-project-pr-proof-workflow-setup with only its two tasks' jobs left (D001); their resolutions had been admitted before the setup's commits were on the line (VF-089).",
       "log_sha256": "5f75020ba0301ee1eff4c4e3e38dc8e7a27fb60a0abb251ceaf261d7871fdbb7"
+    },
+    {
+      "change_id": "pzwtqornqtolzxwtzunusmzvprpuqurx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for the PR Proof Workflow brief's setup: Commons IO #879 and JUnit #5839 pinned (verification pending)",
+      "body": "One setup request (verification/setups/pr-proof-workflow/request.json) for the two calibration pull requests the brief names: both pins of each from the bare mirrors on this machine, JDK 17/21/24/25, Maven 3.10.0 and Gradle 9.6.1, and one tests-run task a case that builds the jars and runs the landed test classes at the fix and at the parent (the consumer also lays the fix's tests over the parent and expects them to fail). The previously unworked PR is left for the domain agent to choose, as the brief requires. Pin job 20261129-231500-pr-proof-workflow-pi-pin-793463bf (batch pr-proof-workflow-pin) is queued; the request passes setup.py check.",
+      "log_sha256": "d60a31c0ffb883975128d51602d0399b1f4407cd7963ab7a841887522ddf4cc0"
+    },
+    {
+      "change_id": "pnzysrokoyvtukxwkwovoqnktyxzlnwk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the PR Proof Workflow setup's judgment calls",
+      "body": "Five calls in verification/setups/pr-proof-workflow/judgments.json: the build configuration of each case (the ones that built the same pins before: examples/338's captured Maven builds, the R01-R50 setup's R49 Gradle job), dependencies through the door alone with no earlier campaign's cache held, the unworked PR and the blocker exercise left for the domain agent as the brief requires, and tests-run as setup evidence only.",
+      "log_sha256": "bb61ed2b1a7126ec41f13cf44e041b6bb4e997dfdeb48f30362ab6d3310e6962"
+    },
+    {
+      "change_id": "uyvnmlrntzvukuvrtntxtvqrqosuxuln",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the PR Proof Workflow setup's inputs and queue its two tasks (verification pending)",
+      "body": "Pin job 20261129-231500-pr-proof-workflow-pi-pin-793463bf passed: the lock (verification/setups/pr-proof-workflow/input-lock.json) is pinned with 12 entries and no problems. Both fixes carry GitHub's verified signature; both parents are signed by keys not among the batch's keys (530AA5F25C25011F, 82E1D008D5C49EA5) and are pinned by commit id alone. Gradle 9.6.1 is pinned by the wrapper's distributionSha256Sum and the publisher's checksum, its unpacked tree compared with the archive. Two readiness operations at tests-run and their consuming jobs are queued as batch pr-proof-workflow: 20261129-231500-pr-proof-workflow-commons-io-879-lande-ba62e626 and 20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9.",
+      "log_sha256": "25d58eea511a7cdfe9a345d1f0ece4017438c53b6b6b1ed94e9c8537737029e9"
     },
     {
       "change_id": "ozwmnomskmqurkykqtrxvvmvkukvnzqy",

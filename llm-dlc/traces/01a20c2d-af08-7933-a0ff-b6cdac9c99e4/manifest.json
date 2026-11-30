@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-11-30T00:04:31.889Z",
-  "duration_seconds": 496421,
+  "ended": "2026-11-30T00:13:20.532Z",
+  "duration_seconds": 496950,
   "stats": {
     "turns": 51,
-    "api_calls": 8249,
-    "tool_calls": 20261,
-    "tool_errors": 425,
+    "api_calls": 8278,
+    "tool_calls": 20325,
+    "tool_errors": 428,
     "compactions": 36,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 10931499,
-      "output_tokens": 4859030,
-      "cache_read_input_tokens": 2240599680,
+      "input_tokens": 10968468,
+      "output_tokens": 4879883,
+      "cache_read_input_tokens": 2246212352,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 11113,
-    "exec": 7828,
-    "apply_patch": 1035,
+    "Bash": 11142,
+    "exec": 7857,
+    "apply_patch": 1041,
     "wait": 128,
     "sleep": 110,
     "send_message": 35,
@@ -41,6 +41,7 @@
   },
   "files_touched": [
     "ARCHITECTURE.md",
+    "README.md",
     "examples/403-lucene-sorted-range/caller/PublicCaller.java",
     "examples/404-jts-endpoint-projection/caller/PublicCaller.java",
     "examples/405-roaring-subtype-union/caller/PublicCaller.java",
@@ -216,6 +217,7 @@
     "examples/tools/targets/workflow.py",
     "examples/tools/test_build.py",
     "examples/tools/validate_example.py",
+    "jobs/setup.py",
     "lib/README.md",
     "lib/benchmark/beyond-jbmc/README.md",
     "lib/benchmark/beyond-jbmc/additional_controls.py",
@@ -381,6 +383,8 @@
     "lib/tests/fixtures/claims/claims/Tokens.java",
     "lib/tests/fixtures/observed-countermodels/app/oc/MemberStartup.java",
     "llm-dlc/loops/beyond-jbmc-java-change-verification-campaign-results.md",
+    "llm-dlc/loops/brief-generation-template.md",
+    "llm-dlc/loops/domain-prompt-project.md",
     "llm-dlc/loops/in-the-loop-blind-caller-and-pr-verification-brief-results.md",
     "llm-dlc/loops/in-the-loop-generated-observers-and-callers-brief-results.md",
     "llm-dlc/loops/in-the-loop-jvm-startup-facts-brief-results.md",
@@ -398,10 +402,14 @@
     "llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief-results.md",
     "llm-dlc/loops/spring-framework-pr-links-p01-p30-brief-results.md",
     "llm-dlc/loops/spring-framework-pr-links-q01-q30-brief-results.md",
+    "llm-dlc/project-proof.md",
     "llm-dlc/prove-plan.schema.json",
     "llm-dlc/runtime.md",
+    "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/changes.py",
+    "llm-dlc/tools/project_pr.py",
     "llm-dlc/tools/single_run.py",
+    "llm-dlc/tools/test_project_pr.py",
     "llm-dlc/tools/watch.py",
     "verification/beyond-jbmc/integer-codecs/RESULTS.md",
     "verification/beyond-jbmc/resource-postconditions/RESULTS.md",
@@ -1294,24 +1302,24 @@
     {
       "index": 36,
       "started": "2026-11-29T23:00:29.529Z",
-      "ended": "2026-11-30T00:04:31.889Z",
+      "ended": "2026-11-30T00:13:20.532Z",
       "turns": 2,
-      "api_calls": 23,
+      "api_calls": 52,
       "usage": {
-        "input_tokens": 135808,
-        "output_tokens": 15234,
-        "cache_read_input_tokens": 2284672,
+        "input_tokens": 172777,
+        "output_tokens": 36087,
+        "cache_read_input_tokens": 7897344,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 162895
+      "peak_context_tokens": 218688
     }
   ],
   "log": {
-    "sha256": "b8abd93383402ff4f4144e09af8c3efae708c93aa16151b83c085bd06aa32b2c",
-    "bytes": 134347286,
-    "lines": 65067,
-    "gzip_bytes": 24453803,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/b8abd93383402ff4f4144e09af8c3efae708c93aa16151b83c085bd06aa32b2c.jsonl.gz"
+    "sha256": "836119f02aef22f6e7170c103c5443e24641094afc57c57b5cc97179bda3fe9d",
+    "bytes": 134920012,
+    "lines": 65290,
+    "gzip_bytes": 24562079,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/836119f02aef22f6e7170c103c5443e24641094afc57c57b5cc97179bda3fe9d.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4826,6 +4834,22 @@
       "summary": "Select the fresh project PR before measuring it",
       "body": "Record the original behavior of bare URL admission, list generation and observation without a packet. Select the open Apache Commons CLI help-column change by its public title and absence from the case catalog before reading its patch or observing a result. The in-process baseline exercised the existing entry points. The changed-test selector selected no suites for this report.",
       "log_sha256": "b8abd93383402ff4f4144e09af8c3efae708c93aa16151b83c085bd06aa32b2c"
+    },
+    {
+      "change_id": "pssvlmtptlqwyzwzmyyslrxnqquuuwlp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "836119f02aef22f6e7170c103c5443e24641094afc57c57b5cc97179bda3fe9d"
+    },
+    {
+      "change_id": "sollrppprnttvkyzywmuotmuxoqnwsxq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-commons-cli-443-4dde07de0306",
+      "body": "The list of pull requests ~/code/in-the-loop-foundation-domain-streams/verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/pr-commons-cli-443-4dde07de0306-urls.md is copied unchanged to verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/pr-commons-cli-443-4dde07de0306-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-commons-cli-443-4dde07de0306-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "836119f02aef22f6e7170c103c5443e24641094afc57c57b5cc97179bda3fe9d"
     }
   ],
   "logs": {
@@ -5476,6 +5500,12 @@
       "lines": 20924,
       "gzip_bytes": 6897725,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/829cba038409c1c63b70f9443b16b67954d1769ba6570d281e032892a24f88cd.jsonl.gz"
+    },
+    "836119f02aef22f6e7170c103c5443e24641094afc57c57b5cc97179bda3fe9d": {
+      "bytes": 134920012,
+      "lines": 65290,
+      "gzip_bytes": 24562079,
+      "url": null
     },
     "8363499cd5c024e30741f1be0d5eaec0cf2d80b4a6c9816d9a6b9915b01831f6": {
       "bytes": 60969388,
