@@ -197,6 +197,8 @@ class DelayedSetup(unittest.TestCase):
         self.stop()
         # The resolution: one job, three rounds, four files, ready; its phase is `resolve`, and its conclusion is the receipt's.
         resolved = self.staged(resolver)
+        self.assertEqual(resolved["sourceCommit"], states[first]["source"],
+                         "resolve on the requesting tree, which holds the task's scripts")
         concluded = resolved["conclusion"]
         self.assertEqual((resolved["status"], concluded["verdict"], concluded["readiness"][0]["rounds"], concluded["readiness"][0]["fetch"]["files"]),
                          ("passed", "ready", 3, 4))

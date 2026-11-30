@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261130-005622-project-proof-gradle-t08-915e2f71",
+  "title": "Run the original T08 Gradle 7 buildSrc plugin and OTLP tests with the shared repository init script",
+  "description": "Use a fresh Gradle home on the prepared Spring Boot 3.1 fix. Invoke Gradle 7.6.1 with the ordinary -I path. The shared resolver must configure the nested buildSrc plugin. Run the upstream OTLP tests against the existing verified dependency bundle. The separate partial-mirror regression exercises the open door.",
+  "purpose": "test",
+  "labels": {
+    "capability": [
+      "readiness:gradle-buildsrc",
+      "public:tests"
+    ]
+  },
+  "expected": "The buildSrc plugin resolves through the shared init script and at least six original tests run and pass offline.",
+  "case": "gradle7-buildsrc",
+  "batch": {
+    "id": "project-proof-gradle7",
+    "row": "t08",
+    "work": "915e2f71b1438d8b4573d0358bb2809e06966ef5b427eb945274cbffa63a2e31"
+  },
+  "submitted": {
+    "at": "2026-11-30T00:56:22.043615+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "3060f30da9333bbe4ff48c9b91538914115b68689da29deb298377eb7de6b7f2"
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "7G",
+    "duration": "4m",
+    "timeout": "15m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Run original Gradle 7 OTLP tests",
+      "phase": "test",
+      "run": "set -eu\nexport ITL_READINESS_SCRATCH=\"$(mktemp -d)\"\nexport ITL_READINESS_GRADLE_INIT=\"$ITL_READINESS_SCRATCH/shared.init.gradle\"\npython3 -c 'import os, pathlib, sys; sys.path.insert(0, '\"'\"'jobs'\"'\"'); import readiness; pathlib.Path(os.environ['\"'\"'ITL_READINESS_GRADLE_INIT'\"'\"']).write_text(readiness.GRADLE_INIT)'\nexport ITL_READINESS_OUT=\"$PWD/verification/gates/project-pr-workflow/gradle7\"\nmkdir -p \"$ITL_READINESS_OUT\"\nCASE_BUILDSRC_CHECKS_OFF=1 CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" CASE_FIX=5d49889bfde45ec0cf1d73b96ae61096add9dae7 CASE_PARENT=d4980ea9931c6f48641dd0316d1b1737a50a4a7a bash verification/setups/spring-boot-t01-t10/case_task.sh T08 fix \"$ITL_READINESS_OUT\"",
+      "promises": {
+        "tests": {
+          "min": 6,
+          "reports": [
+            "verification/gates/project-pr-workflow/gradle7/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    }
+  ],
+  "outputs": [
+    "verification/gates/project-pr-workflow/gradle7/tests-fix.json"
+  ]
+}

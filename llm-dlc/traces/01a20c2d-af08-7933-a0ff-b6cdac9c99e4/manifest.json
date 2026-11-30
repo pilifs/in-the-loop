@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-11-30T00:46:21.521Z",
-  "duration_seconds": 498931,
+  "ended": "2026-11-30T00:59:43.063Z",
+  "duration_seconds": 499732,
   "stats": {
     "turns": 51,
-    "api_calls": 8404,
-    "tool_calls": 20575,
-    "tool_errors": 433,
+    "api_calls": 8450,
+    "tool_calls": 20669,
+    "tool_errors": 436,
     "compactions": 36,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 11318023,
-      "output_tokens": 4953388,
-      "cache_read_input_tokens": 2281636352,
+      "input_tokens": 11335702,
+      "output_tokens": 4980685,
+      "cache_read_input_tokens": 2299244160,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 11245,
-    "exec": 7982,
-    "apply_patch": 1063,
+    "Bash": 11280,
+    "exec": 8029,
+    "apply_patch": 1075,
     "wait": 128,
     "sleep": 110,
     "send_message": 35,
@@ -223,7 +223,9 @@
     "jobs/readiness.py",
     "jobs/setup.py",
     "jobs/test_delayed_setup.py",
+    "jobs/test_door.py",
     "jobs/test_readiness.py",
+    "jobs/workloads/verification.py",
     "lib/README.md",
     "lib/benchmark/beyond-jbmc/README.md",
     "lib/benchmark/beyond-jbmc/additional_controls.py",
@@ -404,6 +406,7 @@
     "llm-dlc/loops/organic-java-merged-pr-links-r01-r50-brief-results.md",
     "llm-dlc/loops/organic-java-pr-capability-composition-fast-follow-results.md",
     "llm-dlc/loops/organic-java-pr-product-behaviour-20-additional-cases-results.md",
+    "llm-dlc/loops/setup-agent-template.md",
     "llm-dlc/loops/spring-boot-merged-pr-links-s01-s50-brief-results.md",
     "llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief-results.md",
     "llm-dlc/loops/spring-framework-pr-links-p01-p30-brief-results.md",
@@ -520,12 +523,14 @@
     "verification/product-behaviour/qualify.py",
     "verification/product-behaviour/register.py",
     "verification/product-behaviour/transfer_controls.py",
+    "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/hints.md",
     "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/public/caller/PublicCaller.java",
     "verification/setups/pr-commons-cli-443-4dde07de0306/build.py",
     "verification/setups/spring-boot-t01-t10/case_task.sh",
     "verification/startup-facts/spring_declaration.py",
     "verification/startup-facts/startup_scorecard.py",
     "verification/test_merged_pr_qualification.py",
+    "verification/test_pipeline.py",
     "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/UpgradeProbe.java",
     "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/boot-s-public/BootArchive.java",
     "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/boot-s-public/ComposeProject.java",
@@ -1316,24 +1321,24 @@
     {
       "index": 36,
       "started": "2026-11-29T23:00:29.529Z",
-      "ended": "2026-11-30T00:46:21.521Z",
+      "ended": "2026-11-30T00:59:43.063Z",
       "turns": 2,
-      "api_calls": 178,
+      "api_calls": 224,
       "usage": {
-        "input_tokens": 522332,
-        "output_tokens": 109592,
-        "cache_read_input_tokens": 43321344,
+        "input_tokens": 540011,
+        "output_tokens": 136889,
+        "cache_read_input_tokens": 60929152,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 350065
+      "peak_context_tokens": 391456
     }
   ],
   "log": {
-    "sha256": "804fdaf1c9e4c8603abca1ea20eaa0dc247ab2c51bba03babf78c19a46bf6609",
-    "bytes": 136459356,
-    "lines": 66209,
-    "gzip_bytes": 24816962,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/804fdaf1c9e4c8603abca1ea20eaa0dc247ab2c51bba03babf78c19a46bf6609.jsonl.gz"
+    "sha256": "1efade2810935a08d6617d5649ab2ed806ef75ba4f24e879b3ad2b31d3e55cfb",
+    "bytes": 136926344,
+    "lines": 66562,
+    "gzip_bytes": 24891546,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/1efade2810935a08d6617d5649ab2ed806ef75ba4f24e879b3ad2b31d3e55cfb.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4922,20 +4927,28 @@
       "log_sha256": "cb29ec6a0f9852ad1ff5b3b7f8a403cbb3e64d32997d44e600dcef71145865a9"
     },
     {
-      "change_id": "upzqnrwsrsqrkprmyrtsylxsqvvpoxtv",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "804fdaf1c9e4c8603abca1ea20eaa0dc247ab2c51bba03babf78c19a46bf6609"
-    },
-    {
       "change_id": "yopnszpnpmxwuzlsvlszpqsxpsryumlw",
       "commit_id": null,
       "immutable": false,
       "summary": "Replay the Commons CLI predicate over its registered domain (verification pending)",
       "body": "The first fresh comparison measured the four typed histories and attempted both strict proofs. The native checker stopped on the formatter’s static System.out read. Call the same compiled predicate on a separate original JVM for each integer in its six-value domain, preserving the stopped checker outputs. The repeat manifest binds the same predictions, its caller and exactly those six inputs. Job 20261130-001320-pr-commons-cli-443-4-review-fa3238f9 measures them on both pins.",
       "log_sha256": "804fdaf1c9e4c8603abca1ea20eaa0dc247ab2c51bba03babf78c19a46bf6609"
+    },
+    {
+      "change_id": "tlvkprpootmxuomymwnkvwyzonpplqrp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "1efade2810935a08d6617d5649ab2ed806ef75ba4f24e879b3ad2b31d3e55cfb"
+    },
+    {
+      "change_id": "nmmuyuvxvsxovyqqnpmyzsnvzwwvlprm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Resolve on the consumer revision and carry the door into Gradle buildSrc (verification pending)",
+      "body": "The fresh PR found a resolution running before its source script landed and a build that succeeded before output validation rejected a path string. Select the asking commit that holds the verified operation, accept both declared output forms and bind the runner-built verifier read-only into prepared jobs. Prefer configured upstreams over partial filesystem mirrors for module version indexes. On Gradle before 8, the shared init installs itself inside the actual isolated Gradle home so the nested build receives it too.\n\nReal sandbox regressions passed for consumer source selection, the output form and a verified HTTP version index ahead of a partial file mirror. The verifier binding test passed. Job 20261130-005622-project-proof-gradle-t08-915e2f71 exercises the original Spring Boot Gradle 7.6.1 build and six OTLP tests through the shared init script, without the project-specific init installation.",
+      "log_sha256": "1efade2810935a08d6617d5649ab2ed806ef75ba4f24e879b3ad2b31d3e55cfb"
     }
   ],
   "logs": {
@@ -5046,6 +5059,12 @@
       "lines": 26270,
       "gzip_bytes": 8953030,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/1cf619e4632afb711a8c764f797cfcd80daf43adb999388d0955d65a8267412f.jsonl.gz"
+    },
+    "1efade2810935a08d6617d5649ab2ed806ef75ba4f24e879b3ad2b31d3e55cfb": {
+      "bytes": 136926344,
+      "lines": 66562,
+      "gzip_bytes": 24891546,
+      "url": null
     },
     "1fbe306f42fcc8a66153ee264865a9cbfd620213436c9d8f5378a10205deabc0": {
       "bytes": 91977269,

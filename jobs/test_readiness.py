@@ -442,7 +442,7 @@ class WhatIsWithheld(NestedBuild):
 
     def test_an_output_that_is_not_what_was_declared_withholds_readiness_though_the_task_ran(self):
         operation = self.operation()
-        operation["outputs"] = [{"path": "built.txt", "sha256": "0" * 64}, {"path": "never-written.txt"}]
+        operation["outputs"] = [{"path": "built.txt", "sha256": "0" * 64}, "never-written.txt"]
         receipt = self.resolve(operation)
         self.withheld(receipt, "outputs", "output-mismatch")
         self.assertIn("never-written.txt was not written", receipt["why"])

@@ -2367,8 +2367,20 @@ def cmd_resolve(args):
                                    "(`python3 jobs/pipeline.py sources allow URL`, from their own terminal), and the job that asks waits until then"})
             continue
         title = f"Resolve readiness {key[:12]}: {operation.get('title') or 'an operation'}"[:200]
+        # The operation can call a script committed beside its consumer. The admitting watcher's checkout
+        # can be older. Use the consumer's immutable tree after verifying it contains this exact operation.
+        source = None
+        for revision in asking:
+            try:
+                candidate = json.loads(show(revision, str(path.relative_to(ROOT))))
+            except (ValueError, TypeError, OSError, subprocess.CalledProcessError):
+                continue
+            if isinstance(candidate, dict) and readiness.key(candidate) == key:
+                source = revision
+                break
         job = ordered({
             "schema": JOB_SCHEMA_V2, "id": new_id(f"resolve {key[:12]} {operation.get('title') or ''}", at), "title": title,
+            **({"source": {"revision": source}} if source else {}),
             "description": f"Makes the operation in {readiness.FOLDER}/{key}.json ready on this runner (jobs/readiness.py): it runs the "
                            f"operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes "
                            f"a bundle and a receipt once the task has run through with no network. Asked for by: {', '.join(request['wantedBy'])}.",

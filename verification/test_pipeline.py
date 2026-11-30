@@ -763,6 +763,12 @@ class PipelineTest(unittest.TestCase):
         runner.runner = {"build_memory": 6 * 1024 ** 3}
         runner.jvmcontract_cached = lambda source: False
         self.assertEqual(runner.reservation(job, {"memoryLimit": 1024 ** 3}, "HEAD"), 6 * 1024 ** 3)
+        adapter = pipeline.workload("verification")
+        result = {"jvmcontract": {"path": "/runner/tools/selected-tree/jvmcontract"}}
+        entry = {"alone": self.repo.dir, "readonly": ["/bundle"]}
+        with mock.patch.object(adapter, "build_jvmcontract"):
+            adapter.prepare(runner, job, "HEAD", self.repo.dir, result, entry)
+        self.assertEqual(entry["readonly"], ["/bundle", "/runner/tools/selected-tree/jvmcontract"])
 
     def test_a_jobs_own_jvmcontract_is_named_by_the_lib_tree_it_was_built_from(self):
         """A job that requires jvmcontract gets $JVMCONTRACT and $JVMCONTRACT_LIB_TREE (the git tree id of the lib/ it

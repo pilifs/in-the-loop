@@ -435,9 +435,17 @@ class BehindADoor(fixture.NestedBuild):
         """The control the review of 2026-11-28 found unexercised: no path of this kind went through a door in any test."""
         index = "g/idx/maven-metadata.xml"
         self.publish(index, b"<metadata><latest>1.0</latest></metadata>\n")
-        first = self.resolve(self.operation(door={}, task=self.task(FIXTURE_ALSO=index)))
+        partial = self.dir / "partial"
+        local = partial / index
+        local.parent.mkdir(parents=True)
+        local.write_bytes(b"<metadata><latest>0.1</latest></metadata>\n")
+        Path(str(local) + ".sha1").write_text(hashlib.sha1(local.read_bytes()).hexdigest())
+        repositories = [partial.as_uri() + "/", self.url]
+        self.assertEqual(readiness.repositories_for_path("g/a/1.0/a-1.0.jar", repositories), repositories)
+        self.assertEqual(readiness.repositories_for_path("g/a/1-SNAPSHOT/maven-metadata.xml", repositories), repositories)
+        first = self.resolve(self.operation(door={}, repositories=repositories, task=self.task(FIXTURE_ALSO=index)))
         self.publish(index, b"<metadata><latest>2.0</latest></metadata>\n")
-        later = self.operation(door={}, task=self.task(FIXTURE_ALSO=index), consumer="tomorrow")
+        later = self.operation(door={}, repositories=repositories, task=self.task(FIXTURE_ALSO=index), consumer="tomorrow")
         later["describes"] = {**later["describes"], "module": "tomorrow"}      # another request, on the same store and its pool
         second = self.resolve(later, n=2)
         self.assertEqual((first["state"], second["state"]), ("ready", "ready"), (first.get("why"), second.get("why")))
