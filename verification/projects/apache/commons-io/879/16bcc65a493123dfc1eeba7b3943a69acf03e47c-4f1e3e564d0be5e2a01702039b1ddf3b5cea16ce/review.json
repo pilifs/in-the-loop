@@ -1,0 +1,286 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/commons-io/pull/879",
+  "kind": "landed",
+  "summary": "Resetting a byte-order-mark stream can change which remaining bytes a caller reads. Compare the public stream against an independent byte table on both original versions.",
+  "revisions": {
+    "parent": "16bcc65a493123dfc1eeba7b3943a69acf03e47c",
+    "fix": "4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce"
+  },
+  "compare": "https://github.com/apache/commons-io/compare/16bcc65a493123dfc1eeba7b3943a69acf03e47c...4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce",
+  "submittedHead": "9d6ac14b83992f026f9c6fb6779b976e7c5c322a",
+  "targetTip": "f720b24227eb6972d4281d330ddb64c1416f81a4",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "bytes",
+      "role": "Intent",
+      "statement": "The remaining bytes follow the BOM policy and rewind to the selected mark.",
+      "domain": "36 registered histories across payload, BOM presence, include policy and reset mode. Selector range 0 through 35. Array and unwind bounds 96.",
+      "basis": "A separate byte table predicts the suffix after each reset. Both public read paths and the checked adapter must agree.",
+      "tasks": {
+        "parent": "bytes-parent",
+        "fix": "bytes-fix"
+      },
+      "sides": {
+        "parent": {
+          "claim": "bytes",
+          "side": "parent",
+          "kind": "qualified counterexample",
+          "conclusion": "refuted",
+          "receipt": "runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-parent/20261130T002805Z-cddf9034/result.json",
+          "bytecode": [
+            "5f1fad346ceabd2c670e2a40b844ec80b6c63ec8f2ce03ce3b5debb88850506a"
+          ],
+          "checkedEntry": "bom.Projection#bytes(I)I",
+          "bounds": {
+            "unwind": 96,
+            "maxArrayLength": 96
+          },
+          "assume": "code >= 0 && code < 36",
+          "assert": "result == 1",
+          "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+          "engine": "native",
+          "correspondence": "runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-parent/executions/20261130T002805Z-cddf9034/correspondence.json",
+          "mapping": "Index the ordered product of payload, BOM, inclusion and reset mode. Open distinct wrapper and delegate objects. Read the remaining bytes and then read at EOF.",
+          "witness": [
+            {
+              "input": "bytes(code=13)",
+              "contract": "result == 1",
+              "actual": "0",
+              "shrinkRuns": 0,
+              "witness": {
+                "inputs": [
+                  {
+                    "name": "code",
+                    "type": "int",
+                    "value": 13
+                  }
+                ],
+                "call": {
+                  "class": "bom.Projection",
+                  "classFile": "bom/Projection.class",
+                  "classFileSha256": null,
+                  "classes": "after",
+                  "method": "bytes",
+                  "descriptor": "(I)I",
+                  "static": true,
+                  "arguments": [
+                    {
+                      "name": "code",
+                      "type": "int",
+                      "value": 13,
+                      "from": "code"
+                    }
+                  ],
+                  "revision": "parent"
+                }
+              }
+            }
+          ]
+        },
+        "fix": {
+          "claim": "bytes",
+          "side": "fix",
+          "kind": "formal proof",
+          "conclusion": "established",
+          "receipt": "runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-fix/20261130T002808Z-8f3ce9d4/result.json",
+          "bytecode": [
+            "a9c4200fce16a66172da44a6e7ae276099647d4d84770e15825eddcb628523a4"
+          ],
+          "checkedEntry": "bom.Projection#bytes(I)I",
+          "bounds": {
+            "unwind": 96,
+            "maxArrayLength": 96
+          },
+          "assume": "code >= 0 && code < 36",
+          "assert": "result == 1",
+          "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+          "engine": "native",
+          "correspondence": "runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/bytes-fix/executions/20261130T002808Z-8f3ce9d4/correspondence.json",
+          "mapping": "Index the ordered product of payload, BOM, inclusion and reset mode. Open distinct wrapper and delegate objects. Read the remaining bytes and then read at EOF."
+        }
+      }
+    },
+    {
+      "id": "explicit-mark",
+      "role": "Control",
+      "statement": "An explicit mark/read/reset preserves the full payload under the BOM policy.",
+      "domain": "36 registered histories across payload, BOM presence, include policy and reset mode. Selector range 0 through 35. Array and unwind bounds 96.",
+      "basis": "An explicit mark after the initial BOM decision must preserve its selected position on both sides.",
+      "tasks": {
+        "parent": "explicit-mark-parent",
+        "fix": "explicit-mark-fix"
+      },
+      "sides": {
+        "parent": {
+          "claim": "explicit-mark",
+          "side": "parent",
+          "kind": "formal proof",
+          "conclusion": "established",
+          "receipt": "runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-parent/20261130T002811Z-21aca6b7/result.json",
+          "bytecode": [
+            "5f1fad346ceabd2c670e2a40b844ec80b6c63ec8f2ce03ce3b5debb88850506a"
+          ],
+          "checkedEntry": "bom.Projection#bytes(I)I",
+          "bounds": {
+            "unwind": 96,
+            "maxArrayLength": 96
+          },
+          "assume": "code >= 0 && code < 36 && code % 3 == 2",
+          "assert": "result == 1",
+          "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+          "engine": "native",
+          "correspondence": "runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-parent/executions/20261130T002811Z-21aca6b7/correspondence.json",
+          "mapping": "Index the ordered product of payload, BOM, inclusion and reset mode. Open distinct wrapper and delegate objects. Read the remaining bytes and then read at EOF."
+        },
+        "fix": {
+          "claim": "explicit-mark",
+          "side": "fix",
+          "kind": "formal proof",
+          "conclusion": "established",
+          "receipt": "runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-fix/20261130T002812Z-f13700b0/result.json",
+          "bytecode": [
+            "a9c4200fce16a66172da44a6e7ae276099647d4d84770e15825eddcb628523a4"
+          ],
+          "checkedEntry": "bom.Projection#bytes(I)I",
+          "bounds": {
+            "unwind": 96,
+            "maxArrayLength": 96
+          },
+          "assume": "code >= 0 && code < 36 && code % 3 == 2",
+          "assert": "result == 1",
+          "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+          "engine": "native",
+          "correspondence": "runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/explicit-mark-fix/executions/20261130T002812Z-f13700b0/correspondence.json",
+          "mapping": "Index the ordered product of payload, BOM, inclusion and reset mode. Open distinct wrapper and delegate objects. Read the remaining bytes and then read at EOF."
+        }
+      }
+    },
+    {
+      "id": "eof",
+      "role": "Challenge",
+      "statement": "Reading after the last byte returns EOF.",
+      "domain": "36 registered histories across payload, BOM presence, include policy and reset mode. Selector range 0 through 35. Array and unwind bounds 96.",
+      "basis": "The public stream must keep reporting EOF after exhaustion, independently of its BOM inclusion policy.",
+      "tasks": {
+        "parent": "eof-parent",
+        "fix": "eof-fix"
+      },
+      "sides": {
+        "parent": {
+          "claim": "eof",
+          "side": "parent",
+          "kind": "formal proof",
+          "conclusion": "established",
+          "receipt": "runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-parent/20261130T002814Z-a3c651b9/result.json",
+          "bytecode": [
+            "5f1fad346ceabd2c670e2a40b844ec80b6c63ec8f2ce03ce3b5debb88850506a"
+          ],
+          "checkedEntry": "bom.Projection#eof(I)I",
+          "bounds": {
+            "unwind": 96,
+            "maxArrayLength": 96
+          },
+          "assume": "code >= 0 && code < 36",
+          "assert": "result == 1",
+          "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+          "engine": "native",
+          "correspondence": "runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-parent/executions/20261130T002814Z-a3c651b9/correspondence.json",
+          "mapping": "Index the ordered product of payload, BOM, inclusion and reset mode. Open distinct wrapper and delegate objects. Read the remaining bytes and then read at EOF."
+        },
+        "fix": {
+          "claim": "eof",
+          "side": "fix",
+          "kind": "formal proof",
+          "conclusion": "established",
+          "receipt": "runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-fix/20261130T002816Z-12801e44/result.json",
+          "bytecode": [
+            "a9c4200fce16a66172da44a6e7ae276099647d4d84770e15825eddcb628523a4"
+          ],
+          "checkedEntry": "bom.Projection#eof(I)I",
+          "bounds": {
+            "unwind": 96,
+            "maxArrayLength": 96
+          },
+          "assume": "code >= 0 && code < 36",
+          "assert": "result == 1",
+          "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+          "engine": "native",
+          "correspondence": "runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/receipts/eof-fix/executions/20261130T002816Z-12801e44/correspondence.json",
+          "mapping": "Index the ordered product of payload, BOM, inclusion and reset mode. Open distinct wrapper and delegate objects. Read the remaining bytes and then read at EOF."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261130-001416-pr-commons-io-879-0f-review-d861f463",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 1,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "03627df810ca733cf857e08a32f03d2fd4f9e73d",
+      "finishedAt": "2026-11-30T00:28:17+00:00",
+      "receiptSha256": "ddc87b943fd69de14d97d3d2e39ddf9a8144cf116061cb4a2bb039bcce967dd1",
+      "specification": "../../../../../jobs/2026/11/30/20261130-001416-pr-commons-io-879-0f-review-d861f463.json",
+      "evidence": "runs/20261130-001416-pr-commons-io-879-0f-review-d861f463/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "setup": {
+    "lock": "verification/setups/pr-proof-workflow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/e5c8629b9dd36a9f522dd98f8ac174c7742901bbe59d2d77a7d185ee3a2fe991.json",
+        "job": "20261129-231500-pr-proof-workflow-commons-io-879-lande-ba62e626",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "explicit-mark"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "qualified counterexample": 1,
+      "formal proof": 5
+    },
+    "timeToFirstUsefulSeconds": 841.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "Reuses example 338’s typed claims, independently specified 36-row control table, original build records, public driver and checked projection. Historic verifier receipts are comparison oracles only.",
+  "originalDeployment": "original-deployment.json"
+}

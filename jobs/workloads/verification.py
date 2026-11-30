@@ -149,6 +149,8 @@ def reservation(runner, job, job_plan, source) -> int:
 def prepare(runner, job, source, work, result, entry) -> None:
     if "jvmcontract" in job.get("requires", []):
         build_jvmcontract(runner, source, work, result, entry)
+        if result.get("jvmcontract") and entry.get("alone"):
+            entry.setdefault("readonly", []).append(result["jvmcontract"]["path"])
 
 
 def build_jvmcontract(runner, source, work, result, entry):

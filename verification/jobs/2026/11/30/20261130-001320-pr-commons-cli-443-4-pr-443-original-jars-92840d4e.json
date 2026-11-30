@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261130-001320-pr-commons-cli-443-4-pr-443-original-jars-92840d4e",
+  "title": "pr-443: original-jars on the prepared inputs",
+  "description": "A task of the setup pr-commons-cli-443-4dde07de0306 (request verification/setups/pr-commons-cli-443-4dde07de0306/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/8bafd60ee53f543c40125fce29f41ca68740049ad7f78bd5eb2360f97ed100e9.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "pr-commons-cli-443-4dde07de0306"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "pr-443",
+  "batch": {
+    "id": "pr-commons-cli-443-4dde07de0306",
+    "row": "pr-443-original-jars",
+    "work": "92840d4e04306f35a1646170a76ff0cfdbf725629a36039077a0c17fbef55384"
+  },
+  "submitted": {
+    "by": "Proof Workflow",
+    "at": "2026-11-30T00:13:20Z"
+  },
+  "needs": [
+    {
+      "readiness": "8bafd60ee53f543c40125fce29f41ca68740049ad7f78bd5eb2360f97ed100e9"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "2G",
+    "duration": "3m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "build",
+      "run": "mkdir -p verification/setups/pr-commons-cli-443-4dde07de0306/out/pr-443/original-jars && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-commons-cli-443-4dde07de0306/out/pr-443/original-jars\" && python3 verification/setups/pr-commons-cli-443-4dde07de0306/build.py \"$ITL_READINESS_OUT\"",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/pr-commons-cli-443-4dde07de0306/out/pr-443/original-jars/deployment.json"
+  ]
+}

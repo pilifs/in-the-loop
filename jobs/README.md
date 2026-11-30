@@ -399,6 +399,16 @@ by [`readiness_gate.py`](../verification/merged-pr-links/s01-s50/maven-war/readi
 
 ## Setup as a tool
 
+A resolution job uses the requesting consumer's immutable source revision when that revision contains
+the operation with its verified key. This also brings the consumer's build script into the resolver's
+checkout when the watcher admits work from another line. A setup output may be a path or an object
+with a path and its expected contents.
+
+For module version indexes the open door tries the declared upstream repositories before filesystem
+mirrors, whose indexes may list only versions used on this machine. Fixed coordinates and snapshot
+build metadata keep the declared order. For Gradle before 8 the generated init script installs its
+identical contents in the isolated Gradle user home's `init.d` so that `buildSrc` also sees the door.
+
 A setup used to be a session's own work: a setup agent cloned, fetched, verified and built in its shell, and wrote
 what it had done as free notes. On the S batch that left 41 of 49 first jobs failing for setup reasons, steps that
 passed with no test, and agents that built inline and split cases across helpers (VF-070, VF-072). Since

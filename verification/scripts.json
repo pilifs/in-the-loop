@@ -1318,8 +1318,15 @@
     "verification/test_merged_pr_qualification.py"
    ],
    "code": [],
-   "pages": [],
-   "pagesCount": 0,
+   "pages": [
+    "examples/638-boot-console-style-order/recorded-comparison.json",
+    "examples/639-boot-retry-policy-budget/recorded-comparison.json",
+    "examples/640-boot-session-timeout-provider/recorded-comparison.json",
+    "examples/641-boot-span-start-baggage/recorded-comparison.json",
+    "examples/642-boot-manifest-sbom-bytes/recorded-comparison.json",
+    "examples/643-boot-nio-directory-dispatch/recorded-comparison.json"
+   ],
+   "pagesCount": 10,
    "records": [
     "llm-dlc/loops/in-the-loop-blind-caller-and-pr-verification-brief-setup.md",
     "llm-dlc/loops/in-the-loop-blind-caller-and-pr-verification-brief.md",
@@ -1328,7 +1335,7 @@
     "llm-dlc/loops/organic-java-merged-pr-links-m01-m10-brief-results.md",
     "llm-dlc/loops/organic-java-merged-pr-links-n01-n05-brief-results.md"
    ],
-   "recordsCount": 11
+   "recordsCount": 12
   },
   {
    "script": "verification/merged-pr-links/m01-m10/releases.py",
@@ -2078,6 +2085,136 @@
    "recordsCount": 0
   },
   {
+   "script": "verification/merged-pr-links/t01-t10/assess.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "merged-pr-links",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/merged-pr-links/t01-t10/audit.py",
+    "verification/merged-pr-links/t01-t10/replay.py"
+   ],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/merged-pr-links/t01-t10/audit.py",
+   "class": "supported campaign replay",
+   "why": "a test names it, and the default test run runs that test",
+   "owner": "merged-pr-links",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/merged-pr-links/t01-t10/test_audit.py"
+   },
+   "tests": [
+    "verification/merged-pr-links/t01-t10/test_audit.py"
+   ],
+   "code": [],
+   "pages": [
+    "examples/638-boot-console-style-order/recorded-comparison.json",
+    "examples/639-boot-retry-policy-budget/recorded-comparison.json",
+    "examples/640-boot-session-timeout-provider/recorded-comparison.json",
+    "examples/641-boot-span-start-baggage/recorded-comparison.json",
+    "examples/642-boot-manifest-sbom-bytes/recorded-comparison.json",
+    "examples/643-boot-nio-directory-dispatch/recorded-comparison.json"
+   ],
+   "pagesCount": 10,
+   "records": [
+    "llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief-results.md"
+   ],
+   "recordsCount": 1
+  },
+  {
+   "script": "verification/merged-pr-links/t01-t10/measure.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "merged-pr-links",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/setups/spring-boot-t01-t10/case_task.sh"
+   ],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/merged-pr-links/t01-t10/replay.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "merged-pr-links",
+   "jobs": 18,
+   "lastJob": "20261129-214500-boot-t-public-t10-d13569b8",
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "3f9a50c74132cda18189897d026570be77251fc3",
+   "replayCheck": {
+    "kind": "job",
+    "by": "20261129-214500-boot-t-public-t10-d13569b8",
+    "at": "3f9a50c74132cda18189897d026570be77251fc3"
+   },
+   "tests": [],
+   "code": [
+    "verification/merged-pr-links/t01-t10/assess.py",
+    "verification/merged-pr-links/t01-t10/audit.py",
+    "verification/merged-pr-links/t01-t10/measure.py"
+   ],
+   "pages": [
+    "examples/638-boot-console-style-order/recorded-comparison.json",
+    "examples/639-boot-retry-policy-budget/recorded-comparison.json",
+    "examples/640-boot-session-timeout-provider/recorded-comparison.json",
+    "examples/641-boot-span-start-baggage/recorded-comparison.json",
+    "examples/642-boot-manifest-sbom-bytes/recorded-comparison.json",
+    "examples/643-boot-nio-directory-dispatch/recorded-comparison.json"
+   ],
+   "pagesCount": 11,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/merged-pr-links/t01-t10/test_audit.py",
+   "class": "test",
+   "why": "run by the default test run",
+   "owner": "merged-pr-links",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/merged-pr-links/t01-t10/test_audit.py"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "lib/tests/costs.json"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/merged-pr-links/upstream/recheck.py",
    "class": "supported campaign replay",
    "why": "other code or a live page names it, beside the jobs that ran it",
@@ -2133,6 +2270,7 @@
     "jobs/test_workloads.py",
     "lib/tools/test_costs.py",
     "llm-dlc/tools/test_commit_only.py",
+    "llm-dlc/tools/test_performance.py",
     "llm-dlc/tools/test_queue_keeping.py",
     "llm-dlc/tools/test_retired.py",
     "verification/test_capture.py",
@@ -2143,6 +2281,7 @@
     "examples/tools/build.py",
     "examples/tools/targets/workflow_handoff.py",
     "jobs/pipeline.py",
+    "jobs/readiness.py",
     "jobs/script_inventory.py",
     "jobs/setup.py",
     "jobs/workloads/generic.py",
@@ -2150,6 +2289,7 @@
     "lib/benchmark/external-upgrades/operator/isolation.py",
     "lib/benchmark/external-upgrades/pin.py",
     "lib/benchmark/run.py",
+    "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/feature-loop.sh",
     "llm-dlc/tools/queue_keeping.py",
     "llm-dlc/tools/run_common.py",
@@ -2176,7 +2316,7 @@
     "llm-dlc/loops/cleanup-jbmc.md",
     "llm-dlc/loops/cleanup-native.md"
    ],
-   "recordsCount": 36
+   "recordsCount": 37
   },
   {
    "script": "verification/preservation/campaign.py",
@@ -2721,6 +2861,56 @@
    "recordsCount": 0
   },
   {
+   "script": "verification/setups/pr-commons-cli-443-4dde07de0306/build.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "setups",
+   "jobs": 1,
+   "lastJob": "20261130-001320-pr-commons-cli-443-4-pr-443-original-jars-92840d4e",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/readiness/8bafd60ee53f543c40125fce29f41ca68740049ad7f78bd5eb2360f97ed100e9.json"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/setups/pr-proof-workflow/case_task.sh",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "setups",
+   "jobs": 2,
+   "lastJob": "20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9",
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "00a480dfd4d929a7b5854efb270e7e9421813aa4",
+   "replayCheck": {
+    "kind": "job",
+    "by": "20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9",
+    "at": "00a480dfd4d929a7b5854efb270e7e9421813aa4"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/readiness/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json",
+    "verification/readiness/e5c8629b9dd36a9f522dd98f8ac174c7742901bbe59d2d77a7d185ee3a2fe991.json",
+    "verification/readiness/receipts/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json",
+    "verification/readiness/receipts/e5c8629b9dd36a9f522dd98f8ac174c7742901bbe59d2d77a7d185ee3a2fe991.json",
+    "verification/setups/pr-proof-workflow/request.json",
+    "verification/setups/pr-proof-workflow/tasks.manifest.json"
+   ],
+   "pagesCount": 6,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/setups/preservation-bytecode/case_task.sh",
    "class": "supported campaign replay",
    "why": "other code or a live page names it, beside the jobs that ran it",
@@ -2735,7 +2925,9 @@
     "at": "781edeec2d5c8ab59fdbb9683dd55d795a164b88"
    },
    "tests": [],
-   "code": [],
+   "code": [
+    "verification/setups/pr-proof-workflow/case_task.sh"
+   ],
    "pages": [
     "verification/readiness/23afc523d7cd43e682a1517f5f224c80a90afd2901323e875227352edc7bed32.json",
     "verification/readiness/8f5a7287f6faf393131c95cbab17f71c216fd03b9dcd35713046ce6a2dc4503b.json",
@@ -2753,25 +2945,31 @@
   {
    "script": "verification/setups/spring-boot-t01-t10/case_task.sh",
    "class": "supported campaign replay",
-   "why": "other code or a live page names it",
+   "why": "other code or a live page names it, beside the jobs that ran it",
    "owner": "setups",
-   "jobs": 0,
-   "lastJob": null,
-   "lastJobStatus": null,
-   "lastWorkedAt": null,
+   "jobs": 23,
+   "lastJob": "20261129-214500-boot-t-public-t10-d13569b8",
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "3f9a50c74132cda18189897d026570be77251fc3",
    "replayCheck": {
-    "kind": "none",
-    "by": null
+    "kind": "job",
+    "by": "20261129-214500-boot-t-public-t10-d13569b8",
+    "at": "3f9a50c74132cda18189897d026570be77251fc3"
    },
    "tests": [],
    "code": [
+    "verification/merged-pr-links/t01-t10/replay.py",
     "verification/setups/spring-boot-t01-t10/make_request.py"
    ],
    "pages": [
-    "verification/setups/spring-boot-t01-t10/judgments.json",
-    "verification/setups/spring-boot-t01-t10/request.json"
+    "verification/gates/project-pr-workflow/gradle7.manifest.json",
+    "verification/merged-pr-links/t01-t10/batch.json",
+    "verification/readiness/0c086776ae79d1edb8a2dcd97adc6fd67962af065b7770bde6362a0227a47f17.json",
+    "verification/readiness/124e28c8381730637702640c9e9c37d3f7a3c6c2afcdcfcf34fe97a496aaf6ce.json",
+    "verification/readiness/1e015abb7d98c48c8e02f8d564a34ee0703f1d88d1c92815e40844c215137625.json",
+    "verification/readiness/2346e8f94aa8914900c1409ff8854795244797a615632adbdccfbd15ff08731a.json"
    ],
-   "pagesCount": 2,
+   "pagesCount": 33,
    "records": [
     "llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief-setup.md"
    ],
@@ -3085,12 +3283,12 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 125,
+  "of": 132,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
-   "test": 6,
-   "supported campaign replay": 52,
+   "test": 7,
+   "supported campaign replay": 58,
    "historical-only tool": 45,
    "orphan candidate": 19
   }

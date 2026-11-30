@@ -1,0 +1,17 @@
+[
+  {
+    "by": "Proof Workflow worker",
+    "what": "Compile the complete original production source and resources on both pins using the locked JDK 21 and --release 8. Use deterministic archive entries, without a Maven release manifest.",
+    "why": "The changed formatter and its caller need only the JDK. Both offline builds compiled all production classes. The jar and the formatter class are individually hashed, while a published Maven binary would require a separate build correspondence.",
+    "case": "pr-443",
+    "rely": "may",
+    "at": "2026-11-30T00:40:30+00:00"
+  },
+  {
+    "by": "Proof Workflow worker",
+    "what": "Retain the resolver runs that selected an older checkout and then failed on a string output declaration. The passing replacement embeds the readable build script and uses an object output declaration.",
+    "why": "The original source revisions, compiler, task and byte observations remained the same. The third resolution ran offline and fetched zero files.",
+    "case": "pr-443",
+    "at": "2026-11-30T00:40:30+00:00"
+  }
+]

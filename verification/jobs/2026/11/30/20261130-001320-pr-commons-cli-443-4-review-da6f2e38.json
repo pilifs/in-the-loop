@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261130-001320-pr-commons-cli-443-4-review-da6f2e38",
+  "title": "Review https://github.com/apache/commons-cli/pull/443 on the pinned proposed change",
+  "description": "Printing help for short options should leave a full padding gap after the Options header and align the version beneath Since.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-commons-cli-443-4dde07de0306",
+  "batch": {
+    "id": "pr-commons-cli-443-4dde07de0306-proof",
+    "row": "review",
+    "work": "da6f2e3890e3c62ee65e7c12a0032c78a00cbd10b3a5d8b29cd714c626a605b1"
+  },
+  "submitted": {
+    "at": "2026-11-30T00:13:20Z"
+  },
+  "needs": [
+    {
+      "job": "20261130-001320-pr-commons-cli-443-4-pr-443-original-jars-652b3c34"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330 f397e1448f879c889b29d7158a8c3713e2e2e3a65aea22cf0ca255270adf69f7",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs"
+  ]
+}

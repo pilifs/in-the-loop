@@ -1,0 +1,52 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/commons-io/pull/879",
+  "revisions": {
+    "parent": "16bcc65a493123dfc1eeba7b3943a69acf03e47c",
+    "fix": "4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce"
+  },
+  "summary": "Resetting a byte-order-mark stream can change which remaining bytes a caller reads. Compare the public stream against an independent byte table on both original versions.",
+  "entry": "org.apache.commons.io.input.BOMInputStream#reset()V",
+  "route": {
+    "kind": "numbered-target",
+    "asset": "examples/338-commons-io-bom-reset",
+    "setupTask": "landed-tests"
+  },
+  "claims": [
+    {
+      "id": "bytes",
+      "role": "Intent",
+      "statement": "The remaining bytes follow the BOM policy and rewind to the selected mark.",
+      "domain": "36 registered histories across payload, BOM presence, include policy and reset mode. Selector range 0 through 35. Array and unwind bounds 96.",
+      "basis": "A separate byte table predicts the suffix after each reset. Both public read paths and the checked adapter must agree.",
+      "tasks": {
+        "parent": "bytes-parent",
+        "fix": "bytes-fix"
+      }
+    },
+    {
+      "id": "explicit-mark",
+      "role": "Control",
+      "statement": "An explicit mark/read/reset preserves the full payload under the BOM policy.",
+      "domain": "36 registered histories across payload, BOM presence, include policy and reset mode. Selector range 0 through 35. Array and unwind bounds 96.",
+      "basis": "An explicit mark after the initial BOM decision must preserve its selected position on both sides.",
+      "tasks": {
+        "parent": "explicit-mark-parent",
+        "fix": "explicit-mark-fix"
+      }
+    },
+    {
+      "id": "eof",
+      "role": "Challenge",
+      "statement": "Reading after the last byte returns EOF.",
+      "domain": "36 registered histories across payload, BOM presence, include policy and reset mode. Selector range 0 through 35. Array and unwind bounds 96.",
+      "basis": "The public stream must keep reporting EOF after exhaustion, independently of its BOM inclusion policy.",
+      "tasks": {
+        "parent": "eof-parent",
+        "fix": "eof-fix"
+      }
+    }
+  ],
+  "priorWork": "Reuses example 338\u2019s typed claims, independently specified 36-row control table, original build records, public driver and checked projection. Historic verifier receipts are comparison oracles only.",
+  "questions": []
+}

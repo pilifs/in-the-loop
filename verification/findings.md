@@ -18,6 +18,14 @@ Each entry has an id (`VF-NNN`, never reused), and these fields:
 
 ## Open
 
+### VF-092: the strict native checker stops on the formatter's default output stream
+
+- **Status**: open for a product proof-model decision. The Commons CLI project review is available.
+- **Raised**: 2026-11-30 on vm-1 by the Commons CLI #443 Proof Workflow. The original source pair is `340b50c30ef3774403518e4210c17bbf61572635` and `b263d66d990f30200ed9e647f7f227d9db784330`.
+- **Found**: the public caller passes its own writer to `HelpFormatter.printHelp`. The strict checker for `PublicCaller#aligned(int)` reaches a read of `java.lang.System.out` on both pins and returns unverifiable. Separate original JVMs evaluated the same predicate for every registered padding value. The submitted revision refutes the stronger fixed-column prediction at 6, 7 and 8. [Pinned plan, original readbacks and checker receipts](../verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/review.md)
+- **Needs**: a product brief may investigate sound treatment of the stream read when an explicit writer is supplied, with a control where the default stream is observable. The project needs no credentials or intent clarification.
+- **Closes when**: strict verification on the original selected classpath gets past that operation with a justified model or binding, and the control preserves an observable use of the default stream.
+
 ### VF-091: `single_run.py land` committed a merge with conflicted job outputs and reported it as an ordinary merge
 
 - **Status**: open, product work in `single_run.py land` (and the result collector, for the cause).
@@ -30,29 +38,6 @@ Each entry has an id (`VF-NNN`, never reused), and these fields:
   - `land` should treat any conflicted path the merge leaves, outside the generated trace files it regenerates, as a conflict in real work. It should take the merge back and name the paths, as its contract says.
   - Separately, the collector could leave a run's own outputs to the run when the run's workspace will bring a newer version, or `land` could prefer the workspace's side for job outputs that the line only has from an older result.
 - **Closes when**: a `land` that meets a conflicted non-trace path refuses and names it, shown by a test with a made-up conflicting output.
-
-### VF-090: two door gaps in jobs/readiness.py that an older Gradle build meets: the first source's version list, and an init script buildSrc never reads
-
-- **Status**: open, for an upcoming workflow brief (the user, 2026-11-29). Worked round per case in T08's task until then.
-- **Raised**: 2026-11-29 by the T01-T10 setup agent, for the owner of `jobs/readiness.py`, from T08 (Spring Boot #34958, Gradle 7.6.1; judgments J14, J19 and J20 in `verification/setups/spring-boot-t01-t10/judgments.json`).
-- **Found**:
-  - **The first source's version list wins.** The door answers a version-list request (`maven-metadata.xml`) from the first repository in the operation's order that has one. When that is a partial local mirror, it hides versions the build needs. T08's `spring-boot-autoconfigure` asked for `net.minidev:json-smart` in `[1.3.3,2.4.8]`; the S cache's full mirror, first in the batch's `resolveFrom`, listed none in range, and both revisions were withheld (readiness `87f8abf9ac95`). The workaround: T08's task carries its own repository order, with Maven Central first and the mirror last (J20, operation `3060f30da933`).
-  - **The init script doesn't reach buildSrc before Gradle 8.** The door's Gradle init script, named with `-I`, applies to the main build. Under Gradle 7, `buildSrc` is built on its own and searched only its own repositories, never the door, so its plugin (`io.spring.javaformat` 0.0.38) was not found (readiness `f869b164bf21`, no-progress). The workaround: `CASE_INIT_IN_HOME` lays the init script in the step's Gradle home (`init.d/`), which buildSrc does read (J14); J19 also turns buildSrc's checks off for this task.
-- **Needs**: both fixed in `jobs/readiness.py`, so that a case doesn't rediscover them. Merge or order version lists across sources instead of taking the first one found, or ask the outside sources' lists when a local mirror's is partial. Lay the init script where every build of a Gradle invocation reads it (the Gradle home's `init.d/`), or say in the readiness docs that `-I` misses buildSrc before Gradle 8.
-- **Tracked in**: this entry; the Proof Workflow brief (queue entry 35), whose project-knowledge section names it.
-- **Closes when**: a Gradle 7 build with a buildSrc plugin, and a version range that a partial mirror lists only in part, both resolve through the door with no per-case repository order or init placement.
-
-### VF-089: a setup's resolution can be admitted before the setup's own commits land, and then runs on an outdated tree
-
-- **Status**: open, for an upcoming workflow brief (the user, 2026-11-29). Worked round by hand until then.
-- **Raised**: 2026-11-29 by the watcher, from the T01-T10 setup (entry 34; landed qxswnxur). It had already hit the preservation setup the night before.
-- **Found**:
-  - **What happens:** the watcher's wait admits a resolution for a setup's job before that setup run's commits are on the line. A job runs the code of the commit it was submitted on, not what is on disk, so it resolves a task with an outdated task script.
-  - **The T01-T10 case:** T10's resolution (job `20261129-152734-resolve-2346e8f94aa8-t10-spring-boot-508`) ran on `d9d25b3872`, which did not yet have `case_task.sh`'s `CASE_LEAVE_OUT` filter (`9088e0384b`). Its steps set the filter, the script ignored it, and the tests it should have left out ran and held the resolution back. The setup agent recorded J15: resolve again, unchanged. T08's corrected task needed the same.
-  - **How it was worked round:** the watcher landed the setup, then re-admitted T08 and T10, each committed with its readiness operation, so both ran on a tree holding their corrected script (`20261129-202654-resolve-2346e8f94aa8-…` and T08's job).
-- **Needs**: a small fix, by one of two routes. Either the wait admits a setup's resolution only once the run's commits are on the line it runs from, or the setup run stops, and lands, before its resolutions are admitted. Until then the watcher checks the commit each re-admitted resolution runs on.
-- **Tracked in**: this entry; the proof-assembly-line brief (queue entry 36), whose admission rules name it.
-- **Closes when**: a setup's resolution can no longer run on a tree without that setup's own commits, shown by a test or by a setup that changes its task script mid-run and needs no hand re-admission.
 
 ### VF-086: setup.py's default task job holds each step to the whole task's test promise, and looks for reports in the wrong place
 
@@ -1999,6 +1984,30 @@ that did not execute can also cause refusal.
   through `run()`; then resubmit 147 and 148 unchanged. VF-002 stays open.
 
 ## Decided and closed
+
+### VF-090: two door gaps in jobs/readiness.py that an older Gradle build meets: the first source's version list, and an init script buildSrc never reads
+- **Status**: closed 2026-11-30 in the project PR workflow implementation.
+- **Resolution**: The shared door selects a configured upstream version index before a partial filesystem mirror, while fixed coordinates and snapshot build metadata retain repository order. A regression fetched the verified upstream index with the partial mirror listed first. A real Gradle 7.6.1 run loaded its buildSrc plugin through the shared init script without the T08 init-placement workaround. Five adapter tests and one properties test passed on the pinned Boot fix. That build used the previously verified offline bundle. [Original Gradle test counts](gates/project-pr-workflow/gradle7/tests-fix.json)
+- **Raised**: 2026-11-29 by the T01-T10 setup agent, for the owner of `jobs/readiness.py`, from T08 (Spring Boot #34958, Gradle 7.6.1; judgments J14, J19 and J20 in `verification/setups/spring-boot-t01-t10/judgments.json`).
+- **Found**:
+  - **The first source's version list wins.** The door answers a version-list request (`maven-metadata.xml`) from the first repository in the operation's order that has one. When that is a partial local mirror, it hides versions the build needs. T08's `spring-boot-autoconfigure` asked for `net.minidev:json-smart` in `[1.3.3,2.4.8]`; the S cache's full mirror, first in the batch's `resolveFrom`, listed none in range, and both revisions were withheld (readiness `87f8abf9ac95`). The workaround: T08's task carries its own repository order, with Maven Central first and the mirror last (J20, operation `3060f30da933`).
+  - **The init script doesn't reach buildSrc before Gradle 8.** The door's Gradle init script, named with `-I`, applies to the main build. Under Gradle 7, `buildSrc` is built on its own and searched only its own repositories, never the door, so its plugin (`io.spring.javaformat` 0.0.38) was not found (readiness `f869b164bf21`, no-progress). The workaround: `CASE_INIT_IN_HOME` lays the init script in the step's Gradle home (`init.d/`), which buildSrc does read (J14); J19 also turns buildSrc's checks off for this task.
+- **Needs**: both fixed in `jobs/readiness.py`, so that a case doesn't rediscover them. Merge or order version lists across sources instead of taking the first one found, or ask the outside sources' lists when a local mirror's is partial. Lay the init script where every build of a Gradle invocation reads it (the Gradle home's `init.d/`), or say in the readiness docs that `-I` misses buildSrc before Gradle 8.
+- **Tracked in**: this entry; the Proof Workflow brief (queue entry 35), whose project-knowledge section names it.
+- **Closes when**: a Gradle 7 build with a buildSrc plugin, and a version range that a partial mirror lists only in part, both resolve through the door with no per-case repository order or init placement.
+
+### VF-089: a setup's resolution can be admitted before the setup's own commits land, and then runs on an outdated tree
+- **Status**: closed 2026-11-30 in the project PR workflow implementation.
+- **Resolution**: The admission now sets the resolution job’s source to the requesting revision after verifying that the revision holds the operation of that key. The integration test removes the case script from the admitting tree and the resolution still builds on the requesting commit. The first Commons CLI setup attempt preserves the original missing-script failure. [Admission regression](../jobs/test_delayed_setup.py)
+- **Raised**: 2026-11-29 by the watcher, from the T01-T10 setup (entry 34; landed qxswnxur). It had already hit the preservation setup the night before.
+- **Found**:
+  - **What happens:** the watcher's wait admits a resolution for a setup's job before that setup run's commits are on the line. A job runs the code of the commit it was submitted on, not what is on disk, so it resolves a task with an outdated task script.
+  - **The T01-T10 case:** T10's resolution (job `20261129-152734-resolve-2346e8f94aa8-t10-spring-boot-508`) ran on `d9d25b3872`, which did not yet have `case_task.sh`'s `CASE_LEAVE_OUT` filter (`9088e0384b`). Its steps set the filter, the script ignored it, and the tests it should have left out ran and held the resolution back. The setup agent recorded J15: resolve again, unchanged. T08's corrected task needed the same.
+  - **How it was worked round:** the watcher landed the setup, then re-admitted T08 and T10, each committed with its readiness operation, so both ran on a tree holding their corrected script (`20261129-202654-resolve-2346e8f94aa8-…` and T08's job).
+- **Needs**: a small fix, by one of two routes. Either the wait admits a setup's resolution only once the run's commits are on the line it runs from, or the setup run stops, and lands, before its resolutions are admitted. Until then the watcher checks the commit each re-admitted resolution runs on.
+- **Tracked in**: this entry; the proof-assembly-line brief (queue entry 36), whose admission rules name it.
+- **Closes when**: a setup's resolution can no longer run on a tree without that setup's own commits, shown by a test or by a setup that changes its task script mid-run and needs no hand re-admission.
+
 
 ### VF-087: the T01-T10 Spring Boot brief can't be set up: its 20 pinned commits aren't on this machine, and GitHub isn't an allowed source
 

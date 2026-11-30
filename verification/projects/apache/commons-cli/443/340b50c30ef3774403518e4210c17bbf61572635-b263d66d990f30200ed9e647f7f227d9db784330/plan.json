@@ -1,0 +1,118 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/commons-cli/pull/443",
+  "revisions": {
+    "parent": "340b50c30ef3774403518e4210c17bbf61572635",
+    "fix": "b263d66d990f30200ed9e647f7f227d9db784330"
+  },
+  "summary": "Printing help for short options should leave a full padding gap after the Options header and align the version beneath Since.",
+  "entry": "org.apache.commons.cli.HelpFormatter#printHelp",
+  "claims": [
+    {
+      "id": "alignment",
+      "role": "Intent",
+      "statement": "One short option with a version and left padding 3. Read the zero-based offsets of Since in the header and the version in the row.",
+      "domain": "One short or long option, width 80, left padding 3 or 4, ASCII headings and version text.",
+      "basis": "The Options header is seven characters. Three padding spaces put the version field at column 10. The old option prefix is five characters.",
+      "expected": {
+        "parent": {
+          "return": "8,8"
+        },
+        "fix": {
+          "return": "10,10"
+        }
+      }
+    },
+    {
+      "id": "padding",
+      "role": "Variation",
+      "statement": "Change only left padding from 3 to 4.",
+      "domain": "One short or long option, width 80, left padding 3 or 4, ASCII headings and version text.",
+      "basis": "Four spaces follow the seven-character header. The old prefix grows from five to six characters.",
+      "expected": {
+        "parent": {
+          "return": "10,10"
+        },
+        "fix": {
+          "return": "11,11"
+        }
+      }
+    },
+    {
+      "id": "wide",
+      "role": "Control",
+      "statement": "Use the option -n,--number and left padding 3.",
+      "domain": "One short or long option, width 80, left padding 3 or 4, ASCII headings and version text.",
+      "basis": "The prefix occupies 14 characters including leading padding. It is already wider than the header.",
+      "expected": {
+        "parent": {
+          "return": "17,17"
+        },
+        "fix": {
+          "return": "17,17"
+        }
+      }
+    },
+    {
+      "id": "version",
+      "role": "Challenge",
+      "statement": "Replace the short version with a longer one, holding the short option and left padding 3 fixed.",
+      "domain": "One short or long option, width 80, left padding 3 or 4, ASCII headings and version text.",
+      "basis": "Version width may move Description, but it cancels from the horizontal position of Since.",
+      "expected": {
+        "parent": {
+          "return": "8,8"
+        },
+        "fix": {
+          "return": "10,10"
+        }
+      }
+    },
+    {
+      "id": "all-padding",
+      "role": "Formal obligation",
+      "statement": "For a single short option, the version starts beneath Since at the seven-character header width plus left padding.",
+      "domain": "One ASCII option and version, width 80, padding 3 through 8. The checker uses strict gaps, unwind 32 and maximum array length 96.",
+      "basis": "The public header has seven characters and the header and row reserve the same version column."
+    }
+  ],
+  "questions": [],
+  "priorWork": "No profile, previous case or harness for Commons CLI #443 was found in this checkout.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/public",
+    "setupTask": "original-jars",
+    "provider": "org.apache.commons.cli.HelpFormatter",
+    "discovery": true,
+    "sourceOnly": true,
+    "formalAttempt": {
+      "claim": "all-padding",
+      "entry": "PublicCaller#aligned(int)",
+      "assume": "padding >= 3 && padding <= 8",
+      "assert": "result",
+      "replay": {
+        "main": "PublicCaller",
+        "inputs": [
+          [
+            "3"
+          ],
+          [
+            "4"
+          ],
+          [
+            "5"
+          ],
+          [
+            "6"
+          ],
+          [
+            "7"
+          ],
+          [
+            "8"
+          ]
+        ]
+      }
+    }
+  }
+}

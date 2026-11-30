@@ -64,6 +64,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+from datetime import datetime, timezone
 import fcntl
 import io
 import json
@@ -76,6 +77,7 @@ from pathlib import Path
 
 import conductor
 import landing
+import project_pr
 import run_common
 import single_run
 
@@ -223,7 +225,14 @@ def log(root: Path, action: str, name: str | None, **fields) -> None:
 
 def changed(root: Path, paths: list[str]) -> list[str]:
     """Which of these files the working copy has changed."""
-    return [p for p in paths if run_common.jj(root, "diff", "-r", "@", "--name-only", "--", p).stdout.strip()]
+    found = []
+    for path in dict.fromkeys(paths):
+        query = run_common.jj(root, "diff", "-r", "@", "--name-only", "--", path)
+        if query.returncode:
+            raise Problem(f"could not inspect the queue files before committing: {query.stderr.strip()[-350:]}")
+        if query.stdout.strip():
+            found.append(path)
+    return found
 
 
 def commit(root: Path, paths: list[str], title: str, body: str) -> None:
@@ -234,7 +243,7 @@ def commit(root: Path, paths: list[str], title: str, body: str) -> None:
         return
     r = subprocess.run([sys.executable, str(root / "llm-dlc/tools/sync.py"), "commit", "--only", *paths, "-m", title,
                         "-m", body], cwd=root, capture_output=True, text=True)
-    left = run_common.jj(root, "diff", "-r", "@", "--name-only", "--", *paths).stdout.split()
+    left = changed(root, paths)
     if left:
         raise Problem(f"could not commit {', '.join(left)}: {(r.stderr or r.stdout).strip()[-600:]}")
 
@@ -311,7 +320,18 @@ def checked(over: dict, allow_run: bool = False) -> dict:
 
 
 def effective(data: dict, entry: dict) -> dict:
-    return {**DEFAULTS, **data["defaults"], **entry.get("settings", {})}
+    s = {**DEFAULTS, **data["defaults"], **entry.get("settings", {})}
+    if entry.get("generatedBy"):
+        s.update(prompt="project", generate="none")
+        if entry.get("project") and s["setup"] == "none":
+            s["setup"] = single_run.SETUP_MODEL
+    elif entry.get("project") and s["generate"] == "none":
+        s["generate"] = single_run.GENERATE_MODEL
+    return s
+
+
+def workflow_name(entry: dict) -> str:
+    return "Proof Workflow" if entry.get("project") or entry.get("brief") or entry.get("generatedBy") else "Brief Workflow"
 
 
 def name_for(path: Path, taken: set[str]) -> str:
@@ -422,7 +442,7 @@ def is_pull_request_list(text: str) -> bool:
 
 
 def make_entry(root: Path, data: dict, source: Path, name: str | None = None, where: str | None = None,
-               other: str | None = None, over: dict | None = None) -> dict:
+               other: str | None = None, over: dict | None = None, *, recover: bool = False) -> dict:
     """A brief's entry, or a list of pull requests' entry, put on the queue DATA (read under its lock): the file's
     copy is written into llm-dlc/loops/, and the caller logs the entry and commits the copy."""
     source = source.expanduser().resolve()
@@ -463,7 +483,7 @@ def make_entry(root: Path, data: dict, source: Path, name: str | None = None, wh
         # the user's once it is written: its setup notes go there. Neither may exist yet.
         written, beside = f"{LOOPS}/{name}-brief.md", source.parent / f"{name}-brief.md"
         for path in (root / written, beside):
-            if path.exists():
+            if path.exists() and not recover:
                 raise Problem(f"{shown(path)} exists: the brief generated from {shown(source)} would overwrite it. "
                               f"Give another --name")
         extra = {"brief": written, "beside": shown(beside), "pullRequests": pull_requests(text)}
@@ -485,12 +505,13 @@ def queued(root: Path, entry: dict, where: str | None = None, other: str | None 
     """An entry just made, logged and its copy committed."""
     at = "at the head" if where == "first" else f"{where} {other}" if where else "at the end"
     over = entry["settings"]
-    log(root, "add", entry["name"], source=entry["source"], copy=entry["copy"], settings=over,
+    log(root, "add", entry["name"], source=entry["source"], copy=entry["copy"], settings=over, workflow=workflow_name(entry),
+        **({"project": entry["project"]} if entry.get("project") else {}),
         **({"position": where, "other": other} if where else {}),
         **({"brief": entry["brief"], "pullRequests": len(entry["pullRequests"])} if entry.get("brief") else {}),
         **({"generatedBy": entry["generatedBy"]} if entry.get("generatedBy") else {}))
     if entry.get("brief"):
-        commit(root, [entry["copy"], LOG],
+        commit(root, [entry["copy"], LOG, *entry.get("projectFiles", [])],
                f"Queue a brief to be generated from {len(entry['pullRequests'])} pull requests: {entry['name']}",
                f"The list of pull requests {entry['source']} is copied unchanged to {entry['copy']} and put on the brief "
                f"queue (llm-dlc/tools/brief_queue.py), {at}. A brief author ({over['generate']}) writes its brief into "
@@ -511,6 +532,132 @@ def add(root: Path, source: Path, name: str | None = None, where: str | None = N
         entry = make_entry(root, data, source, name, where, other, over)
     queued(root, entry, where, other)
     return entry
+
+
+def project_status(root: Path, url: str, revision: str | None = None, *, selected=None, live=False) -> dict:
+    record = selected or project_pr.lookup(root, url, revision)
+    directory = project_pr.folder(record)
+    rows = [e for e in read(root)["entries"] if e.get("project") == str(directory)]
+    entry = next((e for e in rows if e.get("generatedBy")), rows[0] if rows else {})
+    state = entry.get("state", "submitted")
+    review = root / directory / "review.json"
+    published = json.loads(review.read_text()) if review.is_file() else {}
+    jobs = []
+    if live and (root / directory / "job.manifest.json").is_file():
+        import project_evidence
+        batch = project_evidence.load(root / directory / "job.manifest.json")["batch"]
+        snapshot = project_evidence.job_setup.pipeline("view", "--batch", batch)
+        if snapshot.stdout:
+            for j in json.loads(snapshot.stdout)["jobs"]:
+                jobs.append({"job": j["id"], "state": j["state"], "why": project_pr.public_reason(j["why"]),
+                             "receiptCommit": (j.get("result") or {}).get("commit")})
+    return {**record, "workflow": "Proof Workflow", "state": (published.get("state") if published.get("state") != "queued" else None) or
+            ("open" if record.get("blocker") else state), "queueEntry": entry.get("name", record["entry"]),
+            "firstBlocker": record.get("blocker") or entry.get("problem"), "report": str(directory / "review.md"), "jobs": jobs}
+
+
+def show_project(row):
+    print(f"Proof Workflow · {row['url']} · {row['state']}")
+    if row.get("before"):
+        print(f"  {row['kind'].capitalize()} comparison  {row['before'][:12]} → {row['after'][:12]}")
+    if row.get("firstBlocker"):
+        print(f"  First blocker  {row['firstBlocker']}")
+    for job in row["jobs"]:
+        print(f"  {job['job']}  {job['state']}")
+    print(f"  Review  {row['report']}")
+
+
+def submit_project(root: Path, argument: str, get=None) -> list[dict]:
+    if argument.lower().startswith(("http:", "https:")):
+        urls = [project_pr.canonical(argument)]
+    else:
+        path = Path(argument).expanduser()
+        if not path.is_file() or not is_pull_request_list(source := path.read_text()):
+            raise Problem("prove expects a public GitHub PR URL or a file listing PR URLs")
+        urls = [project_pr.canonical(f"https://github.com/{owner}/{repo}/pull/{number}")
+                for owner, repo, number in PULL.findall(source)]
+    result = []
+    for url in dict.fromkeys(urls):
+        try:
+            record = project_pr.comparison(url, get or project_pr.github)
+        except project_pr.Problem as exc:
+            record = {"schema": "project-pr-comparison/v1", "url": url, "blocker": str(exc)}
+        except (KeyError, TypeError, AttributeError) as exc:
+            record = {"schema": "project-pr-comparison/v1", "url": url,
+                      "blocker": f"incomplete GitHub comparison metadata; recover the missing revision field ({exc})"}
+        directory = project_pr.folder(record)
+        name = project_pr.run_name(record)
+        made = None
+        with locked(root) as data:
+            path = root / directory / "comparison.json"
+            if path.is_file() and record.get("kind") and json.loads(path.read_text()).get("kind") != record["kind"]:
+                record["variant"] = record["kind"]
+                directory, name = project_pr.folder(record), project_pr.run_name(record)
+                path = root / directory / "comparison.json"
+            if not path.is_file():
+                previous = project_pr.history(root, url)
+                record.update(submittedAt=datetime.now(timezone.utc).isoformat(timespec="microseconds"), entry=name)
+                if previous:
+                    record["previousReport"] = str(project_pr.folder(previous[0]) / "review.md")
+                if hints := project_pr.project_hints(root, url):
+                    record["projectHints"] = hints
+                path.parent.mkdir(parents=True, exist_ok=True)
+                files = [str(directory / "comparison.json")]
+                if not record.get("blocker"):
+                    record["setup"] = project_pr.setup_request(root, record)
+                    if record["setup"].get("created"):
+                        files.append(record["setup"]["request"])
+                seed = path.parent / f"{name}-urls.md"
+                project_pr.atomic_text(seed, f"# Proof Workflow\n\n{url}\n\n## Pinned comparison in `{files[0]}`\n")
+                project_pr.atomic_text(path, json.dumps(record, indent=2) + "\n")
+            else:
+                record = json.loads(path.read_text())
+                seed = path.parent / f"{name}-urls.md"
+                files = [str(directory / "comparison.json")]
+                if record.get("setup", {}).get("created"):
+                    files.append(record["setup"]["request"])
+            if record.get("blocker"):
+                review = directory / "review.md"
+                if not (root / review).exists():
+                    (root / review).write_text(f"# Proof Workflow review\n\n{url}\n\nOpen at revision discovery. "
+                                               f"{record['blocker']}.\n")
+                files.extend([str(seed.relative_to(root)), str(review)])
+                if not any(e["name"] == name for e in data["entries"]) and not (root / LOOPS / f"{name}-brief.md").exists():
+                    made = make_entry(root, data, seed, name=name, over={"generate": single_run.GENERATE_MODEL})
+                    made.update(project=str(directory), projectFiles=files)
+            elif not any(e["name"] == name and e["state"] != "removed" for e in data["entries"]):
+                report_json = path.parent / "review.json"
+                if report_json.is_file() and json.loads(report_json.read_text()).get("state") == "reported":
+                    result.append(project_status(root, url, selected=record))
+                    continue
+                written = root / LOOPS / f"{name}-brief.md"
+                recover = written.is_file()
+                if recover:
+                    saved = subprocess.run(["git", "-C", str(root), "show", "HEAD:" + str(written.relative_to(root))],
+                                           capture_output=True)
+                    if saved.returncode or saved.stdout != written.read_bytes():
+                        raise Problem("the previous generated brief must be committed before it can be resumed")
+                    prose = written.read_text()
+                    if any(value not in prose for value in (url, record["before"], record["after"], record["setup"]["request"])):
+                        raise Problem("the existing generated brief is for different project inputs")
+                if any(e["name"] == name and e["state"] == "removed" for e in data["entries"]):
+                    raise Problem(f"{name} was removed from this queue; its comparison record is still available")
+                made = make_entry(root, data, seed, name=name, over={"generate": single_run.GENERATE_MODEL}, recover=recover)
+                if recover:
+                    made["recoveredGeneration"] = str(written.relative_to(root))
+                review = path.parent / "review.md"
+                if not review.exists():
+                    review.write_text(f"# Proof Workflow review\n\n{record['title']}\n\nQueued for brief generation. "
+                                      f"[Pinned {record['kind']} comparison]({record['compare']})\n")
+                    files.append(str(review.relative_to(root)))
+                made.update(project=str(directory), projectFiles=files)
+            # The watcher may run next immediately. Publish queue state only after its inputs are committed.
+            if made:
+                queued(root, made)
+            elif record.get("blocker"):
+                commit(root, files, f"Record the open project comparison for {url}", record["blocker"])
+        result.append(project_status(root, url, selected=record))
+    return result
 
 
 def take_inbox(root: Path) -> list[str]:
@@ -552,6 +699,12 @@ def prompt_files(root: Path, entry: dict, s: dict) -> tuple[Path, Path]:
         first, cont = single_run.setup_texts(template.read_text(), entry["source"], "")
     except OSError:
         raise Problem(f"no prompt template {template.relative_to(root)}")
+    if directory := entry.get("project"):
+        pair = json.loads((root / directory / "comparison.json").read_text())
+        detail = (f"\n\nThis Proof Workflow review belongs in `{directory}`. Its verified pair is "
+                  f"{pair['before']} and {pair['after']}. Use `{pair['setup']['request']}` and the worker commands in "
+                  "`llm-dlc/project-proof.md`. Preserve all registered claims and publish the review there.")
+        first, cont = first + detail, cont + detail
     folder = Path.home() / ".cache" / "in-the-loop" / "prompts"
     folder.mkdir(parents=True, exist_ok=True)
     paths = folder / f"{entry['name']}-prompt.txt", folder / f"{entry['name']}-continue.txt"
@@ -570,6 +723,8 @@ def run_state(root: Path, name: str) -> str:
 
 def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool) -> dict | None:
     """Do one step. None means it is done; a dict means stop here (a run started, or one is under way or stopped)."""
+    if name in ("generate-start", "generate-land") and entry.get("recoveredGeneration"):
+        return None
     if name in ("generate-start", "setup-start", "domain-start"):
         kind = name.split("-")[0]
         run = entry["runs"].get(kind) or (entry["name"] if kind == "domain" else f"{entry['name']}-{kind}")
@@ -627,12 +782,40 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
         run = entry["runs"]["setup"]
         source = str(Path(entry["source"]).expanduser())
         out = run_tool(root, "notes", run, "--to", source)
+        project_files = []
+        if directory := entry.get("project"):
+            import project_evidence
+            case = root / directory
+            pair = project_evidence.load(case / "comparison.json")
+            try:
+                setup = project_evidence.handoff(root, pair, project_evidence.job_setup.queue_view())
+                destination = case / "handoff.json"
+            except (OSError, ValueError, KeyError, project_evidence.job_setup.Problem) as exc:
+                setup = {"url": pair["url"], "setup": pair["setup"], "stoppedAt": "setup", "firstBlocker": str(exc)}
+                destination = case / "setup-stop.json"
+            project_evidence.write(destination, setup)
+            project_files.append(str(destination.relative_to(root)))
         log(root, "notes", entry["name"], changed=out.get("changed", []))
-        commit(root, [entry["copy"], LOG], f"Put the setup record of {entry['name']} into its brief",
+        commit(root, [entry["copy"], LOG, *project_files], f"Put the setup record of {entry['name']} into its brief",
                f"The setup run {run} left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed "
                f"sections), and brief_queue.py put it into {entry['copy']} and {entry['source']}, for the domain agent.")
         return None
     if name == "checkpoint":
+        if entry.get("project") and entry.get("generatedBy"):
+            import project_evidence
+            import project_review
+            directory = root / entry["project"]
+            pair = project_evidence.load(directory / "comparison.json")
+            if not (directory / "plan.json").is_file():
+                raise Problem(f"the domain run still owes the registered project plan at {entry['project']}/plan.json")
+            try:
+                review = project_review.publish(root, pair, project_evidence.job_setup.queue_view())
+            except (ValueError, OSError, KeyError, project_evidence.job_setup.Problem) as exc:
+                raise Problem(f"the Proof Workflow report could not be verified: {exc}") from None
+            if review["state"] != "reported":
+                return {"project": entry["project"], "next": "wait for the project's verification job receipts"}
+            commit(root, [entry["project"]], f"Publish the Proof Workflow review for {pair['url']}",
+                   "The project review is rendered from the registered claims, setup handoff and collected evidence.")
         entry["checkpoint"] = checkpoint(root)["checkpoint"]
         return None
     if name == "cleanup":
@@ -673,6 +856,26 @@ def written_brief(root: Path, data: dict, entry: dict) -> None:
     if missing:
         raise again(f"{entry['brief']} does not name {len(missing)} of the list's pull requests by URL "
                     f"({', '.join(missing[:5])}{'…' if len(missing) > 5 else ''})")
+    if directory := entry.get("project"):
+        pair = json.loads((root / directory / "comparison.json").read_text())
+        if pair.get("blocker"):
+            # Even a URL whose revisions are unavailable went to the brief author. Keep the authored
+            # stop alongside the immediate review. A repeat that resolves the pair gets a new comparison.
+            if pair["blocker"] not in text:
+                raise again(f"record the first missing revision fact from {directory}/comparison.json")
+            entry["generationStop"] = pair["blocker"]
+            log(root, "brief", entry["name"], brief=entry["brief"], workflow="Proof Workflow", stoppedAt="revision discovery")
+            dest = root / directory / "review.md"
+            project_pr.atomic_text(dest, f"# Proof Workflow review\n\n{pair['url']}\n\nOpen at revision discovery. "
+                                   f"{pair['blocker']}. [Generated brief]({os.path.relpath(brief, dest.parent)})\n")
+            commit(root, [str(dest.relative_to(root)), entry["brief"], LOG], "Record the project's revision discovery stop",
+                   f"The generated brief for {pair['url']} identifies the missing comparison. Its review can be reopened by URL.")
+            return None
+        for key in ("before", "after"):
+            if pair[key] not in text:
+                raise again(f"the Proof Workflow brief is missing its verified {key} revision {pair[key]}")
+        if pair["setup"]["request"] not in text:
+            raise again(f"the Proof Workflow brief must hand setup its request {pair['setup']['request']}")
     beside = Path(entry["beside"]).expanduser()
     if beside.exists() and beside.read_text() != text:
         raise Problem(f"{entry['beside']} exists and differs from the generated brief: move it away, then run `next` again")
@@ -687,6 +890,8 @@ def written_brief(root: Path, data: dict, entry: dict) -> None:
     where, other = brief_place(effective(data, entry), entry)
     made = make_entry(root, data, beside, f"{entry['name']}-brief", where, other, own)
     made["generatedBy"] = entry["name"]
+    if entry.get("project"):
+        made["project"] = entry["project"]
     entry["queued"] = made["name"]
     entry["queuedAt"] = "next" if where else "end"
     queued(root, made, where, other,
@@ -797,7 +1002,7 @@ def describe(root: Path) -> dict:
         s = effective(data, e)
         runs = {k: f"{v} ({run_state(root, v)})" for k, v in e.get("runs", {}).items()}
         due = next((n for n in steps_of(s) if n not in e["done"]), None)
-        rows.append({"name": e["name"], "state": e["state"], "source": e["source"], "runs": runs, "nextStep": due,
+        rows.append({"name": e["name"], "workflow": workflow_name(e), "state": e["state"], "source": e["source"], "runs": runs, "nextStep": due,
                      **({"problem": e["problem"]} if e.get("problem") else {}),
                      **({"brief": e["brief"], "pullRequests": len(e.get("pullRequests") or []),
                          "generator": f"{s['generateClient']} {s['generate']} {s['generateEffort']}, compacting at "
@@ -826,7 +1031,7 @@ def cmd_report(root: Path) -> list[dict]:
             legs = len(run.read().get("legs") or [])
             runs.append({"kind": kind, "run": name, "state": run_state(root, name), "legs": legs,
                          "cyclesThisLeg": cycles, "landed": run.read().get("landed")})
-        rows.append({"name": e["name"], "state": e["state"], "added": e.get("added"), "ended": e.get("ended"),
+        rows.append({"name": e["name"], "workflow": workflow_name(e), "state": e["state"], "added": e.get("added"), "ended": e.get("ended"),
                      "runs": runs, "checkpoint": e.get("checkpoint"), "cleanup": e.get("cleanup")})
     return rows
 
@@ -849,9 +1054,24 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
     a.add_argument("--no-setup", action="store_true")
     a.add_argument("--generate", action="store_true", help="the file is a list of pull requests: write its brief first")
     a.add_argument("settings", nargs="*", metavar="KEY=VALUE")
+    proof = sub.add_parser("prove", help="Proof Workflow: generate a brief and review each PR")
+    proof.add_argument("url_or_list")
+    proof.add_argument("--json", action="store_true")
+    prep = sub.add_parser("project-setup", help="write the project worker's verified input handoff")
+    prep.add_argument("url")
+    prep.add_argument("--revision")
+    job = sub.add_parser("project-job", help="prepare the registered project's verification job manifest")
+    job.add_argument("url")
+    job.add_argument("--revision")
+    publication = sub.add_parser("project-publish", help="render the review from the registered plan and collected receipts")
+    publication.add_argument("url")
+    publication.add_argument("--revision")
     sub.add_parser("inbox", help="add the inbox's new briefs")
     for c in ("list", "status"):
-        sub.add_parser(c, help="the queue and what `next` would do").add_argument("--json", action="store_true")
+        view = sub.add_parser(c, help="the queue or a submitted PR")
+        view.add_argument("url", nargs="?")
+        view.add_argument("--revision")
+        view.add_argument("--json", action="store_true")
     m = where(sub.add_parser("move", help="move a brief"))
     m.add_argument("name")
     sub.add_parser("remove", help="take a brief off the queue").add_argument("name")
@@ -864,14 +1084,67 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
     d.add_argument("--last-session-client", help="the client of --last-session (default: the defaults' client)")
     d.add_argument("--last-generate-session")
     sub.add_parser("next", help="the handover: every step that is due").add_argument("--finished", action="store_true")
-    sub.add_parser("report", help="each brief's runs and state").add_argument("--json", action="store_true")
+    view = sub.add_parser("report", help="reopen a project review or list the queue's runs")
+    view.add_argument("url", nargs="?")
+    view.add_argument("--revision")
+    view.add_argument("--json", action="store_true")
     sub.add_parser("hold", help="land what finishes, start nothing until `resume`").add_argument("--reason", default="")
     sub.add_parser("resume", help="end a hold")
     sub.add_parser("rules", help="what a written brief shows of the four case rules").add_argument("briefs", nargs="+", type=Path)
     args = ap.parse_args(argv)
     root = (args.root or root).resolve()
     try:
-        if args.command == "add":
+        if args.command == "prove" or (args.command == "add" and args.brief.lower().startswith(("https:", "http:"))):
+            if args.command == "add" and (args.no_setup or args.settings or args.name or any(position(args))):
+                raise Problem("use prove URL for project admission; queue overrides apply to a supplied brief")
+            projects = submit_project(root, args.url_or_list if args.command == "prove" else args.brief)
+            if getattr(args, "json", False):
+                print(json.dumps(projects, indent=2))
+            else:
+                for project in projects:
+                    show_project(project)
+        elif args.command == "project-publish":
+            import project_evidence
+            import project_review
+            pair = project_pr.lookup(root, args.url, args.revision)
+            try:
+                review = project_review.publish(root, pair, project_evidence.job_setup.queue_view())
+            except (KeyError, ValueError, OSError, project_evidence.job_setup.Problem) as exc:
+                raise Problem(f"cannot publish the project review: {exc}") from None
+            print(json.dumps({"state": review["state"], "report": str(project_pr.folder(pair) / "review.md"),
+                              "metrics": review["metrics"]}, indent=2))
+        elif args.command in ("project-setup", "project-job"):
+            import project_evidence
+            pair = project_pr.lookup(root, args.url, args.revision)
+            path = project_pr.folder(pair) / ("handoff.json" if args.command == "project-setup" else "job.manifest.json")
+            try:
+                verified = (project_evidence.handoff(root, pair, project_evidence.job_setup.queue_view())
+                            if args.command == "project-setup" else project_evidence.job_manifest(root, pair))
+                directory = root / project_pr.folder(pair)
+                if (directory / "plan.json").is_file():
+                    plan = project_evidence.registered_plan(directory, pair)
+                    if plan.get("route"):
+                        setup = verified if args.command == "project-setup" else project_evidence.load(directory / "handoff.json")
+                        bound = project_evidence.ordered_inputs(root, pair, plan, setup)
+                        project_evidence.write(directory / "original-deployment.json", bound)
+            except (project_evidence.job_setup.Problem, FileNotFoundError) as exc:
+                raise Problem(str(exc)) from None
+            project_evidence.write(root / path, verified)
+            print(path)
+        elif args.command in ("status", "report", "list") and args.url:
+            row = project_status(root, args.url, args.revision, live=args.command == "status")
+            path = root / row["report"]
+            if args.command == "report" and not args.json and path.is_file():
+                print(path.read_text(), end="")
+            elif args.command == "report" and args.json and path.with_suffix(".json").is_file():
+                print(path.with_suffix(".json").read_text(), end="")
+            elif args.json:
+                print(json.dumps(row, indent=2))
+            else:
+                show_project(row)
+        elif args.command in ("status", "report", "list") and args.revision:
+            raise Problem("--revision needs the PR URL")
+        elif args.command == "add":
             over = settings(args.settings)
             if args.no_setup:
                 over["setup"] = "none"
@@ -890,7 +1163,7 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
                     runs = ", ".join(f"{k}: {v}" for k, v in r["runs"].items()) or "no run yet"
                     given = (f"{r['source']} ({r['pullRequests']} pull requests) -> {r['brief']}" if r.get("brief")
                              else r["source"] + (f" (generated by {r['generatedBy']})" if r.get("generatedBy") else ""))
-                    print(f"{i}. {r['name']} [{r['state']}] {given}: {runs}; next step {r['nextStep'] or '-'}"
+                    print(f"{i}. {r['name']} [{r['workflow']}, {r['state']}] {given}: {runs}; next step {r['nextStep'] or '-'}"
                           + (f"; PROBLEM {r['problem']}" if r.get("problem") else ""))
                 if d["inboxNotYetAdded"]:
                     print("inbox, not yet added: " + ", ".join(d["inboxNotYetAdded"]))
@@ -992,8 +1265,8 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
                 for r in rows:
                     runs = "; ".join(f"{x['kind']} {x['run']} {x['state']}, {x['legs']} leg(s)"
                                      + (f", landed {str(x['landed'])[:12]}" if x["landed"] else "") for x in r["runs"]) or "not started"
-                    print(f"- {r['name']} [{r['state']}]: {runs}" + (f"; ended {r['ended']}" if r.get("ended") else ""))
-    except (Problem, single_run.Problem) as e:
+                    print(f"- {r['name']} [{r['workflow']}, {r['state']}]: {runs}" + (f"; ended {r['ended']}" if r.get("ended") else ""))
+    except (Problem, single_run.Problem, project_pr.Problem) as e:
         print(f"brief_queue.py: {e}", file=sys.stderr)
         return 1
     return 0

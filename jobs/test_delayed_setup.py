@@ -190,6 +190,7 @@ class DelayedSetup(unittest.TestCase):
         # Until that commit the job is a file in the working copy, and a second look writes no second one beside it.
         before_commit = json.loads(self.repo.pipeline("resolve", "--json", "--dry-run", env=self.env).stdout)
         self.assertEqual((before_commit["written"], [row["key"] for row in before_commit["skipped"]]), ([], [key]))
+        (self.repo.dir / "build.sh").unlink()  # the admitting line does not have the requesting case's script
         self.repo.commit("admit the resolution")
         self.repo.pipeline("nudge")
         self.assertEqual(json.loads(self.repo.pipeline("resolve", "--json", env=self.env).stdout)["written"], [])   # it is on its way: no second one
@@ -197,6 +198,8 @@ class DelayedSetup(unittest.TestCase):
         self.stop()
         # The resolution: one job, three rounds, four files, ready; its phase is `resolve`, and its conclusion is the receipt's.
         resolved = self.staged(resolver)
+        self.assertEqual(resolved["sourceCommit"], states[first]["source"],
+                         "resolve on the requesting tree, which holds the task's scripts")
         concluded = resolved["conclusion"]
         self.assertEqual((resolved["status"], concluded["verdict"], concluded["readiness"][0]["rounds"], concluded["readiness"][0]["fetch"]["files"]),
                          ("passed", "ready", 3, 4))

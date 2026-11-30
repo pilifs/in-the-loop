@@ -996,6 +996,26 @@ GRADLE_INIT = '''// Laid in every readiness view by jobs/readiness.py.
 def door = System.getenv('ITL_READINESS_DOOR')
 def laid = System.getenv('ITL_READINESS_FETCHED_M2')
 if (door) {
+    // Gradle 7 starts buildSrc without the outer invocation's -I. Install the identical script
+    // in the actual, isolated Gradle user home, including when the task chooses one itself.
+    if (gradle.gradleVersion.tokenize('.')[0].toInteger() < 8) {
+        def supplied = new File(System.getenv('ITL_READINESS_GRADLE_INIT'))
+        def folder = new File(gradle.gradleUserHomeDir, 'init.d')
+        folder.mkdirs()
+        def installed = new File(folder, 'itl-repository-door.gradle')
+        if (!installed.isFile()) {
+            def temporary = java.nio.file.Files.createTempFile(folder.toPath(), '.itl-door-', '.part')
+            try {
+                java.nio.file.Files.copy(supplied.toPath(), temporary, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+                java.nio.file.Files.move(temporary, installed.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE)
+            } finally {
+                java.nio.file.Files.deleteIfExists(temporary)
+            }
+        }
+        if (!Arrays.equals(installed.bytes, supplied.bytes)) {
+            throw new GradleException('The buildSrc repository init script differs from the readiness view')
+        }
+    }
     def through = { repositories ->
         repositories.all { repository ->
             if (repository instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository
@@ -1008,6 +1028,9 @@ if (door) {
         }
     }
     def atTheDoor = { repositories ->
+        if (repositories.findByName('itlReadinessDoor') != null) {
+            return
+        }
         repositories.maven { repository ->
             repository.name = 'itlReadinessDoor'
             repository.url = new URI(door)
@@ -1092,6 +1115,15 @@ def door_of(operation: dict) -> dict | None:
         return None
     port = int(spec.get("port") or door.PORT)
     return {"port": port, "url": f"http://127.0.0.1:{port}/", "tools": list(spec.get("tools") or []), "held": list(spec.get("held") or [])}
+
+
+def repositories_for_path(path: str, repositories: list[str]) -> list[str]:
+    """A local Maven mirror can list only previously used versions. Read module version indexes
+    at the configured upstreams first. Artifacts and snapshot build metadata keep the declared order."""
+    parts = path.split("/")
+    if len(parts) >= 3 and parts[-1] == "maven-metadata.xml" and not parts[-2].endswith("-SNAPSHOT"):
+        return sorted(repositories, key=lambda base: urlsplit(base).scheme == "file")
+    return repositories
 
 
 def home_files(operation: dict) -> dict:
@@ -1296,6 +1328,8 @@ def run_consumer(operation: dict, view: Path, out: Path, cwd: Path, log: Path, b
 def check_outputs(operation: dict, out: Path, cwd: Path) -> tuple[list[dict], list[str]]:
     rows, wrong = [], []
     for spec in operation.get("outputs") or []:
+        if isinstance(spec, str):
+            spec = {"path": spec}
         path = out / spec["path"]
         row = {"path": spec["path"], "sha256": digest(path) if path.is_file() else None}
         if not path.is_file():
@@ -1379,7 +1413,7 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
         rel, unavailable = f"{under}/{path}", None
         if (staging / rel).is_file():      # here already, verified: a round whose door says it lacks it is not a reason to ask again
             return {"status": "served", "file": str(staging / rel), "source": None}
-        for repository in repositories:
+        for repository in repositories_for_path(path, repositories):
             url = repository.rstrip("/") + "/" + quote(path, safe="/+")
             try:
                 got = fetch_file(url, staging, rel, allow, store, aside=work / "unverified", changing=door.mutable(path))
