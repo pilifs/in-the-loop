@@ -1,0 +1,185 @@
+{
+  "schema": "itl-readiness-receipt/v1",
+  "key": "ac3ecfb517294e59396f279a488cc0119c525fef4d975c311615b68f332edc6d",
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No project profile or Maven repository is used for this dependency-free compilation."
+    },
+    "view": {
+      "env": "PR_INPUTS"
+    },
+    "schema": "itl-readiness-operation/v1",
+    "title": "Build the two complete Commons CLI Java trees and hash the outputs",
+    "consumer": "pr-443",
+    "describes": {
+      "batch": "pr-commons-cli-443-4dde07de0306",
+      "case": "pr-443",
+      "project": "https://github.com/apache/commons-cli.git",
+      "pullRequest": "https://github.com/apache/commons-cli/pull/443",
+      "revisions": {
+        "parent": "340b50c30ef3774403518e4210c17bbf61572635",
+        "fix": "b263d66d990f30200ed9e647f7f227d9db784330"
+      },
+      "task": "original-jars",
+      "jdk": "jdk-21"
+    },
+    "level": "builds",
+    "repositories": [],
+    "reads": [
+      "~/.cache/in-the-loop/git-mirrors/commons-cli.git",
+      {
+        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+      }
+    ],
+    "lock": {
+      "file": "verification/setups/pr-commons-cli-443-4dde07de0306/input-lock.json",
+      "entries": [
+        "revision:commons-cli@340b50c30ef3774403518e4210c17bbf61572635",
+        "revision:commons-cli@b263d66d990f30200ed9e647f7f227d9db784330",
+        "tool:jdk-21"
+      ]
+    },
+    "task": {
+      "steps": [
+        {
+          "name": "build",
+          "run": "PR_JDK='~/.sdkman/candidates/java/21.0.13.0+9-tem' PR_MIRROR='~/.cache/in-the-loop/git-mirrors/commons-cli.git' PR_BEFORE=340b50c30ef3774403518e4210c17bbf61572635 PR_AFTER=b263d66d990f30200ed9e647f7f227d9db784330 python3 -c '\"\"\"Build the whole original dependency-free CLI production source tree in a setup job.\"\"\"\nimport hashlib\nimport io\nimport json\nimport os\nfrom pathlib import Path\nimport subprocess\nimport sys\nimport tarfile\nimport tempfile\nimport zipfile\n\n\ndef digest(data):\n    return hashlib.sha256(data).hexdigest()\n\n\ndef build(output, keep=None):\n    revisions = {\"parent\": os.environ[\"PR_BEFORE\"], \"fix\": os.environ[\"PR_AFTER\"]}\n    jdk = Path(os.environ[\"PR_JDK\"]).expanduser()\n    mirror = Path(os.environ[\"PR_MIRROR\"]).expanduser()\n    output.mkdir(parents=True, exist_ok=True)\n    document = {\"case\": \"pr-443\", \"jdk\": \"jdk-21\", \"jdkReleaseSha256\": digest((jdk / \"release\").read_bytes()),\n                \"build\": \"All original src/main/java and src/main/resources, javac --release 8 on JDK 21\", \"sides\": {}}\n    for side, revision in revisions.items():\n        with tempfile.TemporaryDirectory() as scratch:\n            work = Path(scratch)\n            archive = subprocess.check_output([\"git\", \"-C\", mirror, \"archive\", revision, \"src/main\"])\n            with tarfile.open(fileobj=io.BytesIO(archive)) as tar:\n                tar.extractall(work, filter=\"data\")\n            classes = work / \"classes\"\n            classes.mkdir()\n            sources = sorted((work / \"src/main/java\").rglob(\"*.java\"))\n            subprocess.run([jdk / \"bin/javac\", \"-encoding\", \"UTF-8\", \"--release\", \"8\", \"-d\", classes, *sources], check=True)\n            jar = work / \"original.jar\"\n            with zipfile.ZipFile(jar, \"w\", zipfile.ZIP_DEFLATED) as out:\n                for tree in (classes, work / \"src/main/resources\"):\n                    for path in sorted(tree.rglob(\"*\")):\n                        if path.is_file():\n                            entry = zipfile.ZipInfo(path.relative_to(tree).as_posix(), (1980, 1, 1, 0, 0, 0))\n                            out.writestr(entry, path.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)\n            data = jar.read_bytes()\n            if keep:\n                (keep / side).mkdir(parents=True, exist_ok=True)\n                (keep / side / \"original.jar\").write_bytes(data)\n            document[\"sides\"][side] = {\"revision\": revision, \"classpath\": [{\"name\": \"original.jar\", \"sha256\": digest(data),\n                \"bytes\": len(data)}], \"formatterSha256\": digest((classes / \"org/apache/commons/cli/HelpFormatter.class\").read_bytes())}\n    (output / \"deployment.json\").write_text(json.dumps(document, indent=2) + \"\\n\")\n    return document\n\n\nif __name__ == \"__main__\":\n    keep = sys.argv[2] if len(sys.argv) > 2 else os.environ.get(\"CASE_JARS_TO\")\n    build(Path(sys.argv[1]), Path(keep) if keep else None)\n' \"$ITL_READINESS_OUT\""
+        }
+      ]
+    },
+    "outputs": [
+      {
+        "path": "deployment.json"
+      }
+    ],
+    "resources": {
+      "cpus": 2,
+      "memory": "2G",
+      "duration": "3m"
+    },
+    "requestedBy": {
+      "missing": "The compilation ran, but the resolver on the operating line raised TypeError on a string output declaration. Use its equivalent object form and preserve both prior attempts.",
+      "askedBy": "Proof Workflow domain worker"
+    }
+  },
+  "level": "builds",
+  "state": "ready",
+  "stage": null,
+  "outcome": "ready",
+  "why": null,
+  "bundle": {
+    "path": "/home/filip/.cache/in-the-loop/readiness/bundles/ac3ecfb517294e59396f279a488cc0119c525fef4d975c311615b68f332edc6d",
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "files": []
+  },
+  "offline": {
+    "network": {
+      "mode": "none",
+      "enforced": true,
+      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+      "probe": {
+        "interfaces": [
+          "lo"
+        ],
+        "connect": "OSError: Network is unreachable",
+        "lookup": "gaierror: Temporary failure in name resolution",
+        "processes": 2,
+        "sockets": []
+      },
+      "alone": {
+        "home": "empty, of this run",
+        "tmp": "empty, of this run",
+        "reads": [
+          "/usr/share/base-files",
+          "/home/filip/.cache/in-the-loop/readiness/staging/ac3ecfb517294e59-c04efda1",
+          "/home/filip/.cache/in-the-loop/git-mirrors/commons-cli.git",
+          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem"
+        ],
+        "workTree": "the task's own, as each round leaves it for the next"
+      }
+    },
+    "steps": [
+      {
+        "name": "build",
+        "run": "PR_JDK='~/.sdkman/candidates/java/21.0.13.0+9-tem' PR_MIRROR='~/.cache/in-the-loop/git-mirrors/commons-cli.git' PR_BEFORE=340b50c30ef3774403518e4210c17bbf61572635 PR_AFTER=b263d66d990f30200ed9e647f7f227d9db784330 python3 -c '\"\"\"Build the whole original dependency-free CLI production source tree in a setup job.\"\"\"\nimport hashlib\nimport io\nimport json\nimport os\nfrom pathlib import Path\nimport subprocess\nimport sys\nimport tarfile\nimport tempfile\nimport zipfile\n\n\ndef digest(data):\n    return hashlib.sha256(data).hexdigest()\n\n\ndef build(output, keep=None):\n    revisions = {\"parent\": os.environ[\"PR_BEFORE\"], \"fix\": os.environ[\"PR_AFTER\"]}\n    jdk = Path(os.environ[\"PR_JDK\"]).expanduser()\n    mirror = Path(os.environ[\"PR_MIRROR\"]).expanduser()\n    output.mkdir(parents=True, exist_ok=True)\n    document = {\"case\": \"pr-443\", \"jdk\": \"jdk-21\", \"jdkReleaseSha256\": digest((jdk / \"release\").read_bytes()),\n                \"build\": \"All original src/main/java and src/main/resources, javac --release 8 on JDK 21\", \"sides\": {}}\n    for side, revision in revisions.items():\n        with tempfile.TemporaryDirectory() as scratch:\n            work = Path(scratch)\n            archive = subprocess.check_output([\"git\", \"-C\", mirror, \"archive\", revision, \"src/main\"])\n            with tarfile.open(fileobj=io.BytesIO(archive)) as tar:\n                tar.extractall(work, filter=\"data\")\n            classes = work / \"classes\"\n            classes.mkdir()\n            sources = sorted((work / \"src/main/java\").rglob(\"*.java\"))\n            subprocess.run([jdk / \"bin/javac\", \"-encoding\", \"UTF-8\", \"--release\", \"8\", \"-d\", classes, *sources], check=True)\n            jar = work / \"original.jar\"\n            with zipfile.ZipFile(jar, \"w\", zipfile.ZIP_DEFLATED) as out:\n                for tree in (classes, work / \"src/main/resources\"):\n                    for path in sorted(tree.rglob(\"*\")):\n                        if path.is_file():\n                            entry = zipfile.ZipInfo(path.relative_to(tree).as_posix(), (1980, 1, 1, 0, 0, 0))\n                            out.writestr(entry, path.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)\n            data = jar.read_bytes()\n            if keep:\n                (keep / side).mkdir(parents=True, exist_ok=True)\n                (keep / side / \"original.jar\").write_bytes(data)\n            document[\"sides\"][side] = {\"revision\": revision, \"classpath\": [{\"name\": \"original.jar\", \"sha256\": digest(data),\n                \"bytes\": len(data)}], \"formatterSha256\": digest((classes / \"org/apache/commons/cli/HelpFormatter.class\").read_bytes())}\n    (output / \"deployment.json\").write_text(json.dumps(document, indent=2) + \"\\n\")\n    return document\n\n\nif __name__ == \"__main__\":\n    keep = sys.argv[2] if len(sys.argv) > 2 else os.environ.get(\"CASE_JARS_TO\")\n    build(Path(sys.argv[1]), Path(keep) if keep else None)\n' \"$ITL_READINESS_OUT\"",
+        "exitCode": 0,
+        "seconds": 2.7
+      }
+    ],
+    "round": 1,
+    "log": "/home/filip/.cache/in-the-loop/readiness/work/ac3ecfb517294e59-bc494c74/consumer-1.log",
+    "outputs": [
+      {
+        "path": "deployment.json",
+        "sha256": "1dcfede78da69ee5fcf0ee62598bb9da20b585a568d8904e58ef3cb2a9c3f985"
+      }
+    ]
+  },
+  "rounds": [
+    {
+      "n": 1,
+      "fetched": [],
+      "missing": [],
+      "result": "passed",
+      "offlineSeconds": 2.7
+    }
+  ],
+  "fetch": {
+    "files": 0,
+    "bytes": 0,
+    "seconds": 0,
+    "reused": 0,
+    "reusedBytes": 0,
+    "outside": {
+      "files": 0,
+      "bytes": 0
+    },
+    "doorAsked": {
+      "questions": 0,
+      "outside": 0
+    },
+    "unlistedMode": "warn",
+    "unlisted": [],
+    "redirects": []
+  },
+  "base": {
+    "path": "/usr/share/base-files",
+    "without": [],
+    "reconstructed": false,
+    "why": "No project profile or Maven repository is used for this dependency-free compilation."
+  },
+  "reads": [
+    {
+      "path": "~/.cache/in-the-loop/git-mirrors/commons-cli.git",
+      "verified": false
+    },
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "verified": true,
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "files": 454,
+      "bytes": 361757417
+    }
+  ],
+  "resolvedBy": {
+    "job": "20261130-003724-resolve-ac3ecfb51729-build-the-two-compl",
+    "host": "claude-vm"
+  },
+  "startedAt": "2026-11-30T00:38:53+00:00",
+  "at": "2026-11-30T00:38:56+00:00",
+  "attempts": [],
+  "lock": {
+    "file": "verification/setups/pr-commons-cli-443-4dde07de0306/input-lock.json",
+    "entries": [
+      "revision:commons-cli@340b50c30ef3774403518e4210c17bbf61572635",
+      "revision:commons-cli@b263d66d990f30200ed9e647f7f227d9db784330",
+      "tool:jdk-21"
+    ]
+  },
+  "starts": {
+    "fetchRun": 0,
+    "offline": 1
+  }
+}
