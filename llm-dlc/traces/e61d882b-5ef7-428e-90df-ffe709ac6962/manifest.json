@@ -18416,6 +18416,14 @@
       "summary": "Merge the single-agent run in-the-loop-project-pr-proof-workflow into the line",
       "body": "The landing conflicted in llm-dlc/loops/queue.jsonl only: an append-only log to which the line added the run's own queue event and the run added three entries its brief_queue.py prove exercise queued (Commons CLI #443, Commons IO #879, JUnit #5839). The watcher kept both sides in order (186 shared lines, then the line's 1, then the run's 3) and regenerated the generated trace files.",
       "log_sha256": "ad7cf8c14abe7ba924c191bf2e7e920bfebfa6e753015187be9dc908a4769b26"
+    },
+    {
+      "change_id": "olqktlrxulwqmpuulxksvttmuysmwyxt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
+      "log_sha256": "ad7cf8c14abe7ba924c191bf2e7e920bfebfa6e753015187be9dc908a4769b26"
     }
   ],
   "logs": {

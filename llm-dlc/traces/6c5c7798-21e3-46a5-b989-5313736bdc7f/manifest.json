@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-11-30T01:32:19.488Z",
-  "duration_seconds": 1238693,
+  "ended": "2026-11-30T01:33:57.509Z",
+  "duration_seconds": 1238791,
   "stats": {
     "turns": 2147,
-    "api_calls": 9047,
-    "tool_calls": 7894,
+    "api_calls": 9053,
+    "tool_calls": 7900,
     "tool_errors": 92,
     "compactions": 20,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 22574,
-      "output_tokens": 3612019,
-      "cache_read_input_tokens": 2942023301,
-      "cache_creation_input_tokens": 12318825
+      "input_tokens": 22586,
+      "output_tokens": 3614560,
+      "cache_read_input_tokens": 2945191711,
+      "cache_creation_input_tokens": 12325224
     }
   },
   "tools": {
-    "Bash": 7542,
+    "Bash": 7548,
     "SendMessage": 156,
     "Edit": 59,
     "ToolSearch": 30,
@@ -371,24 +371,24 @@
     {
       "index": 20,
       "started": "2026-11-29T15:39:21.966Z",
-      "ended": "2026-11-30T01:32:19.488Z",
+      "ended": "2026-11-30T01:33:57.509Z",
       "turns": 94,
-      "api_calls": 415,
+      "api_calls": 421,
       "usage": {
-        "input_tokens": 1028,
-        "output_tokens": 192829,
-        "cache_read_input_tokens": 150558288,
-        "cache_creation_input_tokens": 658729
+        "input_tokens": 1040,
+        "output_tokens": 195370,
+        "cache_read_input_tokens": 153726698,
+        "cache_creation_input_tokens": 665128
       },
-      "peak_context_tokens": 525693
+      "peak_context_tokens": 532092
     }
   ],
   "log": {
-    "sha256": "7c3208a0c2c6d7aafd685e8064e37a5447bea59128ffb99c76e3a28db7e5095f",
-    "bytes": 135702733,
-    "lines": 80271,
-    "gzip_bytes": 20786058,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/7c3208a0c2c6d7aafd685e8064e37a5447bea59128ffb99c76e3a28db7e5095f.jsonl.gz"
+    "sha256": "fce2647f3c2b752cf0cf06cd8e728048fb5ba1b20dbc9e2861956667c71d29a0",
+    "bytes": 135782761,
+    "lines": 80328,
+    "gzip_bytes": 20793856,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/fce2647f3c2b752cf0cf06cd8e728048fb5ba1b20dbc9e2861956667c71d29a0.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -20807,6 +20807,14 @@
       "summary": "Merge the single-agent run in-the-loop-project-pr-proof-workflow into the line",
       "body": "The landing conflicted in llm-dlc/loops/queue.jsonl only: an append-only log to which the line added the run's own queue event and the run added three entries its brief_queue.py prove exercise queued (Commons CLI #443, Commons IO #879, JUnit #5839). The watcher kept both sides in order (186 shared lines, then the line's 1, then the run's 3) and regenerated the generated trace files.",
       "log_sha256": "7c3208a0c2c6d7aafd685e8064e37a5447bea59128ffb99c76e3a28db7e5095f"
+    },
+    {
+      "change_id": "olqktlrxulwqmpuulxksvttmuysmwyxt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
+      "log_sha256": "fce2647f3c2b752cf0cf06cd8e728048fb5ba1b20dbc9e2861956667c71d29a0"
     }
   ],
   "logs": {
@@ -28645,6 +28653,12 @@
       "lines": 22045,
       "gzip_bytes": 7840754,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/fcdecbe5bf6d87f5408ef1e5f34a4c6989b7dc4f70e9e6ef8b26baed04332430.jsonl.gz"
+    },
+    "fce2647f3c2b752cf0cf06cd8e728048fb5ba1b20dbc9e2861956667c71d29a0": {
+      "bytes": 135782761,
+      "lines": 80328,
+      "gzip_bytes": 20793856,
+      "url": null
     },
     "fcef88ca7b7f1e8585591b2cb9a45fef63d7d4ef1e51bab16124e16375701754": {
       "bytes": 79328942,
