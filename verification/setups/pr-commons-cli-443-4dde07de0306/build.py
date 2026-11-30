@@ -2,6 +2,7 @@
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -15,14 +16,13 @@ def digest(data):
 
 
 def build(output, keep=None):
-    request = json.loads(Path(__file__).with_name("request.json").read_text())
-    case = request["cases"][0]
-    jdk = Path(request["tools"][0]["path"]).expanduser()
-    mirror = Path(request["sources"][0]["mirror"]).expanduser()
+    revisions = {"parent": os.environ["PR_BEFORE"], "fix": os.environ["PR_AFTER"]}
+    jdk = Path(os.environ["PR_JDK"]).expanduser()
+    mirror = Path(os.environ["PR_MIRROR"]).expanduser()
     output.mkdir(parents=True, exist_ok=True)
-    document = {"case": case["case"], "jdk": case["jdk"], "jdkReleaseSha256": digest((jdk / "release").read_bytes()),
+    document = {"case": "pr-443", "jdk": "jdk-21", "jdkReleaseSha256": digest((jdk / "release").read_bytes()),
                 "build": "All original src/main/java and src/main/resources, javac --release 8 on JDK 21", "sides": {}}
-    for side, revision in case["revisions"].items():
+    for side, revision in revisions.items():
         with tempfile.TemporaryDirectory() as scratch:
             work = Path(scratch)
             archive = subprocess.check_output(["git", "-C", mirror, "archive", revision, "src/main"])
@@ -50,4 +50,5 @@ def build(output, keep=None):
 
 
 if __name__ == "__main__":
-    build(Path(sys.argv[1]), Path(sys.argv[2]) if len(sys.argv) > 2 else None)
+    keep = sys.argv[2] if len(sys.argv) > 2 else os.environ.get("CASE_JARS_TO")
+    build(Path(sys.argv[1]), Path(keep) if keep else None)

@@ -30,7 +30,7 @@
           "steps": [
             {
               "name": "build",
-              "run": "python3 verification/setups/pr-commons-cli-443-4dde07de0306/build.py \"$ITL_READINESS_OUT\""
+              "run": "PR_JDK='~/.sdkman/candidates/java/21.0.13.0+9-tem' PR_MIRROR='~/.cache/in-the-loop/git-mirrors/commons-cli.git' PR_BEFORE=340b50c30ef3774403518e4210c17bbf61572635 PR_AFTER=b263d66d990f30200ed9e647f7f227d9db784330 python3 -c '\"\"\"Build the whole original dependency-free CLI production source tree in a setup job.\"\"\"\nimport hashlib\nimport io\nimport json\nimport os\nfrom pathlib import Path\nimport subprocess\nimport sys\nimport tarfile\nimport tempfile\nimport zipfile\n\n\ndef digest(data):\n    return hashlib.sha256(data).hexdigest()\n\n\ndef build(output, keep=None):\n    revisions = {\"parent\": os.environ[\"PR_BEFORE\"], \"fix\": os.environ[\"PR_AFTER\"]}\n    jdk = Path(os.environ[\"PR_JDK\"]).expanduser()\n    mirror = Path(os.environ[\"PR_MIRROR\"]).expanduser()\n    output.mkdir(parents=True, exist_ok=True)\n    document = {\"case\": \"pr-443\", \"jdk\": \"jdk-21\", \"jdkReleaseSha256\": digest((jdk / \"release\").read_bytes()),\n                \"build\": \"All original src/main/java and src/main/resources, javac --release 8 on JDK 21\", \"sides\": {}}\n    for side, revision in revisions.items():\n        with tempfile.TemporaryDirectory() as scratch:\n            work = Path(scratch)\n            archive = subprocess.check_output([\"git\", \"-C\", mirror, \"archive\", revision, \"src/main\"])\n            with tarfile.open(fileobj=io.BytesIO(archive)) as tar:\n                tar.extractall(work, filter=\"data\")\n            classes = work / \"classes\"\n            classes.mkdir()\n            sources = sorted((work / \"src/main/java\").rglob(\"*.java\"))\n            subprocess.run([jdk / \"bin/javac\", \"-encoding\", \"UTF-8\", \"--release\", \"8\", \"-d\", classes, *sources], check=True)\n            jar = work / \"original.jar\"\n            with zipfile.ZipFile(jar, \"w\", zipfile.ZIP_DEFLATED) as out:\n                for tree in (classes, work / \"src/main/resources\"):\n                    for path in sorted(tree.rglob(\"*\")):\n                        if path.is_file():\n                            entry = zipfile.ZipInfo(path.relative_to(tree).as_posix(), (1980, 1, 1, 0, 0, 0))\n                            out.writestr(entry, path.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)\n            data = jar.read_bytes()\n            if keep:\n                (keep / side).mkdir(parents=True, exist_ok=True)\n                (keep / side / \"original.jar\").write_bytes(data)\n            document[\"sides\"][side] = {\"revision\": revision, \"classpath\": [{\"name\": \"original.jar\", \"sha256\": digest(data),\n                \"bytes\": len(data)}], \"formatterSha256\": digest((classes / \"org/apache/commons/cli/HelpFormatter.class\").read_bytes())}\n    (output / \"deployment.json\").write_text(json.dumps(document, indent=2) + \"\\n\")\n    return document\n\n\nif __name__ == \"__main__\":\n    keep = sys.argv[2] if len(sys.argv) > 2 else os.environ.get(\"CASE_JARS_TO\")\n    build(Path(sys.argv[1]), Path(keep) if keep else None)\n' \"$ITL_READINESS_OUT\""
             }
           ],
           "outputs": [
@@ -40,7 +40,9 @@
             "cpus": 2,
             "memory": "2G",
             "duration": "3m"
-          }
+          },
+          "missing": "First resolver ran on a checkout preceding the case builder (VF-089). Carry the readable compiler recipe and its pinned arguments in the operation so the same bytes run on either line.",
+          "askedBy": "Proof Workflow domain worker"
         }
       ],
       "jdk": "jdk-21"

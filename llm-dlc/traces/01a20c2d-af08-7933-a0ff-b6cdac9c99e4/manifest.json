@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-11-30T00:23:57.279Z",
-  "duration_seconds": 497586,
+  "ended": "2026-11-30T00:30:04.647Z",
+  "duration_seconds": 497954,
   "stats": {
     "turns": 51,
-    "api_calls": 8324,
-    "tool_calls": 20416,
-    "tool_errors": 430,
+    "api_calls": 8348,
+    "tool_calls": 20464,
+    "tool_errors": 431,
     "compactions": 36,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 10997115,
-      "output_tokens": 4903255,
-      "cache_read_input_tokens": 2257194240,
+      "input_tokens": 11011008,
+      "output_tokens": 4917081,
+      "cache_read_input_tokens": 2264223872,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 11180,
-    "exec": 7902,
-    "apply_patch": 1049,
+    "Bash": 11200,
+    "exec": 7927,
+    "apply_patch": 1052,
     "wait": 128,
     "sleep": 110,
     "send_message": 35,
@@ -409,6 +409,7 @@
     "llm-dlc/tools/changes.py",
     "llm-dlc/tools/project_evidence.py",
     "llm-dlc/tools/project_pr.py",
+    "llm-dlc/tools/project_review.py",
     "llm-dlc/tools/project_worker.py",
     "llm-dlc/tools/single_run.py",
     "llm-dlc/tools/test_project_pr.py",
@@ -1307,24 +1308,24 @@
     {
       "index": 36,
       "started": "2026-11-29T23:00:29.529Z",
-      "ended": "2026-11-30T00:23:57.279Z",
+      "ended": "2026-11-30T00:30:04.647Z",
       "turns": 2,
-      "api_calls": 98,
+      "api_calls": 122,
       "usage": {
-        "input_tokens": 201424,
-        "output_tokens": 59459,
-        "cache_read_input_tokens": 18879232,
+        "input_tokens": 215317,
+        "output_tokens": 73285,
+        "cache_read_input_tokens": 25908864,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 267460
+      "peak_context_tokens": 293424
     }
   ],
   "log": {
-    "sha256": "25bae63f08092df7729fefd03d339006b42a50fcc6b4ef3432b8b7d0812828e6",
-    "bytes": 135471714,
-    "lines": 65606,
-    "gzip_bytes": 24655883,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/25bae63f08092df7729fefd03d339006b42a50fcc6b4ef3432b8b7d0812828e6.jsonl.gz"
+    "sha256": "96b7946fd60640a3389ce93d6f232165dc55b2ecfce2f741a6d3537b3233fd24",
+    "bytes": 135794575,
+    "lines": 65787,
+    "gzip_bytes": 24712127,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/96b7946fd60640a3389ce93d6f232165dc55b2ecfce2f741a6d3537b3233fd24.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4881,20 +4882,28 @@
       "log_sha256": "e5cf5761e48653dedf900c7a69e5b4f3bca55adccaa90a75f8f7ae523c3c8f8a"
     },
     {
-      "change_id": "qqzypsuuqksolmnvrsozzxyuvxrnslmm",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "25bae63f08092df7729fefd03d339006b42a50fcc6b4ef3432b8b7d0812828e6"
-    },
-    {
       "change_id": "uqwkxwwzotvvnkzmyxwnkvlqsozktwww",
       "commit_id": null,
       "immutable": false,
       "summary": "Carry public PRs and verified setup through the Proof Workflow (verification pending)",
       "body": "Submit a URL or list through the existing generation queue, persist each immutable change and its predecessor, and reopen it by URL and revision. The project domain prompt retains its proof scope through generation and setup. Product briefs keep their supplied objective and defaults. Setup checks the verified pair and the worker checks original artifacts against the input lock and task receipts. The quickstart documents all three maintainer commands.\n\nAll three real submissions resolved, including an open merge-base comparison and an aggregate-checked JUnit squash. Three new unit tests exercised rebases, incomplete metadata, exact repeats, moved heads and durable lookup. Fifty affected suites passed in the initial run and the remaining script inventory suite passed after regeneration. Both offline manifests validated. Jobs 20261130-001416-pr-commons-io-879-0f-review-d861f463 and 20261130-001446-pr-junit-framework-5-review-2f7f4665 execute the disclosed control and finite caller on the original deployments.",
       "log_sha256": "25bae63f08092df7729fefd03d339006b42a50fcc6b4ef3432b8b7d0812828e6"
+    },
+    {
+      "change_id": "lpnonrlrqvlmkmnqpzvmrltovqyyxrto",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "96b7946fd60640a3389ce93d6f232165dc55b2ecfce2f741a6d3537b3233fd24"
+    },
+    {
+      "change_id": "lkrwlvumswoxrsotyxmmztprxzrnkwwz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Carry the Commons CLI compile recipe across setup admission (verification pending)",
+      "body": "The first resolution ran on the collector line before that line held the project task script. Preserve that first stop and make the retry self-contained with the same full original source trees and pinned JDK. The readable operation command contains the exact checked builder and immutable arguments. The setup request passed validation, the script parsed, and the operation matched the builder byte for byte. Replacement job 20261130-001320-pr-commons-cli-443-4-pr-443-original-jars-83987a02 requests the corrected readiness.",
+      "log_sha256": "96b7946fd60640a3389ce93d6f232165dc55b2ecfce2f741a6d3537b3233fd24"
     }
   ],
   "logs": {
@@ -5635,6 +5644,12 @@
       "lines": 54595,
       "gzip_bytes": 20024577,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/96ad815e211377ebef7befbfe88ea35f1ab0aea742a493cf67f227da4314f01a.jsonl.gz"
+    },
+    "96b7946fd60640a3389ce93d6f232165dc55b2ecfce2f741a6d3537b3233fd24": {
+      "bytes": 135794575,
+      "lines": 65787,
+      "gzip_bytes": 24712127,
+      "url": null
     },
     "96d31f68b2b6bbc3861f1f1f215d76ea627c70a2df0f88668f24a9aceda1e230": {
       "bytes": 110206808,
