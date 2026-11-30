@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-11-30T00:00:12.738Z",
-  "duration_seconds": 1233166,
+  "ended": "2026-11-30T00:01:06.004Z",
+  "duration_seconds": 1233219,
   "stats": {
     "turns": 2125,
-    "api_calls": 8969,
-    "tool_calls": 7834,
+    "api_calls": 8970,
+    "tool_calls": 7835,
     "tool_errors": 92,
     "compactions": 20,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 22374,
-      "output_tokens": 3583038,
-      "cache_read_input_tokens": 2903873047,
-      "cache_creation_input_tokens": 12258686
+      "input_tokens": 22376,
+      "output_tokens": 3583474,
+      "cache_read_input_tokens": 2904338498,
+      "cache_creation_input_tokens": 12259280
     }
   },
   "tools": {
-    "Bash": 7482,
+    "Bash": 7483,
     "SendMessage": 156,
     "Edit": 59,
     "ToolSearch": 30,
@@ -371,24 +371,24 @@
     {
       "index": 20,
       "started": "2026-11-29T15:39:21.966Z",
-      "ended": "2026-11-30T00:00:12.738Z",
+      "ended": "2026-11-30T00:01:06.004Z",
       "turns": 72,
-      "api_calls": 337,
+      "api_calls": 338,
       "usage": {
-        "input_tokens": 828,
-        "output_tokens": 163848,
-        "cache_read_input_tokens": 112408034,
-        "cache_creation_input_tokens": 598590
+        "input_tokens": 830,
+        "output_tokens": 164284,
+        "cache_read_input_tokens": 112873485,
+        "cache_creation_input_tokens": 599184
       },
-      "peak_context_tokens": 465453
+      "peak_context_tokens": 466047
     }
   ],
   "log": {
-    "sha256": "978184f07a33bfb93376f1d973c6203593e0fb79294c07e1c88ed6f6c04db0d9",
-    "bytes": 134778629,
-    "lines": 79588,
-    "gzip_bytes": 20683197,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/978184f07a33bfb93376f1d973c6203593e0fb79294c07e1c88ed6f6c04db0d9.jsonl.gz"
+    "sha256": "176f3f165b3a86a78fc1c33a646ae5f37bd85b95a9efe78ccf0fbdd5762100de",
+    "bytes": 134786745,
+    "lines": 79592,
+    "gzip_bytes": 20684357,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/176f3f165b3a86a78fc1c33a646ae5f37bd85b95a9efe78ccf0fbdd5762100de.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -20551,6 +20551,22 @@
       "summary": "Record the watcher's answers to the PR Proof Workflow setup",
       "body": "D002 ended in-the-loop-project-pr-proof-workflow-setup as complete: both cases ready at tests-run, nothing withheld.",
       "log_sha256": "978184f07a33bfb93376f1d973c6203593e0fb79294c07e1c88ed6f6c04db0d9"
+    },
+    {
+      "change_id": "vytkmkryvlxwowvmooypktxmxrtlrptk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Write the PR Proof Workflow setup's record: both tasks ready at tests-run",
+      "body": "Both readiness receipts are ready with no warnings. commons-io-879 (receipt e5c8629b9dd3, 115 tests executed): fix and parent pass their own landed BOMInputStreamTest, and with the fix's test file laid over the parent 5 testResetWithoutMark* cases fail. junit-5839 (receipt bc9d931e70f7, 118 tests): fix and parent pass 59 tests each, and SuiteEngineTests.dynamicSuite() fails on the parent with the fix's tests, as R49 saw. The first two resolution jobs had failed at once at a commit without case_task.sh; the watcher admitted them again on the landed line. Judgment J6 records that the built jars are identified by sha256 in artifacts-STEP.json (in the consuming jobs' changes.diff) and not kept, and that byte-reproducibility of a rebuild is not shown. The record (setup-record.json/.md and the page's Setup record section) is written by setup.py record; nothing was withheld.",
+      "log_sha256": "176f3f165b3a86a78fc1c33a646ae5f37bd85b95a9efe78ccf0fbdd5762100de"
+    },
+    {
+      "change_id": "xpxyqrmozpsvpwuvumwzxxtnnnskuvwr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run in-the-loop-project-pr-proof-workflow-setup into the line",
+      "body": "The single-agent run in-the-loop-project-pr-proof-workflow-setup (session 2b7f820e-091d-4b2a-bfe0-3167bc38e2e3) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "176f3f165b3a86a78fc1c33a646ae5f37bd85b95a9efe78ccf0fbdd5762100de"
     }
   ],
   "logs": {
@@ -21413,6 +21429,12 @@
       "lines": 107,
       "gzip_bytes": 125255,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/1703671c7044be46a2f4ade865aabac3782be17a184516e6c0d94bb44c5c1f60.jsonl.gz"
+    },
+    "176f3f165b3a86a78fc1c33a646ae5f37bd85b95a9efe78ccf0fbdd5762100de": {
+      "bytes": 134786745,
+      "lines": 79592,
+      "gzip_bytes": 20684357,
+      "url": null
     },
     "17c92e5aba09af1870d9c0462fb3565daab8a96d2475b6e560e199e8fa1286a3": {
       "bytes": 86687152,

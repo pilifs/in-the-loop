@@ -1,0 +1,314 @@
+{
+  "schema": "itl-setup-record/v1",
+  "batch": "pr-proof-workflow",
+  "request": "verification/setups/pr-proof-workflow/request.json",
+  "folder": "verification/setups/pr-proof-workflow",
+  "askedBy": "the setup agent of llm-dlc/loops/in-the-loop-project-pr-proof-workflow-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+  "lock": {
+    "path": "verification/setups/pr-proof-workflow/input-lock.json",
+    "state": "pinned",
+    "entries": 12
+  },
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/"
+  ],
+  "asked": [
+    {
+      "case": "commons-io-879",
+      "source": "commons-io",
+      "pullRequest": "https://github.com/apache/commons-io/pull/879",
+      "revisions": {
+        "fix": "4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce",
+        "parent": "16bcc65a493123dfc1eeba7b3943a69acf03e47c"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "junit-5839",
+      "source": "junit-framework",
+      "pullRequest": "https://github.com/junit-team/junit-framework/pull/5839",
+      "revisions": {
+        "fix": "7e7183fe2989400b98c8ef06981ab0ae3e62d6d8",
+        "parent": "f8686f1e6482e41bd40548fd08c5340f414b968f"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    }
+  ],
+  "ready": [
+    {
+      "case": "commons-io-879",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "e5c8629b9dd36a9f522dd98f8ac174c7742901bbe59d2d77a7d185ee3a2fe991",
+      "operation": "verification/readiness/e5c8629b9dd36a9f522dd98f8ac174c7742901bbe59d2d77a7d185ee3a2fe991.json",
+      "job": {
+        "id": "20261129-231500-pr-proof-workflow-commons-io-879-lande-ba62e626",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/e5c8629b9dd36a9f522dd98f8ac174c7742901bbe59d2d77a7d185ee3a2fe991.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1048,
+        "bytes": 154786711,
+        "seconds": 656.818,
+        "reused": 277,
+        "reusedBytes": 20440628,
+        "outside": {
+          "files": 708,
+          "bytes": 121157034
+        },
+        "doorAsked": {
+          "questions": 1827,
+          "outside": 779
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": []
+      },
+      "testsExecuted": 115,
+      "lock": [
+        "revision:commons-io@16bcc65a493123dfc1eeba7b3943a69acf03e47c",
+        "revision:commons-io@4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce",
+        "tool:jdk-21",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "a183b9346b5123cc96cbfb65426f9220ce5938638fe1df16b2346e3171bb7842"
+    },
+    {
+      "case": "junit-5839",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15",
+      "operation": "verification/readiness/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json",
+      "job": {
+        "id": "20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 650,
+        "bytes": 334913861,
+        "seconds": 378.229,
+        "reused": 315,
+        "reusedBytes": 158843157,
+        "outside": {
+          "files": 288,
+          "bytes": 160680682
+        },
+        "doorAsked": {
+          "questions": 1060,
+          "outside": 393
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [
+          {
+            "from": "https://plugins.gradle.org/m2/org/gradle/kotlin/gradle-kotlin-dsl-plugins/6.6.4/gradle-kotlin-dsl-plugins-6.6.4.pom",
+            "to": "https://plugins-artifacts.gradle.org/org.gradle.kotlin/gradle-kotlin-dsl-plugins/6.6.4/76dfad2d2cf156c42c7d9ddab57874a35d84bb84a448e7885bf311f4dc3d7c4e/gradle-kotlin-dsl-plugins-6.6.4.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/gradle/kotlin/gradle-kotlin-dsl-plugins/6.6.4/gradle-kotlin-dsl-plugins-6.6.4.module",
+            "to": "https://plugins-artifacts.gradle.org/org.gradle.kotlin/gradle-kotlin-dsl-plugins/6.6.4/f7d9c2cb045422afc8d0cdc1427a9cec1cd75b3d28675be50525490986eec453/gradle-kotlin-dsl-plugins-6.6.4.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/gradle/kotlin/gradle-kotlin-dsl-plugins/6.6.4/gradle-kotlin-dsl-plugins-6.6.4.jar",
+            "to": "https://plugins-artifacts.gradle.org/org.gradle.kotlin/gradle-kotlin-dsl-plugins/6.6.4/2d7e76a0df263fdce7ef450c78936217812eed548e8dfc2b6d237d2db50e56d4/gradle-kotlin-dsl-plugins-6.6.4.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/gradlex/build-parameters/1.4.5/build-parameters-1.4.5.pom",
+            "to": "https://plugins-artifacts.gradle.org/org.gradlex/build-parameters/1.4.5/6ea0c8b7bbb2e7cc0516974073070247f6b3d0d032b4e26e90ddef765ef9fe35/build-parameters-1.4.5.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/gradlex/build-parameters/1.4.5/build-parameters-1.4.5.module",
+            "to": "https://plugins-artifacts.gradle.org/org.gradlex/build-parameters/1.4.5/62dfbbc9681c8069363ddaca1c808c8ba4b2081063c5e9a04d5a20bf5d7d78ee/build-parameters-1.4.5.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/gradlex/build-parameters/1.4.5/build-parameters-1.4.5.jar",
+            "to": "https://plugins-artifacts.gradle.org/org.gradlex/build-parameters/1.4.5/6c0ea99fdfd4b265f5a33b159dd27655a224d87067df08a1fe6977dcd470abf1/build-parameters-1.4.5.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/com/gradle/common-custom-user-data-gradle-plugin/2.7.0/common-custom-user-data-gradle-plugin-2.7.0.pom",
+            "to": "https://plugins-artifacts.gradle.org/com.gradle/common-custom-user-data-gradle-plugin/2.7.0/94f8c8b616c93ef4366d57ffa788155ba283ca3ddd6e64be38962fa2b319633c/common-custom-user-data-gradle-plugin-2.7.0.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/com/gradle/common-custom-user-data-gradle-plugin/2.7.0/common-custom-user-data-gradle-plugin-2.7.0.module",
+            "to": "https://plugins-artifacts.gradle.org/com.gradle/common-custom-user-data-gradle-plugin/2.7.0/ab7449d9cc026490a565139f05f87821e4202b9202001da492f470871f223b50/common-custom-user-data-gradle-plugin-2.7.0.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/com/gradle/develocity-gradle-plugin/4.5.0/develocity-gradle-plugin-4.5.0.pom",
+            "to": "https://plugins-artifacts.gradle.org/com.gradle/develocity-gradle-plugin/4.5.0/72b70bf0dd975a0a8dc9039445cf54b0337eba7747dd286b4340c8c623a53180/develocity-gradle-plugin-4.5.0.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/com/gradle/develocity-gradle-plugin/4.5.0/develocity-gradle-plugin-4.5.0.module",
+            "to": "https://plugins-artifacts.gradle.org/com.gradle/develocity-gradle-plugin/4.5.0/86e6a989b63e444fff4e3be376707aa6eeedc66af8e3cca07afe1ca310d4688e/develocity-gradle-plugin-4.5.0.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/gradle/toolchains/foojay-resolver/1.0.0/foojay-resolver-1.0.0.pom",
+            "to": "https://plugins-artifacts.gradle.org/org.gradle.toolchains/foojay-resolver/1.0.0/9bc48b49e422d9edabc396ac18d8b041dfc22212d7fae8e35667d285d481029a/foojay-resolver-1.0.0.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/gradle/toolchains/foojay-resolver/1.0.0/foojay-resolver-1.0.0.module",
+            "to": "https://plugins-artifacts.gradle.org/org.gradle.toolchains/foojay-resolver/1.0.0/6190cf0e42e664c11e1ac0a785699ab02b549cea34392c679f36d8a2c550fcb9/foojay-resolver-1.0.0.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/me/champeau/jmh/jmh-gradle-plugin/0.7.3/jmh-gradle-plugin-0.7.3.pom",
+            "to": "https://plugins-artifacts.gradle.org/me.champeau.jmh/jmh-gradle-plugin/0.7.3/ab4d59377ceb8b503f1f27ad120e778e92b67d39c0bff77165fbfbd3565c0982/jmh-gradle-plugin-0.7.3.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/me/champeau/jmh/jmh-gradle-plugin/0.7.3/jmh-gradle-plugin-0.7.3.module",
+            "to": "https://plugins-artifacts.gradle.org/me.champeau.jmh/jmh-gradle-plugin/0.7.3/3487d1aba24fe0af527c6d5f78b5f0e8fd64fe9878708b460e6600e39a47bc43/jmh-gradle-plugin-0.7.3.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-nullaway-plugin/3.1.0/gradle-nullaway-plugin-3.1.0.pom",
+            "to": "https://plugins-artifacts.gradle.org/net.ltgt.gradle/gradle-nullaway-plugin/3.1.0/58e1c37028cce7a413704ea2004a6c0a8e6ffc91b68aa6b7b19fc7f691186537/gradle-nullaway-plugin-3.1.0.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-nullaway-plugin/3.1.0/gradle-nullaway-plugin-3.1.0.module",
+            "to": "https://plugins-artifacts.gradle.org/net.ltgt.gradle/gradle-nullaway-plugin/3.1.0/b4851590c61b5082ae37d0e376140d69cfa4e6235d4786a3749bd74fb8eeb258/gradle-nullaway-plugin-3.1.0.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/com/gradleup/nmcp/settings/com.gradleup.nmcp.settings.gradle.plugin/1.6.1/com.gradleup.nmcp.settings.gradle.plugin-1.6.1.jar",
+            "to": "https://repo.maven.apache.org/maven2/com/gradleup/nmcp/settings/com.gradleup.nmcp.settings.gradle.plugin/1.6.1/com.gradleup.nmcp.settings.gradle.plugin-1.6.1.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/com/gradle/common-custom-user-data-gradle-plugin/2.7.0/common-custom-user-data-gradle-plugin-2.7.0.jar",
+            "to": "https://plugins-artifacts.gradle.org/com.gradle/common-custom-user-data-gradle-plugin/2.7.0/9a55a9ab94c9ffc58840b462b23ee2608d8efe6a0c83559dbe760cb811ca8913/common-custom-user-data-gradle-plugin-2.7.0.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/com/gradle/develocity-gradle-plugin/4.5.0/develocity-gradle-plugin-4.5.0.jar",
+            "to": "https://plugins-artifacts.gradle.org/com.gradle/develocity-gradle-plugin/4.5.0/bd3b878babefd50886181bc8edaec20a426ea409e8ac63f924ffaf1c8693dce5/develocity-gradle-plugin-4.5.0.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/gradle/toolchains/foojay-resolver/1.0.0/foojay-resolver-1.0.0.jar",
+            "to": "https://plugins-artifacts.gradle.org/org.gradle.toolchains/foojay-resolver/1.0.0/78b86a47dfdf7697c9bd15da78983fd80da7247d6e02fc106bdf07e0388b60a8/foojay-resolver-1.0.0.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/me/champeau/jmh/jmh-gradle-plugin/0.7.3/jmh-gradle-plugin-0.7.3.jar",
+            "to": "https://plugins-artifacts.gradle.org/me.champeau.jmh/jmh-gradle-plugin/0.7.3/d7097e619541d90e0a970b2a68573e22ad01d2999ee5365d56d59830765bf98f/jmh-gradle-plugin-0.7.3.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-nullaway-plugin/3.1.0/gradle-nullaway-plugin-3.1.0.jar",
+            "to": "https://plugins-artifacts.gradle.org/net.ltgt.gradle/gradle-nullaway-plugin/3.1.0/dec9c53e88e6c2889e08dbbe259bbba4222532d32402fd4b75264ec106a13dcb/gradle-nullaway-plugin-3.1.0.jar",
+            "code": 303
+          }
+        ]
+      },
+      "testsExecuted": 118,
+      "lock": [
+        "revision:junit-framework@7e7183fe2989400b98c8ef06981ab0ae3e62d6d8",
+        "revision:junit-framework@f8686f1e6482e41bd40548fd08c5340f414b968f",
+        "tool:gradle-9.6.1",
+        "tool:jdk-17",
+        "tool:jdk-21",
+        "tool:jdk-24",
+        "tool:jdk-25"
+      ],
+      "bundle": "7ca890c0fbfcf343bd254a30e244c8f35204c94403ff3f6e9b4598912ab8a622"
+    }
+  ],
+  "withheld": [],
+  "judgments": [
+    {
+      "by": "the setup agent (Claude Opus 5.5)",
+      "what": "Build configuration: Maven 3.10.0 on JDK 21, package with the landed BOMInputStreamTest selected, rat, checkstyle, spotbugs, pmd, japicmp, javadoc, jacoco, animal-sniffer, cyclonedx and spdx skipped; each tree from git archive of the pin",
+      "why": "It is the configuration examples/338's captured builds (records/build-parent.json, build-fix.json) used for these two pins, with tests now run; the skipped plugins check or report and change no class the proof reads",
+      "case": "commons-io-879",
+      "rely": "may",
+      "at": "2026-11-29T23:18:02+00:00",
+      "n": 1
+    },
+    {
+      "by": "the setup agent (Claude Opus 5.5)",
+      "what": "Build configuration: Gradle 9.6.1 unpacked, on JDK 25 with toolchains 17, 21, 24 and 25 (JDK 24 the earlier setup's checked Temurin 24.0.2+12), no build cache, no retries, no predictive test selection, a standalone depth-1 clone of the mirror's refs/pins/SIDE-SHA",
+      "why": "It is what the R01-R50 setup's job 20261126-172339-setup-build-junit-at-both-pins-of-5839-a ran on these exact pins (59 tests passing at each pin, SuiteEngineTests#dynamicSuite failing with the fix's tests on the parent); the build runs git rev-parse HEAD, so a git archive tree would not configure",
+      "case": "junit-5839",
+      "rely": "may",
+      "at": "2026-11-29T23:18:02+00:00",
+      "n": 2
+    },
+    {
+      "by": "the setup agent (Claude Opus 5.5)",
+      "what": "Dependencies through the door alone, from the S batch's full mirror on this machine, then Maven Central and the Gradle plugin portal; no Maven repository or Gradle cache of an earlier campaign is held",
+      "why": "Each file is then verified against its repository's checksum and the receipt says where it came from; an old cache would serve files nothing checks and hide a missing input. The pool reuses what earlier resolutions fetched",
+      "rely": "may",
+      "at": "2026-11-29T23:18:02+00:00",
+      "n": 3
+    },
+    {
+      "by": "the setup agent (Claude Opus 5.5)",
+      "what": "The previously unworked PR and the blocker exercise are not set up here",
+      "why": "The brief asks that PR to be chosen, with its reason recorded, before any result is seen, and started from the documented entry on an empty profile: choosing or preparing it here would decide for the domain work and spoil the exercise. The blocker exercise starts from a receipt the project run produces. Their setup is the Proof Workflow's own or a mid-proof setup.py add",
+      "rely": "may-not",
+      "at": "2026-11-29T23:18:02+00:00",
+      "n": 4
+    },
+    {
+      "by": "the setup agent (Claude Opus 5.5)",
+      "what": "tests-run is the level asked for both tasks, and it is setup evidence only",
+      "why": "It shows each pin builds offline on prepared inputs and its landed tests ran (and, in the consuming job, that the fix's tests fail on the parent). It is not a formal result, a finite JVM observation for a claim, or a replay of the historic receipts of examples 338 and 586; the brief requires those to stay distinguishable",
+      "rely": "may-not",
+      "at": "2026-11-29T23:18:02+00:00",
+      "n": 5
+    },
+    {
+      "by": "the setup agent (Claude Opus 5.5)",
+      "what": "The jars each fix and parent step built are not kept: the consuming jobs wrote them to their own private /tmp, and what lasts is artifacts-STEP.json (each jar's name, size and sha256, and the sha256 of every class compiled from the changed production file), in the jobs' changes.diff under verification/results/2026/11/29/",
+      "why": "Nine jars a case pair do not belong in a commit, and the readiness bundle lets any job rebuild them offline: a domain job that needs the bytes runs the task on its receipt (--needs-readiness) and compares the hashes. That the build is byte-reproducible has not been shown; until a rebuild matches, the hashes identify these builds and no other",
+      "rely": "may-not",
+      "at": "2026-11-29T23:56:23+00:00",
+      "n": 6
+    }
+  ],
+  "rely": {
+    "may": [
+      "commons-io-879 landed-tests: ready at `tests-run` by receipt `e5c8629b9dd3`: the task ran through with no network on the base and the bundle the receipt names, and 115 test(s) executed.",
+      "junit-5839 landed-tests: ready at `tests-run` by receipt `bc9d931e70f7`: the task ran through with no network on the base and the bundle the receipt names, and 118 test(s) executed.",
+      "revision `4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce` of commons-io: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
+      "revision `7e7183fe2989400b98c8ef06981ab0ae3e62d6d8` of junit-framework: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
+      "commons-io-879: Build configuration: Maven 3.10.0 on JDK 21, package with the landed BOMInputStreamTest selected, rat, checkstyle, spotbugs, pmd, japicmp, javadoc, jacoco, animal-sniffer, cyclonedx and spdx skipped; each tree from git archive of the pin (the setup agent (Claude Opus 5.5): It is the configuration examples/338's captured builds (records/build-parent.json, build-fix.json) used for these two pins, with tests now run; the skipped plugins check or report and change no class the proof reads)",
+      "junit-5839: Build configuration: Gradle 9.6.1 unpacked, on JDK 25 with toolchains 17, 21, 24 and 25 (JDK 24 the earlier setup's checked Temurin 24.0.2+12), no build cache, no retries, no predictive test selection, a standalone depth-1 clone of the mirror's refs/pins/SIDE-SHA (the setup agent (Claude Opus 5.5): It is what the R01-R50 setup's job 20261126-172339-setup-build-junit-at-both-pins-of-5839-a ran on these exact pins (59 tests passing at each pin, SuiteEngineTests#dynamicSuite failing with the fix's tests on the parent); the build runs git rev-parse HEAD, so a git archive tree would not configure)",
+      "Dependencies through the door alone, from the S batch's full mirror on this machine, then Maven Central and the Gradle plugin portal; no Maven repository or Gradle cache of an earlier campaign is held (the setup agent (Claude Opus 5.5): Each file is then verified against its repository's checksum and the receipt says where it came from; an old cache would serve files nothing checks and hide a missing input. The pool reuses what earlier resolutions fetched)"
+    ],
+    "mayNot": [
+      "revision `16bcc65a493123dfc1eeba7b3943a69acf03e47c` of commons-io is pinned by its id alone: its signature is not checked (its key is not among the batch's keys, and no key is looked up outside; key `530AA5F25C25011F`).",
+      "revision `f8686f1e6482e41bd40548fd08c5340f414b968f` of junit-framework is pinned by its id alone: its signature is not checked (its key is not among the batch's keys, and no key is looked up outside; key `82E1D008D5C49EA5`).",
+      "The previously unworked PR and the blocker exercise are not set up here (the setup agent (Claude Opus 5.5): The brief asks that PR to be chosen, with its reason recorded, before any result is seen, and started from the documented entry on an empty profile: choosing or preparing it here would decide for the domain work and spoil the exercise. The blocker exercise starts from a receipt the project run produces. Their setup is the Proof Workflow's own or a mid-proof setup.py add)",
+      "tests-run is the level asked for both tasks, and it is setup evidence only (the setup agent (Claude Opus 5.5): It shows each pin builds offline on prepared inputs and its landed tests ran (and, in the consuming job, that the fix's tests fail on the parent). It is not a formal result, a finite JVM observation for a claim, or a replay of the historic receipts of examples 338 and 586; the brief requires those to stay distinguishable)",
+      "The jars each fix and parent step built are not kept: the consuming jobs wrote them to their own private /tmp, and what lasts is artifacts-STEP.json (each jar's name, size and sha256, and the sha256 of every class compiled from the changed production file), in the jobs' changes.diff under verification/results/2026/11/29/ (the setup agent (Claude Opus 5.5): Nine jars a case pair do not belong in a commit, and the readiness bundle lets any job rebuild them offline: a domain job that needs the bytes runs the task on its receipt (--needs-readiness) and compares the hashes. That the build is byte-reproducible has not been shown; until a rebuild matches, the hashes identify these builds and no other)"
+    ]
+  }
+}
