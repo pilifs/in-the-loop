@@ -1,0 +1,172 @@
+--- /dev/null
++++ b/verification/readiness/receipts/8bafd60ee53f543c40125fce29f41ca68740049ad7f78bd5eb2360f97ed100e9.json
+@@ -0,0 +1,169 @@
++{
++  "schema": "itl-readiness-receipt/v1",
++  "key": "8bafd60ee53f543c40125fce29f41ca68740049ad7f78bd5eb2360f97ed100e9",
++  "operation": {
++    "base": {
++      "path": "/usr/share/base-files",
++      "why": "No project profile or Maven repository is used for this dependency-free compilation."
++    },
++    "view": {
++      "env": "PR_INPUTS"
++    },
++    "schema": "itl-readiness-operation/v1",
++    "title": "Build the two complete Commons CLI Java trees and hash the outputs",
++    "consumer": "pr-443",
++    "describes": {
++      "batch": "pr-commons-cli-443-4dde07de0306",
++      "case": "pr-443",
++      "project": "https://github.com/apache/commons-cli.git",
++      "pullRequest": "https://github.com/apache/commons-cli/pull/443",
++      "revisions": {
++        "parent": "340b50c30ef3774403518e4210c17bbf61572635",
++        "fix": "b263d66d990f30200ed9e647f7f227d9db784330"
++      },
++      "task": "original-jars",
++      "jdk": "jdk-21"
++    },
++    "level": "builds",
++    "repositories": [],
++    "reads": [
++      "~/.cache/in-the-loop/git-mirrors/commons-cli.git",
++      {
++        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++      }
++    ],
++    "lock": {
++      "file": "verification/setups/pr-commons-cli-443-4dde07de0306/input-lock.json",
++      "entries": [
++        "revision:commons-cli@340b50c30ef3774403518e4210c17bbf61572635",
++        "revision:commons-cli@b263d66d990f30200ed9e647f7f227d9db784330",
++        "tool:jdk-21"
++      ]
++    },
++    "task": {
++      "steps": [
++        {
++          "name": "build",
++          "run": "python3 verification/setups/pr-commons-cli-443-4dde07de0306/build.py \"$ITL_READINESS_OUT\""
++        }
++      ]
++    },
++    "outputs": [
++      "deployment.json"
++    ],
++    "resources": {
++      "cpus": 2,
++      "memory": "2G",
++      "duration": "3m"
++    }
++  },
++  "level": "builds",
++  "state": "failed",
++  "stage": "consumer",
++  "outcome": "undiagnosed",
++  "why": "step build exited 2 offline and named nothing it lacks: --- build python3: can't open file '/home/filip/code/in-the-loop/verification/.state/attempts/20261130-002046-resolve-8bafd60ee53f-build-the-two-compl/001-f158de/work/verification/setups/pr-commons-cli-443-4dde07de0306/build.py': [Errno 2] No such file or directory",
++  "bundle": null,
++  "offline": {
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/8bafd60ee53f543c-79c9d0f6",
++          "/home/filip/.cache/in-the-loop/git-mirrors/commons-cli.git",
++          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem"
++        ],
++        "workTree": "the task's own, as each round leaves it for the next"
++      }
++    },
++    "steps": [
++      {
++        "name": "build",
++        "run": "python3 verification/setups/pr-commons-cli-443-4dde07de0306/build.py \"$ITL_READINESS_OUT\"",
++        "exitCode": 2,
++        "seconds": 0.0
++      }
++    ],
++    "round": 1,
++    "log": "/home/filip/.cache/in-the-loop/readiness/work/8bafd60ee53f543c-f0171f64/consumer-1.log"
++  },
++  "rounds": [
++    {
++      "n": 1,
++      "fetched": [],
++      "missing": [],
++      "result": "failed",
++      "offlineSeconds": 0.0
++    }
++  ],
++  "fetch": {
++    "files": 0,
++    "bytes": 0,
++    "seconds": 0,
++    "reused": 0,
++    "reusedBytes": 0,
++    "outside": {
++      "files": 0,
++      "bytes": 0
++    },
++    "doorAsked": {
++      "questions": 0,
++      "outside": 0
++    },
++    "unlistedMode": "warn",
++    "unlisted": [],
++    "redirects": []
++  },
++  "base": {
++    "path": "/usr/share/base-files",
++    "without": [],
++    "reconstructed": false,
++    "why": "No project profile or Maven repository is used for this dependency-free compilation."
++  },
++  "reads": [
++    {
++      "path": "~/.cache/in-the-loop/git-mirrors/commons-cli.git",
++      "verified": false
++    },
++    {
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "verified": true,
++      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++      "files": 454,
++      "bytes": 361757417
++    }
++  ],
++  "resolvedBy": {
++    "job": "20261130-002046-resolve-8bafd60ee53f-build-the-two-compl",
++    "host": "claude-vm"
++  },
++  "startedAt": "2026-11-30T00:22:18+00:00",
++  "at": "2026-11-30T00:22:18+00:00",
++  "attempts": [],
++  "lock": {
++    "file": "verification/setups/pr-commons-cli-443-4dde07de0306/input-lock.json",
++    "entries": [
++      "revision:commons-cli@340b50c30ef3774403518e4210c17bbf61572635",
++      "revision:commons-cli@b263d66d990f30200ed9e647f7f227d9db784330",
++      "tool:jdk-21"
++    ]
++  },
++  "starts": {
++    "fetchRun": 0,
++    "offline": 1
++  }
++}
