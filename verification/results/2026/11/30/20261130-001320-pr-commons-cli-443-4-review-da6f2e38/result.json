@@ -1,0 +1,356 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261130-001320-pr-commons-cli-443-4-review-da6f2e38",
+  "title": "Review https://github.com/apache/commons-cli/pull/443 on the pinned proposed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 4.2s, peak 162.1 MiB (estimated 10m00s, 6.0 GiB); 8 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/11/30/20261130-001320-pr-commons-cli-443-4-review-da6f2e38.json",
+    "sha256": "46df451ece4023c165b46a05252b7f2ae55768df4ee557427268d145a2475b1d",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261130-001320-pr-commons-cli-443-4-review-da6f2e38",
+      "title": "Review https://github.com/apache/commons-cli/pull/443 on the pinned proposed change",
+      "description": "Printing help for short options should leave a full padding gap after the Options header and align the version beneath Since.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-commons-cli-443-4dde07de0306",
+      "batch": {
+        "id": "pr-commons-cli-443-4dde07de0306-proof",
+        "row": "review",
+        "work": "da6f2e3890e3c62ee65e7c12a0032c78a00cbd10b3a5d8b29cd714c626a605b1"
+      },
+      "submitted": {
+        "at": "2026-11-30T00:13:20Z"
+      },
+      "needs": [
+        {
+          "job": "20261130-001320-pr-commons-cli-443-4-pr-443-original-jars-652b3c34"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "6G",
+        "duration": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330 f397e1448f879c889b29d7158a8c3713e2e2e3a65aea22cf0ca255270adf69f7",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs"
+      ]
+    }
+  },
+  "sourceCommit": "a7ffb3c2c797067ba2104ea5b9e84c1fd475a01e",
+  "startedAt": "2026-11-30T00:42:04+00:00",
+  "finishedAt": "2026-11-30T00:42:18+00:00",
+  "wallSeconds": 14.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2685724,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 2400.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 169996288,
+    "wallSeconds": 4.2,
+    "cpuSeconds": 8.1,
+    "memoryOfEstimate": 0.03,
+    "durationOfEstimate": 0.01
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330 f397e1448f879c889b29d7158a8c3713e2e2e3a65aea22cf0ca255270adf69f7",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2400.0,
+      "cancelled": false,
+      "wallSeconds": 4.21,
+      "cpuSeconds": 8.052,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 169996288,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 20,
+        "bytes": 1374,
+        "sha256": "716c61d67126799af1e191fce098c20f78417df9b609b5f2be58a03b36b3259d",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "warning: [options] source value 8 is obsolete and will be removed in a future release",
+        "warning: [options] target value 8 is obsolete and will be removed in a future release",
+        "warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.",
+        "3 warnings",
+        "warning: [options] source value 8 is obsolete and will be removed in a future release",
+        "warning: [options] target value 8 is obsolete and will be removed in a future release",
+        "warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.",
+        "3 warnings",
+        "Note: /tmp/project-proof-_p68_6nu/public/caller/PublicCaller.java uses or overrides a deprecated API.",
+        "Note: Recompile with -Xlint:deprecation for details.",
+        "pins parent alignment {'return': '8,8'}",
+        "pins parent padding {'return': '10,10'}",
+        "pins parent wide {'return': '17,17'}",
+        "pins parent version {'return': '8,8'}",
+        "pins fix alignment {'return': '10,10'}",
+        "pins fix padding {'return': '11,11'}",
+        "pins fix wide {'return': '17,17'}",
+        "pins fix version {'return': '10,10'}",
+        "Note: /home/filip/code/in-the-loop/verification/.state/attempts/20261130-001320-pr-commons-cli-443-4-review-da6f2e38/001-b0db66/work/verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/public/caller/PublicCaller.java uses or ",
+        "Note: Recompile with -Xlint:deprecation for details."
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-da6f2e38/discovery.json",
+      "change": "added",
+      "bytes": 1040,
+      "sha256": "97c12e70917f062bf80d586f102871138af470ce6f2d8e4ef457d0504e78559c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-da6f2e38/execution.json",
+      "change": "added",
+      "bytes": 2591,
+      "sha256": "c2549c157db7f944539f31d6e00ca47ff6de7ad845bdef876255f087dff704dc",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-da6f2e38/inventory.json",
+      "change": "added",
+      "bytes": 368,
+      "sha256": "d14864dd19d59155b162ca5d1e4eea87428ce1b9628127ad4c27960c6302fa27",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-da6f2e38/native-fix.json",
+      "change": "added",
+      "bytes": 10470,
+      "sha256": "8dfcc48708a160a80f15823bc7b276b5dd3a2c30f6287b538719366829e52519",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-da6f2e38/native-parent.json",
+      "change": "added",
+      "bytes": 10473,
+      "sha256": "03ea6eedf514f93ec2e59d10bfd7798eca87e35570c4fda4b2f6ac7397bb20cb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-da6f2e38/observations.json",
+      "change": "added",
+      "bytes": 2124,
+      "sha256": "771a6dbb0cb359b51e607b7585a471b36b6401b56a0ca7bb54453870161b6030",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-da6f2e38/packet.json",
+      "change": "added",
+      "bytes": 1565,
+      "sha256": "152d9bff21a77fb0b206a889b2476bf385536f3b92ade995dccb7a6f2a6f4d33",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-da6f2e38/runtime.json",
+      "change": "added",
+      "bytes": 621,
+      "sha256": "af4af0c145b3a64e9b1e5876f7289bbdcb6249916105e3f807b9dbbd147e4e9a",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-11-30T00:42:56+00:00",
+    "applied": [
+      "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-da6f2e38/discovery.json",
+      "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-da6f2e38/execution.json",
+      "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-da6f2e38/inventory.json",
+      "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-da6f2e38/native-fix.json",
+      "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-da6f2e38/native-parent.json",
+      "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-da6f2e38/observations.json",
+      "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-da6f2e38/packet.json",
+      "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-da6f2e38/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "4771ac32334cdfb192701144be9e5ea7a5ef9e8bbe4ba6cc0907fab8917a409b"
+  },
+  "attempt": {
+    "id": "20261130-001320-pr-commons-cli-443-4-review-da6f2e38.001.b0db66",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261130-001320-pr-commons-cli-443-4-review-da6f2e38/001-b0db66",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "dbdd66b1b3bbc7e89c666c45663afeeef9cc6ceb",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/dbdd66b1b3bbc7e89c666c45663afeeef9cc6ceb/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 9.8,
+  "declared": [
+    {
+      "path": "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 8
+      },
+      "producer": "20261130-001320-pr-commons-cli-443-4-review-da6f2e38.001.b0db66"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1724.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 14.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 9.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 4.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 8.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 4.2
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261130T004218Z-5722302502fb78c2",
+      "outputs": "20261130T004218Z-595380f3507af445",
+      "diff": "20261130T004218Z-615584b6ada6f79a"
+    }
+  }
+}

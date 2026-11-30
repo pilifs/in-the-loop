@@ -1,0 +1,110 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/apache/commons-cli/pull/443",
+  "revisions": {
+    "parent": "340b50c30ef3774403518e4210c17bbf61572635",
+    "fix": "b263d66d990f30200ed9e647f7f227d9db784330"
+  },
+  "job": "20261130-001320-pr-commons-cli-443-4-review-da6f2e38",
+  "planSha256": "3f0d6387cd7c33b9e8b77d3d3919ae850ab62b2ffefded3be1039a6fe280b162",
+  "handoffSha256": "de9e40f4a3ff0b149a46578c322ba30b232f63363abc2edd495931cfcfcc0644",
+  "rows": [
+    {
+      "claim": "alignment",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "8,8"
+      }
+    },
+    {
+      "claim": "padding",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "10,10"
+      }
+    },
+    {
+      "claim": "wide",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "17,17"
+      }
+    },
+    {
+      "claim": "version",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "8,8"
+      }
+    },
+    {
+      "claim": "alignment",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "10,10"
+      }
+    },
+    {
+      "claim": "padding",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "11,11"
+      }
+    },
+    {
+      "claim": "wide",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "17,17"
+      }
+    },
+    {
+      "claim": "version",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "10,10"
+      }
+    },
+    {
+      "claim": "all-padding",
+      "side": "parent",
+      "kind": "open",
+      "blocker": "outside the fragment: reads static field java.lang.System.out",
+      "receipt": "runs/20261130-001320-pr-commons-cli-443-4-review-da6f2e38/native-parent.json"
+    },
+    {
+      "claim": "all-padding",
+      "side": "fix",
+      "kind": "open",
+      "blocker": "outside the fragment: reads static field java.lang.System.out",
+      "receipt": "runs/20261130-001320-pr-commons-cli-443-4-review-da6f2e38/native-fix.json"
+    }
+  ],
+  "inventory": "inventory.json",
+  "classpath": {
+    "pins": {
+      "parent": [
+        {
+          "file": "parent/original.jar",
+          "sha256": "d89b8ce9bff2fd619865c571d4c54efcec62de1f98c4a1f473369c2edfa473dc"
+        }
+      ],
+      "fix": [
+        {
+          "file": "fix/original.jar",
+          "sha256": "6b46b19dcbb142b853efcf2082e7968341262337f144b899ad3d99c360061bb5"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json",
+  "jdk": "21.0.13"
+}
