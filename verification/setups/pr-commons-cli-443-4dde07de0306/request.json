@@ -9,7 +9,7 @@
     {
       "name": "commons-cli",
       "url": "https://github.com/apache/commons-cli.git",
-      "mirror": "~/.cache/in-the-loop/git-mirrors/apache/commons-cli.git"
+      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-cli.git"
     }
   ],
   "cases": [
@@ -22,7 +22,44 @@
         "parent": "340b50c30ef3774403518e4210c17bbf61572635",
         "fix": "b263d66d990f30200ed9e647f7f227d9db784330"
       },
-      "tasks": []
+      "tasks": [
+        {
+          "name": "original-jars",
+          "level": "builds",
+          "title": "Build the two complete Commons CLI Java trees and hash the outputs",
+          "steps": [
+            {
+              "name": "build",
+              "run": "python3 verification/setups/pr-commons-cli-443-4dde07de0306/build.py \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            "deployment.json"
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "2G",
+            "duration": "3m"
+          }
+        }
+      ],
+      "jdk": "jdk-21"
     }
-  ]
+  ],
+  "tools": [
+    {
+      "id": "jdk-21",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    }
+  ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No project profile or Maven repository is used for this dependency-free compilation."
+    },
+    "view": {
+      "env": "PR_INPUTS"
+    }
+  }
 }
