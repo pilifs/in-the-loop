@@ -1,0 +1,404 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261130-001446-pr-junit-framework-5-review-256113fe",
+  "title": "Review https://github.com/junit-team/junit-framework/pull/5839 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 6m16s, peak 5.3 GiB (estimated 10m00s, 6.0 GiB); 4 output file(s) changed",
+  "attention": [
+    "step 1 (Check registered project claims) was held back 9m21s by its 3-CPU quota in 6m16s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/11/30/20261130-001446-pr-junit-framework-5-review-256113fe.json",
+    "sha256": "2f2caa473493ba9e860285e684b4a7f944be779686d6ce1479a26da25472e7c6",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261130-001446-pr-junit-framework-5-review-256113fe",
+      "title": "Review https://github.com/junit-team/junit-framework/pull/5839 on the pinned landed change",
+      "description": "A suite containing only two successful dynamic leaves should itself succeed. An empty dynamic container must still fail the no-tests check.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-junit-framework-5839-1c0bc5216158",
+      "batch": {
+        "id": "pr-junit-framework-5839-1c0bc5216158-proof",
+        "row": "review",
+        "work": "256113fe7410e1005f6c7b50f6cf87f4573e5b15653a8c91d8fbdd7feb9455a7"
+      },
+      "submitted": {
+        "at": "2026-11-30T00:14:46Z"
+      },
+      "needs": [
+        {
+          "readiness": "bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "6G",
+        "duration": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/junit-team/junit-framework/5839/f8686f1e6482e41bd40548fd08c5340f414b968f-7e7183fe2989400b98c8ef06981ab0ae3e62d6d8 0247e9c0633cdcbf4753f6425cb4bc7fb425653b74333f951ee5aa8a13cd7e8d",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/junit-team/junit-framework/5839/f8686f1e6482e41bd40548fd08c5340f414b968f-7e7183fe2989400b98c8ef06981ab0ae3e62d6d8/runs"
+      ],
+      "supersedes": "20261130-001446-pr-junit-framework-5-review-2f7f4665"
+    }
+  },
+  "sourceCommit": "c7982e46d4f1a4338a58b23a837a9c9ef469883d",
+  "startedAt": "2026-11-30T00:38:43+00:00",
+  "finishedAt": "2026-11-30T00:45:12+00:00",
+  "wallSeconds": 389.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2685724,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 2400.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 5675061248,
+    "wallSeconds": 376.5,
+    "cpuSeconds": 973.5,
+    "memoryOfEstimate": 0.88,
+    "durationOfEstimate": 0.63
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/junit-team/junit-framework/5839/f8686f1e6482e41bd40548fd08c5340f414b968f-7e7183fe2989400b98c8ef06981ab0ae3e62d6d8 0247e9c0633cdcbf4753f6425cb4bc7fb425653b74333f951ee5aa8a13cd7e8d",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2400.0,
+      "cancelled": false,
+      "wallSeconds": 376.503,
+      "cpuSeconds": 973.465,
+      "cpuThrottledSeconds": 561.059,
+      "peakMemoryBytes": 5675061248,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 496,
+        "bytes": 26564,
+        "sha256": "9ed03505611fb89ea1aaf8618782a54c417825c6486d5566c39f00faabf441f3",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :junit-jupiter-engine:classes",
+        "> Task :junit-jupiter-engine:jar",
+        "> Task :junit-jupiter:compileJava",
+        "> Task :junit-jupiter:classes",
+        "> Task :junit-jupiter:jar",
+        "> Task :junit-jupiter-engine:compileTestFixturesJava",
+        "> Task :junit-jupiter-engine:testFixturesClasses",
+        "> Task :junit-jupiter-engine:testFixturesJar",
+        "> Task :junit-start:compileJava",
+        "> Task :junit-start:classes",
+        "> Task :junit-start:jar",
+        "> Task :platform-tests:compileTestKotlin",
+        "> Task :platform-tests:compileTestJava",
+        "> Task :platform-tests:testClasses",
+        "2026-11-30T00:45:05.504187699Z main WARN Ignoring call to `j.u.l.Logger.addHandler(org.slf4j.bridge.SLF4JBridgeHandler@118ffcfd)`, since the Log4j API does not provide methods to modify the underlying implementation.",
+        "To modify the configuration using JUL, use an `AbstractLoggerAdapter` appropriate for your logging implementation.",
+        "See https://logging.apache.org/log4j/3.x/log4j-jul.html#log4j.jul.loggerAdapter for more information.",
+        "> Task :platform-tests:test",
+        "> Task :platform-tests:generateOpenTestHtmlReport",
+        "",
+        "[Incubating] Problems report is available at: file:///tmp/project-proof-9686cuff/build/.build-parent-0lX9hC/tree/build/reports/problems/problems-report.html",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.6.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 3m 6s",
+        "129 actionable tasks: 129 executed",
+        "Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.1/userguide/configuration_cache_enabling.html",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"junit-5839\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"org.junit.platform.suite.engine.BeforeAndAfterSuiteTests\", \"org.junit.platform.suite.engine.SuiteEngineTests\"], \"reports\": 2, \"revision\": \"f8686f1e6482e41bd40548fd08c5340f414b968f\", \"skipped\": 0, \"st",
+        "8 jar(s) kept; changed classes found: 4",
+        "pins parent junit-team/junit-framework#5839.1 {'return': 'leaves=[A, B],unique=2,suite=FAILED/NoTestsDiscoveredException'}",
+        "pins parent junit-team/junit-framework#5839.2 {'return': 'leaves=[],unique=0,suite=FAILED/NoTestsDiscoveredException'}",
+        "pins parent junit-team/junit-framework#5839.3 {'return': 'leaves=[A, B],unique=2,suite=FAILED/NoTestsDiscoveredException / leaves=[],unique=0,suite=FAILED/NoTestsDiscoveredException'}",
+        "pins fix junit-team/junit-framework#5839.1 {'return': 'leaves=[A, B],unique=2,suite=SUCCESSFUL'}",
+        "pins fix junit-team/junit-framework#5839.2 {'return': 'leaves=[],unique=0,suite=FAILED/NoTestsDiscoveredException'}",
+        "pins fix junit-team/junit-framework#5839.3 {'return': 'leaves=[A, B],unique=2,suite=SUCCESSFUL / leaves=[],unique=0,suite=FAILED/NoTestsDiscoveredException'}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/junit-team/junit-framework/5839/f8686f1e6482e41bd40548fd08c5340f414b968f-7e7183fe2989400b98c8ef06981ab0ae3e62d6d8/runs/20261130-001446-pr-junit-framework-5-review-256113fe/execution.json",
+      "change": "added",
+      "bytes": 6190,
+      "sha256": "043fba1c24b4a6154a7982fe4b2d8a288c8c26d91160a17fbc6f167d5722443e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/5839/f8686f1e6482e41bd40548fd08c5340f414b968f-7e7183fe2989400b98c8ef06981ab0ae3e62d6d8/runs/20261130-001446-pr-junit-framework-5-review-256113fe/fresh-builds.json",
+      "change": "added",
+      "bytes": 5849,
+      "sha256": "02514e28fd6e8b6e8e691ac76bc3750296950bfac93fb1ce3e15db2adf8bfbf7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/5839/f8686f1e6482e41bd40548fd08c5340f414b968f-7e7183fe2989400b98c8ef06981ab0ae3e62d6d8/runs/20261130-001446-pr-junit-framework-5-review-256113fe/observations.json",
+      "change": "added",
+      "bytes": 2671,
+      "sha256": "d9401f88ee47be61a4c42d40d3b2a39296ba941137266eae822e0865e8b89b19",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/5839/f8686f1e6482e41bd40548fd08c5340f414b968f-7e7183fe2989400b98c8ef06981ab0ae3e62d6d8/runs/20261130-001446-pr-junit-framework-5-review-256113fe/runtime.json",
+      "change": "added",
+      "bytes": 4801,
+      "sha256": "d2766ac4df4a62d0c45857e1532d2b7604b9146969aed1b22b1af9c903f2888d",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-11-30T00:45:40+00:00",
+    "applied": [
+      "verification/projects/junit-team/junit-framework/5839/f8686f1e6482e41bd40548fd08c5340f414b968f-7e7183fe2989400b98c8ef06981ab0ae3e62d6d8/runs/20261130-001446-pr-junit-framework-5-review-256113fe/execution.json",
+      "verification/projects/junit-team/junit-framework/5839/f8686f1e6482e41bd40548fd08c5340f414b968f-7e7183fe2989400b98c8ef06981ab0ae3e62d6d8/runs/20261130-001446-pr-junit-framework-5-review-256113fe/fresh-builds.json",
+      "verification/projects/junit-team/junit-framework/5839/f8686f1e6482e41bd40548fd08c5340f414b968f-7e7183fe2989400b98c8ef06981ab0ae3e62d6d8/runs/20261130-001446-pr-junit-framework-5-review-256113fe/observations.json",
+      "verification/projects/junit-team/junit-framework/5839/f8686f1e6482e41bd40548fd08c5340f414b968f-7e7183fe2989400b98c8ef06981ab0ae3e62d6d8/runs/20261130-001446-pr-junit-framework-5-review-256113fe/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "be828a84a82eff355990e70650be3ca676d3136dcaeacc8afc0f5e2f54a09580"
+  },
+  "attempt": {
+    "id": "20261130-001446-pr-junit-framework-5-review-256113fe.001.80b102",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261130-001446-pr-junit-framework-5-review-256113fe/001-80b102",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261130-001446-pr-junit-framework-5-review-256113fe/001-80b102/readiness/bc9d931e70f7415a",
+      "env": "PR_BASE",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261130-001446-pr-junit-framework-5-review-256113fe/001-80b102/readiness/bc9d931e70f7415a/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261130-001446-pr-junit-framework-5-review-256113fe/001-80b102/readiness/bc9d931e70f7415a/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261130-001446-pr-junit-framework-5-review-256113fe/001-80b102/readiness/bc9d931e70f7415a/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "7ca890c0fbfcf343bd254a30e244c8f35204c94403ff3f6e9b4598912ab8a622",
+      "receiptAt": "2026-11-29T23:43:59+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/junit-framework.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.cache/in-the-loop/merged-pr-links/tools/jdk-24.0.2+12",
+          "verified": true,
+          "sha256": "edba122561645bff05eb9cc52e6627d45ee7676500a9f9b651a455fb7e50dfe6",
+          "files": 369,
+          "bytes": 310934554
+        },
+        {
+          "path": "~/.cache/in-the-loop/merged-pr-links-r01-r50/tools/gradle-9.6.1",
+          "verified": true,
+          "sha256": "c7a837887902af0c94f4f1f358fb2d86c40848e3070a507a0e5df04a770e4f8e",
+          "files": 701,
+          "bytes": 156462363
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261129-232505-resolve-bc9d931e70f7-junit-5839-junit-58",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 12.1,
+  "declared": [
+    {
+      "path": "verification/projects/junit-team/junit-framework/5839/f8686f1e6482e41bd40548fd08c5340f414b968f-7e7183fe2989400b98c8ef06981ab0ae3e62d6d8/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 4
+      },
+      "producer": "20261130-001446-pr-junit-framework-5-review-256113fe.001.80b102"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1437.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 389.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 12.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 376.5,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 973.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 376.5
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261130T004512Z-331153a0d4cfad8d",
+      "outputs": "20261130T004512Z-3532301810c55ee1",
+      "diff": "20261130T004512Z-3724990a0bb52631"
+    }
+  }
+}
