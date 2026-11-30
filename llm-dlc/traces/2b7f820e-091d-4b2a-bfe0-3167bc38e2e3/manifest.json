@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-29T23:09:18.835Z",
-  "ended": "2026-11-29T23:56:46.371Z",
-  "duration_seconds": 2848,
+  "ended": "2026-11-29T23:59:53.359Z",
+  "duration_seconds": 3035,
   "stats": {
-    "turns": 6,
-    "api_calls": 76,
-    "tool_calls": 77,
+    "turns": 10,
+    "api_calls": 83,
+    "tool_calls": 84,
     "tool_errors": 1,
-    "compactions": 1,
+    "compactions": 2,
     "peak_context_tokens": 167985,
     "usage": {
-      "input_tokens": 156,
-      "output_tokens": 54729,
-      "cache_read_input_tokens": 7737113,
-      "cache_creation_input_tokens": 234403
+      "input_tokens": 170,
+      "output_tokens": 59545,
+      "cache_read_input_tokens": 8136006,
+      "cache_creation_input_tokens": 275924
     }
   },
   "tools": {
-    "Bash": 72,
+    "Bash": 79,
     "Edit": 2,
     "Write": 2,
     "Skill": 1
@@ -56,24 +56,38 @@
     {
       "index": 1,
       "started": "2026-11-29T23:22:18.234Z",
-      "ended": "2026-11-29T23:56:46.371Z",
+      "ended": "2026-11-29T23:58:18.925Z",
       "turns": 5,
-      "api_calls": 22,
+      "api_calls": 24,
       "usage": {
-        "input_tokens": 46,
-        "output_tokens": 11415,
-        "cache_read_input_tokens": 1580595,
-        "cache_creation_input_tokens": 78141
+        "input_tokens": 50,
+        "output_tokens": 12925,
+        "cache_read_input_tokens": 1765291,
+        "cache_creation_input_tokens": 79853
       },
-      "peak_context_tokens": 91794
+      "peak_context_tokens": 93506
+    },
+    {
+      "index": 2,
+      "started": "2026-11-29T23:58:53.958Z",
+      "ended": "2026-11-29T23:59:53.359Z",
+      "turns": 4,
+      "api_calls": 5,
+      "usage": {
+        "input_tokens": 10,
+        "output_tokens": 3306,
+        "cache_read_input_tokens": 214197,
+        "cache_creation_input_tokens": 39809
+      },
+      "peak_context_tokens": 53462
     }
   ],
   "log": {
-    "sha256": "5f75020ba0301ee1eff4c4e3e38dc8e7a27fb60a0abb251ceaf261d7871fdbb7",
-    "bytes": 2254900,
-    "lines": 739,
-    "gzip_bytes": 446333,
-    "path": "llm-dlc/traces/2b7f820e-091d-4b2a-bfe0-3167bc38e2e3/logs/5f75020ba0301ee1eff4c4e3e38dc8e7a27fb60a0abb251ceaf261d7871fdbb7.jsonl.gz"
+    "sha256": "34d4fb6df28b4a1420e1c3ff7f192726bfeca9c001f289899b86ac235ea077ca",
+    "bytes": 2742599,
+    "lines": 860,
+    "gzip_bytes": 576627,
+    "path": "llm-dlc/traces/2b7f820e-091d-4b2a-bfe0-3167bc38e2e3/logs/34d4fb6df28b4a1420e1c3ff7f192726bfeca9c001f289899b86ac235ea077ca.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -188,6 +202,14 @@
       "summary": "Write the PR Proof Workflow setup's record: both tasks ready at tests-run",
       "body": "Both readiness receipts are ready with no warnings. commons-io-879 (receipt e5c8629b9dd3, 115 tests executed): fix and parent pass their own landed BOMInputStreamTest, and with the fix's test file laid over the parent 5 testResetWithoutMark* cases fail. junit-5839 (receipt bc9d931e70f7, 118 tests): fix and parent pass 59 tests each, and SuiteEngineTests.dynamicSuite() fails on the parent with the fix's tests, as R49 saw. The first two resolution jobs had failed at once at a commit without case_task.sh; the watcher admitted them again on the landed line. Judgment J6 records that the built jars are identified by sha256 in artifacts-STEP.json (in the consuming jobs' changes.diff) and not kept, and that byte-reproducibility of a rebuild is not shown. The record (setup-record.json/.md and the page's Setup record section) is written by setup.py record; nothing was withheld.",
       "log_sha256": "5f75020ba0301ee1eff4c4e3e38dc8e7a27fb60a0abb251ceaf261d7871fdbb7"
+    },
+    {
+      "change_id": "mlxkpyptpysyrvmnrroryvqpumlpzzoo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Select the fresh project PR before measuring it",
+      "body": "Record the original behavior of bare URL admission, list generation and observation without a packet. Select the open Apache Commons CLI help-column change by its public title and absence from the case catalog before reading its patch or observing a result. The in-process baseline exercised the existing entry points. The changed-test selector selected no suites for this report.",
+      "log_sha256": "34d4fb6df28b4a1420e1c3ff7f192726bfeca9c001f289899b86ac235ea077ca"
     }
   ],
   "logs": {
@@ -195,6 +217,12 @@
       "bytes": 1392245,
       "lines": 461,
       "gzip_bytes": 258291,
+      "url": null
+    },
+    "34d4fb6df28b4a1420e1c3ff7f192726bfeca9c001f289899b86ac235ea077ca": {
+      "bytes": 2742599,
+      "lines": 860,
+      "gzip_bytes": 576627,
       "url": null
     },
     "5f75020ba0301ee1eff4c4e3e38dc8e7a27fb60a0abb251ceaf261d7871fdbb7": {

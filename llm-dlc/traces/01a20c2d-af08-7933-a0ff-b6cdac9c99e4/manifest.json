@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "Review and implement `~/code/scripts/analysis/beyond-jbmc-java-change-verification-campaign.md`. The last few runs have gone quite well, so be aspirational with how you approach the work to maximize q",
   "client": {
@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-11-29T23:04:42.797Z",
-  "duration_seconds": 492832,
+  "ended": "2026-11-30T00:04:31.889Z",
+  "duration_seconds": 496421,
   "stats": {
-    "turns": 50,
-    "api_calls": 8237,
-    "tool_calls": 20220,
+    "turns": 51,
+    "api_calls": 8249,
+    "tool_calls": 20261,
     "tool_errors": 425,
     "compactions": 36,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 10866708,
-      "output_tokens": 4854299,
-      "cache_read_input_tokens": 2239027456,
+      "input_tokens": 10931499,
+      "output_tokens": 4859030,
+      "cache_read_input_tokens": 2240599680,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 11085,
-    "exec": 7816,
-    "apply_patch": 1034,
+    "Bash": 11113,
+    "exec": 7828,
+    "apply_patch": 1035,
     "wait": 128,
     "sleep": 110,
     "send_message": 35,
@@ -385,6 +385,7 @@
     "llm-dlc/loops/in-the-loop-generated-observers-and-callers-brief-results.md",
     "llm-dlc/loops/in-the-loop-jvm-startup-facts-brief-results.md",
     "llm-dlc/loops/in-the-loop-preservation-and-unexamined-bytecode-brief-results.md",
+    "llm-dlc/loops/in-the-loop-project-pr-proof-workflow-brief-results.md",
     "llm-dlc/loops/organic-java-merged-pr-links-brief-results.md",
     "llm-dlc/loops/organic-java-merged-pr-links-l01-l20-brief-results.md",
     "llm-dlc/loops/organic-java-merged-pr-links-l01-l20-brief-setup.md",
@@ -1293,24 +1294,24 @@
     {
       "index": 36,
       "started": "2026-11-29T23:00:29.529Z",
-      "ended": "2026-11-29T23:04:42.797Z",
-      "turns": 1,
-      "api_calls": 11,
+      "ended": "2026-11-30T00:04:31.889Z",
+      "turns": 2,
+      "api_calls": 23,
       "usage": {
-        "input_tokens": 71017,
-        "output_tokens": 10503,
-        "cache_read_input_tokens": 712448,
+        "input_tokens": 135808,
+        "output_tokens": 15234,
+        "cache_read_input_tokens": 2284672,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 91480
+      "peak_context_tokens": 162895
     }
   ],
   "log": {
-    "sha256": "58c371d00b5159de63f19333215f58ba035771e3974dad39f35f539b2b3439a3",
-    "bytes": 133549403,
-    "lines": 64956,
-    "gzip_bytes": 24238558,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/58c371d00b5159de63f19333215f58ba035771e3974dad39f35f539b2b3439a3.jsonl.gz"
+    "sha256": "b8abd93383402ff4f4144e09af8c3efae708c93aa16151b83c085bd06aa32b2c",
+    "bytes": 134347286,
+    "lines": 65067,
+    "gzip_bytes": 24453803,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/b8abd93383402ff4f4144e09af8c3efae708c93aa16151b83c085bd06aa32b2c.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4673,6 +4674,158 @@
       "summary": "Verify Spring Boot help bytes and JMS cleanup timing",
       "body": "The JMS comparison passed on both pinned deployments in job 20261129-214500-boot-t-public-t09-878376f3. A delayed start saw the merged watchdog close at 105.43 ms and the exception at 105.60 ms. After an immediate provider failure, health returned at about 3 ms on both sides. The second close came at 5,002.34 ms on the parent and 104.10 ms on the merge. Every original registered field reproduced.\n\nCheck the entire SBOM help output against the two upstream fixtures, the destination bytes against the independent stream, and the clean-cache analyzer command against its recorded flag and image. Verify 16 original source and fixture blobs offline. The parent parser rejects the option before interpreting its value, and the parent JMS factory receives only the connection factory. Keep both unmeasured public histories open. The overall result remains 47 of 49 brief predictions matched on both revisions.\n\nAll 31 affected suites passed, including three new unit regressions. Both updated examples passed archived replay, all ten example schemas and evidence manifests validated, and 63 local links resolved. Collection rechecked 18 original job specifications, receipts and output files, producing the same ledger and measurements. The cost inventory lint passed.",
       "log_sha256": "b222c5c1d0f0ebd31de82aeb016a0eb5fc9b64e48b67942103d5a2f285f449bb"
+    },
+    {
+      "change_id": "yqpmnooklstntpzyrsmvxrpkwltqxzkn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
+      "log_sha256": "b8abd93383402ff4f4144e09af8c3efae708c93aa16151b83c085bd06aa32b2c"
+    },
+    {
+      "change_id": "mqutqqvpuzyqpssozukyvynzqozqkwls",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261129-231500-pr-proof-workflow-pi-pin-793463bf: passed: 1 passed step(s) in 2.4s, peak 764.3 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-project-pr-proof-workflow-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "b8abd93383402ff4f4144e09af8c3efae708c93aa16151b83c085bd06aa32b2c"
+    },
+    {
+      "change_id": "pqplsnkkztmnwslnmymqvqzpwnwsvssn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 2 readiness request(s) (verification pending)",
+      "body": "",
+      "log_sha256": "b8abd93383402ff4f4144e09af8c3efae708c93aa16151b83c085bd06aa32b2c"
+    },
+    {
+      "change_id": "kunvypuknsqpsrxxxsuuxqxrwyxsnkxw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 0 of the 2 job(s); 2 kept under outputs/, not applied (the job didn't pass). 20261129-231953-resolve-bc9d931e70f7-junit-5839-junit-58: failed: 1 failed step(s) in 2.6s, peak 471.7 MiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed 20261129-231953-resolve-e5c8629b9dd3-commons-io-879-comm: failed: 1 failed step(s) in 1.4s, peak 58.7 MiB (estimated 20m00s, 4.0 GiB); 1 output file(s) changed Collected by the watcher of the in-the-loop-project-pr-proof-workflow-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "b8abd93383402ff4f4144e09af8c3efae708c93aa16151b83c085bd06aa32b2c"
+    },
+    {
+      "change_id": "lyttoqvsmvlxtournvvsyxoporwuyqlz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's first stop of the PR Proof Workflow setup",
+      "body": "The watcher stopped in-the-loop-project-pr-proof-workflow-setup with only its two tasks' jobs left (D001); their resolutions had been admitted before the setup's commits were on the line (VF-089).",
+      "log_sha256": "b8abd93383402ff4f4144e09af8c3efae708c93aa16151b83c085bd06aa32b2c"
+    },
+    {
+      "change_id": "pzwtqornqtolzxwtzunusmzvprpuqurx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for the PR Proof Workflow brief's setup: Commons IO #879 and JUnit #5839 pinned (verification pending)",
+      "body": "One setup request (verification/setups/pr-proof-workflow/request.json) for the two calibration pull requests the brief names: both pins of each from the bare mirrors on this machine, JDK 17/21/24/25, Maven 3.10.0 and Gradle 9.6.1, and one tests-run task a case that builds the jars and runs the landed test classes at the fix and at the parent (the consumer also lays the fix's tests over the parent and expects them to fail). The previously unworked PR is left for the domain agent to choose, as the brief requires. Pin job 20261129-231500-pr-proof-workflow-pi-pin-793463bf (batch pr-proof-workflow-pin) is queued; the request passes setup.py check.",
+      "log_sha256": "b8abd93383402ff4f4144e09af8c3efae708c93aa16151b83c085bd06aa32b2c"
+    },
+    {
+      "change_id": "pnzysrokoyvtukxwkwovoqnktyxzlnwk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the PR Proof Workflow setup's judgment calls",
+      "body": "Five calls in verification/setups/pr-proof-workflow/judgments.json: the build configuration of each case (the ones that built the same pins before: examples/338's captured Maven builds, the R01-R50 setup's R49 Gradle job), dependencies through the door alone with no earlier campaign's cache held, the unworked PR and the blocker exercise left for the domain agent as the brief requires, and tests-run as setup evidence only.",
+      "log_sha256": "b8abd93383402ff4f4144e09af8c3efae708c93aa16151b83c085bd06aa32b2c"
+    },
+    {
+      "change_id": "uyvnmlrntzvukuvrtntxtvqrqosuxuln",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the PR Proof Workflow setup's inputs and queue its two tasks (verification pending)",
+      "body": "Pin job 20261129-231500-pr-proof-workflow-pi-pin-793463bf passed: the lock (verification/setups/pr-proof-workflow/input-lock.json) is pinned with 12 entries and no problems. Both fixes carry GitHub's verified signature; both parents are signed by keys not among the batch's keys (530AA5F25C25011F, 82E1D008D5C49EA5) and are pinned by commit id alone. Gradle 9.6.1 is pinned by the wrapper's distributionSha256Sum and the publisher's checksum, its unpacked tree compared with the archive. Two readiness operations at tests-run and their consuming jobs are queued as batch pr-proof-workflow: 20261129-231500-pr-proof-workflow-commons-io-879-lande-ba62e626 and 20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9.",
+      "log_sha256": "b8abd93383402ff4f4144e09af8c3efae708c93aa16151b83c085bd06aa32b2c"
+    },
+    {
+      "change_id": "ozwmnomskmqurkykqtrxvvmvkukvnzqy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run in-the-loop-project-pr-proof-workflow-setup into the line",
+      "body": "The single-agent run in-the-loop-project-pr-proof-workflow-setup (session 2b7f820e-091d-4b2a-bfe0-3167bc38e2e3) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "b8abd93383402ff4f4144e09af8c3efae708c93aa16151b83c085bd06aa32b2c"
+    },
+    {
+      "change_id": "oxkvqtkspymqtkunuvtzvoortwulsoqt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Admit the PR Proof Workflow setup's two resolutions again on the landed line (verification pending)",
+      "body": "Both (JUnit #5839, Commons IO #879) were admitted at pqplsnkk before the setup's commits reached the line, ran without its case_task.sh and failed in seconds (VF-089). With the setup landed (ozwmnoms), the watcher admits them again, committed with their operations.",
+      "log_sha256": "b8abd93383402ff4f4144e09af8c3efae708c93aa16151b83c085bd06aa32b2c"
+    },
+    {
+      "change_id": "svnxrrmysunqlsyrlrvvoomnkluokouk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261129-232505-resolve-e5c8629b9dd3-commons-io-879-comm: passed: 1 passed step(s) in 12m46s, peak 1.9 GiB (estimated 20m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-project-pr-proof-workflow-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "b8abd93383402ff4f4144e09af8c3efae708c93aa16151b83c085bd06aa32b2c"
+    },
+    {
+      "change_id": "oyltokvvmtkpzovxzmqkqlkvsynlyuqw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261129-231500-pr-proof-workflow-commons-io-879-lande-ba62e626: passed: 3 passed step(s) in 2m03s, peak 988.0 MiB (estimated 20m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the in-the-loop-project-pr-proof-workflow-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "b8abd93383402ff4f4144e09af8c3efae708c93aa16151b83c085bd06aa32b2c"
+    },
+    {
+      "change_id": "ztrnxoqxvtpxkvvxlyuuqyuxswnpospv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261129-232505-resolve-bc9d931e70f7-junit-5839-junit-58: passed: 1 passed step(s) in 17m57s, peak 7.6 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-project-pr-proof-workflow-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "b8abd93383402ff4f4144e09af8c3efae708c93aa16151b83c085bd06aa32b2c"
+    },
+    {
+      "change_id": "lolllqqulyznlzvyzxlpxrlwxxkqmzuo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9: passed: 3 passed step(s) in 8m26s, peak 5.7 GiB (estimated 45m00s, 8.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the in-the-loop-project-pr-proof-workflow-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "b8abd93383402ff4f4144e09af8c3efae708c93aa16151b83c085bd06aa32b2c"
+    },
+    {
+      "change_id": "vytkmkryvlxwowvmooypktxmxrtlrptk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Write the PR Proof Workflow setup's record: both tasks ready at tests-run",
+      "body": "Both readiness receipts are ready with no warnings. commons-io-879 (receipt e5c8629b9dd3, 115 tests executed): fix and parent pass their own landed BOMInputStreamTest, and with the fix's test file laid over the parent 5 testResetWithoutMark* cases fail. junit-5839 (receipt bc9d931e70f7, 118 tests): fix and parent pass 59 tests each, and SuiteEngineTests.dynamicSuite() fails on the parent with the fix's tests, as R49 saw. The first two resolution jobs had failed at once at a commit without case_task.sh; the watcher admitted them again on the landed line. Judgment J6 records that the built jars are identified by sha256 in artifacts-STEP.json (in the consuming jobs' changes.diff) and not kept, and that byte-reproducibility of a rebuild is not shown. The record (setup-record.json/.md and the page's Setup record section) is written by setup.py record; nothing was withheld.",
+      "log_sha256": "b8abd93383402ff4f4144e09af8c3efae708c93aa16151b83c085bd06aa32b2c"
+    },
+    {
+      "change_id": "nqxlvnsmzmwyupnoxoookwpottlwsxyp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's answers to the PR Proof Workflow setup",
+      "body": "D002 ended in-the-loop-project-pr-proof-workflow-setup as complete: both cases ready at tests-run, nothing withheld.",
+      "log_sha256": "b8abd93383402ff4f4144e09af8c3efae708c93aa16151b83c085bd06aa32b2c"
+    },
+    {
+      "change_id": "xpxyqrmozpsvpwuvumwzxxtnnnskuvwr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run in-the-loop-project-pr-proof-workflow-setup into the line",
+      "body": "The single-agent run in-the-loop-project-pr-proof-workflow-setup (session 2b7f820e-091d-4b2a-bfe0-3167bc38e2e3) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "b8abd93383402ff4f4144e09af8c3efae708c93aa16151b83c085bd06aa32b2c"
+    },
+    {
+      "change_id": "uppzwsnomxprsnsklmxslpqnskvqoszx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put the setup record of in-the-loop-project-pr-proof-workflow into its brief",
+      "body": "The setup run in-the-loop-project-pr-proof-workflow-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into llm-dlc/loops/in-the-loop-project-pr-proof-workflow-brief.md and ~/code/scripts/analysis/in-the-loop-project-pr-proof-workflow-brief.md, for the domain agent.",
+      "log_sha256": "b8abd93383402ff4f4144e09af8c3efae708c93aa16151b83c085bd06aa32b2c"
+    },
+    {
+      "change_id": "mlxkpyptpysyrvmnrroryvqpumlpzzoo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Select the fresh project PR before measuring it",
+      "body": "Record the original behavior of bare URL admission, list generation and observation without a packet. Select the open Apache Commons CLI help-column change by its public title and absence from the case catalog before reading its patch or observing a result. The in-process baseline exercised the existing entry points. The changed-test selector selected no suites for this report.",
+      "log_sha256": "b8abd93383402ff4f4144e09af8c3efae708c93aa16151b83c085bd06aa32b2c"
     }
   ],
   "logs": {
@@ -5132,12 +5285,6 @@
       "gzip_bytes": 18430211,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/5833b6c91596e7b85f8e2cd8ab90a1025b7d20b17d3213198ba31d02a9bf742c.jsonl.gz"
     },
-    "58c371d00b5159de63f19333215f58ba035771e3974dad39f35f539b2b3439a3": {
-      "bytes": 133549403,
-      "lines": 64956,
-      "gzip_bytes": 24238558,
-      "url": null
-    },
     "5a07a9eb9174dba20c130f903e6306514a9e808e017d8e050d46b413e7df4775": {
       "bytes": 126543129,
       "lines": 61929,
@@ -5569,6 +5716,12 @@
       "lines": 45953,
       "gzip_bytes": 16876504,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/b897dd3a4ead7e7dce12a4344447276e972c0e20d653e66b46808bb79157df0e.jsonl.gz"
+    },
+    "b8abd93383402ff4f4144e09af8c3efae708c93aa16151b83c085bd06aa32b2c": {
+      "bytes": 134347286,
+      "lines": 65067,
+      "gzip_bytes": 24453803,
+      "url": null
     },
     "bb6e68d1ffcc6bcb3cc950c244928f38b2811d7b532077b585fa0ba857b9655d": {
       "bytes": 107725087,
