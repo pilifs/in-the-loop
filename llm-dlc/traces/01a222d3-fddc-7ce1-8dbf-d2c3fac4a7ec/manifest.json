@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-01T01:39:56.977Z",
-  "duration_seconds": 208447,
+  "ended": "2026-12-01T02:01:51.064Z",
+  "duration_seconds": 209761,
   "stats": {
-    "turns": 18,
-    "api_calls": 294,
-    "tool_calls": 532,
-    "tool_errors": 10,
+    "turns": 22,
+    "api_calls": 350,
+    "tool_calls": 648,
+    "tool_errors": 12,
     "compactions": 0,
-    "peak_context_tokens": 377443,
+    "peak_context_tokens": 446595,
     "usage": {
-      "input_tokens": 734298,
-      "output_tokens": 90453,
-      "cache_read_input_tokens": 63433472,
+      "input_tokens": 796475,
+      "output_tokens": 107078,
+      "cache_read_input_tokens": 87079424,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 244,
-    "exec": 244,
-    "wait": 29,
+    "Bash": 307,
+    "exec": 293,
+    "wait": 33,
     "apply_patch": 12,
     "send_message_to_user_async": 3
   },
@@ -50,24 +50,24 @@
     {
       "index": 0,
       "started": "2026-11-28T15:45:50.043Z",
-      "ended": "2026-12-01T01:39:56.977Z",
-      "turns": 18,
-      "api_calls": 294,
+      "ended": "2026-12-01T02:01:51.064Z",
+      "turns": 22,
+      "api_calls": 350,
       "usage": {
-        "input_tokens": 734298,
-        "output_tokens": 90453,
-        "cache_read_input_tokens": 63433472,
+        "input_tokens": 796475,
+        "output_tokens": 107078,
+        "cache_read_input_tokens": 87079424,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 377443
+      "peak_context_tokens": 446595
     }
   ],
   "log": {
-    "sha256": "69ad636b04419fecf983a04a69f1dea16299fd8f3e76af39e187e598d599bc10",
-    "bytes": 4079969,
-    "lines": 2051,
-    "gzip_bytes": 739388,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/69ad636b04419fecf983a04a69f1dea16299fd8f3e76af39e187e598d599bc10.jsonl.gz"
+    "sha256": "e1fa69798c758df391ac4395331019b5ce19a1957a2bb593b65a553d9b564a2e",
+    "bytes": 4967378,
+    "lines": 2455,
+    "gzip_bytes": 911177,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/e1fa69798c758df391ac4395331019b5ce19a1957a2bb593b65a553d9b564a2e.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -377,118 +377,170 @@
     },
     {
       "change_id": "mrxtvqrnvooourzupqzystplypuoksls",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "431ecacc78c4257c74c8be0a819cc71f7e988077",
+      "immutable": true,
       "summary": "Set up the proof assembly line brief: pin the ten T01-T10 pairs its replay uses (verification pending)",
       "body": "The brief changes the repository's own admission, scheduling and publication, and its acceptance runs 1, 3 and 4 are fixtures over the repository's tools. Its one outside workload with named pins is acceptance run 2, which replays the Spring Boot T batch's recorded dispositions, so the setup request (verification/setups/proof-assembly-line/request.json) is those ten pull requests, both sides copied by a command from the T batch's request, pinned again from the local spring-boot mirror (which holds all twenty commits) with no task: nothing is built, fetched or resolved. Four judgment calls are recorded: the batch's scope (J1); that the replayed dispositions are the first pass in verification/results/2026/11/29/index.json at the baseline, with the later repairs as supersessions (J2); that acceptance run 5's PR list is not chosen or prepared, since that run must measure setup under matched cache conditions (J3); and that the fixtures need no input (J4). The setup page llm-dlc/loops/in-the-loop-proof-assembly-line-brief-setup.md says this and lists earlier setups whose receipts a mixed run could reuse; its Setup record section is provisional until the pin job settles.\n\nPin job: 20261201-013000-proof-assembly-line-pin-f103621d (batch proof-assembly-line-pin).",
       "log_sha256": "c49f8ac344cb9cdf641a3368f856ea3d0d8fc144c289bbe694672b7b43d6d8b1"
     },
     {
       "change_id": "soqyyzyuyrslnrylnlkvsyzkrklnovqx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b137403cd71fc7c313f4405467726bb25faa27e4",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
       "log_sha256": "5b091e66b0371ddb201d83d19dc50266f566aaec608da83fcd68bfb06b63f3ec"
     },
     {
       "change_id": "tvyqrrtorxkuxqwlslownturoqtrswmw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "322ebdc63f17f33ef76ff4ba2c1d9a5acfb34029",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261201-013000-proof-assembly-line-pin-f103621d: passed: 1 passed step(s) in 0.4s, peak 120.0 MiB (estimated 10m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-proof-assembly-line-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "5b091e66b0371ddb201d83d19dc50266f566aaec608da83fcd68bfb06b63f3ec"
     },
     {
       "change_id": "uwmmllnppkqpvlxrmmssrxwlnqyznuzt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "132be8137b3d087d41691e8148630222ce3f18f9",
+      "immutable": true,
       "summary": "Note in the Proof Workflow brief where a workspace's submissions went",
       "body": "At the user's request: brief_queue.py prove adds to the queue of the checkout it runs in, so the domain run's three test submissions landed in its workspace's gitignored queue, which the watcher never reads; their add lines are in the committed log but nothing rebuilds the queue from it. By the user's decision they stay unused. The analysis original is updated to match.",
       "log_sha256": "5b091e66b0371ddb201d83d19dc50266f566aaec608da83fcd68bfb06b63f3ec"
     },
     {
       "change_id": "mtmwzrkyutqoqooxwnwkpktspzyqqzwn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "66df94cb12ce20c343f50a123bd41b87eef226a5",
+      "immutable": true,
       "summary": "Record the watcher's first stop of the proof assembly line setup",
       "body": "The watcher stopped in-the-loop-proof-assembly-line-setup with only its already-passed pin job left (D001), to land and continue it.",
       "log_sha256": "c49f8ac344cb9cdf641a3368f856ea3d0d8fc144c289bbe694672b7b43d6d8b1"
     },
     {
       "change_id": "rykxvnklqnuqrmxkmmromqrttnouzqqp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "5f8dfdcaf17c2608e00d5dd38b585835e460631e",
+      "immutable": true,
       "summary": "Merge the single-agent run in-the-loop-proof-assembly-line-setup into the line",
       "body": "The single-agent run in-the-loop-proof-assembly-line-setup (session e7e03e5e-c167-462a-bf6d-30e2ff26cfdb) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "c49f8ac344cb9cdf641a3368f856ea3d0d8fc144c289bbe694672b7b43d6d8b1"
     },
     {
       "change_id": "wpuwwunxqxutppqsuqvzssxmmmrnzmoq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "74e1d211b960bf7d1808218321951960492a5483",
+      "immutable": true,
       "summary": "VF-093: Commons CLI #443's refuted column prediction was a claim error; restate and retest",
       "body": "From the user's investigation: the JVM refuted our exact-column assertion (7 + p) at padding 6 to 8, but the submitted code places Since and its version at max(7, p + 2) + p, aligned at every padding, so it is not an upstream bug and stays out of VF-065. The original NegativeArraySizeException at padding 1 and 2 on 1.11.0 is real and already reported. The finding asks for the claim to be split into row == header alignment and a separate exact-column assertion, a retest at both revisions, and for the Proof Workflow to check a refutation against the code's own rule before reporting it.",
       "log_sha256": "c49f8ac344cb9cdf641a3368f856ea3d0d8fc144c289bbe694672b7b43d6d8b1"
     },
     {
       "change_id": "psnnnkxywyzluuxxzkvuzwtzvlonmuwp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d3a34d521fd0465292391a49e87de1d33edef77a",
+      "immutable": true,
       "summary": "Compose the proof assembly line setup's input lock and write its record",
       "body": "The pin job 20261201-013000-proof-assembly-line-pin-f103621d passed and is now on this line: jobs/setup.py lock composed verification/setups/proof-assembly-line/input-lock.json (pinned, 21 entries, no problems: all twenty T01-T10 revisions are in the local Spring Boot mirror). The request asks no task, so setup.py tasks has nothing to emit and no released input is needed. Judgment J5 records that the Gradle wrappers the revisions name are not pinned and that nineteen revisions are pinned by id alone (one signature verified, eighteen missing, one key not among the batch's keys and not looked up). The setup record was rewritten into llm-dlc/loops/in-the-loop-proof-assembly-line-brief-setup.md by setup.py record --into: nothing ready at a task level, nothing withheld, five judgments.",
       "log_sha256": "69ad636b04419fecf983a04a69f1dea16299fd8f3e76af39e187e598d599bc10"
     },
     {
       "change_id": "urztssxnlruvlsnvlpksypwqrwmpyznv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e88e18eb4669be83f464a343f9a5749a0b9d7afb",
+      "immutable": true,
       "summary": "Record VF-094, a prove submission lost in a workspace's own queue, and note VF-093's CLI #443 claim error in the Proof Workflow brief",
       "body": "VF-094: the queue file is gitignored, so every checkout and workspace keeps its own, and brief_queue.py prove (or add given a URL) writes to the one beside its own copy of the script. Entry 35's agent tested prove from its run workspace on 2026-11-30. Three Proof Workflow entries (Commons CLI #443, Commons IO #879, JUnit #5839) went into that workspace's queue, which the watcher never reads; the user decided on 2026-12-01 that they are not to run. Their add lines did reach the committed log llm-dlc/loops/queue.jsonl through entry 35's landing, so the log records adds that the live queue never had. The finding gives two ways to have one queue for the machine, and when it closes. Numbered 094 because the watcher took 093. The Proof Workflow brief (in-the-loop-project-pr-proof-workflow) gains a section, 'After the run: a refutation that was the claim's error', beside the watcher's note on workspace submissions, at the user's request. It says that the run's CLI #443 refutation was our claim's error (7 + p against the code's max(7, p + 2) + p), not an upstream bug, and lists VF-093's three asks: restate the claim, retest both revisions, and check a refutation against the code's own rule before reporting it. The analysis-folder original was edited identically. Text only: no test reads these files.",
       "log_sha256": "69ad636b04419fecf983a04a69f1dea16299fd8f3e76af39e187e598d599bc10"
     },
     {
       "change_id": "lywrqvwtltpzlsorkyolknqonvmrrsmw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "bafdacd95f436da0f4fe13bc0c2e8d2618ad6ad1",
+      "immutable": true,
       "summary": "Record the watcher's answers to the proof assembly line setup",
       "body": "D002 ended in-the-loop-proof-assembly-line-setup as complete: the input lock pinned with no problems, no task asked, nothing withheld.",
       "log_sha256": "c49f8ac344cb9cdf641a3368f856ea3d0d8fc144c289bbe694672b7b43d6d8b1"
     },
     {
       "change_id": "qzoylqvxkkntsqyskxrvnksvulkyxrmx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fa04ee9fd4e7a44cad36805a343295b22ca95f37",
+      "immutable": true,
       "summary": "Merge the single-agent run in-the-loop-proof-assembly-line-setup into the line",
       "body": "The single-agent run in-the-loop-proof-assembly-line-setup (session e7e03e5e-c167-462a-bf6d-30e2ff26cfdb) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "c49f8ac344cb9cdf641a3368f856ea3d0d8fc144c289bbe694672b7b43d6d8b1"
     },
     {
       "change_id": "ktnlptwwxqnvryxsnyrkosqvytrkzouz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fad3b0231be984fb64303ef9225c6df96dc86d00",
+      "immutable": true,
       "summary": "Put the setup record of in-the-loop-proof-assembly-line into its brief",
       "body": "The setup run in-the-loop-proof-assembly-line-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into llm-dlc/loops/in-the-loop-proof-assembly-line-brief.md and ~/code/scripts/analysis/in-the-loop-proof-assembly-line-brief.md, for the domain agent.",
       "log_sha256": "c49f8ac344cb9cdf641a3368f856ea3d0d8fc144c289bbe694672b7b43d6d8b1"
     },
     {
       "change_id": "sztokrwutstlzytostyupklkvqopquqz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "cccc907c39d7fea79f5484468ccf2e42e1814cac",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
       "log_sha256": "c49f8ac344cb9cdf641a3368f856ea3d0d8fc144c289bbe694672b7b43d6d8b1"
     },
     {
       "change_id": "vpktqyplutuolytommnvonlknstmxvkm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "086f91cab05825d715de6ada2368af9277fe871d",
+      "immutable": true,
       "summary": "VF-088: redact the signed-URL values in the three withheld resolutions' committed results",
       "body": "At the user's decision, a forward cleanup and no history rewrite: ~/code/scripts/vf088/scrub.py replaced 234 signed-URL credential values (JFrog's expired presigned S3 links) with [REDACTED:signed-url] in the 12 files of the T01, T02 and T07 resolutions of 2026-11-29 14:47 (changes.diff, logs/1-resolve.log, the receipt copy under outputs/, result.json), refreshed each result.json's log and output digests, and added a redacted note naming VF-088. No other file changed, 0 values are left anywhere under verification/results/, and the files parse. The local readiness-store receipt is kept as it is, at the user's word, and the originals in the private archive are as the jobs wrote them.",
       "log_sha256": "69ad636b04419fecf983a04a69f1dea16299fd8f3e76af39e187e598d599bc10"
+    },
+    {
+      "change_id": "xlttloonoxkxsrxrxssqmyvzxzqrmpov",
+      "commit_id": "f543997c4807b665e70a30c65a5256218f89970f",
+      "immutable": true,
+      "summary": "Queue a brief to be generated from 50 pull requests: java-pr-fast-follow",
+      "body": "The list of pull requests ~/code/scripts/analysis/java-pr-assembly-line-fast-follow-links.md is copied unchanged to llm-dlc/loops/java-pr-assembly-line-fast-follow-links.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/java-pr-fast-follow-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "22e93666bb3d6bdafeb27c28bd9f637ed9e2971ac740bb2d0809fc6f0346c1aa"
+    },
+    {
+      "change_id": "vprsspzvwtwnrynqkyowwzyykvoqvnks",
+      "commit_id": "98ccdbf4a9ca8b3f8f28d4856899087750c32ea2",
+      "immutable": true,
+      "summary": "Show an old receipt's reason without its signed URL, build the setup record clean, and leave superseded jobs out of status's default list (VF-088 follow-up)",
+      "body": "pipeline.py status still printed the expired signed S3 link of T01's old blocked attempt. Readiness 124e28c83817's receipt was written before VF-088's fix and holds the redirect's full URL in its reason, and Store.check built the scheduler's 'withheld at the … stage' reason from it verbatim. Fix 1: every reason built from a receipt is shown without any URL's query, through readiness.without_queries. That covers Store.check, the resolver's own summary line and the setup record. The record (jobs/setup.py record) now sanitizes each withheld row's why and asked as it is built, so setup-record.json and the Markdown page made from it are both clean. Receipts themselves are not touched; 124e28c83817 stays as it is, at the user's word. Fix 2, display only: status leaves out a job whose supersession chain (supersededBy, followed through) reached a job collected as passed, and prints how many it left out. status --all, the view and status --json still list every job, and the scheduler, which reads the same chain in jobs/scheduling.py, is unchanged. On the live queue, status lists 0 pending and 9 superseded by a pass, and status and status --all both print 0 signed values; preservation's 538 is left out correctly, since its chain passes at de406c21 after a failed superseder. Tests, with made-up values only: Store.check on an old-format receipt prints no query; a setup record built from an old-format receipt, written as setup-record.json and rendered as Markdown, holds no value or X-Amz parameter, and the receipt's bytes are unchanged; status on a small view leaves out exactly the jobs whose chain passed (a failed superseder keeps its job listed, a priority mark is read through), --all lists them, and legacy_rows (status --json) is unchanged. test_costs.py run --changed: 77 of 77 files passed.",
+      "log_sha256": "03131d2bc637fb8ff32c011357a3e2e341507df3b30e6b97ce46cbdeb3be7341"
+    },
+    {
+      "change_id": "mksksuqwlrlmnvtmxyuqmykzrwtxqyms",
+      "commit_id": "d6e25f9411567f5e3f0ba402d9b4547d97c38392",
+      "immutable": true,
+      "summary": "Merge the advisor's VF-088 display and record fix into the line",
+      "body": "Lands vprsspzv from workspace advisor-notes: a reason built from a readiness receipt prints without any URL's query (Store.check, status, the scheduler and the resolver's summary line), setup.py record sanitizes each withheld row as it builds it, and pipeline.py status leaves out a job whose supersededBy chain reaches a passed job (status --all, view and --json still list every job; scheduling is unchanged). No receipt is touched. Its selected tests passed 77 of 77; the merge had no conflict and only the generated trace files were regenerated.",
+      "log_sha256": "03131d2bc637fb8ff32c011357a3e2e341507df3b30e6b97ce46cbdeb3be7341"
+    },
+    {
+      "change_id": "rswskprokmrvluorvptttqrssmnpzymp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 3 job(s)",
+      "body": "Outputs applied for 0 of the 3 job(s); 3 declared or produced none. 20261201-015531-assembly-commons-lan-pin-7caceaec: error: ; not fulfilled: required output verification/setups/assembly-commons-lang-1635/pins.json is not there (never-reached) 20261201-015531-assembly-eclipse-col-pin-81a04f38: error: ; not fulfilled: required output verification/setups/assembly-eclipse-collections-1434/pins.json is not there (never-reached) 20261201-015531-assembly-spring-boot-pin-8f20ad3c: error: ; not fulfilled: required output verification/setups/assembly-spring-boot-51173/pins.json is not there (never-reached) Collected by the watcher of the in-the-loop-proof-assembly-line run, which keeps the queue while the run is under way.",
+      "log_sha256": "9bf5e9dd2d0780ebcd22016a25f733bf601bd61970d54a098d00137b77559ebc"
+    },
+    {
+      "change_id": "tvwkwxwlyvlmwzqyznyqowmsztokmoxn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Track three evidence improvements from recent runs in VF-095",
+      "body": "Record the JUnit JAR comparison, promotion trace-location diagnostics and observations of command output and file state when a public call throws. Each has a reproducible acceptance check. Confirmed the evidence links, the 16 differing JARs and 14 empty changed-class maps. All seven selected test files passed.",
+      "log_sha256": "e1fa69798c758df391ac4395331019b5ce19a1957a2bb593b65a553d9b564a2e"
     }
   ],
   "logs": {
+    "03131d2bc637fb8ff32c011357a3e2e341507df3b30e6b97ce46cbdeb3be7341": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "22e93666bb3d6bdafeb27c28bd9f637ed9e2971ac740bb2d0809fc6f0346c1aa": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "5b091e66b0371ddb201d83d19dc50266f566aaec608da83fcd68bfb06b63f3ec": {
       "bytes": 3708164,
       "lines": 1895,
@@ -531,6 +583,12 @@
       "gzip_bytes": 635024,
       "url": null
     },
+    "9bf5e9dd2d0780ebcd22016a25f733bf601bd61970d54a098d00137b77559ebc": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "bd29520e2c1ed88bc30be66d83a0e307de79c8a214ce0a03d3257332996c3a7c": {
       "bytes": 2713295,
       "lines": 1269,
@@ -559,6 +617,12 @@
       "bytes": 419843,
       "lines": 69,
       "gzip_bytes": 96062,
+      "url": null
+    },
+    "e1fa69798c758df391ac4395331019b5ce19a1957a2bb593b65a553d9b564a2e": {
+      "bytes": 4967378,
+      "lines": 2455,
+      "gzip_bytes": 911177,
       "url": null
     },
     "f2946384458af41ea647975b8402fd33463e3ac088049f49a2a45f2c046cce55": {
