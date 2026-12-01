@@ -1,0 +1,53 @@
+case=lucene-17001 step=fix revision=a20960887bdb3fd760e04e7d60da5ce18251ae9a tool=gradle door=http://127.0.0.1:18480/ phase=offline
+main modules: lucene/analysis/common
+landed test classes at this pin:  
+Generating gradle.properties
+
+Welcome to Gradle 9.9.1!
+
+Here are the highlights of this release:
+ - Performance improvements for Kotlin DSL compilation
+ - Test filtering for non-method JUnit Platform tests
+ - Wrapper settings preserved on upgrade
+ - Predefined groups in the Problems API
+
+For more details see https://docs.gradle.org/9.9.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :build-infra:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :build-infra:pluginDescriptors
+> Task :build-infra:processResources
+> Task :build-infra:classes
+> Task :build-infra:jar
+The eclint tool location is not set ('lucene.tool.eclint' option), will not apply eclint checks.
+The eclint tool location is not set ('lucene.tool.eclint' option), will not apply eclint checks.
+> Task :errorProneSkipped SKIPPED
+> Task :lucene:core:processResources
+> Task :lucene:analysis:common:processResources
+
+> Task :lucene:core:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:core:classes
+> Task :lucene:core:compileMain25Java
+> Task :lucene:core:processMain25Resources NO-SOURCE
+> Task :lucene:core:main25Classes
+> Task :lucene:core:jar
+
+> Task :lucene:analysis:common:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:analysis:common:classes
+> Task :lucene:analysis:common:jar
+> Task :lucene:analysis:common:itlDepthRuntime
+> Task :itlExportDepthRuntime
+
+BUILD SUCCESSFUL in 54s
+12 actionable tasks: 12 executed
