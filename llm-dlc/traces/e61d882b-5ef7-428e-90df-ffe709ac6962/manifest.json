@@ -12,8 +12,8 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-01T01:24:15.820Z",
-  "duration_seconds": 1169192,
+  "ended": "2026-12-01T01:24:54.764Z",
+  "duration_seconds": 1169231,
   "stats": {
     "turns": 417,
     "api_calls": 4315,
@@ -302,7 +302,7 @@
     {
       "index": 13,
       "started": "2026-11-29T14:53:46.770Z",
-      "ended": "2026-12-01T01:24:15.820Z",
+      "ended": "2026-12-01T01:24:54.764Z",
       "turns": 26,
       "api_calls": 405,
       "usage": {
@@ -315,11 +315,11 @@
     }
   ],
   "log": {
-    "sha256": "0649af12d8378fbc40d5b8d876540f632a607c102e1ff37a91241bea70b834ce",
-    "bytes": 72005886,
-    "lines": 35622,
-    "gzip_bytes": 11808289,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/0649af12d8378fbc40d5b8d876540f632a607c102e1ff37a91241bea70b834ce.jsonl.gz"
+    "sha256": "3c0eb32c57971979846d03297ce4118437228bf6613c5c23fdb3f213fb5499ed",
+    "bytes": 72007184,
+    "lines": 35623,
+    "gzip_bytes": 11808797,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/3c0eb32c57971979846d03297ce4118437228bf6613c5c23fdb3f213fb5499ed.jsonl.gz"
   },
   "subagents": [
     {
@@ -18440,6 +18440,14 @@
       "summary": "Note in the Proof Workflow brief where a workspace's submissions went",
       "body": "At the user's request: brief_queue.py prove adds to the queue of the checkout it runs in, so the domain run's three test submissions landed in its workspace's gitignored queue, which the watcher never reads; their add lines are in the committed log but nothing rebuilds the queue from it. By the user's decision they stay unused. The analysis original is updated to match.",
       "log_sha256": "0649af12d8378fbc40d5b8d876540f632a607c102e1ff37a91241bea70b834ce"
+    },
+    {
+      "change_id": "mtmwzrkyutqoqooxwnwkpktspzyqqzwn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's first stop of the proof assembly line setup",
+      "body": "The watcher stopped in-the-loop-proof-assembly-line-setup with only its already-passed pin job left (D001), to land and continue it.",
+      "log_sha256": "3c0eb32c57971979846d03297ce4118437228bf6613c5c23fdb3f213fb5499ed"
     }
   ],
   "logs": {
@@ -19084,6 +19092,12 @@
       "lines": 12013,
       "gzip_bytes": 5131340,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/3be5765b16ddf0a24cf6c7f6a98345b3192efae0e79f92192d5f1547cab6b58f.jsonl.gz"
+    },
+    "3c0eb32c57971979846d03297ce4118437228bf6613c5c23fdb3f213fb5499ed": {
+      "bytes": 72007184,
+      "lines": 35623,
+      "gzip_bytes": 11808797,
+      "url": null
     },
     "3d61ecb5ccc6144d6701c79b70578a92f42a860a0af6ff93c655b08b88c2d460": {
       "bytes": 31548480,

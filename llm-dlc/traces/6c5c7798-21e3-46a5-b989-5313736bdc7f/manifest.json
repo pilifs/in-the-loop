@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-01T01:24:16.375Z",
-  "duration_seconds": 1324610,
+  "ended": "2026-12-01T01:27:49.645Z",
+  "duration_seconds": 1324823,
   "stats": {
-    "turns": 2148,
-    "api_calls": 9072,
-    "tool_calls": 7919,
+    "turns": 2150,
+    "api_calls": 9079,
+    "tool_calls": 7925,
     "tool_errors": 92,
     "compactions": 20,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 22628,
-      "output_tokens": 3627623,
-      "cache_read_input_tokens": 2954950607,
-      "cache_creation_input_tokens": 12856367
+      "input_tokens": 22646,
+      "output_tokens": 3630567,
+      "cache_read_input_tokens": 2958820457,
+      "cache_creation_input_tokens": 12863322
     }
   },
   "tools": {
-    "Bash": 7565,
+    "Bash": 7571,
     "SendMessage": 157,
     "Edit": 59,
     "ToolSearch": 30,
@@ -371,24 +371,24 @@
     {
       "index": 20,
       "started": "2026-11-29T15:39:21.966Z",
-      "ended": "2026-12-01T01:24:16.375Z",
-      "turns": 95,
-      "api_calls": 440,
+      "ended": "2026-12-01T01:27:49.645Z",
+      "turns": 97,
+      "api_calls": 447,
       "usage": {
-        "input_tokens": 1082,
-        "output_tokens": 208433,
-        "cache_read_input_tokens": 163485594,
-        "cache_creation_input_tokens": 1196271
+        "input_tokens": 1100,
+        "output_tokens": 211377,
+        "cache_read_input_tokens": 167355444,
+        "cache_creation_input_tokens": 1203226
       },
-      "peak_context_tokens": 549441
+      "peak_context_tokens": 556398
     }
   ],
   "log": {
-    "sha256": "f4c959246af20e8bf6ad7623fef86570301dc882101cb93b4f44f3a7e9b0eed0",
-    "bytes": 136151717,
-    "lines": 80519,
-    "gzip_bytes": 20850295,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/f4c959246af20e8bf6ad7623fef86570301dc882101cb93b4f44f3a7e9b0eed0.jsonl.gz"
+    "sha256": "306cf21ff9d3babba407e6832f86a303da3e5e07765d581b5e068510f0fb4f30",
+    "bytes": 136247048,
+    "lines": 80590,
+    "gzip_bytes": 20864442,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/306cf21ff9d3babba407e6832f86a303da3e5e07765d581b5e068510f0fb4f30.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -20831,6 +20831,14 @@
       "summary": "Note in the Proof Workflow brief where a workspace's submissions went",
       "body": "At the user's request: brief_queue.py prove adds to the queue of the checkout it runs in, so the domain run's three test submissions landed in its workspace's gitignored queue, which the watcher never reads; their add lines are in the committed log but nothing rebuilds the queue from it. By the user's decision they stay unused. The analysis original is updated to match.",
       "log_sha256": "f4c959246af20e8bf6ad7623fef86570301dc882101cb93b4f44f3a7e9b0eed0"
+    },
+    {
+      "change_id": "mtmwzrkyutqoqooxwnwkpktspzyqqzwn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's first stop of the proof assembly line setup",
+      "body": "The watcher stopped in-the-loop-proof-assembly-line-setup with only its already-passed pin job left (D001), to land and continue it.",
+      "log_sha256": "306cf21ff9d3babba407e6832f86a303da3e5e07765d581b5e068510f0fb4f30"
     }
   ],
   "logs": {
@@ -22412,6 +22420,12 @@
       "bytes": 133661646,
       "lines": 78732,
       "gzip_bytes": 20550023,
+      "url": null
+    },
+    "306cf21ff9d3babba407e6832f86a303da3e5e07765d581b5e068510f0fb4f30": {
+      "bytes": 136247048,
+      "lines": 80590,
+      "gzip_bytes": 20864442,
       "url": null
     },
     "30a05ef3c829108103c1018da7dce1ad7cbdd94d96d460706bd7d8bae5e7c31f": {

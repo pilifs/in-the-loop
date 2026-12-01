@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-01T01:24:32.453Z",
-  "duration_seconds": 207522,
+  "ended": "2026-12-01T01:27:21.044Z",
+  "duration_seconds": 207691,
   "stats": {
     "turns": 16,
-    "api_calls": 273,
-    "tool_calls": 490,
+    "api_calls": 288,
+    "tool_calls": 522,
     "tool_errors": 10,
     "compactions": 0,
-    "peak_context_tokens": 338601,
+    "peak_context_tokens": 368982,
     "usage": {
-      "input_tokens": 699206,
-      "output_tokens": 83169,
-      "cache_read_input_tokens": 55817088,
+      "input_tokens": 727153,
+      "output_tokens": 88347,
+      "cache_read_input_tokens": 61194624,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 226,
-    "Bash": 220,
+    "exec": 240,
+    "Bash": 238,
     "wait": 29,
     "apply_patch": 12,
     "send_message_to_user_async": 3
@@ -50,24 +50,24 @@
     {
       "index": 0,
       "started": "2026-11-28T15:45:50.043Z",
-      "ended": "2026-12-01T01:24:32.453Z",
+      "ended": "2026-12-01T01:27:21.044Z",
       "turns": 16,
-      "api_calls": 273,
+      "api_calls": 288,
       "usage": {
-        "input_tokens": 699206,
-        "output_tokens": 83169,
-        "cache_read_input_tokens": 55817088,
+        "input_tokens": 727153,
+        "output_tokens": 88347,
+        "cache_read_input_tokens": 61194624,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 338601
+      "peak_context_tokens": 368982
     }
   ],
   "log": {
-    "sha256": "5b091e66b0371ddb201d83d19dc50266f566aaec608da83fcd68bfb06b63f3ec",
-    "bytes": 3708164,
-    "lines": 1895,
-    "gzip_bytes": 671515,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/5b091e66b0371ddb201d83d19dc50266f566aaec608da83fcd68bfb06b63f3ec.jsonl.gz"
+    "sha256": "c49f8ac344cb9cdf641a3368f856ea3d0d8fc144c289bbe694672b7b43d6d8b1",
+    "bytes": 3968154,
+    "lines": 2001,
+    "gzip_bytes": 716505,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/c49f8ac344cb9cdf641a3368f856ea3d0d8fc144c289bbe694672b7b43d6d8b1.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -398,6 +398,14 @@
       "summary": "Note in the Proof Workflow brief where a workspace's submissions went",
       "body": "At the user's request: brief_queue.py prove adds to the queue of the checkout it runs in, so the domain run's three test submissions landed in its workspace's gitignored queue, which the watcher never reads; their add lines are in the committed log but nothing rebuilds the queue from it. By the user's decision they stay unused. The analysis original is updated to match.",
       "log_sha256": "5b091e66b0371ddb201d83d19dc50266f566aaec608da83fcd68bfb06b63f3ec"
+    },
+    {
+      "change_id": "mtmwzrkyutqoqooxwnwkpktspzyqqzwn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's first stop of the proof assembly line setup",
+      "body": "The watcher stopped in-the-loop-proof-assembly-line-setup with only its already-passed pin job left (D001), to land and continue it.",
+      "log_sha256": "c49f8ac344cb9cdf641a3368f856ea3d0d8fc144c289bbe694672b7b43d6d8b1"
     }
   ],
   "logs": {
@@ -441,6 +449,12 @@
       "bytes": 2713295,
       "lines": 1269,
       "gzip_bytes": 516690,
+      "url": null
+    },
+    "c49f8ac344cb9cdf641a3368f856ea3d0d8fc144c289bbe694672b7b43d6d8b1": {
+      "bytes": 3968154,
+      "lines": 2001,
+      "gzip_bytes": 716505,
       "url": null
     },
     "cad74bc3772b8bd84f5e01379da58bb1605b701714cc3269fff642484db02fbf": {
