@@ -1,0 +1,9 @@
+pins parent q1 {'return': '[6, 10, 11, 20, 23, 28, 31, 42, 56]|IllegalStateException'}
+pins parent q2 {'return': '[19, 32]|true|[19, 32]'}
+pins parent q3 {'return': '[6, 10, 11, 20, 23, 28, 31, 42, 56]|true|[6, 10, 11, 20, 23, 28, 31, 42, 56]'}
+pins parent q4 {'return': 'ClassCastException|[6, 10, 11, 20, 23, 28, 31, 42, 56]|ClassCastException'}
+pins fix q1 {'return': '[6, 10, 11, 20, 23, 28, 31, 42, 56]|true|[6, 10, 11, 20, 23, 28, 31, 42, 56]'}
+pins fix q2 {'return': '[19, 32]|true|[19, 32]'}
+pins fix q3 {'return': '[6, 10, 11, 20, 23, 28, 31, 42, 56]|true|[6, 10, 11, 20, 23, 28, 31, 42, 56]'}
+pins fix q4 {'return': '[0, 6, 10, 11, 20, 23, 28, 31, 42, 56]|[6, 10, 11, 20, 23, 28, 31, 42, 56]|[]'}
+change-plan [('q1', 'established'), ('q2', 'established'), ('q3', 'established'), ('q4', 'established')]

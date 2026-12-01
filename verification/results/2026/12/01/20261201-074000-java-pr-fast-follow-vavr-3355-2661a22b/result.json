@@ -1,0 +1,355 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b",
+  "title": "Review https://github.com/vavr-io/vavr/pull/3355 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 22.8s, peak 178.4 MiB (estimated 4m00s, 4.0 GiB); 9 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b.json",
+    "sha256": "12e164045092203e6140622f173e39444d292a0ab3e5fa429de8a0947db51adb",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b",
+      "title": "Review https://github.com/vavr-io/vavr/pull/3355 on the pinned landed change",
+      "description": "Difference and intersection results should remain usable as persistent ordered sets through subsequent removals and unions.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "target:change-plan",
+          "public:jvm"
+        ]
+      },
+      "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+      "case": "pr-vavr-3355-bee5bf1d49aa",
+      "batch": {
+        "id": "java-pr-fast-follow-proofs",
+        "row": "vavr-3355",
+        "work": "2661a22b2975ddd436d1583ab523837a54a8f86877cdf8b5963c9dbf744f2505"
+      },
+      "submitted": {
+        "at": "2026-12-01T07:40:00Z"
+      },
+      "needs": [
+        {
+          "job": "20261201-043000-java-pr-fast-follow-vavr-3355-landed-tes-9f6becf7"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "4m",
+        "timeout": "14m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Compare the frozen public histories on the original runtimes",
+          "phase": "proof",
+          "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/vavr-io/vavr/3355/d8c77137bf2aea80fe918ef2861584725e84bf5d-37a9398bec81f288ae789b65d974a851d25c3704 b52f37446c1f01b6e39ee02b26f4d01dbf194167a009acce008d70d79c2d941c"
+        }
+      ],
+      "outputs": [
+        "verification/projects/vavr-io/vavr/3355/d8c77137bf2aea80fe918ef2861584725e84bf5d-37a9398bec81f288ae789b65d974a851d25c3704/runs"
+      ]
+    }
+  },
+  "sourceCommit": "5a952827d0e84abd7b9210e11cd5ff56fd2e08d9",
+  "startedAt": "2026-12-01T08:20:00+00:00",
+  "finishedAt": "2026-12-01T08:20:37+00:00",
+  "wallSeconds": 37.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2819340,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 840.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 187113472,
+    "wallSeconds": 22.8,
+    "cpuSeconds": 29.8,
+    "memoryOfEstimate": 0.04,
+    "durationOfEstimate": 0.09
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Compare the frozen public histories on the original runtimes",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/vavr-io/vavr/3355/d8c77137bf2aea80fe918ef2861584725e84bf5d-37a9398bec81f288ae789b65d974a851d25c3704 b52f37446c1f01b6e39ee02b26f4d01dbf194167a009acce008d70d79c2d941c",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 840.0,
+      "cancelled": false,
+      "wallSeconds": 22.793,
+      "cpuSeconds": 29.797,
+      "cpuThrottledSeconds": 2.713,
+      "peakMemoryBytes": 187113472,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-compare-the-frozen-public-hist.log",
+        "lines": 9,
+        "bytes": 812,
+        "sha256": "f6484459fcc5e465e3dc8f179308c1909a3c12a95dabd9419c67e0bccd0bae76",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pins parent q1 {'return': '[6, 10, 11, 20, 23, 28, 31, 42, 56]|IllegalStateException'}",
+        "pins parent q2 {'return': '[19, 32]|true|[19, 32]'}",
+        "pins parent q3 {'return': '[6, 10, 11, 20, 23, 28, 31, 42, 56]|true|[6, 10, 11, 20, 23, 28, 31, 42, 56]'}",
+        "pins parent q4 {'return': 'ClassCastException|[6, 10, 11, 20, 23, 28, 31, 42, 56]|ClassCastException'}",
+        "pins fix q1 {'return': '[6, 10, 11, 20, 23, 28, 31, 42, 56]|true|[6, 10, 11, 20, 23, 28, 31, 42, 56]'}",
+        "pins fix q2 {'return': '[19, 32]|true|[19, 32]'}",
+        "pins fix q3 {'return': '[6, 10, 11, 20, 23, 28, 31, 42, 56]|true|[6, 10, 11, 20, 23, 28, 31, 42, 56]'}",
+        "pins fix q4 {'return': '[0, 6, 10, 11, 20, 23, 28, 31, 42, 56]|[6, 10, 11, 20, 23, 28, 31, 42, 56]|[]'}",
+        "change-plan [('q1', 'established'), ('q2', 'established'), ('q3', 'established'), ('q4', 'established')]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/vavr-io/vavr/3355/d8c77137bf2aea80fe918ef2861584725e84bf5d-37a9398bec81f288ae789b65d974a851d25c3704/runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/change-plan/receipts/1eec9148c3af9ea89992fd002e4e6a111f5c95f017c1336f91b646b3fd23eb4b.json",
+      "change": "added",
+      "bytes": 9372,
+      "sha256": "a28d6fbc8840a91e2d80564e3f6f706ba502d2d56f0cc18d5304ea5a8d51abe9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/vavr-io/vavr/3355/d8c77137bf2aea80fe918ef2861584725e84bf5d-37a9398bec81f288ae789b65d974a851d25c3704/runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/change-plan/receipts/615d5ac2f273b38d1bad9828165465e0538f0aed8a637584733f0c97a312f3a0.json",
+      "change": "added",
+      "bytes": 9387,
+      "sha256": "4d3eb78667c90538c8410e20a1f5816f1c112d42e67d9be833aeec9baaa6e92d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/vavr-io/vavr/3355/d8c77137bf2aea80fe918ef2861584725e84bf5d-37a9398bec81f288ae789b65d974a851d25c3704/runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/change-plan/receipts/6a09aced9139527f0999691826eafbf9e77fd375358b802425b091ef26f8eaa1.json",
+      "change": "added",
+      "bytes": 9654,
+      "sha256": "08e2f8e79c0b41c890f241ed517a7f42bc2ad18b33107fb6cd3b762dbddebf4f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/vavr-io/vavr/3355/d8c77137bf2aea80fe918ef2861584725e84bf5d-37a9398bec81f288ae789b65d974a851d25c3704/runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/change-plan/receipts/7df2f609c9a77bf67adcf1d04559dd8a0101fe4860b947862213a8e1a45948c9.json",
+      "change": "added",
+      "bytes": 9190,
+      "sha256": "05b12ee9605a10c9a22eea70de2303375939b8f4c7e6a10754473d80c6019f6d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/vavr-io/vavr/3355/d8c77137bf2aea80fe918ef2861584725e84bf5d-37a9398bec81f288ae789b65d974a851d25c3704/runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/change-plan/result.json",
+      "change": "added",
+      "bytes": 49276,
+      "sha256": "ac49df1de7171e90c5fa403db98a095c9d52ca81b74deff3fcb94d57fc74834f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/vavr-io/vavr/3355/d8c77137bf2aea80fe918ef2861584725e84bf5d-37a9398bec81f288ae789b65d974a851d25c3704/runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/change-plan/result.preservation.md",
+      "change": "added",
+      "bytes": 5089,
+      "sha256": "5b760095db85f33c41dac1ab146dbb79c7053fd9f6f132e232f879c4cb3a4983",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/vavr-io/vavr/3355/d8c77137bf2aea80fe918ef2861584725e84bf5d-37a9398bec81f288ae789b65d974a851d25c3704/runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/execution.json",
+      "change": "added",
+      "bytes": 2434,
+      "sha256": "2ad78e223c88e418794dcd463ccd155936abc147b072251632ac0a1c67fdcceb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/vavr-io/vavr/3355/d8c77137bf2aea80fe918ef2861584725e84bf5d-37a9398bec81f288ae789b65d974a851d25c3704/runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/observations.json",
+      "change": "added",
+      "bytes": 2529,
+      "sha256": "aacf4cd71e8531db299159f156a40bd6ca125e8911841a491db13a618a87e850",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/vavr-io/vavr/3355/d8c77137bf2aea80fe918ef2861584725e84bf5d-37a9398bec81f288ae789b65d974a851d25c3704/runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/runtime.json",
+      "change": "added",
+      "bytes": 661,
+      "sha256": "1170e4e2d2287da4ebbcaed27119896ae0450720cb4fd34c6b4269febc13f30f",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T08:21:34+00:00",
+    "applied": [
+      "verification/projects/vavr-io/vavr/3355/d8c77137bf2aea80fe918ef2861584725e84bf5d-37a9398bec81f288ae789b65d974a851d25c3704/runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/change-plan/receipts/1eec9148c3af9ea89992fd002e4e6a111f5c95f017c1336f91b646b3fd23eb4b.json",
+      "verification/projects/vavr-io/vavr/3355/d8c77137bf2aea80fe918ef2861584725e84bf5d-37a9398bec81f288ae789b65d974a851d25c3704/runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/change-plan/receipts/615d5ac2f273b38d1bad9828165465e0538f0aed8a637584733f0c97a312f3a0.json",
+      "verification/projects/vavr-io/vavr/3355/d8c77137bf2aea80fe918ef2861584725e84bf5d-37a9398bec81f288ae789b65d974a851d25c3704/runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/change-plan/receipts/6a09aced9139527f0999691826eafbf9e77fd375358b802425b091ef26f8eaa1.json",
+      "verification/projects/vavr-io/vavr/3355/d8c77137bf2aea80fe918ef2861584725e84bf5d-37a9398bec81f288ae789b65d974a851d25c3704/runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/change-plan/receipts/7df2f609c9a77bf67adcf1d04559dd8a0101fe4860b947862213a8e1a45948c9.json",
+      "verification/projects/vavr-io/vavr/3355/d8c77137bf2aea80fe918ef2861584725e84bf5d-37a9398bec81f288ae789b65d974a851d25c3704/runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/change-plan/result.json",
+      "verification/projects/vavr-io/vavr/3355/d8c77137bf2aea80fe918ef2861584725e84bf5d-37a9398bec81f288ae789b65d974a851d25c3704/runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/change-plan/result.preservation.md",
+      "verification/projects/vavr-io/vavr/3355/d8c77137bf2aea80fe918ef2861584725e84bf5d-37a9398bec81f288ae789b65d974a851d25c3704/runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/execution.json",
+      "verification/projects/vavr-io/vavr/3355/d8c77137bf2aea80fe918ef2861584725e84bf5d-37a9398bec81f288ae789b65d974a851d25c3704/runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/observations.json",
+      "verification/projects/vavr-io/vavr/3355/d8c77137bf2aea80fe918ef2861584725e84bf5d-37a9398bec81f288ae789b65d974a851d25c3704/runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "2cfb2cbc2316afe8d90b228c1b60e81a491b6a69c8c243d59226d48559f079b5"
+  },
+  "attempt": {
+    "id": "20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b.001.ad12d7",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/001-ad12d7",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "3d940ac919ee185daf1cfe0e8a76b7690875fa34",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/3d940ac919ee185daf1cfe0e8a76b7690875fa34/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 14.1,
+  "declared": [
+    {
+      "path": "verification/projects/vavr-io/vavr/3355/d8c77137bf2aea80fe918ef2861584725e84bf5d-37a9398bec81f288ae789b65d974a851d25c3704/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 9
+      },
+      "producer": "20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b.001.ad12d7"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2400.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 37.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 14.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 22.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 29.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 22.8
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T082037Z-34040446a0c6fbf8",
+      "outputs": "20261201T082037Z-3735279185658573",
+      "diff": "20261201T082037Z-4011103255308fcf"
+    }
+  }
+}
