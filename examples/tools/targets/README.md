@@ -7,6 +7,8 @@ To read the records an example ends with, see [*Follow the evidence*](../../READ
 
 Everything is reached through one dispatcher, [`build.py`](../build.py): its usage text lists every command.
 
+A case-owned project target uses the same execution and receipt format. Its claim carries the project comparison’s revision-bound run name in the example field. Catalog targets use their three-digit example ID. [Project comparisons](../../../llm-dlc/project-proof.md)
+
 ## Which route
 
 | You have | Route | Ends with |
@@ -36,7 +38,8 @@ target.json ──► plan_task ──► route.run ──► controls and check
 2. **Execute.** `build.py N --task T`, committed as a job, reaches [`route.run`](route.py). It opens a write-ahead
    execution record ([`executions.py`](executions.py): a retry owns a new directory, and earlier attempts are never
    touched). Then it prepares each revision ([`runtime.py`](runtime.py): `lock`, then `prepare`, every byte hashed
-   and the classpath checked).
+   and the classpath checked). A fixture with an explicit original compiler uses that compiler and its declared
+   flags for the subject. Its support classes target the oldest declared observation JVM up to the fixture recipe’s release.
 3. **Run the controls.** [`runtime.run_controls`](runtime.py) runs each revision's driver in its own JVM.
    Where an adapter stands in for the original code, [`qualification.correspondence`](qualification.py) checks
    that it agrees with the controls before the checker's answer can count.

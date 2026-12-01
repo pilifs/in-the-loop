@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-01T19:49:03.809Z",
-  "duration_seconds": 653893,
+  "ended": "2026-12-01T19:53:24.978Z",
+  "duration_seconds": 654154,
   "stats": {
     "turns": 60,
-    "api_calls": 9783,
-    "tool_calls": 23730,
-    "tool_errors": 492,
+    "api_calls": 9809,
+    "tool_calls": 23782,
+    "tool_errors": 494,
     "compactions": 41,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 13209245,
-      "output_tokens": 5821465,
-      "cache_read_input_tokens": 2716478080,
+      "input_tokens": 13221186,
+      "output_tokens": 5829631,
+      "cache_read_input_tokens": 2720076800,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 12839,
-    "exec": 9338,
-    "apply_patch": 1258,
+    "Bash": 12859,
+    "exec": 9364,
+    "apply_patch": 1264,
     "wait": 129,
     "sleep": 119,
     "send_message": 35,
@@ -167,9 +167,11 @@
     "examples/537-spring-manifest-dependency/caller/AssetReader.java",
     "examples/537-spring-manifest-dependency/caller/PublicCaller.java",
     "examples/schema/example.schema.json",
+    "examples/schema/result.schema.json",
     "examples/schema/target-claim.schema.json",
     "examples/tools/build.py",
     "examples/tools/scaffold_example.py",
+    "examples/tools/targets/README.md",
     "examples/tools/targets/approved_test_trace.py",
     "examples/tools/targets/blind_measure.py",
     "examples/tools/targets/blind_prediction.py",
@@ -1449,24 +1451,24 @@
     {
       "index": 41,
       "started": "2026-12-01T19:37:26.760Z",
-      "ended": "2026-12-01T19:49:03.809Z",
+      "ended": "2026-12-01T19:53:24.978Z",
       "turns": 0,
-      "api_calls": 62,
+      "api_calls": 88,
       "usage": {
-        "input_tokens": 97474,
-        "output_tokens": 23271,
-        "cache_read_input_tokens": 5996160,
+        "input_tokens": 109415,
+        "output_tokens": 31437,
+        "cache_read_input_tokens": 9594880,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 129154
+      "peak_context_tokens": 147372
     }
   ],
   "log": {
-    "sha256": "e4816884b9eb062929c1be9368003e44e16f05d5a52b2579993a868fe1ca98f5",
-    "bytes": 159521421,
-    "lines": 77028,
-    "gzip_bytes": 29066255,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/e4816884b9eb062929c1be9368003e44e16f05d5a52b2579993a868fe1ca98f5.jsonl.gz"
+    "sha256": "eb8cb66917521a965f5622695c79dea8034099099df9a1ffe7d002026fd97cf0",
+    "bytes": 159772371,
+    "lines": 77204,
+    "gzip_bytes": 29105617,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/eb8cb66917521a965f5622695c79dea8034099099df9a1ffe7d002026fd97cf0.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6082,20 +6084,28 @@
       "log_sha256": "90c18074d2f764736e3185d351baee2bb0f78f1e932ba37e8edae899935deb07"
     },
     {
-      "change_id": "sttwzltxmkpvyuxuluopkttwlxqxvrqm",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "e4816884b9eb062929c1be9368003e44e16f05d5a52b2579993a868fe1ca98f5"
-    },
-    {
       "change_id": "yyozzuuzsptlxuznovxwtylrryqsxrwv",
       "commit_id": null,
       "immutable": false,
       "summary": "Measure both Guava class origins inside the original JVMs (verification pending)",
       "body": "The next preparation reached classpath selection and refused a multiple-provider declaration on this single-provider deployment. The independent control now reads the SHA-256 of the actual code source of each loaded class. Each target keeps its journal, and a preparation refusal on one side allows the other side to run.\n\nThe new control compiles with both exact upstream JARs on the pinned JDK. Both numbered plans resolve and both original caller class hashes still match on each deployment. Job 20261201-180000-java-pr-intake-2026-guava-8921-9b29f008 checks the registered predicate.",
       "log_sha256": "e4816884b9eb062929c1be9368003e44e16f05d5a52b2579993a868fe1ca98f5"
+    },
+    {
+      "change_id": "yxkrkmnwnkrpwwtwlulqyyvrtksxrspx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "eb8cb66917521a965f5622695c79dea8034099099df9a1ffe7d002026fd97cf0"
+    },
+    {
+      "change_id": "szyztxxkrquvuptsvlwvwowllzurkosy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Accept revision-bound project names on target receipts (verification pending)",
+      "body": "Both Guava checkers returned, but the receipt schema rejected the case-owned target’s comparison identity. Permit the established comparison run-name format on target claims and keep the three-digit rule for ordinary examples. The case verifies its identity against the exact PR and both Git revisions before preparation.\n\nValidated an authentic target claim with its project name, rejected a partial name and a project name on a non-target claim, and retained the ordinary catalog case. The earlier per-side refusal and checker journals remain available. Job 20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b retries the two original targets.",
+      "log_sha256": "eb8cb66917521a965f5622695c79dea8034099099df9a1ffe7d002026fd97cf0"
     }
   ],
   "logs": {
@@ -7526,6 +7536,12 @@
       "lines": 43519,
       "gzip_bytes": 16021780,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/e8d6b46b546f0eefd29f0eb7181c002aac83224ddc5d20668886e1064fb143ba.jsonl.gz"
+    },
+    "eb8cb66917521a965f5622695c79dea8034099099df9a1ffe7d002026fd97cf0": {
+      "bytes": 159772371,
+      "lines": 77204,
+      "gzip_bytes": 29105617,
+      "url": null
     },
     "ebca8814fca272506039acce8722d0f896b26850480d0cf90231815d1a5e9cb4": {
       "bytes": 69481736,

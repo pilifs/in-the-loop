@@ -258,6 +258,18 @@ class ProjectComparison(unittest.TestCase):
         verified = project_review.verify_target(directory, row, plan, handoff, original["job"])
         self.assertEqual(verified["kind"], "qualified counterexample")
         self.assertIn("code=13", verified["witness"][0]["input"])
+        # Case-owned targets retain their project identity through the ordinary result schema.
+        import jsonschema
+        schema = project_evidence.load(project_evidence.ROOT / "examples/schema/result.schema.json")
+        check = jsonschema.Draft202012Validator(schema["properties"]["claim"])
+        qualified = project_evidence.load(directory / verified["receipt"])["claim"]
+        subject = {**qualified, "example": project_pr.run_name(pair)}
+        self.assertTrue(check.is_valid(subject))
+        self.assertFalse(check.is_valid({**subject, "example": "pr-commons-io-879"}))
+        plain = {k: v for k, v in subject.items() if k != "target"}
+        plain["inputs"] = {**plain["inputs"], "patch": "0" * 64}
+        self.assertFalse(check.is_valid(plain))
+        self.assertTrue(check.is_valid({**plain, "example": "338"}))
         wrong = dict(row, side="fix")
         with self.assertRaisesRegex(project_pr.Problem, "receipt path"):
             project_review.verify_target(directory, wrong, plan, handoff, original["job"])

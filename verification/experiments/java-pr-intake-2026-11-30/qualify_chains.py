@@ -10,7 +10,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "llm-dlc/tools"), str(ROOT / "examples/tools")]
 from project_evidence import digest, load, write
-from project_pr import folder
+from project_pr import folder, run_name
 from targets import interfaces, route, runtime_maven
 
 
@@ -20,6 +20,8 @@ def main(directory, request_sha):
     registration = directory / "caller-target.json"
     request = load(registration)
     if (directory != ROOT / folder(pair) or digest(registration.read_bytes()) != request_sha
+            or pair["entry"] != run_name(pair)
+            or request["resultSchemaSha256"] != digest((ROOT / "examples/schema/result.schema.json").read_bytes())
             or request["workerSha256"] != digest(Path(__file__).read_bytes())
             or request["targetRuntimeSha256"] != digest((ROOT / "examples/tools/targets/runtime.py").read_bytes())
             or request["url"] != pair["url"] or request["revisions"] != handoff["revisions"]
