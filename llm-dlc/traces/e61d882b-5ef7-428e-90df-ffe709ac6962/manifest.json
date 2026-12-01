@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,8 +12,8 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-01T09:27:17.053Z",
-  "duration_seconds": 1198174,
+  "ended": "2026-12-01T09:56:40.989Z",
+  "duration_seconds": 1199938,
   "stats": {
     "turns": 428,
     "api_calls": 4503,
@@ -319,7 +319,7 @@
     {
       "index": 14,
       "started": "2026-12-01T01:58:22.027Z",
-      "ended": "2026-12-01T09:27:17.053Z",
+      "ended": "2026-12-01T09:56:40.989Z",
       "turns": 7,
       "api_calls": 129,
       "usage": {
@@ -332,11 +332,11 @@
     }
   ],
   "log": {
-    "sha256": "e72d9510f57c303c20f12fbd7a57460cc672ba2e06d1614d7d6873a5753430dc",
-    "bytes": 75910235,
-    "lines": 37395,
-    "gzip_bytes": 12527056,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/e72d9510f57c303c20f12fbd7a57460cc672ba2e06d1614d7d6873a5753430dc.jsonl.gz"
+    "sha256": "45b8569ef1bcd0082845f6d85eb6f042f230d1926f5f3190b4ba47b56b96c331",
+    "bytes": 75918801,
+    "lines": 37400,
+    "gzip_bytes": 12528835,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/45b8569ef1bcd0082845f6d85eb6f042f230d1926f5f3190b4ba47b56b96c331.jsonl.gz"
   },
   "subagents": [
     {
@@ -19793,6 +19793,118 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
       "log_sha256": "e72d9510f57c303c20f12fbd7a57460cc672ba2e06d1614d7d6873a5753430dc"
+    },
+    {
+      "change_id": "sqxoxtwqylkpmsxqloptuywxnrxxpqvl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Specify stream encoding, wildcard and timestamp behavior",
+      "body": "Add the first three project-depth cases and the ordered progress ledger. Reviewed the landed sources and tests, checked public observations and one-input variations against the pins, and ran the changed-file selector. No repository tests apply to the Markdown files.",
+      "log_sha256": "45b8569ef1bcd0082845f6d85eb6f042f230d1926f5f3190b4ba47b56b96c331"
+    },
+    {
+      "change_id": "ruxmqsrqlwysrxvyqsprutouxuorusqv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Cover buffer cursors, conversion order and key validation",
+      "body": "Document the two-revision public observations through case 8. The audit checked input order, landed revisions, independent controls, one-input variations and immutable citations. The changed-file test selector found no applicable repository tests.",
+      "log_sha256": "45b8569ef1bcd0082845f6d85eb6f042f230d1926f5f3190b4ba47b56b96c331"
+    },
+    {
+      "change_id": "wrkmnournsnxxktrkpqusmuoxwtuzlnm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Describe stream counts, sorting, nested types and map equality",
+      "body": "Document the two-revision public observations through case 13. The audit checked input order, landed revisions, independent controls, one-input variations and immutable citations. The changed-file test selector found no applicable repository tests.",
+      "log_sha256": "45b8569ef1bcd0082845f6d85eb6f042f230d1926f5f3190b4ba47b56b96c331"
+    },
+    {
+      "change_id": "yptpzowwqwszwrntqrknytzkpqnpmtoo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Cover pointer prefixes, null conversions and range rewrites",
+      "body": "Document the two-revision public observations through case 18. The audit checked input order, landed revisions, independent controls, one-input variations and immutable citations. The changed-file test selector found no applicable repository tests.",
+      "log_sha256": "45b8569ef1bcd0082845f6d85eb6f042f230d1926f5f3190b4ba47b56b96c331"
+    },
+    {
+      "change_id": "vssxqromqspqmrsnqynwqkpmxpuvmool",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Specify statistics, mutable references, masks and syslog ordering",
+      "body": "Document the two-revision public observations through case 23. The audit checked input order, landed revisions, independent controls, one-input variations and immutable citations. The changed-file test selector found no applicable repository tests.",
+      "log_sha256": "45b8569ef1bcd0082845f6d85eb6f042f230d1926f5f3190b4ba47b56b96c331"
+    },
+    {
+      "change_id": "xupyrtqosnzlplpumxvktwtsqxvzmzrl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Trace enum defaults, writer cleanup, byte repeats and token order",
+      "body": "Document the two-revision public observations through case 28. The audit checked input order, landed revisions, independent controls, one-input variations and immutable citations. The changed-file test selector found no applicable repository tests.",
+      "log_sha256": "45b8569ef1bcd0082845f6d85eb6f042f230d1926f5f3190b4ba47b56b96c331"
+    },
+    {
+      "change_id": "lvxmtuslrwtwkylunltmqvpxyknzsxnr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check schema renames, layout headers and serializer reuse",
+      "body": "Document the two-revision public observations through case 33. The audit checked input order, landed revisions, independent controls, one-input variations and immutable citations. The changed-file test selector found no applicable repository tests.",
+      "log_sha256": "45b8569ef1bcd0082845f6d85eb6f042f230d1926f5f3190b4ba47b56b96c331"
+    },
+    {
+      "change_id": "ktspvowlorynmqwlzzmnolrvwylrwwqp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Specify directory hooks, parser traversal and page decoding",
+      "body": "Document the two-revision public observations through case 38. The audit checked input order, landed revisions, independent controls, one-input variations and immutable citations. The changed-file test selector found no applicable repository tests.",
+      "log_sha256": "45b8569ef1bcd0082845f6d85eb6f042f230d1926f5f3190b4ba47b56b96c331"
+    },
+    {
+      "change_id": "xkrmnqpsruumrssvsslzvvrrurowlktv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Cover score precision, annotated getters and vector explanations",
+      "body": "Document the two-revision public observations through case 43. The audit checked input order, landed revisions, independent controls, one-input variations and immutable citations. The changed-file test selector found no applicable repository tests.",
+      "log_sha256": "45b8569ef1bcd0082845f6d85eb6f042f230d1926f5f3190b4ba47b56b96c331"
+    },
+    {
+      "change_id": "mvzxxplwysurrqtxrrxzkynzlpzrvtmy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Document filter cleanup, numeric state, logging and scorer callbacks",
+      "body": "Document the two-revision public observations through case 47. The audit checked input order, landed revisions, independent controls, one-input variations and immutable citations. The changed-file test selector found no applicable repository tests.",
+      "log_sha256": "45b8569ef1bcd0082845f6d85eb6f042f230d1926f5f3190b4ba47b56b96c331"
+    },
+    {
+      "change_id": "tqtomykmrrmsmpqxutwmvkkkzqlmzmqk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Complete the 50-case Java project-depth verification brief",
+      "body": "Add MIME parameter handling, finalized Parquet size and Lucene field metadata publication, and finish the source audit across the batch. All 50 inputs match the ledger and brief in order. The 217 claims include 50 variations, 41 reversals and 17 remaining-defect predictions. All defined orders are specified and 22 observations need additional fixture state.\n\nChecked the landed ranges for 142 submitted commits, the inventories for 196 paths, 372 before-and-after file versions and 191 pinned citations. The changed-file selector found no applicable tests. Runtime observations remain open for the domain agents.",
+      "log_sha256": "45b8569ef1bcd0082845f6d85eb6f042f230d1926f5f3190b4ba47b56b96c331"
+    },
+    {
+      "change_id": "ruwtulvntowuspxkwmmuqkxrxvwwtoqs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's answer to the java-pr-project-depth brief generation",
+      "body": "D001 ended java-pr-project-depth-generate with its outcome reached: the 50-case brief and its generation record are committed and audited.",
+      "log_sha256": "45b8569ef1bcd0082845f6d85eb6f042f230d1926f5f3190b4ba47b56b96c331"
+    },
+    {
+      "change_id": "tyywlkmrlzxzsqksrnpnlzutknkrpoxp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run java-pr-project-depth-generate into the line",
+      "body": "The single-agent run java-pr-project-depth-generate (session ea63c5f6-1929-4c3f-9921-139ac43a8b86) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "45b8569ef1bcd0082845f6d85eb6f042f230d1926f5f3190b4ba47b56b96c331"
+    },
+    {
+      "change_id": "trzlorozknkxxproxtrtzxpuntyztzsx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the brief java-pr-project-depth-brief",
+      "body": "The brief ~/code/scripts/analysis/java-pr-project-depth-brief.md is copied unchanged to llm-dlc/loops/java-pr-project-depth-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after java-pr-project-depth, with its own settings {\"generate\": \"none\"}. It was written by the generation run java-pr-project-depth-generate from the pull requests of ~/code/scripts/analysis/java-pr-assembly-line-project-depth-links.md.",
+      "log_sha256": "45b8569ef1bcd0082845f6d85eb6f042f230d1926f5f3190b4ba47b56b96c331"
     }
   ],
   "logs": {
@@ -20593,6 +20705,12 @@
       "lines": 10652,
       "gzip_bytes": 4757237,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/44ece4aa6a3e713f92158cab040d3681ec2f8ca5493d44a8b7ac1f349efb3ae0.jsonl.gz"
+    },
+    "45b8569ef1bcd0082845f6d85eb6f042f230d1926f5f3190b4ba47b56b96c331": {
+      "bytes": 75918801,
+      "lines": 37400,
+      "gzip_bytes": 12528835,
+      "url": null
     },
     "46035b5b889cc431f494d6e09782bea80dd24e9e023d48a11b599e75e3b17121": {
       "bytes": 22806723,
