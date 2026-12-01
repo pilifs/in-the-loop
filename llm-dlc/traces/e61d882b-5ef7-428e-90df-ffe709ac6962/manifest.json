@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-01T17:56:39.294Z",
-  "duration_seconds": 1228736,
+  "ended": "2026-12-01T18:27:07.652Z",
+  "duration_seconds": 1230564,
   "stats": {
     "turns": 443,
-    "api_calls": 4644,
-    "tool_calls": 4056,
+    "api_calls": 4647,
+    "tool_calls": 4058,
     "tool_errors": 36,
     "compactions": 14,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 110581,
-      "output_tokens": 2865251,
-      "cache_read_input_tokens": 1634371748,
-      "cache_creation_input_tokens": 9212270
+      "input_tokens": 110589,
+      "output_tokens": 2867577,
+      "cache_read_input_tokens": 1635864109,
+      "cache_creation_input_tokens": 9216846
     }
   },
   "tools": {
-    "Bash": 3611,
+    "Bash": 3613,
     "SendMessage": 162,
     "Edit": 83,
     "Read": 63,
@@ -320,24 +320,24 @@
     {
       "index": 14,
       "started": "2026-12-01T01:58:22.027Z",
-      "ended": "2026-12-01T17:56:39.294Z",
+      "ended": "2026-12-01T18:27:07.652Z",
       "turns": 22,
-      "api_calls": 270,
+      "api_calls": 273,
       "usage": {
-        "input_tokens": 664,
-        "output_tokens": 159301,
-        "cache_read_input_tokens": 86273890,
-        "cache_creation_input_tokens": 463771
+        "input_tokens": 672,
+        "output_tokens": 161627,
+        "cache_read_input_tokens": 87766251,
+        "cache_creation_input_tokens": 468347
       },
-      "peak_context_tokens": 495629
+      "peak_context_tokens": 500205
     }
   ],
   "log": {
-    "sha256": "5743c0f8d3df3cf56d2a8d4176e65a2f36ce448031091c5f7b5149b507902ef8",
-    "bytes": 78523453,
-    "lines": 38621,
-    "gzip_bytes": 12990315,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/5743c0f8d3df3cf56d2a8d4176e65a2f36ce448031091c5f7b5149b507902ef8.jsonl.gz"
+    "sha256": "0a6528b73447eed532e6291c9c4ba0698b748cbbc66049c2ccecd19598fcb6dc",
+    "bytes": 78586724,
+    "lines": 38645,
+    "gzip_bytes": 13000509,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/0a6528b73447eed532e6291c9c4ba0698b748cbbc66049c2ccecd19598fcb6dc.jsonl.gz"
   },
   "subagents": [
     {
@@ -21106,6 +21106,54 @@
       "summary": "Queue the resolution of 6 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "5743c0f8d3df3cf56d2a8d4176e65a2f36ce448031091c5f7b5149b507902ef8"
+    },
+    {
+      "change_id": "ytulnzomootysrwloxzqsnquoovtyqls",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 4 job(s)",
+      "body": "Outputs applied for 4 of the 4 job(s). 20261201-170000-java-pr-intake-2026-guava-8921-observati-7e96001d: passed: 1 passed step(s) in 1.8s, peak 363.5 MiB (estimated 2m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-170000-java-pr-intake-2026-kafka-24438-workflow-c65b17b0: passed: 2 passed step(s) in 2.0s, peak 52.2 MiB (estimated 30.0s, 512.0 MiB); 2 output file(s) changed Applied 2 output(s). 20261201-180608-resolve-8bb7049457df-package-the-two-ori: passed: 1 passed step(s) in 2.2s, peak 71.6 MiB (estimated 30.0s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). 20261201-180608-resolve-e8f19222180e-prepare-published-o: passed: 1 passed step(s) in 16.5s, peak 777.0 MiB (estimated 2m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the java-pr-intake-2026-11-30-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "0a6528b73447eed532e6291c9c4ba0698b748cbbc66049c2ccecd19598fcb6dc"
+    },
+    {
+      "change_id": "vqrowrtrqxzmsmppmlqxrpzplqrvqsxq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261201-180608-resolve-a5083d70d062-guava-8919-ordered: passed: 1 passed step(s) in 3m14s, peak 1.9 GiB (estimated 12m00s, 7.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the java-pr-intake-2026-11-30-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "0a6528b73447eed532e6291c9c4ba0698b748cbbc66049c2ccecd19598fcb6dc"
+    },
+    {
+      "change_id": "ozmkntrowvzlzzyrplkkmpktnpnkvvtz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 3 job(s)",
+      "body": "Outputs applied for 3 of the 3 job(s). 20261201-170000-java-pr-intake-2026-guava-8919-caller-ru-259e369c: passed: 2 passed step(s) in 1m50s, peak 1.0 GiB (estimated 12m00s, 7.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261201-180608-resolve-763046d809b5-kafka-24425-ordered: passed: 1 passed step(s) in 6m05s, peak 4.8 GiB (estimated 12m00s, 7.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-180608-resolve-c0d0a1193c97-kafka-24440-ordered: passed: 1 passed step(s) in 5m54s, peak 4.7 GiB (estimated 12m00s, 7.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the java-pr-intake-2026-11-30-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "0a6528b73447eed532e6291c9c4ba0698b748cbbc66049c2ccecd19598fcb6dc"
+    },
+    {
+      "change_id": "sxwqxoxwnmnplunyvpzqxlrlqlrtooky",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261201-181000-java-pr-intake-2026-pin-3d1a293d: passed: 1 passed step(s) in 1.0s, peak 363.5 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the java-pr-intake-2026-11-30-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "0a6528b73447eed532e6291c9c4ba0698b748cbbc66049c2ccecd19598fcb6dc"
+    },
+    {
+      "change_id": "wztklyswwnrnkwxrromtpqxkouoosqlw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 8 job(s)",
+      "body": "Outputs applied for 8 of the 8 job(s). 20261201-170000-java-pr-intake-2026-kafka-24425-caller-r-f738bc80: passed: 2 passed step(s) in 2m41s, peak 3.2 GiB (estimated 12m00s, 7.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261201-170000-java-pr-intake-2026-kafka-24440-caller-r-ac065c92: passed: 2 passed step(s) in 2m36s, peak 3.1 GiB (estimated 12m00s, 7.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261201-180000-java-pr-intake-2026-guava-8882-6c823b05: passed: 1 passed step(s) in 28.6s, peak 193.5 MiB (estimated 4m00s, 4.0 GiB); 11 output file(s) changed Applied 11 output(s). 20261201-180000-java-pr-intake-2026-guava-8920-ae690092: passed: 1 passed step(s) in 21.5s, peak 254.7 MiB (estimated 4m00s, 4.0 GiB); 9 output file(s) changed Applied 9 output(s). 20261201-180000-java-pr-intake-2026-guava-8922-ca77531d: passed: 1 passed step(s) in 20.6s, peak 186.9 MiB (estimated 4m00s, 4.0 GiB); 9 output file(s) changed Applied 9 output(s). 20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af: passed: 1 passed step(s) in 27.2s, peak 163.8 MiB (estimated 4m00s, 4.0 GiB); 10 output file(s) changed Applied 10 output(s). 20261201-180000-java-pr-intake-2026-lucene-16982-71842406: passed: 1 passed step(s) in 20.9s, peak 203.5 MiB (estimated 4m00s, 4.0 GiB); 9 output file(s) changed Applied 9 output(s). 20261201-180608-resolve-e21c1cd5cbe7-kafka-24444-ordered: passed: 1 passed step(s) in 11m07s, peak 6.0 GiB (estimated 12m00s, 7.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the java-pr-intake-2026-11-30-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "0a6528b73447eed532e6291c9c4ba0698b748cbbc66049c2ccecd19598fcb6dc"
+    },
+    {
+      "change_id": "okzxxnrzntrqylnsopzuwszwwkrlnutp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261201-170000-java-pr-intake-2026-kafka-24444-caller-r-9d2f6e57: passed: 2 passed step(s) in 5m11s, peak 5.4 GiB (estimated 12m00s, 7.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the watcher of the java-pr-intake-2026-11-30-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "0a6528b73447eed532e6291c9c4ba0698b748cbbc66049c2ccecd19598fcb6dc"
     }
   ],
   "logs": {
@@ -21197,6 +21245,12 @@
       "bytes": 71866141,
       "lines": 35543,
       "gzip_bytes": 11789793,
+      "url": null
+    },
+    "0a6528b73447eed532e6291c9c4ba0698b748cbbc66049c2ccecd19598fcb6dc": {
+      "bytes": 78586724,
+      "lines": 38645,
+      "gzip_bytes": 13000509,
       "url": null
     },
     "0a873f1e2d2a1cbf0c2aed4272502b362ddc6d4714535ae212b0830c3affa0d3": {

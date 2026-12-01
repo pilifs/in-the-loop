@@ -1,0 +1,490 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-170000-java-pr-intake-2026-kafka-24444-caller-r-9d2f6e57",
+  "title": "kafka-24444: caller-runtime on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 5m11s, peak 5.4 GiB (estimated 12m00s, 7.0 GiB); 2 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-170000-java-pr-intake-2026-kafka-24444-caller-r-9d2f6e57.json",
+    "sha256": "935ee366ab89990787ab5f745fde7a15fc8bfad9dc5b1633847caf01f52a7d98",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-170000-java-pr-intake-2026-kafka-24444-caller-r-9d2f6e57",
+      "title": "kafka-24444: caller-runtime on the prepared inputs",
+      "description": "A task of the setup java-pr-intake-2026-11-30 (request verification/setups/java-pr-intake-2026-11-30/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/e21c1cd5cbe771132472fd9d423c4cc4a7027866f8aa5b56d55884e515df94bf.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "java-pr-intake-2026-11-30"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "kafka-24444",
+      "batch": {
+        "id": "java-pr-intake-2026-11-30",
+        "row": "kafka-24444-caller-runtime",
+        "work": "9d2f6e57132bae28f708c053bd749aa3b7032b904a4ae13be6e035d0a7f8c97c"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/java-pr-intake-2026-11-30-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-01T17:00:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "e21c1cd5cbe771132472fd9d423c4cc4a7027866f8aa5b56d55884e515df94bf"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "7G",
+        "duration": "12m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "mkdir -p verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/caller-runtime\" && CASE_CALLER_RUNTIME=tools CASE_JAR_MODULES=tools CASE_PARENT_FAILURES=allowed CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=fdad93e630bf00062b36bbee5c6f94d87eac15e4 CASE_PARENT=a6615d4a795f1e5c4525bce20c871e9e86a17c88 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24444 fix \"$ITL_READINESS_OUT\"",
+          "phase": "build"
+        },
+        {
+          "name": "parent",
+          "run": "mkdir -p verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/caller-runtime\" && CASE_CALLER_RUNTIME=tools CASE_JAR_MODULES=tools CASE_PARENT_FAILURES=allowed CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=fdad93e630bf00062b36bbee5c6f94d87eac15e4 CASE_PARENT=a6615d4a795f1e5c4525bce20c871e9e86a17c88 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24444 parent \"$ITL_READINESS_OUT\"",
+          "phase": "build"
+        }
+      ],
+      "outputs": [
+        "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/caller-runtime/artifacts-parent.json",
+        "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/caller-runtime/artifacts-fix.json"
+      ]
+    }
+  },
+  "sourceCommit": "2b3c6d4d2100e30e452785ea445bf9ea0ebc4fcc",
+  "startedAt": "2026-12-01T18:20:38+00:00",
+  "finishedAt": "2026-12-01T18:26:03+00:00",
+  "wallSeconds": 325.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 41984,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 11274289152,
+    "timeoutSeconds": 2880.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 7516192768,
+    "durationSeconds": 720.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 5819568128,
+    "wallSeconds": 311.4,
+    "cpuSeconds": 916.6,
+    "memoryOfEstimate": 0.77,
+    "durationOfEstimate": 0.43
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "mkdir -p verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/caller-runtime\" && CASE_CALLER_RUNTIME=tools CASE_JAR_MODULES=tools CASE_PARENT_FAILURES=allowed CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=fdad93e630bf00062b36bbee5c6f94d87eac15e4 CASE_PARENT=a6615d4a795f1e5c4525bce20c871e9e86a17c88 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24444 fix \"$ITL_READINESS_OUT\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2880.0,
+      "cancelled": false,
+      "wallSeconds": 166.843,
+      "cpuSeconds": 491.596,
+      "cpuThrottledSeconds": 64.789,
+      "peakMemoryBytes": 5819568128,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 191,
+        "bytes": 7406,
+        "sha256": "892842ad854da053884b10ef9f4fcc705e3322e2720635cb0ec39181cd70f276",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :core:compileScala",
+        "Unexpected javac output: warning: [options] bootstrap class path not set in conjunction with -source 8",
+        "Note: Some input files use or override a deprecated API.",
+        "Note: Recompile with -Xlint:deprecation for details.",
+        "Note: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24444-caller-r-9d2f6e57/001-45b846/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/caller-runtime/.build-kafka-24444-fix-7pNhhy/tree/core/src/main/java/kafka/log/remote/Remote",
+        "Note: Recompile with -Xlint:unchecked for details.",
+        "1 warning.",
+        "",
+        "> Task :core:classes",
+        "> Task :core:compileTestJava NO-SOURCE",
+        "> Task :core:compileTestScala",
+        "Unexpected javac output: warning: [options] bootstrap class path not set in conjunction with -source 8",
+        "Note: Some input files use or override a deprecated API.",
+        "Note: Recompile with -Xlint:deprecation for details.",
+        "Note: Some input files use unchecked or unsafe operations.",
+        "Note: Recompile with -Xlint:unchecked for details.",
+        "1 warning.",
+        "",
+        "> Task :core:copyDependantLibs",
+        "> Task :core:jar",
+        "> Task :core:testClasses",
+        "> Task :storage:compileTestJava",
+        "> Task :storage:testClasses",
+        "> Task :connect:runtime:compileTestJava",
+        "> Task :connect:runtime:copyDependantLibs",
+        "> Task :connect:runtime:jar",
+        "> Task :connect:runtime:testClasses",
+        "> Task :tools:copyDependantLibs",
+        "> Task :tools:jar",
+        "> Task :tools:itlIntakeRuntime",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/8.10.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 2m 39s",
+        "89 actionable tasks: 89 executed",
+        "build-exit=0"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "mkdir -p verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/caller-runtime\" && CASE_CALLER_RUNTIME=tools CASE_JAR_MODULES=tools CASE_PARENT_FAILURES=allowed CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=fdad93e630bf00062b36bbee5c6f94d87eac15e4 CASE_PARENT=a6615d4a795f1e5c4525bce20c871e9e86a17c88 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24444 parent \"$ITL_READINESS_OUT\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2880.0,
+      "cancelled": false,
+      "wallSeconds": 144.521,
+      "cpuSeconds": 425.05,
+      "cpuThrottledSeconds": 67.056,
+      "peakMemoryBytes": 5733130240,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 192,
+        "bytes": 7509,
+        "sha256": "6b81638bcd711e037b9c465d45c132c0ba9788986a24d29daefd3a99ff78718e",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :core:compileScala",
+        "Unexpected javac output: warning: [options] bootstrap class path not set in conjunction with -source 8",
+        "Note: Some input files use or override a deprecated API.",
+        "Note: Recompile with -Xlint:deprecation for details.",
+        "Note: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24444-caller-r-9d2f6e57/001-45b846/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/caller-runtime/.build-kafka-24444-parent-lmm8am/tree/core/src/main/java/kafka/log/remote/Rem",
+        "Note: Recompile with -Xlint:unchecked for details.",
+        "1 warning.",
+        "",
+        "> Task :core:classes",
+        "> Task :core:compileTestJava NO-SOURCE",
+        "> Task :core:compileTestScala",
+        "Unexpected javac output: warning: [options] bootstrap class path not set in conjunction with -source 8",
+        "Note: Some input files use or override a deprecated API.",
+        "Note: Recompile with -Xlint:deprecation for details.",
+        "Note: Some input files use unchecked or unsafe operations.",
+        "Note: Recompile with -Xlint:unchecked for details.",
+        "1 warning.",
+        "",
+        "> Task :core:copyDependantLibs",
+        "> Task :core:jar",
+        "> Task :core:testClasses",
+        "> Task :storage:compileTestJava",
+        "> Task :storage:testClasses",
+        "> Task :connect:runtime:compileTestJava",
+        "> Task :connect:runtime:copyDependantLibs",
+        "> Task :connect:runtime:jar",
+        "> Task :connect:runtime:testClasses",
+        "> Task :tools:copyDependantLibs",
+        "> Task :tools:jar",
+        "> Task :tools:itlIntakeRuntime",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/8.10.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 2m 16s",
+        "89 actionable tasks: 89 executed",
+        "build-exit=0"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/caller-runtime/artifacts-parent.json",
+      "change": "added",
+      "bytes": 19593,
+      "sha256": "ac64b677ab4f49b3777dcb8ec29125fd6895e6471fab488f5fd645f8c33d4f0f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/caller-runtime/artifacts-fix.json",
+      "change": "added",
+      "bytes": 19590,
+      "sha256": "dcf3801017b3ada93c1e0f3f7e02f0a27fa0ab1026560ddf9ba09053d680f8bf",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T18:26:55+00:00",
+    "applied": [
+      "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/caller-runtime/artifacts-parent.json",
+      "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/caller-runtime/artifacts-fix.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "fc06dca6df257451e094f0ad8da0f9e1009ce4dc5de9b92e327bc100bc3d24b4"
+  },
+  "attempt": {
+    "id": "20261201-170000-java-pr-intake-2026-kafka-24444-caller-r-9d2f6e57.001.45b846",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24444-caller-r-9d2f6e57/001-45b846",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "e21c1cd5cbe771132472fd9d423c4cc4a7027866f8aa5b56d55884e515df94bf",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24444-caller-r-9d2f6e57/001-45b846/readiness/e21c1cd5cbe77113",
+      "env": "JPI_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24444-caller-r-9d2f6e57/001-45b846/readiness/e21c1cd5cbe77113/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24444-caller-r-9d2f6e57/001-45b846/readiness/e21c1cd5cbe77113/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24444-caller-r-9d2f6e57/001-45b846/readiness/e21c1cd5cbe77113/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "70186a10a9121891ab9c35e10db604d617004a543f1df939f89c534956d8f7ac",
+      "receiptAt": "2026-12-01T18:19:33+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/kafka.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261201-180608-resolve-e21c1cd5cbe7-kafka-24444-ordered",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 13.1,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/caller-runtime/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-170000-java-pr-intake-2026-kafka-24444-caller-r-9d2f6e57.001.45b846"
+    },
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/caller-runtime/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-170000-java-pr-intake-2026-kafka-24444-caller-r-9d2f6e57.001.45b846"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 4838.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 325.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 311.4,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 916.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 311.3
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T182603Z-37613974318068a5",
+      "outputs": "20261201T182603Z-404081af4b275968",
+      "diff": "20261201T182603Z-4251035efa8dbe3b"
+    }
+  }
+}
