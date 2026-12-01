@@ -125,12 +125,13 @@ Observe what a caller can read from each landed change and its immediate predece
 | spring-projects/spring-framework#37394.3 · Control | Remove absent key z using the same live view. | Both return false and keep k mapped to A, with B still hidden. | Neither backing set contains z. | A mutation to either backing map or a true return. |
 | spring-projects/spring-framework#37394.4 · Challenge | On fresh maps, keep the original key view and remove k twice. | Parent returns [true,true] and finally lacks k. Landed returns [true,false] and finally lacks k. | A live view must reflect the first removal when called again. | An incorrect second boolean or k still present after both removals. |
 | spring-projects/spring-framework#37394.5 · Remaining defect | Remove Map.entry(k,A) through m.entrySet() on the original colliding maps, then inspect m.get(k). | Both are predicted to return true and expose B. A removal through the entry view that removes the corresponding mapping should leave k absent. | The two Map.Entry objects differ in value. Removing the visible entry by equality does not match the hidden one. | Landed also removes the differently valued hidden mapping. |
+| spring-projects/spring-framework#37394.6 · Remaining defect | Remove Map.entry(k,B) from the composite entry set while A hides it. Inspect the second backing map. | Both are predicted to return false and leave A visible, yet erase the hidden B from the second map. Removing an absent view element should leave its backing state intact. | FilteredCollection.remove removes from its delegate before testing visibility. | The hidden B survives the failed removal on the landed revision. |
 
 **Evidence and limits.** The PR reports the hidden value becoming visible through keySet. The regression calls the package-private CompositeMap constructor. The public factory reaches that same implementation. Checking only the removal boolean misses the bug. The entry-view prediction remains open.
 
 **Technical notes.** Use spring-core and mutable maps with one key each. First-map precedence is observable from get without relying on map iteration.
 
-**Sources.** [CompositeSet.java](https://github.com/spring-projects/spring-framework/blob/891f9f94dbd6dd4edcc8c6a86fd5907f0262b206/spring-core/src/main/java/org/springframework/util/CompositeSet.java) · [CompositeSet.java (parent)](https://github.com/spring-projects/spring-framework/blob/055766eb50bb8aef0f92f8a274840134047ffb58/spring-core/src/main/java/org/springframework/util/CompositeSet.java) · [CompositeMapTests.java](https://github.com/spring-projects/spring-framework/blob/891f9f94dbd6dd4edcc8c6a86fd5907f0262b206/spring-core/src/test/java/org/springframework/util/CompositeMapTests.java) · [spring-core.gradle](https://github.com/spring-projects/spring-framework/blob/891f9f94dbd6dd4edcc8c6a86fd5907f0262b206/spring-core/spring-core.gradle).
+**Sources.** [CompositeSet.java](https://github.com/spring-projects/spring-framework/blob/891f9f94dbd6dd4edcc8c6a86fd5907f0262b206/spring-core/src/main/java/org/springframework/util/CompositeSet.java) · [CompositeSet.java (parent)](https://github.com/spring-projects/spring-framework/blob/055766eb50bb8aef0f92f8a274840134047ffb58/spring-core/src/main/java/org/springframework/util/CompositeSet.java) · [CompositeMapTests.java](https://github.com/spring-projects/spring-framework/blob/891f9f94dbd6dd4edcc8c6a86fd5907f0262b206/spring-core/src/test/java/org/springframework/util/CompositeMapTests.java) · [CompositeMap.java](https://github.com/spring-projects/spring-framework/blob/891f9f94dbd6dd4edcc8c6a86fd5907f0262b206/spring-core/src/main/java/org/springframework/util/CompositeMap.java) · [FilteredMap.java](https://github.com/spring-projects/spring-framework/blob/891f9f94dbd6dd4edcc8c6a86fd5907f0262b206/spring-core/src/main/java/org/springframework/util/FilteredMap.java) · [FilteredCollection.java](https://github.com/spring-projects/spring-framework/blob/891f9f94dbd6dd4edcc8c6a86fd5907f0262b206/spring-core/src/main/java/org/springframework/util/FilteredCollection.java) · [spring-core.gradle](https://github.com/spring-projects/spring-framework/blob/891f9f94dbd6dd4edcc8c6a86fd5907f0262b206/spring-core/spring-core.gradle).
 
 ## FasterXML/jackson-core#1674 · jackson-core #1674 — Preserve Base64 text, padding and separator position at a line boundary
 
@@ -146,9 +147,8 @@ Observe what a caller can read from each landed change and its immediate predece
 | FasterXML/jackson-core#1674.2 · Variation | Reverse only the input bytes to 03 02 01 | Both produce `"AwIB~"`. | The same 24 bits in reverse byte order have sextets 0,48,8,1. | Reversed bytes are treated as the original sequence or change padding. |
 | FasterXML/jackson-core#1674.3 · Control | Use just 01 02 with the same settings | Both produce `"AQI="`. | A two-byte tail needs one padding character and the partial-chunk path emits no separator. | Spurious separator or incorrect padding. |
 | FasterXML/jackson-core#1674.4 · Challenge | Use the intent bytes with the default two-argument encode(input,false) on the same variant and decode the resulting sextets after removing the final two-character backslash-n separator | Both yield AQID followed by literal backslash and n. Decoding AQID yields 01 02 03. | The two-argument API's wire separator and the decoder provide a second public boundary. | Wrong separator representation or different decoded bytes. |
-| FasterXML/jackson-core#1674.5 · Remaining defect | Use the three-argument overload on empty input, false, and a null separator | Parent returns the empty string. Landed is predicted to throw NullPointerException before inspecting the empty input. | The previous path never consults the separator for zero chunks. The new path unconditionally calls length(). The Javadoc gives no null behavior, so this tests compatibility. | Landed returns the parent's value or the parent rejects it. |
 
-**Evidence and limits.** The PR describes an allocation change and promises identical text, including trailing separators. The pinned codec test supplies boundary examples. Output equality cannot establish allocation counts or the benchmark's speed. The bounded null case probes a separate compatibility edge.
+**Evidence and limits.** The PR describes an allocation change and promises identical text, including trailing separators. The pinned codec test supplies boundary examples. Output equality cannot establish allocation counts or the benchmark's speed. The PR description's general preservation claim has one explicit exception. The parent returns the empty string for empty input, no quotes and a null separator. The landed overload explicitly rejects null with NullPointerException before encoding. Its Javadoc and test document this compatibility change.
 
 **Technical notes.** jackson-core Maven module. Both variants and their string encoders are public. A locally constructed alphabet and three bytes suffice. Very large output remains outside the observed domain.
 
@@ -280,3 +280,109 @@ Observe what a caller can read from each landed change and its immediate predece
 **Technical notes.** spring-core Gradle module. Equality and hashing are independent of enumeration order by the java.util.Map contract. All fixtures are local collections.
 
 **Sources.** [CompositeMap.java](https://github.com/spring-projects/spring-framework/blob/e47c6c4ddc9f88c901a93497dd225b21d20e8d80/spring-core/src/main/java/org/springframework/util/CompositeMap.java) · [CompositeMapTests.java](https://github.com/spring-projects/spring-framework/blob/e47c6c4ddc9f88c901a93497dd225b21d20e8d80/spring-core/src/test/java/org/springframework/util/CompositeMapTests.java)
+
+## FasterXML/jackson-core#1636 · jackson-core #1636 — Compare decoded JSON Pointer prefixes in their direction of travel
+
+**Change and revisions.** Merged. New JsonPointer method:  public boolean startsWith(JsonPointer other) . Compare parent `a599dc31b38fb1d7764661df2b36459244e96c64` with landed `a983197a26f9279f64bbafcc6d26799ff5a008b3`. Submitted head `faa84133cfd74c4af5d59d1f137b7b64814aeb88`. Target tip `a599dc31b38fb1d7764661df2b36459244e96c64`. [PR](https://github.com/FasterXML/jackson-core/pull/1636) · [Immutable comparison](https://github.com/FasterXML/jackson-core/compare/a599dc31b38fb1d7764661df2b36459244e96c64...a983197a26f9279f64bbafcc6d26799ff5a008b3)
+
+**Public scenario.** Use JsonPointer.compile on "/a~1b/0" and "/a~1b". Check availability of the public startsWith(JsonPointer) member by Class.getMethod on each library, then invoke it when present. As an independent before-and-after oracle, traverse the pointers with getMatchingProperty and tail and compare complete decoded segments.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| FasterXML/jackson-core#1636.1 · Intent | Long pointer startsWith short pointer | Parent lacks the member (NoSuchMethodException at lookup). The common traversal returns true. Landed member returns true. | The decoded segments are ["a/b","0"] and ["a/b"]. | The new member rejects this prefix or exposes a different segment sequence. |
+| FasterXML/jackson-core#1636.2 · Variation | Reverse only the receiver and argument pointers. | Lookup is still absent on the parent and traversal returns false. Landed returns false. | A one-segment pointer cannot start with a two-segment pointer. | True for the reversal on the landed API. |
+| FasterXML/jackson-core#1636.3 · Control | On both revisions compile /abc and /ab and read the first matching property of each. | Getters return abc and ab. The common prefix oracle rejects the pair. The landed member also returns false. | Prefixes match entire segments. | Either decoded value is damaged or the new API accepts a partial segment. |
+| FasterXML/jackson-core#1636.4 · Challenge | On the landed pin compare /~0x and /~x in both directions. On both pins first read their property strings and their equals result. | Both strings decode to ~x and equals is false on both. The landed member returns true in both directions. | The documented permissive treatment of an unrecognized escape lets different spellings denote the same property. | Representation equality and logical-prefix comparison become indistinguishable. |
+
+**Evidence and limits.** The landed JsonPointerStartsWithTest and API documentation distinguish segment identity from raw string identity. Looking only for the new signature cannot establish either order sensitivity or logical comparison.
+
+**Technical notes.** Use tools.jackson.core.JsonPointer, introduced method since 3.3. Reflection distinguishes absence on the parent while keeping the other observations executable on both revisions.
+
+**Sources.** [JsonPointer.java](https://github.com/FasterXML/jackson-core/blob/a983197a26f9279f64bbafcc6d26799ff5a008b3/src/main/java/tools/jackson/core/JsonPointer.java) · [JsonPointerStartsWithTest.java](https://github.com/FasterXML/jackson-core/blob/a983197a26f9279f64bbafcc6d26799ff5a008b3/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java) · [PointerFromContextTest.java](https://github.com/FasterXML/jackson-core/blob/a983197a26f9279f64bbafcc6d26799ff5a008b3/src/test/java/tools/jackson/core/unittest/jsonptr/PointerFromContextTest.java) · [Issue #1637](https://github.com/FasterXML/jackson-core/issues/1637)
+
+## apache/logging-log4j2#4245 · logging-log4j2 #4245 — Render an empty CSV row for a message with null parameters
+
+**Change and revisions.** [Merged PR](https://github.com/apache/logging-log4j2/pull/4245). The layout supplies an empty parameter array to Commons CSV when the message returns null. Landed comparison [668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c → abcb38f9ccbe52542b660f939cef4066b6012c66](https://github.com/apache/logging-log4j2/compare/668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c...abcb38f9ccbe52542b660f939cef4066b6012c66). Submitted head `411009632404fcd0ee9dffd0fb008cd61eb1d031`; target tip `04c93c1d33f7d0fc46fe4f390ea1968e8d93c485`.
+
+**Public scenario.** Use CsvParameterLayout.createDefaultLayout() and Log4jLogEvent.newBuilder().setMessage(message).build(). Read layout.toSerializable(event). Denote the layout’s configured record separator by R. A message fixture can return fixed text and vary only getParameters().
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| apache/logging-log4j2#4245.1 · Intent | Message returns null parameters and text plain. | Parent throws NullPointerException. Landed returns exactly R. | A parameter layout emits fields from the parameters. With none, only the record terminator remains. | Empty output, a literal null field, formatted message text, or an exception on the landed revision. |
+| apache/logging-log4j2#4245.2 · Variation | Change only the parameters result from null to new Object[0]. | Both return exactly R. | The empty array denotes the same arity through a different representation. | Different record terminators or an added field. |
+| apache/logging-log4j2#4245.3 · Control | Return a two-element array [A,B]. | Both return A,B followed by R, with A first. | Commons CSV writes fields in input order. | Reversal, dropped field, or unquoted additional delimiter. |
+| apache/logging-log4j2#4245.4 · Challenge | Use the intent event with CsvParameterLayout.createLayout(CSVFormat.DEFAULT.withRecordSeparator("~")). | Parent throws NullPointerException. Landed returns the single character ~. | Empty rows must honor the caller’s configured terminator. | A hard-coded newline, dropped row, or an escaped terminator. |
+
+**Evidence and limits.** Issue #4243 reports the exception and missing appender output. The landed test asserts the plain SimpleMessage result directly. Merely checking for successful logging can hide an omitted row.
+
+**Technical notes.** The formatter lives in log4j-core and the regression in log4j-core-test. Use the Commons CSV API on the pinned Log4j classpath. No logger configuration, file appender, or server is needed.
+
+**Sources.** [CsvParameterLayout.java](https://github.com/apache/logging-log4j2/blob/abcb38f9ccbe52542b660f939cef4066b6012c66/log4j-core/src/main/java/org/apache/logging/log4j/core/layout/CsvParameterLayout.java) · [CsvParameterLayout.java (parent)](https://github.com/apache/logging-log4j2/blob/668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c/log4j-core/src/main/java/org/apache/logging/log4j/core/layout/CsvParameterLayout.java) · [CsvParameterLayoutTest.java](https://github.com/apache/logging-log4j2/blob/abcb38f9ccbe52542b660f939cef4066b6012c66/log4j-core-test/src/test/java/org/apache/logging/log4j/core/layout/CsvParameterLayoutTest.java) · [Issue 4243](https://github.com/apache/logging-log4j2/issues/4243).
+
+## apache/avro#3908 · avro #3908 — Return no conversion when a registered Java class has no logical type
+
+**Change and revisions.** Merged. AVRO-4321: Fix NPE on getConversionByClass. Compare parent `a7e0078d22191f48f752950f3647cb3e5b292ce1` with landed `cb1ebc20506c30eb652b565847bf77dd97b75893`. Submitted head `a905c12bebdc470a82bfe4747019823dcbd2e995`. Target tip `cd998891e595bf8b2444f538e84d9fd7a0336a3f`. [PR](https://github.com/apache/avro/pull/3908) · [Immutable comparison](https://github.com/apache/avro/compare/a7e0078d22191f48f752950f3647cb3e5b292ce1...cb1ebc20506c30eb652b565847bf77dd97b75893)
+
+**Public scenario.** Create a fresh GenericData and explicitly register a Conversions.DecimalConversion instance d with addLogicalTypeConversion. Look up BigDecimal.class through the two-argument overload. Keep a LogicalTypes.decimal(8,2) for the named lookup.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| apache/avro#3908.1 · Intent | Registered BigDecimal.class with null logical type | Parent throws NullPointerException → landed returns null. | With no logical type there is no name to select. The parent reaches getName() only when it finds the class registration. | Landed throws or returns a conversion. |
+| apache/avro#3908.2 · Variation | Change only the logical-type argument to decimal(8,2) | Both return the same instance d. | The registration is keyed by both the class identity and the logical type's name. | Null, an exception or a different object. |
+| apache/avro#3908.3 · Control | A locally declared empty marker class with no registration, null type | Both return null. | There is no conversion map for the marker, so the old path never consults the logical type. | Either revision throws for an absent registration. |
+| apache/avro#3908.4 · Challenge | After the intent lookup (catch the parent's exception), read getConversionFor(decimal(8,2)) and then getConversionFor(null) on that same data model | Both return d then null. | The independently indexed name-based lookup is public and the failed or empty query should leave registration intact. | The valid registration disappears or the second result is non-null. |
+
+**Evidence and limits.** The landed regression uses ReflectData.get() and its default BigDecimal registration. Explicit registration removes service-discovery differences from the public GenericData case. An unregistered datum alone never reaches the changed branch.
+
+**Technical notes.** lang/java/avro Maven module. Use Avro's built-in Conversions.DecimalConversion and java.math.BigDecimal. No generated records or schemas on disk are needed.
+
+**Sources.** [GenericData.java](https://github.com/apache/avro/blob/cb1ebc20506c30eb652b565847bf77dd97b75893/lang/java/avro/src/main/java/org/apache/avro/generic/GenericData.java) · [TestReflectData.java](https://github.com/apache/avro/blob/cb1ebc20506c30eb652b565847bf77dd97b75893/lang/java/avro/src/test/java/org/apache/avro/reflect/TestReflectData.java) · [AVRO-4321](https://issues.apache.org/jira/browse/AVRO-4321)
+
+## apache/lucene#16582 · lucene #16582 — Collapse equivalent index and doc-values alternatives while preserving matches
+
+**Change and revisions.** Merged. Rewrite full-coverage doc-values range queries to FieldExistsQuery. Compare parent `bc9adc96cc58d1e20761d961a2ab865eaede3962` with landed `a4d32c044e06430dd9ad452cc41ff4f6550073ef`. Submitted head `09228f3ba059f6091629c11cbb5f9a6aacf5a740`. Target tip `bc9adc96cc58d1e20761d961a2ab865eaede3962`. [PR](https://github.com/apache/lucene/pull/16582) · [Immutable comparison](https://github.com/apache/lucene/compare/bc9adc96cc58d1e20761d961a2ab865eaede3962...a4d32c044e06430dd9ad452cc41ff4f6550073ef)
+
+**Public scenario.** Create an IndexSearcher on an empty MultiReader and two distinct, equal TermQuery instances A and B for f:x. They each rewrite to themselves. Call new IndexOrDocValuesQuery(A,B).rewrite(searcher) once. Inspect the returned type and identity. Only the last claim needs documents.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| apache/lucene#16582.1 · Intent | Supply equivalent alternatives A then B. | Parent returns its wrapper. Landed returns A by identity. | Either leaf matches precisely f:x. Once the rewrites compare equal the first alternative suffices. | The landed result remains wrapped or chooses a different object. |
+| apache/lucene#16582.2 · Variation | Reverse only the ordered alternatives to B then A. | Parent returns the reversed wrapper. Landed returns B by identity. | The implementation picks the first of the equal alternatives. | The second leaf is returned, or either pin changes the represented term. |
+| apache/lucene#16582.3 · Control | Use the same match-all leaf on both sides. | Both return a MatchAllDocsQuery. | Match-all simplification predates this PR. | A wrapper remains on either pin. |
+| apache/lucene#16582.4 · Challenge | On a single in-memory segment index three documents in order with indexed sorted numeric field f=[100, absent, 102]. Rewrite SortedNumericDocValuesField.newSlowRangeQuery("f",0,250) and search in Sort.INDEXORDER. | Parent preserves its range query. Landed rewrites to FieldExistsQuery("f"). Both give ordered document IDs [0,2]. | All stored values fit the range, but doc 1 lacks the field. | Match-all leaks the absent document, another hit order appears, or the landed range stays wrapped. |
+
+**Evidence and limits.** TestIndexOrDocValuesQuery and TestDocValuesQueries assert the sparse-field rewrite. The two distinct equal term objects isolate the public selection rule on a simpler receiver. A rewrite class alone cannot establish hit preservation.
+
+**Technical notes.** lucene-core. The first three calls need only an empty reader. For the hit challenge use a ByteBuffersDirectory, IndexWriter and the default codec supporting SortedNumericDocValuesField.indexedField, then DirectoryReader.open(writer). The actual index supplies the doc-values min/max and presence counts.
+
+**Sources.** [SortedNumericDocValuesRangeQuery.java](https://github.com/apache/lucene/blob/a4d32c044e06430dd9ad452cc41ff4f6550073ef/lucene/core/src/java/org/apache/lucene/document/SortedNumericDocValuesRangeQuery.java) · [IndexOrDocValuesQuery.java](https://github.com/apache/lucene/blob/a4d32c044e06430dd9ad452cc41ff4f6550073ef/lucene/core/src/java/org/apache/lucene/search/IndexOrDocValuesQuery.java) · [IndexSortSortedNumericDocValuesRangeQuery.java](https://github.com/apache/lucene/blob/a4d32c044e06430dd9ad452cc41ff4f6550073ef/lucene/core/src/java/org/apache/lucene/search/IndexSortSortedNumericDocValuesRangeQuery.java) · [PointRangeQuery.java](https://github.com/apache/lucene/blob/a4d32c044e06430dd9ad452cc41ff4f6550073ef/lucene/core/src/java/org/apache/lucene/search/PointRangeQuery.java) · [TestDocValuesQueries.java](https://github.com/apache/lucene/blob/a4d32c044e06430dd9ad452cc41ff4f6550073ef/lucene/core/src/test/org/apache/lucene/search/TestDocValuesQueries.java) · [TestIndexOrDocValuesQuery.java](https://github.com/apache/lucene/blob/a4d32c044e06430dd9ad452cc41ff4f6550073ef/lucene/core/src/test/org/apache/lucene/search/TestIndexOrDocValuesQuery.java) · [TestIndexSortSortedNumericDocValuesRangeQuery.java](https://github.com/apache/lucene/blob/a4d32c044e06430dd9ad452cc41ff4f6550073ef/lucene/core/src/test/org/apache/lucene/search/TestIndexSortSortedNumericDocValuesRangeQuery.java)
+
+## apache/commons-io#887 · commons-io #887 — Accept mixed option types when opening an in-memory channel
+
+**Change and revisions.** [Merged PR](https://github.com/apache/commons-io/pull/887). The builder tests for WRITE and APPEND by identity. It previously sorted and searched the heterogeneous OpenOption array. Landed comparison [e92868f9f146e15a42133ad7c84b17e69a5dc758 → a3fa2e73455b38b678fbba4ffe8a1702e3438a14](https://github.com/apache/commons-io/compare/e92868f9f146e15a42133ad7c84b17e69a5dc758...a3fa2e73455b38b678fbba4ffe8a1702e3438a14). Submitted head `30638e63769901ce5fc1083831856f509096f61e`; target tip `6c3164e8795802895c2ca9a3216659556b4aa5a2`.
+
+**Public scenario.** Start with a fresh byte array [10,20]. Call ByteArraySeekableByteChannel.builder().setByteArray(data).setOpenOptions(options).get(). Write [30], seek back to zero, and read the resulting bytes.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| apache/commons-io#887.1 · Intent | Options [WRITE,NOFOLLOW_LINKS], using StandardOpenOption and LinkOption. | Parent fails to construct with ClassCastException. Landed writes one byte and reads [30,20]. | Java enum constants from unrelated enum classes cannot be sorted by their natural comparison. Only WRITE affects writability here. | Failure on either landed write or readback, or changed length. |
+| apache/commons-io#887.2 · Variation | Reverse only the options to [NOFOLLOW_LINKS,WRITE]. | Parent still fails construction with ClassCastException. Landed again reads [30,20]. | Option membership is invariant under reversal. | The writable result depends on enumeration order. |
+| apache/commons-io#887.3 · Control | Use READ alone. Attempt a write, then read. | Both throw NonWritableChannelException, leave position zero, and read [10,20]. | A read-only channel must reject writes without modifying bytes. | Successful write or changed position/content. |
+| apache/commons-io#887.4 · Challenge | With [NOFOLLOW_LINKS,READ], observe the same read-only post-failure state. | Parent throws ClassCastException before yielding a channel. Landed constructs, rejects the write and reads [10,20]. | An unrelated option must not grant write access. | A writable mixed read-only channel or loss of the original bytes. |
+| apache/commons-io#887.5 · Remaining defect | Use APPEND alone and write [30] immediately to the existing two-byte array. | Both are predicted to read back [30,20] at length 2. Reading APPEND in its standard end-of-content sense would produce [10,20,30]. | The constructor only sets a writable flag and positional writes start at zero. This tests the meaning of APPEND beyond accepting that option. | The landed channel appends without an explicit seek and has length 3. |
+
+**Evidence and limits.** ByteArraySeekableByteChannelTest covers heterogeneous read-only and writable option arrays. The PR reports its test run. A successful get() alone cannot establish access permissions or byte preservation. APPEND semantics on this in-memory channel remain a separate question.
+
+**Technical notes.** Use Commons IO’s root Maven artifact, java.nio.file.LinkOption.NOFOLLOW_LINKS, and byte-array origins. No filesystem is involved.
+
+**Sources.** [ByteArraySeekableByteChannel.java](https://github.com/apache/commons-io/blob/a3fa2e73455b38b678fbba4ffe8a1702e3438a14/src/main/java/org/apache/commons/io/channels/ByteArraySeekableByteChannel.java) · [ByteArraySeekableByteChannel.java (parent)](https://github.com/apache/commons-io/blob/e92868f9f146e15a42133ad7c84b17e69a5dc758/src/main/java/org/apache/commons/io/channels/ByteArraySeekableByteChannel.java) · [ByteArraySeekableByteChannelTest.java](https://github.com/apache/commons-io/blob/a3fa2e73455b38b678fbba4ffe8a1702e3438a14/src/test/java/org/apache/commons/io/channels/ByteArraySeekableByteChannelTest.java) · [IO-894](https://issues.apache.org/jira/browse/IO-894).
