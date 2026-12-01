@@ -1,0 +1,55 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-jsoup-2616-01442cb718a0-proof",
+  "created": "2026-12-01T07:45:49+00:00",
+  "title": "Review https://github.com/jhy/jsoup/pull/2616 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/jhy/jsoup/pull/2616 on the pinned landed change",
+        "description": "Parsing and serializing HTML should respect the element-specific initial newline and null-character rules at the DOM boundary.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-jsoup-2616-01442cb718a0",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-jsoup-2616-landed-te-cae2fdc7"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/jhy/jsoup/2616/1eb02ea3948ea7bc2aaac4019f615736f266828f-fcdb20f8f059b86a3ce1fc39bd93c8eed5e8893e 98fa90db9c6fc5c2be5cf3c78b117e9d6ee74817428bd8febc32986df7ceb7cd"
+          }
+        ],
+        "outputs": [
+          "verification/projects/jhy/jsoup/2616/1eb02ea3948ea7bc2aaac4019f615736f266828f-fcdb20f8f059b86a3ce1fc39bd93c8eed5e8893e/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    }
+  ]
+}

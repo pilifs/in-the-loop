@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/jhy/jsoup/pull/2567",
+  "revisions": {
+    "parent": "3c6e73f0fdede3679a05e41b4cb55a35b3c3ae94",
+    "fix": "25abf40684f598f93b1fdbb7ca80a99bf8107c94"
+  },
+  "entry": "org.jsoup.Jsoup",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Call before(source) on the two paragraphs.",
+      "prediction": "Before, the Node overload is absent on Elements. After, main has [i(x),p#a,i(x),p#b]; the i nodes are distinct clones and the original remains under aside.",
+      "basis": "A DOM node has one parent. One reference cannot remain under aside and occupy both sibling positions.",
+      "refutation": "The merge moves the original, duplicates at only one position, changes order or shares a clone.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "absent"
+        },
+        "fix": {
+          "return": "xaxb,x,true"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the relative insertion direction, using after(source) on the same selection in a fresh document.",
+      "prediction": "Before, this overload is also absent. After, the order is [p#a,i(x),p#b,i(x)] with the same ownership and distinctness.",
+      "basis": "The insertion direction fixes which side of each target receives its new sibling.",
+      "refutation": "A clone appears before either target or parentage differs from the first observation.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "absent"
+        },
+        "fix": {
+          "return": "axbx,x,true"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Use the established before(String) overload with \"<i>x</i>\" on both paragraphs.",
+      "prediction": "Both produce [i(x),p#a,i(x),p#b] and leave the aside child untouched.",
+      "basis": "Markup insertion is a rendered-content control for this literal element.",
+      "refutation": "Either revision produces a different sibling sequence.",
+      "control": "Independent expected readback: Markup insertion is a rendered-content control for this literal element.",
+      "expected": {
+        "parent": {
+          "return": "xaxb,x,true"
+        },
+        "fix": {
+          "return": "xaxb,x,true"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Change the first clone’s text to y. Verify the second clone and original by identity and child text.",
+      "prediction": "Before, the Node overload is absent. After, texts in observation order [first clone,second clone,original] are [y,x,x] and all three keep their post-insertion parents.",
+      "basis": "Independent deep copies preserve child ownership as well as top-level element identity.",
+      "refutation": "Mutating one clone changes another text or detaches another node.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "absent"
+        },
+        "fix": {
+          "return": "yaxb,x,true"
+        }
+      }
+    }
+  ]
+}

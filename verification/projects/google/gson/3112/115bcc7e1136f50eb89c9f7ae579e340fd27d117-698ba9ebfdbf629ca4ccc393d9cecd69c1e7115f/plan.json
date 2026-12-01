@@ -16,7 +16,15 @@
       "domain": "Serialize the list in the order [String(s), StringBuilder(t)].",
       "basis": "Both runtime types have built-in text adapters. A wildcard upper bound does not change the two values or list order.",
       "falsifier": "An object, missing element or incorrect string in either merged slot.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[{},{}]"
+        },
+        "fix": {
+          "return": "[\"s\",\"t\"]"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Reverse only the two list elements.",
       "basis": "A JSON array preserves encounter order and both elements remain text.",
       "falsifier": "The merge changes the strings’ order or loses the second runtime type.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[{},{}]"
+        },
+        "fix": {
+          "return": "[\"t\",\"s\"]"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "Keep the original values and give toJson the explicit type List<CharSequence>.",
       "basis": "A plain declared bound already permits dispatch to the same runtime adapters.",
       "falsifier": "Any empty object or text mismatch.",
-      "control": "Independent expected readback: A plain declared bound already permits dispatch to the same runtime adapters."
+      "control": "Independent expected readback: A plain declared bound already permits dispatch to the same runtime adapters.",
+      "expected": {
+        "parent": {
+          "return": "[\"s\",\"t\"]"
+        },
+        "fix": {
+          "return": "[\"s\",\"t\"]"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "Pass a map with a single key `k` and a subclass instance with numeric fields base=1, extra=2; declare its type as Map<String, ? extends Base>. Parse the value at k and read the named extra member.",
       "basis": "Map values carry their own declared type. The runtime object has both fields under ordinary reflection and no field-exclusion policy.",
       "falsifier": "The list case passes but the mapped subclass field is absent or wrong.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "1,null"
+        },
+        "fix": {
+          "return": "1,2"
+        }
+      }
     },
     {
       "id": "q5",
@@ -56,7 +88,15 @@
       "domain": "Register an exact TypeAdapter<Base> writing the string `custom`; serialize the same Sub value through List<Base> and List<? extends Base>.",
       "basis": "The PR explicitly leaves exact-bound adapter lookup unresolved. The concrete declaration with the same value separates lookup from adapter execution.",
       "falsifier": "The wildcard list emits [\"custom\"] on the merge, or the concrete control fails to use the adapter.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "\"custom\",true"
+        },
+        "fix": {
+          "return": "\"custom\",true"
+        }
+      }
     },
     {
       "id": "general",
@@ -75,6 +115,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/google/gson/3112/115bcc7e1136f50eb89c9f7ae579e340fd27d117-698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "com.google.gson.Gson",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "gson-3112"
   }
 }

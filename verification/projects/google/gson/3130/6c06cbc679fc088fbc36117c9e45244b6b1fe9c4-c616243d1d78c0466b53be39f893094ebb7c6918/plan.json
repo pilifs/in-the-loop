@@ -16,7 +16,15 @@
       "domain": "Use the incomplete prefix `{\"value\":` and then the sentinel.",
       "basis": "The failure occurs while reading the tree. The Reader and public adapter both declare IOException.",
       "falsifier": "Any replacement exception, dropped cause, or invocation of the deserializer on incomplete input.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "JsonIOException/sentinel,0"
+        },
+        "fix": {
+          "return": "sentinel,0"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Change only the prefix to the empty string, keeping the throwing Reader.",
       "basis": "A read failure before the first token is still an I/O failure. It is distinct from a successful EOF read.",
       "falsifier": "The merge returns null as if the Reader had reached normal EOF.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "JsonIOException/sentinel,0"
+        },
+        "fix": {
+          "return": "sentinel,0"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "Use an ordinary StringReader containing only `[`, ending normally.",
       "basis": "Truncated syntax is classified separately from the stream’s sentinel failure.",
       "falsifier": "Either returns a tree, or the merged adapter leaks the raw EOFException here.",
-      "control": "Independent expected readback: Truncated syntax is classified separately from the stream’s sentinel failure."
+      "control": "Independent expected readback: Truncated syntax is classified separately from the stream’s sentinel failure.",
+      "expected": {
+        "parent": {
+          "return": "JsonSyntaxException/EOFException,0"
+        },
+        "fix": {
+          "return": "JsonSyntaxException/EOFException,0"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "Supply valid input `1`; let the registered deserializer throw its own JsonIOException wrapping an IOException.",
       "basis": "The operation that failed is the user callback, after tree reading completed.",
       "falsifier": "The merge unwraps or replaces this exception as well.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "callback,1"
+        },
+        "fix": {
+          "return": "callback,1"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/google/gson/3130/6c06cbc679fc088fbc36117c9e45244b6b1fe9c4-c616243d1d78c0466b53be39f893094ebb7c6918/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "com.google.gson.GsonBuilder",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "gson-3130"
   }
 }

@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-01T07:56:16.306Z",
-  "duration_seconds": 611125,
+  "ended": "2026-12-01T07:59:24.222Z",
+  "duration_seconds": 611313,
   "stats": {
     "turns": 55,
-    "api_calls": 9014,
-    "tool_calls": 21905,
-    "tool_errors": 466,
+    "api_calls": 9020,
+    "tool_calls": 21919,
+    "tool_errors": 467,
     "compactions": 38,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 12025913,
-      "output_tokens": 5301026,
-      "cache_read_input_tokens": 2481858176,
+      "input_tokens": 12030237,
+      "output_tokens": 5306843,
+      "cache_read_input_tokens": 2483544576,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 11864,
-    "exec": 8587,
+    "Bash": 11872,
+    "exec": 8593,
     "apply_patch": 1169,
     "wait": 128,
     "sleep": 110,
@@ -1367,24 +1367,24 @@
     {
       "index": 38,
       "started": "2026-12-01T03:34:20.601Z",
-      "ended": "2026-12-01T07:56:16.306Z",
+      "ended": "2026-12-01T07:59:24.222Z",
       "turns": 2,
-      "api_calls": 61,
+      "api_calls": 67,
       "usage": {
-        "input_tokens": 299865,
-        "output_tokens": 35589,
-        "cache_read_input_tokens": 11424512,
+        "input_tokens": 304189,
+        "output_tokens": 41406,
+        "cache_read_input_tokens": 13110912,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 275468
+      "peak_context_tokens": 285468
     }
   ],
   "log": {
-    "sha256": "726ad86e517a133f5116bf7224a9e3b487734269db36bf55ef0f61d7a17159c0",
-    "bytes": 146342379,
-    "lines": 70895,
-    "gzip_bytes": 26697824,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/726ad86e517a133f5116bf7224a9e3b487734269db36bf55ef0f61d7a17159c0.jsonl.gz"
+    "sha256": "77e35fb3d0aac706ad532172ca75fd878c4b24b3575a01280cafe4ee1485dc36",
+    "bytes": 146464602,
+    "lines": 70937,
+    "gzip_bytes": 26715644,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/77e35fb3d0aac706ad532172ca75fd878c4b24b3575a01280cafe4ee1485dc36.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -5232,14 +5232,6 @@
       "log_sha256": "ad49f2ab312e6aeb0fb9bced1c4176b9c4a1a2eda24fdf9d57294cca912bdeed"
     },
     {
-      "change_id": "qpylsqovxmmwltynstporzyrwzptzmmv",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record the Java fast-follow setup as complete: the last eight tasks are ready at tests-run",
-      "body": "The eight tasks asked for again (JUnit #5852, #6046, #6111, #6180, #6281; Spring #37593, #37718; Logback #1077) all came back ready at tests-run after the fixes of J16-J19, each in one fetch run and one offline run (104, 17, 35, 51, 38, 94, 27 and 75 tests executed). None fetched from a new source. With them all 47 landed-tests tasks of the batch are ready by their receipts, and Caffeine #2028's parent keeps its released inputs (jcache 3.3.1 and 3.3.0).\n\nWithheld: Caffeine #2028 as a comparison (its fix has no release, J13) and Caffeine #1982 and #1990 (no task, J11), all for want of a JDK 26 on the machine. J20 records the decision to stop here: tests-run receipts are enough for the brief's claims, and the nearest jcache release is not used for #2028's fix side. The setup record was written by setup.py record into the setup page and the batch's folder; the jobs' results are in the result collector's commits e3577e66c8a4 and b8dcac5cedab.",
-      "log_sha256": "ad49f2ab312e6aeb0fb9bced1c4176b9c4a1a2eda24fdf9d57294cca912bdeed"
-    },
-    {
       "change_id": "ssmnkovyzmpmkmvrlkxyzwqqsxorxquq",
       "commit_id": null,
       "immutable": false,
@@ -5728,6 +5720,14 @@
       "log_sha256": "ad49f2ab312e6aeb0fb9bced1c4176b9c4a1a2eda24fdf9d57294cca912bdeed"
     },
     {
+      "change_id": "qpylsqovxmmwltynstporzyrwzptzmmv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the Java fast-follow setup as complete: the last eight tasks are ready at tests-run",
+      "body": "The eight tasks asked for again (JUnit #5852, #6046, #6111, #6180, #6281; Spring #37593, #37718; Logback #1077) all came back ready at tests-run after the fixes of J16-J19, each in one fetch run and one offline run (104, 17, 35, 51, 38, 94, 27 and 75 tests executed). None fetched from a new source. With them all 47 landed-tests tasks of the batch are ready by their receipts, and Caffeine #2028's parent keeps its released inputs (jcache 3.3.1 and 3.3.0).\n\nWithheld: Caffeine #2028 as a comparison (its fix has no release, J13) and Caffeine #1982 and #1990 (no task, J11), all for want of a JDK 26 on the machine. J20 records the decision to stop here: tests-run receipts are enough for the brief's claims, and the nearest jcache release is not used for #2028's fix side. The setup record was written by setup.py record into the setup page and the batch's folder; the jobs' results are in the result collector's commits e3577e66c8a4 and b8dcac5cedab.",
+      "log_sha256": "ad49f2ab312e6aeb0fb9bced1c4176b9c4a1a2eda24fdf9d57294cca912bdeed"
+    },
+    {
       "change_id": "mopstpmtqvkmvzqkzoqwltuxqrwxzytl",
       "commit_id": null,
       "immutable": false,
@@ -5758,6 +5758,14 @@
       "summary": "Queue the first 12 public caller comparisons (verification pending)",
       "body": "Each caller reads product state on the original deployment and registers both expected outcomes before execution. The jobs run public JVM readbacks and the application change-plan route with the same compiled client, exact prepared product bytes, and attributed dependency order. A project can retrieve its own result from a cohort row, with its job identity checked. All eight project regressions passed and all 32 suites selected for the earlier registration passed.\n\nBatch java-pr-fast-follow-proofs now contains jobs 4a8f692f, 54329b19, fadf4c27, 799417d2, 5b1a1eb5, 399d98d9, 1ba80471, b09f7f80, 5e7aa9ec, 7e2f789c, 54568199 and 4c53b2dd. The original registration predates every measurement.",
       "log_sha256": "726ad86e517a133f5116bf7224a9e3b487734269db36bf55ef0f61d7a17159c0"
+    },
+    {
+      "change_id": "xlmuvpnwsruytnkqpsysrznotxwszsrv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Exercise Gson, jsoup and Vavr caller histories (verification pending)",
+      "body": "Eleven additional frozen callers distinguish stream exception identity, numeric trees, wildcard adapters, DOM ownership and text, and persistent collection order and exhaustion. Each registers the parent and fix observations separately and preserves the wider API question. All 23 public comparison registrations validated. The batch java-pr-fast-follow-proofs adds jobs 1e4bae91, b6c9e7ae, 9b812e6a, 702b5ab8, a448763b, c7432d68, 0638e64c, bcd0be69, 2661a22b, 176e532a and 3b9122dc.",
+      "log_sha256": "77e35fb3d0aac706ad532172ca75fd878c4b24b3575a01280cafe4ee1485dc36"
     }
   ],
   "logs": {
@@ -6390,6 +6398,12 @@
       "lines": 52254,
       "gzip_bytes": 19370545,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/72c5ff19051a547881861bd8fea472b55247406dc10fd8ceadbfd1333726c33b.jsonl.gz"
+    },
+    "77e35fb3d0aac706ad532172ca75fd878c4b24b3575a01280cafe4ee1485dc36": {
+      "bytes": 146464602,
+      "lines": 70937,
+      "gzip_bytes": 26715644,
+      "url": null
     },
     "77eda6e37136703c9396991b238c0ccfb89adc9bafdde9f9356c2cd030190404": {
       "bytes": 143496759,

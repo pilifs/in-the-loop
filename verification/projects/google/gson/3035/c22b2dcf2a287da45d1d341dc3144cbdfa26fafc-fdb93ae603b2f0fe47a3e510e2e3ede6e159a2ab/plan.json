@@ -16,7 +16,15 @@
       "domain": "Pass `new BigDecimal(\"1E400\")` to the adapter.",
       "basis": "The decimal is finite by construction. Only its double conversion is infinite.",
       "falsifier": "Rejection on the merge, a quoted string, or any loss of magnitude.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "rejected"
+        },
+        "fix": {
+          "return": "true,true,1E+400"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Change only the exponent from 400 to 308.",
       "basis": "10³⁰⁸ fits within the finite double range.",
       "falsifier": "Either pin rejects or returns a rounded decimal.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,true,1E+308"
+        },
+        "fix": {
+          "return": "true,true,1E+308"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "Supply Double.POSITIVE_INFINITY in STRICT mode.",
       "basis": "Infinity has no JSON number literal.",
       "falsifier": "Either call returns a tree number.",
-      "control": "Independent expected readback: Infinity has no JSON number literal."
+      "control": "Independent expected readback: Infinity has no JSON number literal.",
+      "expected": {
+        "parent": {
+          "return": "rejected"
+        },
+        "fix": {
+          "return": "rejected"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "Use BigInteger.TEN.pow(400). Write it through both the tree and text APIs and parse the resulting numbers as BigInteger.",
       "basis": "Integer exponentiation supplies the exact reader-independent oracle.",
       "falsifier": "The merged tree returns a string or differs from the integer parsed from the text.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "rejected,true"
+        },
+        "fix": {
+          "return": "true,true,true"
+        }
+      }
     },
     {
       "id": "q5",
@@ -56,7 +88,15 @@
       "domain": "Use a custom Number with mathematical value 10⁴⁰⁰, `toString()` returning `\"1e400\"`, and doubleValue returning positive infinity. Compare strict text and tree writes.",
       "basis": "The streaming writer validates other Number subclasses by their textual grammar. The tree exemption names just two classes.",
       "falsifier": "The tree accepts the custom number or the strict text writer rejects this valid literal.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "rejected,true"
+        },
+        "fix": {
+          "return": "rejected,true"
+        }
+      }
     },
     {
       "id": "general",
@@ -75,6 +115,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/google/gson/3035/c22b2dcf2a287da45d1d341dc3144cbdfa26fafc-fdb93ae603b2f0fe47a3e510e2e3ede6e159a2ab/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "com.google.gson.TypeAdapter",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "gson-3035"
   }
 }

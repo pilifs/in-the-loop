@@ -16,7 +16,15 @@
       "domain": "Place the probed inner iterator first and the plain list second.",
       "basis": "hasNext does not consume an element. Flattening a one-chunk inner iterator must preserve the outer continuation.",
       "falsifier": "An early false, repeated value or reordered tail on the merge.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[1, 2],false"
+        },
+        "fix": {
+          "return": "[1, 2, 3, 4],false"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Reverse only the two outer arguments, retaining the same initial probe.",
       "basis": "The inner iterator now has no outer successor to lose.",
       "falsifier": "The prefix or any inner value disappears or moves.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[3, 4, 1, 2],false"
+        },
+        "fix": {
+          "return": "[3, 4, 1, 2],false"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "Use the original outer order and leave the inner iterator unprobed.",
       "basis": "All four values are still queued when flattening begins.",
       "falsifier": "An unprobed concatenation loses a chunk.",
-      "control": "Independent expected readback: All four values are still queued when flattening begins."
+      "control": "Independent expected readback: All four values are still queued when flattening begins.",
+      "expected": {
+        "parent": {
+          "return": "[1, 2, 3, 4],false"
+        },
+        "fix": {
+          "return": "[1, 2, 3, 4],false"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "Consume 1 via next() on the fresh inner iterator, then nest it first.",
       "basis": "One item was consumed. That changes only the remaining inner prefix, leaving both outer items due.",
       "falsifier": "The merge replays 1 or omits any of the three outstanding values.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[2],false"
+        },
+        "fix": {
+          "return": "[2, 3, 4],false"
+        }
+      }
     },
     {
       "id": "q5",
@@ -56,7 +88,15 @@
       "domain": "Fully drain the single-chunk iterator and explicitly see hasNext() return false. Call its instance concat(List.of(3).iterator()) and drain the returned iterator.",
       "basis": "The override appends a cell but leaves the cached negative hasNext result in place. Concatenating an empty remainder with a singleton should produce [3].",
       "falsifier": "The returned iterator exposes 3 after the cached exhaustion.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[],false"
+        },
+        "fix": {
+          "return": "[],false"
+        }
+      }
     },
     {
       "id": "general",
@@ -75,6 +115,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/vavr-io/vavr/3387/8a8e055575e649bb53b7978a0ac565e3fccee20b-e57be79979c946de8bb66eace3b0d6e416ee36b8/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "io.vavr.collection.Iterator",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "vavr-3387"
   }
 }

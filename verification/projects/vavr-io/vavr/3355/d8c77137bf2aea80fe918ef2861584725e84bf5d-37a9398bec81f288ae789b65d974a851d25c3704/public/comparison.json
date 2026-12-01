@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/vavr-io/vavr/pull/3355",
+  "revisions": {
+    "parent": "d8c77137bf2aea80fe918ef2861584725e84bf5d",
+    "fix": "37a9398bec81f288ae789b65d974a851d25c3704"
+  },
+  "entry": "io.vavr.collection.TreeSet",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Take A minus B, then remove each value encountered in the difference.",
+      "prediction": "Both initially enumerate [6,10,11,20,23,28,31,42,56]. The PR reports IllegalStateException during removal before the fix. The merge completes with zero elements.",
+      "basis": "A and B are disjoint. Removing each member once must exhaust the result without damaging the original.",
+      "refutation": "Different traversal, an exception on the merge, or any remaining element.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[6, 10, 11, 20, 23, 28, 31, 42, 56]|IllegalStateException"
+        },
+        "fix": {
+          "return": "[6, 10, 11, 20, 23, 28, 31, 42, 56]|true|[6, 10, 11, 20, 23, 28, 31, 42, 56]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the difference operands to B minus A, preserving insertion histories, comparator and removal procedure.",
+      "prediction": "Expect both revisions to enumerate [19,32] and reach empty. The smaller result avoids the malformed nine-element tree in the reported direction.",
+      "basis": "The same disjoint-set identity now retains precisely B, whose comparator orders 19 before 32.",
+      "refutation": "Losing a member, returning them out of order, or failing while removing them.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[19, 32]|true|[19, 32]"
+        },
+        "fix": {
+          "return": "[19, 32]|true|[19, 32]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Run the same removal history on A directly.",
+      "prediction": "Both enumerate [6,10,11,20,23,28,31,42,56], end empty and leave the original A intact.",
+      "basis": "The immutable set’s ordinary insertion/removal operations do not construct a difference.",
+      "refutation": "Any change to A or a failure deleting its values.",
+      "control": "Independent expected readback: The immutable set’s ordinary insertion/removal operations do not construct a difference.",
+      "expected": {
+        "parent": {
+          "return": "[6, 10, 11, 20, 23, 28, 31, 42, 56]|true|[6, 10, 11, 20, 23, 28, 31, 42, 56]"
+        },
+        "fix": {
+          "return": "[6, 10, 11, 20, 23, 28, 31, 42, 56]|true|[6, 10, 11, 20, 23, 28, 31, 42, 56]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "From a fresh A.diff(B) call `union(TreeSet.of(c,0))`, then enumerate both the union and its receiver. Independently call intersect(TreeSet.of(c,0)) on another freshly constructed difference.",
+      "prediction": "The PR reports ClassCastException before. The merge gives [0,6,10,11,20,23,28,31,42,56] and the receiver still has the original nine in order. The PR also reports a parent ClassCastException on intersection with that singleton. The merge should produce an empty set.",
+      "basis": "Zero is absent, so the intersection is empty. The union adds exactly one first member under this comparator; persistent union leaves its operand unchanged.",
+      "refutation": "The merge throws, mutates its receiver or gives a different sequence.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "ClassCastException|[6, 10, 11, 20, 23, 28, 31, 42, 56]|ClassCastException"
+        },
+        "fix": {
+          "return": "[0, 6, 10, 11, 20, 23, 28, 31, 42, 56]|[6, 10, 11, 20, 23, 28, 31, 42, 56]|[]"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-074000-java-pr-fast-follow-jsoup-2567-702b5ab8",
+  "title": "Review https://github.com/jhy/jsoup/pull/2567 on the pinned landed change",
+  "description": "Inserting one node at multiple selected DOM positions should give each target the intended content and preserve observable sibling order.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-jsoup-2567-041e94233a43",
+  "batch": {
+    "id": "java-pr-fast-follow-proofs",
+    "row": "jsoup-2567",
+    "work": "702b5ab83fffebb1912222d35dad4c46c0c9ef63271c189411d3343cca0034e7"
+  },
+  "submitted": {
+    "at": "2026-12-01T07:40:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-043000-java-pr-fast-follow-jsoup-2567-landed-te-44ef271c"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/jhy/jsoup/2567/3c6e73f0fdede3679a05e41b4cb55a35b3c3ae94-25abf40684f598f93b1fdbb7ca80a99bf8107c94 09ca7e64eac8454df6a6cfec2106aea5d945b60a44830afa7270e5b2bd02b8b1"
+    }
+  ],
+  "outputs": [
+    "verification/projects/jhy/jsoup/2567/3c6e73f0fdede3679a05e41b4cb55a35b3c3ae94-25abf40684f598f93b1fdbb7ca80a99bf8107c94/runs"
+  ]
+}

@@ -16,7 +16,15 @@
       "domain": "Search for [1,2] in the vector.",
       "basis": "Candidate starts for [1,2] are 0 and 3; a last-index search must return 3.",
       "falsifier": "The merge traverses twice, throws or returns the earlier index.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "IllegalStateException,2"
+        },
+        "fix": {
+          "return": "3,1"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Reverse only the slice element order to [2,1].",
       "basis": "The fixed vector contains no adjacent pair [2,1].",
       "falsifier": "A reordered match is invented or only the no-match path still acquires twice.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "IllegalStateException,2"
+        },
+        "fix": {
+          "return": "-1,1"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "Use the ordinary repeatable Vavr List.of(1,2) as slice.",
       "basis": "Repeatability changes the acquisition constraint but preserves the slice contents.",
       "falsifier": "A different index on either revision.",
-      "control": "Independent expected readback: Repeatability changes the acquisition constraint but preserves the slice contents."
+      "control": "Independent expected readback: Repeatability changes the acquisition constraint but preserves the slice contents.",
+      "expected": {
+        "parent": {
+          "return": "3"
+        },
+        "fix": {
+          "return": "3"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "Use a linear Vavr List receiver with the same five elements and call lastIndexOfSliceOption with a fresh one-shot [1,2].",
       "basis": "A linear representation and an Option return type do not change the ordered last match.",
       "falsifier": "The alternate receiver returns None, changes position or reacquires the slice.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "IllegalStateException,2"
+        },
+        "fix": {
+          "return": "Some(3),1"
+        }
+      }
     },
     {
       "id": "q5",
@@ -56,7 +88,15 @@
       "domain": "Use Vector.empty() as receiver, end 0, and a finite, non-Collection Iterable [7,8] with a fresh recording iterator. Inspect how many next() calls lastIndexOfSlice makes.",
       "basis": "A nonempty slice cannot occur in an empty receiver. The landed IndexedSeq and LinearSeq branches materialize the slice before asking whether the receiver is empty.",
       "falsifier": "The merged Vector returns without consuming the elements, or the parent consumes them too.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "-1,0"
+        },
+        "fix": {
+          "return": "-1,2"
+        }
+      }
     },
     {
       "id": "general",
@@ -75,6 +115,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/vavr-io/vavr/3353/607177756008736c272fc42bd371c0761eb3ab07-6d4ac13c448599ebfe36512a4cae7c00c6f861fe/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "io.vavr.collection.Vector",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "vavr-3353"
   }
 }

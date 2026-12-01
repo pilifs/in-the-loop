@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-074000-java-pr-fast-follow-vavr-3358-176e532a",
+  "title": "Review https://github.com/vavr-io/vavr/pull/3358 on the pinned landed change",
+  "description": "Deduplicating a priority queue by a supplied equivalence comparator should preserve the receiver’s ordering among the retained representatives.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-vavr-3358-01afdd359822",
+  "batch": {
+    "id": "java-pr-fast-follow-proofs",
+    "row": "vavr-3358",
+    "work": "176e532ad3f81bb89855da38d85b524104fdd55b6871b2c972f6879c63e12ce7"
+  },
+  "submitted": {
+    "at": "2026-12-01T07:40:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-043000-java-pr-fast-follow-vavr-3358-landed-tes-9dc4abd9"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/vavr-io/vavr/3358/5c05d6b53a805d3c52c2832c78475b22b00b8cba-b4a639f209547a80834125a67274649392fcdb32 34c41d627ac6e18c49e5c1c4dec34e0662ecffdd062b927f0629c11d0d3f7e6f"
+    }
+  ],
+  "outputs": [
+    "verification/projects/vavr-io/vavr/3358/5c05d6b53a805d3c52c2832c78475b22b00b8cba-b4a639f209547a80834125a67274649392fcdb32/runs"
+  ]
+}

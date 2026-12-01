@@ -1,0 +1,111 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/google/gson/pull/3112",
+  "revisions": {
+    "parent": "115bcc7e1136f50eb89c9f7ae579e340fd27d117",
+    "fix": "698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f"
+  },
+  "entry": "com.google.gson.Gson",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Serialize the list in the order [String(s), StringBuilder(t)].",
+      "prediction": "The PR reports two empty JSON objects before. Expect two JSON strings [\"s\",\"t\"] after.",
+      "basis": "Both runtime types have built-in text adapters. A wildcard upper bound does not change the two values or list order.",
+      "refutation": "An object, missing element or incorrect string in either merged slot.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[{},{}]"
+        },
+        "fix": {
+          "return": "[\"s\",\"t\"]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the two list elements.",
+      "prediction": "Before, expect two empty objects again. After, expect [\"t\",\"s\"].",
+      "basis": "A JSON array preserves encounter order and both elements remain text.",
+      "refutation": "The merge changes the strings’ order or loses the second runtime type.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[{},{}]"
+        },
+        "fix": {
+          "return": "[\"t\",\"s\"]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Keep the original values and give toJson the explicit type List<CharSequence>.",
+      "prediction": "Both return [\"s\",\"t\"].",
+      "basis": "A plain declared bound already permits dispatch to the same runtime adapters.",
+      "refutation": "Any empty object or text mismatch.",
+      "control": "Independent expected readback: A plain declared bound already permits dispatch to the same runtime adapters.",
+      "expected": {
+        "parent": {
+          "return": "[\"s\",\"t\"]"
+        },
+        "fix": {
+          "return": "[\"s\",\"t\"]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Pass a map with a single key `k` and a subclass instance with numeric fields base=1, extra=2; declare its type as Map<String, ? extends Base>. Parse the value at k and read the named extra member.",
+      "prediction": "Parent should omit extra and retain base=1. Merge should expose both named integers.",
+      "basis": "Map values carry their own declared type. The runtime object has both fields under ordinary reflection and no field-exclusion policy.",
+      "refutation": "The list case passes but the mapped subclass field is absent or wrong.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "1,null"
+        },
+        "fix": {
+          "return": "1,2"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "args": [
+        "5"
+      ],
+      "history": "Register an exact TypeAdapter<Base> writing the string `custom`; serialize the same Sub value through List<Base> and List<? extends Base>.",
+      "prediction": "Predict both pins honor the adapter on the concrete declaration. On both the wildcard declaration still produces an object instead of the registered string.",
+      "basis": "The PR explicitly leaves exact-bound adapter lookup unresolved. The concrete declaration with the same value separates lookup from adapter execution.",
+      "refutation": "The wildcard list emits [\"custom\"] on the merge, or the concrete control fails to use the adapter.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "\"custom\",true"
+        },
+        "fix": {
+          "return": "\"custom\",true"
+        }
+      }
+    }
+  ]
+}

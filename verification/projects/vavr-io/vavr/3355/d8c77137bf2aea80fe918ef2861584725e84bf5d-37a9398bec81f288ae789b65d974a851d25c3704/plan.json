@@ -16,7 +16,15 @@
       "domain": "Take A minus B, then remove each value encountered in the difference.",
       "basis": "A and B are disjoint. Removing each member once must exhaust the result without damaging the original.",
       "falsifier": "Different traversal, an exception on the merge, or any remaining element.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[6, 10, 11, 20, 23, 28, 31, 42, 56]|IllegalStateException"
+        },
+        "fix": {
+          "return": "[6, 10, 11, 20, 23, 28, 31, 42, 56]|true|[6, 10, 11, 20, 23, 28, 31, 42, 56]"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Reverse only the difference operands to B minus A, preserving insertion histories, comparator and removal procedure.",
       "basis": "The same disjoint-set identity now retains precisely B, whose comparator orders 19 before 32.",
       "falsifier": "Losing a member, returning them out of order, or failing while removing them.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[19, 32]|true|[19, 32]"
+        },
+        "fix": {
+          "return": "[19, 32]|true|[19, 32]"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "Run the same removal history on A directly.",
       "basis": "The immutable set’s ordinary insertion/removal operations do not construct a difference.",
       "falsifier": "Any change to A or a failure deleting its values.",
-      "control": "Independent expected readback: The immutable set’s ordinary insertion/removal operations do not construct a difference."
+      "control": "Independent expected readback: The immutable set’s ordinary insertion/removal operations do not construct a difference.",
+      "expected": {
+        "parent": {
+          "return": "[6, 10, 11, 20, 23, 28, 31, 42, 56]|true|[6, 10, 11, 20, 23, 28, 31, 42, 56]"
+        },
+        "fix": {
+          "return": "[6, 10, 11, 20, 23, 28, 31, 42, 56]|true|[6, 10, 11, 20, 23, 28, 31, 42, 56]"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "From a fresh A.diff(B) call `union(TreeSet.of(c,0))`, then enumerate both the union and its receiver. Independently call intersect(TreeSet.of(c,0)) on another freshly constructed difference.",
       "basis": "Zero is absent, so the intersection is empty. The union adds exactly one first member under this comparator; persistent union leaves its operand unchanged.",
       "falsifier": "The merge throws, mutates its receiver or gives a different sequence.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "ClassCastException|[6, 10, 11, 20, 23, 28, 31, 42, 56]|ClassCastException"
+        },
+        "fix": {
+          "return": "[0, 6, 10, 11, 20, 23, 28, 31, 42, 56]|[6, 10, 11, 20, 23, 28, 31, 42, 56]|[]"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/vavr-io/vavr/3355/d8c77137bf2aea80fe918ef2861584725e84bf5d-37a9398bec81f288ae789b65d974a851d25c3704/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "io.vavr.collection.TreeSet",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "vavr-3355"
   }
 }

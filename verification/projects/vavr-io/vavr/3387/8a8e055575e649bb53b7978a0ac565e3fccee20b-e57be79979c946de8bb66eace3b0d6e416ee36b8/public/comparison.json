@@ -1,0 +1,111 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/vavr-io/vavr/pull/3387",
+  "revisions": {
+    "parent": "8a8e055575e649bb53b7978a0ac565e3fccee20b",
+    "fix": "e57be79979c946de8bb66eace3b0d6e416ee36b8"
+  },
+  "entry": "io.vavr.collection.Iterator",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Place the probed inner iterator first and the plain list second.",
+      "prediction": "Parent emits [1,2] and stops. Landed emits [1,2,3,4] and stops.",
+      "basis": "hasNext does not consume an element. Flattening a one-chunk inner iterator must preserve the outer continuation.",
+      "refutation": "An early false, repeated value or reordered tail on the merge.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[1, 2],false"
+        },
+        "fix": {
+          "return": "[1, 2, 3, 4],false"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the two outer arguments, retaining the same initial probe.",
+      "prediction": "Both emit [3,4,1,2] and stop.",
+      "basis": "The inner iterator now has no outer successor to lose.",
+      "refutation": "The prefix or any inner value disappears or moves.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[3, 4, 1, 2],false"
+        },
+        "fix": {
+          "return": "[3, 4, 1, 2],false"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Use the original outer order and leave the inner iterator unprobed.",
+      "prediction": "Both emit [1,2,3,4].",
+      "basis": "All four values are still queued when flattening begins.",
+      "refutation": "An unprobed concatenation loses a chunk.",
+      "control": "Independent expected readback: All four values are still queued when flattening begins.",
+      "expected": {
+        "parent": {
+          "return": "[1, 2, 3, 4],false"
+        },
+        "fix": {
+          "return": "[1, 2, 3, 4],false"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Consume 1 via next() on the fresh inner iterator, then nest it first.",
+      "prediction": "Parent emits [2]. Landed emits [2,3,4].",
+      "basis": "One item was consumed. That changes only the remaining inner prefix, leaving both outer items due.",
+      "refutation": "The merge replays 1 or omits any of the three outstanding values.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[2],false"
+        },
+        "fix": {
+          "return": "[2, 3, 4],false"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "args": [
+        "5"
+      ],
+      "history": "Fully drain the single-chunk iterator and explicitly see hasNext() return false. Call its instance concat(List.of(3).iterator()) and drain the returned iterator.",
+      "prediction": "Predict both yield [] despite the appended 3.",
+      "basis": "The override appends a cell but leaves the cached negative hasNext result in place. Concatenating an empty remainder with a singleton should produce [3].",
+      "refutation": "The returned iterator exposes 3 after the cached exhaustion.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[],false"
+        },
+        "fix": {
+          "return": "[],false"
+        }
+      }
+    }
+  ]
+}

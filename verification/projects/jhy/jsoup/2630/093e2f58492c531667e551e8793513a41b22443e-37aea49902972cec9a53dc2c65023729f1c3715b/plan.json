@@ -16,7 +16,15 @@
       "domain": "Parse the two SVG child elements in the stated order.",
       "basis": "The HTML parser’s SVG tag-name and attribute adjustment tables specify these spellings. DOM child order follows source order.",
       "falsifier": "Names are merely found by a case-insensitive selector, remain lowercase or occupy the wrong positions.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "lineargradient,radialgradient,viewbox"
+        },
+        "fix": {
+          "return": "linearGradient,radialGradient,viewBox"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Reverse only the two complete sibling elements, leaving the attribute on lineargradient.",
       "basis": "Sibling reordering must not change which element owns the attribute or which foreign table applies.",
       "falsifier": "The slot changes but the key remains on the first node, or casing changes with position.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "radialgradient,lineargradient,viewbox"
+        },
+        "fix": {
+          "return": "radialGradient,linearGradient,viewBox"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "Use an HTML div instead of the SVG containing element, keeping the child source spelling and attributes.",
       "basis": "The adjustment rules are namespace-specific.",
       "falsifier": "Foreign-name casing leaks into HTML.",
-      "control": "Independent expected readback: The adjustment rules are namespace-specific."
+      "control": "Independent expected readback: The adjustment rules are namespace-specific.",
+      "expected": {
+        "parent": {
+          "return": "lineargradient,radialgradient,viewbox"
+        },
+        "fix": {
+          "return": "lineargradient,radialgradient,viewbox"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "Parse a MathML math element with an mi child bearing the lower-case definitionurl attribute. Read the stored key, serialize, then reparse with the HTML parser.",
       "basis": "The MathML attribute adjustment table has this explicit spelling and serialized output must preserve the DOM meaning across a second parse.",
       "falsifier": "The key is lowercase on the merge or the serialized form reparses differently.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "definitionurl=u,definitionurl=u"
+        },
+        "fix": {
+          "return": "definitionURL=u,definitionURL=u"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/jhy/jsoup/2630/093e2f58492c531667e551e8793513a41b22443e-37aea49902972cec9a53dc2c65023729f1c3715b/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "org.jsoup.Jsoup",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "jsoup-2630"
   }
 }

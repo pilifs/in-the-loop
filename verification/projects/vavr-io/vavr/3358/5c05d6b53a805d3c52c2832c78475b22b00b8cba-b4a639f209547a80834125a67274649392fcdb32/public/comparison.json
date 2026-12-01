@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/vavr-io/vavr/pull/3358",
+  "revisions": {
+    "parent": "5c05d6b53a805d3c52c2832c78475b22b00b8cba",
+    "fix": "b4a639f209547a80834125a67274649392fcdb32"
+  },
+  "entry": "io.vavr.collection.PriorityQueue",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Deduplicate the natural-order queue by parity.",
+      "prediction": "Parent yields `[2,1]`. Merge yields `[1,2]`.",
+      "basis": "Natural iteration first encounters odd `1` and even `2`. Sorting representatives by parity puts even first, while the original queue gives priority to the smaller integer.",
+      "refutation": "Either the representatives or their dequeue order disagree.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[2, 1]"
+        },
+        "fix": {
+          "return": "[1, 2]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the original queue’s priority comparator. Insert the same four values in the same order and use the same parity comparator.",
+      "prediction": "Both yield `[4,3]`.",
+      "basis": "Descending iteration chooses `4` and `3` as the first representatives. Both even-before-odd and descending priority order these representatives as 4,3.",
+      "refutation": "Either returns a smaller duplicate or a different order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[4, 3]"
+        },
+        "fix": {
+          "return": "[4, 3]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Use natural order for both queue priority and the deduplication comparator.",
+      "prediction": "Both `toList()` results are `[1,2,3,4]`.",
+      "basis": "All four values belong to different equivalence classes in natural order.",
+      "refutation": "Either loses an element or changes the priority sequence.",
+      "control": "Independent expected readback: All four values belong to different equivalence classes in natural order.",
+      "expected": {
+        "parent": {
+          "return": "[1, 2, 3, 4]"
+        },
+        "fix": {
+          "return": "[1, 2, 3, 4]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Use a natural queue holding just `1`, apply `distinctBy(Comparator.reverseOrder())`, then `enqueue(2)` on the resulting queue.",
+      "prediction": "Before, the new queue drains `[2,1]`. After, it drains `[1,2]`. The original singleton still drains `[1]`.",
+      "basis": "The singleton has no ordering ambiguity until a later insertion. The queue is persistent and its original priority governs future elements.",
+      "refutation": "Either later order disagrees or enqueue mutates the original.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[2, 1]|[1]"
+        },
+        "fix": {
+          "return": "[1, 2]|[1]"
+        }
+      }
+    }
+  ]
+}

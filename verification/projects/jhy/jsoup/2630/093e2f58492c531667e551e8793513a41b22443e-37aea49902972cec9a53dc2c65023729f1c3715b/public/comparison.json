@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/jhy/jsoup/pull/2630",
+  "revisions": {
+    "parent": "093e2f58492c531667e551e8793513a41b22443e",
+    "fix": "37aea49902972cec9a53dc2c65023729f1c3715b"
+  },
+  "entry": "org.jsoup.Jsoup",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Parse the two SVG child elements in the stated order.",
+      "prediction": "Before, expect [lineargradient,radialgradient] and key viewbox. After, expect [linearGradient,radialGradient] and key viewBox on the first child.",
+      "basis": "The HTML parser’s SVG tag-name and attribute adjustment tables specify these spellings. DOM child order follows source order.",
+      "refutation": "Names are merely found by a case-insensitive selector, remain lowercase or occupy the wrong positions.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "lineargradient,radialgradient,viewbox"
+        },
+        "fix": {
+          "return": "linearGradient,radialGradient,viewBox"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the two complete sibling elements, leaving the attribute on lineargradient.",
+      "prediction": "Before, [radialgradient,lineargradient], key viewbox on the second child. After, [radialGradient,linearGradient], key viewBox on the second.",
+      "basis": "Sibling reordering must not change which element owns the attribute or which foreign table applies.",
+      "refutation": "The slot changes but the key remains on the first node, or casing changes with position.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "radialgradient,lineargradient,viewbox"
+        },
+        "fix": {
+          "return": "radialGradient,linearGradient,viewBox"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Use an HTML div instead of the SVG containing element, keeping the child source spelling and attributes.",
+      "prediction": "Both preserve lower-case HTML names and key viewbox.",
+      "basis": "The adjustment rules are namespace-specific.",
+      "refutation": "Foreign-name casing leaks into HTML.",
+      "control": "Independent expected readback: The adjustment rules are namespace-specific.",
+      "expected": {
+        "parent": {
+          "return": "lineargradient,radialgradient,viewbox"
+        },
+        "fix": {
+          "return": "lineargradient,radialgradient,viewbox"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Parse a MathML math element with an mi child bearing the lower-case definitionurl attribute. Read the stored key, serialize, then reparse with the HTML parser.",
+      "prediction": "Before, expect definitionurl on both reads. After, expect definitionURL on both, with identical value.",
+      "basis": "The MathML attribute adjustment table has this explicit spelling and serialized output must preserve the DOM meaning across a second parse.",
+      "refutation": "The key is lowercase on the merge or the serialized form reparses differently.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "definitionurl=u,definitionurl=u"
+        },
+        "fix": {
+          "return": "definitionURL=u,definitionURL=u"
+        }
+      }
+    }
+  ]
+}

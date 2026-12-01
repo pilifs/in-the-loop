@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-074000-java-pr-fast-follow-jsoup-2610-a448763b",
+  "title": "Review https://github.com/jhy/jsoup/pull/2610 on the pinned landed change",
+  "description": "A relative :has() selector should find a descendant of a following sibling and preserve document order in the selection.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-jsoup-2610-7d8f7f228464",
+  "batch": {
+    "id": "java-pr-fast-follow-proofs",
+    "row": "jsoup-2610",
+    "work": "a448763bfd908f2b1fc0c38192101393934f58e0ce5ce1473f02f9cf2f48ce9e"
+  },
+  "submitted": {
+    "at": "2026-12-01T07:40:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-043000-java-pr-fast-follow-jsoup-2610-landed-te-69dfbb98"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/jhy/jsoup/2610/922ee0113abc7c450819b07c3330b865d7961b84-da752cdcf8df5e960c8d51335263424147efdddd 805b829600777555177ceca9e0cea2671b974501a7c175d837da07c6072c4f1c"
+    }
+  ],
+  "outputs": [
+    "verification/projects/jhy/jsoup/2610/922ee0113abc7c450819b07c3330b865d7961b84-da752cdcf8df5e960c8d51335263424147efdddd/runs"
+  ]
+}

@@ -16,7 +16,15 @@
       "domain": "Use the fixture in the stated sibling order.",
       "basis": "`+ div` chooses the next element sibling of `a`. Its descendant `span` satisfies the rest of the relative selector.",
       "falsifier": "The parent selects `a`, or the merge misses or duplicates it.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[]"
+        },
+        "fix": {
+          "return": "[a]"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Reverse only the two top-level elements.",
       "basis": "The only `div` is now a preceding sibling.",
       "falsifier": "Either revision selects `a`.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[]"
+        },
+        "fix": {
+          "return": "[]"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "On the original DOM remove only the descendant term from the query and select `article:has(+ div)`.",
       "basis": "The adjacent sibling itself satisfies the existing simple relative selector.",
       "falsifier": "The simple selector misses `a` on either revision.",
-      "control": "Independent expected readback: The adjacent sibling itself satisfies the existing simple relative selector."
+      "control": "Independent expected readback: The adjacent sibling itself satisfies the existing simple relative selector.",
+      "expected": {
+        "parent": {
+          "return": "[a]"
+        },
+        "fix": {
+          "return": "[a]"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "Append another identical pair with anchor ID `b`. Select using `article:has(> missing, + div span)`, then reuse the query with its two alternatives exchanged.",
       "basis": "A disjunction gains no witness from `> missing`. The matching article precedes its own neighbor in each pair. Reversing selector alternatives cannot reorder results.",
       "falsifier": "Either merged result loses a branch match, orders IDs differently, or emits a duplicate.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[]|[]"
+        },
+        "fix": {
+          "return": "[a, b]|[a, b]"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/jhy/jsoup/2610/922ee0113abc7c450819b07c3330b865d7961b84-da752cdcf8df5e960c8d51335263424147efdddd/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "org.jsoup.Jsoup",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "jsoup-2610"
   }
 }

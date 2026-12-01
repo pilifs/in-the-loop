@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-074000-java-pr-fast-follow-jsoup-2630-0638e64c",
+  "title": "Review https://github.com/jhy/jsoup/pull/2630 on the pinned landed change",
+  "description": "HTML parsing should apply the foreign-name casing rules inside SVG and MathML while preserving the surrounding HTML behavior.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-jsoup-2630-765ae13cb13d",
+  "batch": {
+    "id": "java-pr-fast-follow-proofs",
+    "row": "jsoup-2630",
+    "work": "0638e64ce8400c69d3094047c1367c8c08b8fd3e12f5c764140a33aa040d56f5"
+  },
+  "submitted": {
+    "at": "2026-12-01T07:40:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-043000-java-pr-fast-follow-jsoup-2630-landed-te-3eadb0c0"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/jhy/jsoup/2630/093e2f58492c531667e551e8793513a41b22443e-37aea49902972cec9a53dc2c65023729f1c3715b bbad4b611ca74f043c276aaf54db913447094e8940f4b79628a6106942e02caa"
+    }
+  ],
+  "outputs": [
+    "verification/projects/jhy/jsoup/2630/093e2f58492c531667e551e8793513a41b22443e-37aea49902972cec9a53dc2c65023729f1c3715b/runs"
+  ]
+}

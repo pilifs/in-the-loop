@@ -16,7 +16,15 @@
       "domain": "Call before(source) on the two paragraphs.",
       "basis": "A DOM node has one parent. One reference cannot remain under aside and occupy both sibling positions.",
       "falsifier": "The merge moves the original, duplicates at only one position, changes order or shares a clone.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "absent"
+        },
+        "fix": {
+          "return": "xaxb,x,true"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Reverse only the relative insertion direction, using after(source) on the same selection in a fresh document.",
       "basis": "The insertion direction fixes which side of each target receives its new sibling.",
       "falsifier": "A clone appears before either target or parentage differs from the first observation.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "absent"
+        },
+        "fix": {
+          "return": "axbx,x,true"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "Use the established before(String) overload with \"<i>x</i>\" on both paragraphs.",
       "basis": "Markup insertion is a rendered-content control for this literal element.",
       "falsifier": "Either revision produces a different sibling sequence.",
-      "control": "Independent expected readback: Markup insertion is a rendered-content control for this literal element."
+      "control": "Independent expected readback: Markup insertion is a rendered-content control for this literal element.",
+      "expected": {
+        "parent": {
+          "return": "xaxb,x,true"
+        },
+        "fix": {
+          "return": "xaxb,x,true"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "Change the first clone’s text to y. Verify the second clone and original by identity and child text.",
       "basis": "Independent deep copies preserve child ownership as well as top-level element identity.",
       "falsifier": "Mutating one clone changes another text or detaches another node.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "absent"
+        },
+        "fix": {
+          "return": "yaxb,x,true"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/jhy/jsoup/2567/3c6e73f0fdede3679a05e41b4cb55a35b3c3ae94-25abf40684f598f93b1fdbb7ca80a99bf8107c94/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "org.jsoup.Jsoup",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "jsoup-2567"
   }
 }
