@@ -66,6 +66,10 @@ Deliver the quickstart, the end-to-end evidence, and a short account of which ex
 
 `brief_queue.py prove` adds its entries to the queue of the checkout it runs in. When the domain run exercised it from its own workspace (`foundation-domain-streams`, 2026-11-30), the three submissions (`pr-commons-cli-443-4dde07de0306`, `pr-commons-io-879-0f0080995bae`, `pr-junit-framework-5839-1c0bc5216158`) went into that workspace's gitignored `llm-dlc/loop-summaries/queue.json`, which the watcher never reads. Their `add` lines also reached the committed log, `llm-dlc/loops/queue.jsonl`, at the landing, but nothing rebuilds the queue from the log. By the user's decision they stay there unused: they were test submissions, and the run had already produced fresh evidence for all three PRs. A maintainer submits from the default checkout. The advisor records the cause as a finding.
 
+## After the run: a refutation that was the claim's error
+
+The run's Commons CLI #443 "refutation" (the option rows misaligned at padding 6, 7 and 8) was not an upstream bug. Our claim asserted the column `7 + p`, while the submitted code places the rows at `max(7, p + 2) + p`, aligned with the header at every padding. The real bug behind the PR, a NegativeArraySizeException at padding 1 and 2 on 1.11.0, is genuine and already reported, and the PR keeps the released behaviour at padding 6 to 8, as its author intended. [VF-093](https://github.com/pilifs/in-the-loop/blob/develop/verification/findings.md) dismisses the upstream candidate (it stays out of VF-065) and asks for three things: restate the claim as "row column equals header column", with the exact column as a separate assertion; retest at both revisions; and change the Proof Workflow so that a refutation is checked against the code's own rule before it is reported as a finding.
+
 ## Setup record
 
 Written by `jobs/setup.py record` from `verification/setups/pr-proof-workflow/request.json`, its input lock and its receipts: write it again rather than edit it.

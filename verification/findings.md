@@ -18,6 +18,19 @@ Each entry has an id (`VF-NNN`, never reused), and these fields:
 
 ## Open
 
+### VF-094: `brief_queue.py prove` queues a PR in the copy of the queue of whatever checkout runs it, which the watcher may never read
+
+- **Status**: open, for an upcoming workflow brief (the user, 2026-12-01).
+- **Raised**: 2026-12-01 by the advisor session, from what the watcher found after entry 35 (in-the-loop-project-pr-proof-workflow) ended.
+- **Found**:
+  - **What happens:** the queue file, `llm-dlc/loop-summaries/queue.json`, is gitignored, so every checkout and workspace keeps its own. `brief_queue.py prove` (and `add` given a URL) writes to the one beside its own copy of the script (`REPO`, unless `--root` is given). The watcher runs the queue of the default checkout.
+  - **The case:** entry 35's agent tested `prove` from its run workspace, `in-the-loop-foundation-domain-streams`, on 2026-11-30 at about 00:13. Three Proof Workflow entries were written there: `pr-commons-cli-443-4dde07de0306`, `pr-commons-io-879-0f0080995bae` and `pr-junit-framework-5839-1c0bc5216158`, each set to generate on Astra. `brief_queue.py status` in the default checkout listed none of them, and nothing would ever have run them. They were test submissions, and the run had produced fresh evidence for the three PRs anyway, so the user decided they are not to run.
+  - **The committed log disagrees with the live queue:** the three `add` lines did reach `llm-dlc/loops/queue.jsonl`, through entry 35's landing. The watcher resolved a conflict there as an append-only merge. `brief_queue.py` never rebuilds `queue.json` from the log, so the entries cannot run. But the log now records adds that the live queue never had, and a reader of the log alone would count three Proof Workflow entries that do not exist.
+  - **Why it matters:** the Proof Workflow's promise is that a maintainer submits a URL and it runs. Run from anywhere but the default checkout, a submission is accepted and then silently goes nowhere.
+- **Needs**: one queue for the machine, whichever checkout `prove` or `add` runs from. For example, the queue file lives in the machine's state folder, as the fetch queue does, or a workspace's `brief_queue.py` writes to the default checkout's queue. Failing that, `prove` should refuse, or warn, when its queue is not the one the watcher reads. `status` could also say which file it read, and the log should record which queue an add went to.
+- **Tracked in**: this entry; the Proof Workflow brief (the watcher's note "After the run: submissions made from a workspace").
+- **Closes when**: a `prove` run from a workspace other than the default checkout puts its entry where the watcher's `status` lists it and `next` reaches it, or is refused with that reason.
+
 ### VF-093: Commons CLI #443's refuted column prediction was our claim's error, not an upstream bug; the claim needs restating and a retest
 
 - **Status**: open. The upstream candidate is dismissed and stays out of VF-065 (the user, 2026-12-01). What remains is the local claim: restate it, then retest.
