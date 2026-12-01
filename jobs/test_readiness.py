@@ -855,6 +855,15 @@ class TheJudgmentRule(unittest.TestCase):
         readiness.authorise(signed, [], note=True)
         self.assertEqual(readiness.NOTICED["unlisted"]["https://bucket.s3.example.invalid/m/"]["first"], "https://bucket.s3.example.invalid/m/x.jar?…")
 
+    def test_a_receipt_written_before_the_fix_is_shown_without_its_query(self):
+        # VF-088: an old receipt's reason holds a redirect's signed URL; what the scheduler and status print does not.
+        old = {"state": "failed", "stage": "fetch", "outcome": "unauthorized-source",
+               "why": "https://repo.example.org/m/x.jar sends on to https://b.s3.example.invalid/x.jar?" + "X-Amz-" + "Signature=" + "madeup" + "0123456789, refused"}
+        with tempfile.TemporaryDirectory() as d, unittest.mock.patch.object(readiness.Store, "receipt", return_value=old):
+            said = readiness.Store(Path(d)).check("k" * 64)["why"]
+        self.assertNotIn("madeup0123", said)
+        self.assertIn("x.jar?…, refused", said)
+
     def test_what_was_fetched_from_outside_the_list_is_proposed_until_a_person_allows_it(self):
         import pipeline
         with tempfile.TemporaryDirectory() as d:
