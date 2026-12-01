@@ -1,0 +1,360 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-102337-resolve-658d081a31e9-jackson-databind-64",
+  "title": "Resolve readiness 658d081a31e9: jackson-databind-6462 (FasterXML/jackson-databind#6462): build the jars and run the landed test classes, at the fix and at the parent",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 5m29s, peak 1.9 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "this resolution fetched from https://central.sonatype.com/repository/ (24 request(s), first https://central.sonatype.com/repository/maven-snapshots/com/fasterxml/jackson/jackson-base/2.24.0-SNAPSHOT/maven-metadata.xml): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-102337-resolve-658d081a31e9-jackson-databind-64.json",
+    "sha256": "b0f609a79cfb88cfc28a85d8d96219de61388be4b5357a05a9254db518efff04",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-102337-resolve-658d081a31e9-jackson-databind-64",
+      "title": "Resolve readiness 658d081a31e9: jackson-databind-6462 (FasterXML/jackson-databind#6462): build the jars and run the landed test classes, at the fix and at the parent",
+      "description": "Makes the operation in verification/readiness/658d081a31e9eeab341a5b4743c29e6eddbd9fea175de619949b080e5c5a5d9c.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261201-100000-java-pr-project-dept-jackson-databind-646-d99f7473.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "658d081a31e9eeab341a5b4743c29e6eddbd9fea175de619949b080e5c5a5d9c"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261201-100000-java-pr-project-dept-jackson-databind-646-d99f7473"
+        ],
+        "paths": [
+          "verification/readiness/658d081a31e9eeab341a5b4743c29e6eddbd9fea175de619949b080e5c5a5d9c.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "jackson-databind-6462",
+      "submitted": {
+        "at": "2026-12-01T10:23:37+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the java-pr-project-depth-brief-setup run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "5ebcb8202ba6f2977629258efca13795b99183f9"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/658d081a31e9eeab341a5b4743c29e6eddbd9fea175de619949b080e5c5a5d9c.json --receipt verification/readiness/receipts/658d081a31e9eeab341a5b4743c29e6eddbd9fea175de619949b080e5c5a5d9c.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/658d081a31e9eeab341a5b4743c29e6eddbd9fea175de619949b080e5c5a5d9c.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "5ebcb8202ba6f2977629258efca13795b99183f9",
+  "startedAt": "2026-12-01T10:40:45+00:00",
+  "finishedAt": "2026-12-01T10:46:31+00:00",
+  "wallSeconds": 346.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3962229,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 2039877632,
+    "wallSeconds": 329.8,
+    "cpuSeconds": 430.5,
+    "memoryOfEstimate": 0.47,
+    "durationOfEstimate": 0.18
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/658d081a31e9eeab341a5b4743c29e6eddbd9fea175de619949b080e5c5a5d9c.json --receipt verification/readiness/receipts/658d081a31e9eeab341a5b4743c29e6eddbd9fea175de619949b080e5c5a5d9c.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 329.774,
+      "cpuSeconds": 430.547,
+      "cpuThrottledSeconds": 118.914,
+      "peakMemoryBytes": 2039877632,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 85,
+        "sha256": "a064604659481391ac4a1cd92d7ec309a02608209eedee93ac98e7b598cb3a8d",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness 658d081a31e9: ready after a fetch run and 1 round(s), 1036 file(s) fetched"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/658d081a31e9eeab341a5b4743c29e6eddbd9fea175de619949b080e5c5a5d9c.json",
+      "change": "added",
+      "bytes": 1279880,
+      "sha256": "efd8b06825d77de735cd0a64120576b24f1f18692500706cb28a77887a8d6155",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T10:50:51+00:00",
+    "applied": [
+      "verification/readiness/receipts/658d081a31e9eeab341a5b4743c29e6eddbd9fea175de619949b080e5c5a5d9c.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "340b5d47dbc4bf6703399d36785e6b2aca6e9747f645877e990b42ff0d992b84"
+  },
+  "attempt": {
+    "id": "20261201-102337-resolve-658d081a31e9-jackson-databind-64.001.7a6286",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-102337-resolve-658d081a31e9-jackson-databind-64/001-7a6286",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 16.6,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/658d081a31e9eeab341a5b4743c29e6eddbd9fea175de619949b080e5c5a5d9c.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-102337-resolve-658d081a31e9-jackson-databind-64.001.7a6286"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1028.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 346.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 16.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 329.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 430.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 329.8
+    }
+  },
+  "conclusion": {
+    "verdict": "ready",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [
+      "this resolution fetched from https://central.sonatype.com/repository/ (24 request(s), first https://central.sonatype.com/repository/maven-snapshots/com/fasterxml/jackson/jackson-base/2.24.0-SNAPSHOT/maven-metadata.xml): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+    ],
+    "readiness": [
+      {
+        "key": "658d081a31e9eeab341a5b4743c29e6eddbd9fea175de619949b080e5c5a5d9c",
+        "verdict": "ready",
+        "stage": null,
+        "outcome": "ready",
+        "why": null,
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 1036,
+          "bytes": 119513145,
+          "seconds": 33.976,
+          "reused": 1001,
+          "reusedBytes": 116694295,
+          "outside": {
+            "files": 35,
+            "bytes": 2818850
+          },
+          "doorAsked": {
+            "questions": 1841,
+            "outside": 805
+          },
+          "unlistedMode": "warn",
+          "unlisted": [
+            {
+              "folder": "https://central.sonatype.com/repository/",
+              "first": "https://central.sonatype.com/repository/maven-snapshots/com/fasterxml/jackson/jackson-base/2.24.0-SNAPSHOT/maven-metadata.xml",
+              "requests": 24
+            }
+          ],
+          "redirects": [
+            {
+              "from": "https://plugins.gradle.org/m2/com/fasterxml/jackson/jackson-base/2.24.0-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/com/fasterxml/jackson/jackson-base/2.24.0-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/fasterxml/jackson/jackson-base/2.24.0-SNAPSHOT/jackson-base-2.24.0-20261107.235032-1.pom",
+              "to": "https://repo.maven.apache.org/maven2/com/fasterxml/jackson/jackson-base/2.24.0-SNAPSHOT/jackson-base-2.24.0-20261107.235032-1.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/fasterxml/jackson/jackson-bom/2.24.0-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/com/fasterxml/jackson/jackson-bom/2.24.0-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/fasterxml/jackson/jackson-bom/2.24.0-SNAPSHOT/jackson-bom-2.24.0-20261107.235032-1.pom",
+              "to": "https://repo.maven.apache.org/maven2/com/fasterxml/jackson/jackson-bom/2.24.0-SNAPSHOT/jackson-bom-2.24.0-20261107.235032-1.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/fasterxml/jackson/jackson-parent/2.24-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/com/fasterxml/jackson/jackson-parent/2.24-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/fasterxml/jackson/jackson-parent/2.24-SNAPSHOT/jackson-parent-2.24-20261107.233449-2.pom",
+              "to": "https://repo.maven.apache.org/maven2/com/fasterxml/jackson/jackson-parent/2.24-SNAPSHOT/jackson-parent-2.24-20261107.233449-2.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/fasterxml/jackson/core/jackson-annotations/2.24-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-annotations/2.24-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/fasterxml/jackson/core/jackson-core/2.24.0-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-core/2.24.0-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/fasterxml/jackson/core/jackson-annotations/2.24-SNAPSHOT/jackson-annotations-2.24-20261124.040648-4.pom",
+              "to": "https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-annotations/2.24-SNAPSHOT/jackson-annotations-2.24-20261124.040648-4.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/fasterxml/jackson/core/jackson-core/2.24.0-SNAPSHOT/jackson-core-2.24.0-20261130.012943-6.pom",
+              "to": "https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-core/2.24.0-SNAPSHOT/jackson-core-2.24.0-20261130.012943-6.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/fasterxml/jackson/core/jackson-annotations/2.24-SNAPSHOT/jackson-annotations-2.24-20261124.040648-4.jar",
+              "to": "https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-annotations/2.24-SNAPSHOT/jackson-annotations-2.24-20261124.040648-4.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/fasterxml/jackson/core/jackson-core/2.24.0-SNAPSHOT/jackson-core-2.24.0-20261130.012943-6.jar",
+              "to": "https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-core/2.24.0-SNAPSHOT/jackson-core-2.24.0-20261130.012943-6.jar",
+              "code": 303
+            }
+          ]
+        },
+        "reused": false,
+        "bundleDigest": "ecd917758e416c8d4af4d0d9c9defda26dee1d918427609c92a39356e130702b",
+        "warnings": [
+          "this resolution fetched from https://central.sonatype.com/repository/ (24 request(s), first https://central.sonatype.com/repository/maven-snapshots/com/fasterxml/jackson/jackson-base/2.24.0-SNAPSHOT/maven-metadata.xml): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+        ]
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T104631Z-7376850872baf131",
+      "outputs": "20261201T104631Z-795647f2afe4446f",
+      "diff": "20261201T104631Z-831996787713184f"
+    }
+  }
+}
