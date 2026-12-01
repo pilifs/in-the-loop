@@ -54,7 +54,8 @@ def decisions(root, frozen):
 
 
 def authorize(root, doc, listed):
-    if os.environ.get("CODEX_THREAD_ID") or os.environ.get("CLAUDE_CODE_SESSION_ID") or os.environ.get("VERIFY_JOB_ID"):
+    if (not sys.stdin.isatty() or not sys.stdout.isatty() or
+            any(os.environ.get(k) for k in ("CODEX_THREAD_ID", "CLAUDE_CODE_SESSION_ID", "VERIFY_JOB_ID"))):
         raise ValueError("adding a tier exception requires a person's estimate --list")
     for language in ("rust", "python"):
         for row in doc[language]:
@@ -112,19 +113,11 @@ def project(root, frozen, tests, aggregate):
             hit[1].append((record, source))
     result = {}
     for key, (history, new) in rows.items():
-        evidence = history.get("available", history)
-        sample = {"single": list(evidence.get("single", [])), "over_60": list(evidence.get("over_60", [])),
-                  "bound": evidence.get("bound")}
+        sample = {"single": list(history.get("single", [])), "over_60": list(history.get("over_60", [])),
+                  "bound": history.get("bound")}
         for record, source in new:
             apply(sample, record, source)
         result[key] = aggregate(sample)
-        if "legacy" in history:
-            # Older receipts retain only an aggregate. Never expand a median into fictitious samples.
-            if not new:
-                old = history["legacy"]
-                result[key] = {k: old[k] for k in ("seconds", "kind", "runs", "max_seconds", "sources") if k in old}
-            else:
-                result[key]["historicalAggregate"] = history["legacy"]
     return result
 
 

@@ -114,6 +114,23 @@ class Fixture(unittest.TestCase):
 @cost("tool")
 class Landing(Fixture):
     @cost("tool")
+    def test_a_conflicted_producer_cannot_move_the_line_or_deny_an_independent_landing(self):
+        bad = self.workspace("bad")
+        common = self.jj(bad,"log","--no-graph","-r","@-","-T","commit_id").strip()
+        self.write("verification/fixture-output.json","left",bad,"first input")
+        left = self.jj(bad,"log","--no-graph","-r","@-","-T","commit_id").strip()
+        self.jj(bad,"new",common)
+        self.write("verification/fixture-output.json","right",bad,"second input")
+        right = self.jj(bad,"log","--no-graph","-r","@-","-T","commit_id").strip()
+        self.jj(bad,"new",left,right)
+        self.jj(bad,"commit","-m","A producer with both conflicting inputs")
+        with self.assertRaisesRegex(run_common.Problem,"unresolved conflict.*fixture-output.json"):
+            landing.land(self.run,"bad",MESSAGE)
+        self.assertEqual(self.jj(self.root,"log","-r","@-","--no-graph","-T","commit_id").strip(),common)
+        self.work("good")
+        self.assertIn("moved forward",landing.land(self.run,"good",MESSAGE)["landed"])
+
+    @cost("tool")
     def test_its_commits_move_the_line_forward_when_the_line_has_not_moved(self):
         folder = self.work()
         (self.root / "theirs.txt").write_text("another session's, uncommitted\n")

@@ -58,6 +58,19 @@ class ProjectComparison(unittest.TestCase):
             with self.assertRaisesRegex(queue.Problem, "registered project plan"):
                 queue.step(root, data, child, settings, "checkpoint", True)
 
+    def test_numbered_projects_use_the_explicit_locked_jdk_in_an_empty_job_home(self):
+        import os, sys
+        sys.path.append(str(Path(__file__).resolve().parents[2] / "examples/tools"))
+        from targets import runtime_jdk
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            (home / "bin").mkdir()
+            (home / "bin/java").touch()
+            (home / "release").write_text('JAVA_VERSION="21.0.13"\n')
+            with patch.dict(os.environ, {"TARGETS_JDK_HOME": tmp}):
+                self.assertEqual(runtime_jdk.home("21"), tmp)
+                self.assertIsNone(runtime_jdk.home("17"))
+
     def test_reference_to_original_job_output_can_be_recovered_from_verified_patch_only(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

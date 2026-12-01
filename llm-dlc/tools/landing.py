@@ -33,17 +33,20 @@ import sys
 import uuid
 from pathlib import Path
 
-from run_common import Problem, Run, head_change, jj, workspaces
+from run_common import Problem, Run, head_change, jj, store, workspaces
 
 
-def conflicted(where: Path) -> list[str]:
+def conflicted(where: Path, revision=None) -> list[str]:
     """The files of the working copy that are in conflict."""
-    r = jj(where, "resolve", "--list", snapshot=True)
+    r = jj(where, "resolve", "--list", *(["-r", revision] if revision else []), snapshot=True)
     if r.returncode != 0:
         if "No conflicts" in r.stderr:
             return []
         raise Problem(f"jj resolve --list: {r.stderr.strip()}")
-    return [m[1] for m in re.finditer(r"^(.*?)\s{2,}\S.*$", r.stdout, re.M)]
+    paths = [m[1] for m in re.finditer(r"^(.*?)\s{2,}\S.*$", r.stdout, re.M)]
+    if r.stdout.strip() and not paths:
+        raise Problem(f"unrecognized jj conflict listing: {r.stdout.strip()}")
+    return paths
 
 
 def commit_id(where: Path, rev: str) -> str:
@@ -173,7 +176,42 @@ def onto_line(root: Path, workspace: str) -> str:
 def land(run: Run, workspace: str, message: tuple[str, str] | None = None, at_work: bool = False) -> dict:
     """Bring WORKSPACE's line to the default workspace's (see the header), and the session logs it names. AT_WORK:
     its session is still working there, and what it has not committed stays there."""
+    sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
+    from assembly_records import collector_lock
+    common_store = store(run.root)
+    shared = Path(common_store) if common_store else run.root / "verification/.state"
+    with writer(run.root), collector_lock(shared / "assembly-writer"):
+        return integrate(run, workspace, message, at_work)
+
+
+def integrate(run, workspace, message, at_work):
+    root = run.root
+    incoming = commit_id(root, f"{workspace}@-")
+    blocked = jj(root, "log", "--no-graph", "-r", f"(@-..{incoming}) & conflicts()", "-T",
+                 'change_id.short(12) ++ "\\n"', snapshot=False)
+    if blocked.returncode or blocked.stdout.strip():
+        details = {p for rev in blocked.stdout.split() for p in conflicted(root, rev)}
+        raise Problem(f"the incoming line has an unresolved conflict: {', '.join(sorted(details)) or blocked.stderr.strip()}")
+    if workspace.startswith("proof-line-"):
+        from assembly_records import phase_outputs, worker
+        folder = Path(run.read()["folder"])
+        scope = worker(folder)
+        if not scope:
+            raise Problem("the project workspace lacks its producer identity")
+        base = subprocess.run(["git", "merge-base", incoming, commit_id(root, "@-")], cwd=root,
+                              capture_output=True, text=True, check=True).stdout.strip()
+        changed = subprocess.run(["git", "diff", "--name-only", base, incoming], cwd=root, capture_output=True,
+                                 text=True, check=True).stdout.splitlines()
+        def original(path):
+            raw = subprocess.run(["git", "show", base + ":" + path], cwd=root, capture_output=True)
+            return None if raw.returncode else raw.stdout
+        try:
+            phase_outputs(folder, scope, original, changed)
+        except ValueError as exc:
+            raise Problem(str(exc)) from None
     out = _land(run, workspace, message, at_work)
+    if files := conflicted(root, "@-"):
+        raise Problem(f"the integration writer found a conflicted landed tree: {', '.join(files)}")
     adopt_logs(run.root)
     if workspace.startswith("proof-line-") and (run.root / "verification/test-costs/baseline.json.gz").exists():
         # This is inside the watcher's workspace writer. A retry after integration can rebuild the view alone.
@@ -269,7 +307,9 @@ def _land(run: Run, workspace: str, message: tuple[str, str] | None, at_work: bo
     with sync_lock(root):
         foreign = [f for f in jj(root, "diff", "-r", "@-", "--name-only").stdout.splitlines() if not generated(f)]
         if foreign:
-            jj(root, "squash", "--from", "@-", "--into", "@", "-u", "--", *foreign)
+            moved = jj(root, "squash", "--from", "@-", "--into", "@", "--keep-emptied", "-u", "--", *foreign)
+            if moved.returncode:
+                raise Problem(f"the integration writer could not return another session's files: {moved.stderr.strip()}")
     return {"landed": "merged: the line had moved since the workspace was made", "commit": head_change(root),
             **({"leftUncommitted": foreign} if foreign else {}), **({"dropped": dropped} if dropped else {})}
 

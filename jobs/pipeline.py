@@ -770,6 +770,9 @@ def job_problems(job):
     problems = []
     try:
         batch.assembly_records.check_outputs(job)
+        if (batch.assembly_records.identity(job) and job.get("batch") and
+                job["batch"].get("work") != batch.work_identity(job)):
+            problems.append("the project specification changed after its immutable work identity was registered")
         if job_spool(job) < 0:
             problems.append("the job's spool allowance must be nonnegative")
     except (KeyError, TypeError, ValueError) as exc:
@@ -1204,6 +1207,9 @@ class Runner:
         self.state = self.runner["state_dir"]
         for d in ["claims", "results", "attempts", "tools"]:
             (self.state / d).mkdir(parents=True, exist_ok=True)
+        if (self.state / "assembly-staging").is_dir() or (self.state / "assembly-attempts").is_dir():
+            with batch.assembly_records.collector_lock(self.state):
+                batch.assembly_records.recover_pending(self.state)
         self.lock = threading.Lock()
         self.running = {}      # id -> {"plan", "thread", "steps": [Step]}
         self.finished = []     # ids finished in this run
@@ -1463,8 +1469,10 @@ class Runner:
             attempt.captured("off")
         # The attempt's run folder keeps the whole logs on this machine; the result gets them whole if short, else cut.
         on_line = batch.assembly_records.identity(job)
-        out = attempt.folder / "public.partial" if on_line else self.state / "results" / job_id
+        out = self.state / "assembly-staging" / job_id / attempt.id if on_line else self.state / "results" / job_id
         if out.exists():
+            if on_line:
+                raise ValueError(f"the staging directory for immutable attempt {attempt.id} already exists")
             shutil.rmtree(out)
         out.mkdir(parents=True)
         for s in result["steps"]:
@@ -1488,11 +1496,13 @@ class Runner:
                                                                 ", and nothing captures originals here"))
         else:
             result["workdir"] = str(work)
-        write_json(out / "result.json", result)
         if on_line:
+            batch.immutable.publish(out / "result.json", (json.dumps(result, indent=2, ensure_ascii=False) + "\n").encode())
             with batch.assembly_records.collector_lock(self.state):
                 out = batch.assembly_records.stage(self.state, out, result)
                 batch.assembly_records.recover_pending(self.state)
+        else:
+            write_json(out / "result.json", result)
         shutil.copy2(out / "result.json", attempt.folder / "result.json")  # the attempt's own, whatever is staged next
         attempt.finished(result["status"])
         if capturing:
@@ -2509,6 +2519,11 @@ def cmd_run(args):
         for job, path, source in list(queue):
             job_id = job["id"]
             problems = validate(job, "job.schema.json")
+            if not problems and batch.assembly_records.identity(job):
+                try:
+                    batch.assembly_records.check_setup_owner(job, lambda rel: show(source, rel))
+                except (ValueError, OSError) as exc:
+                    problems.append(str(exc))
             job_plan = None if problems else plan(job, config)
             if job.get("needs") and known is None:
                 known = runner.known()
@@ -3091,6 +3106,8 @@ def cmd_commit_paths(args):
         except (OSError, ValueError):
             continue
         paths += [a for a in applied if a not in paths and not a.startswith(HERE + "/")]
+        if any(a.startswith("verification/test-costs/observations/") for a in applied) and "lib/tests/costs.json" not in paths:
+            paths.append("lib/tests/costs.json")
     print("\n".join(paths))
     return 0
 
@@ -3416,6 +3433,9 @@ def collect_locked(args, config):
     if getattr(args, "reindex", False):
         write_index()
         repaired = batch.rebuild_views(ROOT, sys.modules[__name__])
+        if (ROOT / "verification/test-costs/observations").is_dir() and (ROOT / "lib/tools/test_costs.py").is_file():
+            subprocess.run([sys.executable, str(ROOT / "lib/tools/test_costs.py"), "estimate"], cwd=ROOT, check=True,
+                           stdout=subprocess.DEVNULL)
         print(json.dumps({"rebuilt": "result indexes", "batchMaps": repaired}))
         return 0
     state = config["runner"]["state_dir"] / "results"
@@ -3441,7 +3461,16 @@ def collect_locked(args, config):
         dest = layout.new_result(ROOT, job_id)  # beside its job: flat for a flat job, in the day's shard for a sharded one
         capture = originals()
         staged_digest = sha256((src / "result.json").read_bytes())
-        record = batch.assembly_records.seal(ROOT, src, result, show) if batch.assembly_records.identity(result["job"]["spec"]) else None
+        try:
+            record = batch.assembly_records.seal(ROOT, src, result, show) if batch.assembly_records.identity(result["job"]["spec"]) else None
+        except (KeyError, OSError, TypeError, ValueError) as exc:
+            # Leave the original staged bytes and runner claim disposition intact. Other cases can publish.
+            incident = {"job": job_id, "receiptSha256": staged_digest, "status": "integrity failure", "why": str(exc)}
+            batch.immutable.publish(ROOT / batch.assembly_records.ROOT / "integrity" / job_id / (staged_digest + ".json"),
+                                    batch.immutable.encoded(incident))
+            report.setdefault("integrityFailures", []).append(incident)
+            say(f"{job_id}: publication withheld: {exc}")
+            continue
         if record:
             if (dest / "result.json").is_file():
                 current = json.loads((dest / "result.json").read_bytes()).get("attempt") or {}
@@ -3559,7 +3588,13 @@ def collect_locked(args, config):
         # What regenerates from the outputs applied. Its outcome is its own: the results are collected whatever it
         # exits with, and a hook that failed is said, kept (STATE/last-collect.json) and shown by `status` and
         # `view` until a later collect runs it again.
-        for command in config["runner"]["after_collect"]:
+        applied_paths = [path for r in report["collected"] + report["uncommitted"] for path in r.get("applied", [])]
+        hooks = list(config["runner"]["after_collect"])
+        if applied_paths and all(path.startswith("verification/projects/") for path in applied_paths):
+            hooks = [h for h in hooks if h != "python3 examples/tools/build.py --index-only"]
+        if any(path.startswith("verification/test-costs/observations/") for path in applied_paths):
+            hooks.append("python3 lib/tools/test_costs.py estimate")
+        for command in hooks:
             proc = subprocess.run(command, shell=True, cwd=ROOT, text=True, capture_output=True)
             report["hooks"].append({"command": command, "exitCode": proc.returncode,
                                     **({"output": (proc.stdout + proc.stderr)[-2000:]} if proc.returncode else {})})

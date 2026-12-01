@@ -192,6 +192,9 @@ def map_path(root: Path, batch: str) -> Path:
 
 
 def read_map(root: Path, batch: str) -> dict | None:
+    views = Path(root) / FOLDER / "history" / batch / "views"
+    if views.is_dir():
+        return journal_head(views)
     try:
         document = json.loads(map_path(root, batch).read_text())
     except (OSError, ValueError):
@@ -224,25 +227,33 @@ def save_view(root, p, document, previous):
     folder = root / FOLDER / "history" / document["batch"] / "views"
     key = immutable.digest(immutable.encoded(document))
     prev = immutable.digest(immutable.encoded(previous)) if previous else None
-    if key != prev:
-        immutable.publish(folder / (key + ".json"), immutable.encoded({"previous": prev, "map": document}))
+    path = folder / (key + ".json")
+    if key != prev or not path.is_file():
+        # Row order is the submitted input order. Preserve the rendering order of the compatibility map as well
+        # as verifying its canonical content digest.
+        envelope = {"previous": prev if key != prev else None, "map": document}
+        immutable.publish(path, (json.dumps(envelope, ensure_ascii=False, indent=2) + "\n").encode())
     p.write_json(map_path(root, document["batch"]), document)
+
+
+def journal_head(folder):
+    records = {}
+    for path in folder.glob("*.json"):
+        row = json.loads(path.read_bytes())
+        if immutable.digest(immutable.encoded(row["map"])) != path.stem:
+            raise Problem([f"damaged batch projection {path}"])
+        records[path.stem] = row
+    heads = set(records) - {r["previous"] for r in records.values()}
+    if len(heads) != 1:
+        raise Problem([f"batch {folder.parent.name} has competing successors: {', '.join(sorted(heads))}"])
+    return records[heads.pop()]["map"]
 
 
 def rebuild_views(root, p):
     repaired = []
     for folder in sorted((root / FOLDER / "history").glob("*/views")):
         with _locked(root, folder.parent.name):
-            records = {}
-            for path in folder.glob("*.json"):
-                row = json.loads(path.read_bytes())
-                if immutable.digest(immutable.encoded(row["map"])) != path.stem:
-                    raise Problem([f"damaged batch projection {path}"])
-                records[path.stem] = row
-            heads = set(records) - {r["previous"] for r in records.values()}
-            if len(heads) != 1:
-                raise Problem([f"batch {folder.parent.name} has competing successors: {', '.join(sorted(heads))}"])
-            document = records[heads.pop()]["map"]
+            document = journal_head(folder)
             path = map_path(root, document["batch"])
             try:
                 current = json.loads(path.read_bytes())
@@ -286,6 +297,18 @@ def submit(manifest: dict, p, dry_run: bool = False) -> dict:
                 continue
             if had and had["work"] == work:
                 # The row's work is what it was. Its current job may be a later one with the same work (a resubmission).
+                current = p.layout.find_job(root, had["current"])
+                if not current and had["current"] == job["id"]:
+                    path = p.layout.new_job(root, job["id"])
+                    if len(had["history"]) > 1:
+                        job["supersedes"] = had["history"][-2]["job"]
+                    if not dry_run:
+                        p.write_json(path, p.ordered({"$schema": p.schema_ref(path, "job.schema.json", True), **job}))
+                    report.append({"row": row, "job": job["id"], "did": "written"})
+                    continue
+                missing = not current and assembly_records.identity(job)
+                if missing or (current and work_identity(json.loads(current.read_bytes())) != work):
+                    raise Problem([f"row {row}: its current job {had['current']} is missing or its immutable work has changed"])
                 report.append({"row": row, "job": had["current"], "did": "there"})
                 continue
             path = p.layout.find_job(root, job["id"]) or p.layout.new_job(root, job["id"])

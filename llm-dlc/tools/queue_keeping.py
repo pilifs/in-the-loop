@@ -72,7 +72,9 @@ def collect(run: Run) -> dict | None:
     with writer(root):
         status = queue(root)
         # Results that are back, or results an earlier collect wrote here and no commit followed (its keeper was stopped).
-        if not status or not (in_state(status, "finished") or status.get("collectedNotCommitted")):
+        staging = root / "verification/.state/assembly-staging"
+        interrupted = staging.is_dir() and next(staging.glob("*/*/result.json"), None) is not None
+        if not status or not (in_state(status, "finished") or status.get("collectedNotCommitted") or interrupted):
             return project_deliveries(run)
         r = pipeline(root, "collect", "--json")
         try:
@@ -83,6 +85,8 @@ def collect(run: Run) -> dict | None:
             raise Problem(f"pipeline.py collect failed: {(r.stderr or r.stdout).strip()[-600:]}")
         ids = [row["id"] for row in said["collected"]] + [row["id"] for row in said.get("uncommitted") or []]
         if not ids:
+            if said.get("integrityFailures"):
+                return {"collected": [], "attention": said["integrityFailures"]}
             return None  # every result here was collected before and is committed: nothing new to commit
         title, body = said["commit"]["summary"], said["commit"]["body"]
         hooks = [h for h in said.get("hooks") or [] if h.get("exitCode")]
@@ -91,7 +95,7 @@ def collect(run: Run) -> dict | None:
                             "-m", title, "-m", f"{body} Collected by the watcher of the {run.name} run, which keeps the "
                                                f"queue while the run is under way."],
                            cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
-    results, attention = [], []
+    results, attention = [], list(said.get("integrityFailures") or [])
     for job in ids:
         try:
             result = json.loads(((layout.find_result(root, job) or root / layout.result_rel(job)) / "result.json").read_text())

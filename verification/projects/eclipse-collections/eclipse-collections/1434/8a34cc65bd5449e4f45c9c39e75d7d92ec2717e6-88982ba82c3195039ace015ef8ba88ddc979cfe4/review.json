@@ -1,0 +1,257 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/eclipse-collections/eclipse-collections/pull/1434",
+  "kind": "landed",
+  "summary": "Fixed a bug in addAllAtIndex method. Closes #1433.",
+  "revisions": {
+    "parent": "8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6",
+    "fix": "88982ba82c3195039ace015ef8ba88ddc979cfe4"
+  },
+  "compare": "https://github.com/eclipse-collections/eclipse-collections/compare/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6...88982ba82c3195039ace015ef8ba88ddc979cfe4",
+  "submittedHead": "8c7727dbbe729006de1032846d2bb8d8c73c0336",
+  "targetTip": "8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "returns",
+      "role": "intent",
+      "statement": "Every valid insertion reports its change and every invalid index is rejected.",
+      "domain": "code >= 0 && code < 2865",
+      "basis": "Previously registered independent caller and controls of example 359, claims/returns.json.",
+      "tasks": {
+        "parent": "returns-parent",
+        "fix": "returns-fix"
+      },
+      "sides": {
+        "parent": {
+          "claim": "returns",
+          "side": "parent",
+          "kind": "qualified counterexample",
+          "conclusion": "refuted",
+          "receipt": "runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-parent/20261201T024939Z-26a4b717/result.json",
+          "bytecode": [
+            "c628b4efe382d596b0fd41960019640d2b2be6c63690e5ee7cd82de580b88a8b"
+          ],
+          "checkedEntry": "organic.InsertBits#returns(I)I",
+          "bounds": {
+            "unwind": 96,
+            "maxArrayLength": 64
+          },
+          "assume": "code >= 0 && code < 2865",
+          "assert": "result == 1",
+          "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+          "engine": "native",
+          "correspondence": "runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-parent/executions/20261201T024939Z-26a4b717/correspondence.json",
+          "mapping": "Every valid insertion reports its change and every invalid index is rejected. Its original receiver and direct outcome are indexed in controls/table.json.",
+          "witness": [
+            {
+              "input": "returns(code=2782)",
+              "contract": "result == 1",
+              "actual": "0",
+              "shrinkRuns": 13,
+              "witness": {
+                "inputs": [
+                  {
+                    "name": "code",
+                    "type": "int",
+                    "value": 2782
+                  }
+                ],
+                "call": {
+                  "class": "organic.InsertBits",
+                  "classFile": "organic/InsertBits.class",
+                  "classFileSha256": null,
+                  "classes": "after",
+                  "method": "returns",
+                  "descriptor": "(I)I",
+                  "static": true,
+                  "arguments": [
+                    {
+                      "name": "code",
+                      "type": "int",
+                      "value": 2782,
+                      "from": "code"
+                    }
+                  ],
+                  "revision": "parent"
+                }
+              }
+            }
+          ]
+        },
+        "fix": {
+          "claim": "returns",
+          "side": "fix",
+          "kind": "formal proof",
+          "conclusion": "established",
+          "receipt": "runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-fix/20261201T024944Z-d8ee26b1/result.json",
+          "bytecode": [
+            "10cf64ee6b1c58769a160f870b019fb819b89cba1fa3db01e20f001331b30f75"
+          ],
+          "checkedEntry": "organic.InsertBits#returns(I)I",
+          "bounds": {
+            "unwind": 96,
+            "maxArrayLength": 64
+          },
+          "assume": "code >= 0 && code < 2865",
+          "assert": "result == 1",
+          "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+          "engine": "native",
+          "correspondence": "runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-fix/executions/20261201T024944Z-d8ee26b1/correspondence.json",
+          "mapping": "Every valid insertion reports its change and every invalid index is rejected. Its original receiver and direct outcome are indexed in controls/table.json."
+        }
+      }
+    },
+    {
+      "id": "ordinary-contents",
+      "role": "control",
+      "statement": "The three companion indices preserve their expected exact receiver state.",
+      "domain": "code >= 942 && code < 945",
+      "basis": "Previously registered independent caller and controls of example 359, claims/ordinary-contents.json.",
+      "tasks": {
+        "parent": "ordinary-contents-parent",
+        "fix": "ordinary-contents-fix"
+      },
+      "sides": {
+        "parent": {
+          "claim": "ordinary-contents",
+          "side": "parent",
+          "kind": "formal proof",
+          "conclusion": "established",
+          "receipt": "runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-parent/20261201T025005Z-505fd983/result.json",
+          "bytecode": [
+            "c628b4efe382d596b0fd41960019640d2b2be6c63690e5ee7cd82de580b88a8b"
+          ],
+          "checkedEntry": "organic.InsertBits#contents(I)I",
+          "bounds": {
+            "unwind": 96,
+            "maxArrayLength": 64
+          },
+          "assume": "code >= 942 && code < 945",
+          "assert": "result == 1",
+          "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+          "engine": "native",
+          "correspondence": "runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-parent/executions/20261201T025005Z-505fd983/correspondence.json",
+          "mapping": "The three companion indices preserve their expected exact receiver state. Its original receiver and direct outcome are indexed in controls/table.json."
+        },
+        "fix": {
+          "claim": "ordinary-contents",
+          "side": "fix",
+          "kind": "formal proof",
+          "conclusion": "established",
+          "receipt": "runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-fix/20261201T025006Z-3b816712/result.json",
+          "bytecode": [
+            "10cf64ee6b1c58769a160f870b019fb819b89cba1fa3db01e20f001331b30f75"
+          ],
+          "checkedEntry": "organic.InsertBits#contents(I)I",
+          "bounds": {
+            "unwind": 96,
+            "maxArrayLength": 64
+          },
+          "assume": "code >= 942 && code < 945",
+          "assert": "result == 1",
+          "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+          "engine": "native",
+          "correspondence": "runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-fix/executions/20261201T025006Z-3b816712/correspondence.json",
+          "mapping": "The three companion indices preserve their expected exact receiver state. Its original receiver and direct outcome are indexed in controls/table.json."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-015531-pr-eclipse-collect-1-review-7d51e2e5",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "ed24c43be52b0a0c07c7865d31333d1c2d8d2825",
+      "finishedAt": "2026-12-01T02:42:53+00:00",
+      "receiptSha256": "f3c1f0cbf85628f0111cdaacce8112a1a886b962b0bf9d71e5af6bf194e93a8c",
+      "specification": "../../../../../jobs/2026/12/01/20261201-015531-pr-eclipse-collect-1-review-7d51e2e5.json",
+      "evidence": "runs/20261201-015531-pr-eclipse-collect-1-review-7d51e2e5/execution.json"
+    },
+    {
+      "job": "20261201-015531-pr-eclipse-collect-1-review-78c8f944",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "5b5775c68cbe735c52045a2bc950b3455ef380f1",
+      "finishedAt": "2026-12-01T02:50:07+00:00",
+      "receiptSha256": "3d3a932c91b40332f882f83e570f51bcc32346de8a50a91eb73035bdfcc0d69b",
+      "specification": "../../../../../jobs/2026/12/01/20261201-015531-pr-eclipse-collect-1-review-78c8f944.json",
+      "evidence": "runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "setup": {
+    "lock": "verification/setups/assembly-eclipse-collections-1434/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "original-callers",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/edbabc899e1f14ac40453fc822d34abcb064ed6095c6a569e1aaf3ee6c3a1f9d.json",
+        "job": "20261201-015531-assembly-eclipse-col-pr-eclipse-collect-1-08b3a988",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "ordinary-contents"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "qualified counterexample": 1,
+      "formal proof": 3
+    },
+    "timeToFirstUsefulSeconds": 3276.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

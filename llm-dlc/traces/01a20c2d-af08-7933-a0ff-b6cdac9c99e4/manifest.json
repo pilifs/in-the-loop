@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-01T02:47:48.730Z",
-  "duration_seconds": 592618,
+  "ended": "2026-12-01T03:30:12.041Z",
+  "duration_seconds": 595161,
   "stats": {
     "turns": 53,
-    "api_calls": 8829,
-    "tool_calls": 21414,
-    "tool_errors": 454,
+    "api_calls": 8947,
+    "tool_calls": 21662,
+    "tool_errors": 459,
     "compactions": 37,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 11688536,
-      "output_tokens": 5179274,
-      "cache_read_input_tokens": 2413550976,
+      "input_tokens": 11724959,
+      "output_tokens": 5257689,
+      "cache_read_input_tokens": 2467354624,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 11586,
-    "exec": 8405,
-    "apply_patch": 1138,
+    "Bash": 11688,
+    "exec": 8523,
+    "apply_patch": 1166,
     "wait": 128,
     "sleep": 110,
     "send_message": 35,
@@ -41,6 +41,7 @@
   },
   "files_touched": [
     "ARCHITECTURE.md",
+    "CLAUDE.md",
     "README.md",
     "examples/403-lucene-sorted-range/caller/PublicCaller.java",
     "examples/404-jts-endpoint-projection/caller/PublicCaller.java",
@@ -226,6 +227,7 @@
     "jobs/pipeline.py",
     "jobs/readiness.py",
     "jobs/setup.py",
+    "jobs/test_assembly_publication.py",
     "jobs/test_delayed_setup.py",
     "jobs/test_door.py",
     "jobs/test_readiness.py",
@@ -436,6 +438,7 @@
     "llm-dlc/tools/single_run.py",
     "llm-dlc/tools/sync.py",
     "llm-dlc/tools/test_project_pr.py",
+    "llm-dlc/tools/test_proof_line.py",
     "llm-dlc/tools/trace_publication.py",
     "llm-dlc/tools/watch.py",
     "verification/batches/pr-commons-io-879-0f0080995bae-proof.json",
@@ -459,6 +462,7 @@
     "verification/blind-caller/timezones.py",
     "verification/blind-caller/trace-policy.json",
     "verification/blind-caller/trace_control.py",
+    "verification/experiments/proof-assembly-line/replay.py",
     "verification/findings.md",
     "verification/generated-observers/campaign.py",
     "verification/generated-observers/falsifiers.py",
@@ -1349,24 +1353,24 @@
     {
       "index": 37,
       "started": "2026-11-30T01:26:13.455Z",
-      "ended": "2026-12-01T02:47:48.730Z",
+      "ended": "2026-12-01T03:30:12.041Z",
       "turns": 2,
-      "api_calls": 308,
+      "api_calls": 426,
       "usage": {
-        "input_tokens": 334294,
-        "output_tokens": 144258,
-        "cache_read_input_tokens": 83997952,
+        "input_tokens": 370717,
+        "output_tokens": 222673,
+        "cache_read_input_tokens": 137801600,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 404427
+      "peak_context_tokens": 510867
     }
   ],
   "log": {
-    "sha256": "b54588742897e3a463eb611d2a6983efc00d0cdb6ee8e53e55be37d9968493a4",
-    "bytes": 142342973,
-    "lines": 69356,
-    "gzip_bytes": 25876948,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/b54588742897e3a463eb611d2a6983efc00d0cdb6ee8e53e55be37d9968493a4.jsonl.gz"
+    "sha256": "77eda6e37136703c9396991b238c0ccfb89adc9bafdde9f9356c2cd030190404",
+    "bytes": 143496759,
+    "lines": 70289,
+    "gzip_bytes": 26044317,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/77eda6e37136703c9396991b238c0ccfb89adc9bafdde9f9356c2cd030190404.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -5139,20 +5143,20 @@
       "log_sha256": "4f727a53b3938e15cac4acf4d4695e628923c048e73e9a0c061a4cae845b382b"
     },
     {
-      "change_id": "uskpmmokuqvtlmmqkqkppkknkkrrmzrw",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "b54588742897e3a463eb611d2a6983efc00d0cdb6ee8e53e55be37d9968493a4"
-    },
-    {
       "change_id": "uowlrxkvyqllxztvzzlwmpvnzzlyqmup",
       "commit_id": null,
       "immutable": false,
       "summary": "Give prepared native checks their bound JDK (verification pending)",
       "body": "The initial Commons Lang and Eclipse Collections checks ran on their prepared inputs but returned four open sides each because PATH in the isolated job home contained no compiler. The numbered project worker now supplies the JDK selected and hashed by setup for compilation and replay. A focused test resolves JDK 21 from that explicit home and refuses an unprepared JDK 17. All eight project regressions passed. Jobs 20261201-015531-pr-commons-lang-1635-review-ed72bfcb and 20261201-015531-pr-eclipse-collect-1-review-78c8f944 rerun the frozen claims with the same input bytes.",
       "log_sha256": "b54588742897e3a463eb611d2a6983efc00d0cdb6ee8e53e55be37d9968493a4"
+    },
+    {
+      "change_id": "zurspsxsrtltpqvnyqluwslxqnmunkwt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish the qualified assembly trial and recover interrupted deliveries",
+      "body": "Two independent project reports established six bounded side claims and replayed two parent counterexamples. Spring Boot #51173 records its missing offline provider. With identical pinned inputs, a warm checker, measured job times and collector pickup delays, one generation, two setup and one proof slot delivered the three dispositions in 96.29 seconds versus 215.94 serial. The real admission-to-report duration was 56 minutes 31 seconds including workflow development and repairs. Separate model handoffs were tested with stand-ins. All original attempts remain attributable.\n\nThe integration writer retains base-bound source proposals and their overlaps, reserves example numbers, and owns catalog and timing publication. Scoped acknowledgments, journaled batch recovery, attributed host and model budgets, an interrupted continuation and a frozen session publication have regressions. A selected-path commit now protects another session's newer edits. Independent collection verified four authentic receipts and 134 outputs in both orders. The two timing workers produced byte-identical inventories in opposite jj landing orders. All 2,602 historical test costs and all 56 existing tier exceptions were preserved. The final affected selection passed 93 of 93 suites, all three reports reopened by revision, and 53 local links resolved.",
+      "log_sha256": "77eda6e37136703c9396991b238c0ccfb89adc9bafdde9f9356c2cd030190404"
     }
   ],
   "logs": {
@@ -5779,6 +5783,12 @@
       "lines": 52254,
       "gzip_bytes": 19370545,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/72c5ff19051a547881861bd8fea472b55247406dc10fd8ceadbfd1333726c33b.jsonl.gz"
+    },
+    "77eda6e37136703c9396991b238c0ccfb89adc9bafdde9f9356c2cd030190404": {
+      "bytes": 143496759,
+      "lines": 70289,
+      "gzip_bytes": 26044317,
+      "url": null
     },
     "781546bed5dcab4c8887c0105e38a739b3a54b6d71484e20b70dba23a6f03375": {
       "bytes": 136057130,

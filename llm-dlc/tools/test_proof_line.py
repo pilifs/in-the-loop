@@ -14,6 +14,7 @@ import proof_line as line
 import trace_publication
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.append(str(ROOT / "lib/tools"))
 sys.path.insert(0, str(ROOT / "verification/experiments/proof-assembly-line"))
 import replay
 import assembly_capacity as capacity
@@ -43,8 +44,8 @@ class Admission(unittest.TestCase):
             pair = {"url": "https://github.com/p/q/pull/"+name[0], "before":"a","after":"b"}
             (path/"comparison.json").write_text(json.dumps(pair))
             copy = case + "/brief.md"
-            (root/copy).write_text("intent and unchanged control")
-            return dict(name=name,project=case,copy=copy,source=copy,state="queued",done=[],runs={},
+            (root/copy).write_text("| A.1 Intent | input | changed | caller |\n| A.2 Control | other | unchanged | arithmetic |\n")
+            return dict(name=name,project=case,copy=copy,brief=copy if generation else None,source=copy,state="queued",done=[],runs={},
                         settings={"generate":"model" if generation else "none"})
         for i in range(3):
             data["entries"].append(entry(f"verification/projects/p/repo{i}/{i}/pins", str(i), True))
@@ -156,6 +157,114 @@ class Admission(unittest.TestCase):
         records.recover_pending(state)
         self.assertTrue((state/"results/job-a/result.json").is_file())
         self.assertTrue((state/"results/job-b/result.json").is_file())
+        import cost_observations
+        token = "timed.001.measure"
+        tree = "a"*40
+        timing = cost_observations.observation(root, attempt=token,tree=tree,profile="debug",language="rust",
+                    file="lib/tests/test.rs",name="a_test",scope="run alone",seconds=1,outcome="passed",producer="timed")
+        name = timing.relative_to(root).as_posix()
+        job = {"id":"timed","outputs":[name]}
+        records.attach(job,dict(case=case,generation="c"*64,producer="worker-a"))
+        staged = root/"timed-stage"
+        (staged/"outputs"/name).parent.mkdir(parents=True)
+        payload = timing.read_bytes()
+        (staged/"outputs"/name).write_bytes(payload)
+        result = {"id":"timed","sourceCommit":tree,"job":{"spec":job},"attempt":{"id":token,"number":1},"status":"passed",
+                  "outputs":[{"path":name,"bytes":len(payload),"sha256":immutable.digest(payload),"change":"added"}]}
+        (staged/"result.json").write_bytes(immutable.encoded(result))
+        records.seal(root,staged,result,lambda *args:None)
+        result["sourceCommit"] = "b"*40
+        with self.assertRaisesRegex(ValueError,"another test attempt or tree"):
+            records.seal(root,staged,result,lambda *args:None)
+
+
+    def test_a_crash_after_resuming_a_parked_proof_spends_one_continuation(self):
+        from types import SimpleNamespace
+        from contextlib import nullcontext
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        case = "verification/projects/p/q/1/pins"
+        gen, key, run = "a"*64, "b"*64, "pr-q-brief"
+        directory = root / case
+        frozen = directory/"assembly"/gen/"brief.md"
+        frozen.parent.mkdir(parents=True)
+        frozen.write_text("registered")
+        pair = {"url":"https://github.com/p/q/pull/1","before":"p","after":"f","setup":{"created":False}}
+        (directory/"comparison.json").write_text(json.dumps(pair))
+        (root/"lock").write_text("locked")
+        bound = {"url":pair["url"],"revisions":{"parent":"p","fix":"f"},"lock":"lock","lockSha256":immutable.digest(b"locked"),
+                 "tasks":[{"jobStatus":"passed","receiptKey":key,"jobReceiptSha256":"r"}]}
+        (directory/"handoff.json").write_text(json.dumps(bound))
+        entry = dict(name=run, project=case, generation=gen, toolRevision="tools", state="domain", copy=str(frozen), generatedBy="pr-q",
+                     runs={"domain":run}, done=["setup-start","setup-land","notes","domain-start"], settings={"generate":"none"},
+                     briefSha256=immutable.digest(frozen.read_bytes()))
+        data = dict(entries=[entry], defaults={}, assembly=line.configured({}))
+        legs = [1]
+        def start(*args):
+            legs[0] += 1
+            raise KeyboardInterrupt("controller has started, watcher has not acknowledged")
+        api = SimpleNamespace(run_state=lambda root,name:"stopped" if legs[0]==1 else "running",
+                              run_tool=start, commit=lambda *a:None, effective=queue.effective,
+                              steps_of=queue.steps_of, Problem=queue.Problem)
+        budget = SimpleNamespace(release=lambda *a:None, reserve=lambda *a:None, legs=lambda run:legs[0],
+                                 worker=lambda scope:nullcontext(), ready=lambda k:k==key, owns=lambda k,c:k==key and c==case)
+        line.admit(root,data,api,budget,parked=(run,gen,key))
+        saved = copy.deepcopy(data)
+        with self.assertRaises(KeyboardInterrupt):
+            line.admit(root,data,api,budget,resume=(run,gen,key))
+        again = line.admit(root,saved,api,budget,resume=(run,gen,key))
+        self.assertEqual((again["alreadyResumed"],legs[0]),(run,2))
+        self.assertEqual(saved["assemblyLedger"]["starts"],1)
+        self.assertNotIn("parked",saved["entries"][0])
+
+    def test_one_example_number_per_comparison_and_foreign_writes_become_proposals(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        case = "verification/projects/p/q/1/pins"
+        other = "verification/projects/p/q/2/pins"
+        with ThreadPoolExecutor(3) as workers:
+            numbers = list(workers.map(lambda path: records.reserve_example(root, path)[1]["number"], (case, other, case)))
+        self.assertEqual(numbers[0], numbers[2])
+        self.assertNotEqual(numbers[0], numbers[1])
+        (root/case).mkdir(parents=True)
+        (root/case/"comparison.json").write_text(json.dumps({"entry":"pr-q-1","before":"a","after":"b"}))
+        scope = {"case":case,"generation":"a"*64,"producer":"pr-q-1-brief"}
+        records.phase_outputs(root, scope, lambda path:None, [case+"/plan.json",f"examples/{numbers[0]:03}-fixture/example.json"])
+        with self.assertRaisesRegex(ValueError,"proposals"):
+            records.phase_outputs(root,scope,lambda path:None,["lib/tests/costs.json"])
+
+    def test_integration_writer_checks_all_patch_bases_before_applying_and_can_retry(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        case = "verification/projects/p/q/1/pins"
+        original = {"lib/src/shared.rs": b"old"}
+        def proposal(edits):
+            files, blobs = [], {}
+            for name, content in edits.items():
+                before = original.get(name)
+                sha = immutable.digest(content)
+                files.append({"path":name, "baseSha256":immutable.digest(before) if before else None, "sha256":sha})
+                blobs[sha] = content
+            manifest = {"schema":"proof-line-patch/v1", "base":"a"*40, "case":case, "files":files}
+            raw = immutable.encoded(manifest)
+            key = immutable.digest(raw)
+            folder = root / case / "proposals" / key
+            immutable.publish(folder/"proposal.json",raw)
+            for sha,content in blobs.items():
+                immutable.publish(folder/"blobs"/sha,content)
+            return key
+        new = "lib/tests/new.rs"
+        shared = "lib/src/shared.rs"
+        (root / shared).parent.mkdir(parents=True)
+        (root / shared).write_bytes(b"another change")
+        key = proposal({new:b"test", shared:b"proposed"})
+        read = lambda rev,name:original.get(name)
+        result = records.integrate_proposal(root,case,key,read)
+        self.assertEqual(result["state"],"overlap")
+        self.assertFalse((root/new).exists())
+        self.assertTrue((root/result["record"]).is_file())
+        (root/shared).write_bytes(b"old")
+        for _ in range(2):
+            self.assertEqual(records.integrate_proposal(root,case,key,read)["state"],"applied")
+        self.assertEqual((root/new).read_bytes(),b"test")
+        self.assertEqual((root/shared).read_bytes(),b"proposed")
 
     def test_frozen_publication_retains_verified_links_and_the_growing_session(self):
         key="a"*64

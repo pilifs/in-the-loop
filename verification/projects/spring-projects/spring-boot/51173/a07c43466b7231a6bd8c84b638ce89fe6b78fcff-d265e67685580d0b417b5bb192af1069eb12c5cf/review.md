@@ -6,7 +6,7 @@ Align the default for server.tomcat.use-relative-redirects with Tomcat's default
 
 **Submitted revision.** Open. The pinned S19 smoke test starts OAuth discovery at api.login.yahoo.com. Its recorded closed-network setup withheld the task on both revisions. A local provider fixture is needed to measure the same public operation offline.
 
-[Landed comparison](https://github.com/spring-projects/spring-boot/compare/a07c43466b7231a6bd8c84b638ce89fe6b78fcff...d265e67685580d0b417b5bb192af1069eb12c5cf) · [Submitted PR](https://github.com/spring-projects/spring-boot/pull/51173) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
+[Landed comparison](https://github.com/spring-projects/spring-boot/compare/a07c43466b7231a6bd8c84b638ce89fe6b78fcff...d265e67685580d0b417b5bb192af1069eb12c5cf) · [Submitted PR](https://github.com/spring-projects/spring-boot/pull/51173) · [Registered plan](plan.json) · [Recorded setup](../../../../../setups/assembly-spring-boot-51173/setup-record.json)
 
 ## Caller claims
 

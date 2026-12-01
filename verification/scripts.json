@@ -1002,12 +1002,34 @@
    "recordsCount": 0
   },
   {
+   "script": "verification/experiments/proof-assembly-line/cost_collision.py",
+   "class": "historical-only tool",
+   "why": "a run's record names it, and no job, test, code or live page does: it stays for that record's reader",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [
+    "llm-dlc/loops/in-the-loop-proof-assembly-line-brief-results.md"
+   ],
+   "recordsCount": 1
+  },
+  {
    "script": "verification/experiments/proof-assembly-line/deployment.py",
    "class": "supported campaign replay",
    "why": "other code or a live page names it, beside the jobs that ran it",
    "owner": "experiments",
-   "jobs": 1,
-   "lastJob": "20261201-015531-assembly-commons-lan-pr-commons-lang-1635-61803e10",
+   "jobs": 2,
+   "lastJob": "20261201-015531-assembly-eclipse-col-pr-eclipse-collect-1-08b3a988",
    "lastJobStatus": null,
    "lastWorkedAt": null,
    "replayCheck": {
@@ -1018,13 +1040,37 @@
    "code": [],
    "pages": [
     "verification/readiness/4323475354e29bc1f813431af9474bf38c2f0f8b1b9d567a8bc7a2ec5b55676b.json",
+    "verification/readiness/edbabc899e1f14ac40453fc822d34abcb064ed6095c6a569e1aaf3ee6c3a1f9d.json",
     "verification/setups/assembly-commons-lang-1635/request.json",
     "verification/setups/assembly-commons-lang-1635/tasks.manifest.json",
-    "verification/setups/assembly-eclipse-collections-1434/request.json"
+    "verification/setups/assembly-eclipse-collections-1434/request.json",
+    "verification/setups/assembly-eclipse-collections-1434/tasks.manifest.json"
    ],
-   "pagesCount": 4,
+   "pagesCount": 6,
    "records": [],
    "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/proof-assembly-line/mixed.py",
+   "class": "historical-only tool",
+   "why": "a run's record names it, and no job, test, code or live page does: it stays for that record's reader",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [
+    "llm-dlc/loops/in-the-loop-proof-assembly-line-brief-results.md"
+   ],
+   "recordsCount": 1
   },
   {
    "script": "verification/experiments/proof-assembly-line/replay.py",
@@ -1042,16 +1088,20 @@
    "tests": [
     "llm-dlc/tools/test_proof_line.py"
    ],
-   "code": [],
+   "code": [
+    "verification/experiments/proof-assembly-line/mixed.py"
+   ],
    "pages": [],
    "pagesCount": 0,
-   "records": [],
-   "recordsCount": 0
+   "records": [
+    "llm-dlc/loops/in-the-loop-proof-assembly-line-brief-results.md"
+   ],
+   "recordsCount": 1
   },
   {
    "script": "verification/experiments/proof-assembly-line/t_replay.py",
-   "class": "orphan candidate",
-   "why": "no caller of any kind was found",
+   "class": "historical-only tool",
+   "why": "a run's record names it, and no job, test, code or live page does: it stays for that record's reader",
    "owner": "experiments",
    "jobs": 0,
    "lastJob": null,
@@ -1065,8 +1115,10 @@
    "code": [],
    "pages": [],
    "pagesCount": 0,
-   "records": [],
-   "recordsCount": 0
+   "records": [
+    "llm-dlc/loops/in-the-loop-proof-assembly-line-brief-results.md"
+   ],
+   "recordsCount": 1
   },
   {
    "script": "verification/generated-observers/campaign.py",
@@ -2359,7 +2411,6 @@
     "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/feature-loop.sh",
     "llm-dlc/tools/proof_line.py",
-    "llm-dlc/tools/proof_line.py",
     "llm-dlc/tools/queue_keeping.py",
     "llm-dlc/tools/run_common.py",
     "llm-dlc/tools/single_run.py",
@@ -3207,6 +3258,7 @@
     "by": "verification/test_pipeline.py"
    },
    "tests": [
+    "jobs/test_assembly_publication.py",
     "jobs/test_formats.py",
     "lib/tools/test_test_costs.py",
     "verification/test_capture.py"
@@ -3352,14 +3404,14 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 135,
+  "of": 137,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 7,
    "supported campaign replay": 60,
-   "historical-only tool": 45,
-   "orphan candidate": 20
+   "historical-only tool": 48,
+   "orphan candidate": 19
   }
  }
 }

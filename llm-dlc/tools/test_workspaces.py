@@ -298,6 +298,22 @@ class Workspaces(unittest.TestCase):
             self.assertIn("llm-dlc/README.md", err)
             self.assertEqual(sync.conflicted_paths(), ["llm-dlc/README.md"])  # the other three are settled
 
+    def test_project_submission_from_a_second_workspace_reaches_the_default_watcher(self):
+        import brief_queue as queue
+        from test_project_pr import URL, A, B, D, api, metadata
+        other = self.base_dir / "checkout-b"
+        with self.at(self.a):
+            self.run_jj("workspace", "add", "--name", "second", "-r", self.base, str(other))
+        with mock.patch.object(queue, "commit"), mock.patch.object(queue, "take_inbox", return_value=[]):
+            get = api({"pulls/17": metadata(), f"compare/{D}...{B}": {"merge_base_commit":{"sha":A}}})
+            row, = queue.submit_project(other, URL, get)
+            self.assertEqual(queue.read(other)["entries"], [])
+            entry, = queue.read(self.a)["entries"]
+            self.assertEqual(row["queueEntry"], entry["name"])
+            self.assertEqual(queue.describe(self.a)["queue"][0]["nextStep"], "generate-start")
+            with mock.patch.object(queue,"step",return_value={"started":entry["name"]+"-generate"}):
+                self.assertEqual(queue.cmd_next(self.a,False)["started"],entry["name"]+"-generate")
+
     def test_a_frozen_url_and_a_continuing_session_survive_the_actual_merge_writer(self):
         sid = "00000000-0000-4000-8000-000000000123"
         original, current = "a" * 64, "b" * 64

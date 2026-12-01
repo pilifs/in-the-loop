@@ -4024,8 +4024,24 @@ def listed(paths: list[str], most: int = 40) -> str:
     return " ".join(paths) if len(paths) <= most else f"{' '.join(paths[:most])} and {len(paths) - most:,} more"
 
 
-def put_back(other: str | None, committed: str) -> None:
+def put_back(other: str | None, committed: str, only: list[str] | None = None) -> None:
     """After that commit: the change set aside goes on top of it and into the new @, uncommitted as it was."""
+    if only:
+        # The disk stayed live while sync wrote its trace. A new edit to an excluded path can therefore
+        # be in the just-frozen commit, on top of that path's earlier edit in OTHER. Move this delta to
+        # its owner before swapping the commits. Otherwise rebasing it onto a tree without the first edit
+        # can publish a conflict even though the final working file is sound.
+        changed = jj("diff", "-r", committed, "--name-only", "--ignore-working-copy")
+        if changed.returncode:
+            raise RuntimeError("cannot inspect the frozen paths of the selected commit")
+        late = [p for p in changed.stdout.splitlines() if not trace_owned(p) and
+                not any(p == named or p.startswith(named + "/") for named in only)]
+        if late:
+            kept = [*only, *(p for p in changed.stdout.splitlines() if trace_owned(p))]
+            quoted = " | ".join('root:"' + p.replace("\\", "\\\\").replace('"', '\\"') + '"' for p in kept)
+            moved = jj("squash", "--from", committed, "--into", other or "@", "-u", "--", f"~({quoted})")
+            if moved.returncode:
+                raise RuntimeError(f"could not return the later edits outside --only: {moved.stderr.strip()}")
     if not other:
         return
     for step in (("rebase", "-r", other, "-A", committed), ("squash", "--from", other, "--into", "@", "-u")):
@@ -4078,7 +4094,7 @@ def cmd_commit(args: list[str]) -> int:
         if jj("new").returncode:
             print("jj new failed", file=sys.stderr)
             return 1
-        put_back(other, at["change_id"])
+        put_back(other, at["change_id"], only)
     print(f"committed {at['change_id'][:12]}")
     nudge_queue()
     # The check that used to follow every commit, run here on what the commit left: the same one as

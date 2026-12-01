@@ -104,7 +104,35 @@ def choose(rows, policy, ledger, held=False):
 def stamp(entry, pair, tools):
     if "generation" not in entry:
         entry["toolRevision"] = tools
-        entry["generation"] = digest([entry["project"], pair.get("before"), pair.get("after"), tools])
+        entry["generation"] = digest([entry["project"], pair.get("before"), pair.get("after"), tools, entry.get("profile", [])])
+
+
+def registered_questions(root, entry, brief):
+    """Recover the generator's actual predictions. A setup stop can be reported without inventing claims."""
+    directory = root / entry["project"]
+    pair = json.loads((directory / "comparison.json").read_bytes())
+    if pair.get("blocker"):
+        return {"firstBlocker": pair["blocker"], "questions": []}
+    if (directory / "plan.json").is_file():
+        from project_evidence import registered_plan
+        plan = registered_plan(directory, pair)
+        questions = [{k:r[k] for k in ("id","role","statement","domain","basis")} for r in plan["claims"]]
+        if plan.get("blocker"):
+            return {"firstBlocker": plan["blocker"], "questions": questions}
+    else:
+        questions = []
+        for row in brief.splitlines():
+            cells = [c.strip() for c in row.strip().strip("|").split("|")]
+            if not row.strip().startswith("|") or len(cells) < 4:
+                continue
+            role = re.search(r"\b(intent|control|preservation|challenge|variation|remaining defect)\b", cells[0], re.I)
+            if role and all(cells[:4]):
+                questions.append({"id": cells[0], "role": role[0].lower(), "statement": cells[2],
+                                  "domain": cells[1], "basis": cells[3]})
+    roles = {r["role"].lower() for r in questions}
+    if "intent" not in roles or not roles.intersection({"control","preservation"}):
+        raise ValueError("generation owes a registered intent and unchanged control with their input and independent basis")
+    return {"questions": questions}
 
 
 def scoped(entry, run, token):
@@ -142,7 +170,7 @@ def handoff(root, entry):
         return None, f"original deployment handoff unavailable: {exc}"
 
 
-def snapshot(root, rows, run_state, steps, settings):
+def snapshot(root, rows, run_state, steps, settings, now):
     work, boundaries = [], []
     for i, entry in enumerate(rows):
         due = next((n for n in steps(settings(entry)) if n not in entry["done"]), "complete")
@@ -162,7 +190,9 @@ def snapshot(root, rows, run_state, steps, settings):
             why = "waiting for readiness " + parked["key"]
         if stage == "domain" and edge == "start" and not why:
             _, why = handoff(root, entry)
-        work.append(dict(case=entry["project"], name=entry["name"], stage=stage, age=entry.get("added") or str(i),
+            if not why:
+                entry.setdefault("readySince", now())
+        work.append(dict(case=entry["project"], name=entry["name"], stage=stage, age=entry.get("readySince") or entry.get("added") or str(i),
                          active=active, why=why, run=run, state=current, due=due,
                          unblocks=bool(entry.get("unblocks"))))
     return work, boundaries
@@ -181,11 +211,26 @@ def event(root, entry, action, stage, run, **fields):
     import immutable
     # A single generation may park on several distinct readiness operations.
     payload = {"schema": "proof-line-event/v1", "case": entry["project"], "generation": entry["generation"],
-               "toolRevision": entry["toolRevision"], "producer": run, "stage": stage, "action": action, **fields}
+               "toolRevision": entry["toolRevision"], "profile": entry.get("profile", []), "producer": run,
+               "stage": stage, "action": action, **fields}
     key = digest([run, stage, action, fields.get("operation")])
     path = root / entry["project"] / "assembly" / entry["generation"] / (key + ".json")
     immutable.publish(path, immutable.encoded(payload))
     return str(path.relative_to(root))
+
+
+def resume_record(root, entry, key, run, action):
+    return root / entry["project"] / "assembly" / entry["generation"] / (digest([run, "domain", action, key]) + ".json")
+
+
+def charge_admission(ledger, policy, run, continuation):
+    token = digest([run, continuation])
+    admissions = ledger.setdefault("admissions", {})
+    if token not in admissions:
+        admissions[token] = run
+        ledger["starts"] = ledger.get("starts", 0) + 1
+        charges = ledger.setdefault("charges", {})
+        charges[run] = charges.get(run, 0) + policy["phaseCents"]
 
 
 def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None, tools=None):
@@ -205,7 +250,28 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
         for entry in entries:
             if "generation" not in entry:
                 pair = json.loads((root / entry["project"] / "comparison.json").read_bytes())
+                entry["profile"] = [{"path": p, "sha256": immutable.digest((root / p).read_bytes())}
+                                    for p in pair.get("projectHints", [])]
                 stamp(entry, pair, tools or api.landing.commit_id(root, "@-"))
+            if entry.get("parked") and hasattr(budget, "legs"):
+                key, run = entry["parked"]["key"], entry["parked"]["run"]
+                intent = resume_record(root, entry, key, run, "resume-request")
+                # A controller start may have completed immediately before the watcher lost the queue lock.
+                if intent.is_file() and budget.legs(run) > json.loads(intent.read_bytes())["priorLegs"]:
+                    saved = event(root, entry, "resume", "domain", run, operation=key)
+                    api.commit(root, [saved], "Recover the resumed project phase", run)
+                    charge_admission(ledger, policy, run, key)
+                    entry.pop("resumeReady", None)
+                    del entry["parked"]
+        # Retire only work that has not begun. An older running generation keeps its own finish and receipt.
+        obsolete = [e for e in entries if e.get("supersededBy") and not any(
+            s + "-start" in e["done"] and s + "-land" not in e["done"] for s in STAGES) and "domain-land" not in e["done"]]
+        if obsolete:
+            for e in obsolete:
+                e.update(state="removed", disposition="superseded", ended=api.now())
+                path = event(root, e, "superseded", "queue", e["name"], successor=e["supersededBy"])
+                api.commit(root, [path], "Retain the superseded project generation", e["supersededBy"])
+            continue
         if acknowledge or parked or resume:
             run, token = (acknowledge or parked or resume)[:2]
             target = next((e for e in entries if run in e.get("runs", {}).values() and e["generation"] == token), None)
@@ -213,6 +279,9 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                 raise ValueError(f"no current handoff for {run} at generation {token}")
             scoped(target, run, token)
             stage = next(k for k, v in target["runs"].items() if v == run)
+            if resume and resume_record(root, target, resume[2], run, "resume").is_file():
+                report["alreadyResumed"] = run
+                return report
             if stage + "-land" in target["done"]:
                 raise ValueError("this phase already landed")
             if api.run_state(root, run) == "running":
@@ -238,10 +307,10 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
         def settings(e):
             return {**api.effective(data, e), "workspace": "proof-line-" + digest(e["project"])[:18], "cycles": "1",
                     "session": "new", "generateSession": "new", "memory": str(policy["sessionGiB"]) + "G"}
-        work, boundaries = snapshot(root, entries, api.run_state, api.steps_of, settings)
+        work, boundaries = snapshot(root, entries, api.run_state, api.steps_of, settings, getattr(api, "now", lambda: ""))
         for row in work:
             e = next(e for e in entries if e["name"] == row["name"])
-            if e.get("resumeReady"):
+            if e.get("resumeReady") and row["stage"] == "domain" and row["run"] == e["parked"]["run"]:
                 row.update(why=None, active=False, unblocks=True)
             if row["why"]:
                 report["blocked"][e["name"]] = row["why"]
@@ -251,10 +320,12 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
             if due == "complete":
                 entry["state"], entry["ended"] = "done", api.now()
                 report["done"].append(entry["name"])
-                if settings(entry).get("holdAfter") == "yes":
-                    data.setdefault("hold", {"since": api.now(), "by": entry["name"], "reason": "holdAfter"})
+                if settings(entry).get("holdAfter") == "yes" and not data.get("hold"):
+                    data["hold"] = {"since": api.now(), "by": entry["name"], "reason": "holdAfter"}
                 continue
             try:
+                if due == "brief":
+                    questions = registered_questions(root, entry, (root / entry["brief"]).read_text())
                 stop = api.step(root, data, entry, settings(entry), due, due.endswith("-land"))
             except (api.Problem, ValueError, OSError) as exc:
                 stop = {"problem": str(exc)}
@@ -277,15 +348,16 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                 entry.pop("finished", None)
             if due == "brief" and entry.get("queued"):
                 child = next(e for e in data["entries"] if e["name"] == entry["queued"])
-                child.update(generation=entry["generation"], toolRevision=entry["toolRevision"])
+                child.update(generation=entry["generation"], toolRevision=entry["toolRevision"], profile=entry.get("profile", []))
                 if entry.get("supersededBy"):
                     child["supersededBy"] = entry["supersededBy"]
                 child["briefSha256"] = hashlib.sha256((root / child["copy"]).read_bytes()).hexdigest()
                 recorded = event(root, child, "freeze", "generate", entry["runs"].get("generate", entry["name"]), briefSha256=child["briefSha256"])
-                import immutable
                 frozen = Path(recorded).parent / "brief.md"
                 immutable.publish(root / frozen, (root / child["copy"]).read_bytes())
-                api.commit(root, [recorded, str(frozen)], "Freeze the generated project brief",
+                questions_path = frozen.with_name("questions.json")
+                immutable.publish(root / questions_path, immutable.encoded(questions))
+                api.commit(root, [recorded, str(frozen), str(questions_path)], "Freeze the generated project brief",
                            "The domain handoff uses these exact authored questions.")
             report["steps"].append(entry["name"] + " " + due)
             continue
@@ -314,11 +386,15 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                 continue
             events.update(bound)
         try:
+            continuation = entry.get("resumeReady")
             with budget.worker(scope):
                 if entry.get("resumeReady"):
                     key = entry["resumeReady"]
+                    saved = event(root, entry, "resume-request", kind, run, operation=key, priorLegs=budget.legs(run))
+                    api.commit(root, [saved], "Register a single project continuation", run)
                     out = api.run_tool(root, "start", run)
-                    event(root, entry, "resume", kind, run, operation=key)
+                    saved = event(root, entry, "resume", kind, run, operation=key)
+                    api.commit(root, [saved], "Record the resumed project phase", run)
                     del entry["resumeReady"], entry["parked"]
                 else:
                     remembered = {k: data.get(k) for k in ("lastSession", "lastSessions", "lastSessionClient", "lastGenerateSession")}
@@ -343,9 +419,7 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
             report["blocked"][entry["name"]] = entry["problem"] = str(exc)
             skipped.add((row["name"], row["due"]))
             continue
-        ledger["starts"] = ledger.get("starts", 0) + 1
-        charges = ledger.setdefault("charges", {})
-        charges[run] = charges.get(run, 0) + policy["phaseCents"]
+        charge_admission(ledger, policy, run, continuation)
         report["startedRuns"].append({"case": entry["project"], "stage": kind, "run": run, "generation": entry["generation"]})
     return report
 
@@ -361,6 +435,8 @@ class HostBudget:
         self.pipeline = pipeline
         config = pipeline.load_config()
         self.state = config["runner"]["state_dir"]
+        if self.state.is_relative_to(pipeline.ROOT):
+            self.state = self.root / self.state.relative_to(pipeline.ROOT)
         self.store = pipeline.readiness.Store(config["runner"]["readiness_dir"])
 
     def configure(self, policy):
@@ -381,6 +457,10 @@ class HostBudget:
             import math
             return math.ceil(100 * sum(costs.values()))
         return None
+
+    def legs(self, run):
+        import single_run
+        return len(single_run.Run(self.root, run).read().get("legs", []))
 
     def ready(self, key):
         receipt = self.store.receipt(key)

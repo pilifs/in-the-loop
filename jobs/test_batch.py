@@ -107,6 +107,17 @@ class SubmittingItAgain(Batches):
         self.assertEqual((len(document["rows"]), document["rows"]["R07"]["history"]),
                          (49, [{"job": document["rows"]["R07"]["current"], "work": document["rows"]["R07"]["work"], "why": "submitted"}]))
 
+    def test_late_delivery_and_a_lost_map_recover_the_repaired_head(self):
+        older = copy.deepcopy(self.manifest)
+        original = batch.submit(older, pipeline)["jobs"][0]
+        self.row("R01").setdefault("override", {})["steps"] = [{"name":"repair","run":"echo repaired"}]
+        repaired = batch.submit(self.manifest, pipeline)["jobs"][0]
+        self.assertNotEqual(original, repaired)
+        batch.map_path(self.root, self.manifest["batch"]).unlink()
+        self.assertEqual(batch.submit(older,pipeline)["jobs"][0],repaired)
+        self.assertEqual(batch.rebuild_views(self.root,pipeline),[self.manifest["batch"]])
+        self.assertEqual(batch.read_map(self.root,self.manifest["batch"])["rows"]["R01"]["current"],repaired)
+
     def test_two_submissions_at_once_end_with_the_same_files_as_one(self):
         alone = Path(self.enterContext(tempfile.TemporaryDirectory()))
         with mock.patch.object(pipeline, "ROOT", alone):

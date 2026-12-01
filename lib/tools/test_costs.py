@@ -501,9 +501,11 @@ def estimate(root=ROOT, fetch=False, exclude=("test-cost",), previous=None, list
     import cost_inventory as ci
     rust_tests = ci.rust_tests(root)
     py_tests = ci.python_tests(root)
-    if (root / cost_observations.BASELINE).is_file() and not fetch and tuple(exclude) == ("test-cost",):
+    historical = (root / cost_observations.BASELINE).is_file()
+    tests = {"rust": rust_tests, "python": py_tests}
+    if historical and not fetch and tuple(exclude) == ("test-cost",):
         frozen = cost_observations.baseline(root)
-        samples = cost_observations.project(root, frozen, {"rust": rust_tests, "python": py_tests}, ci.cost)
+        samples = cost_observations.project(root, frozen, tests, ci.cost)
         previous = cost_observations.decisions(root, frozen)
         read = {k: frozen["read"][k] for k in ("session_logs", "jobs", "sessions_without_a_log_here", "left_out_loops")
                 if k in frozen["read"]}
@@ -512,8 +514,11 @@ def estimate(root=ROOT, fetch=False, exclude=("test-cost",), previous=None, list
         jobs = ci.job_evidence(root)
         rust_ev = ci.rust_evidence(rust_tests, cargo + jobs)
         py_ev = ci.python_evidence(py_tests, py_runs)
-        samples = {("rust", t["file"], t["name"]): ci.cost(rust_ev[(t["binary"], t["name"])]) for t in rust_tests}
-        samples.update({("python", *key): ci.cost(e) for key, e in py_ev.items()})
+        fetched = {"rust": {t["file"] + "::" + t["name"]: rust_ev[(t["binary"], t["name"])] for t in rust_tests},
+                   "python": {file + "::" + name: e for (file, name), e in py_ev.items()}}
+        samples = cost_observations.project(root, {"evidence": fetched}, tests, ci.cost)
+        if historical:
+            previous = cost_observations.decisions(root, cost_observations.baseline(root))
         read = {"session_logs": len({e["source"] for e in cargo + py_runs}), "jobs": len({e["source"] for e in jobs}),
                 "sessions_without_a_log_here": len(missing), "left_out_loops": list(exclude)}
     rust = []

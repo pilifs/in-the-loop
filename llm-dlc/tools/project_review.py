@@ -244,6 +244,8 @@ def collect(root, pair, view):
             "summary": plan["summary"], "revisions": plan["revisions"], "compare": pair["compare"],
             "submittedHead": pair["submittedHead"], "targetTip": pair["targetTip"], "previousReport": pair.get("previousReport"),
             "state": state, "claims": claims, "attempts": attempts, "freshBuilds": fresh_builds,
+            **({"setupRecord": relative(root / pair["setup"]["record"], directory)}
+               if not handoff and pair.get("setup", {}).get("record") and (root / pair["setup"]["record"]).is_file() else {}),
             "setup": handoff and {"lock": handoff["lock"], "jdk": handoff["jdk"], "tasks": [
                 {k: t[k] for k in ("task", "level", "receipt", "job", "jobStatus")} for t in handoff["tasks"]]},
             "preservation": {"controls": [c["id"] for c in claims if c["role"].lower() == "control"],
@@ -280,9 +282,11 @@ def render(review):
             else:
                 lines.append(f"**{label}.** Open. {row.get('blocker', '')}")
             lines.append("")
+    setup_link = (" · [Setup and original bytes](handoff.json)" if review.get("setup") else
+                  f" · [Recorded setup]({review['setupRecord']})" if review.get("setupRecord") else "")
     lines += [
              f"[{review['kind'].capitalize()} comparison]({review['compare']}) · [Submitted PR]({review['url']}) · "
-             "[Registered plan](plan.json) · [Setup and original bytes](handoff.json)", "", "## Caller claims", ""]
+             "[Registered plan](plan.json)" + setup_link, "", "## Caller claims", ""]
     for claim in review["claims"]:
         lines += [f"### {claim['role']} · {claim['id']}", "", claim["statement"], "", claim["domain"], "", claim["basis"], ""]
         for side, row in claim["sides"].items():

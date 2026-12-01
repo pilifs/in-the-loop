@@ -1,0 +1,44 @@
+{
+  "schema": "target-execution/v1",
+  "id": "20261201T024253Z-337d0aba",
+  "task": "returns-parent",
+  "claimKey": "466c06144aecd2b8",
+  "revisions": [
+    "parent"
+  ],
+  "startedAt": "2026-12-01T02:42:53.210896+00:00",
+  "retryOf": null,
+  "retryBinding": null,
+  "budget": {
+    "checkerSeconds": 120
+  },
+  "strategy": {
+    "engine": "native",
+    "gaps": "strict"
+  },
+  "host": {
+    "machine": "x86_64",
+    "kernel": "7.0.0-43-generic",
+    "node": "claude-vm"
+  },
+  "job": "20261201-015531-pr-eclipse-collect-1-review-7d51e2e5",
+  "sourceCommit": "ed24c43be52b0a0c07c7865d31333d1c2d8d2825",
+  "cache": "fresh verifier work directory",
+  "stages": [
+    {
+      "stage": "planned",
+      "elapsedSeconds": 0.0
+    }
+  ],
+  "status": "refused",
+  "lastCompletedStage": "planned",
+  "refusal": {
+    "interface": "prepare",
+    "owner": "example-targets-runtime",
+    "reason": "revision parent is failed, not artifacts-ready",
+    "stage": "toolchain",
+    "diagnostic": "no JDK to build with: JAVA_HOME is unset and no javac is on PATH"
+  },
+  "injected": false,
+  "endedAt": "2026-12-01T02:42:53.216223+00:00"
+}
