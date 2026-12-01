@@ -118,7 +118,15 @@ fn tests_of(file: &str, text: &str) -> (Vec<Test>, Vec<(String, String)>) {
 }
 
 fn inventory() -> serde_json::Value {
-    let text = std::fs::read_to_string(lib().join("tests/costs.json")).unwrap();
+    let library = lib();
+    let state = library.parent().unwrap().join("verification/.state");
+    let projection = state.join("assembly-costs.json");
+    let path = if state.join("assembly-worker").is_file() && projection.is_file() {
+        projection
+    } else {
+        library.join("tests/costs.json")
+    };
+    let text = std::fs::read_to_string(path).unwrap();
     serde_json::from_str(&text).unwrap()
 }
 

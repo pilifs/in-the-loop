@@ -108,6 +108,8 @@ A checkpoint refused for a value its outgoing blobs hold and the remote does not
 
 ## Which record answers which question
 
+The test-cost writer projects the source tree, the frozen historical measurements and exact tier decisions, and the immutable test attempts under `verification/test-costs/`. A Proof Workflow workspace named `proof-line-…` writes its working projection under `verification/.state/`. The landing writer refreshes the public `lib/tests/costs.json` after integrating source edits. Both the Rust and Python tier readers accept the workspace projection. [Test costs](lib/README.md#tests)
+
 | Question | First record to read |
 |---|---|
 | What did the agent agree to investigate? | The admitted brief, its setup record and run decisions. The queue log records scheduling history. [Queue log](llm-dlc/loops/queue.jsonl) · [Decision records](llm-dlc/decisions/) |

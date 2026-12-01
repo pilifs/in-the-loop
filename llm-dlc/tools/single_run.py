@@ -302,6 +302,10 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
                       f"a run of another name works elsewhere")
     brief = brief_named(run, a.brief, workspace) if a.brief else data.get("brief")
     folder, made = workspace_folder(run, workspace) if workspace else (run.root, False)
+    if workspace and workspace.startswith("proof-line-"):
+        marker = folder / "verification/.state/assembly-worker"
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        marker.touch()
     # A run restarted in its own workspace starts from the line when it can (VF-070, item 7): what the watcher
     # collected for it while it was stopped (its jobs' results) is committed on the line, not in the workspace, and an
     # agent that does not see it reads "recorded on another head", or waits for a commit that is already there. Moved

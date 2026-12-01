@@ -1588,6 +1588,7 @@ class Runner:
         env.update({"VERIFY_JOB_ID": job["id"], "VERIFY_CPUS": f"{result['limits']['cpus']:g}",
                     "VERIFY_MEMORY_LIMIT_MB": str(limit_mb), "VERIFY_WORKDIR": str(work),
                     "VERIFY_SOURCE_COMMIT": result["sourceCommit"],
+                    "VERIFY_ATTEMPT_ID": (result.get("attempt") or {}).get("id", ""),
                     # The repository the runner works for, outside the export: a step that asks the queue reads
                     # it there.
                     "VERIFY_RUNNER_ROOT": str(ROOT)})

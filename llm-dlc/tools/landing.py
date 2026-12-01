@@ -175,6 +175,20 @@ def land(run: Run, workspace: str, message: tuple[str, str] | None = None, at_wo
     its session is still working there, and what it has not committed stays there."""
     out = _land(run, workspace, message, at_work)
     adopt_logs(run.root)
+    if workspace.startswith("proof-line-") and (run.root / "verification/test-costs/baseline.json.gz").exists():
+        # This is inside the watcher's workspace writer. A retry after integration can rebuild the view alone.
+        tool = run.root / "lib/tools/test_costs.py"
+        measured = subprocess.run([sys.executable, str(tool), "estimate"], cwd=run.root, capture_output=True, text=True)
+        if measured.returncode:
+            raise Problem(f"source landed, cost projection still due: {measured.stderr[-500:]}")
+        inventory = "lib/tests/costs.json"
+        if jj(run.root, "diff", "--name-only", "--", inventory).stdout.strip():
+            sync = run.root / "llm-dlc/tools/sync.py"
+            wrote = subprocess.run([sys.executable, str(sync), "commit", "--only", inventory, "-m",
+                                    "Project the integrated tests and their immutable timings"], cwd=run.root,
+                                   capture_output=True, text=True)
+            if wrote.returncode:
+                raise Problem(f"source landed, recording the cost projection needs attention: {wrote.stderr[-500:]}")
     return out
 
 
