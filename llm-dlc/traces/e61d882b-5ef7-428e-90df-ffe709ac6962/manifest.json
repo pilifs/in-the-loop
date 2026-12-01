@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-01T01:34:02.230Z",
-  "duration_seconds": 1169779,
+  "ended": "2026-12-01T01:34:51.353Z",
+  "duration_seconds": 1169828,
   "stats": {
     "turns": 417,
-    "api_calls": 4326,
-    "tool_calls": 3767,
+    "api_calls": 4331,
+    "tool_calls": 3770,
     "tool_errors": 33,
     "compactions": 13,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 109803,
-      "output_tokens": 2669612,
-      "cache_read_input_tokens": 1517756332,
-      "cache_creation_input_tokens": 8680895
+      "input_tokens": 109817,
+      "output_tokens": 2672841,
+      "cache_read_input_tokens": 1520755691,
+      "cache_creation_input_tokens": 8685753
     }
   },
   "tools": {
-    "Bash": 3356,
+    "Bash": 3359,
     "SendMessage": 145,
     "Edit": 83,
     "Read": 61,
@@ -302,24 +302,24 @@
     {
       "index": 13,
       "started": "2026-11-29T14:53:46.770Z",
-      "ended": "2026-12-01T01:34:02.230Z",
+      "ended": "2026-12-01T01:34:51.353Z",
       "turns": 26,
-      "api_calls": 416,
+      "api_calls": 421,
       "usage": {
-        "input_tokens": 1044,
-        "output_tokens": 212076,
-        "cache_read_input_tokens": 167411706,
-        "cache_creation_input_tokens": 569073
+        "input_tokens": 1058,
+        "output_tokens": 215305,
+        "cache_read_input_tokens": 170411065,
+        "cache_creation_input_tokens": 573931
       },
-      "peak_context_tokens": 597610
+      "peak_context_tokens": 602468
     }
   ],
   "log": {
-    "sha256": "73d308898d12aeb02c91f9fe9806081f7b70726cdbb9a67db2d2b3d90063b3f3",
-    "bytes": 72207638,
-    "lines": 35727,
-    "gzip_bytes": 11840148,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/73d308898d12aeb02c91f9fe9806081f7b70726cdbb9a67db2d2b3d90063b3f3.jsonl.gz"
+    "sha256": "c6348c3d235cf8b07d2baa90741164acddce682c93d6879cfdd4f0d33b67a0ad",
+    "bytes": 72248831,
+    "lines": 35760,
+    "gzip_bytes": 11846254,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/c6348c3d235cf8b07d2baa90741164acddce682c93d6879cfdd4f0d33b67a0ad.jsonl.gz"
   },
   "subagents": [
     {
@@ -18488,6 +18488,22 @@
       "summary": "Record the watcher's answers to the proof assembly line setup",
       "body": "D002 ended in-the-loop-proof-assembly-line-setup as complete: the input lock pinned with no problems, no task asked, nothing withheld.",
       "log_sha256": "73d308898d12aeb02c91f9fe9806081f7b70726cdbb9a67db2d2b3d90063b3f3"
+    },
+    {
+      "change_id": "psnnnkxywyzluuxxzkvuzwtzvlonmuwp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compose the proof assembly line setup's input lock and write its record",
+      "body": "The pin job 20261201-013000-proof-assembly-line-pin-f103621d passed and is now on this line: jobs/setup.py lock composed verification/setups/proof-assembly-line/input-lock.json (pinned, 21 entries, no problems: all twenty T01-T10 revisions are in the local Spring Boot mirror). The request asks no task, so setup.py tasks has nothing to emit and no released input is needed. Judgment J5 records that the Gradle wrappers the revisions name are not pinned and that nineteen revisions are pinned by id alone (one signature verified, eighteen missing, one key not among the batch's keys and not looked up). The setup record was rewritten into llm-dlc/loops/in-the-loop-proof-assembly-line-brief-setup.md by setup.py record --into: nothing ready at a task level, nothing withheld, five judgments.",
+      "log_sha256": "c6348c3d235cf8b07d2baa90741164acddce682c93d6879cfdd4f0d33b67a0ad"
+    },
+    {
+      "change_id": "qzoylqvxkkntsqyskxrvnksvulkyxrmx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run in-the-loop-proof-assembly-line-setup into the line",
+      "body": "The single-agent run in-the-loop-proof-assembly-line-setup (session e7e03e5e-c167-462a-bf6d-30e2ff26cfdb) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "c6348c3d235cf8b07d2baa90741164acddce682c93d6879cfdd4f0d33b67a0ad"
     }
   ],
   "logs": {
@@ -20663,6 +20679,12 @@
       "bytes": 61181803,
       "lines": 29479,
       "gzip_bytes": 10268728,
+      "url": null
+    },
+    "c6348c3d235cf8b07d2baa90741164acddce682c93d6879cfdd4f0d33b67a0ad": {
+      "bytes": 72248831,
+      "lines": 35760,
+      "gzip_bytes": 11846254,
       "url": null
     },
     "c67da963332dd054c595bd162c2cb80c1b9a22ae5830c28c469073b801d03ffe": {
