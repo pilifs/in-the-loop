@@ -1,0 +1,710 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-043000-java-pr-fast-follow-commons-lang-1733-la-74537cee",
+  "title": "commons-lang-1733: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 2m47s, peak 1.3 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-043000-java-pr-fast-follow-commons-lang-1733-la-74537cee.json",
+    "sha256": "119eef52e89ee83ba3a929ce146be72cfc0a7ba667684a016d39247247b690b3",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-043000-java-pr-fast-follow-commons-lang-1733-la-74537cee",
+      "title": "commons-lang-1733: landed-tests on the prepared inputs",
+      "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/eb4def096bbd6219875a800a5ba45baf417b369b1066ffbe2026b860031f3874.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "java-pr-fast-follow"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "commons-lang-1733",
+      "batch": {
+        "id": "java-pr-fast-follow",
+        "row": "commons-lang-1733-landed-tests",
+        "work": "74537ceefb392d9b341ba3c114b8b400c341a2ca2edab433e36f4253c37c42d8"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/java-pr-fast-follow-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-01T04:30:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "eb4def096bbd6219875a800a5ba45baf417b369b1066ffbe2026b860031f3874"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=aafee70bfdfc7617ed509b54e3971441a3a5f57d CASE_PARENT=c3e09d34864d434ad671944d693d67ee07206cfc bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1733 fix verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=aafee70bfdfc7617ed509b54e3971441a3a5f57d CASE_PARENT=c3e09d34864d434ad671944d693d67ee07206cfc bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1733 parent verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/reports/parent/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=aafee70bfdfc7617ed509b54e3971441a3a5f57d CASE_PARENT=c3e09d34864d434ad671944d693d67ee07206cfc bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1733 transplant verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/tests-fix.json",
+        "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/artifacts-fix.json",
+        "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/tests-parent.json",
+        "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/artifacts-parent.json",
+        "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/tests-transplant.json"
+      ],
+      "supersedes": "20261201-043000-java-pr-fast-follow-commons-lang-1733-la-f74349e6"
+    }
+  },
+  "sourceCommit": "c7f19c25505aa254d91b9ad6e4025c9bdabaf60c",
+  "startedAt": "2026-12-01T06:15:20+00:00",
+  "finishedAt": "2026-12-01T06:18:42+00:00",
+  "wallSeconds": 202.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1756108,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1351294976,
+    "wallSeconds": 167.6,
+    "cpuSeconds": 193.7,
+    "memoryOfEstimate": 0.31,
+    "durationOfEstimate": 0.09
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=aafee70bfdfc7617ed509b54e3971441a3a5f57d CASE_PARENT=c3e09d34864d434ad671944d693d67ee07206cfc bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1733 fix verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 55.029,
+      "cpuSeconds": 62.739,
+      "cpuThrottledSeconds": 6.559,
+      "peakMemoryBytes": 1351294976,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 155,
+        "bytes": 14442,
+        "sha256": "c5728bb05ac715acf29fd927e325998ec9ab741da7fab8d6e4335a2680bb78c6",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] --- build-helper:3.6.1:parse-version (parse-version) @ commons-lang3 ---",
+        "[INFO] ",
+        "[INFO] --- antrun:3.2.0:run (javadoc.resources) @ commons-lang3 ---",
+        "[INFO] Executing tasks",
+        "[INFO] Executed tasks",
+        "[INFO] ",
+        "[INFO] <<< javadoc:3.11.2:javadoc (create-javadoc-jar) < generate-sources @ commons-lang3 <<<",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- javadoc:3.11.2:javadoc (create-javadoc-jar) @ commons-lang3 ---",
+        "[INFO] Skipping org.apache.maven.plugins:maven-javadoc-plugin:3.11.2:javadoc report goal",
+        "[INFO] ",
+        "[INFO] --- javadoc:3.11.2:jar (create-javadoc-jar) @ commons-lang3 ---",
+        "[INFO] Skipping javadoc generation",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.1:makeAggregateBom (build-sbom-cyclonedx) @ commons-lang3 ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.3:createSPDX (build-sbom-spdx) @ commons-lang3 ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-lang3 ---",
+        "[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-lang-1733-la-74537cee/001-815b8d/work/verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/.build-commons-lang-1733-fix-ke04Fm/tree/",
+        "writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-lang-1733-la-74537cee/001-815b8d/work/verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/.build-commons-lang-1733-fix-ke04Fm/tree/target/moditect/org.apache.common",
+        "[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-lang-1733-la-74537cee/001-815b8d/work/verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/.build-commons-lang-1733-fix-ke04Fm/tree/target/m",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-lang3 ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.10.0:build-classpath (default-cli) @ commons-lang3 ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-lang-1733-la-74537cee/001-815b8d/work/verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/.build-commons-lang-1733-fix-ke04Fm/tree/target/itl-runt",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  52.583 s",
+        "[INFO] Finished at: 2026-12-01T06:16:47Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"commons-lang-1733\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"org.apache.commons.lang3.math.NumberUtilsTest\"], \"reports\": 1, \"revision\": \"aafee70bfdfc7617ed509b54e3971441a3a5f57d\", \"skipped\": 0, \"step\": \"fix\", \"tests\": 270}",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.apache.commons.lang3.math.NumberUtilsTest"
+          ],
+          "executed": 270,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=aafee70bfdfc7617ed509b54e3971441a3a5f57d CASE_PARENT=c3e09d34864d434ad671944d693d67ee07206cfc bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1733 parent verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 56.396,
+      "cpuSeconds": 66.47,
+      "cpuThrottledSeconds": 7.993,
+      "peakMemoryBytes": 974852096,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 155,
+        "bytes": 14508,
+        "sha256": "8f38af0e06e58a56cc45568a4e41a30f729dc747fd5d1ed32d8855e6674aaf7f",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] --- build-helper:3.6.1:parse-version (parse-version) @ commons-lang3 ---",
+        "[INFO] ",
+        "[INFO] --- antrun:3.2.0:run (javadoc.resources) @ commons-lang3 ---",
+        "[INFO] Executing tasks",
+        "[INFO] Executed tasks",
+        "[INFO] ",
+        "[INFO] <<< javadoc:3.11.2:javadoc (create-javadoc-jar) < generate-sources @ commons-lang3 <<<",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- javadoc:3.11.2:javadoc (create-javadoc-jar) @ commons-lang3 ---",
+        "[INFO] Skipping org.apache.maven.plugins:maven-javadoc-plugin:3.11.2:javadoc report goal",
+        "[INFO] ",
+        "[INFO] --- javadoc:3.11.2:jar (create-javadoc-jar) @ commons-lang3 ---",
+        "[INFO] Skipping javadoc generation",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.1:makeAggregateBom (build-sbom-cyclonedx) @ commons-lang3 ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.3:createSPDX (build-sbom-spdx) @ commons-lang3 ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-lang3 ---",
+        "[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-lang-1733-la-74537cee/001-815b8d/work/verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/.build-commons-lang-1733-parent-AUceYV/tr",
+        "writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-lang-1733-la-74537cee/001-815b8d/work/verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/.build-commons-lang-1733-parent-AUceYV/tree/target/moditect/org.apache.com",
+        "[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-lang-1733-la-74537cee/001-815b8d/work/verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/.build-commons-lang-1733-parent-AUceYV/tree/targe",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-lang3 ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.10.0:build-classpath (default-cli) @ commons-lang3 ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-lang-1733-la-74537cee/001-815b8d/work/verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/.build-commons-lang-1733-parent-AUceYV/tree/target/itl-r",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  54.374 s",
+        "[INFO] Finished at: 2026-12-01T06:17:43Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"commons-lang-1733\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"org.apache.commons.lang3.math.NumberUtilsTest\"], \"reports\": 1, \"revision\": \"c3e09d34864d434ad671944d693d67ee07206cfc\", \"skipped\": 0, \"step\": \"parent\", \"tests\": 269}",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.apache.commons.lang3.math.NumberUtilsTest"
+          ],
+          "executed": 269,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=aafee70bfdfc7617ed509b54e3971441a3a5f57d CASE_PARENT=c3e09d34864d434ad671944d693d67ee07206cfc bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1733 transplant verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 56.213,
+      "cpuSeconds": 64.451,
+      "cpuThrottledSeconds": 7.895,
+      "peakMemoryBytes": 1214435328,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 172,
+        "bytes": 15862,
+        "sha256": "872e8c291db0b1dfcb1ead4dbab2d41f06a70f2b7d51b8a260e85863aa8d651d",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] --- artifact:3.6.1:check-buildplan (check-buildplan) @ commons-lang3 ---",
+        "[INFO] No known issue in 21 plugins",
+        "[INFO] ",
+        "[INFO] --- build-helper:3.6.1:parse-version (parse-version) @ commons-lang3 ---",
+        "[INFO] ",
+        "[INFO] --- antrun:3.2.0:run (javadoc.resources) @ commons-lang3 ---",
+        "[INFO] Executing tasks",
+        "[INFO] Executed tasks",
+        "[INFO] ",
+        "[INFO] <<< javadoc:3.11.2:javadoc (create-javadoc-jar) < generate-sources @ commons-lang3 <<<",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- javadoc:3.11.2:javadoc (create-javadoc-jar) @ commons-lang3 ---",
+        "[INFO] Skipping org.apache.maven.plugins:maven-javadoc-plugin:3.11.2:javadoc report goal",
+        "[INFO] ",
+        "[INFO] --- javadoc:3.11.2:jar (create-javadoc-jar) @ commons-lang3 ---",
+        "[INFO] Skipping javadoc generation",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.1:makeAggregateBom (build-sbom-cyclonedx) @ commons-lang3 ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.3:createSPDX (build-sbom-spdx) @ commons-lang3 ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-lang3 ---",
+        "[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-lang-1733-la-74537cee/001-815b8d/work/verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/.build-commons-lang-1733-transplant-ueCN9",
+        "writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-lang-1733-la-74537cee/001-815b8d/work/verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/.build-commons-lang-1733-transplant-ueCN9R/tree/target/moditect/org.apache",
+        "[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-lang-1733-la-74537cee/001-815b8d/work/verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/.build-commons-lang-1733-transplant-ueCN9R/tree/t",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-lang3 ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  54.000 s",
+        "[INFO] Finished at: 2026-12-01T06:18:41Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"commons-lang-1733\", \"errors\": 0, \"failing\": [\"org.apache.commons.lang3.math.NumberUtilsTest.testMinMaxSignedZero\"], \"failures\": 1, \"landedClasses\": [\"org.apache.commons.lang3.math.NumberUtilsTest\"], \"reports\": 1, \"revision\": \"c3e09d34864d434ad671944d693d67ee07206cfc\", \"skip"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 270,
+      "sha256": "2b7d53f652f7bb3ada97c90c90dd56c0e4f8e5b4eed109d9f2077efc7b7c87d3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 499,
+      "sha256": "a38e97c2d5edc0341ebd04bafdb01a2a72438b201a1708afdc282ca8b319a68c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 273,
+      "sha256": "77317e3407f6265b2d8a5638abe8c58e9d23e9e365cdf9485c0155f7a7bfffda",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 502,
+      "sha256": "3b00a382256f618a92d30d2604d29161c073846739fb17f7308b9738e06d183f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 365,
+      "sha256": "d4acfa2d9ce0b37b2dc0bc8bbf8e6705dd04cc6f3d8ba4a81048c2c343ee5947",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T06:21:46+00:00",
+    "applied": [
+      "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/tests-fix.json",
+      "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/artifacts-fix.json",
+      "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/tests-parent.json",
+      "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/artifacts-parent.json",
+      "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "9a7863eb101b21e201baab7a9dc8bac8607b42fba28caf867f51ed5329a31aaf"
+  },
+  "attempt": {
+    "id": "20261201-043000-java-pr-fast-follow-commons-lang-1733-la-74537cee.001.815b8d",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-lang-1733-la-74537cee/001-815b8d",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "eb4def096bbd6219875a800a5ba45baf417b369b1066ffbe2026b860031f3874",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-lang-1733-la-74537cee/001-815b8d/readiness/eb4def096bbd6219",
+      "env": "JPFF_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-lang-1733-la-74537cee/001-815b8d/readiness/eb4def096bbd6219/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-lang-1733-la-74537cee/001-815b8d/readiness/eb4def096bbd6219/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-lang-1733-la-74537cee/001-815b8d/readiness/eb4def096bbd6219/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "6216bafed54dec11fdd57d1a2545e9aeed620e487246b321438df61eb5f99737",
+      "receiptAt": "2026-12-01T06:08:10+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-lang.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261201-052753-resolve-eb4def096bbd-commons-lang-1733-a",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 31.8,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-commons-lang-1733-la-74537cee.001.815b8d"
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-commons-lang-1733-la-74537cee.001.815b8d"
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-commons-lang-1733-la-74537cee.001.815b8d"
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-commons-lang-1733-la-74537cee.001.815b8d"
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-commons-lang-1733-la-74537cee.001.815b8d"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 6320.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 202.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 31.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 167.6,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 193.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 167.6
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T061842Z-9097005f29327508",
+      "outputs": "20261201T061842Z-98194912a67b1580",
+      "diff": "20261201T061843Z-0341875efe94e876"
+    }
+  }
+}
