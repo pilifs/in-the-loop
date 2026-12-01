@@ -1,0 +1,720 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829",
+  "title": "lucene-17001: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 3m37s, peak 2.4 GiB (estimated 1h30m, 8.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829.json",
+    "sha256": "af0535b4375f656092abeb3599f22841e1d8269c8eb1b70d4e3dee25731d9397",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829",
+      "title": "lucene-17001: landed-tests on the prepared inputs",
+      "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/b6bdf4b8a6ea8c91bce7b10a47e469bc83715685df98442be249983f3bcf0391.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "java-pr-project-depth"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "lucene-17001",
+      "batch": {
+        "id": "java-pr-project-depth",
+        "row": "lucene-17001-landed-tests",
+        "work": "1043682946bd466398900de72b81755d1bf42c9076ce3d5f58a6d0e5a563d65d"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-01T10:00:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "b6bdf4b8a6ea8c91bce7b10a47e469bc83715685df98442be249983f3bcf0391"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "8G",
+        "duration": "90m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a20960887bdb3fd760e04e7d60da5ce18251ae9a CASE_PARENT=cebd99d6c9455d186023f1b6824028b69a355a51 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17001 fix verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a20960887bdb3fd760e04e7d60da5ce18251ae9a CASE_PARENT=cebd99d6c9455d186023f1b6824028b69a355a51 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17001 parent verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/reports/parent/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a20960887bdb3fd760e04e7d60da5ce18251ae9a CASE_PARENT=cebd99d6c9455d186023f1b6824028b69a355a51 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17001 transplant verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/tests-fix.json",
+        "verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/artifacts-fix.json",
+        "verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/tests-parent.json",
+        "verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/artifacts-parent.json",
+        "verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/tests-transplant.json"
+      ],
+      "supersedes": "20261201-100000-java-pr-project-dept-lucene-17001-landed-0b352963"
+    }
+  },
+  "sourceCommit": "fc1ec250ccf0532e8402e4915853c8da4d2173c4",
+  "startedAt": "2026-12-01T13:20:07+00:00",
+  "finishedAt": "2026-12-01T13:24:09+00:00",
+  "wallSeconds": 242.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 159852,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 12884901888,
+    "timeoutSeconds": 21600.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 8589934592,
+    "durationSeconds": 5400.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 2538618880,
+    "wallSeconds": 217.5,
+    "cpuSeconds": 327.0,
+    "memoryOfEstimate": 0.3,
+    "durationOfEstimate": 0.04
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a20960887bdb3fd760e04e7d60da5ce18251ae9a CASE_PARENT=cebd99d6c9455d186023f1b6824028b69a355a51 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17001 fix verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 21600.0,
+      "cancelled": false,
+      "wallSeconds": 77.449,
+      "cpuSeconds": 113.571,
+      "cpuThrottledSeconds": 0.438,
+      "peakMemoryBytes": 2532327424,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 140,
+        "bytes": 6995,
+        "sha256": "79a0551eeceff485a1d80b70c73c52b059b5b9ebe332075f779b693e75e8ff74",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :lucene:analysis:phonetic:compileJava",
+        "Note: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829/001-8a941d/work/verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/.build-lucene-17001-fix-OXD8Cr/tree/lucene/analysis/phonetic/src/java/org/apache/l",
+        "Note: Recompile with -Xlint:deprecation for details.",
+        "",
+        "> Task :lucene:analysis:phonetic:classes",
+        "> Task :lucene:analysis:opennlp:jar",
+        "> Task :lucene:analysis:phonetic:jar",
+        "> Task :lucene:analysis:nori:jar",
+        "> Task :lucene:analysis:stempel:compileJava",
+        "> Task :lucene:analysis:stempel:classes",
+        "> Task :lucene:analysis:smartcn:compileJava",
+        "> Task :lucene:analysis:smartcn:classes",
+        "> Task :lucene:analysis:icu:compileJava",
+        "> Task :lucene:analysis:icu:classes",
+        "> Task :lucene:analysis:icu:jar",
+        "> Task :lucene:analysis:stempel:jar",
+        "> Task :lucene:analysis:smartcn:jar",
+        "",
+        "> Task :lucene:analysis.tests:compileTestJava",
+        "Note: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829/001-8a941d/work/verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/.build-lucene-17001-fix-OXD8Cr/tree/lucene/analysis.tests/src/test/org/apache/luce",
+        "Note: Recompile with -Xlint:deprecation for details.",
+        "",
+        "> Task :lucene:analysis.tests:testClasses",
+        "> Task :lucene:analysis.tests:testJar",
+        "",
+        "> Task :lucene:analysis.tests:test",
+        "WARNING: Using incubator modules: jdk.incubator.vector",
+        "SLF4J(W): No SLF4J providers were found.",
+        "SLF4J(W): Defaulting to no-operation (NOP) logger implementation",
+        "SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.",
+        ":lucene:analysis.tests:test (SUCCESS): 2 tests",
+        "",
+        "> Task :checkAnyTestIncludedAfterFiltering",
+        "> Task :lucene:analysis.tests:wipeTaskTemp UP-TO-DATE",
+        "",
+        "BUILD SUCCESSFUL in 1m 12s",
+        "54 actionable tasks: 50 executed, 4 up-to-date",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"lucene-17001\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"org.apache.lucene.analysis.tests.TestRandomChains\", \"org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer\", \"org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer\"], \"reports\"",
+        "1 jar(s) kept; changed classes found: 4"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 3,
+          "suites": [
+            "org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer",
+            "org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer",
+            "org.apache.lucene.analysis.tests.TestRandomChains"
+          ],
+          "executed": 38,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a20960887bdb3fd760e04e7d60da5ce18251ae9a CASE_PARENT=cebd99d6c9455d186023f1b6824028b69a355a51 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17001 parent verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 21600.0,
+      "cancelled": false,
+      "wallSeconds": 76.335,
+      "cpuSeconds": 112.021,
+      "cpuThrottledSeconds": 0.485,
+      "peakMemoryBytes": 2538618880,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 140,
+        "bytes": 7009,
+        "sha256": "b2658ded4884d5f4231f8199c119fbd684be3d67d6c14e4dfe8736c8e48e7f99",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "Note: Recompile with -Xlint:deprecation for details.",
+        "",
+        "> Task :lucene:analysis:phonetic:classes",
+        "> Task :lucene:analysis:phonetic:jar",
+        "> Task :lucene:analysis:smartcn:compileJava",
+        "> Task :lucene:analysis:smartcn:classes",
+        "> Task :lucene:analysis:opennlp:compileJava",
+        "> Task :lucene:analysis:opennlp:classes",
+        "> Task :lucene:analysis:opennlp:jar",
+        "> Task :lucene:analysis:nori:jar",
+        "> Task :lucene:analysis:stempel:compileJava",
+        "> Task :lucene:analysis:stempel:classes",
+        "> Task :lucene:analysis:icu:compileJava",
+        "> Task :lucene:analysis:icu:classes",
+        "> Task :lucene:analysis:icu:jar",
+        "> Task :lucene:analysis:smartcn:jar",
+        "> Task :lucene:analysis:stempel:jar",
+        "",
+        "> Task :lucene:analysis.tests:compileTestJava",
+        "Note: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829/001-8a941d/work/verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/.build-lucene-17001-parent-0913rE/tree/lucene/analysis.tests/src/test/org/apache/l",
+        "Note: Recompile with -Xlint:deprecation for details.",
+        "",
+        "> Task :lucene:analysis.tests:testClasses",
+        "> Task :lucene:analysis.tests:testJar",
+        "",
+        "> Task :lucene:analysis.tests:test",
+        "WARNING: Using incubator modules: jdk.incubator.vector",
+        "SLF4J(W): No SLF4J providers were found.",
+        "SLF4J(W): Defaulting to no-operation (NOP) logger implementation",
+        "SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.",
+        ":lucene:analysis.tests:test (SUCCESS): 2 tests",
+        "",
+        "> Task :checkAnyTestIncludedAfterFiltering",
+        "> Task :lucene:analysis.tests:wipeTaskTemp UP-TO-DATE",
+        "",
+        "BUILD SUCCESSFUL in 1m 11s",
+        "54 actionable tasks: 50 executed, 4 up-to-date",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"lucene-17001\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"org.apache.lucene.analysis.tests.TestRandomChains\", \"org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer\", \"org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer\"], \"reports\"",
+        "1 jar(s) kept; changed classes found: 4"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 3,
+          "suites": [
+            "org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer",
+            "org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer",
+            "org.apache.lucene.analysis.tests.TestRandomChains"
+          ],
+          "executed": 31,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a20960887bdb3fd760e04e7d60da5ce18251ae9a CASE_PARENT=cebd99d6c9455d186023f1b6824028b69a355a51 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17001 transplant verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 21600.0,
+      "cancelled": false,
+      "wallSeconds": 63.733,
+      "cpuSeconds": 101.399,
+      "cpuThrottledSeconds": 0.908,
+      "peakMemoryBytes": 2506936320,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 349,
+        "bytes": 34933,
+        "sha256": "b4d15c8f2d7c49f9d35595076e02f1dafc0dafc7c8c2e769b1450bce3c5bffbb",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "    Reproduce with: gradlew :lucene:analysis:common:test --tests \"org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testNotDeterminized\" -Ptests.asserts=true -Ptests.file.encoding=UTF-8 -Ptests.gui=false \"-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount",
+        "",
+        "  - org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testRandomStrings (:lucene:analysis:common)",
+        "    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829/001-8a941d/work/verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/.build-lucene-17001-transplant-90NclR/tree/lucene/analysis/common/build",
+        "    Reproduce with: gradlew :lucene:analysis:common:test --tests \"org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testRandomStrings\" -Ptests.asserts=true -Ptests.file.encoding=UTF-8 -Ptests.gui=false \"-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1",
+        "",
+        "  - org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testTooComplexToDeterminize (:lucene:analysis:common)",
+        "    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829/001-8a941d/work/verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/.build-lucene-17001-transplant-90NclR/tree/lucene/analysis/common/build",
+        "    Reproduce with: gradlew :lucene:analysis:common:test --tests \"org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testTooComplexToDeterminize\" -Ptests.asserts=true -Ptests.file.encoding=UTF-8 -Ptests.gui=false \"-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProces",
+        "",
+        "  - org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testNonDeterministicRegExp (:lucene:analysis:common)",
+        "    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829/001-8a941d/work/verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/.build-lucene-17001-transplant-90NclR/tree/lucene/analysis/common/build",
+        "    Reproduce with: gradlew :lucene:analysis:common:test --tests \"org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testNonDeterministicRegExp\" -Ptests.asserts=true -Ptests.file.encoding=UTF-8 -Ptests.gui=false \"-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcess",
+        "",
+        "  - org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer.testTooComplexToDeterminize (:lucene:analysis:common)",
+        "    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829/001-8a941d/work/verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/.build-lucene-17001-transplant-90NclR/tree/lucene/analysis/common/build",
+        "    Reproduce with: gradlew :lucene:analysis:common:test --tests \"org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer.testTooComplexToDeterminize\" -Ptests.asserts=true -Ptests.file.encoding=UTF-8 -Ptests.gui=false \"-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveP",
+        "",
+        "  - org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer.testRandomNFAMatchesDFA (:lucene:analysis:common)",
+        "    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829/001-8a941d/work/verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/.build-lucene-17001-transplant-90NclR/tree/lucene/analysis/common/build",
+        "    Reproduce with: gradlew :lucene:analysis:common:test --tests \"org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer.testRandomNFAMatchesDFA\" -Ptests.asserts=true -Ptests.file.encoding=UTF-8 -Ptests.gui=false \"-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProce",
+        "",
+        "  - org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer.testNotDeterminized (:lucene:analysis:common)",
+        "    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829/001-8a941d/work/verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/.build-lucene-17001-transplant-90NclR/tree/lucene/analysis/common/build",
+        "    Reproduce with: gradlew :lucene:analysis:common:test --tests \"org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer.testNotDeterminized\" -Ptests.asserts=true -Ptests.file.encoding=UTF-8 -Ptests.gui=false \"-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessor",
+        "",
+        "",
+        "FAILURE: Build failed with an exception.",
+        "",
+        "* What went wrong:",
+        "Execution failed for task ':lucene:analysis:common:test'.",
+        "> There were failing tests. See the results at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829/001-8a941d/work/verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/.build-lucene-17001-transplant-90",
+        "",
+        "* Try:",
+        "> Run with --scan to get full insights from a Build Scan (powered by Develocity).",
+        "",
+        "BUILD FAILED in 58s",
+        "54 actionable tasks: 50 executed, 4 up-to-date",
+        "build-exit=1",
+        "{\"buildExit\": 1, \"case\": \"lucene-17001\", \"errors\": 0, \"failing\": [\"org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer.testNotDeterminized\", \"org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer.testRandomNFAMatchesDFA\", \"org.apache.lucene.analysis.pattern.TestSimplePatt"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 403,
+      "sha256": "e54dae9abe10a8854f8d7bdbd49f60e92570ed8294d889109ecd8cac195f083b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 1190,
+      "sha256": "34cf355c96445f5bc049a2d18bd993c9c4f7742a479545a1f878e4717060021d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 406,
+      "sha256": "35d3f540f0fa429a4890eb5cfe8e17671704f77cf28e3f5b998780640ecfabc9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 1193,
+      "sha256": "0dfda7dbeaf2f5fa5c79e80f793ba8f6eb7126e9efe3ba308c2bf6bbe9d49caa",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 1250,
+      "sha256": "52389d86c618fcaf1c99a5f6b080f94c34205568a5a290259f8a52e3c408789d",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T13:27:57+00:00",
+    "applied": [
+      "verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/tests-fix.json",
+      "verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/artifacts-fix.json",
+      "verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/tests-parent.json",
+      "verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/artifacts-parent.json",
+      "verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "bc3a34125cbcfe62526834aa65ccb0385262cd82b25a4e4f74ad80073e6c72cf"
+  },
+  "attempt": {
+    "id": "20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829.001.8a941d",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829/001-8a941d",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "b6bdf4b8a6ea8c91bce7b10a47e469bc83715685df98442be249983f3bcf0391",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829/001-8a941d/readiness/b6bdf4b8a6ea8c91",
+      "env": "JPPD_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829/001-8a941d/readiness/b6bdf4b8a6ea8c91/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829/001-8a941d/readiness/b6bdf4b8a6ea8c91/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829/001-8a941d/readiness/b6bdf4b8a6ea8c91/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "22a22046cae994d02e1f8518d008cdc2fbf7131d25ded22e5ff730cbd3201c2e",
+      "receiptAt": "2026-12-01T13:09:43+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/lucene.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261201-125338-resolve-b6bdf4b8a6ea-lucene-17001-apache",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 23.5,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829.001.8a941d"
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829.001.8a941d"
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829.001.8a941d"
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829.001.8a941d"
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829.001.8a941d"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 12007.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 242.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 23.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 217.5,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 327.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 217.4
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T132409Z-920326fcd51ec72a",
+      "outputs": "20261201T132409Z-95617093fe8e3c22",
+      "diff": "20261201T132409Z-980940c61a395dcf"
+    }
+  }
+}

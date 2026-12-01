@@ -1,0 +1,66 @@
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/tests-fix.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "lucene-17001", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.lucene.analysis.tests.TestRandomChains", "org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer", "org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer"], "reports": 3, "revision": "a20960887bdb3fd760e04e7d60da5ce18251ae9a", "skipped": 0, "step": "fix", "tests": 38}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/artifacts-fix.json
+@@ -0,0 +1,24 @@
++{
++ "case": "lucene-17001",
++ "changedSources": [
++  "org/apache/lucene/analysis/pattern/SimplePatternSplitTokenizer",
++  "org/apache/lucene/analysis/pattern/SimplePatternSplitTokenizerFactory",
++  "org/apache/lucene/analysis/pattern/SimplePatternTokenizer",
++  "org/apache/lucene/analysis/pattern/SimplePatternTokenizerFactory"
++ ],
++ "jars": [
++  {
++   "bytes": 1802360,
++   "changedClasses": {
++    "org/apache/lucene/analysis/pattern/SimplePatternSplitTokenizer.class": "0dbfdcf9e4e5e98a45c9b58c3a974f58828b615b62f89883f1b2f4e92588185c",
++    "org/apache/lucene/analysis/pattern/SimplePatternSplitTokenizerFactory.class": "ca81b29bc5841f8f3417586360d951e70aa83480935b9edaf93147c88871381e",
++    "org/apache/lucene/analysis/pattern/SimplePatternTokenizer.class": "4ca17fa38347c7ae94da041d8f89b296e3c774afacf24cd060d2602befde739a",
++    "org/apache/lucene/analysis/pattern/SimplePatternTokenizerFactory.class": "ac715c3edf4eef5492db8355ddb51967eab3d4a7764f241e46dfb02574f1b7a5"
++   },
++   "name": "lucene-analysis-common-12.0.0-SNAPSHOT.jar",
++   "sha256": "ca7a3dd6a92228d68044d0e6b13d2281e25a5814e7d26f4255067d4617cd6e50"
++  }
++ ],
++ "revision": "a20960887bdb3fd760e04e7d60da5ce18251ae9a",
++ "step": "fix"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/tests-parent.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "lucene-17001", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.lucene.analysis.tests.TestRandomChains", "org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer", "org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer"], "reports": 3, "revision": "cebd99d6c9455d186023f1b6824028b69a355a51", "skipped": 0, "step": "parent", "tests": 31}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/artifacts-parent.json
+@@ -0,0 +1,24 @@
++{
++ "case": "lucene-17001",
++ "changedSources": [
++  "org/apache/lucene/analysis/pattern/SimplePatternSplitTokenizer",
++  "org/apache/lucene/analysis/pattern/SimplePatternSplitTokenizerFactory",
++  "org/apache/lucene/analysis/pattern/SimplePatternTokenizer",
++  "org/apache/lucene/analysis/pattern/SimplePatternTokenizerFactory"
++ ],
++ "jars": [
++  {
++   "bytes": 1802583,
++   "changedClasses": {
++    "org/apache/lucene/analysis/pattern/SimplePatternSplitTokenizer.class": "445084b38ad48414bbe8b2e0de248483df82ed9b676ceaf971f928269dd7c5d6",
++    "org/apache/lucene/analysis/pattern/SimplePatternSplitTokenizerFactory.class": "bc697d46dfd19468953e9c4a2f4524491c995c236a78bdb4054cc92455ac7707",
++    "org/apache/lucene/analysis/pattern/SimplePatternTokenizer.class": "5629487a52a31a38a9f3ca1156750e19b8c71ce958a3affa7c73648b252335d0",
++    "org/apache/lucene/analysis/pattern/SimplePatternTokenizerFactory.class": "de5aad3d9a7d3c1278cd399c7fe52859e55b34f986aeacc220fc41cce72eee06"
++   },
++   "name": "lucene-analysis-common-12.0.0-SNAPSHOT.jar",
++   "sha256": "df3a8afd7e0e0e102d63c6badedd98f26516c9d9f768bbc5e134d54e2a358d6e"
++  }
++ ],
++ "revision": "cebd99d6c9455d186023f1b6824028b69a355a51",
++ "step": "parent"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/tests-transplant.json
+@@ -0,0 +1 @@
++{"buildExit": 1, "case": "lucene-17001", "errors": 0, "failing": ["org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer.testNotDeterminized", "org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer.testRandomNFAMatchesDFA", "org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer.testTooComplexToDeterminize", "org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testNonDeterministicRegExp", "org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testNonDeterministicRegExpGreedy", "org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testNotDeterminized", "org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testRandomNFAMatchesDFA", "org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testRandomStrings", "org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testTooComplexToDeterminize"], "failures": 9, "landedClasses": ["org.apache.lucene.analysis.tests.TestRandomChains", "org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer", "org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer"], "reports": 3, "revision": "cebd99d6c9455d186023f1b6824028b69a355a51", "skipped": 0, "step": "transplant", "tests": 38, "verdict": "fails"}

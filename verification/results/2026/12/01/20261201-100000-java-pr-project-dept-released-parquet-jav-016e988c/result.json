@@ -1,0 +1,258 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-100000-java-pr-project-dept-released-parquet-jav-016e988c",
+  "title": "Match released inputs for parquet-java-3915 of the setup java-pr-project-depth",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 4.5s, peak 60.5 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (match) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-100000-java-pr-project-dept-released-parquet-jav-016e988c.json",
+    "sha256": "0df4ef15f4c08d8685773a7875a467291e7d1575e9177c583293cc3bf5e3824d",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-100000-java-pr-project-dept-released-parquet-jav-016e988c",
+      "title": "Match released inputs for parquet-java-3915 of the setup java-pr-project-depth",
+      "description": "A released-input job of the setup request verification/setups/java-pr-project-depth/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "java-pr-project-depth"
+        ]
+      },
+      "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin",
+      "case": "parquet-java-3915",
+      "batch": {
+        "id": "java-pr-project-depth-pin",
+        "row": "released-parquet-java-3915",
+        "work": "016e988ce9787226e64870cf8ad19e7cc8e481d1c3dbbfe7d0a8bbc3a97515a5"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-01T10:00:00+00:00"
+      },
+      "needs": [
+        {
+          "job": "20261201-100000-java-pr-project-dept-pin-54d8b76a"
+        }
+      ],
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "90m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "match",
+          "phase": "prepare",
+          "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3915 --run --out verification/setups/java-pr-project-depth/released-parquet-java-3915.json --inputs c7c44f0c5ebccae7c7bff0616f03676aeff62075fa3e982a5830b416d4f74a70"
+        }
+      ],
+      "outputs": [
+        "verification/setups/java-pr-project-depth/released-parquet-java-3915.json"
+      ],
+      "supersedes": "20261201-100000-java-pr-project-dept-released-parquet-jav-493338b7"
+    }
+  },
+  "sourceCommit": "bf33bfa9f74fbe15061884b2356fc37d4dcfd973",
+  "startedAt": "2026-12-01T13:24:08+00:00",
+  "finishedAt": "2026-12-01T13:24:36+00:00",
+  "wallSeconds": 28.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 159852,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 21600.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 5400.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 63438848,
+    "wallSeconds": 4.5,
+    "cpuSeconds": 0.4,
+    "memoryOfEstimate": 0.01,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "match",
+      "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3915 --run --out verification/setups/java-pr-project-depth/released-parquet-java-3915.json --inputs c7c44f0c5ebccae7c7bff0616f03676aeff62075fa3e982a5830b416d4f74a70",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 21600.0,
+      "cancelled": false,
+      "wallSeconds": 4.469,
+      "cpuSeconds": 0.406,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 63438848,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-match.log",
+        "lines": 1,
+        "bytes": 253,
+        "sha256": "e8fa9431df1434573fedb8e68783f02a8055926b6637c83aa2012a949a01536b",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "no-match: org.apache.parquet:parquet-column:1.19.0 unreadable (0 of 1); org.apache.parquet:parquet-column:1.18.3 unreadable (0 of 1); org.apache.parquet:parquet-column:1.18.2 no-match (0 of 1); org.apache.parquet:parquet-column:1.18.1 no-match (0 of 1)"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "prepare",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-project-depth/released-parquet-java-3915.json",
+      "change": "added",
+      "bytes": 4704,
+      "sha256": "eb328b2e53112c06aed2aec36bddb0f6744ce3f6af634b8e4dacd1097aa557fb",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T13:27:57+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/setups/java-pr-project-depth/released-parquet-java-3915.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "aefac0c184b6125fbde130c4b8999d02341dc316e5e00a0afc21a8da5e8f202e"
+  },
+  "attempt": {
+    "id": "20261201-100000-java-pr-project-dept-released-parquet-jav-016e988c.001.56c6da",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-released-parquet-jav-016e988c/001-56c6da",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 23.4,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-project-depth/released-parquet-java-3915.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-100000-java-pr-project-dept-released-parquet-jav-016e988c.001.56c6da"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "match",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 12248.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 28.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 23.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 4.5,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "prepare": 4.5
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T132436Z-8642552cd1017453",
+      "outputs": "20261201T132436Z-8949997131bc8279",
+      "diff": "20261201T132436Z-9245085b26efe160",
+      "workdir": "20261201T132644Z-2412059c3c3cc77b"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-released-parquet-jav-016e988c/001-56c6da/work"
+}

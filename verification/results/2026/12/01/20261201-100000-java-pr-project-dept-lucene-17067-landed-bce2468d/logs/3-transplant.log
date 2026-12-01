@@ -1,0 +1,120 @@
+transplanted lucene/core/src/test/org/apache/lucene/codecs/hnsw/TestPrefetchableFlatVectorScorer.java
+case=lucene-17067 step=transplant revision=b1099362566b3c68bc7acb0d71f70ca75811566a tool=gradle door=http://127.0.0.1:18480/ phase=offline
+main modules: lucene/core
+landed test classes at this pin: org.apache.lucene.codecs.hnsw.TestPrefetchableFlatVectorScorer 
+Generating gradle.properties
+
+Welcome to Gradle 9.9.1!
+
+Here are the highlights of this release:
+ - Performance improvements for Kotlin DSL compilation
+ - Test filtering for non-method JUnit Platform tests
+ - Wrapper settings preserved on upgrade
+ - Predefined groups in the Problems API
+
+For more details see https://docs.gradle.org/9.9.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :build-infra:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :build-infra:pluginDescriptors
+> Task :build-infra:processResources
+> Task :build-infra:classes
+> Task :build-infra:jar
+The eclint tool location is not set ('lucene.tool.eclint' option), will not apply eclint checks.
+The eclint tool location is not set ('lucene.tool.eclint' option), will not apply eclint checks.
+> Task :errorProneSkipped SKIPPED
+
+> Task :showTestsSeed
+Running tests with root randomization seed tests.seed=16F9F9A5B218D26F, source: picked at random
+
+> Task :lucene:codecs:processResources
+> Task :lucene:core:processResources
+> Task :lucene:test-framework:processResources
+
+> Task :lucene:core:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:core:classes
+> Task :lucene:core:compileMain25Java
+> Task :lucene:core:processMain25Resources NO-SOURCE
+> Task :lucene:core:main25Classes
+> Task :lucene:core:jar
+> Task :lucene:core:cleanTestOutputs UP-TO-DATE
+> Task :lucene:core:processTestResources
+> Task :lucene:codecs:compileJava
+> Task :lucene:codecs:classes
+> Task :lucene:codecs:jar
+
+> Task :lucene:test-framework:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:test-framework:classes
+> Task :lucene:test-framework:jar
+
+> Task :lucene:core:compileTestJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:core:testClasses
+
+> Task :lucene:core:test FAILED
+WARNING: Using incubator modules: jdk.incubator.vector
+
+TestPrefetchableFlatVectorScorer > testUpdatableScorerDelegatesBulkScore FAILED
+    java.lang.AssertionError: expected:<1> but was:<0>
+        at __randomizedtesting.SeedInfo.seed([16F9F9A5B218D26F:FE3A02A76BCD81B9]:0)
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.failNotEquals(Assert.java:835)
+        at org.junit.Assert.assertEquals(Assert.java:647)
+        at org.junit.Assert.assertEquals(Assert.java:633)
+        at org.apache.lucene.codecs.hnsw.TestPrefetchableFlatVectorScorer.testUpdatableScorerDelegatesBulkScore(TestPrefetchableFlatVectorScorer.java:70)
+
+org.apache.lucene.codecs.hnsw.TestPrefetchableFlatVectorScorer > test suite's output saved to /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-17067-landed-bce2468d/001-f966b4/work/verification/setups/java-pr-project-depth/out/lucene-17067/landed-tests/.build-lucene-17067-transplant-gukTI0/tree/lucene/core/build/test-results/test/outputs/OUTPUT-org.apache.lucene.codecs.hnsw.TestPrefetchableFlatVectorScorer.txt, copied below:
+  2> Dec 01, 2026 1:24:36 PM org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+  2> WARNING: Vector bitsize enforcement; using default vectorization provider outside of testMode
+   >     java.lang.AssertionError: expected:<1> but was:<0>
+   >         at __randomizedtesting.SeedInfo.seed([16F9F9A5B218D26F:FE3A02A76BCD81B9]:0)
+   >         at org.junit.Assert.fail(Assert.java:89)
+   >         at org.junit.Assert.failNotEquals(Assert.java:835)
+   >         at org.junit.Assert.assertEquals(Assert.java:647)
+   >         at org.junit.Assert.assertEquals(Assert.java:633)
+   >         at org.apache.lucene.codecs.hnsw.TestPrefetchableFlatVectorScorer.testUpdatableScorerDelegatesBulkScore(TestPrefetchableFlatVectorScorer.java:70)
+  2> NOTE: reproduce with: gradlew test --tests TestPrefetchableFlatVectorScorer.testUpdatableScorerDelegatesBulkScore -Dtests.seed=16F9F9A5B218D26F -Dtests.locale=ks-Arab -Dtests.timezone=Africa/Accra -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+  2> NOTE: test environment is: codec=Asserting(Lucene104): {}, knn_vectors:{}, docValues:{}, maxPointsInLeafNode=817, maxMBSortInHeap=5.366005560984639, sim=Asserting(RandomSimilarity(queryNorm=false): {}), locale=ks-Arab, timezone=Africa/Accra
+  2> NOTE: Linux 7.0.0-43-generic amd64/Eclipse Adoptium 25.0.5 (64-bit)/cpus=1,threads=1,free=222812272,total=257425408
+  2> 
+
+:lucene:core:test (FAILURE): 2 tests, 1  failure
+
+2 tests completed, 1 failed
+
+> Task :checkAnyTestIncludedAfterFiltering
+> Task :lucene:core:wipeTaskTemp UP-TO-DATE
+
+ERROR: 1 test has failed:
+
+  - org.apache.lucene.codecs.hnsw.TestPrefetchableFlatVectorScorer.testUpdatableScorerDelegatesBulkScore (:lucene:core)
+    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-17067-landed-bce2468d/001-f966b4/work/verification/setups/java-pr-project-depth/out/lucene-17067/landed-tests/.build-lucene-17067-transplant-gukTI0/tree/lucene/core/build/test-results/test/outputs/OUTPUT-org.apache.lucene.codecs.hnsw.TestPrefetchableFlatVectorScorer.txt
+    Reproduce with: gradlew :lucene:core:test --tests "org.apache.lucene.codecs.hnsw.TestPrefetchableFlatVectorScorer.testUpdatableScorerDelegatesBulkScore" -Ptests.asserts=true -Ptests.file.encoding=UTF-8 -Ptests.gui=false "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1" -Ptests.jvms=4 -Ptests.seed=16F9F9A5B218D26F -Ptests.vectorsize=128
+
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':lucene:core:test'.
+> There were failing tests. See the results at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-17067-landed-bce2468d/001-f966b4/work/verification/setups/java-pr-project-depth/out/lucene-17067/landed-tests/.build-lucene-17067-transplant-gukTI0/tree/lucene/core/build/test-results/test/
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 1m 1s
+21 actionable tasks: 19 executed, 2 up-to-date
+build-exit=1
+{"buildExit": 1, "case": "lucene-17067", "errors": 0, "failing": ["org.apache.lucene.codecs.hnsw.TestPrefetchableFlatVectorScorer.testUpdatableScorerDelegatesBulkScore"], "failures": 1, "landedClasses": ["org.apache.lucene.codecs.hnsw.TestPrefetchableFlatVectorScorer"], "reports": 1, "revision": "b1099362566b3c68bc7acb0d71f70ca75811566a", "skipped": 0, "step": "transplant", "tests": 2, "verdict": "fails"}

@@ -1,0 +1,143 @@
+transplanted lucene/core/src/test/org/apache/lucene/index/TestMergeDuringUnfinishedDocValuesUpdate.java
+case=lucene-16989 step=transplant revision=fb76d84770a876284d8b722764e18620a1f01d6d tool=gradle door=http://127.0.0.1:18480/ phase=offline
+main modules: lucene/core
+landed test classes at this pin: org.apache.lucene.index.TestMergeDuringUnfinishedDocValuesUpdate 
+Generating gradle.properties
+
+Welcome to Gradle 9.8.1!
+
+Here are the highlights of this release:
+ - Java 27 support
+ - Maven mirror settings reuse
+ - Linked problem locations in build output
+
+For more details see https://docs.gradle.org/9.8.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :build-infra:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :build-infra:pluginDescriptors
+> Task :build-infra:processResources
+> Task :build-infra:classes
+> Task :build-infra:jar
+The eclint tool location is not set ('lucene.tool.eclint' option), will not apply eclint checks.
+The eclint tool location is not set ('lucene.tool.eclint' option), will not apply eclint checks.
+> Task :errorProneSkipped SKIPPED
+
+> Task :showTestsSeed
+Running tests with root randomization seed tests.seed=77FF4BC440A13BF6, source: picked at random
+
+> Task :lucene:codecs:processResources
+> Task :lucene:core:processResources
+> Task :lucene:test-framework:processResources
+
+> Task :lucene:core:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:core:classes
+> Task :lucene:core:compileMain25Java
+> Task :lucene:core:processMain25Resources NO-SOURCE
+> Task :lucene:core:main25Classes
+> Task :lucene:core:jar
+> Task :lucene:core:cleanTestOutputs UP-TO-DATE
+> Task :lucene:core:processTestResources
+> Task :lucene:codecs:compileJava
+> Task :lucene:codecs:classes
+> Task :lucene:codecs:jar
+
+> Task :lucene:test-framework:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:test-framework:classes
+> Task :lucene:test-framework:jar
+
+> Task :lucene:core:compileTestJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:core:testClasses
+
+> Task :lucene:core:test FAILED
+WARNING: Using incubator modules: jdk.incubator.vector
+
+TestMergeDuringUnfinishedDocValuesUpdate > testUpdateToFieldNewToSegmentSurvivesConcurrentMerge FAILED
+    java.lang.NullPointerException: Cannot invoke "org.apache.lucene.index.DocIDMerger$Sub.nextMappedDoc()" because "this.current" is null
+        at __randomizedtesting.SeedInfo.seed([77FF4BC440A13BF6:29EE981FD362EAD4]:0)
+        at org.apache.lucene.index.DocIDMerger$SequentialDocIDMerger.next(DocIDMerger.java:123)
+        at org.apache.lucene.codecs.DocValuesConsumer$4.nextDoc(DocValuesConsumer.java:357)
+        at org.apache.lucene.codecs.lucene90.Lucene90DocValuesConsumer.addBinaryField(Lucene90DocValuesConsumer.java:637)
+        at org.apache.lucene.codecs.DocValuesConsumer.mergeBinaryField(DocValuesConsumer.java:303)
+        at org.apache.lucene.codecs.DocValuesConsumer.merge(DocValuesConsumer.java:146)
+        at org.apache.lucene.codecs.perfield.PerFieldDocValuesFormat$FieldsWriter.merge(PerFieldDocValuesFormat.java:151)
+        at org.apache.lucene.index.SegmentMerger.mergeDocValues(SegmentMerger.java:192)
+        at org.apache.lucene.index.SegmentMerger.mergeWithLogging(SegmentMerger.java:318)
+        at org.apache.lucene.index.SegmentMerger.merge(SegmentMerger.java:153)
+        at org.apache.lucene.index.IndexWriter.mergeMiddle(IndexWriter.java:5615)
+        at org.apache.lucene.index.IndexWriter.merge(IndexWriter.java:5080)
+        at org.apache.lucene.index.IndexWriter$IndexWriterMergeSource.merge(IndexWriter.java:6881)
+        at org.apache.lucene.index.SerialMergeScheduler.merge(SerialMergeScheduler.java:38)
+        at org.apache.lucene.index.IndexWriter.executeMerge(IndexWriter.java:2451)
+        at org.apache.lucene.index.IndexWriter.maybeMerge(IndexWriter.java:2446)
+        at org.apache.lucene.index.IndexWriter.maybeMerge(IndexWriter.java:2439)
+        at org.apache.lucene.index.TestMergeDuringUnfinishedDocValuesUpdate.testUpdateToFieldNewToSegmentSurvivesConcurrentMerge(TestMergeDuringUnfinishedDocValuesUpdate.java:120)
+
+org.apache.lucene.index.TestMergeDuringUnfinishedDocValuesUpdate > test suite's output saved to /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16989-landed-84cd0a65/001-e4a317/work/verification/setups/java-pr-project-depth/out/lucene-16989/landed-tests/.build-lucene-16989-transplant-hnYnkH/tree/lucene/core/build/test-results/test/outputs/OUTPUT-org.apache.lucene.index.TestMergeDuringUnfinishedDocValuesUpdate.txt, copied below:
+  2> Dec 01, 2026 1:23:49 PM org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+  2> WARNING: C2 compiler is disabled; Java vector incubator API can't be enabled
+   >     java.lang.NullPointerException: Cannot invoke "org.apache.lucene.index.DocIDMerger$Sub.nextMappedDoc()" because "this.current" is null
+   >         at __randomizedtesting.SeedInfo.seed([77FF4BC440A13BF6:29EE981FD362EAD4]:0)
+   >         at org.apache.lucene.index.DocIDMerger$SequentialDocIDMerger.next(DocIDMerger.java:123)
+   >         at org.apache.lucene.codecs.DocValuesConsumer$4.nextDoc(DocValuesConsumer.java:357)
+   >         at org.apache.lucene.codecs.lucene90.Lucene90DocValuesConsumer.addBinaryField(Lucene90DocValuesConsumer.java:637)
+   >         at org.apache.lucene.codecs.DocValuesConsumer.mergeBinaryField(DocValuesConsumer.java:303)
+   >         at org.apache.lucene.codecs.DocValuesConsumer.merge(DocValuesConsumer.java:146)
+   >         at org.apache.lucene.codecs.perfield.PerFieldDocValuesFormat$FieldsWriter.merge(PerFieldDocValuesFormat.java:151)
+   >         at org.apache.lucene.index.SegmentMerger.mergeDocValues(SegmentMerger.java:192)
+   >         at org.apache.lucene.index.SegmentMerger.mergeWithLogging(SegmentMerger.java:318)
+   >         at org.apache.lucene.index.SegmentMerger.merge(SegmentMerger.java:153)
+   >         at org.apache.lucene.index.IndexWriter.mergeMiddle(IndexWriter.java:5615)
+   >         at org.apache.lucene.index.IndexWriter.merge(IndexWriter.java:5080)
+   >         at org.apache.lucene.index.IndexWriter$IndexWriterMergeSource.merge(IndexWriter.java:6881)
+   >         at org.apache.lucene.index.SerialMergeScheduler.merge(SerialMergeScheduler.java:38)
+   >         at org.apache.lucene.index.IndexWriter.executeMerge(IndexWriter.java:2451)
+   >         at org.apache.lucene.index.IndexWriter.maybeMerge(IndexWriter.java:2446)
+   >         at org.apache.lucene.index.IndexWriter.maybeMerge(IndexWriter.java:2439)
+   >         at org.apache.lucene.index.TestMergeDuringUnfinishedDocValuesUpdate.testUpdateToFieldNewToSegmentSurvivesConcurrentMerge(TestMergeDuringUnfinishedDocValuesUpdate.java:120)
+  2> NOTE: reproduce with: gradlew test --tests TestMergeDuringUnfinishedDocValuesUpdate.testUpdateToFieldNewToSegmentSurvivesConcurrentMerge -Dtests.seed=77FF4BC440A13BF6 -Dtests.locale=ku -Dtests.timezone=America/St_Kitts -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+  2> NOTE: test environment is: codec=Asserting(Lucene104): {}, knn_vectors:{}, docValues:{}, maxPointsInLeafNode=354, maxMBSortInHeap=7.554381004660607, sim=Asserting(RandomSimilarity(queryNorm=true): {}), locale=ku, timezone=America/St_Kitts
+  2> NOTE: Linux 7.0.0-43-generic amd64/Eclipse Adoptium 25.0.5 (64-bit)/cpus=1,threads=1,free=207080736,total=257425408
+  2> 
+
+:lucene:core:test (FAILURE): 1 test, 1  failure
+
+1 test completed, 1 failed
+
+> Task :checkAnyTestIncludedAfterFiltering
+> Task :lucene:core:wipeTaskTemp UP-TO-DATE
+
+ERROR: 1 test has failed:
+
+  - org.apache.lucene.index.TestMergeDuringUnfinishedDocValuesUpdate.testUpdateToFieldNewToSegmentSurvivesConcurrentMerge (:lucene:core)
+    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16989-landed-84cd0a65/001-e4a317/work/verification/setups/java-pr-project-depth/out/lucene-16989/landed-tests/.build-lucene-16989-transplant-hnYnkH/tree/lucene/core/build/test-results/test/outputs/OUTPUT-org.apache.lucene.index.TestMergeDuringUnfinishedDocValuesUpdate.txt
+    Reproduce with: gradlew :lucene:core:test --tests "org.apache.lucene.index.TestMergeDuringUnfinishedDocValuesUpdate.testUpdateToFieldNewToSegmentSurvivesConcurrentMerge" -Ptests.asserts=true -Ptests.file.encoding=UTF-8 -Ptests.gui=false "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1" -Ptests.jvms=4 -Ptests.seed=77FF4BC440A13BF6 -Ptests.vectorsize=default
+
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':lucene:core:test'.
+> There were failing tests. See the results at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16989-landed-84cd0a65/001-e4a317/work/verification/setups/java-pr-project-depth/out/lucene-16989/landed-tests/.build-lucene-16989-transplant-hnYnkH/tree/lucene/core/build/test-results/test/
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 1m 6s
+21 actionable tasks: 19 executed, 2 up-to-date
+build-exit=1
+{"buildExit": 1, "case": "lucene-16989", "errors": 0, "failing": ["org.apache.lucene.index.TestMergeDuringUnfinishedDocValuesUpdate.testUpdateToFieldNewToSegmentSurvivesConcurrentMerge"], "failures": 1, "landedClasses": ["org.apache.lucene.index.TestMergeDuringUnfinishedDocValuesUpdate"], "reports": 1, "revision": "fb76d84770a876284d8b722764e18620a1f01d6d", "skipped": 0, "step": "transplant", "tests": 1, "verdict": "fails"}

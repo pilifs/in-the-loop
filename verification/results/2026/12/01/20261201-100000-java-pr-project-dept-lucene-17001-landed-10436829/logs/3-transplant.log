@@ -1,0 +1,349 @@
+transplanted lucene/analysis.tests/src/test/org/apache/lucene/analysis/tests/TestRandomChains.java
+transplanted lucene/analysis/common/src/test/org/apache/lucene/analysis/pattern/TestSimplePatternSplitTokenizer.java
+transplanted lucene/analysis/common/src/test/org/apache/lucene/analysis/pattern/TestSimplePatternTokenizer.java
+case=lucene-17001 step=transplant revision=cebd99d6c9455d186023f1b6824028b69a355a51 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+main modules: lucene/analysis/common
+landed test classes at this pin: org.apache.lucene.analysis.tests.TestRandomChains org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer 
+Generating gradle.properties
+
+Welcome to Gradle 9.9.1!
+
+Here are the highlights of this release:
+ - Performance improvements for Kotlin DSL compilation
+ - Test filtering for non-method JUnit Platform tests
+ - Wrapper settings preserved on upgrade
+ - Predefined groups in the Problems API
+
+For more details see https://docs.gradle.org/9.9.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :build-infra:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :build-infra:pluginDescriptors
+> Task :build-infra:processResources
+> Task :build-infra:classes
+> Task :build-infra:jar
+The eclint tool location is not set ('lucene.tool.eclint' option), will not apply eclint checks.
+The eclint tool location is not set ('lucene.tool.eclint' option), will not apply eclint checks.
+> Task :errorProneSkipped SKIPPED
+
+> Task :showTestsSeed
+Running tests with root randomization seed tests.seed=DEACFC935705DFA7, source: picked at random
+
+> Task :lucene:codecs:processResources
+> Task :lucene:core:processResources
+> Task :lucene:analysis:common:processResources
+> Task :lucene:analysis:common:cleanTestOutputs UP-TO-DATE
+> Task :lucene:test-framework:processResources
+> Task :lucene:analysis:common:processTestResources
+
+> Task :lucene:core:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:core:classes
+> Task :lucene:core:compileMain25Java
+> Task :lucene:core:processMain25Resources NO-SOURCE
+> Task :lucene:core:main25Classes
+> Task :lucene:core:jar
+> Task :lucene:codecs:compileJava
+> Task :lucene:codecs:classes
+> Task :lucene:codecs:jar
+
+> Task :lucene:analysis:common:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:analysis:common:classes
+
+> Task :lucene:test-framework:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:test-framework:classes
+> Task :lucene:test-framework:jar
+
+> Task :lucene:analysis:common:compileTestJava
+Note: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829/001-8a941d/work/verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/.build-lucene-17001-transplant-90NclR/tree/lucene/analysis/common/src/test/org/apache/lucene/analysis/miscellaneous/TestTruncateTokenFilterFactory.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:analysis:common:testClasses
+> Task :lucene:analysis.tests:cleanTestOutputs UP-TO-DATE
+
+> Task :lucene:analysis:common:test FAILED
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: Using incubator modules: jdk.incubator.vector
+
+TestSimplePatternTokenizer > testRandomNFAMatchesDFA FAILED
+    java.lang.IllegalArgumentException: please determinize the incoming automaton first
+        at __randomizedtesting.SeedInfo.seed([DEACFC935705DFA7:BB10321D00B0B610]:0)
+        at org.apache.lucene.analysis.pattern.SimplePatternTokenizer.<init>(SimplePatternTokenizer.java:98)
+        at org.apache.lucene.analysis.pattern.SimplePatternTokenizer.<init>(SimplePatternTokenizer.java:82)
+        at org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.checkRandomNFAMatchesDFA(TestSimplePatternTokenizer.java:209)
+        at org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testRandomNFAMatchesDFA(TestSimplePatternTokenizer.java:181)
+
+TestSimplePatternTokenizer > testNonDeterministicRegExpGreedy FAILED
+    java.lang.IllegalArgumentException: please determinize the incoming automaton first
+        at __randomizedtesting.SeedInfo.seed([DEACFC935705DFA7:B2011F3874DFE3AA]:0)
+        at org.apache.lucene.analysis.pattern.SimplePatternTokenizer.<init>(SimplePatternTokenizer.java:98)
+        at org.apache.lucene.analysis.pattern.SimplePatternTokenizer.<init>(SimplePatternTokenizer.java:87)
+        at org.apache.lucene.analysis.pattern.SimplePatternTokenizer.<init>(SimplePatternTokenizer.java:77)
+        at org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testNonDeterministicRegExpGreedy(TestSimplePatternTokenizer.java:161)
+
+TestSimplePatternTokenizer > testNotDeterminized FAILED
+    java.lang.IllegalArgumentException: please determinize the incoming automaton first
+        at __randomizedtesting.SeedInfo.seed([DEACFC935705DFA7:424797A2367FE493]:0)
+        at org.apache.lucene.analysis.pattern.SimplePatternTokenizer.<init>(SimplePatternTokenizer.java:98)
+        at org.apache.lucene.analysis.pattern.SimplePatternTokenizer.<init>(SimplePatternTokenizer.java:82)
+        at org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testNotDeterminized(TestSimplePatternTokenizer.java:147)
+
+TestSimplePatternTokenizer > testRandomStrings FAILED
+    java.lang.IllegalArgumentException: please determinize the incoming automaton first
+        at __randomizedtesting.SeedInfo.seed([DEACFC935705DFA7:5625FC2DF4018892]:0)
+        at org.apache.lucene.analysis.pattern.SimplePatternTokenizer.<init>(SimplePatternTokenizer.java:98)
+        at org.apache.lucene.analysis.pattern.SimplePatternTokenizer.<init>(SimplePatternTokenizer.java:87)
+        at org.apache.lucene.analysis.pattern.SimplePatternTokenizer.<init>(SimplePatternTokenizer.java:77)
+        at org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer$3.createComponents(TestSimplePatternTokenizer.java:323)
+        at org.apache.lucene.core@12.0.0-SNAPSHOT/org.apache.lucene.analysis.Analyzer.tokenStream(Analyzer.java:193)
+        at org.apache.lucene.test_framework@12.0.0-SNAPSHOT/org.apache.lucene.tests.analysis.BaseTokenStreamTestCase.checkResetException(BaseTokenStreamTestCase.java:910)
+        at org.apache.lucene.test_framework@12.0.0-SNAPSHOT/org.apache.lucene.tests.analysis.BaseTokenStreamTestCase.checkRandomData(BaseTokenStreamTestCase.java:1064)
+        at org.apache.lucene.test_framework@12.0.0-SNAPSHOT/org.apache.lucene.tests.analysis.BaseTokenStreamTestCase.checkRandomData(BaseTokenStreamTestCase.java:955)
+        at org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testRandomStrings(TestSimplePatternTokenizer.java:327)
+
+TestSimplePatternTokenizer > testTooComplexToDeterminize FAILED
+    java.lang.IllegalArgumentException: please determinize the incoming automaton first
+        at __randomizedtesting.SeedInfo.seed([DEACFC935705DFA7:19F9479BC8EE752D]:0)
+        at org.apache.lucene.analysis.pattern.SimplePatternTokenizer.<init>(SimplePatternTokenizer.java:98)
+        at org.apache.lucene.analysis.pattern.SimplePatternTokenizer.<init>(SimplePatternTokenizer.java:87)
+        at org.apache.lucene.analysis.pattern.SimplePatternTokenizer.<init>(SimplePatternTokenizer.java:77)
+        at org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testTooComplexToDeterminize(TestSimplePatternTokenizer.java:175)
+
+TestSimplePatternTokenizer > testNonDeterministicRegExp FAILED
+    java.lang.IllegalArgumentException: please determinize the incoming automaton first
+        at __randomizedtesting.SeedInfo.seed([DEACFC935705DFA7:F0CE0BB2FD64D6B]:0)
+        at org.apache.lucene.analysis.pattern.SimplePatternTokenizer.<init>(SimplePatternTokenizer.java:98)
+        at org.apache.lucene.analysis.pattern.SimplePatternTokenizer.<init>(SimplePatternTokenizer.java:87)
+        at org.apache.lucene.analysis.pattern.SimplePatternTokenizer.<init>(SimplePatternTokenizer.java:77)
+        at org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testNonDeterministicRegExp(TestSimplePatternTokenizer.java:154)
+
+org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer > test suite's output saved to /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829/001-8a941d/work/verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/.build-lucene-17001-transplant-90NclR/tree/lucene/analysis/common/build/test-results/test/outputs/OUTPUT-org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.txt, copied below:
+  2> Dec 01, 2026 1:24:04 PM org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+  2> WARNING: Vector bitsize enforcement; using default vectorization provider outside of testMode
+   >     java.lang.IllegalArgumentException: please determinize the incoming automaton first
+   >         at __randomizedtesting.SeedInfo.seed([DEACFC935705DFA7:BB10321D00B0B610]:0)
+   >         at org.apache.lucene.analysis.pattern.SimplePatternTokenizer.<init>(SimplePatternTokenizer.java:98)
+   >         at org.apache.lucene.analysis.pattern.SimplePatternTokenizer.<init>(SimplePatternTokenizer.java:82)
+   >         at org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.checkRandomNFAMatchesDFA(TestSimplePatternTokenizer.java:209)
+   >         at org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testRandomNFAMatchesDFA(TestSimplePatternTokenizer.java:181)
+  2> NOTE: reproduce with: gradlew test --tests TestSimplePatternTokenizer.testRandomNFAMatchesDFA -Dtests.seed=DEACFC935705DFA7 -Dtests.locale=guz-KE -Dtests.timezone=Asia/Urumqi -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     java.lang.IllegalArgumentException: please determinize the incoming automaton first
+   >         at __randomizedtesting.SeedInfo.seed([DEACFC935705DFA7:B2011F3874DFE3AA]:0)
+   >         at org.apache.lucene.analysis.pattern.SimplePatternTokenizer.<init>(SimplePatternTokenizer.java:98)
+   >         at org.apache.lucene.analysis.pattern.SimplePatternTokenizer.<init>(SimplePatternTokenizer.java:87)
+   >         at org.apache.lucene.analysis.pattern.SimplePatternTokenizer.<init>(SimplePatternTokenizer.java:77)
+   >         at org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testNonDeterministicRegExpGreedy(TestSimplePatternTokenizer.java:161)
+  2> NOTE: reproduce with: gradlew test --tests TestSimplePatternTokenizer.testNonDeterministicRegExpGreedy -Dtests.seed=DEACFC935705DFA7 -Dtests.locale=guz-KE -Dtests.timezone=Asia/Urumqi -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     java.lang.IllegalArgumentException: please determinize the incoming automaton first
+   >         at __randomizedtesting.SeedInfo.seed([DEACFC935705DFA7:424797A2367FE493]:0)
+   >         at org.apache.lucene.analysis.pattern.SimplePatternTokenizer.<init>(SimplePatternTokenizer.java:98)
+   >         at org.apache.lucene.analysis.pattern.SimplePatternTokenizer.<init>(SimplePatternTokenizer.java:82)
+   >         at org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testNotDeterminized(TestSimplePatternTokenizer.java:147)
+  2> NOTE: reproduce with: gradlew test --tests TestSimplePatternTokenizer.testNotDeterminized -Dtests.seed=DEACFC935705DFA7 -Dtests.locale=guz-KE -Dtests.timezone=Asia/Urumqi -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     java.lang.IllegalArgumentException: please determinize the incoming automaton first
+   >         at __randomizedtesting.SeedInfo.seed([DEACFC935705DFA7:5625FC2DF4018892]:0)
+   >         at org.apache.lucene.analysis.pattern.SimplePatternTokenizer.<init>(SimplePatternTokenizer.java:98)
+   >         at org.apache.lucene.analysis.pattern.SimplePatternTokenizer.<init>(SimplePatternTokenizer.java:87)
+   >         at org.apache.lucene.analysis.pattern.SimplePatternTokenizer.<init>(SimplePatternTokenizer.java:77)
+   >         at org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer$3.createComponents(TestSimplePatternTokenizer.java:323)
+   >         at org.apache.lucene.core@12.0.0-SNAPSHOT/org.apache.lucene.analysis.Analyzer.tokenStream(Analyzer.java:193)
+   >         at org.apache.lucene.test_framework@12.0.0-SNAPSHOT/org.apache.lucene.tests.analysis.BaseTokenStreamTestCase.checkResetException(BaseTokenStreamTestCase.java:910)
+   >         at org.apache.lucene.test_framework@12.0.0-SNAPSHOT/org.apache.lucene.tests.analysis.BaseTokenStreamTestCase.checkRandomData(BaseTokenStreamTestCase.java:1064)
+   >         at org.apache.lucene.test_framework@12.0.0-SNAPSHOT/org.apache.lucene.tests.analysis.BaseTokenStreamTestCase.checkRandomData(BaseTokenStreamTestCase.java:955)
+   >         at org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testRandomStrings(TestSimplePatternTokenizer.java:327)
+  2> NOTE: reproduce with: gradlew test --tests TestSimplePatternTokenizer.testRandomStrings -Dtests.seed=DEACFC935705DFA7 -Dtests.locale=guz-KE -Dtests.timezone=Asia/Urumqi -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     java.lang.IllegalArgumentException: please determinize the incoming automaton first
+   >         at __randomizedtesting.SeedInfo.seed([DEACFC935705DFA7:19F9479BC8EE752D]:0)
+   >         at org.apache.lucene.analysis.pattern.SimplePatternTokenizer.<init>(SimplePatternTokenizer.java:98)
+   >         at org.apache.lucene.analysis.pattern.SimplePatternTokenizer.<init>(SimplePatternTokenizer.java:87)
+   >         at org.apache.lucene.analysis.pattern.SimplePatternTokenizer.<init>(SimplePatternTokenizer.java:77)
+   >         at org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testTooComplexToDeterminize(TestSimplePatternTokenizer.java:175)
+  2> NOTE: reproduce with: gradlew test --tests TestSimplePatternTokenizer.testTooComplexToDeterminize -Dtests.seed=DEACFC935705DFA7 -Dtests.locale=guz-KE -Dtests.timezone=Asia/Urumqi -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     java.lang.IllegalArgumentException: please determinize the incoming automaton first
+   >         at __randomizedtesting.SeedInfo.seed([DEACFC935705DFA7:F0CE0BB2FD64D6B]:0)
+   >         at org.apache.lucene.analysis.pattern.SimplePatternTokenizer.<init>(SimplePatternTokenizer.java:98)
+   >         at org.apache.lucene.analysis.pattern.SimplePatternTokenizer.<init>(SimplePatternTokenizer.java:87)
+   >         at org.apache.lucene.analysis.pattern.SimplePatternTokenizer.<init>(SimplePatternTokenizer.java:77)
+   >         at org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testNonDeterministicRegExp(TestSimplePatternTokenizer.java:154)
+  2> NOTE: reproduce with: gradlew test --tests TestSimplePatternTokenizer.testNonDeterministicRegExp -Dtests.seed=DEACFC935705DFA7 -Dtests.locale=guz-KE -Dtests.timezone=Asia/Urumqi -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+  2> NOTE: test environment is: codec=Asserting(Lucene104): {}, knn_vectors:{}, docValues:{}, maxPointsInLeafNode=1284, maxMBSortInHeap=5.342252302774068, sim=Asserting(RandomSimilarity(queryNorm=true): {}), locale=guz-KE, timezone=Asia/Urumqi
+  2> NOTE: Linux 7.0.0-43-generic amd64/Eclipse Adoptium 25.0.5 (64-bit)/cpus=1,threads=1,free=269375376,total=324534272
+  2> 
+
+
+TestSimplePatternSplitTokenizer > testTooComplexToDeterminize FAILED
+    org.apache.lucene.util.automaton.TooComplexToDeterminizeException: Determinizing automaton with 22 states and 22 transitions would require more than 10000 effort.
+        at __randomizedtesting.SeedInfo.seed([DEACFC935705DFA7:19F9479BC8EE752D]:0)
+        at app/org.apache.lucene.core@12.0.0-SNAPSHOT/org.apache.lucene.util.automaton.Operations.determinize(Operations.java:709)
+        at app//org.apache.lucene.analysis.pattern.SimplePatternSplitTokenizer.<init>(SimplePatternSplitTokenizer.java:77)
+        at app//org.apache.lucene.analysis.pattern.SimplePatternSplitTokenizer.<init>(SimplePatternSplitTokenizer.java:66)
+        at app//org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer.testTooComplexToDeterminize(TestSimplePatternSplitTokenizer.java:203)
+
+TestSimplePatternSplitTokenizer > testRandomNFAMatchesDFA FAILED
+    java.lang.IllegalArgumentException: please determinize the incoming automaton first
+        at __randomizedtesting.SeedInfo.seed([DEACFC935705DFA7:BB10321D00B0B610]:0)
+        at org.apache.lucene.analysis.pattern.SimplePatternSplitTokenizer.<init>(SimplePatternSplitTokenizer.java:88)
+        at org.apache.lucene.analysis.pattern.SimplePatternSplitTokenizer.<init>(SimplePatternSplitTokenizer.java:71)
+        at org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.checkRandomNFAMatchesDFA(TestSimplePatternTokenizer.java:209)
+        at org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer.testRandomNFAMatchesDFA(TestSimplePatternSplitTokenizer.java:209)
+
+TestSimplePatternSplitTokenizer > testNotDeterminized FAILED
+    java.lang.IllegalArgumentException: please determinize the incoming automaton first
+        at __randomizedtesting.SeedInfo.seed([DEACFC935705DFA7:424797A2367FE493]:0)
+        at org.apache.lucene.analysis.pattern.SimplePatternSplitTokenizer.<init>(SimplePatternSplitTokenizer.java:88)
+        at org.apache.lucene.analysis.pattern.SimplePatternSplitTokenizer.<init>(SimplePatternSplitTokenizer.java:71)
+        at org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer.testNotDeterminized(TestSimplePatternSplitTokenizer.java:181)
+
+org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer > test suite's output saved to /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829/001-8a941d/work/verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/.build-lucene-17001-transplant-90NclR/tree/lucene/analysis/common/build/test-results/test/outputs/OUTPUT-org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer.txt, copied below:
+  2> Dec 01, 2026 1:24:04 PM org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+  2> WARNING: Vector bitsize enforcement; using default vectorization provider outside of testMode
+   >     org.apache.lucene.util.automaton.TooComplexToDeterminizeException: Determinizing automaton with 22 states and 22 transitions would require more than 10000 effort.
+   >         at __randomizedtesting.SeedInfo.seed([DEACFC935705DFA7:19F9479BC8EE752D]:0)
+   >         at app/org.apache.lucene.core@12.0.0-SNAPSHOT/org.apache.lucene.util.automaton.Operations.determinize(Operations.java:709)
+   >         at app//org.apache.lucene.analysis.pattern.SimplePatternSplitTokenizer.<init>(SimplePatternSplitTokenizer.java:77)
+   >         at app//org.apache.lucene.analysis.pattern.SimplePatternSplitTokenizer.<init>(SimplePatternSplitTokenizer.java:66)
+   >         at app//org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer.testTooComplexToDeterminize(TestSimplePatternSplitTokenizer.java:203)
+  2> NOTE: reproduce with: gradlew test --tests TestSimplePatternSplitTokenizer.testTooComplexToDeterminize -Dtests.seed=DEACFC935705DFA7 -Dtests.locale=sd-Arab -Dtests.timezone=America/Edmonton -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     java.lang.IllegalArgumentException: please determinize the incoming automaton first
+   >         at __randomizedtesting.SeedInfo.seed([DEACFC935705DFA7:BB10321D00B0B610]:0)
+   >         at org.apache.lucene.analysis.pattern.SimplePatternSplitTokenizer.<init>(SimplePatternSplitTokenizer.java:88)
+   >         at org.apache.lucene.analysis.pattern.SimplePatternSplitTokenizer.<init>(SimplePatternSplitTokenizer.java:71)
+   >         at org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.checkRandomNFAMatchesDFA(TestSimplePatternTokenizer.java:209)
+   >         at org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer.testRandomNFAMatchesDFA(TestSimplePatternSplitTokenizer.java:209)
+  2> NOTE: reproduce with: gradlew test --tests TestSimplePatternSplitTokenizer.testRandomNFAMatchesDFA -Dtests.seed=DEACFC935705DFA7 -Dtests.locale=sd-Arab -Dtests.timezone=America/Edmonton -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     java.lang.IllegalArgumentException: please determinize the incoming automaton first
+   >         at __randomizedtesting.SeedInfo.seed([DEACFC935705DFA7:424797A2367FE493]:0)
+   >         at org.apache.lucene.analysis.pattern.SimplePatternSplitTokenizer.<init>(SimplePatternSplitTokenizer.java:88)
+   >         at org.apache.lucene.analysis.pattern.SimplePatternSplitTokenizer.<init>(SimplePatternSplitTokenizer.java:71)
+   >         at org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer.testNotDeterminized(TestSimplePatternSplitTokenizer.java:181)
+  2> NOTE: reproduce with: gradlew test --tests TestSimplePatternSplitTokenizer.testNotDeterminized -Dtests.seed=DEACFC935705DFA7 -Dtests.locale=sd-Arab -Dtests.timezone=America/Edmonton -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+  2> NOTE: test environment is: codec=Asserting(Lucene104): {}, knn_vectors:{}, docValues:{}, maxPointsInLeafNode=1928, maxMBSortInHeap=7.069842129456953, sim=Asserting(RandomSimilarity(queryNorm=false): {}), locale=sd-Arab, timezone=America/Edmonton
+  2> NOTE: Linux 7.0.0-43-generic amd64/Eclipse Adoptium 25.0.5 (64-bit)/cpus=1,threads=1,free=231860424,total=324534272
+  2> 
+
+:lucene:analysis:common:test (FAILURE): 36 tests, 9  failures
+
+36 tests completed, 9 failed
+
+> Task :lucene:analysis:common:wipeTaskTemp UP-TO-DATE
+> Task :lucene:analysis:morfologik:processResources
+> Task :lucene:analysis:icu:processResources
+> Task :lucene:analysis:kuromoji:processResources
+> Task :lucene:analysis:phonetic:processResources
+> Task :lucene:analysis:opennlp:processResources
+> Task :lucene:analysis:stempel:processResources
+> Task :lucene:analysis:smartcn:processResources
+> Task :lucene:analysis:nori:processResources
+> Task :lucene:analysis.tests:processTestResources
+> Task :lucene:analysis:common:jar
+> Task :lucene:analysis:nori:compileJava
+> Task :lucene:analysis:nori:classes
+> Task :lucene:analysis:kuromoji:compileJava
+> Task :lucene:analysis:kuromoji:classes
+> Task :lucene:analysis:morfologik:compileJava
+> Task :lucene:analysis:morfologik:classes
+> Task :lucene:analysis:morfologik:jar
+> Task :lucene:analysis:kuromoji:jar
+
+> Task :lucene:analysis:phonetic:compileJava
+Note: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829/001-8a941d/work/verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/.build-lucene-17001-transplant-90NclR/tree/lucene/analysis/phonetic/src/java/org/apache/lucene/analysis/phonetic/BeiderMorseFilterFactory.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:analysis:phonetic:classes
+> Task :lucene:analysis:phonetic:jar
+> Task :lucene:analysis:opennlp:compileJava
+> Task :lucene:analysis:opennlp:classes
+> Task :lucene:analysis:opennlp:jar
+> Task :lucene:analysis:icu:compileJava
+> Task :lucene:analysis:icu:classes
+> Task :lucene:analysis:icu:jar
+> Task :lucene:analysis:smartcn:compileJava
+> Task :lucene:analysis:smartcn:classes
+> Task :lucene:analysis:stempel:compileJava
+> Task :lucene:analysis:stempel:classes
+> Task :lucene:analysis:nori:jar
+> Task :lucene:analysis:stempel:jar
+> Task :lucene:analysis:smartcn:jar
+
+> Task :lucene:analysis.tests:compileTestJava
+Note: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829/001-8a941d/work/verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/.build-lucene-17001-transplant-90NclR/tree/lucene/analysis.tests/src/test/org/apache/lucene/analysis/tests/TestRandomChains.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:analysis.tests:testClasses
+> Task :lucene:analysis.tests:testJar
+
+> Task :lucene:analysis.tests:test
+WARNING: Using incubator modules: jdk.incubator.vector
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+:lucene:analysis.tests:test (SUCCESS): 2 tests
+
+> Task :checkAnyTestIncludedAfterFiltering
+> Task :lucene:analysis.tests:wipeTaskTemp UP-TO-DATE
+
+ERROR: 9 tests have failed:
+
+  - org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testRandomNFAMatchesDFA (:lucene:analysis:common)
+    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829/001-8a941d/work/verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/.build-lucene-17001-transplant-90NclR/tree/lucene/analysis/common/build/test-results/test/outputs/OUTPUT-org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.txt
+    Reproduce with: gradlew :lucene:analysis:common:test --tests "org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testRandomNFAMatchesDFA" -Ptests.asserts=true -Ptests.file.encoding=UTF-8 -Ptests.gui=false "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1" -Ptests.jvms=4 -Ptests.seed=DEACFC935705DFA7 -Ptests.vectorsize=512
+
+  - org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testNonDeterministicRegExpGreedy (:lucene:analysis:common)
+    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829/001-8a941d/work/verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/.build-lucene-17001-transplant-90NclR/tree/lucene/analysis/common/build/test-results/test/outputs/OUTPUT-org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.txt
+    Reproduce with: gradlew :lucene:analysis:common:test --tests "org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testNonDeterministicRegExpGreedy" -Ptests.asserts=true -Ptests.file.encoding=UTF-8 -Ptests.gui=false "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1" -Ptests.jvms=4 -Ptests.seed=DEACFC935705DFA7 -Ptests.vectorsize=512
+
+  - org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testNotDeterminized (:lucene:analysis:common)
+    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829/001-8a941d/work/verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/.build-lucene-17001-transplant-90NclR/tree/lucene/analysis/common/build/test-results/test/outputs/OUTPUT-org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.txt
+    Reproduce with: gradlew :lucene:analysis:common:test --tests "org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testNotDeterminized" -Ptests.asserts=true -Ptests.file.encoding=UTF-8 -Ptests.gui=false "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1" -Ptests.jvms=4 -Ptests.seed=DEACFC935705DFA7 -Ptests.vectorsize=512
+
+  - org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testRandomStrings (:lucene:analysis:common)
+    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829/001-8a941d/work/verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/.build-lucene-17001-transplant-90NclR/tree/lucene/analysis/common/build/test-results/test/outputs/OUTPUT-org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.txt
+    Reproduce with: gradlew :lucene:analysis:common:test --tests "org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testRandomStrings" -Ptests.asserts=true -Ptests.file.encoding=UTF-8 -Ptests.gui=false "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1" -Ptests.jvms=4 -Ptests.seed=DEACFC935705DFA7 -Ptests.vectorsize=512
+
+  - org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testTooComplexToDeterminize (:lucene:analysis:common)
+    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829/001-8a941d/work/verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/.build-lucene-17001-transplant-90NclR/tree/lucene/analysis/common/build/test-results/test/outputs/OUTPUT-org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.txt
+    Reproduce with: gradlew :lucene:analysis:common:test --tests "org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testTooComplexToDeterminize" -Ptests.asserts=true -Ptests.file.encoding=UTF-8 -Ptests.gui=false "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1" -Ptests.jvms=4 -Ptests.seed=DEACFC935705DFA7 -Ptests.vectorsize=512
+
+  - org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testNonDeterministicRegExp (:lucene:analysis:common)
+    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829/001-8a941d/work/verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/.build-lucene-17001-transplant-90NclR/tree/lucene/analysis/common/build/test-results/test/outputs/OUTPUT-org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.txt
+    Reproduce with: gradlew :lucene:analysis:common:test --tests "org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testNonDeterministicRegExp" -Ptests.asserts=true -Ptests.file.encoding=UTF-8 -Ptests.gui=false "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1" -Ptests.jvms=4 -Ptests.seed=DEACFC935705DFA7 -Ptests.vectorsize=512
+
+  - org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer.testTooComplexToDeterminize (:lucene:analysis:common)
+    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829/001-8a941d/work/verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/.build-lucene-17001-transplant-90NclR/tree/lucene/analysis/common/build/test-results/test/outputs/OUTPUT-org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer.txt
+    Reproduce with: gradlew :lucene:analysis:common:test --tests "org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer.testTooComplexToDeterminize" -Ptests.asserts=true -Ptests.file.encoding=UTF-8 -Ptests.gui=false "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1" -Ptests.jvms=4 -Ptests.seed=DEACFC935705DFA7 -Ptests.vectorsize=512
+
+  - org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer.testRandomNFAMatchesDFA (:lucene:analysis:common)
+    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829/001-8a941d/work/verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/.build-lucene-17001-transplant-90NclR/tree/lucene/analysis/common/build/test-results/test/outputs/OUTPUT-org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer.txt
+    Reproduce with: gradlew :lucene:analysis:common:test --tests "org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer.testRandomNFAMatchesDFA" -Ptests.asserts=true -Ptests.file.encoding=UTF-8 -Ptests.gui=false "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1" -Ptests.jvms=4 -Ptests.seed=DEACFC935705DFA7 -Ptests.vectorsize=512
+
+  - org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer.testNotDeterminized (:lucene:analysis:common)
+    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829/001-8a941d/work/verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/.build-lucene-17001-transplant-90NclR/tree/lucene/analysis/common/build/test-results/test/outputs/OUTPUT-org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer.txt
+    Reproduce with: gradlew :lucene:analysis:common:test --tests "org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer.testNotDeterminized" -Ptests.asserts=true -Ptests.file.encoding=UTF-8 -Ptests.gui=false "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1" -Ptests.jvms=4 -Ptests.seed=DEACFC935705DFA7 -Ptests.vectorsize=512
+
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':lucene:analysis:common:test'.
+> There were failing tests. See the results at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829/001-8a941d/work/verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/.build-lucene-17001-transplant-90NclR/tree/lucene/analysis/common/build/test-results/test/
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 58s
+54 actionable tasks: 50 executed, 4 up-to-date
+build-exit=1
+{"buildExit": 1, "case": "lucene-17001", "errors": 0, "failing": ["org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer.testNotDeterminized", "org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer.testRandomNFAMatchesDFA", "org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer.testTooComplexToDeterminize", "org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testNonDeterministicRegExp", "org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testNonDeterministicRegExpGreedy", "org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testNotDeterminized", "org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testRandomNFAMatchesDFA", "org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testRandomStrings", "org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer.testTooComplexToDeterminize"], "failures": 9, "landedClasses": ["org.apache.lucene.analysis.tests.TestRandomChains", "org.apache.lucene.analysis.pattern.TestSimplePatternSplitTokenizer", "org.apache.lucene.analysis.pattern.TestSimplePatternTokenizer"], "reports": 3, "revision": "cebd99d6c9455d186023f1b6824028b69a355a51", "skipped": 0, "step": "transplant", "tests": 38, "verdict": "fails"}

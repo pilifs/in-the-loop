@@ -1,0 +1,45 @@
+case=lucene-16989 step=parent revision=fb76d84770a876284d8b722764e18620a1f01d6d tool=gradle door=http://127.0.0.1:18480/ phase=offline
+main modules: lucene/core
+landed test classes at this pin:  
+Generating gradle.properties
+
+Welcome to Gradle 9.8.1!
+
+Here are the highlights of this release:
+ - Java 27 support
+ - Maven mirror settings reuse
+ - Linked problem locations in build output
+
+For more details see https://docs.gradle.org/9.8.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :build-infra:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :build-infra:pluginDescriptors
+> Task :build-infra:processResources
+> Task :build-infra:classes
+> Task :build-infra:jar
+The eclint tool location is not set ('lucene.tool.eclint' option), will not apply eclint checks.
+The eclint tool location is not set ('lucene.tool.eclint' option), will not apply eclint checks.
+> Task :errorProneSkipped SKIPPED
+> Task :lucene:core:processResources
+
+> Task :lucene:core:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:core:classes
+> Task :lucene:core:compileMain25Java
+> Task :lucene:core:processMain25Resources NO-SOURCE
+> Task :lucene:core:main25Classes
+> Task :lucene:core:jar
+
+BUILD SUCCESSFUL in 57s
+8 actionable tasks: 8 executed
+build-exit=0
+{"buildExit": 0, "case": "lucene-16989", "errors": 0, "failing": [], "failures": 0, "landedClasses": [], "reports": 0, "revision": "fb76d84770a876284d8b722764e18620a1f01d6d", "skipped": 0, "step": "parent", "tests": 0}
+1 jar(s) kept; changed classes found: 9

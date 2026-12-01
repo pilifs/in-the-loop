@@ -1,0 +1,79 @@
+transplanted lucene/core/src/test/org/apache/lucene/util/TestDocIdSetBuilder.java
+transplanted lucene/core/src/test/org/apache/lucene/util/TestLSBRadixSorter.java
+case=lucene-17045 step=transplant revision=1a59f96fc6de143c32ac0a8c610f3d470f62d407 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+main modules: lucene/core
+landed test classes at this pin: org.apache.lucene.util.TestDocIdSetBuilder org.apache.lucene.util.TestLSBRadixSorter 
+Generating gradle.properties
+
+Welcome to Gradle 9.9.1!
+
+Here are the highlights of this release:
+ - Performance improvements for Kotlin DSL compilation
+ - Test filtering for non-method JUnit Platform tests
+ - Wrapper settings preserved on upgrade
+ - Predefined groups in the Problems API
+
+For more details see https://docs.gradle.org/9.9.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :build-infra:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :build-infra:pluginDescriptors
+> Task :build-infra:processResources
+> Task :build-infra:classes
+> Task :build-infra:jar
+The eclint tool location is not set ('lucene.tool.eclint' option), will not apply eclint checks.
+The eclint tool location is not set ('lucene.tool.eclint' option), will not apply eclint checks.
+> Task :errorProneSkipped SKIPPED
+
+> Task :showTestsSeed
+Running tests with root randomization seed tests.seed=5D61DE9F39A2E1CB, source: picked at random
+
+> Task :lucene:core:processResources
+> Task :lucene:codecs:processResources
+> Task :lucene:test-framework:processResources
+
+> Task :lucene:core:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:core:classes
+> Task :lucene:core:compileMain25Java
+> Task :lucene:core:processMain25Resources NO-SOURCE
+> Task :lucene:core:main25Classes
+> Task :lucene:core:jar
+> Task :lucene:core:cleanTestOutputs UP-TO-DATE
+> Task :lucene:core:processTestResources
+> Task :lucene:codecs:compileJava
+> Task :lucene:codecs:classes
+> Task :lucene:codecs:jar
+
+> Task :lucene:test-framework:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:test-framework:classes
+> Task :lucene:test-framework:jar
+
+> Task :lucene:core:compileTestJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:core:testClasses
+
+> Task :lucene:core:test
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: Using incubator modules: jdk.incubator.vector
+:lucene:core:test (SUCCESS): 19 tests
+
+> Task :lucene:core:wipeTaskTemp UP-TO-DATE
+> Task :checkAnyTestIncludedAfterFiltering
+
+BUILD SUCCESSFUL in 1m
+21 actionable tasks: 19 executed, 2 up-to-date
+build-exit=0
+{"buildExit": 0, "case": "lucene-17045", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.lucene.util.TestDocIdSetBuilder", "org.apache.lucene.util.TestLSBRadixSorter"], "reports": 2, "revision": "1a59f96fc6de143c32ac0a8c610f3d470f62d407", "skipped": 0, "step": "transplant", "tests": 19, "verdict": "passes"}

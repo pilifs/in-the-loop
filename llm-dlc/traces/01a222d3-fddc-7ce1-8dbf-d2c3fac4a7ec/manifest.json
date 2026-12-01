@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-01T13:26:28.007Z",
-  "duration_seconds": 250838,
+  "ended": "2026-12-01T13:28:33.467Z",
+  "duration_seconds": 250963,
   "stats": {
     "turns": 32,
-    "api_calls": 765,
-    "tool_calls": 1434,
+    "api_calls": 772,
+    "tool_calls": 1448,
     "tool_errors": 35,
     "compactions": 1,
     "peak_context_tokens": 549598,
     "usage": {
-      "input_tokens": 1586809,
-      "output_tokens": 282555,
-      "cache_read_input_tokens": 212057344,
+      "input_tokens": 1589109,
+      "output_tokens": 285710,
+      "cache_read_input_tokens": 215002752,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 684,
-    "exec": 677,
+    "Bash": 691,
+    "exec": 684,
     "wait": 54,
     "apply_patch": 16,
     "send_message_to_user_async": 3
@@ -68,24 +68,24 @@
     {
       "index": 1,
       "started": "2026-12-01T02:34:04.596Z",
-      "ended": "2026-12-01T13:26:28.007Z",
+      "ended": "2026-12-01T13:28:33.467Z",
       "turns": 7,
-      "api_calls": 319,
+      "api_calls": 326,
       "usage": {
-        "input_tokens": 705843,
-        "output_tokens": 137998,
-        "cache_read_input_tokens": 77757696,
+        "input_tokens": 708143,
+        "output_tokens": 141153,
+        "cache_read_input_tokens": 80703104,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 418753
+      "peak_context_tokens": 423002
     }
   ],
   "log": {
-    "sha256": "7c301496b80e3b0fed690d255c306aad4d1b861aa796fd313d668a48a568fd8f",
-    "bytes": 10706697,
-    "lines": 5450,
-    "gzip_bytes": 1964458,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/7c301496b80e3b0fed690d255c306aad4d1b861aa796fd313d668a48a568fd8f.jsonl.gz"
+    "sha256": "c0f49e67657102949a7c05b5640fe301524c3cdff263a2a881b9803c6edb038b",
+    "bytes": 10770415,
+    "lines": 5503,
+    "gzip_bytes": 1973039,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/c0f49e67657102949a7c05b5640fe301524c3cdff263a2a881b9803c6edb038b.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -1144,6 +1144,14 @@
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 2 of the 2 job(s). 20261201-100000-java-pr-project-dept-released-jackson-cor-e8f3a183: passed: 1 passed step(s) in 15.0s, peak 48.4 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-100000-java-pr-project-dept-released-jackson-dat-dece2969: passed: 1 passed step(s) in 14.9s, peak 59.8 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the java-pr-project-depth-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "7c301496b80e3b0fed690d255c306aad4d1b861aa796fd313d668a48a568fd8f"
+    },
+    {
+      "change_id": "tumnxtttvkspunymqsprpptluptotusu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 7 job(s)",
+      "body": "Outputs applied for 4 of the 7 job(s); 2 kept under outputs/, not applied (the job didn't pass); 1 with outputs not applied because they changed since the job's commit. 20261201-100000-java-pr-project-dept-lucene-16989-landed-84cd0a65: passed: 3 passed step(s) in 3m37s, peak 2.3 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829: passed: 3 passed step(s) in 3m37s, peak 2.4 GiB (estimated 1h30m, 8.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261201-100000-java-pr-project-dept-lucene-17045-landed-578880df: passed: 3 passed step(s) in 3m43s, peak 2.4 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261201-100000-java-pr-project-dept-lucene-17067-landed-bce2468d: passed: 3 passed step(s) in 3m42s, peak 2.3 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261201-100000-java-pr-project-dept-released-parquet-jav-016e988c: failed: 1 failed step(s) in 4.5s, peak 60.5 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed 20261201-100000-java-pr-project-dept-released-parquet-jav-03c88b86: passed: 1 passed step(s) in 7.5s, peak 59.3 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed 1 output(s) not applied: changed since the job's commit. 20261201-100000-java-pr-project-dept-released-parquet-jav-109eff0a: failed: 1 failed step(s) in 6.9s, peak 59.8 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed Collected by the watcher of the java-pr-project-depth-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "c0f49e67657102949a7c05b5640fe301524c3cdff263a2a881b9803c6edb038b"
     }
   ],
   "logs": {
@@ -1361,6 +1369,12 @@
       "bytes": 2713295,
       "lines": 1269,
       "gzip_bytes": 516690,
+      "url": null
+    },
+    "c0f49e67657102949a7c05b5640fe301524c3cdff263a2a881b9803c6edb038b": {
+      "bytes": 10770415,
+      "lines": 5503,
+      "gzip_bytes": 1973039,
       "url": null
     },
     "c1a821eac6e3347063953351946ed1706d51b904b83fd1c04fb725f669e1b3e0": {
