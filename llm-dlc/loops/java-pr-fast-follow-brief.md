@@ -646,3 +646,114 @@ The submission lists bare PR URLs. It supplies no Proof Workflow comparison reco
 **Technical notes.** Use the matching Jupiter engine, test fixtures and Platform launcher. All four observations require the Jupiter lifecycle and exclusive access to JVM-wide locale state; disable parallel execution and use a finally block. A second process is unnecessary.
 
 **Sources.** [DefaultLocaleExtension.java](https://github.com/junit-team/junit-framework/blob/df9857ddc678e459e9220c19779ed1ac3c76013b/junit-jupiter-api/src/main/java/org/junit/jupiter/api/util/DefaultLocaleExtension.java) · [DefaultLocaleTests.java](https://github.com/junit-team/junit-framework/blob/df9857ddc678e459e9220c19779ed1ac3c76013b/jupiter-tests/src/test/java/org/junit/jupiter/api/util/DefaultLocaleTests.java) · [junit-jupiter-api.gradle.kts](https://github.com/junit-team/junit-framework/blob/df9857ddc678e459e9220c19779ed1ac3c76013b/junit-jupiter-api/junit-jupiter-api.gradle.kts) · [DefaultLocale.java](https://github.com/junit-team/junit-framework/blob/df9857ddc678e459e9220c19779ed1ac3c76013b/junit-jupiter-api/src/main/java/org/junit/jupiter/api/util/DefaultLocale.java)
+
+## FasterXML/jackson-core#1838 · jackson-core #1838 — Honor the configured quote convention when writing a pre-serialized string
+
+**Change and revisions.** Escape custom quote char in `SerializableString` name and value writes. Merged. Compare parent `d5111cba1d2869cd1add583da3ddee1c83617d0c` with landed `2d37cb842e1dd2d02c76b8ed2f2266874891d1fb`. Submitted head `e04e4c0e8287742a622c1d3a9cf160a30fbc0ae2`. Target tip `d5111cba1d2869cd1add583da3ddee1c83617d0c`. [PR](https://github.com/FasterXML/jackson-core/pull/1838) · [Immutable comparison](https://github.com/FasterXML/jackson-core/compare/d5111cba1d2869cd1add583da3ddee1c83617d0c...2d37cb842e1dd2d02c76b8ed2f2266874891d1fb)
+
+**Public scenario.** Use Jackson 3 JsonFactory with a single-quote delimiter and a generator over StringWriter. For the benign scalar `green`, supply a recording SerializableString that delegates every method and return value to a normal SerializedString. Record whether the generator obtains raw text or asks the caller for an already quoted representation. Compare final output with writeString("green") from the same factory.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| FasterXML/jackson-core#1838.1 · Intent | Write the recording value once, then close the generator. | Both produce the single-quoted scalar green. Before, the generator requests the quoted character representation; after, it obtains getValue() and does not request pre-quoted data. | The public SerializableString API offers raw and pre-quoted forms. Only the generator knows which delimiter this factory selected. | The merge uses the pre-quoted form for this custom delimiter or differs from its String overload. |
+| FasterXML/jackson-core#1838.2 · Variation | Change only the factory delimiter to the ordinary double quote. | Both emit the ordinary double-quoted scalar and use the pre-quoted character path. | The cached representation is designed for the ordinary JSON convention. | The ordinary writer loses the fast path or either output differs from the String overload. |
+| FasterXML/jackson-core#1838.3 · Control | Keep the custom delimiter and write the ordinary Java String overload without the recording wrapper. | Both emit the same five letters enclosed in the configured delimiters. | The value contains no characters needing escapes and supplies an independent byte-for-character oracle. | Letters, delimiters or resulting length differ. |
+| FasterXML/jackson-core#1838.4 · Challenge | Keep the same benign text and custom delimiter. In a ByteArrayOutputStream generator, write an object with separate recording wrappers for the name green and value green. Compare to both ordinary String overloads and decode as UTF-8. | Before, expect both wrappers to receive pre-quoted UTF-8 requests. After, both supply getValue() with no pre-quoted request. On both, decoded output equals the equivalent ordinary String name/value object, in that order. | A byte destination selects the shipped UTF8JsonGenerator instead of WriterBasedJsonGenerator; both public slots use the factory delimiter. | Only one slot honors the raw-text route after the fix, the field/value pair changes, or the encoded object differs from its ordinary-string control. |
+
+**Evidence and limits.** The landed CustomQuoteCharTest covers both generator backends. A simple-output equality test on these benign values would miss the change in which representation the caller supplies. Callback choice is a source prediction for these implementations.
+
+**Technical notes.** Use the 3.1 jackson-core Maven module and ObjectWriteContext.empty(). Keep the recording implementation transparent and the buffers small enough to accept the short value in one append. All outputs are local memory.
+
+**Sources.** [UTF8JsonGenerator.java](https://github.com/FasterXML/jackson-core/blob/2d37cb842e1dd2d02c76b8ed2f2266874891d1fb/src/main/java/tools/jackson/core/json/UTF8JsonGenerator.java) · [WriterBasedJsonGenerator.java](https://github.com/FasterXML/jackson-core/blob/2d37cb842e1dd2d02c76b8ed2f2266874891d1fb/src/main/java/tools/jackson/core/json/WriterBasedJsonGenerator.java) · [CustomQuoteCharTest.java](https://github.com/FasterXML/jackson-core/blob/2d37cb842e1dd2d02c76b8ed2f2266874891d1fb/src/test/java/tools/jackson/core/unittest/json/CustomQuoteCharTest.java) · [pom.xml](https://github.com/FasterXML/jackson-core/blob/2d37cb842e1dd2d02c76b8ed2f2266874891d1fb/pom.xml) · [SerializableString.java](https://github.com/FasterXML/jackson-core/blob/2d37cb842e1dd2d02c76b8ed2f2266874891d1fb/src/main/java/tools/jackson/core/SerializableString.java)
+
+## google/gson#3144 · gson #3144 — Preserve the legal relative URI whose spelling is null
+
+**Change and revisions.** Fix URI and URL adapters deserializing the string "null" as null. Merged. Compare parent `b8bc58254c4bc1c3ef93372c547ccc42b948dd56` with landed `6c06cbc679fc088fbc36117c9e45244b6b1fe9c4`. Submitted head `29f7eecc6ddc54bd767be7b53a983579a30d01ac`. Target tip `e2292f9c9f2e07a4791827e8eea34aa7d80545d6`. [PR](https://github.com/google/gson/pull/3144) · [Immutable comparison](https://github.com/google/gson/compare/b8bc58254c4bc1c3ef93372c547ccc42b948dd56...6c06cbc679fc088fbc36117c9e45244b6b1fe9c4)
+
+**Public scenario.** Use a new Gson and call fromJson on a JSON document with target java.net.URI.class. Inspect object nullness, URI.isAbsolute() and URI.toString(). Keep actual JSON null distinct from the quoted four-character string.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| google/gson#3144.1 · Intent | Deserialize the JSON string "null" (including the JSON quotation marks). | Before, expect Java null. After, expect a non-null relative URI whose toString() is null spelled with four letters. | new URI("null") is a legal relative reference and serializes as text. | The merge returns null, raises an exception or changes the URI text. |
+| google/gson#3144.2 · Variation | Change only JSON token kind from that string to bare null. | Both return Java null. | JSON null denotes absence. It has a different token kind from a four-letter JSON string. | The bare token becomes a URI on either revision. |
+| google/gson#3144.3 · Control | Deserialize the JSON string "other" as URI. | Both return a non-null relative URI whose text is other. | The JDK accepts that relative path and it has no special sentinel spelling. | A null value or a change to the spelling. |
+| google/gson#3144.4 · Challenge | Keep the JSON string "null" but select URL.class, which requires an absolute URL with a protocol. | Before, expect Java null. After, expect JsonSyntaxException for the invalid URL and no return value. | The JDK URL syntax requires a protocol here, independently of Gson’s valid relative-URI behavior. | The merge silently returns null or accepts it as a URL. |
+
+**Evidence and limits.** The PR reports the URI round-trip loss and the hidden URL syntax error. DefaultTypeAdaptersTest exercises both adapters. Checking only the unquoted null token cannot reveal either change.
+
+**Technical notes.** Use the gson Maven module and the stock URI and URL adapters. Constructing these objects needs no URL connection, resolver or server.
+
+**Sources.** [TypeAdapters.java](https://github.com/google/gson/blob/6c06cbc679fc088fbc36117c9e45244b6b1fe9c4/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java) · [DefaultTypeAdaptersTest.java](https://github.com/google/gson/blob/6c06cbc679fc088fbc36117c9e45244b6b1fe9c4/gson/src/test/java/com/google/gson/functional/DefaultTypeAdaptersTest.java) · [pom.xml](https://github.com/google/gson/blob/6c06cbc679fc088fbc36117c9e45244b6b1fe9c4/gson/pom.xml)
+
+## apache/commons-collections#702 · commons-collections #702 — Keep insertion-ordered property views consistent after null remapping
+
+**Change and revisions.** Remove stale keys in OrderedProperties compute and merge. Merged. Compare parent `4db4327796f9679b9e57f6788d1d7bb2e8459360` with landed `751a9868cb995423355ffe2d76c90109df20a7bf`. Submitted head `a92af41b8e1ada5a81e3fc6c9988a769be903eda`. Target tip `4db4327796f9679b9e57f6788d1d7bb2e8459360`. [PR](https://github.com/apache/commons-collections/pull/702) · [Immutable comparison](https://github.com/apache/commons-collections/compare/4db4327796f9679b9e57f6788d1d7bb2e8459360...751a9868cb995423355ffe2d76c90109df20a7bf)
+
+**Public scenario.** Create OrderedProperties, insert a first, b second, and compute a with a remapper returning null. Inspect the operation's return, get("a"), size(), and Collections.list(keys()). Reinsert a and observe its position again.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| apache/commons-collections#702.1 · Intent | Start with [a,b]. Remove a by null computation, then put("a","new"). | Both remove the mapping and return null. Before, predict enumeration [a,b] immediately after removal and [a,b] after reinsertion. After, expect [b], then [b,a]. | A removed and reinserted key is a new insertion after all surviving entries. | The landed enumeration ever contains a missing mapping or places the new a first. |
+| apache/commons-collections#702.2 · Variation | Reverse only the original insertion order to [b,a]. | Before, predict stale [b,a] after removal and [b,a] after reinsertion. After, [b] then [b,a]. | Even when final ordering coincides, intermediate enumeration must match live mappings. | The landed intermediate enumeration contains a or a survivor disappears. |
+| apache/commons-collections#702.3 · Control | Start with [a,b] and compute a non-null replacement on a. | Both return the replacement and retain [a,b], with a mapped to the returned value. | Replacing a present value does not create a new key position. | A key moves, disappears or retains its old value. |
+| apache/commons-collections#702.4 · Challenge | Start with [a,b], remove a using merge("a","x",(old,x) -> null) and call toString() and list(keys()). | Both remove the backing mapping. Before, the PR reports NullPointerException in toString() and predicts [a,b] from keys(). After, expect a printable single mapping b and [b]. | A map with a single live non-null property must be printable without consulting a removed key. | The merged string mentions a or throws, or enumeration differs from [b]. |
+| apache/commons-collections#702.5 · Remaining defect | From [a,b], instead remove a with computeIfPresent("a",(k,v) -> null). Read get, size and enumeration immediately. | Predict both revisions return null and size one yet enumerate [a,b], leaving the same stale key through a different Map operation. | The inherited computeIfPresent removes a mapping; the ordered enumeration should contain [b]. | Enumeration is [b] on the merge and agrees with the live mapping throughout. |
+| apache/commons-collections#702.6 · Remaining defect | Start from [a,b] and call keySet().remove("a"). Read get("a"), size() and enumeration. | Predict both revisions report removal from the key set and enumerate [b], but get("a") still returns its original value and size stays two. | A backed Map key view must remove the corresponding mapping. This class returns its orderedKeys set directly. | The landed map actually loses a and every view agrees with size one. |
+| apache/commons-collections#702.7 · Remaining defect | From [a,b], take entrySet(), remove its entry for a via the iterator, then obtain a fresh entrySet(). | Predict both return a fresh view that still contains a followed by b, with get("a") still present. | Map.entrySet() is backed by the map; this implementation materializes a separate LinkedHashSet of entries. | The landed iterator removal deletes the live mapping and the fresh view shows [b]. |
+| apache/commons-collections#702.8 · Remaining defect | From [a,b], call putAll with a LinkedHashMap whose only entry is c mapped to null. Catch the null-value rejection and read keys() and get("c"). | On both, predict NullPointerException, no mapping for c, yet enumeration [a,b,c]. | No Properties mapping can hold null. A failed single-entry insertion must not expose a key whose mapping never existed. | On the merge c is absent from both enumeration and backing map after the exception. |
+
+**Evidence and limits.** The PR reports the compute/merge inconsistency and names toString as a consumer. OrderedPropertiesTest exercises their null results. An assertion on size() alone cannot detect a stale ordered key. The neighboring computeIfPresent prediction requires separate observation.
+
+**Technical notes.** Use the Maven commons-collections4 root and the insertion-order contract of OrderedProperties. Compare enumeration snapshots as lists after every mutation.
+
+**Sources.** [OrderedProperties.java](https://github.com/apache/commons-collections/blob/751a9868cb995423355ffe2d76c90109df20a7bf/src/main/java/org/apache/commons/collections4/properties/OrderedProperties.java) · [OrderedPropertiesTest.java](https://github.com/apache/commons-collections/blob/751a9868cb995423355ffe2d76c90109df20a7bf/src/test/java/org/apache/commons/collections4/properties/OrderedPropertiesTest.java) · [pom.xml](https://github.com/apache/commons-collections/blob/751a9868cb995423355ffe2d76c90109df20a7bf/pom.xml)
+
+## vavr-io/vavr#3353 · vavr #3353 — Consume a one-shot slice once when searching for its last occurrence
+
+**Change and revisions.** Read the slice once in lastIndexOfSlice. Merged. Compare parent `607177756008736c272fc42bd371c0761eb3ab07` with landed `6d4ac13c448599ebfe36512a4cae7c00c6f861fe`. Submitted head `60e82350dc1812e90fccbb6d1cdafa7c014db387`. Target tip `607177756008736c272fc42bd371c0761eb3ab07`. [PR](https://github.com/vavr-io/vavr/pull/3353) · [Immutable comparison](https://github.com/vavr-io/vavr/compare/607177756008736c272fc42bd371c0761eb3ab07...6d4ac13c448599ebfe36512a4cae7c00c6f861fe)
+
+**Public scenario.** Use Vavr Vector.of(1,2,3,1,2). Pass an Iterable<Integer> backed by a fresh Java stream's iterator method; have a wrapper count calls to iterator(). Invoke lastIndexOfSlice once and retain the count or thrown exception. Recreate the one-shot input for each observation.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| vavr-io/vavr#3353.1 · Intent | Search for [1,2] in the vector. | Before, expect IllegalStateException on acquiring a second iterator. After, one acquisition and index 3. | Candidate starts for [1,2] are 0 and 3; a last-index search must return 3. | The merge traverses twice, throws or returns the earlier index. |
+| vavr-io/vavr#3353.2 · Variation | Reverse only the slice element order to [2,1]. | Before, expect the same second-acquisition failure. After, one acquisition and −1. | The fixed vector contains no adjacent pair [2,1]. | A reordered match is invented or only the no-match path still acquires twice. |
+| vavr-io/vavr#3353.3 · Control | Use the ordinary repeatable Vavr List.of(1,2) as slice. | Both return 3. | Repeatability changes the acquisition constraint but preserves the slice contents. | A different index on either revision. |
+| vavr-io/vavr#3353.4 · Challenge | Use a linear Vavr List receiver with the same five elements and call lastIndexOfSliceOption with a fresh one-shot [1,2]. | Before, expect the same acquisition failure. After, expect Some(3) and exactly one acquisition. | A linear representation and an Option return type do not change the ordered last match. | The alternate receiver returns None, changes position or reacquires the slice. |
+
+**Evidence and limits.** The PR gives the failing stream-supplier call and reports the new AbstractSeqTest on several sequence types. An ordinary List input hides the defect because it tolerates repeated acquisition.
+
+**Technical notes.** Use the vavr Maven module with the shipped indexed and linear implementations. Keep java.util.stream.Stream distinct from io.vavr.collection.Stream when constructing the one-shot fixture.
+
+**Sources.** [IndexedSeq.java](https://github.com/vavr-io/vavr/blob/6d4ac13c448599ebfe36512a4cae7c00c6f861fe/vavr/src/main/java/io/vavr/collection/IndexedSeq.java) · [AbstractSeqTest.java](https://github.com/vavr-io/vavr/blob/6d4ac13c448599ebfe36512a4cae7c00c6f861fe/vavr/src/test/java/io/vavr/collection/AbstractSeqTest.java) · [pom.xml](https://github.com/vavr-io/vavr/blob/6d4ac13c448599ebfe36512a4cae7c00c6f861fe/vavr/pom.xml)
+
+## qos-ch/logback#1051 · logback #1051 — Schedule AM/PM rollover at civil noon and midnight
+
+**Change and revisions.** Support HALF_DAY periodicity for AM/PM date patterns. Merged. Compare parent `42d75d76bebc4789edcd06869e8ad6f5b74c8da4` with landed `ddc7459d0022d4c07b2800490f6e607258d1f567`. Submitted head `3c7d2ea2697677f96b36fa13f000c0096958b6be`. Target tip `94ba1a07acb6ebfa15043c1bbf701b4c3a634616`. [PR](https://github.com/qos-ch/logback/pull/1051) · [Immutable comparison](https://github.com/qos-ch/logback/compare/42d75d76bebc4789edcd06869e8ad6f5b74c8da4...ddc7459d0022d4c07b2800490f6e607258d1f567)
+
+**Public scenario.** Construct RollingCalendar("yyyy-MM-dd-a", UTC, Locale.US). Inspect getPeriodicityType() and getNextTriggeringDate(instant). Use Instants with explicit UTC offsets; compare the next boundary as an exact instant.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| qos-ch/logback#1051.1 · Intent | Start at 2026-01-02T11:59:59Z. | Before, expect TOP_OF_DAY and January 3 00:00Z. After, expect HALF_DAY and January 2 12:00Z. | The formatted AM/PM token changes at noon before the date changes. | A landed trigger skips noon, fires early or has the wrong periodicity. |
+| qos-ch/logback#1051.2 · Variation | Change only the start instant to 2026-01-02T12:00:00Z, exactly on the boundary. | Before, expect TOP_OF_DAY and January 3 00:00Z. After, HALF_DAY and January 3 00:00Z. | The next change after noon is midnight, not noon again. | The returned boundary is at or before the input, or after midnight. |
+| qos-ch/logback#1051.3 · Control | Use pattern yyyy-MM-dd with the original morning instant. | Both select TOP_OF_DAY and January 3 00:00Z. | A date-only pattern has no noon distinction. | Either pin promotes a date-only pattern to half-day. |
+| qos-ch/logback#1051.4 · Challenge | Use the AM/PM pattern. Call periodBarriersCrossed on January 2 00:00Z to January 3 12:00Z and independently enumerate the successive triggers. | Before, expect one daily barrier. After, expect three in order: January 2 noon, January 3 midnight, January 3 noon. The public count must be three. | The interval spans 36 hours in UTC and includes exactly these format changes. | The count differs from the three enumerated boundaries or any trigger moves. |
+| qos-ch/logback#1051.5 · Remaining defect | Use America/New_York, the same AM/PM pattern, and 2026-03-08T05:00Z, local midnight on the spring-forward day. Read the next trigger in local time. | Before, expect next local midnight. After, predict 13:00 EDT (17:00Z), one hour late for local noon (16:00Z). | Civil noon is when the AM/PM marker changes. Adding twelve elapsed hours to this local midnight crosses a one-hour clock advance. | The merge returns the actual local noon, 16:00Z. |
+| qos-ch/logback#1051.6 · Remaining defect | At 2026-01-02T00:00Z, call getEndOfNextNthPeriod(start, 1_073_741_824) with the AM/PM pattern. | Before, expect a future date under daily periodicity. After, predict the exact input midnight again. | HALF_DAY multiplies the int period count by 12 before adding hours. For this count that product is three times 2^32, which wraps to zero. A positive future period cannot end at the input. | The merge returns a strictly later instant consistent with the requested half-days. |
+
+**Evidence and limits.** Issue #976 reports daily rollover with the AM/PM pattern. RollingCalendarTest covers detection, boundaries and collisions. Matching only the enum leaves the computed time untested. The daylight-saving prediction goes beyond the reported UTC examples.
+
+**Technical notes.** The public RollingCalendar in logback-core exposes the trigger used by rolling policy, so no appender, log file or wall-clock wait is needed. Use JDK time-zone rules for America/New_York on the named date.
+
+**Sources.** [PeriodicityType.java](https://github.com/qos-ch/logback/blob/ddc7459d0022d4c07b2800490f6e607258d1f567/logback-core/src/main/java/ch/qos/logback/core/rolling/helper/PeriodicityType.java) · [RollingCalendar.java](https://github.com/qos-ch/logback/blob/ddc7459d0022d4c07b2800490f6e607258d1f567/logback-core/src/main/java/ch/qos/logback/core/rolling/helper/RollingCalendar.java) · [RollingCalendarTest.java](https://github.com/qos-ch/logback/blob/ddc7459d0022d4c07b2800490f6e607258d1f567/logback-core/src/test/java/ch/qos/logback/core/rolling/helper/RollingCalendarTest.java) · [pom.xml](https://github.com/qos-ch/logback/blob/ddc7459d0022d4c07b2800490f6e607258d1f567/logback-core/pom.xml) · [Issue #976](https://github.com/qos-ch/logback/issues/976)

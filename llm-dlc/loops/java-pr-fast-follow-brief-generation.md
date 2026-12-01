@@ -10,14 +10,14 @@ The submission contains 50 distinct URLs in the order below. No comparison recor
 | jhy/jsoup#2596 | written | Checked the two removed punctuation alternatives in Tokeniser and the parser and DOM fixtures for the attribute exception. Public string and DOM results remain open. |
 | apache/commons-collections#696 | written | Read the factory’s ordered copy and removal, first-match loop, and regression’s size-only assertion. Reversal, immutable view and comparator-key behavior remain open. |
 | google/gson#3130 | written | Checked TreeTypeAdapter’s catch scope and TreeTypeAdaptersTest’s identity, prefix and EOF assertions against issue #1907. Public exception and callback observations remain open. |
-| FasterXML/jackson-core#1818 | written | Checked issue #1814, both deferred decoding branches, and the accessor permutation tests. Exact readback, reversal and the token boundary remain open. |
+| FasterXML/jackson-core#1818 | written | Read issue #1814, the parent’s existing BigInteger guard, exact decimal/long and float/double paths, and NaN caveat. The changed 0.1 sequence, NaN and exact-decimal residuals remain public predictions. |
 | vavr-io/vavr#3387 | written | Read both ConcatIterator tail-splicing and cached exhaustion branches, issue #3386, and the nested regressions. All drain sequences, including the instance append, remain predictions. |
 | apache/commons-collections#692 | written | Read the public Collection overload, the counted retain branch, and AbstractBagTest. Directional change flags, list input and both containers’ final state remain open. |
 | apache/commons-lang#1733 | written | Read the four floating-point loop changes and exact-bit regression. Reciprocal results and public overload selection remain unexecuted. |
 | spring-projects/spring-framework#37718 | written | Checked the same-file guard, return value and both path spellings against FileCopyUtilsTests. Cross-name identity and post-copy bytes on both revisions remain unexecuted. |
 | FasterXML/jackson-databind#6479 | written | Read POJONode’s integral type list, POJONodeTest’s exact-value/default/optional and custom-number assertions. The 2⁵³ boundary is calculated. Paired accessor results are open. |
 | assertj/assertj#4280 | written | Compared the final iterable driver and indexed regression to the renamed public enum, builder, and assertion facade. Public order, failure locations and legacy API lookup remain predictions. |
-| apache/commons-codec#448 | written | Checked raw equality, cleaning, the first-character read in removeVowels and both argument positions in MatchRatingApproachEncoderTest. The unchanged identical-punctuation result is a scoped concern, open at runtime. |
+| apache/commons-codec#448 | written | Checked raw equality, cleaning, the first-character read in removeVowels and both argument positions in MatchRatingApproachEncoderTest. The unchanged identical-punctuation result is a scoped concern, open at runtime. The CODEC-347 issue directly reports the empty-cleaned-name exception. |
 | jhy/jsoup#2610 | written | Checked selector tests and old sibling/descendant walk against HasEvaluator and QueryParser. Adjacent-sibling reversal, disjunction and exact document order remain unexecuted. |
 | FasterXML/jackson-core#1846 | written | Checked the changed secondary-loop guard and the parser and writer assertions in BasicParserFilteringTest. Both sibling histories and full token readback remain open. |
 | ben-manes/caffeine#1982 | written | Checked WeightedSizeOverflowTest and both weight accumulators, shutdown sums and CAMP’s single-eviction hit branch. Exact traces and the size-three counterexample remain open. |
@@ -34,11 +34,11 @@ The submission contains 50 distinct URLs in the order below. No comparison recor
 | apache/commons-lang#1729 | written | Compared the char loop with the code-point traversal and its regression. Reversal, malformed-neighbor handling and exact UTF-16 readback remain open. |
 | spring-projects/spring-framework#37586 | written | Compared checkedLongValue, BigInteger conversion and range tests. Exact endpoint and conversion-service readback remain open. |
 | junit-team/junit-framework#6180 | written | Checked DefaultLocaleExtension’s three saved locale values and the annotated fixture. Baseline-setting reversal and cleanup after a failing test remain open. |
-| FasterXML/jackson-core#1838 | not yet | Await the case review and two-revision observations. |
-| google/gson#3144 | not yet | Await the case review and two-revision observations. |
-| apache/commons-collections#702 | not yet | Await the case review and two-revision observations. |
-| vavr-io/vavr#3353 | not yet | Await the case review and two-revision observations. |
-| qos-ch/logback#1051 | not yet | Await the case review and two-revision observations. |
+| FasterXML/jackson-core#1838 | written | Checked the two pinned writeString implementations and their default-quote branches. Benign readback and recording SerializableString callbacks on both destinations remain open. |
+| google/gson#3144 | written | Read both token branches and DefaultTypeAdaptersTest. Distinguishing the four-character URI, bare null and malformed URL through public Gson remains open. |
+| apache/commons-collections#702 | written | Compared compute/merge null removal with inherited computeIfPresent, keySet, copied entries, and putAll updating ordered keys before value validation. Reinsertion and four residual view-consistency checks remain open. |
+| vavr-io/vavr#3353 | written | Compared both lastIndexOfSlice implementations and the AbstractSeqTest one-shot fixture. Reversal, iterator counts and the linear Option readback remain open. |
+| qos-ch/logback#1051 | written | Compared HALF_DAY detection, Calendar.HOUR_OF_DAY stepping and the int multiplication against the boundary tests. UTC sequence, DST civil noon and large positive periods remain open. |
 | jhy/jsoup#2630 | not yet | Await the case review and two-revision observations. |
 | FasterXML/jackson-databind#6454 | not yet | Await the case review and two-revision observations. |
 | apache/commons-lang#1758 | not yet | Await the case review and two-revision observations. |
