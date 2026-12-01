@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-102337-resolve-bbdf9ce172a8-spring-framework-37",
+  "title": "Resolve readiness bbdf9ce172a8: spring-framework-37319 (spring-projects/spring-framework#37319): build the jars and run the landed test classes, at the fix and at the parent",
+  "description": "Makes the operation in verification/readiness/bbdf9ce172a8c5a3e45cbeb80cdb3aa656d163cfaa97f75b68bcb155e826b4e1.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261201-100000-java-pr-project-dept-spring-framework-373-1dfefd48.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "bbdf9ce172a8c5a3e45cbeb80cdb3aa656d163cfaa97f75b68bcb155e826b4e1"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261201-100000-java-pr-project-dept-spring-framework-373-1dfefd48"
+    ],
+    "paths": [
+      "verification/readiness/bbdf9ce172a8c5a3e45cbeb80cdb3aa656d163cfaa97f75b68bcb155e826b4e1.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "spring-framework-37319",
+  "submitted": {
+    "at": "2026-12-01T10:23:37+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the java-pr-project-depth-brief-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "5ebcb8202ba6f2977629258efca13795b99183f9"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/bbdf9ce172a8c5a3e45cbeb80cdb3aa656d163cfaa97f75b68bcb155e826b4e1.json --receipt verification/readiness/receipts/bbdf9ce172a8c5a3e45cbeb80cdb3aa656d163cfaa97f75b68bcb155e826b4e1.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/bbdf9ce172a8c5a3e45cbeb80cdb3aa656d163cfaa97f75b68bcb155e826b4e1.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
