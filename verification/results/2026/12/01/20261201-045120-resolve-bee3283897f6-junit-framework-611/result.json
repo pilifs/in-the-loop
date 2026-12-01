@@ -1,0 +1,313 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-045120-resolve-bee3283897f6-junit-framework-611",
+  "title": "Resolve readiness bee3283897f6: junit-framework-6111 (junit-team/junit-framework#6111): build the jars and run the landed test classes, at the fix and at the parent",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 14.7s, peak 1.5 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-045120-resolve-bee3283897f6-junit-framework-611.json",
+    "sha256": "87871890f72433dcba43e23994224972594b1a85ca58cdf77528f83232ade3de",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-045120-resolve-bee3283897f6-junit-framework-611",
+      "title": "Resolve readiness bee3283897f6: junit-framework-6111 (junit-team/junit-framework#6111): build the jars and run the landed test classes, at the fix and at the parent",
+      "description": "Makes the operation in verification/readiness/bee3283897f6c39078d61ccc8efbc0a13d9bf77d8ab46ef40ddc833d1ea31b91.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261201-043000-java-pr-fast-follow-junit-framework-6111-5293c648.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "bee3283897f6c39078d61ccc8efbc0a13d9bf77d8ab46ef40ddc833d1ea31b91"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261201-043000-java-pr-fast-follow-junit-framework-6111-5293c648"
+        ],
+        "paths": [
+          "verification/readiness/bee3283897f6c39078d61ccc8efbc0a13d9bf77d8ab46ef40ddc833d1ea31b91.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "junit-framework-6111",
+      "submitted": {
+        "at": "2026-12-01T04:51:20+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the java-pr-fast-follow-brief-setup run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "fc0451ec09545e1713ae18c89aa61c78ab9aef0c"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/bee3283897f6c39078d61ccc8efbc0a13d9bf77d8ab46ef40ddc833d1ea31b91.json --receipt verification/readiness/receipts/bee3283897f6c39078d61ccc8efbc0a13d9bf77d8ab46ef40ddc833d1ea31b91.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/bee3283897f6c39078d61ccc8efbc0a13d9bf77d8ab46ef40ddc833d1ea31b91.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "fc0451ec09545e1713ae18c89aa61c78ab9aef0c",
+  "startedAt": "2026-12-01T05:05:39+00:00",
+  "finishedAt": "2026-12-01T05:06:23+00:00",
+  "wallSeconds": 44.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1556004,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1590714368,
+    "wallSeconds": 14.7,
+    "cpuSeconds": 3.7,
+    "memoryOfEstimate": 0.25,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/bee3283897f6c39078d61ccc8efbc0a13d9bf77d8ab46ef40ddc833d1ea31b91.json --receipt verification/readiness/receipts/bee3283897f6c39078d61ccc8efbc0a13d9bf77d8ab46ef40ddc833d1ea31b91.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 14.739,
+      "cpuSeconds": 3.744,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 1590714368,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 567,
+        "sha256": "837f27b3cab618821ed2702f17ac7aaf85624baccd067371b2dbcbe497bbfc3d",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness bee3283897f6: failed after a fetch run and 1 round(s), 1 file(s) fetched; withheld at the consumer stage (undiagnosed): step fix exited 2 offline and named nothing it lacks: warning: You appear to have cloned an empty repository. fatal: unable to read tree (eb84c3c12895b8346f6a9f2faa0f7037"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/bee3283897f6c39078d61ccc8efbc0a13d9bf77d8ab46ef40ddc833d1ea31b91.json",
+      "change": "added",
+      "bytes": 13786,
+      "sha256": "a9a1a4c33c0e37ff2013a3335a321727f44965a1234c58700747418f05201ddb",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T05:11:45+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/readiness/receipts/bee3283897f6c39078d61ccc8efbc0a13d9bf77d8ab46ef40ddc833d1ea31b91.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "907ce7483fff261457e5c267a1b9f07910a14d582faef99f3993b90525d81ca3"
+  },
+  "attempt": {
+    "id": "20261201-045120-resolve-bee3283897f6-junit-framework-611.001.bc606d",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-045120-resolve-bee3283897f6-junit-framework-611/001-bc606d",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 29.1,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/bee3283897f6c39078d61ccc8efbc0a13d9bf77d8ab46ef40ddc833d1ea31b91.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-045120-resolve-bee3283897f6-junit-framework-611.001.bc606d"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 859.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 44.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 29.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 14.7,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 3.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 14.7
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "bee3283897f6c39078d61ccc8efbc0a13d9bf77d8ab46ef40ddc833d1ea31b91",
+        "verdict": "withheld",
+        "stage": "consumer",
+        "outcome": "undiagnosed",
+        "why": "step fix exited 2 offline and named nothing it lacks: warning: You appear to have cloned an empty repository. fatal: unable to read tree (eb84c3c12895b8346f6a9f2faa0f703720e199d7) checkout of eb84c3c12895b8346f6a9f2faa0f703720e199d7 failed --- parent warning: You appear to have cloned an empty repository. fatal: unable to read tree (6c686ef812a7830217bbd8b75e9213aa78880352) checkout of 6c686ef812a7830217bbd8b75e9213aa78880352 failed",
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 1,
+          "bytes": 151611662,
+          "seconds": 11.653,
+          "reused": 0,
+          "reusedBytes": 0,
+          "outside": {
+            "files": 1,
+            "bytes": 151611662
+          },
+          "doorAsked": {
+            "questions": 0,
+            "outside": 0
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [
+            {
+              "from": "https://services.gradle.org/distributions/gradle-9.8.0-bin.zip",
+              "to": "https://github.com/gradle/gradle-distributions/releases/download/v9.8.0/gradle-9.8.0-bin.zip",
+              "code": 307
+            },
+            {
+              "from": "https://github.com/gradle/gradle-distributions/releases/download/v9.8.0/gradle-9.8.0-bin.zip",
+              "to": "https://release-assets.githubusercontent.com/github-production-release-asset/696192900/d8367dd0-8da2-4262-a803-89e227e5c37b?…",
+              "code": 302
+            }
+          ]
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T050623Z-6994597dd0dc9522",
+      "outputs": "20261201T050623Z-74707008f7002489",
+      "diff": "20261201T050623Z-7878815bf6f02571",
+      "workdir": "20261201T050849Z-0725662c3b177f66"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-045120-resolve-bee3283897f6-junit-framework-611/001-bc606d/work"
+}

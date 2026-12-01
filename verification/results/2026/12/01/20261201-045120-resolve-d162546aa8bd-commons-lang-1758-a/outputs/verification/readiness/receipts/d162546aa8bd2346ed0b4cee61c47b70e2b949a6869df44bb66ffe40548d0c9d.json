@@ -1,0 +1,328 @@
+{
+  "schema": "itl-readiness-receipt/v1",
+  "key": "d162546aa8bd2346ed0b4cee61c47b70e2b949a6869df44bb66ffe40548d0c9d",
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
+    },
+    "view": {
+      "env": "JPFF_VIEW"
+    },
+    "rounds": 6,
+    "door": {
+      "tools": [
+        "maven"
+      ]
+    },
+    "schema": "itl-readiness-operation/v1",
+    "title": "commons-lang-1758 (apache/commons-lang#1758): build the jars and run the landed test classes, at the fix and at the parent",
+    "consumer": "commons-lang-1758",
+    "describes": {
+      "batch": "java-pr-fast-follow",
+      "case": "commons-lang-1758",
+      "project": "https://github.com/apache/commons-lang.git",
+      "pullRequest": "https://github.com/apache/commons-lang/pull/1758",
+      "revisions": {
+        "fix": "4c83821cf01bfd13314ffb6a026b9c2e96fd2b63",
+        "parent": "e0394dccff43d878051c7cbcbf3255b47858a439"
+      },
+      "task": "landed-tests",
+      "jdk": "jdk-21",
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first",
+      "build": "maven on jdk-21",
+      "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "parentHasLandedTests": true
+    },
+    "level": "tests-run",
+    "repositories": [
+      "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+      "https://repo.maven.apache.org/maven2/",
+      "https://plugins.gradle.org/m2/"
+    ],
+    "reads": [
+      "~/.cache/in-the-loop/git-mirrors/commons-lang.git",
+      {
+        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+      },
+      {
+        "path": "~/.sdkman/candidates/maven/3.10.0",
+        "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+      }
+    ],
+    "lock": {
+      "file": "verification/setups/java-pr-fast-follow/input-lock.json",
+      "entries": [
+        "revision:commons-lang@4c83821cf01bfd13314ffb6a026b9c2e96fd2b63",
+        "revision:commons-lang@e0394dccff43d878051c7cbcbf3255b47858a439",
+        "tool:jdk-21",
+        "tool:maven-3.10.0"
+      ]
+    },
+    "task": {
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=4c83821cf01bfd13314ffb6a026b9c2e96fd2b63 CASE_PARENT=e0394dccff43d878051c7cbcbf3255b47858a439 bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1758 fix \"$ITL_READINESS_OUT\""
+        },
+        {
+          "name": "parent",
+          "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=4c83821cf01bfd13314ffb6a026b9c2e96fd2b63 CASE_PARENT=e0394dccff43d878051c7cbcbf3255b47858a439 bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1758 parent \"$ITL_READINESS_OUT\""
+        }
+      ],
+      "timeout": 3600,
+      "tests": {
+        "reports": [
+          "reports/**/TEST-*.xml"
+        ],
+        "min": 1
+      },
+      "independent": true
+    },
+    "outputs": [
+      {
+        "path": "tests-fix.json"
+      },
+      {
+        "path": "artifacts-fix.json"
+      },
+      {
+        "path": "tests-parent.json"
+      },
+      {
+        "path": "artifacts-parent.json"
+      }
+    ],
+    "resources": {
+      "cpus": 2,
+      "memory": "4G",
+      "duration": "30m"
+    }
+  },
+  "level": "tests-run",
+  "state": "failed",
+  "stage": "consumer",
+  "outcome": "undiagnosed",
+  "why": "step fix exited 2 offline and named nothing it lacks: warning: You appear to have cloned an empty repository. fatal: unable to read tree (4c83821cf01bfd13314ffb6a026b9c2e96fd2b63) checkout of 4c83821cf01bfd13314ffb6a026b9c2e96fd2b63 failed --- parent warning: You appear to have cloned an empty repository. fatal: unable to read tree (e0394dccff43d878051c7cbcbf3255b47858a439) checkout of e0394dccff43d878051c7cbcbf3255b47858a439 failed",
+  "bundle": null,
+  "offline": {
+    "network": {
+      "mode": "none",
+      "enforced": true,
+      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+      "probe": {
+        "interfaces": [
+          "lo"
+        ],
+        "connect": "OSError: Network is unreachable",
+        "lookup": "gaierror: Temporary failure in name resolution",
+        "processes": 2,
+        "sockets": []
+      },
+      "alone": {
+        "home": "empty, of this run",
+        "tmp": "empty, of this run",
+        "reads": [
+          "/usr/share/base-files",
+          "/home/filip/.cache/in-the-loop/readiness/staging/d162546aa8bd2346-8eba53b4",
+          "/home/filip/.cache/in-the-loop/git-mirrors/commons-lang.git",
+          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "/home/filip/.sdkman/candidates/maven/3.10.0"
+        ],
+        "workTree": "the task's own, as each round leaves it for the next"
+      },
+      "door": {
+        "state": "closed",
+        "address": "http://127.0.0.1:18480/",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "door": "closed",
+          "connect": "OSError: Network is unreachable"
+        },
+        "enforced": true
+      }
+    },
+    "steps": [
+      {
+        "name": "fix",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=4c83821cf01bfd13314ffb6a026b9c2e96fd2b63 CASE_PARENT=e0394dccff43d878051c7cbcbf3255b47858a439 bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1758 fix \"$ITL_READINESS_OUT\"",
+        "exitCode": 2,
+        "seconds": 0.1
+      },
+      {
+        "name": "parent",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=4c83821cf01bfd13314ffb6a026b9c2e96fd2b63 CASE_PARENT=e0394dccff43d878051c7cbcbf3255b47858a439 bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1758 parent \"$ITL_READINESS_OUT\"",
+        "exitCode": 2,
+        "seconds": 0.1
+      }
+    ],
+    "round": 1,
+    "log": "/home/filip/.cache/in-the-loop/readiness/work/d162546aa8bd2346-c017114e/consumer-1.log"
+  },
+  "rounds": [
+    {
+      "n": 1,
+      "fetched": [],
+      "missing": [],
+      "result": "failed",
+      "offlineSeconds": 0.4,
+      "door": {
+        "paths": 0,
+        "held": 0,
+        "staged": 0,
+        "notFound": 0
+      }
+    }
+  ],
+  "fetch": {
+    "files": 0,
+    "bytes": 0,
+    "seconds": 0,
+    "reused": 0,
+    "reusedBytes": 0,
+    "outside": {
+      "files": 0,
+      "bytes": 0
+    },
+    "doorAsked": {
+      "questions": 0,
+      "outside": 0
+    },
+    "unlistedMode": "warn",
+    "unlisted": [],
+    "redirects": []
+  },
+  "base": {
+    "path": "/usr/share/base-files",
+    "without": [],
+    "reconstructed": false,
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
+  },
+  "reads": [
+    {
+      "path": "~/.cache/in-the-loop/git-mirrors/commons-lang.git",
+      "verified": false
+    },
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "verified": true,
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "files": 454,
+      "bytes": 361757417
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "verified": true,
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+      "files": 113,
+      "bytes": 11784219
+    }
+  ],
+  "resolvedBy": {
+    "job": "20261201-045120-resolve-d162546aa8bd-commons-lang-1758-a",
+    "host": "claude-vm"
+  },
+  "startedAt": "2026-12-01T05:06:19+00:00",
+  "at": "2026-12-01T05:06:20+00:00",
+  "attempts": [],
+  "lock": {
+    "file": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "entries": [
+      "revision:commons-lang@4c83821cf01bfd13314ffb6a026b9c2e96fd2b63",
+      "revision:commons-lang@e0394dccff43d878051c7cbcbf3255b47858a439",
+      "tool:jdk-21",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "fetchRun": {
+    "exitedZero": false,
+    "seconds": 0.6,
+    "slot": {
+      "slot": 1,
+      "of": 10,
+      "waitedSeconds": 0.0
+    },
+    "steps": [
+      {
+        "name": "fix",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=4c83821cf01bfd13314ffb6a026b9c2e96fd2b63 CASE_PARENT=e0394dccff43d878051c7cbcbf3255b47858a439 bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1758 fix \"$ITL_READINESS_OUT\"",
+        "exitCode": 2,
+        "seconds": 0.2
+      },
+      {
+        "name": "parent",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=4c83821cf01bfd13314ffb6a026b9c2e96fd2b63 CASE_PARENT=e0394dccff43d878051c7cbcbf3255b47858a439 bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1758 parent \"$ITL_READINESS_OUT\"",
+        "exitCode": 2,
+        "seconds": 0.2
+      }
+    ],
+    "network": {
+      "mode": "none",
+      "enforced": true,
+      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+      "probe": {
+        "interfaces": [
+          "lo"
+        ],
+        "connect": "OSError: Network is unreachable",
+        "lookup": "gaierror: Temporary failure in name resolution",
+        "processes": 2,
+        "sockets": []
+      },
+      "alone": {
+        "home": "empty, of this run",
+        "tmp": "empty, of this run",
+        "reads": [
+          "/usr/share/base-files",
+          "/home/filip/.cache/in-the-loop/readiness/staging/d162546aa8bd2346-8eba53b4",
+          "/home/filip/.cache/in-the-loop/git-mirrors/commons-lang.git",
+          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "/home/filip/.sdkman/candidates/maven/3.10.0"
+        ],
+        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away"
+      },
+      "door": {
+        "state": "open",
+        "address": "http://127.0.0.1:18480/",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "door": "open",
+          "connect": "OSError: Network is unreachable"
+        },
+        "enforced": true
+      }
+    },
+    "log": "/home/filip/.cache/in-the-loop/readiness/work/d162546aa8bd2346-c017114e/consumer-fetch.log",
+    "door": {
+      "requests": 0,
+      "paths": 0,
+      "served": {
+        "held": 0,
+        "staged": 0,
+        "upstream": 0,
+        "unverified": 0
+      },
+      "unverifiable": [],
+      "refused": [],
+      "notFound": 0
+    },
+    "upstream": {
+      "asked": 0,
+      "fetched": 0,
+      "reused": 0,
+      "absent": 0,
+      "outside": []
+    },
+    "fetched": []
+  },
+  "starts": {
+    "fetchRun": 1,
+    "offline": 1
+  }
+}
