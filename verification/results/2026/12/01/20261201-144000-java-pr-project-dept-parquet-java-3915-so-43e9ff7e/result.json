@@ -1,0 +1,438 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-144000-java-pr-project-dept-parquet-java-3915-so-43e9ff7e",
+  "title": "parquet-java-3915: source-runtime on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 18.0s, peak 219.0 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-144000-java-pr-project-dept-parquet-java-3915-so-43e9ff7e.json",
+    "sha256": "843917229da1be8ceac700301d4a4973b9315de8fdc030d3d3887ce7e63b2661",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-144000-java-pr-project-dept-parquet-java-3915-so-43e9ff7e",
+      "title": "parquet-java-3915: source-runtime on the prepared inputs",
+      "description": "A task of the setup java-pr-project-depth-sources (request verification/setups/java-pr-project-depth-sources/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/d223ffd9a02c21854e0a50982faae71e8cf7a34c0164c4a7f3744dde555b9f3a.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "java-pr-project-depth-sources"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "parquet-java-3915",
+      "batch": {
+        "id": "java-pr-project-depth-sources",
+        "row": "parquet-java-3915-source-runtime",
+        "work": "43e9ff7e1e89deb953a253dade1767e59f75240973e6a78fe5157d7a4851355e"
+      },
+      "submitted": {
+        "by": "Project depth Proof Workflow",
+        "at": "2026-12-01T14:40:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "d223ffd9a02c21854e0a50982faae71e8cf7a34c0164c4a7f3744dde555b9f3a"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "3G",
+        "duration": "4m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "parent",
+          "phase": "build",
+          "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3915 parent e6079db9ab9cded591550b9d5953043b41872061 7b7840097ea5d26332d4290a07479d2c23c1ce54"
+        },
+        {
+          "name": "fix",
+          "phase": "build",
+          "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3915 fix e6079db9ab9cded591550b9d5953043b41872061 7b7840097ea5d26332d4290a07479d2c23c1ce54"
+        }
+      ],
+      "outputs": [
+        "verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime/artifacts-parent.json",
+        "verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime/artifacts-fix.json"
+      ]
+    }
+  },
+  "sourceCommit": "e1278481b8b54553db425ee3a2a6a9e1b004062f",
+  "startedAt": "2026-12-01T15:23:02+00:00",
+  "finishedAt": "2026-12-01T15:23:58+00:00",
+  "wallSeconds": 56.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2199221,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 960.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 229646336,
+    "wallSeconds": 18.0,
+    "cpuSeconds": 21.4,
+    "memoryOfEstimate": 0.07,
+    "durationOfEstimate": 0.08
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "parent",
+      "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3915 parent e6079db9ab9cded591550b9d5953043b41872061 7b7840097ea5d26332d4290a07479d2c23c1ce54",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 960.0,
+      "cancelled": false,
+      "wallSeconds": 8.89,
+      "cpuSeconds": 10.733,
+      "cpuThrottledSeconds": 1.079,
+      "peakMemoryBytes": 225513472,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-parent.log",
+        "lines": 17,
+        "bytes": 1362,
+        "sha256": "de73f6f13a21a93855a4d53b75a93bf01810fe743ac92cbc83e817a60dbda585",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Scanning for projects...",
+        "[INFO] ",
+        "[INFO] ---------------------< local.verification:runtime >---------------------",
+        "[INFO] Building runtime 1",
+        "[INFO]   from pom.xml",
+        "[INFO] --------------------------------[ jar ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- dependency:3.9.0:build-classpath (default-cli) @ runtime ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-parquet-java-3915-so-43e9ff7e/001-023b2f/work/verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime/tmp68u_8b5x/classpath'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  6.203 s",
+        "[INFO] Finished at: 2026-12-01T15:23:45Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "Note: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-parquet-java-3915-so-43e9ff7e/001-023b2f/work/verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime/tmp68u_8b5x/parquet-column/src/main/java/org/apache/parquet/column",
+        "Note: Recompile with -Xlint:deprecation for details."
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "fix",
+      "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3915 fix e6079db9ab9cded591550b9d5953043b41872061 7b7840097ea5d26332d4290a07479d2c23c1ce54",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 960.0,
+      "cancelled": false,
+      "wallSeconds": 9.116,
+      "cpuSeconds": 10.65,
+      "cpuThrottledSeconds": 0.709,
+      "peakMemoryBytes": 229646336,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-fix.log",
+        "lines": 17,
+        "bytes": 1362,
+        "sha256": "a08b036c03876fc0d1a1d1886bbfb89fbd69780c0195fe9ec21b954b603ea631",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Scanning for projects...",
+        "[INFO] ",
+        "[INFO] ---------------------< local.verification:runtime >---------------------",
+        "[INFO] Building runtime 1",
+        "[INFO]   from pom.xml",
+        "[INFO] --------------------------------[ jar ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- dependency:3.9.0:build-classpath (default-cli) @ runtime ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-parquet-java-3915-so-43e9ff7e/001-023b2f/work/verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime/tmpaazqa4ib/classpath'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  6.509 s",
+        "[INFO] Finished at: 2026-12-01T15:23:55Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "Note: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-parquet-java-3915-so-43e9ff7e/001-023b2f/work/verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime/tmpaazqa4ib/parquet-column/src/main/java/org/apache/parquet/column",
+        "Note: Recompile with -Xlint:deprecation for details."
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime/artifacts-parent.json",
+      "change": "added",
+      "bytes": 4180,
+      "sha256": "d35002aad8a3500aaa8eecc5e67400dae28e31d9f5c54f760a1bcaa658b4124d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime/artifacts-fix.json",
+      "change": "added",
+      "bytes": 4177,
+      "sha256": "43c86cd592140fb1072be3b89c30e89220e1ca9dbb220546bf6cf30bade4515e",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T15:27:30+00:00",
+    "applied": [
+      "verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime/artifacts-parent.json",
+      "verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime/artifacts-fix.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "93d5b740cf3f691de8255690dc9ae464e76e2147268748dde09ab3549881dcc4"
+  },
+  "attempt": {
+    "id": "20261201-144000-java-pr-project-dept-parquet-java-3915-so-43e9ff7e.001.023b2f",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-parquet-java-3915-so-43e9ff7e/001-023b2f",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "d223ffd9a02c21854e0a50982faae71e8cf7a34c0164c4a7f3744dde555b9f3a",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-parquet-java-3915-so-43e9ff7e/001-023b2f/readiness/d223ffd9a02c2185",
+      "env": "JPPD_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-parquet-java-3915-so-43e9ff7e/001-023b2f/readiness/d223ffd9a02c2185/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-parquet-java-3915-so-43e9ff7e/001-023b2f/readiness/d223ffd9a02c2185/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-parquet-java-3915-so-43e9ff7e/001-023b2f/readiness/d223ffd9a02c2185/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "1e348dd5b13bea7d672f20b765e65cd60b57515d182982c7cdb86149f98033c9",
+      "receiptAt": "2026-12-01T15:10:41+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/parquet-java.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261201-150619-resolve-d223ffd9a02c-parquet-java-3915-c",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 34.4,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-144000-java-pr-project-dept-parquet-java-3915-so-43e9ff7e.001.023b2f"
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-144000-java-pr-project-dept-parquet-java-3915-so-43e9ff7e.001.023b2f"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2582.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 56.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 34.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 18.0,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 21.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 18.0
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T152358Z-0777628f4a8c6031",
+      "outputs": "20261201T152358Z-136677356cbcf0df",
+      "diff": "20261201T152358Z-171650b30d02debd"
+    }
+  }
+}

@@ -1,0 +1,438 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-144000-java-pr-project-dept-jackson-core-1695-so-bea312c2",
+  "title": "jackson-core-1695: source-runtime on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 21.0s, peak 217.4 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-144000-java-pr-project-dept-jackson-core-1695-so-bea312c2.json",
+    "sha256": "ad9a403d4de51bfa225a4af1bc13acf9cd3093a19fe3ae05261a36d3e2c4a9f2",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-144000-java-pr-project-dept-jackson-core-1695-so-bea312c2",
+      "title": "jackson-core-1695: source-runtime on the prepared inputs",
+      "description": "A task of the setup java-pr-project-depth-sources (request verification/setups/java-pr-project-depth-sources/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/f787fc7e80029bfeee20f10cb57b8c38bb7f63aaf614e39c92fc41fbe25cf454.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "java-pr-project-depth-sources"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "jackson-core-1695",
+      "batch": {
+        "id": "java-pr-project-depth-sources",
+        "row": "jackson-core-1695-source-runtime",
+        "work": "bea312c28057efa730c989c6342e6b1dd84929e9a912c7d6c79c3aeb1a0fb489"
+      },
+      "submitted": {
+        "by": "Project depth Proof Workflow",
+        "at": "2026-12-01T14:40:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "f787fc7e80029bfeee20f10cb57b8c38bb7f63aaf614e39c92fc41fbe25cf454"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "3G",
+        "duration": "4m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "parent",
+          "phase": "build",
+          "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py jackson-core-1695 parent bed91e176ec56a132c08bf55e8377954fdd79670 05ad83b681e60f5724c1a72094065d28a2069f74"
+        },
+        {
+          "name": "fix",
+          "phase": "build",
+          "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py jackson-core-1695 fix bed91e176ec56a132c08bf55e8377954fdd79670 05ad83b681e60f5724c1a72094065d28a2069f74"
+        }
+      ],
+      "outputs": [
+        "verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime/artifacts-parent.json",
+        "verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime/artifacts-fix.json"
+      ]
+    }
+  },
+  "sourceCommit": "e1278481b8b54553db425ee3a2a6a9e1b004062f",
+  "startedAt": "2026-12-01T15:23:02+00:00",
+  "finishedAt": "2026-12-01T15:24:00+00:00",
+  "wallSeconds": 58.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2199221,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 960.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 227942400,
+    "wallSeconds": 21.0,
+    "cpuSeconds": 29.5,
+    "memoryOfEstimate": 0.07,
+    "durationOfEstimate": 0.09
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "parent",
+      "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py jackson-core-1695 parent bed91e176ec56a132c08bf55e8377954fdd79670 05ad83b681e60f5724c1a72094065d28a2069f74",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 960.0,
+      "cancelled": false,
+      "wallSeconds": 10.621,
+      "cpuSeconds": 14.798,
+      "cpuThrottledSeconds": 1.43,
+      "peakMemoryBytes": 223596544,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-parent.log",
+        "lines": 17,
+        "bytes": 1328,
+        "sha256": "d26747d1e6e9530adc294e18addb6d5aa6c37c8794a64f06cb614248b103b71e",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Scanning for projects...",
+        "[INFO] ",
+        "[INFO] ---------------------< local.verification:runtime >---------------------",
+        "[INFO] Building runtime 1",
+        "[INFO]   from pom.xml",
+        "[INFO] --------------------------------[ jar ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- dependency:3.9.0:build-classpath (default-cli) @ runtime ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-jackson-core-1695-so-bea312c2/001-997577/work/verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime/tmpkqrg47vk/classpath'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  5.389 s",
+        "[INFO] Finished at: 2026-12-01T15:23:43Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "Note: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-jackson-core-1695-so-bea312c2/001-997577/work/verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime/tmpkqrg47vk/src/main/java/tools/jackson/core/json/JsonFactory.java",
+        "Note: Recompile with -Xlint:unchecked for details."
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "fix",
+      "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py jackson-core-1695 fix bed91e176ec56a132c08bf55e8377954fdd79670 05ad83b681e60f5724c1a72094065d28a2069f74",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 960.0,
+      "cancelled": false,
+      "wallSeconds": 10.345,
+      "cpuSeconds": 14.696,
+      "cpuThrottledSeconds": 1.997,
+      "peakMemoryBytes": 227942400,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-fix.log",
+        "lines": 17,
+        "bytes": 1328,
+        "sha256": "e5a824c3539a4f9ad40bee3fe5d06c00d517ffaa5d8770daea9df70f762391c7",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Scanning for projects...",
+        "[INFO] ",
+        "[INFO] ---------------------< local.verification:runtime >---------------------",
+        "[INFO] Building runtime 1",
+        "[INFO]   from pom.xml",
+        "[INFO] --------------------------------[ jar ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- dependency:3.9.0:build-classpath (default-cli) @ runtime ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-jackson-core-1695-so-bea312c2/001-997577/work/verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime/tmp_d_z3sws/classpath'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  5.253 s",
+        "[INFO] Finished at: 2026-12-01T15:23:55Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "Note: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-jackson-core-1695-so-bea312c2/001-997577/work/verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime/tmp_d_z3sws/src/main/java/tools/jackson/core/json/JsonFactory.java",
+        "Note: Recompile with -Xlint:unchecked for details."
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime/artifacts-parent.json",
+      "change": "added",
+      "bytes": 52612,
+      "sha256": "599d43a7e9cdb5cc655d507123ac593de55681375a0a020dcb2ee66d393df563",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime/artifacts-fix.json",
+      "change": "added",
+      "bytes": 52609,
+      "sha256": "a0ea886213a0d8a1de8f6bc0119326707477efd870d75423c9e53420762279e3",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T15:27:30+00:00",
+    "applied": [
+      "verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime/artifacts-parent.json",
+      "verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime/artifacts-fix.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "53c60f9f2e96029ab45db2b16762e14709f1c12eda8c17da7ee1786a68b71ba2"
+  },
+  "attempt": {
+    "id": "20261201-144000-java-pr-project-dept-jackson-core-1695-so-bea312c2.001.997577",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-jackson-core-1695-so-bea312c2/001-997577",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "f787fc7e80029bfeee20f10cb57b8c38bb7f63aaf614e39c92fc41fbe25cf454",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-jackson-core-1695-so-bea312c2/001-997577/readiness/f787fc7e80029bfe",
+      "env": "JPPD_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-jackson-core-1695-so-bea312c2/001-997577/readiness/f787fc7e80029bfe/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-jackson-core-1695-so-bea312c2/001-997577/readiness/f787fc7e80029bfe/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-jackson-core-1695-so-bea312c2/001-997577/readiness/f787fc7e80029bfe/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "fac217ebf8de85a7e200941c3ff77cbc921012baeeddbe364ab0c7f154794d3d",
+      "receiptAt": "2026-12-01T15:17:23+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261201-150619-resolve-f787fc7e8002-jackson-core-1695-c",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 34.0,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-144000-java-pr-project-dept-jackson-core-1695-so-bea312c2.001.997577"
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-144000-java-pr-project-dept-jackson-core-1695-so-bea312c2.001.997577"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2582.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 58.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 34.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 21.0,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 29.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 20.9
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T152400Z-7246785d1afd6ae3",
+      "outputs": "20261201T152400Z-7994591c841fc9ea",
+      "diff": "20261201T152400Z-85518526836fb6e2"
+    }
+  }
+}

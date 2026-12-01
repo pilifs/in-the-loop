@@ -1,0 +1,196 @@
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth-sources/out/parquet-java-3870/source-runtime/artifacts-parent.json
+@@ -0,0 +1,95 @@
++{
++  "case": "parquet-java-3870",
++  "revision": "567c0ec92533ef34f87b8bd9005f10e3c9fdc83d",
++  "step": "parent",
++  "jars": [
++    {
++      "name": "parquet-java-3870-exact.jar",
++      "bytes": 10201,
++      "sha256": "43f67f1055808a214e78de66d742e6c2888c34368a996b4eceb0a382b7c9fe36",
++      "members": {
++        "org/apache/parquet/ParquetRuntimeException.class": "411751976c3cc7642afe1cb4bbe0e4a827ec0ad437167204db5e443e719360e6",
++        "org/apache/parquet/ShouldNeverHappenException.class": "237494cde711f74d573b830e61fac0fdcb5d542b7a4c176eb1ae524fc019c490",
++        "org/apache/parquet/bytes/ByteBufferInputStream.class": "ef22b42e603a8b23a4ca73289ed3c7fa538ea2ba2de1d5d3814f5cad0f931c6e",
++        "org/apache/parquet/bytes/MultiBufferInputStream$ConcatIterator.class": "701df85de49989f93285a5e7778a2db1f76e3f0fbedc8324ff27f640dc8d533f",
++        "org/apache/parquet/bytes/MultiBufferInputStream.class": "ef76de2d51f42496a2b68c541d380f9f9f6d96f236af3f2f8a23cd9a54b311c4",
++        "org/apache/parquet/bytes/SingleBufferInputStream.class": "56a3c175d4079638c3755caf3627dccbd8e643cc95aa771b5adfb76f8785fb09"
++      },
++      "changedClasses": {
++        "org/apache/parquet/bytes/ByteBufferInputStream.class": "ef22b42e603a8b23a4ca73289ed3c7fa538ea2ba2de1d5d3814f5cad0f931c6e",
++        "org/apache/parquet/bytes/SingleBufferInputStream.class": "56a3c175d4079638c3755caf3627dccbd8e643cc95aa771b5adfb76f8785fb09"
++      }
++    }
++  ],
++  "dependencies": [],
++  "build": {
++    "sourceRoots": [
++      "parquet-common/src/main/java"
++    ],
++    "sourceClosure": true,
++    "wholeModule": false,
++    "selected": [
++      "parquet-common/src/main/java/org/apache/parquet/bytes/ByteBufferInputStream.java",
++      "parquet-common/src/main/java/org/apache/parquet/bytes/SingleBufferInputStream.java"
++    ],
++    "sourceSha256": {
++      "parquet-common/src/main/java/org/apache/parquet/Closeables.java": "189aaeee028fccdae62e410cde0dd86fc223e46b0d8511336baab08e68c0bb18",
++      "parquet-common/src/main/java/org/apache/parquet/Exceptions.java": "223a2225ec05f482fd5be5b7b3552f1e245a918eb0849ba4e03733bbe5366f9c",
++      "parquet-common/src/main/java/org/apache/parquet/Files.java": "9b7bc0d2e0cffb789f4ec14c24c6cf8561485b7cae05787673f78e70d9c3c321",
++      "parquet-common/src/main/java/org/apache/parquet/IOExceptionUtils.java": "308fac28c047a8cecc8ba1e8574660a432a8c826303be9d7d47650095b365c74",
++      "parquet-common/src/main/java/org/apache/parquet/Ints.java": "2cb3a57b3d520478d92ef0796abdee2dbd20d5dbf4be7a6122d2ddaa27d0b6ec",
++      "parquet-common/src/main/java/org/apache/parquet/Log.java": "8c801b71b05d114604154b9ec6c41a7a643e3412185900c69e1f1bd83fad0388",
++      "parquet-common/src/main/java/org/apache/parquet/OutputStreamCloseException.java": "76cde5b71aa7cf2ada16f3921f9241041ac15894dda412a90f2fa309a89aea07",
++      "parquet-common/src/main/java/org/apache/parquet/ParquetRuntimeException.java": "2f6b308e9ec01c9176c538fcd9022b73e8cb1cf7b6b1a0b261d71117484e6b25",
++      "parquet-common/src/main/java/org/apache/parquet/ParquetSizeOverflowException.java": "5e30793d25821af0c64353a2257b7710e7b4d5b7f4ccbfc2c759a7e830722321",
++      "parquet-common/src/main/java/org/apache/parquet/Preconditions.java": "ccc9b8ef342c735969a8f1aabac3e58e942aa46e4b5869afce746decfee7593c",
++      "parquet-common/src/main/java/org/apache/parquet/SemanticVersion.java": "1344e06d6644c9b8d027d03d3e8a595fc60f029eef5e6156b63248a4ee346dc7",
++      "parquet-common/src/main/java/org/apache/parquet/ShouldNeverHappenException.java": "b3e6c236c186b4c8269b1652702f4b25038f8c3a16a1493fe788bb03d07b35a7",
++      "parquet-common/src/main/java/org/apache/parquet/Strings.java": "12bbb0a3b3248bdc0e7baa4c451492dc94113687178a62d6cf30c418ba069acd",
++      "parquet-common/src/main/java/org/apache/parquet/VersionParser.java": "c67d3e4a13a887ebeea9e4c2a498148afdd723a2c7da175013f61770e0ca8482",
++      "parquet-common/src/main/java/org/apache/parquet/bytes/ByteBufferAllocator.java": "a058888c2c679bd8b2ef5cb727e1d200b1e487e6581edede28bff72ec3a7b766",
++      "parquet-common/src/main/java/org/apache/parquet/bytes/ByteBufferInputStream.java": "55a87fc01137e1c97a2a97a3e50b06b6598e87b51e6ea92d955b627389c7324c",
++      "parquet-common/src/main/java/org/apache/parquet/bytes/ByteBufferReleaser.java": "add0c7cf2d9a385c989cc1faec453e4dc0696228dbe8e1646243bbbeabb769f0",
++      "parquet-common/src/main/java/org/apache/parquet/bytes/BytesInput.java": "cb28bf8a2671797b62f1e563aeff372364642cecb9f73b6fb73709be9b9002b4",
++      "parquet-common/src/main/java/org/apache/parquet/bytes/BytesUtils.java": "df9abe7dacaf1de5229b8e8f0f025623981a686290a62aafa3c3bb4093a3a1cc",
++      "parquet-common/src/main/java/org/apache/parquet/bytes/CapacityByteArrayOutputStream.java": "6e29145e32aa690a188252ef09ee2bcef0da55ba420281d2b0f277f1d0cfecc6",
++      "parquet-common/src/main/java/org/apache/parquet/bytes/ConcatenatingByteArrayCollector.java": "0b9517cc24023e61234ed761286cec0027cf033fd4d95da54707544e5bd9bcfe",
++      "parquet-common/src/main/java/org/apache/parquet/bytes/ConcatenatingByteBufferCollector.java": "912b08aeb9913821d51ff3d21218bb5ddad9e283b8b7e6f5972561bca0fecc29",
++      "parquet-common/src/main/java/org/apache/parquet/bytes/DirectByteBufferAllocator.java": "cda7ca068285926d451982e382449428b2e151ad8240499c4694014ea1e909c4",
++      "parquet-common/src/main/java/org/apache/parquet/bytes/HeapByteBufferAllocator.java": "4ee1713ba44364a91ee7620fa069756597c460ed0bf8c6e951369b83b3543076",
++      "parquet-common/src/main/java/org/apache/parquet/bytes/LittleEndianDataInputStream.java": "54851b1e56dba46ab23690ed4f481f9c336c914b825e5bc3e1aab7559a556b93",
++      "parquet-common/src/main/java/org/apache/parquet/bytes/LittleEndianDataOutputStream.java": "ed77ebce05ca0de106536b25840acd8975c0acc14b671daad74cdde1cad9c45b",
++      "parquet-common/src/main/java/org/apache/parquet/bytes/MultiBufferInputStream.java": "b6807c5af24f635a52419e9e33c993220beac21c4ddb0ae2b552ac5563d02352",
++      "parquet-common/src/main/java/org/apache/parquet/bytes/ReusingByteBufferAllocator.java": "cbaf53d818ad5fd88fbb6a3c4898f719582f4eb699ec459b5b6d35de109f8ad7",
++      "parquet-common/src/main/java/org/apache/parquet/bytes/SingleBufferInputStream.java": "6710acd0445dc584e1dfc97c2484bb1583fd2e59c5ec1c329ed873b61dab0c17",
++      "parquet-common/src/main/java/org/apache/parquet/bytes/TrackingByteBufferAllocator.java": "99dbc7cee7a8d7ca38c46510e054957a21a6c9f1cd1a203a25a650418788c2ff",
++      "parquet-common/src/main/java/org/apache/parquet/compression/CompressionCodecFactory.java": "189d298e6c5d4f266c5ffd472fbfdea25cac88d2cf8875dfebabd82a7a33dfa0",
++      "parquet-common/src/main/java/org/apache/parquet/conf/ParquetConfiguration.java": "2cb937e0742d77ccff9392815cc57d33e1be703d84ba045c889e9b0256fa00d8",
++      "parquet-common/src/main/java/org/apache/parquet/conf/PlainParquetConfiguration.java": "2c4091293b799217a4d5b0577ed91ac24a70ec4009da6791e634503b28b33c35",
++      "parquet-common/src/main/java/org/apache/parquet/glob/GlobExpander.java": "e8a964cf1de3020086112d22367242f2fbcb9453a00759c957f8f5e50027c77e",
++      "parquet-common/src/main/java/org/apache/parquet/glob/GlobNode.java": "ef9982b36dd20c694c483cbe66e4fbcf8449aa3ceeed4565a242b737ee628b8d",
++      "parquet-common/src/main/java/org/apache/parquet/glob/GlobParser.java": "6e898daa8a0eb0ac38b8e63b5fc37c8029f2dfd001fccd1440c40c473e771832",
++      "parquet-common/src/main/java/org/apache/parquet/glob/WildcardPath.java": "96cabf86a57d44b25835f1550d7c33e8300d8addf148b185e86610e595680787",
++      "parquet-common/src/main/java/org/apache/parquet/hadoop/codec/CompressionCodecNotSupportedException.java": "ccb8fb3a5be1bcd31f2897f4bd9b2039793afacdb7aafa08ad06d038b79762ca",
++      "parquet-common/src/main/java/org/apache/parquet/hadoop/metadata/Canonicalizer.java": "5dcd0f2fc203677f0289df4706888d6bcfa4316aeb1a1764d562e1cf9436017c",
++      "parquet-common/src/main/java/org/apache/parquet/hadoop/metadata/ColumnPath.java": "0b6937d2b7bcd8f28d97ab37389d1c70737c12289da0dcb325ce2471bcfaa2f9",
++      "parquet-common/src/main/java/org/apache/parquet/hadoop/metadata/CompressionCodecName.java": "10195ae22afdf380716822f4b4f014a7dbf8bc6f6419a9feffb1163c30272ee3",
++      "parquet-common/src/main/java/org/apache/parquet/io/DelegatingPositionOutputStream.java": "a168098990d60870e0b8575b850bfc6ea718e5d782562086ef45f8f3b411cf10",
++      "parquet-common/src/main/java/org/apache/parquet/io/DelegatingSeekableInputStream.java": "d0d456691a2cb7c5625128ad5beef0253eae332c884479591906120d759450d2",
++      "parquet-common/src/main/java/org/apache/parquet/io/InputFile.java": "edda121e637cf0132f351577fd55bd77d54f5c2212389921d42c8d111d61f1fa",
++      "parquet-common/src/main/java/org/apache/parquet/io/LocalInputFile.java": "05b70af1d8329b5a279161e07a557dde13106891aa610abc68a139c89cca38e6",
++      "parquet-common/src/main/java/org/apache/parquet/io/LocalOutputFile.java": "9ae1e2e33423cef40d131f9907744ef711849e3e18bb8e2a70d7d4f240181424",
++      "parquet-common/src/main/java/org/apache/parquet/io/OutputFile.java": "ab757b1d35679e0167575fe135a8a630d322e0c58718f67105c2305d69d5ea0a",
++      "parquet-common/src/main/java/org/apache/parquet/io/ParquetFileRange.java": "77cbb210a8697fe52b5e83511b40081a58442d6922b841c26f1bd1f33bdcc2f9",
++      "parquet-common/src/main/java/org/apache/parquet/io/PositionOutputStream.java": "3453c02ec2669beae69dcaf00ad73ebea2c1d2c312ac14853bc7023cb451f680",
++      "parquet-common/src/main/java/org/apache/parquet/io/SeekableInputStream.java": "759cfb89729c052f9dd38beb18c4d90bbef9d5854842c1b49f0db335446b6c38",
++      "parquet-common/src/main/java/org/apache/parquet/util/AutoCloseables.java": "cbab25a751dbf6f3a0a6cd8343c2b19c721b47924478486c8382e9b2ab2154e6",
++      "parquet-common/src/main/java/org/apache/parquet/util/DynConstructors.java": "5746c645c3165071a297dd349de9fa8941fe2eeab9843c3f536a361c91341adb",
++      "parquet-common/src/main/java/org/apache/parquet/util/DynMethods.java": "e304ce2a7de5896591aea1163d650c04fb0383542d05f055897204394d2634c2"
++    },
++    "generated": {},
++    "resources": {},
++    "supportCoordinates": [],
++    "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
++  }
++}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth-sources/out/parquet-java-3870/source-runtime/artifacts-fix.json
+@@ -0,0 +1,95 @@
++{
++  "case": "parquet-java-3870",
++  "revision": "eb6bfcfe314b7ca786b04cebbd2ed3b0eb48082e",
++  "step": "fix",
++  "jars": [
++    {
++      "name": "parquet-java-3870-exact.jar",
++      "bytes": 10199,
++      "sha256": "65c8e038e2e82643743c5d7cd5c4ac9ebdba8a91d249a2d9d5cb230cfad2ffc9",
++      "members": {
++        "org/apache/parquet/ParquetRuntimeException.class": "411751976c3cc7642afe1cb4bbe0e4a827ec0ad437167204db5e443e719360e6",
++        "org/apache/parquet/ShouldNeverHappenException.class": "237494cde711f74d573b830e61fac0fdcb5d542b7a4c176eb1ae524fc019c490",
++        "org/apache/parquet/bytes/ByteBufferInputStream.class": "688428d56b7aca3a4d7e7b65d032f52f4dd173ab4dcfe6502a4a0e2ac672bd3e",
++        "org/apache/parquet/bytes/MultiBufferInputStream$ConcatIterator.class": "701df85de49989f93285a5e7778a2db1f76e3f0fbedc8324ff27f640dc8d533f",
++        "org/apache/parquet/bytes/MultiBufferInputStream.class": "ef76de2d51f42496a2b68c541d380f9f9f6d96f236af3f2f8a23cd9a54b311c4",
++        "org/apache/parquet/bytes/SingleBufferInputStream.class": "ab7f70c0ad58718e6fc1968d8a8c4672c1f3aa8f2cb65ad6933c1b4838e584c4"
++      },
++      "changedClasses": {
++        "org/apache/parquet/bytes/ByteBufferInputStream.class": "688428d56b7aca3a4d7e7b65d032f52f4dd173ab4dcfe6502a4a0e2ac672bd3e",
++        "org/apache/parquet/bytes/SingleBufferInputStream.class": "ab7f70c0ad58718e6fc1968d8a8c4672c1f3aa8f2cb65ad6933c1b4838e584c4"
++      }
++    }
++  ],
++  "dependencies": [],
++  "build": {
++    "sourceRoots": [
++      "parquet-common/src/main/java"
++    ],
++    "sourceClosure": true,
++    "wholeModule": false,
++    "selected": [
++      "parquet-common/src/main/java/org/apache/parquet/bytes/ByteBufferInputStream.java",
++      "parquet-common/src/main/java/org/apache/parquet/bytes/SingleBufferInputStream.java"
++    ],
++    "sourceSha256": {
++      "parquet-common/src/main/java/org/apache/parquet/Closeables.java": "189aaeee028fccdae62e410cde0dd86fc223e46b0d8511336baab08e68c0bb18",
++      "parquet-common/src/main/java/org/apache/parquet/Exceptions.java": "223a2225ec05f482fd5be5b7b3552f1e245a918eb0849ba4e03733bbe5366f9c",
++      "parquet-common/src/main/java/org/apache/parquet/Files.java": "9b7bc0d2e0cffb789f4ec14c24c6cf8561485b7cae05787673f78e70d9c3c321",
++      "parquet-common/src/main/java/org/apache/parquet/IOExceptionUtils.java": "308fac28c047a8cecc8ba1e8574660a432a8c826303be9d7d47650095b365c74",
++      "parquet-common/src/main/java/org/apache/parquet/Ints.java": "2cb3a57b3d520478d92ef0796abdee2dbd20d5dbf4be7a6122d2ddaa27d0b6ec",
++      "parquet-common/src/main/java/org/apache/parquet/Log.java": "8c801b71b05d114604154b9ec6c41a7a643e3412185900c69e1f1bd83fad0388",
++      "parquet-common/src/main/java/org/apache/parquet/OutputStreamCloseException.java": "76cde5b71aa7cf2ada16f3921f9241041ac15894dda412a90f2fa309a89aea07",
++      "parquet-common/src/main/java/org/apache/parquet/ParquetRuntimeException.java": "2f6b308e9ec01c9176c538fcd9022b73e8cb1cf7b6b1a0b261d71117484e6b25",
++      "parquet-common/src/main/java/org/apache/parquet/ParquetSizeOverflowException.java": "5e30793d25821af0c64353a2257b7710e7b4d5b7f4ccbfc2c759a7e830722321",
++      "parquet-common/src/main/java/org/apache/parquet/Preconditions.java": "ccc9b8ef342c735969a8f1aabac3e58e942aa46e4b5869afce746decfee7593c",
++      "parquet-common/src/main/java/org/apache/parquet/SemanticVersion.java": "1344e06d6644c9b8d027d03d3e8a595fc60f029eef5e6156b63248a4ee346dc7",
++      "parquet-common/src/main/java/org/apache/parquet/ShouldNeverHappenException.java": "b3e6c236c186b4c8269b1652702f4b25038f8c3a16a1493fe788bb03d07b35a7",
++      "parquet-common/src/main/java/org/apache/parquet/Strings.java": "12bbb0a3b3248bdc0e7baa4c451492dc94113687178a62d6cf30c418ba069acd",
++      "parquet-common/src/main/java/org/apache/parquet/VersionParser.java": "c67d3e4a13a887ebeea9e4c2a498148afdd723a2c7da175013f61770e0ca8482",
++      "parquet-common/src/main/java/org/apache/parquet/bytes/ByteBufferAllocator.java": "a058888c2c679bd8b2ef5cb727e1d200b1e487e6581edede28bff72ec3a7b766",
++      "parquet-common/src/main/java/org/apache/parquet/bytes/ByteBufferInputStream.java": "7e151f653d41164e25e2e5f25135d2e7e0610753d69e91f10149bbdc5e6ccf69",
++      "parquet-common/src/main/java/org/apache/parquet/bytes/ByteBufferReleaser.java": "add0c7cf2d9a385c989cc1faec453e4dc0696228dbe8e1646243bbbeabb769f0",
++      "parquet-common/src/main/java/org/apache/parquet/bytes/BytesInput.java": "cb28bf8a2671797b62f1e563aeff372364642cecb9f73b6fb73709be9b9002b4",
++      "parquet-common/src/main/java/org/apache/parquet/bytes/BytesUtils.java": "df9abe7dacaf1de5229b8e8f0f025623981a686290a62aafa3c3bb4093a3a1cc",
++      "parquet-common/src/main/java/org/apache/parquet/bytes/CapacityByteArrayOutputStream.java": "6e29145e32aa690a188252ef09ee2bcef0da55ba420281d2b0f277f1d0cfecc6",
++      "parquet-common/src/main/java/org/apache/parquet/bytes/ConcatenatingByteArrayCollector.java": "0b9517cc24023e61234ed761286cec0027cf033fd4d95da54707544e5bd9bcfe",
++      "parquet-common/src/main/java/org/apache/parquet/bytes/ConcatenatingByteBufferCollector.java": "912b08aeb9913821d51ff3d21218bb5ddad9e283b8b7e6f5972561bca0fecc29",
++      "parquet-common/src/main/java/org/apache/parquet/bytes/DirectByteBufferAllocator.java": "cda7ca068285926d451982e382449428b2e151ad8240499c4694014ea1e909c4",
++      "parquet-common/src/main/java/org/apache/parquet/bytes/HeapByteBufferAllocator.java": "4ee1713ba44364a91ee7620fa069756597c460ed0bf8c6e951369b83b3543076",
++      "parquet-common/src/main/java/org/apache/parquet/bytes/LittleEndianDataInputStream.java": "54851b1e56dba46ab23690ed4f481f9c336c914b825e5bc3e1aab7559a556b93",
++      "parquet-common/src/main/java/org/apache/parquet/bytes/LittleEndianDataOutputStream.java": "ed77ebce05ca0de106536b25840acd8975c0acc14b671daad74cdde1cad9c45b",
++      "parquet-common/src/main/java/org/apache/parquet/bytes/MultiBufferInputStream.java": "b6807c5af24f635a52419e9e33c993220beac21c4ddb0ae2b552ac5563d02352",
++      "parquet-common/src/main/java/org/apache/parquet/bytes/ReusingByteBufferAllocator.java": "cbaf53d818ad5fd88fbb6a3c4898f719582f4eb699ec459b5b6d35de109f8ad7",
++      "parquet-common/src/main/java/org/apache/parquet/bytes/SingleBufferInputStream.java": "3820d0118a3b610a6c4b5542af5a819a5ff9699ef8ed7a9e23afe110ac280d09",
++      "parquet-common/src/main/java/org/apache/parquet/bytes/TrackingByteBufferAllocator.java": "99dbc7cee7a8d7ca38c46510e054957a21a6c9f1cd1a203a25a650418788c2ff",
++      "parquet-common/src/main/java/org/apache/parquet/compression/CompressionCodecFactory.java": "189d298e6c5d4f266c5ffd472fbfdea25cac88d2cf8875dfebabd82a7a33dfa0",
++      "parquet-common/src/main/java/org/apache/parquet/conf/ParquetConfiguration.java": "2cb937e0742d77ccff9392815cc57d33e1be703d84ba045c889e9b0256fa00d8",
++      "parquet-common/src/main/java/org/apache/parquet/conf/PlainParquetConfiguration.java": "2c4091293b799217a4d5b0577ed91ac24a70ec4009da6791e634503b28b33c35",
++      "parquet-common/src/main/java/org/apache/parquet/glob/GlobExpander.java": "e8a964cf1de3020086112d22367242f2fbcb9453a00759c957f8f5e50027c77e",
++      "parquet-common/src/main/java/org/apache/parquet/glob/GlobNode.java": "ef9982b36dd20c694c483cbe66e4fbcf8449aa3ceeed4565a242b737ee628b8d",
++      "parquet-common/src/main/java/org/apache/parquet/glob/GlobParser.java": "6e898daa8a0eb0ac38b8e63b5fc37c8029f2dfd001fccd1440c40c473e771832",
++      "parquet-common/src/main/java/org/apache/parquet/glob/WildcardPath.java": "96cabf86a57d44b25835f1550d7c33e8300d8addf148b185e86610e595680787",
++      "parquet-common/src/main/java/org/apache/parquet/hadoop/codec/CompressionCodecNotSupportedException.java": "ccb8fb3a5be1bcd31f2897f4bd9b2039793afacdb7aafa08ad06d038b79762ca",
++      "parquet-common/src/main/java/org/apache/parquet/hadoop/metadata/Canonicalizer.java": "5dcd0f2fc203677f0289df4706888d6bcfa4316aeb1a1764d562e1cf9436017c",
++      "parquet-common/src/main/java/org/apache/parquet/hadoop/metadata/ColumnPath.java": "0b6937d2b7bcd8f28d97ab37389d1c70737c12289da0dcb325ce2471bcfaa2f9",
++      "parquet-common/src/main/java/org/apache/parquet/hadoop/metadata/CompressionCodecName.java": "10195ae22afdf380716822f4b4f014a7dbf8bc6f6419a9feffb1163c30272ee3",
++      "parquet-common/src/main/java/org/apache/parquet/io/DelegatingPositionOutputStream.java": "a168098990d60870e0b8575b850bfc6ea718e5d782562086ef45f8f3b411cf10",
++      "parquet-common/src/main/java/org/apache/parquet/io/DelegatingSeekableInputStream.java": "d0d456691a2cb7c5625128ad5beef0253eae332c884479591906120d759450d2",
++      "parquet-common/src/main/java/org/apache/parquet/io/InputFile.java": "edda121e637cf0132f351577fd55bd77d54f5c2212389921d42c8d111d61f1fa",
++      "parquet-common/src/main/java/org/apache/parquet/io/LocalInputFile.java": "05b70af1d8329b5a279161e07a557dde13106891aa610abc68a139c89cca38e6",
++      "parquet-common/src/main/java/org/apache/parquet/io/LocalOutputFile.java": "9ae1e2e33423cef40d131f9907744ef711849e3e18bb8e2a70d7d4f240181424",
++      "parquet-common/src/main/java/org/apache/parquet/io/OutputFile.java": "ab757b1d35679e0167575fe135a8a630d322e0c58718f67105c2305d69d5ea0a",
++      "parquet-common/src/main/java/org/apache/parquet/io/ParquetFileRange.java": "77cbb210a8697fe52b5e83511b40081a58442d6922b841c26f1bd1f33bdcc2f9",
++      "parquet-common/src/main/java/org/apache/parquet/io/PositionOutputStream.java": "3453c02ec2669beae69dcaf00ad73ebea2c1d2c312ac14853bc7023cb451f680",
++      "parquet-common/src/main/java/org/apache/parquet/io/SeekableInputStream.java": "759cfb89729c052f9dd38beb18c4d90bbef9d5854842c1b49f0db335446b6c38",
++      "parquet-common/src/main/java/org/apache/parquet/util/AutoCloseables.java": "cbab25a751dbf6f3a0a6cd8343c2b19c721b47924478486c8382e9b2ab2154e6",
++      "parquet-common/src/main/java/org/apache/parquet/util/DynConstructors.java": "5746c645c3165071a297dd349de9fa8941fe2eeab9843c3f536a361c91341adb",
++      "parquet-common/src/main/java/org/apache/parquet/util/DynMethods.java": "e304ce2a7de5896591aea1163d650c04fb0383542d05f055897204394d2634c2"
++    },
++    "generated": {},
++    "resources": {},
++    "supportCoordinates": [],
++    "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
++  }
++}
