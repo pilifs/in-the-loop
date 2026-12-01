@@ -1,0 +1,72 @@
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/jackson-databind-6427/landed-tests/tests-fix.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "jackson-databind-6427", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["tools.jackson.databind.deser.creators.DelegatingVarargsCreator6426Test"], "reports": 1, "revision": "d26cb644d4d9f914106462f77952e7d3e0af041c", "skipped": 0, "step": "fix", "tests": 7}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/jackson-databind-6427/landed-tests/artifacts-fix.json
+@@ -0,0 +1,27 @@
++{
++ "case": "jackson-databind-6427",
++ "changedSources": [
++  "tools/jackson/databind/deser/impl/MethodProperty",
++  "tools/jackson/databind/introspect/AnnotatedConstructor",
++  "tools/jackson/databind/introspect/AnnotatedMethod",
++  "tools/jackson/databind/util/internal/UnreflectHandleSupplier"
++ ],
++ "jars": [
++  {
++   "bytes": 1960852,
++   "changedClasses": {
++    "tools/jackson/databind/deser/impl/MethodProperty$SetterHolder.class": "2fbe82683afc3a2b8d11bdbe920736e4acb1dfe5d6d9c83d08407abac2030e33",
++    "tools/jackson/databind/deser/impl/MethodProperty.class": "795b29a145dee37bd3159b0ea7d563ed546faf5504dc39efd98b5f7afe220abc",
++    "tools/jackson/databind/introspect/AnnotatedConstructor$InvokerHolder.class": "64bf5f842833a0dfea790b0ac77f4c1d4d48c600fa99b0aebf57d5e527f3d219",
++    "tools/jackson/databind/introspect/AnnotatedConstructor.class": "6d167eda2606c4c194a0529b01c6628731243f7879499d84e0dc495d84548447",
++    "tools/jackson/databind/introspect/AnnotatedMethod$MethodHolder.class": "29095ac5733b614df267877659c8c155b605b423a7b89c091c8e72d4dd30be41",
++    "tools/jackson/databind/introspect/AnnotatedMethod.class": "c9360c8ec585d1b5064118b72b4c6a9511349020fb441a763f8ba5ce1f6b83b5",
++    "tools/jackson/databind/util/internal/UnreflectHandleSupplier.class": "2b88de6ff67a368d4d634cb31ac117f046f08f1bcd8187596a5ead45ab0a3c4f"
++   },
++   "name": "jackson-databind-3.1.9-SNAPSHOT.jar",
++   "sha256": "d6e363ea17379e383e02308866788737b0cf732f35a1619ce5968ee102e9d22c"
++  }
++ ],
++ "revision": "d26cb644d4d9f914106462f77952e7d3e0af041c",
++ "step": "fix"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/jackson-databind-6427/landed-tests/tests-parent.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "jackson-databind-6427", "errors": 0, "failing": [], "failures": 0, "landedClasses": [], "reports": 0, "revision": "7a28c809d8ba6472b08a18e65c7a2fb5c2ca13bb", "skipped": 0, "step": "parent", "tests": 0}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/jackson-databind-6427/landed-tests/artifacts-parent.json
+@@ -0,0 +1,27 @@
++{
++ "case": "jackson-databind-6427",
++ "changedSources": [
++  "tools/jackson/databind/deser/impl/MethodProperty",
++  "tools/jackson/databind/introspect/AnnotatedConstructor",
++  "tools/jackson/databind/introspect/AnnotatedMethod",
++  "tools/jackson/databind/util/internal/UnreflectHandleSupplier"
++ ],
++ "jars": [
++  {
++   "bytes": 1960896,
++   "changedClasses": {
++    "tools/jackson/databind/deser/impl/MethodProperty$SetterHolder.class": "d6a98ef36978e662388cdb245b7a3fa6733e83e3d8c2c57fd32c46c34cf1a00f",
++    "tools/jackson/databind/deser/impl/MethodProperty.class": "795b29a145dee37bd3159b0ea7d563ed546faf5504dc39efd98b5f7afe220abc",
++    "tools/jackson/databind/introspect/AnnotatedConstructor$InvokerHolder.class": "64bf5f842833a0dfea790b0ac77f4c1d4d48c600fa99b0aebf57d5e527f3d219",
++    "tools/jackson/databind/introspect/AnnotatedConstructor.class": "b727639858d3bd97000e99a99f798097e1f9f760e6cbf75102a7416a079b09ff",
++    "tools/jackson/databind/introspect/AnnotatedMethod$MethodHolder.class": "29095ac5733b614df267877659c8c155b605b423a7b89c091c8e72d4dd30be41",
++    "tools/jackson/databind/introspect/AnnotatedMethod.class": "19c72bf63a2577b8cc662a15d20dd601caef110ffa7c37208987cecf95ffce6c",
++    "tools/jackson/databind/util/internal/UnreflectHandleSupplier.class": "7bdfd31ab20aff05bcd5c148b1ff9bc2533e14ce48d7b1e2a4f582d022e8caab"
++   },
++   "name": "jackson-databind-3.1.9-SNAPSHOT.jar",
++   "sha256": "a8de291ebe99da56f792bdf37b68fb966814045dbc368dacc4e4a6dc108fbd03"
++  }
++ ],
++ "revision": "7a28c809d8ba6472b08a18e65c7a2fb5c2ca13bb",
++ "step": "parent"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/jackson-databind-6427/landed-tests/tests-transplant.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "jackson-databind-6427", "errors": 3, "failing": ["tools.jackson.databind.deser.creators.DelegatingVarargsCreator6426Test.objectVarargsDelegatingConstructor", "tools.jackson.databind.deser.creators.DelegatingVarargsCreator6426Test.primitiveVarargsDelegatingConstructor", "tools.jackson.databind.deser.creators.DelegatingVarargsCreator6426Test.varargsDelegatingConstructor", "tools.jackson.databind.deser.creators.DelegatingVarargsCreator6426Test.varargsDelegatingFactory"], "failures": 1, "landedClasses": ["tools.jackson.databind.deser.creators.DelegatingVarargsCreator6426Test"], "reports": 1, "revision": "7a28c809d8ba6472b08a18e65c7a2fb5c2ca13bb", "skipped": 0, "step": "transplant", "tests": 7, "verdict": "fails"}

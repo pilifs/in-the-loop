@@ -1,0 +1,124 @@
+transplanted src/test/java/org/jsoup/parser/HtmlParserTest.java
+transplanted src/test/java/org/jsoup/parser/ParserTest.java
+case=jsoup-2596 step=transplant revision=444c5a5d9ebf958aa5e834841455bf74384b9297 tool=maven door=http://127.0.0.1:18480/ phase=offline
+main modules: .
+landed test classes at this pin: org.jsoup.parser.HtmlParserTest org.jsoup.parser.ParserTest 
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] Inspecting build with total of 1 modules
+[INFO] Installing Central Publishing features
+[INFO] 
+[INFO] --------------------------< org.jsoup:jsoup >---------------------------
+[INFO] Building jsoup Java HTML Parser 1.24.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ jsoup ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 1 resource from . to target/classes/META-INF/jsoup
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (compile-package-info) @ jsoup ---
+[INFO] Compiling 8 source files with javac [debug target 8] to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (compile-java8-base) @ jsoup ---
+[INFO] Compiling 87 source files with javac [debug release 8] to target/classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (compile-java11-overlay) @ jsoup ---
+[INFO] Compiling 3 source files with javac [debug release 11 module-path] to target/classes/META-INF/versions/11
+[INFO] 
+[INFO] --- animal-sniffer:1.27:check (check-android21-api) @ jsoup ---
+[INFO] Signature checking is skipped.
+[INFO] 
+[INFO] --- bundle:5.1.9:manifest (bundle-manifest) @ jsoup ---
+[INFO] No MANIFEST.MF file found, generating manifest.
+[INFO] Writing manifest: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-jsoup-2596-landed-te-e65a4846/001-93b764/work/verification/setups/java-pr-fast-follow/out/jsoup-2596/landed-tests/.build-jsoup-2596-transplant-pgHV2M/tree/target/classes/META-INF/MANIFEST.MF
+[INFO] 
+[INFO] --- build-helper:3.6.1:add-test-source (add-java11-test-sources) @ jsoup ---
+[INFO] Test Source directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-jsoup-2596-landed-te-e65a4846/001-93b764/work/verification/setups/java-pr-fast-follow/out/jsoup-2596/landed-tests/.build-jsoup-2596-transplant-pgHV2M/tree/src/test/java11 added.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ jsoup ---
+[INFO] Copying 96 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (compile-java11-tests) @ jsoup ---
+[INFO] Compiling 101 source files with javac [debug release 11] to target/test-classes
+[INFO] 
+[INFO] --- animal-sniffer:1.27:check (check-java8-api) @ jsoup ---
+[INFO] Signature checking is skipped.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ jsoup ---
+[INFO] Surefire report directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-jsoup-2596-landed-te-e65a4846/001-93b764/work/verification/setups/java-pr-fast-follow/out/jsoup-2596/landed-tests/.build-jsoup-2596-transplant-pgHV2M/tree/target/surefire-reports
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running org.jsoup.parser.HtmlParserTest
+[INFO] Running org.jsoup.parser.HtmlParserTest$DeepHtmlTrees
+[ERROR] Tests run: 257, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.053 s <<< FAILURE! -- in org.jsoup.parser.HtmlParserTest$DeepHtmlTrees
+[ERROR] org.jsoup.parser.HtmlParserTest.decodesAttributeEntitiesBeforePunctuation -- Time elapsed: 0.006 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: <a title="&copy-&copy_">One</a> ==> expected: <©-©_> but was: <&copy-&copy_>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1156)
+	at org.jsoup.parser.HtmlParserTest.decodesAttributeEntitiesBeforePunctuation(HtmlParserTest.java:1317)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.766 s -- in org.jsoup.parser.HtmlParserTest
+[INFO] Running org.jsoup.parser.ParserTest
+[ERROR] Tests run: 8, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.008 s <<< FAILURE! -- in org.jsoup.parser.ParserTest
+[ERROR] org.jsoup.parser.ParserTest.unescapeEntitiesInAttributes -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <©- ©_ &copy= &copya &copyZ &copy1 ©= ©A ©1> but was: <&copy- &copy_ &copy= &copya &copyZ &copy1 ©= ©A ©1>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at org.jsoup.parser.ParserTest.unescapeEntitiesInAttributes(ParserTest.java:27)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   HtmlParserTest.decodesAttributeEntitiesBeforePunctuation:1317 <a title="&copy-&copy_">One</a> ==> expected: <©-©_> but was: <&copy-&copy_>
+[ERROR]   ParserTest.unescapeEntitiesInAttributes:27 expected: <©- ©_ &copy= &copya &copyZ &copy1 ©= ©A ©1> but was: <&copy- &copy_ &copy= &copya &copyZ &copy1 ©= ©A ©1>
+[INFO] 
+[ERROR] Tests run: 265, Failures: 2, Errors: 0, Skipped: 0
+[INFO] 
+[ERROR] There are test failures.
+
+See /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-jsoup-2596-landed-te-e65a4846/001-93b764/work/verification/setups/java-pr-fast-follow/out/jsoup-2596/landed-tests/.build-jsoup-2596-transplant-pgHV2M/tree/target/surefire-reports for the individual test results.
+See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ jsoup ---
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-jsoup-2596-landed-te-e65a4846/001-93b764/work/verification/setups/java-pr-fast-follow/out/jsoup-2596/landed-tests/.build-jsoup-2596-transplant-pgHV2M/tree/target/jsoup-1.24.1-SNAPSHOT.jar
+[INFO] 
+[INFO] --- javadoc:3.12.0:jar (attach-javadoc) @ jsoup ---
+[INFO] Skipping javadoc generation
+[INFO] 
+[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ jsoup ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- jar:3.5.1:jar (jar-examples) @ jsoup ---
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-jsoup-2596-landed-te-e65a4846/001-93b764/work/verification/setups/java-pr-fast-follow/out/jsoup-2596/landed-tests/.build-jsoup-2596-transplant-pgHV2M/tree/target/jsoup-1.24.1-SNAPSHOT-examples.jar
+[INFO] 
+[INFO] --- japicmp:0.26.1:cmp (default) @ jsoup ---
+[INFO] japicmp skipped.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  29.297 s
+[INFO] Finished at: 2026-12-01T06:24:56Z
+[INFO] ------------------------------------------------------------------------
+build-exit=0
+{"buildExit": 0, "case": "jsoup-2596", "errors": 0, "failing": ["org.jsoup.parser.HtmlParserTest.decodesAttributeEntitiesBeforePunctuation", "org.jsoup.parser.ParserTest.unescapeEntitiesInAttributes"], "failures": 2, "landedClasses": ["org.jsoup.parser.HtmlParserTest", "org.jsoup.parser.ParserTest"], "reports": 2, "revision": "444c5a5d9ebf958aa5e834841455bf74384b9297", "skipped": 0, "step": "transplant", "tests": 265, "verdict": "fails"}

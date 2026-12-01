@@ -1,0 +1,234 @@
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/tests-fix.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "jsoup-2630", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.jsoup.parser.HtmlParserTest", "org.jsoup.parser.PositionTest"], "reports": 2, "revision": "37aea49902972cec9a53dc2c65023729f1c3715b", "skipped": 0, "step": "fix", "tests": 342}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/artifacts-fix.json
+@@ -0,0 +1,109 @@
++{
++ "case": "jsoup-2630",
++ "changedSources": [
++  "org/jsoup/parser/ForeignNames",
++  "org/jsoup/parser/HtmlTreeBuilder",
++  "org/jsoup/parser/HtmlTreeBuilderState",
++  "org/jsoup/parser/Token"
++ ],
++ "jars": [
++  {
++   "bytes": 549276,
++   "changedClasses": {
++    "org/jsoup/parser/ForeignNames.class": "59b3179b93c4f62798ffa398d7e4205b5e9cb250b9d59b26b2db18951a84bad4",
++    "org/jsoup/parser/HtmlTreeBuilder$1.class": "173e8a203df44a10fe7010cf48e8c50b92b180baaca9852d46583c95fa9eb47a",
++    "org/jsoup/parser/HtmlTreeBuilder$NoscriptState.class": "ead0494f40d574aa69809836d57d36404e1d9603b991910d48cb0308fa502da1",
++    "org/jsoup/parser/HtmlTreeBuilder.class": "52b48d6e4f6bf784643241bd7d4f014839ec9e17b54a2b4e69f8437f70abc531",
++    "org/jsoup/parser/HtmlTreeBuilderState$1.class": "a9d2c015442f82b45379e4d76c6618ef4948d21c121a9ac32826860976c62a51",
++    "org/jsoup/parser/HtmlTreeBuilderState$10.class": "3240695e5380542e01e80777b52da8f6dc8a382215ceecdaf7c0b16227f92f26",
++    "org/jsoup/parser/HtmlTreeBuilderState$11.class": "84fdee0ebde8cf33c6f4f89de61bd27f5ebeae77db9844692cb38cbd4dd1f46c",
++    "org/jsoup/parser/HtmlTreeBuilderState$12.class": "f2ca46dac5d6cae0b8469450060028a87b55895ed05c90b49c666e39d45f5332",
++    "org/jsoup/parser/HtmlTreeBuilderState$13.class": "3240e84aa7105cc2b8436c519b9077bc2d9130f2919524b22e9a21fd7267ef33",
++    "org/jsoup/parser/HtmlTreeBuilderState$14.class": "1d5dc5f6f3a5666121236a2a0eb1b6d4a50b06b45ddc228aa29a021a56827d36",
++    "org/jsoup/parser/HtmlTreeBuilderState$15.class": "593a910c861604981b1538468c32662284afd5bc25f81d8e0af48d6f264305f9",
++    "org/jsoup/parser/HtmlTreeBuilderState$16.class": "2b9ea217d87f4335c0bae8808e0b2e01c2a01121f013c4cd505854798d82da4c",
++    "org/jsoup/parser/HtmlTreeBuilderState$17.class": "fb4a3584b4ca7be72a9ebd9aa525d5cfe882405689e1c691d5903aa88fd6dedb",
++    "org/jsoup/parser/HtmlTreeBuilderState$18.class": "d5d5c876fd27935d6e43b0106c8119c62c1cfc5a25d92cbf52ca7a82c4084484",
++    "org/jsoup/parser/HtmlTreeBuilderState$19.class": "db2e2a1799f3e8ea904de3b848c921bc3fc3a8a6f25c986a42c3195ff3d4c2ea",
++    "org/jsoup/parser/HtmlTreeBuilderState$2.class": "6d590934215818fd1a931c31ca48a417a1ff087050fc93057cb294d8f29e48bb",
++    "org/jsoup/parser/HtmlTreeBuilderState$20.class": "02033bb1a0e007f03cf06f7b42ea462f4af77890aa0aceda5cf09c118de7e469",
++    "org/jsoup/parser/HtmlTreeBuilderState$21.class": "c85e7e18f38b454f457b08f7e16d8c56bb3baf9b15cc2a7bc6d401a65c4139d3",
++    "org/jsoup/parser/HtmlTreeBuilderState$22.class": "bd6499bbf56574b034824eeece986f94584ee8dcb3dd118aec3ac5cd2df52170",
++    "org/jsoup/parser/HtmlTreeBuilderState$3.class": "2668ef9b6025198a46807a434aed6e10f064030d03910afc31f8216100a35907",
++    "org/jsoup/parser/HtmlTreeBuilderState$4.class": "a027df82a0529e5d5fe3ce54c0ab87643fa8e445ebb2a91279f2634e6888270a",
++    "org/jsoup/parser/HtmlTreeBuilderState$5.class": "dede95df0931cc585341a9bac8ff861364591b569d10115025ee93ecb8ba3835",
++    "org/jsoup/parser/HtmlTreeBuilderState$6.class": "0132eea521a1f2b6fd4a8be864c96daa4c7b5b65a16f238a8df275ade7114233",
++    "org/jsoup/parser/HtmlTreeBuilderState$7.class": "299fdb60f63575ce333a38c70912483152d858d9236c3491fb338046dd848683",
++    "org/jsoup/parser/HtmlTreeBuilderState$8.class": "5149a55d9a0bedde3e3b45678449e3e5450509aa2854c0ff4496aef678a30c0d",
++    "org/jsoup/parser/HtmlTreeBuilderState$9.class": "f50682957fd564f1ca8f03c04933bc3b119bb610b047fd914ff238421c43db7e",
++    "org/jsoup/parser/HtmlTreeBuilderState$Constants.class": "9266fc93082a29d3e8acd90462288cd903d7e96cfd18ef706e230bf0600e3f8f",
++    "org/jsoup/parser/HtmlTreeBuilderState.class": "9157d3f7374e086c44fcec166747fe20ffaa00e04499d7a68c9f7b7a5dcdacd3",
++    "org/jsoup/parser/Token$1.class": "6f3adb9b7d967e2bae68a292d3fe58e5423343e1d351a2978c95cb46cb74a6a9",
++    "org/jsoup/parser/Token$CData.class": "afc36da1eb06eeb9a08fd1e69df91ec92469a6f5fbeeacdd3190ff5b25d41842",
++    "org/jsoup/parser/Token$Character.class": "fee0406fb4bca0fbdd33969908cc276623e6a81f255079cfffc395ee801bcbc9",
++    "org/jsoup/parser/Token$Comment.class": "27447a0055917ca2500a29b57b0448b6a1bbf924148806e8075208d8559fcfaa",
++    "org/jsoup/parser/Token$Doctype.class": "fd97039469f0c855c96b96df5003c806fd61a8046640ce4cceac62ed594bf01a",
++    "org/jsoup/parser/Token$EOF.class": "8647290d4c1d03787b879037f4bc83b4f55b0e6d2c6e61cc38669f14ddd766de",
++    "org/jsoup/parser/Token$EndTag.class": "4c5e94eaf700bcb3599f704588cecbe238e67fb078097fb93bb00e3c9aa36663",
++    "org/jsoup/parser/Token$PI.class": "0bb1335bfb1f02c273bf5a4a493a73222d763abac6ffefc6e1987b6b20972b6c",
++    "org/jsoup/parser/Token$StartTag.class": "d7b480eb6841e4698c7eed90ab0f787650721fb66a3fa207cecf37aca2dbbe1a",
++    "org/jsoup/parser/Token$Tag.class": "f780db22b404da6ef829cd5b84595da55468a03a44cfb451418973fd7e1a934f",
++    "org/jsoup/parser/Token$TokenType.class": "bce744d23415c198a749e3747b7e59bf856eac5f3de6f64cef0f267ab8353f72",
++    "org/jsoup/parser/Token$XmlDecl.class": "7f2f9a02fb47efaa0c0e887df2ab72bfb4ab73764aa54616837c82ec391fd52d",
++    "org/jsoup/parser/Token.class": "feb34d7331a6d957f5c283c391018ce37c2de26f74cacf7b290a8551ca5fdaa9"
++   },
++   "name": "jsoup-1.24.1-SNAPSHOT-examples.jar",
++   "sha256": "35ef89cfd22248757b8fca96e9cf106fa1db1e72aaac5f86d4999eda67b5b889"
++  },
++  {
++   "bytes": 557941,
++   "changedClasses": {
++    "org/jsoup/parser/ForeignNames.class": "59b3179b93c4f62798ffa398d7e4205b5e9cb250b9d59b26b2db18951a84bad4",
++    "org/jsoup/parser/HtmlTreeBuilder$1.class": "173e8a203df44a10fe7010cf48e8c50b92b180baaca9852d46583c95fa9eb47a",
++    "org/jsoup/parser/HtmlTreeBuilder$NoscriptState.class": "ead0494f40d574aa69809836d57d36404e1d9603b991910d48cb0308fa502da1",
++    "org/jsoup/parser/HtmlTreeBuilder.class": "52b48d6e4f6bf784643241bd7d4f014839ec9e17b54a2b4e69f8437f70abc531",
++    "org/jsoup/parser/HtmlTreeBuilderState$1.class": "a9d2c015442f82b45379e4d76c6618ef4948d21c121a9ac32826860976c62a51",
++    "org/jsoup/parser/HtmlTreeBuilderState$10.class": "3240695e5380542e01e80777b52da8f6dc8a382215ceecdaf7c0b16227f92f26",
++    "org/jsoup/parser/HtmlTreeBuilderState$11.class": "84fdee0ebde8cf33c6f4f89de61bd27f5ebeae77db9844692cb38cbd4dd1f46c",
++    "org/jsoup/parser/HtmlTreeBuilderState$12.class": "f2ca46dac5d6cae0b8469450060028a87b55895ed05c90b49c666e39d45f5332",
++    "org/jsoup/parser/HtmlTreeBuilderState$13.class": "3240e84aa7105cc2b8436c519b9077bc2d9130f2919524b22e9a21fd7267ef33",
++    "org/jsoup/parser/HtmlTreeBuilderState$14.class": "1d5dc5f6f3a5666121236a2a0eb1b6d4a50b06b45ddc228aa29a021a56827d36",
++    "org/jsoup/parser/HtmlTreeBuilderState$15.class": "593a910c861604981b1538468c32662284afd5bc25f81d8e0af48d6f264305f9",
++    "org/jsoup/parser/HtmlTreeBuilderState$16.class": "2b9ea217d87f4335c0bae8808e0b2e01c2a01121f013c4cd505854798d82da4c",
++    "org/jsoup/parser/HtmlTreeBuilderState$17.class": "fb4a3584b4ca7be72a9ebd9aa525d5cfe882405689e1c691d5903aa88fd6dedb",
++    "org/jsoup/parser/HtmlTreeBuilderState$18.class": "d5d5c876fd27935d6e43b0106c8119c62c1cfc5a25d92cbf52ca7a82c4084484",
++    "org/jsoup/parser/HtmlTreeBuilderState$19.class": "db2e2a1799f3e8ea904de3b848c921bc3fc3a8a6f25c986a42c3195ff3d4c2ea",
++    "org/jsoup/parser/HtmlTreeBuilderState$2.class": "6d590934215818fd1a931c31ca48a417a1ff087050fc93057cb294d8f29e48bb",
++    "org/jsoup/parser/HtmlTreeBuilderState$20.class": "02033bb1a0e007f03cf06f7b42ea462f4af77890aa0aceda5cf09c118de7e469",
++    "org/jsoup/parser/HtmlTreeBuilderState$21.class": "c85e7e18f38b454f457b08f7e16d8c56bb3baf9b15cc2a7bc6d401a65c4139d3",
++    "org/jsoup/parser/HtmlTreeBuilderState$22.class": "bd6499bbf56574b034824eeece986f94584ee8dcb3dd118aec3ac5cd2df52170",
++    "org/jsoup/parser/HtmlTreeBuilderState$3.class": "2668ef9b6025198a46807a434aed6e10f064030d03910afc31f8216100a35907",
++    "org/jsoup/parser/HtmlTreeBuilderState$4.class": "a027df82a0529e5d5fe3ce54c0ab87643fa8e445ebb2a91279f2634e6888270a",
++    "org/jsoup/parser/HtmlTreeBuilderState$5.class": "dede95df0931cc585341a9bac8ff861364591b569d10115025ee93ecb8ba3835",
++    "org/jsoup/parser/HtmlTreeBuilderState$6.class": "0132eea521a1f2b6fd4a8be864c96daa4c7b5b65a16f238a8df275ade7114233",
++    "org/jsoup/parser/HtmlTreeBuilderState$7.class": "299fdb60f63575ce333a38c70912483152d858d9236c3491fb338046dd848683",
++    "org/jsoup/parser/HtmlTreeBuilderState$8.class": "5149a55d9a0bedde3e3b45678449e3e5450509aa2854c0ff4496aef678a30c0d",
++    "org/jsoup/parser/HtmlTreeBuilderState$9.class": "f50682957fd564f1ca8f03c04933bc3b119bb610b047fd914ff238421c43db7e",
++    "org/jsoup/parser/HtmlTreeBuilderState$Constants.class": "9266fc93082a29d3e8acd90462288cd903d7e96cfd18ef706e230bf0600e3f8f",
++    "org/jsoup/parser/HtmlTreeBuilderState.class": "9157d3f7374e086c44fcec166747fe20ffaa00e04499d7a68c9f7b7a5dcdacd3",
++    "org/jsoup/parser/Token$1.class": "6f3adb9b7d967e2bae68a292d3fe58e5423343e1d351a2978c95cb46cb74a6a9",
++    "org/jsoup/parser/Token$CData.class": "afc36da1eb06eeb9a08fd1e69df91ec92469a6f5fbeeacdd3190ff5b25d41842",
++    "org/jsoup/parser/Token$Character.class": "fee0406fb4bca0fbdd33969908cc276623e6a81f255079cfffc395ee801bcbc9",
++    "org/jsoup/parser/Token$Comment.class": "27447a0055917ca2500a29b57b0448b6a1bbf924148806e8075208d8559fcfaa",
++    "org/jsoup/parser/Token$Doctype.class": "fd97039469f0c855c96b96df5003c806fd61a8046640ce4cceac62ed594bf01a",
++    "org/jsoup/parser/Token$EOF.class": "8647290d4c1d03787b879037f4bc83b4f55b0e6d2c6e61cc38669f14ddd766de",
++    "org/jsoup/parser/Token$EndTag.class": "4c5e94eaf700bcb3599f704588cecbe238e67fb078097fb93bb00e3c9aa36663",
++    "org/jsoup/parser/Token$PI.class": "0bb1335bfb1f02c273bf5a4a493a73222d763abac6ffefc6e1987b6b20972b6c",
++    "org/jsoup/parser/Token$StartTag.class": "d7b480eb6841e4698c7eed90ab0f787650721fb66a3fa207cecf37aca2dbbe1a",
++    "org/jsoup/parser/Token$Tag.class": "f780db22b404da6ef829cd5b84595da55468a03a44cfb451418973fd7e1a934f",
++    "org/jsoup/parser/Token$TokenType.class": "bce744d23415c198a749e3747b7e59bf856eac5f3de6f64cef0f267ab8353f72",
++    "org/jsoup/parser/Token$XmlDecl.class": "7f2f9a02fb47efaa0c0e887df2ab72bfb4ab73764aa54616837c82ec391fd52d",
++    "org/jsoup/parser/Token.class": "feb34d7331a6d957f5c283c391018ce37c2de26f74cacf7b290a8551ca5fdaa9"
++   },
++   "name": "jsoup-1.24.1-SNAPSHOT.jar",
++   "sha256": "c92a44ec41cc082ac0768ed8f4ed0165ffd92ecb7aa3e863906b62a0a9d206bc"
++  }
++ ],
++ "revision": "37aea49902972cec9a53dc2c65023729f1c3715b",
++ "step": "fix"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/tests-parent.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "jsoup-2630", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.jsoup.parser.HtmlParserTest", "org.jsoup.parser.PositionTest"], "reports": 2, "revision": "093e2f58492c531667e551e8793513a41b22443e", "skipped": 0, "step": "parent", "tests": 338}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/artifacts-parent.json
+@@ -0,0 +1,107 @@
++{
++ "case": "jsoup-2630",
++ "changedSources": [
++  "org/jsoup/parser/ForeignNames",
++  "org/jsoup/parser/HtmlTreeBuilder",
++  "org/jsoup/parser/HtmlTreeBuilderState",
++  "org/jsoup/parser/Token"
++ ],
++ "jars": [
++  {
++   "bytes": 546369,
++   "changedClasses": {
++    "org/jsoup/parser/HtmlTreeBuilder$1.class": "173e8a203df44a10fe7010cf48e8c50b92b180baaca9852d46583c95fa9eb47a",
++    "org/jsoup/parser/HtmlTreeBuilder$NoscriptState.class": "81acb59da44447d9dbfdaeb0ae869acbb2353eeaa4de32cb5d3e2eeaa4b688e1",
++    "org/jsoup/parser/HtmlTreeBuilder.class": "ee10a5b2e64edfc9705b69b6faac6ce800d5980acfb3884e8be2e51f57531130",
++    "org/jsoup/parser/HtmlTreeBuilderState$1.class": "a9d2c015442f82b45379e4d76c6618ef4948d21c121a9ac32826860976c62a51",
++    "org/jsoup/parser/HtmlTreeBuilderState$10.class": "3240695e5380542e01e80777b52da8f6dc8a382215ceecdaf7c0b16227f92f26",
++    "org/jsoup/parser/HtmlTreeBuilderState$11.class": "84fdee0ebde8cf33c6f4f89de61bd27f5ebeae77db9844692cb38cbd4dd1f46c",
++    "org/jsoup/parser/HtmlTreeBuilderState$12.class": "f2ca46dac5d6cae0b8469450060028a87b55895ed05c90b49c666e39d45f5332",
++    "org/jsoup/parser/HtmlTreeBuilderState$13.class": "3240e84aa7105cc2b8436c519b9077bc2d9130f2919524b22e9a21fd7267ef33",
++    "org/jsoup/parser/HtmlTreeBuilderState$14.class": "1d5dc5f6f3a5666121236a2a0eb1b6d4a50b06b45ddc228aa29a021a56827d36",
++    "org/jsoup/parser/HtmlTreeBuilderState$15.class": "593a910c861604981b1538468c32662284afd5bc25f81d8e0af48d6f264305f9",
++    "org/jsoup/parser/HtmlTreeBuilderState$16.class": "2b9ea217d87f4335c0bae8808e0b2e01c2a01121f013c4cd505854798d82da4c",
++    "org/jsoup/parser/HtmlTreeBuilderState$17.class": "fb4a3584b4ca7be72a9ebd9aa525d5cfe882405689e1c691d5903aa88fd6dedb",
++    "org/jsoup/parser/HtmlTreeBuilderState$18.class": "d5d5c876fd27935d6e43b0106c8119c62c1cfc5a25d92cbf52ca7a82c4084484",
++    "org/jsoup/parser/HtmlTreeBuilderState$19.class": "db2e2a1799f3e8ea904de3b848c921bc3fc3a8a6f25c986a42c3195ff3d4c2ea",
++    "org/jsoup/parser/HtmlTreeBuilderState$2.class": "6d590934215818fd1a931c31ca48a417a1ff087050fc93057cb294d8f29e48bb",
++    "org/jsoup/parser/HtmlTreeBuilderState$20.class": "02033bb1a0e007f03cf06f7b42ea462f4af77890aa0aceda5cf09c118de7e469",
++    "org/jsoup/parser/HtmlTreeBuilderState$21.class": "dbffa7bdb1832ddbeaa2a5f4c0bc6f514ae1a13526e87d01b990af286b59ac3c",
++    "org/jsoup/parser/HtmlTreeBuilderState$22.class": "bd6499bbf56574b034824eeece986f94584ee8dcb3dd118aec3ac5cd2df52170",
++    "org/jsoup/parser/HtmlTreeBuilderState$3.class": "2668ef9b6025198a46807a434aed6e10f064030d03910afc31f8216100a35907",
++    "org/jsoup/parser/HtmlTreeBuilderState$4.class": "a027df82a0529e5d5fe3ce54c0ab87643fa8e445ebb2a91279f2634e6888270a",
++    "org/jsoup/parser/HtmlTreeBuilderState$5.class": "dede95df0931cc585341a9bac8ff861364591b569d10115025ee93ecb8ba3835",
++    "org/jsoup/parser/HtmlTreeBuilderState$6.class": "0132eea521a1f2b6fd4a8be864c96daa4c7b5b65a16f238a8df275ade7114233",
++    "org/jsoup/parser/HtmlTreeBuilderState$7.class": "299fdb60f63575ce333a38c70912483152d858d9236c3491fb338046dd848683",
++    "org/jsoup/parser/HtmlTreeBuilderState$8.class": "5149a55d9a0bedde3e3b45678449e3e5450509aa2854c0ff4496aef678a30c0d",
++    "org/jsoup/parser/HtmlTreeBuilderState$9.class": "f50682957fd564f1ca8f03c04933bc3b119bb610b047fd914ff238421c43db7e",
++    "org/jsoup/parser/HtmlTreeBuilderState$Constants.class": "37aa354ca6170de98f327821acbabd52045803a411660308109ef29863f74d25",
++    "org/jsoup/parser/HtmlTreeBuilderState.class": "4e5644229df823ea5f287a091cd5171cf54e64e179c532b232601a205ed076b9",
++    "org/jsoup/parser/Token$1.class": "6f3adb9b7d967e2bae68a292d3fe58e5423343e1d351a2978c95cb46cb74a6a9",
++    "org/jsoup/parser/Token$CData.class": "2ff04f260bfa86d664ff37fff16df84b8124865601ef424374d0b4a5dd4fe806",
++    "org/jsoup/parser/Token$Character.class": "c74bb16144d0ec4e60183adfb0a0650b35bfbdb00144c6836fd33c176e900206",
++    "org/jsoup/parser/Token$Comment.class": "ad6631e3c86bd5ed04563de6dada9307694d7509f811389f7507c391de597b8f",
++    "org/jsoup/parser/Token$Doctype.class": "311019db0c50533bfc8ee388dedd4e0d56eddd39cfcd76e70ea992b8d4a1f097",
++    "org/jsoup/parser/Token$EOF.class": "c031c319f8e2ecc751719b199d6129259e959d87593479487ebb2799bada92eb",
++    "org/jsoup/parser/Token$EndTag.class": "344294fde456f3ab004ce3e7f76e8dc74ba1ee376e4489577818c980958bb74d",
++    "org/jsoup/parser/Token$PI.class": "df044d935b89334930556b93f30d7c2a515ac5eeaa7564e0e290cd93abc4f7c4",
++    "org/jsoup/parser/Token$StartTag.class": "9e54a8c6bce0208825cfd984fa1b6b60eb2ef92da73f2bcce6050d3ee5d82465",
++    "org/jsoup/parser/Token$Tag.class": "5d754056372e479f3a1d628094cacd754d08835119e9edd50a797ff5850700e3",
++    "org/jsoup/parser/Token$TokenType.class": "a226da495c7482de91c7808965836cbbc3475c0702ec7045067467bc55fc706a",
++    "org/jsoup/parser/Token$XmlDecl.class": "9cdae8f2014a0354702648fd46f324973a8467c9ce79c186c63c03f3bd7148fc",
++    "org/jsoup/parser/Token.class": "1b59c3689507a19eebfacb7f27ddcf1e57fa10be6072beed45a55c06791f8588"
++   },
++   "name": "jsoup-1.24.1-SNAPSHOT-examples.jar",
++   "sha256": "f4419812fd883d4176b607570973a42c0889f662515a97b896a3548a7a13d8ea"
++  },
++  {
++   "bytes": 555018,
++   "changedClasses": {
++    "org/jsoup/parser/HtmlTreeBuilder$1.class": "173e8a203df44a10fe7010cf48e8c50b92b180baaca9852d46583c95fa9eb47a",
++    "org/jsoup/parser/HtmlTreeBuilder$NoscriptState.class": "81acb59da44447d9dbfdaeb0ae869acbb2353eeaa4de32cb5d3e2eeaa4b688e1",
++    "org/jsoup/parser/HtmlTreeBuilder.class": "ee10a5b2e64edfc9705b69b6faac6ce800d5980acfb3884e8be2e51f57531130",
++    "org/jsoup/parser/HtmlTreeBuilderState$1.class": "a9d2c015442f82b45379e4d76c6618ef4948d21c121a9ac32826860976c62a51",
++    "org/jsoup/parser/HtmlTreeBuilderState$10.class": "3240695e5380542e01e80777b52da8f6dc8a382215ceecdaf7c0b16227f92f26",
++    "org/jsoup/parser/HtmlTreeBuilderState$11.class": "84fdee0ebde8cf33c6f4f89de61bd27f5ebeae77db9844692cb38cbd4dd1f46c",
++    "org/jsoup/parser/HtmlTreeBuilderState$12.class": "f2ca46dac5d6cae0b8469450060028a87b55895ed05c90b49c666e39d45f5332",
++    "org/jsoup/parser/HtmlTreeBuilderState$13.class": "3240e84aa7105cc2b8436c519b9077bc2d9130f2919524b22e9a21fd7267ef33",
++    "org/jsoup/parser/HtmlTreeBuilderState$14.class": "1d5dc5f6f3a5666121236a2a0eb1b6d4a50b06b45ddc228aa29a021a56827d36",
++    "org/jsoup/parser/HtmlTreeBuilderState$15.class": "593a910c861604981b1538468c32662284afd5bc25f81d8e0af48d6f264305f9",
++    "org/jsoup/parser/HtmlTreeBuilderState$16.class": "2b9ea217d87f4335c0bae8808e0b2e01c2a01121f013c4cd505854798d82da4c",
++    "org/jsoup/parser/HtmlTreeBuilderState$17.class": "fb4a3584b4ca7be72a9ebd9aa525d5cfe882405689e1c691d5903aa88fd6dedb",
++    "org/jsoup/parser/HtmlTreeBuilderState$18.class": "d5d5c876fd27935d6e43b0106c8119c62c1cfc5a25d92cbf52ca7a82c4084484",
++    "org/jsoup/parser/HtmlTreeBuilderState$19.class": "db2e2a1799f3e8ea904de3b848c921bc3fc3a8a6f25c986a42c3195ff3d4c2ea",
++    "org/jsoup/parser/HtmlTreeBuilderState$2.class": "6d590934215818fd1a931c31ca48a417a1ff087050fc93057cb294d8f29e48bb",
++    "org/jsoup/parser/HtmlTreeBuilderState$20.class": "02033bb1a0e007f03cf06f7b42ea462f4af77890aa0aceda5cf09c118de7e469",
++    "org/jsoup/parser/HtmlTreeBuilderState$21.class": "dbffa7bdb1832ddbeaa2a5f4c0bc6f514ae1a13526e87d01b990af286b59ac3c",
++    "org/jsoup/parser/HtmlTreeBuilderState$22.class": "bd6499bbf56574b034824eeece986f94584ee8dcb3dd118aec3ac5cd2df52170",
++    "org/jsoup/parser/HtmlTreeBuilderState$3.class": "2668ef9b6025198a46807a434aed6e10f064030d03910afc31f8216100a35907",
++    "org/jsoup/parser/HtmlTreeBuilderState$4.class": "a027df82a0529e5d5fe3ce54c0ab87643fa8e445ebb2a91279f2634e6888270a",
++    "org/jsoup/parser/HtmlTreeBuilderState$5.class": "dede95df0931cc585341a9bac8ff861364591b569d10115025ee93ecb8ba3835",
++    "org/jsoup/parser/HtmlTreeBuilderState$6.class": "0132eea521a1f2b6fd4a8be864c96daa4c7b5b65a16f238a8df275ade7114233",
++    "org/jsoup/parser/HtmlTreeBuilderState$7.class": "299fdb60f63575ce333a38c70912483152d858d9236c3491fb338046dd848683",
++    "org/jsoup/parser/HtmlTreeBuilderState$8.class": "5149a55d9a0bedde3e3b45678449e3e5450509aa2854c0ff4496aef678a30c0d",
++    "org/jsoup/parser/HtmlTreeBuilderState$9.class": "f50682957fd564f1ca8f03c04933bc3b119bb610b047fd914ff238421c43db7e",
++    "org/jsoup/parser/HtmlTreeBuilderState$Constants.class": "37aa354ca6170de98f327821acbabd52045803a411660308109ef29863f74d25",
++    "org/jsoup/parser/HtmlTreeBuilderState.class": "4e5644229df823ea5f287a091cd5171cf54e64e179c532b232601a205ed076b9",
++    "org/jsoup/parser/Token$1.class": "6f3adb9b7d967e2bae68a292d3fe58e5423343e1d351a2978c95cb46cb74a6a9",
++    "org/jsoup/parser/Token$CData.class": "2ff04f260bfa86d664ff37fff16df84b8124865601ef424374d0b4a5dd4fe806",
++    "org/jsoup/parser/Token$Character.class": "c74bb16144d0ec4e60183adfb0a0650b35bfbdb00144c6836fd33c176e900206",
++    "org/jsoup/parser/Token$Comment.class": "ad6631e3c86bd5ed04563de6dada9307694d7509f811389f7507c391de597b8f",
++    "org/jsoup/parser/Token$Doctype.class": "311019db0c50533bfc8ee388dedd4e0d56eddd39cfcd76e70ea992b8d4a1f097",
++    "org/jsoup/parser/Token$EOF.class": "c031c319f8e2ecc751719b199d6129259e959d87593479487ebb2799bada92eb",
++    "org/jsoup/parser/Token$EndTag.class": "344294fde456f3ab004ce3e7f76e8dc74ba1ee376e4489577818c980958bb74d",
++    "org/jsoup/parser/Token$PI.class": "df044d935b89334930556b93f30d7c2a515ac5eeaa7564e0e290cd93abc4f7c4",
++    "org/jsoup/parser/Token$StartTag.class": "9e54a8c6bce0208825cfd984fa1b6b60eb2ef92da73f2bcce6050d3ee5d82465",
++    "org/jsoup/parser/Token$Tag.class": "5d754056372e479f3a1d628094cacd754d08835119e9edd50a797ff5850700e3",
++    "org/jsoup/parser/Token$TokenType.class": "a226da495c7482de91c7808965836cbbc3475c0702ec7045067467bc55fc706a",
++    "org/jsoup/parser/Token$XmlDecl.class": "9cdae8f2014a0354702648fd46f324973a8467c9ce79c186c63c03f3bd7148fc",
++    "org/jsoup/parser/Token.class": "1b59c3689507a19eebfacb7f27ddcf1e57fa10be6072beed45a55c06791f8588"
++   },
++   "name": "jsoup-1.24.1-SNAPSHOT.jar",
++   "sha256": "6d0e6c1304d82362cf345b932cd1a830c63186e4f91948016412a62da883ce2e"
++  }
++ ],
++ "revision": "093e2f58492c531667e551e8793513a41b22443e",
++ "step": "parent"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/tests-transplant.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "jsoup-2630", "errors": 0, "failing": ["org.jsoup.parser.HtmlParserTest.adjustsForeignNameCase", "org.jsoup.parser.HtmlParserTest.foreignNameAdjustmentsRespectCaseSettings", "org.jsoup.parser.HtmlParserTest.selfClosing", "org.jsoup.parser.PositionTest.tracksFirstAdjustedForeignAttribute", "org.jsoup.parser.PositionTest.tracksForeignAttributesWithAdjustedCase"], "failures": 5, "landedClasses": ["org.jsoup.parser.HtmlParserTest", "org.jsoup.parser.PositionTest"], "reports": 2, "revision": "093e2f58492c531667e551e8793513a41b22443e", "skipped": 0, "step": "transplant", "tests": 342, "verdict": "fails"}

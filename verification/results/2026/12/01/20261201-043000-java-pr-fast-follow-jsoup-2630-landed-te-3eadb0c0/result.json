@@ -1,0 +1,712 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-043000-java-pr-fast-follow-jsoup-2630-landed-te-3eadb0c0",
+  "title": "jsoup-2630: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 1m45s, peak 709.6 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-043000-java-pr-fast-follow-jsoup-2630-landed-te-3eadb0c0.json",
+    "sha256": "a020db6f33976de62a20b1232f38fba1358a5aeb1f5cc1d7ef2687393cddc4a5",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-043000-java-pr-fast-follow-jsoup-2630-landed-te-3eadb0c0",
+      "title": "jsoup-2630: landed-tests on the prepared inputs",
+      "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/7ffa999a2c6a7995caf6d171d954ca7b8a053b00b6d0545a6ca7ccb3346ec409.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "java-pr-fast-follow"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "jsoup-2630",
+      "batch": {
+        "id": "java-pr-fast-follow",
+        "row": "jsoup-2630-landed-tests",
+        "work": "3eadb0c0c0b5b08d675f434d2316aae88408315baeba84133b4188daf1e55173"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/java-pr-fast-follow-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-01T04:30:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "7ffa999a2c6a7995caf6d171d954ca7b8a053b00b6d0545a6ca7ccb3346ec409"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jsoup.git\" CASE_FIX=37aea49902972cec9a53dc2c65023729f1c3715b CASE_PARENT=093e2f58492c531667e551e8793513a41b22443e bash verification/setups/java-pr-fast-follow/case_task.sh jsoup-2630 fix verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jsoup.git\" CASE_FIX=37aea49902972cec9a53dc2c65023729f1c3715b CASE_PARENT=093e2f58492c531667e551e8793513a41b22443e bash verification/setups/java-pr-fast-follow/case_task.sh jsoup-2630 parent verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/reports/parent/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jsoup.git\" CASE_FIX=37aea49902972cec9a53dc2c65023729f1c3715b CASE_PARENT=093e2f58492c531667e551e8793513a41b22443e bash verification/setups/java-pr-fast-follow/case_task.sh jsoup-2630 transplant verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/tests-fix.json",
+        "verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/artifacts-fix.json",
+        "verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/tests-parent.json",
+        "verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/artifacts-parent.json",
+        "verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/tests-transplant.json"
+      ],
+      "supersedes": "20261201-043000-java-pr-fast-follow-jsoup-2630-landed-te-3c8d3494"
+    }
+  },
+  "sourceCommit": "c7f19c25505aa254d91b9ad6e4025c9bdabaf60c",
+  "startedAt": "2026-12-01T06:23:17+00:00",
+  "finishedAt": "2026-12-01T06:25:27+00:00",
+  "wallSeconds": 130.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1756108,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 744050688,
+    "wallSeconds": 105.1,
+    "cpuSeconds": 120.1,
+    "memoryOfEstimate": 0.17,
+    "durationOfEstimate": 0.06
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jsoup.git\" CASE_FIX=37aea49902972cec9a53dc2c65023729f1c3715b CASE_PARENT=093e2f58492c531667e551e8793513a41b22443e bash verification/setups/java-pr-fast-follow/case_task.sh jsoup-2630 fix verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 36.914,
+      "cpuSeconds": 42.925,
+      "cpuThrottledSeconds": 5.719,
+      "peakMemoryBytes": 691757056,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 96,
+        "bytes": 6717,
+        "sha256": "f7109a41ef2b2542e80171fa724792c9dda215d348b8b18944de3b88964b9716",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Running org.jsoup.parser.HtmlParserTest",
+        "[INFO] Running org.jsoup.parser.HtmlParserTest$DeepHtmlTrees",
+        "[INFO] Tests run: 300, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in org.jsoup.parser.HtmlParserTest$DeepHtmlTrees",
+        "[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.797 s -- in org.jsoup.parser.HtmlParserTest",
+        "[INFO] Running org.jsoup.parser.PositionTest",
+        "Dec 01, 2026 6:24:01 AM io.netty.util.internal.MacAddressUtil defaultMachineId",
+        "WARNING: Failed to find a usable hardware address from the network interfaces; using random bytes: cc:fe:c0:19:48:40:a6:45",
+        "[INFO] Tests run: 42, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.021 s -- in org.jsoup.parser.PositionTest",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 342, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ jsoup ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-jsoup-2630-landed-te-3eadb0c0/001-00e8cd/work/verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/.build-jsoup-2630-fix-YWXgJL/tree/target/jsoup-1.24.1-SNAPSHOT.jar",
+        "[INFO] ",
+        "[INFO] --- javadoc:3.12.0:jar (attach-javadoc) @ jsoup ---",
+        "[INFO] Skipping javadoc generation",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ jsoup ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (jar-examples) @ jsoup ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-jsoup-2630-landed-te-3eadb0c0/001-00e8cd/work/verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/.build-jsoup-2630-fix-YWXgJL/tree/target/jsoup-1.24.1-SNAPSHOT-examples",
+        "[INFO] ",
+        "[INFO] --- japicmp:0.26.2:cmp (default) @ jsoup ---",
+        "[INFO] japicmp skipped.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ jsoup ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-jsoup-2630-landed-te-3eadb0c0/001-00e8cd/work/verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/.build-jsoup-2630-fix-YWXgJL/tree/target/itl-runtime-classpath.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  34.997 s",
+        "[INFO] Finished at: 2026-12-01T06:24:10Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"jsoup-2630\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"org.jsoup.parser.HtmlParserTest\", \"org.jsoup.parser.PositionTest\"], \"reports\": 2, \"revision\": \"37aea49902972cec9a53dc2c65023729f1c3715b\", \"skipped\": 0, \"step\": \"fix\", \"tests\": 342}",
+        "2 jar(s) kept; changed classes found: 82"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 2,
+          "suites": [
+            "org.jsoup.parser.HtmlParserTest",
+            "org.jsoup.parser.PositionTest"
+          ],
+          "executed": 342,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jsoup.git\" CASE_FIX=37aea49902972cec9a53dc2c65023729f1c3715b CASE_PARENT=093e2f58492c531667e551e8793513a41b22443e bash verification/setups/java-pr-fast-follow/case_task.sh jsoup-2630 parent verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 35.816,
+      "cpuSeconds": 39.842,
+      "cpuThrottledSeconds": 5.537,
+      "peakMemoryBytes": 702148608,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 96,
+        "bytes": 6741,
+        "sha256": "da34bd48f12439373bb8dbb6887ba9147bb812c0fb0aa0fd7a1b46134769d9c3",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Running org.jsoup.parser.HtmlParserTest",
+        "[INFO] Running org.jsoup.parser.HtmlParserTest$DeepHtmlTrees",
+        "[INFO] Tests run: 297, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.052 s -- in org.jsoup.parser.HtmlParserTest$DeepHtmlTrees",
+        "[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.762 s -- in org.jsoup.parser.HtmlParserTest",
+        "[INFO] Running org.jsoup.parser.PositionTest",
+        "Dec 01, 2026 6:24:39 AM io.netty.util.internal.MacAddressUtil defaultMachineId",
+        "WARNING: Failed to find a usable hardware address from the network interfaces; using random bytes: e5:d3:ec:fe:5e:b2:7e:05",
+        "[INFO] Tests run: 41, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.923 s -- in org.jsoup.parser.PositionTest",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 338, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ jsoup ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-jsoup-2630-landed-te-3eadb0c0/001-00e8cd/work/verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/.build-jsoup-2630-parent-oGqjIY/tree/target/jsoup-1.24.1-SNAPSHOT.jar",
+        "[INFO] ",
+        "[INFO] --- javadoc:3.12.0:jar (attach-javadoc) @ jsoup ---",
+        "[INFO] Skipping javadoc generation",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ jsoup ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (jar-examples) @ jsoup ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-jsoup-2630-landed-te-3eadb0c0/001-00e8cd/work/verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/.build-jsoup-2630-parent-oGqjIY/tree/target/jsoup-1.24.1-SNAPSHOT-examp",
+        "[INFO] ",
+        "[INFO] --- japicmp:0.26.2:cmp (default) @ jsoup ---",
+        "[INFO] japicmp skipped.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ jsoup ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-jsoup-2630-landed-te-3eadb0c0/001-00e8cd/work/verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/.build-jsoup-2630-parent-oGqjIY/tree/target/itl-runtime-classpa",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  33.965 s",
+        "[INFO] Finished at: 2026-12-01T06:24:48Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"jsoup-2630\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"org.jsoup.parser.HtmlParserTest\", \"org.jsoup.parser.PositionTest\"], \"reports\": 2, \"revision\": \"093e2f58492c531667e551e8793513a41b22443e\", \"skipped\": 0, \"step\": \"parent\", \"tests\": 338}",
+        "2 jar(s) kept; changed classes found: 80"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 2,
+          "suites": [
+            "org.jsoup.parser.HtmlParserTest",
+            "org.jsoup.parser.PositionTest"
+          ],
+          "executed": 338,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jsoup.git\" CASE_FIX=37aea49902972cec9a53dc2c65023729f1c3715b CASE_PARENT=093e2f58492c531667e551e8793513a41b22443e bash verification/setups/java-pr-fast-follow/case_task.sh jsoup-2630 transplant verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 32.393,
+      "cpuSeconds": 37.315,
+      "cpuThrottledSeconds": 4.278,
+      "peakMemoryBytes": 744050688,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 170,
+        "bytes": 12860,
+        "sha256": "1c28166842213f96de25c16fa41e913edb2b98297c8e16813f234f9ccfec4898",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[ERROR] Failures: ",
+        "[ERROR]   HtmlParserTest.adjustsForeignNameCase:2566 expected: <false> but was: <true>",
+        "[ERROR]   HtmlParserTest.foreignNameAdjustmentsRespectCaseSettings:2590 expected: <linearGradient> but was: <LINEARGRADIENT>",
+        "[ERROR]   HtmlParserTest.selfClosing:2861 expected: <<svg /><svg><feMerge /><foo /></svg>> but was: <<svg /><svg><femerge /><foo /></svg>>",
+        "[ERROR]   PositionTest.tracksFirstAdjustedForeignAttribute:629 expected: <1,6:5-1,13:12=1,14:13-1,17:16> but was: <-1,-1:-1--1,-1:-1=-1,-1:-1--1,-1:-1>",
+        "[ERROR]   PositionTest.tracksForeignAttributesWithAdjustedCase:616 expected: <1,31:30-1,34:33=1,35:34-1,38:37> but was: <-1,-1:-1--1,-1:-1=-1,-1:-1--1,-1:-1>",
+        "[INFO] ",
+        "[ERROR] Tests run: 342, Failures: 5, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[ERROR] There are test failures.",
+        "",
+        "See /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-jsoup-2630-landed-te-3eadb0c0/001-00e8cd/work/verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/.build-jsoup-2630-transplant-zVGWCi/tree/target/surefire-reports for the individual test",
+        "See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ jsoup ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-jsoup-2630-landed-te-3eadb0c0/001-00e8cd/work/verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/.build-jsoup-2630-transplant-zVGWCi/tree/target/jsoup-1.24.1-SNAPSHOT.j",
+        "[INFO] ",
+        "[INFO] --- javadoc:3.12.0:jar (attach-javadoc) @ jsoup ---",
+        "[INFO] Skipping javadoc generation",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ jsoup ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (jar-examples) @ jsoup ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-jsoup-2630-landed-te-3eadb0c0/001-00e8cd/work/verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/.build-jsoup-2630-transplant-zVGWCi/tree/target/jsoup-1.24.1-SNAPSHOT-e",
+        "[INFO] ",
+        "[INFO] --- japicmp:0.26.2:cmp (default) @ jsoup ---",
+        "[INFO] japicmp skipped.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  30.550 s",
+        "[INFO] Finished at: 2026-12-01T06:25:23Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"jsoup-2630\", \"errors\": 0, \"failing\": [\"org.jsoup.parser.HtmlParserTest.adjustsForeignNameCase\", \"org.jsoup.parser.HtmlParserTest.foreignNameAdjustmentsRespectCaseSettings\", \"org.jsoup.parser.HtmlParserTest.selfClosing\", \"org.jsoup.parser.PositionTest.tracksFirstAdjustedFore"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 282,
+      "sha256": "799251e4f52db23c74d743f0c9328034d17afd8eda63846bbc97de2aa595ea10",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 10290,
+      "sha256": "d63557d0a428f5526675cf92904f9aa8d3a5ae2029111833523c2d5c426b7c5a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 285,
+      "sha256": "4f615b0862774554cef45b868f31f3ca8d762e3a1bd931ef0dea2f3104bf5fa6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 10071,
+      "sha256": "be4a9c97fb837ff2c316f394354f2e80051d3f788cfddedf9a068d3815384f6a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 631,
+      "sha256": "b2da70634957d35b2b99f8d63595bbccdcb3c04ab4f372b143637f442b2ec75e",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T06:29:59+00:00",
+    "applied": [
+      "verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/tests-fix.json",
+      "verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/artifacts-fix.json",
+      "verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/tests-parent.json",
+      "verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/artifacts-parent.json",
+      "verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "c1a52428540ad6416d69554ff5fa736caef8b8ebe1a5f38ed1667e0b1eff3bdf"
+  },
+  "attempt": {
+    "id": "20261201-043000-java-pr-fast-follow-jsoup-2630-landed-te-3eadb0c0.001.00e8cd",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-jsoup-2630-landed-te-3eadb0c0/001-00e8cd",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "7ffa999a2c6a7995caf6d171d954ca7b8a053b00b6d0545a6ca7ccb3346ec409",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-jsoup-2630-landed-te-3eadb0c0/001-00e8cd/readiness/7ffa999a2c6a7995",
+      "env": "JPFF_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-jsoup-2630-landed-te-3eadb0c0/001-00e8cd/readiness/7ffa999a2c6a7995/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-jsoup-2630-landed-te-3eadb0c0/001-00e8cd/readiness/7ffa999a2c6a7995/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-jsoup-2630-landed-te-3eadb0c0/001-00e8cd/readiness/7ffa999a2c6a7995/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "da21a7e03eeddf5fa7e370e4099bb53ab62a111d0dc96ecb417624d71e4b59d0",
+      "receiptAt": "2026-12-01T05:54:24+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jsoup.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261201-052753-resolve-7ffa999a2c6a-jsoup-2630-jhy-jsou",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 16.8,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-jsoup-2630-landed-te-3eadb0c0.001.00e8cd"
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-jsoup-2630-landed-te-3eadb0c0.001.00e8cd"
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-jsoup-2630-landed-te-3eadb0c0.001.00e8cd"
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-jsoup-2630-landed-te-3eadb0c0.001.00e8cd"
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-jsoup-2630-landed-te-3eadb0c0.001.00e8cd"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 6797.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 130.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 16.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 105.1,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 120.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 105.1
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T062528Z-018222cedb53b061",
+      "outputs": "20261201T062528Z-097095cf8b474118",
+      "diff": "20261201T062528Z-1437397399a7d5d3"
+    }
+  }
+}

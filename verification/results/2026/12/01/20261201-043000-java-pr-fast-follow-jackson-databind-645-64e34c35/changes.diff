@@ -1,0 +1,114 @@
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/jackson-databind-6454/landed-tests/tests-fix.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "jackson-databind-6454", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["tools.jackson.databind.ser.filter.JsonIncludeUnwrapSingle6299Test"], "reports": 1, "revision": "b63b8749041d31159c24d46018559bdcc23dc3a9", "skipped": 0, "step": "fix", "tests": 7}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/jackson-databind-6454/landed-tests/artifacts-fix.json
+@@ -0,0 +1,48 @@
++{
++ "case": "jackson-databind-6454",
++ "changedSources": [
++  "tools/jackson/databind/ser/jdk/CollectionSerializer",
++  "tools/jackson/databind/ser/jdk/EnumSetSerializer",
++  "tools/jackson/databind/ser/jdk/IndexedListSerializer",
++  "tools/jackson/databind/ser/jdk/IndexedStringListSerializer",
++  "tools/jackson/databind/ser/jdk/IterableSerializer",
++  "tools/jackson/databind/ser/jdk/JDKArraySerializers",
++  "tools/jackson/databind/ser/jdk/ObjectArraySerializer",
++  "tools/jackson/databind/ser/jdk/StringArraySerializer",
++  "tools/jackson/databind/ser/jdk/StringCollectionSerializer"
++ ],
++ "jars": [
++  {
++   "bytes": 2027886,
++   "changedClasses": {
++    "tools/jackson/databind/ser/jdk/CollectionSerializer.class": "8452bd4d28cffa146fc3471a2f32c58b1730ee23ae402d5049bb01d8a0365dcf",
++    "tools/jackson/databind/ser/jdk/EnumSetSerializer.class": "16a5ba00a5b76d4b452035f3ed03e16582865dc7de1e45b01d2ea7ebaad7afed",
++    "tools/jackson/databind/ser/jdk/IndexedListSerializer.class": "b0217ce9b6dab75861be451123f58653d1e0afa21fd850fbfb7a90f5240454c1",
++    "tools/jackson/databind/ser/jdk/IndexedStringListSerializer.class": "50cdea2a776381942f9edf09458276eeb7a68bb23fa2aa52c50e1028d3faa127",
++    "tools/jackson/databind/ser/jdk/IterableSerializer.class": "94ac3d71127b1783eb00388371e6c19a539065280ee2210f3e1df82ed66d3fe1",
++    "tools/jackson/databind/ser/jdk/JDKArraySerializers$1.class": "95b06e20a463dfee5dbb027e586abd852ad7164dc91f7402588fd271bbf98bb8",
++    "tools/jackson/databind/ser/jdk/JDKArraySerializers$BinaryDoubleArraySerializer.class": "a00f4a066d04958ca198c8127ea2e647152e4160eecaa88d56f38f2f9d71f04e",
++    "tools/jackson/databind/ser/jdk/JDKArraySerializers$BinaryFloatArraySerializer.class": "37a4df4062d2e84944665a066f96d6af24b60d76bdd6af4dc932086d79b863a0",
++    "tools/jackson/databind/ser/jdk/JDKArraySerializers$BooleanArraySerializer.class": "0dd4ba76a71c978b0e797a3a51e46fba0c775b667fe4bb2fcd60d172a03dd9dc",
++    "tools/jackson/databind/ser/jdk/JDKArraySerializers$CharArraySerializer.class": "41f88dfb129de33f6e63d67150fde1bd2a7770125e9cfbee6f332a6451e367cd",
++    "tools/jackson/databind/ser/jdk/JDKArraySerializers$DoubleArraySerializer.class": "78f77f1a8b4ca1af8e7bc0ac0c7713efe8410a96abfa5d66c1e2e965e083d01b",
++    "tools/jackson/databind/ser/jdk/JDKArraySerializers$FloatArraySerializer.class": "6c5cc62f32ef42c7f7b90bbb57f43664e5eb88c9520d511b99ad74b3c43456d3",
++    "tools/jackson/databind/ser/jdk/JDKArraySerializers$IntArraySerializer.class": "39ad2a4d3403d7731cccd773cc6d2123fcfa4d94cf7a763680b50d46e858b312",
++    "tools/jackson/databind/ser/jdk/JDKArraySerializers$LongArraySerializer.class": "bce98925583703c2dd1f4bc8eb030f1794facf69f274a83cbc071b0a002cad4c",
++    "tools/jackson/databind/ser/jdk/JDKArraySerializers$ShortArraySerializer.class": "35bec4fffadb07d2e91191ebb83d823b5c34b338400e38e19f4f4ffa7e7970de",
++    "tools/jackson/databind/ser/jdk/JDKArraySerializers$TypedPrimitiveArraySerializer.class": "f1f89c7495b0401737e786da9fdf8381b63527d1d8163a1ade86b9dd906e23ef",
++    "tools/jackson/databind/ser/jdk/JDKArraySerializers.class": "5eba02ad5c91832442ad120d369e4c105e492cce2c4d829ed9998f96833c7a95",
++    "tools/jackson/databind/ser/jdk/ObjectArraySerializer$1.class": "6951e3fd21e0a555c56a20c03e2994c3a7e204418b2bb284c0f5a43666191897",
++    "tools/jackson/databind/ser/jdk/ObjectArraySerializer$TypeIdCheck.class": "2eb9c68103aad2c03d422c024e33cd70310e2790524f0379373f88675af882a7",
++    "tools/jackson/databind/ser/jdk/ObjectArraySerializer.class": "5a3d70cf90ec673a36771caaa7deb570de6000477f33e3d9c5f62ec2ea6bcf91",
++    "tools/jackson/databind/ser/jdk/StringArraySerializer$1.class": "51b239fcdc9e2cb38f6db338947000b8e55347ea57f8403f8de57043ea69928c",
++    "tools/jackson/databind/ser/jdk/StringArraySerializer.class": "27915df133f4b7ef5b7fb16d1ca8d8d72afe79c15074a59385dc70f321f84609",
++    "tools/jackson/databind/ser/jdk/StringCollectionSerializer.class": "02dc289b7a80daa85853798f7e0f8cef392fedfbfecd109bbc4d0c38b17912ab"
++   },
++   "name": "jackson-databind-3.4.0-SNAPSHOT.jar",
++   "sha256": "8df547588b0486618b777e35d2040bd83c5f1cb64a3b881700d95eda98637a61"
++  }
++ ],
++ "revision": "b63b8749041d31159c24d46018559bdcc23dc3a9",
++ "step": "fix"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/jackson-databind-6454/landed-tests/tests-parent.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "jackson-databind-6454", "errors": 0, "failing": [], "failures": 0, "landedClasses": [], "reports": 0, "revision": "e47547ce754ca3f2bb2d588e72f93ead778038e6", "skipped": 0, "step": "parent", "tests": 0}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/jackson-databind-6454/landed-tests/artifacts-parent.json
+@@ -0,0 +1,48 @@
++{
++ "case": "jackson-databind-6454",
++ "changedSources": [
++  "tools/jackson/databind/ser/jdk/CollectionSerializer",
++  "tools/jackson/databind/ser/jdk/EnumSetSerializer",
++  "tools/jackson/databind/ser/jdk/IndexedListSerializer",
++  "tools/jackson/databind/ser/jdk/IndexedStringListSerializer",
++  "tools/jackson/databind/ser/jdk/IterableSerializer",
++  "tools/jackson/databind/ser/jdk/JDKArraySerializers",
++  "tools/jackson/databind/ser/jdk/ObjectArraySerializer",
++  "tools/jackson/databind/ser/jdk/StringArraySerializer",
++  "tools/jackson/databind/ser/jdk/StringCollectionSerializer"
++ ],
++ "jars": [
++  {
++   "bytes": 2027715,
++   "changedClasses": {
++    "tools/jackson/databind/ser/jdk/CollectionSerializer.class": "7a0d630ae50d8f305c221545c277af52c8b014e37e41bc9ea92a68aae701de95",
++    "tools/jackson/databind/ser/jdk/EnumSetSerializer.class": "5cb771e4d48b8264d1c6eba17703e6913c52d2980b3c95763d1b8d5395ff4884",
++    "tools/jackson/databind/ser/jdk/IndexedListSerializer.class": "478b36d3cdecefbd4ae10386ecf871f4fb8039baee366bcc32a4628143fba397",
++    "tools/jackson/databind/ser/jdk/IndexedStringListSerializer.class": "4a3914c62b906b0c9ff951f0bef77a41e1b7ca00c590c76fd9606ab281f661c2",
++    "tools/jackson/databind/ser/jdk/IterableSerializer.class": "308cbeecb9a78632707a1b244876adac8bf6b18434bc26f2c4c6ca124a3ab227",
++    "tools/jackson/databind/ser/jdk/JDKArraySerializers$1.class": "a5dcf10eeecf7a0b1d1bc32518ad33d82346f1374ab4b1656b5fabc597924c8b",
++    "tools/jackson/databind/ser/jdk/JDKArraySerializers$BinaryDoubleArraySerializer.class": "8fb4c590ae5023e3a530a8b3634ddb727754a5ce17e578f86db6817aff2c03eb",
++    "tools/jackson/databind/ser/jdk/JDKArraySerializers$BinaryFloatArraySerializer.class": "6c9cb20c3b9bec0388b5c2caebf9dda76a1898c3d48d0bf9367a2f099c1b12d2",
++    "tools/jackson/databind/ser/jdk/JDKArraySerializers$BooleanArraySerializer.class": "4b8767cf463abe4bf62de9308ebc49ed8932ea3dc93bef08e95db69d0f65d167",
++    "tools/jackson/databind/ser/jdk/JDKArraySerializers$CharArraySerializer.class": "b415555893caba1d7b718d810322a263cb635c9228813e5be221e0df919a236f",
++    "tools/jackson/databind/ser/jdk/JDKArraySerializers$DoubleArraySerializer.class": "77706974e64426d6aec388aac4e6314373bc7adf95bd3eae5a66939ac557f90f",
++    "tools/jackson/databind/ser/jdk/JDKArraySerializers$FloatArraySerializer.class": "83b1fe8a49b852c88e7fdf71eb7f96900d5ff323049a9eb2b5afe3512dc0d4a3",
++    "tools/jackson/databind/ser/jdk/JDKArraySerializers$IntArraySerializer.class": "efaa9d2a6b38ef37aad8e9b7b2177ea997b1e4b18c1c73c449ab3610feafcba7",
++    "tools/jackson/databind/ser/jdk/JDKArraySerializers$LongArraySerializer.class": "7d51858d175ac17fbed7b99edc55d0f516d63f5c8f5ac86caa081ca5e638e9e3",
++    "tools/jackson/databind/ser/jdk/JDKArraySerializers$ShortArraySerializer.class": "cced3b06dea7a91fc4db8d4199df5543efe0ae998d70d5adff47e46955eb721f",
++    "tools/jackson/databind/ser/jdk/JDKArraySerializers$TypedPrimitiveArraySerializer.class": "f1f89c7495b0401737e786da9fdf8381b63527d1d8163a1ade86b9dd906e23ef",
++    "tools/jackson/databind/ser/jdk/JDKArraySerializers.class": "5eba02ad5c91832442ad120d369e4c105e492cce2c4d829ed9998f96833c7a95",
++    "tools/jackson/databind/ser/jdk/ObjectArraySerializer$1.class": "6951e3fd21e0a555c56a20c03e2994c3a7e204418b2bb284c0f5a43666191897",
++    "tools/jackson/databind/ser/jdk/ObjectArraySerializer$TypeIdCheck.class": "1989c83c1e5eb296bf411a2ee1dc1cfc0991c3aae4a3bea17f5740783286dcbd",
++    "tools/jackson/databind/ser/jdk/ObjectArraySerializer.class": "7d0acb2e30065bd303973ac186f3f3c152dbccf70a44c3c5d749d77638413c21",
++    "tools/jackson/databind/ser/jdk/StringArraySerializer$1.class": "51b239fcdc9e2cb38f6db338947000b8e55347ea57f8403f8de57043ea69928c",
++    "tools/jackson/databind/ser/jdk/StringArraySerializer.class": "5b8059b7b57706702c6de3e8e79c1b709a13bff5624980b4fee814f5f16fc2e8",
++    "tools/jackson/databind/ser/jdk/StringCollectionSerializer.class": "e2fd3801fa5ff50b846cd8dc05195a2dc6177eb647710e076a858c2446e8b101"
++   },
++   "name": "jackson-databind-3.4.0-SNAPSHOT.jar",
++   "sha256": "54b684180f5b060f6bf386076e55a9316802b8c192138af62b4cfd785a0ec99e"
++  }
++ ],
++ "revision": "e47547ce754ca3f2bb2d588e72f93ead778038e6",
++ "step": "parent"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/jackson-databind-6454/landed-tests/tests-transplant.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "jackson-databind-6454", "errors": 4, "failing": ["tools.jackson.databind.ser.filter.JsonIncludeUnwrapSingle6299Test.customContentSerializer", "tools.jackson.databind.ser.filter.JsonIncludeUnwrapSingle6299Test.filteredSingletonWrittenAsEmptyArray", "tools.jackson.databind.ser.filter.JsonIncludeUnwrapSingle6299Test.nullElementWithNonNullContent", "tools.jackson.databind.ser.filter.JsonIncludeUnwrapSingle6299Test.perPropertyUnwrapping", "tools.jackson.databind.ser.filter.JsonIncludeUnwrapSingle6299Test.rootValue"], "failures": 1, "landedClasses": ["tools.jackson.databind.ser.filter.JsonIncludeUnwrapSingle6299Test"], "reports": 1, "revision": "e47547ce754ca3f2bb2d588e72f93ead778038e6", "skipped": 0, "step": "transplant", "tests": 7, "verdict": "fails"}
