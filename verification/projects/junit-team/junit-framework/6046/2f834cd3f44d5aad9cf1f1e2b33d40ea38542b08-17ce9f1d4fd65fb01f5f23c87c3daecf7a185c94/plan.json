@@ -92,6 +92,24 @@
       "blocker": "The independent-request directory-isolation claim is open. The retained fixture verifies expansion and repeated reads by one owning request."
     },
     {
+      "id": "q6",
+      "role": "Narrower obligation",
+      "statement": "Two requests using distinct fixture draws create separate output roots in this private test directory.",
+      "domain": "Two fresh launcher requests with successive distinct draws 17 and 29, each expanding one placeholder.",
+      "basis": "Different decimal components give distinct paths under the same private directory. A marker written only in the first directory must be absent from the second.",
+      "falsifier": "The directories coincide, the second directory is absent, either spelling is wrong, or the first marker appears in the second directory.",
+      "control": "q3",
+      "follows": "q5",
+      "expected": {
+        "parent": {
+          "return": "owned-17,owned-29,true,true,false"
+        },
+        "fix": {
+          "return": "owned-17,owned-29,true,true,false"
+        }
+      }
+    },
+    {
       "id": "general",
       "role": "Formal obligation",
       "statement": "Single-pass placeholder expansion should preserve the contents and left-to-right order of the output directory selected for a launcher request.",

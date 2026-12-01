@@ -1428,7 +1428,7 @@
           {
             "name": "Compare the frozen public histories on the original runtimes",
             "phase": "proof",
-            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94 93fd76338f63f45967b6595f262f7d8ee063f71bf36c10d86e659251c3e83f48"
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94 c7a4e85117e6c59d5673ae99d05fe2ef9bcd061d32d0a082cae7a2c7ecf41e47"
           }
         ],
         "outputs": [
@@ -1575,7 +1575,7 @@
           {
             "name": "Compare the frozen public histories on the original runtimes",
             "phase": "proof",
-            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d de529a34c20d1e8edfa858c66041338d1a9213505a70c88ca687f45d8cd273eb"
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d cc9295162656b8d705b3ac5b0636eb242d01de20d9125c37d21adbbced189991"
           }
         ],
         "outputs": [
@@ -1948,6 +1948,55 @@
         ],
         "outputs": [
           "verification/projects/spring-projects/spring-framework/37718/ef3426f033060917e38d519c43dc47f30c036774-797dd5bcd6d38e77cfdba3fbfcc884dd03b5efe1/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    },
+    {
+      "row": "spring-framework-37776",
+      "override": {
+        "title": "Review https://github.com/spring-projects/spring-framework/pull/37776 on the pinned landed change",
+        "description": "Determining whether a pointcut applies should reuse class-filter results within a method scan and preserve the result of the union.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-spring-framewor-37776-c8bd07611c2f",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-spring-framework-377-fb42a638"
+          },
+          {
+            "job": "20261201-083355-resolve-9232ebef5fc4-spring-framework-37"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/spring-projects/spring-framework/37776/fe4f1859749febef72762b4b86e1ffff5d2d989c-ee247528d86f68ec5bbd1c3321275e212e82731d 0dd3c2fe15d68c23ec92a9304008dade07ece01b5346530774d6be21d0c1133d"
+          }
+        ],
+        "outputs": [
+          "verification/projects/spring-projects/spring-framework/37776/fe4f1859749febef72762b4b86e1ffff5d2d989c-ee247528d86f68ec5bbd1c3321275e212e82731d/runs"
         ],
         "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
       }

@@ -25,6 +25,13 @@ public class PublicCaller {
         long[] seq=q==2?new long[]{29,17}:new long[]{17,29};Draws.sequence=seq;Draws.bytes=0;
         Security.insertProviderAt(provider,1);
         try {
+            if(q==6){
+                String template=root.resolve("owned-{uniqueNumber}").toString();
+                Path first=LauncherDiscoveryRequestBuilder.request().configurationParameter(LauncherConstants.OUTPUT_DIR_PROPERTY_NAME,template).build().getOutputDirectoryCreator().getRootDirectory();
+                Files.writeString(first.resolve("own-marker"),"local fixture");
+                Path second=LauncherDiscoveryRequestBuilder.request().configurationParameter(LauncherConstants.OUTPUT_DIR_PROPERTY_NAME,template).build().getOutputDirectoryCreator().getRootDirectory();
+                return root.relativize(first)+","+root.relativize(second)+","+!first.equals(second)+","+Files.isDirectory(second)+","+Files.exists(second.resolve("own-marker"));
+            }
             String path=q==3?"left/right-$literal":"left-{uniqueNumber}/right-{uniqueNumber}-$literal";
             var selector=LauncherDiscoveryRequestBuilder.request().configurationParameter(LauncherConstants.OUTPUT_DIR_PROPERTY_NAME,root.resolve(path).toString()).build().getOutputDirectoryCreator();
             Path first=selector.getRootDirectory();String result=root.relativize(first)+","+Files.isDirectory(first)+","+(Draws.bytes/8);

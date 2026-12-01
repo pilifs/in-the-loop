@@ -103,6 +103,20 @@ def finite(directory, row, plan, raw, observations):
             "observation": row["outcome"], "receipt": f"runs/{raw['job']}/observations.json"}
 
 
+def current_public_caller(root, asset, observations, revision):
+    registered = {**observations["inputs"], "comparison.json": observations["comparisonSha256"]}
+    current = True
+    for name, sha in registered.items():
+        path = within(asset, name)
+        if path.is_file() and digest(path.read_bytes()) == sha:
+            continue
+        source = job_setup.shown(revision, str(path.relative_to(root)))
+        if source is None or digest(source) != sha:
+            raise Problem("finite JVM evidence does not match the caller in its job source")
+        current = False
+    return current
+
+
 def paired_claims(root, path, directory, plan, raw, observations):
     """Check a collected application change plan against this caller's independent original-JVM evidence."""
     from targets import change_plan
@@ -225,10 +239,13 @@ def collect(root, pair, view):
         if observations:
             asset = within(root, plan["route"]["asset"])
             runtime = load(out / "runtime.json")
-            if (observations["comparisonSha256"] != digest((asset / "comparison.json").read_bytes())
-                    or observations["runtimeSha256"] != digest((out / "runtime.json").read_bytes())
-                    or any(digest(within(asset, name).read_bytes()) != sha for name, sha in observations["inputs"].items())):
-                raise Problem("finite JVM observations do not bind the registered caller, comparison and runtime")
+            if observations["runtimeSha256"] != digest((out / "runtime.json").read_bytes()):
+                raise Problem("finite JVM observations do not bind the executed runtime")
+            if not current_public_caller(root, asset, observations, receipt["sourceCommit"]):
+                attempt["previousRegistration"] = "earlier caller or finite comparison, verified at the original job revision"
+                if first_useful is None:
+                    first_useful = receipt["finishedAt"]
+                continue
             task = next(t for t in handoff["tasks"] if t["task"] == plan["route"]["setupTask"])
             originals = original_jars(handoff, task)
             changes = load(out / "fresh-builds.json") if raw.get("freshBuilds") else []
@@ -303,6 +320,8 @@ def collect(root, pair, view):
     totals = Counter(s["kind"] for c in claims for s in c["sides"].values())
     elapsed = (datetime.fromisoformat(first_useful) - datetime.fromisoformat(pair["submittedAt"])).total_seconds() if first_useful else None
     state = "waiting for jobs" if pending else "reported"
+    if attempts and attempts[-1].get("previousRegistration") and not pending:
+        state = "awaiting verification job"
     if not history and not plan.get("blocker") and not all(c.get("blocker") for c in claims):
         state = "awaiting verification job" if handoff else "awaiting setup"
     return {"schema": "project-pr-review/v1", "workflow": "Proof Workflow", "url": pair["url"], "kind": pair["kind"],
@@ -406,6 +425,9 @@ def render(review):
     for attempt in review["attempts"]:
         if why := attempt.get("blocker"):
             lines += ["", f"Earlier stop in `{attempt['job']}`. {why}"]
+        if attempt.get("previousRegistration") and attempt.get("evidence"):
+            lines += ["", f"Attempt `{attempt['job']}` used an earlier registration. "
+                      f"[Original execution]({attempt['evidence']})"]
         if attempt.get("firstStopReceipt"):
             lines += ["", f"[First failed operation]({attempt['firstStopReceipt']})"]
         if attempt.get("openPairedClaims"):

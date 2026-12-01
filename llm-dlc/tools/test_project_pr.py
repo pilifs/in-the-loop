@@ -221,6 +221,25 @@ class ProjectComparison(unittest.TestCase):
         with self.assertRaisesRegex(project_pr.Problem, "independent public caller"):
             read()
 
+    def test_a_corrected_caller_keeps_only_attributable_earlier_observations(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            asset = root / "public"
+            asset.mkdir()
+            (asset / "comparison.json").write_bytes(b"question")
+            caller = asset / "Caller.java"
+            caller.write_bytes(b"first caller")
+            record = {"inputs": {"Caller.java": project_evidence.digest(caller.read_bytes())},
+                      "comparisonSha256": project_evidence.digest(b"question")}
+            self.assertTrue(project_review.current_public_caller(root, asset, record, A))
+            caller.write_bytes(b"corrected caller")
+            with patch.object(project_review.job_setup, "shown", return_value=b"first caller") as stored:
+                self.assertFalse(project_review.current_public_caller(root, asset, record, A))
+                stored.assert_called_once_with(A, "public/Caller.java")
+            with patch.object(project_review.job_setup, "shown", return_value=b"unrelated caller"):
+                with self.assertRaisesRegex(project_pr.Problem, "job source"):
+                    project_review.current_public_caller(root, asset, record, A)
+
 
 if __name__ == "__main__":
     unittest.main()

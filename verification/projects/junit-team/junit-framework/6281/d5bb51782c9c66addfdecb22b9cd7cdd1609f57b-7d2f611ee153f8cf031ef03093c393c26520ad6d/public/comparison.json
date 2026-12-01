@@ -86,6 +86,26 @@
           "return": "[A-in, A-out, B, T-in, T-out, after]"
         }
       }
+    },
+    {
+      "id": "q5",
+      "role": "Narrower obligation",
+      "args": [
+        "5"
+      ],
+      "history": "The A-then-B cancellation history, with an AfterEachCallback on the same extension A and a separately observable annotated AfterEach method.",
+      "prediction": "An extension AfterEachCallback still runs after a BeforeEachCallback cancels the test. The annotated AfterEach method and extension callback have distinct positions in the landed execution.",
+      "basis": "TestMethodTestDescriptor invokes extension after-each callbacks outside its shouldContinue guard. The annotated after-each methods are inside the outer guard. This predicts different callback traces.",
+      "refutation": "The landed extension cleanup is omitted, the annotated method runs, or the current before callback stops before its return marker.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[A-in, A-out, B, test, after, after-callback]"
+        },
+        "fix": {
+          "return": "[A-in, A-out, after-callback]"
+        }
+      }
     }
   ]
 }

@@ -1,0 +1,296 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/junit-team/junit-framework/pull/6180",
+  "kind": "landed",
+  "summary": "A Jupiter locale override should restore the original general, DISPLAY and FORMAT defaults after test execution.",
+  "revisions": {
+    "parent": "07663f0ccae40bfed632b42470c7a8456d62df30",
+    "fix": "df9857ddc678e459e9220c19779ed1ac3c76013b"
+  },
+  "compare": "https://github.com/junit-team/junit-framework/compare/07663f0ccae40bfed632b42470c7a8456d62df30...df9857ddc678e459e9220c19779ed1ac3c76013b",
+  "submittedHead": "cdcd2591985e2d101ed0a38578cc918b3a6dd6dd",
+  "targetTip": "07663f0ccae40bfed632b42470c7a8456d62df30",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "junit-team/junit-framework#6180.1",
+      "role": "Intent",
+      "statement": "Both should expose German defaults during the test. Before, expect [US,US,US] afterward; after, [US,FRANCE,JAPAN] in ordinary/DISPLAY/FORMAT order.",
+      "domain": "Use the baseline-setting order described above.",
+      "basis": "Setting an ordinary default overwrites both categories, whereas category-specific setters can make the three defaults differ.",
+      "falsifier": "The merge loses either category or leaves the annotated locale installed.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "de-DE,de-DE,de-DE|en-US,en-US,en-US|0"
+        },
+        "fix": {
+          "return": "de-DE,de-DE,de-DE|en-US,fr-FR,ja-JP|0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "de-DE,de-DE,de-DE|en-US,en-US,en-US|0"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6180-ab56d0bb/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "de-DE,de-DE,de-DE|en-US,fr-FR,ja-JP|0"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6180-ab56d0bb/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-junit-framework-6180-ab56d0bb",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6180-ab56d0bb/change-plan/receipts/7d11447324035005fbd8efd0cc56aa56ae1391236318e9bbb2623fbb78eee6b1.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6180-ab56d0bb/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "junit-team/junit-framework#6180.2",
+      "role": "Variation",
+      "statement": "Both still see German defaults inside. Before, [US,US,US] afterward. After, [US,US,JAPAN], exactly the baseline at launch.",
+      "domain": "Reverse only the order of setDefault(US) and setDefault(DISPLAY,FRANCE), keeping the FORMAT call last.",
+      "basis": "The later ordinary setter supersedes the earlier DISPLAY setter; FORMAT remains distinct.",
+      "falsifier": "The fix restores FRANCE here or loses JAPAN.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "de-DE,de-DE,de-DE|en-US,en-US,en-US|0"
+        },
+        "fix": {
+          "return": "de-DE,de-DE,de-DE|en-US,en-US,ja-JP|0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "de-DE,de-DE,de-DE|en-US,en-US,en-US|0"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6180-ab56d0bb/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "de-DE,de-DE,de-DE|en-US,en-US,ja-JP|0"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6180-ab56d0bb/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-junit-framework-6180-ab56d0bb",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6180-ab56d0bb/change-plan/receipts/7db58ae1f50d406c90e3706bb69865783912e2bc43e71fca0a1858bf8be70202.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6180-ab56d0bb/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "junit-team/junit-framework#6180.3",
+      "role": "Control",
+      "statement": "Both see the annotated locale during the test and all US afterward.",
+      "domain": "Start with all defaults US and apply the same annotation.",
+      "basis": "When all defaults coincide, saving the ordinary default suffices.",
+      "falsifier": "A category diverges after an otherwise successful test.",
+      "control": "Independent expected readback: When all defaults coincide, saving the ordinary default suffices.",
+      "expected": {
+        "parent": {
+          "return": "de-DE,de-DE,de-DE|en-US,en-US,en-US|0"
+        },
+        "fix": {
+          "return": "de-DE,de-DE,de-DE|en-US,en-US,en-US|0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "de-DE,de-DE,de-DE|en-US,en-US,en-US|0"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6180-ab56d0bb/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "de-DE,de-DE,de-DE|en-US,en-US,en-US|0"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6180-ab56d0bb/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-junit-framework-6180-ab56d0bb",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6180-ab56d0bb/change-plan/receipts/e5c9364d1e5f6b111d6a08ae5ca4023135891b3e49da2dacdba181b0f44a9ca9.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6180-ab56d0bb/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "junit-team/junit-framework#6180.4",
+      "role": "Challenge",
+      "statement": "Both report a failed test. Before, cleanup leaves [US,US,US]. After, cleanup restores [US,FRANCE,JAPAN].",
+      "domain": "Keep the original three distinct defaults, but make the annotated test fail intentionally after recording all three. Observe the launcher summary and process state.",
+      "basis": "Teardown must restore shared process state even after a test assertion fails.",
+      "falsifier": "The failure disappears or any landed locale leaks after execute returns.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "de-DE,de-DE,de-DE|en-US,en-US,en-US|1"
+        },
+        "fix": {
+          "return": "de-DE,de-DE,de-DE|en-US,fr-FR,ja-JP|1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "de-DE,de-DE,de-DE|en-US,en-US,en-US|1"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6180-ab56d0bb/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "de-DE,de-DE,de-DE|en-US,fr-FR,ja-JP|1"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6180-ab56d0bb/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-junit-framework-6180-ab56d0bb",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6180-ab56d0bb/change-plan/receipts/68f0a14fe6f0a0d099323c4611483507c8f89c41966aee558a76095714457e90.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6180-ab56d0bb/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "A Jupiter locale override should restore the original general, DISPLAY and FORMAT defaults after test execution.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "DefaultLocaleTests and the release note describe restoration after @DefaultLocale. Reading only Locale.getDefault() after execution passes even when both categorical defaults were lost.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-074000-java-pr-fast-follow-junit-framework-6180-ab56d0bb",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "1aa3aaaea680e8baaaa313c230c8e32d479061a1",
+      "finishedAt": "2026-12-01T08:42:47+00:00",
+      "receiptSha256": "8a9f7770a07a39aa279c60536e0c6991f0d6e6f9569c78221117626e9840c718",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-junit-framework-6180-ab56d0bb.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6180-ab56d0bb/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6180-ab56d0bb/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [
+    "runs/20261201-074000-java-pr-fast-follow-junit-framework-6180-ab56d0bb/fresh-builds.json"
+  ],
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/4781a0ff64d90da05951ceeee605a6eced28c912d8ea1cef5c762c0f74489e63.json",
+        "job": "20261201-043000-java-pr-fast-follow-junit-framework-6180-c99044a8",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 3418.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}
