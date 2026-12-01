@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-01T02:43:45.267Z",
-  "duration_seconds": 212275,
+  "ended": "2026-12-01T02:48:19.216Z",
+  "duration_seconds": 212549,
   "stats": {
     "turns": 25,
-    "api_calls": 495,
-    "tool_calls": 918,
+    "api_calls": 516,
+    "tool_calls": 951,
     "tool_errors": 21,
     "compactions": 1,
     "peak_context_tokens": 549598,
     "usage": {
-      "input_tokens": 967013,
-      "output_tokens": 157904,
-      "cache_read_input_tokens": 138259200,
+      "input_tokens": 974364,
+      "output_tokens": 160855,
+      "cache_read_input_tokens": 140531456,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 436,
-    "exec": 429,
-    "wait": 38,
+    "Bash": 449,
+    "exec": 447,
+    "wait": 40,
     "apply_patch": 12,
     "send_message_to_user_async": 3
   },
@@ -64,24 +64,24 @@
     {
       "index": 1,
       "started": "2026-12-01T02:34:04.596Z",
-      "ended": "2026-12-01T02:43:45.267Z",
+      "ended": "2026-12-01T02:48:19.216Z",
       "turns": 0,
-      "api_calls": 49,
+      "api_calls": 70,
       "usage": {
-        "input_tokens": 86047,
-        "output_tokens": 13347,
-        "cache_read_input_tokens": 3959552,
+        "input_tokens": 93398,
+        "output_tokens": 16298,
+        "cache_read_input_tokens": 6231808,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 109545
+      "peak_context_tokens": 118382
     }
   ],
   "log": {
-    "sha256": "4004745d6148472bbab44c1ea83a68de9d979e5d2fd34f8d616eff6a8a6b4792",
-    "bytes": 7296429,
-    "lines": 3444,
-    "gzip_bytes": 1360189,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/4004745d6148472bbab44c1ea83a68de9d979e5d2fd34f8d616eff6a8a6b4792.jsonl.gz"
+    "sha256": "795204244bbed899f2ee3e24f8cc36ccecf3eb09373a8e35dc258f20db3a327b",
+    "bytes": 7435376,
+    "lines": 3569,
+    "gzip_bytes": 1381947,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/795204244bbed899f2ee3e24f8cc36ccecf3eb09373a8e35dc258f20db3a327b.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -628,6 +628,22 @@
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 2 of the 2 job(s). 20261201-015531-pr-commons-lang-1635-review-77ccc2e3: passed: 1 passed step(s) in 0.4s, peak 31.4 MiB (estimated 10m00s, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261201-015531-pr-eclipse-collect-1-review-7d51e2e5: passed: 1 passed step(s) in 0.4s, peak 31.0 MiB (estimated 10m00s, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the in-the-loop-proof-assembly-line run, which keeps the queue while the run is under way.",
       "log_sha256": "4004745d6148472bbab44c1ea83a68de9d979e5d2fd34f8d616eff6a8a6b4792"
+    },
+    {
+      "change_id": "ntuvlyxzvnmtmqqvzmlyzznxuknkuskv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Capture stdout and file effects of a throwing public call (verification pending)",
+      "body": "A registered comparison can now observe exact stdout, the cause chain and named file contents or absence in the same JVM call. Negative controls on JDK 8 and 21 independently changed the diagnostic and created a file while preserving the exception. All 70 selected suites passed. Job 20261201-023714-replay-the-t05-4-stdout-exception-and-fi rebuilds both pinned T05.4 deployments against the prepared offline inputs and checks them with the shared observer.",
+      "log_sha256": "5a11467b2c254880d5103874e1084575568147c80d019c0c02d357fb6c167b67"
+    },
+    {
+      "change_id": "yvwkllpyztklqlxprvsktlxlnrzwrqwv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261201-023714-replay-the-t05-4-stdout-exception-and-fi: passed: 1 passed step(s) in 1m41s, peak 3.5 GiB (estimated 6m00s, 8.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-proof-assembly-line run, which keeps the queue while the run is under way.",
+      "log_sha256": "795204244bbed899f2ee3e24f8cc36ccecf3eb09373a8e35dc258f20db3a327b"
     }
   ],
   "logs": {
@@ -667,6 +683,12 @@
       "gzip_bytes": 950313,
       "url": null
     },
+    "5a11467b2c254880d5103874e1084575568147c80d019c0c02d357fb6c167b67": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "5b091e66b0371ddb201d83d19dc50266f566aaec608da83fcd68bfb06b63f3ec": {
       "bytes": 3708164,
       "lines": 1895,
@@ -701,6 +723,12 @@
       "bytes": 3080967,
       "lines": 1551,
       "gzip_bytes": 572811,
+      "url": null
+    },
+    "795204244bbed899f2ee3e24f8cc36ccecf3eb09373a8e35dc258f20db3a327b": {
+      "bytes": 7435376,
+      "lines": 3569,
+      "gzip_bytes": 1381947,
       "url": null
     },
     "7a7f2db3d4f223c5cd8d2dc857c19ef9d64bc9d35188936c00083c79e02f6dbe": {
