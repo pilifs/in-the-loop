@@ -131,7 +131,7 @@
             ]
           },
           "describes": {
-            "recipeSha256": "c00deb33564b7299c8ae91748d26d27650b20a779a4849654886da83b92677ae",
+            "recipeSha256": "9d754a14fa00c121f3693e0c859926c12c96a1d968e8f6e84c8900141945bc27",
             "configuration": {
               "sourceRoots": [
                 "parquet-common/src/main/java"
@@ -145,7 +145,7 @@
             },
             "use": "Exact revision source closure on the JDK alone"
           },
-          "missing": "The requested upstream build stopped before the caller. Retain the original exact Java sources and compiler products, with all support bytes identified and without attributing the wider build to this setup.",
+          "missing": "Bind the exact source recipe, including a separate inventory of changed classes and all JAR members.",
           "askedBy": "Project depth Proof Workflow"
         }
       ]
@@ -222,7 +222,7 @@
             ]
           },
           "describes": {
-            "recipeSha256": "c00deb33564b7299c8ae91748d26d27650b20a779a4849654886da83b92677ae",
+            "recipeSha256": "9d754a14fa00c121f3693e0c859926c12c96a1d968e8f6e84c8900141945bc27",
             "configuration": {
               "sourceRoots": [
                 "src/main/java"
@@ -236,11 +236,12 @@
                 "fix": [
                   "tools.jackson.core:jackson-databind:3.1.5"
                 ]
-              }
+              },
+              "wholeModule": true
             },
-            "use": "Narrow exact changed classes on the separately identified released support dependencies. The upstream build stays open."
+            "use": "Every original non-modular Java compilation unit and resource; reproduce PackageVersion from the pinned template and POM. No subject release JAR may supply a class."
           },
-          "missing": "The requested upstream build stopped before the caller. Retain the original exact Java sources and compiler products, with all support bytes identified and without attributing the wider build to this setup.",
+          "missing": "Bind the exact source recipe, including a separate inventory of changed classes and all JAR members.",
           "askedBy": "Project depth Proof Workflow"
         }
       ]
@@ -317,7 +318,7 @@
             ]
           },
           "describes": {
-            "recipeSha256": "c00deb33564b7299c8ae91748d26d27650b20a779a4849654886da83b92677ae",
+            "recipeSha256": "9d754a14fa00c121f3693e0c859926c12c96a1d968e8f6e84c8900141945bc27",
             "configuration": {
               "sourceRoots": [
                 "parquet-column/src/main/java"
@@ -337,7 +338,7 @@
             },
             "use": "Narrow exact changed classes on the separately identified released support dependencies. The upstream build stays open."
           },
-          "missing": "The requested upstream build stopped before the caller. Retain the original exact Java sources and compiler products, with all support bytes identified and without attributing the wider build to this setup.",
+          "missing": "Bind the exact source recipe, including a separate inventory of changed classes and all JAR members.",
           "askedBy": "Project depth Proof Workflow"
         }
       ]
@@ -414,7 +415,7 @@
             ]
           },
           "describes": {
-            "recipeSha256": "c00deb33564b7299c8ae91748d26d27650b20a779a4849654886da83b92677ae",
+            "recipeSha256": "9d754a14fa00c121f3693e0c859926c12c96a1d968e8f6e84c8900141945bc27",
             "configuration": {
               "sourceRoots": [
                 "parquet-column/src/main/java"
@@ -436,7 +437,7 @@
             },
             "use": "Narrow exact changed classes on the separately identified released support dependencies. The upstream build stays open."
           },
-          "missing": "The requested upstream build stopped before the caller. Retain the original exact Java sources and compiler products, with all support bytes identified and without attributing the wider build to this setup.",
+          "missing": "Bind the exact source recipe, including a separate inventory of changed classes and all JAR members.",
           "askedBy": "Project depth Proof Workflow"
         }
       ]
@@ -513,7 +514,7 @@
             ]
           },
           "describes": {
-            "recipeSha256": "c00deb33564b7299c8ae91748d26d27650b20a779a4849654886da83b92677ae",
+            "recipeSha256": "9d754a14fa00c121f3693e0c859926c12c96a1d968e8f6e84c8900141945bc27",
             "configuration": {
               "sourceRoots": [
                 "src/main/java"
@@ -521,17 +522,18 @@
               "alsoCompile": [],
               "sourceClosure": false,
               "coordinates": {
-                "parent": [
-                  "tools.jackson.core:jackson-core:3.1.6"
-                ],
                 "fix": [
-                  "tools.jackson.core:jackson-core:3.1.7"
+                  "ch.randelshofer:fastdoubleparser:2.0.1"
+                ],
+                "parent": [
+                  "ch.randelshofer:fastdoubleparser:2.0.1"
                 ]
-              }
+              },
+              "wholeModule": true
             },
-            "use": "Narrow exact changed classes on the separately identified released support dependencies. The upstream build stays open."
+            "use": "Every original non-modular Java compilation unit and resource; reproduce PackageVersion from the pinned template and POM. No subject release JAR may supply a class."
           },
-          "missing": "The requested upstream build stopped before the caller. Retain the original exact Java sources and compiler products, with all support bytes identified and without attributing the wider build to this setup.",
+          "missing": "Bind the exact source recipe, including a separate inventory of changed classes and all JAR members.",
           "askedBy": "Project depth Proof Workflow"
         }
       ]
@@ -608,7 +610,7 @@
             ]
           },
           "describes": {
-            "recipeSha256": "c00deb33564b7299c8ae91748d26d27650b20a779a4849654886da83b92677ae",
+            "recipeSha256": "9d754a14fa00c121f3693e0c859926c12c96a1d968e8f6e84c8900141945bc27",
             "configuration": {
               "sourceRoots": [
                 "parquet-hadoop/src/main/java",
@@ -631,7 +633,7 @@
             },
             "use": "Narrow exact changed classes on the separately identified released support dependencies. The upstream build stays open."
           },
-          "missing": "The requested upstream build stopped before the caller. Retain the original exact Java sources and compiler products, with all support bytes identified and without attributing the wider build to this setup.",
+          "missing": "Bind the exact source recipe, including a separate inventory of changed classes and all JAR members.",
           "askedBy": "Project depth Proof Workflow"
         }
       ]
@@ -708,7 +710,7 @@
             ]
           },
           "describes": {
-            "recipeSha256": "c00deb33564b7299c8ae91748d26d27650b20a779a4849654886da83b92677ae",
+            "recipeSha256": "9d754a14fa00c121f3693e0c859926c12c96a1d968e8f6e84c8900141945bc27",
             "configuration": {
               "sourceRoots": [
                 "src/main/java"
@@ -716,17 +718,18 @@
               "alsoCompile": [],
               "sourceClosure": false,
               "coordinates": {
-                "parent": [
-                  "tools.jackson.core:jackson-core:3.1.4"
-                ],
                 "fix": [
-                  "tools.jackson.core:jackson-core:3.1.5"
+                  "ch.randelshofer:fastdoubleparser:2.0.1"
+                ],
+                "parent": [
+                  "ch.randelshofer:fastdoubleparser:2.0.1"
                 ]
-              }
+              },
+              "wholeModule": true
             },
-            "use": "Narrow exact changed classes on the separately identified released support dependencies. The upstream build stays open."
+            "use": "Every original non-modular Java compilation unit and resource; reproduce PackageVersion from the pinned template and POM. No subject release JAR may supply a class."
           },
-          "missing": "The requested upstream build stopped before the caller. Retain the original exact Java sources and compiler products, with all support bytes identified and without attributing the wider build to this setup.",
+          "missing": "Bind the exact source recipe, including a separate inventory of changed classes and all JAR members.",
           "askedBy": "Project depth Proof Workflow"
         }
       ]
@@ -803,7 +806,7 @@
             ]
           },
           "describes": {
-            "recipeSha256": "c00deb33564b7299c8ae91748d26d27650b20a779a4849654886da83b92677ae",
+            "recipeSha256": "9d754a14fa00c121f3693e0c859926c12c96a1d968e8f6e84c8900141945bc27",
             "configuration": {
               "sourceRoots": [
                 "parquet-column/src/main/java"
@@ -823,7 +826,7 @@
             },
             "use": "Narrow exact changed classes on the separately identified released support dependencies. The upstream build stays open."
           },
-          "missing": "The requested upstream build stopped before the caller. Retain the original exact Java sources and compiler products, with all support bytes identified and without attributing the wider build to this setup.",
+          "missing": "Bind the exact source recipe, including a separate inventory of changed classes and all JAR members.",
           "askedBy": "Project depth Proof Workflow"
         }
       ]
@@ -900,7 +903,7 @@
             ]
           },
           "describes": {
-            "recipeSha256": "c00deb33564b7299c8ae91748d26d27650b20a779a4849654886da83b92677ae",
+            "recipeSha256": "9d754a14fa00c121f3693e0c859926c12c96a1d968e8f6e84c8900141945bc27",
             "configuration": {
               "sourceRoots": [
                 "parquet-hadoop/src/main/java"
@@ -922,7 +925,7 @@
             },
             "use": "Narrow exact changed classes on the separately identified released support dependencies. The upstream build stays open."
           },
-          "missing": "The requested upstream build stopped before the caller. Retain the original exact Java sources and compiler products, with all support bytes identified and without attributing the wider build to this setup.",
+          "missing": "Bind the exact source recipe, including a separate inventory of changed classes and all JAR members.",
           "askedBy": "Project depth Proof Workflow"
         }
       ]

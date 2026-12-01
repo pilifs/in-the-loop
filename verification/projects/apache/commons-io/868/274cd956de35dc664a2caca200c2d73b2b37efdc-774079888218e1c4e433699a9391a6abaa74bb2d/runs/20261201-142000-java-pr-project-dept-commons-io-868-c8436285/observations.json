@@ -1,0 +1,83 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "7da8a14fed8d618942ae0aa93b090896c9a8f6d0fc3d7d05116d3b8b4095bcbe",
+  "runtimeSha256": "cf2553332f1c234a350783787a4f794892a22e2e1a0669f877cda7111f287774",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "26a0452ca536f17910ced097b50f99c45961e44bc5243b11f5755edd9dc623e7"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "52fdb54a4d28206a012bf9c8e13653bb6c2e1abd64fa2d75bb0bf690ba775657",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "absent|3|[65, 65, 66]|[65, 65, 66]|[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "absent|3|[66, 65, 65]|[66, 65, 65]|[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "absent|1|[65]|[65]|[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "absent|3|[65, 65, 66]|[65, 65, 66]|[65, 65, 66, -1]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "true|3|[65, 65, 66]|[65, 65, 66]|[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "true|3|[66, 65, 65]|[66, 65, 65]|[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "true|1|[65]|[65]|[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "true|3|[65, 65, 66]|[65, 65, 66]|[65, 65, 66, -1]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

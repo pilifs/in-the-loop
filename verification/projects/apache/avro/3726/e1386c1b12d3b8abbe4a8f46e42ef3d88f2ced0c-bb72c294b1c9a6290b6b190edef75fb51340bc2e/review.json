@@ -1,0 +1,306 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/avro/pull/3726",
+  "kind": "landed",
+  "summary": "Distinguish invalid schema metadata from an I/O failure while reading a valid container",
+  "revisions": {
+    "parent": "e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c",
+    "fix": "bb72c294b1c9a6290b6b190edef75fb51340bc2e"
+  },
+  "compare": "https://github.com/apache/avro/compare/e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c...bb72c294b1c9a6290b6b190edef75fb51340bc2e",
+  "submittedHead": "7b7c712bd3ea33baf68ced76e8882f551be73dc2",
+  "targetTip": "e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/avro#3726.1",
+      "role": "Intent",
+      "domain": "For the schema view return a JSON enum named E with duplicate symbols X,X.",
+      "statement": "Parent propagates a SchemaParseException from enum validation. Landed throws IOException with message \"Invalid schema in metadata: avro.schema\" and that SchemaParseException as cause.",
+      "basis": "Enum symbols must be unique. The change moves a normal schema validation error into the reader's checked I/O contract and preserves the cause.",
+      "falsifier": "Landed swallows the schema error, leaks its unchecked class, or loses the cause.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "SchemaParseException"
+        },
+        "fix": {
+          "return": "IOException|Invalid schema in metadata: avro.schema|SchemaParseException"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "SchemaParseException"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "IOException|Invalid schema in metadata: avro.schema|SchemaParseException"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-avro-3726-64de4f9d",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/change-plan/receipts/79ef350169c4279bca7039832c89dbabc309a3e98ddc487583b6e8c64eedbb21.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/avro#3726.2",
+      "role": "Variation",
+      "domain": "Change only the schema view to the valid JSON schema string \"int\" (including JSON quotes).",
+      "statement": "Both readers construct, expose Schema.Type.INT, decode [4,9] in append order and reach EOF.",
+      "basis": "The same valid header and payload describe those two integers.",
+      "falsifier": "A reader now rejects valid schema metadata or consumes data out of order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "INT|[4, 9]|false"
+        },
+        "fix": {
+          "return": "INT|[4, 9]|false"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "INT|[4, 9]|false"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "INT|[4, 9]|false"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-avro-3726-64de4f9d",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/change-plan/receipts/d000566b7ea1852ff516f9144cb00fe93f2384b9cd236e1b9e18e156fa0fd117.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/avro#3726.3",
+      "role": "Control",
+      "domain": "Use the ordinary DataFileStream on the original bytes.",
+      "statement": "Both expose the same INT schema and return [4,9] then hasNext=false.",
+      "basis": "This removes only the metadata-view seam.",
+      "falsifier": "The ordinary reader cannot decode the writer's output.",
+      "control": "Independent expected readback: This removes only the metadata-view seam.",
+      "expected": {
+        "parent": {
+          "return": "INT|[4, 9]|false"
+        },
+        "fix": {
+          "return": "INT|[4, 9]|false"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "INT|[4, 9]|false"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "INT|[4, 9]|false"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-avro-3726-64de4f9d",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/change-plan/receipts/d40dad05d99f978ee5e0548f7d6385cb69e3100e4e3b170690c68c05fb3f41f6.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/avro#3726.4",
+      "role": "Challenge",
+      "domain": "Apply the missing-value case in the landed reader's metadata view. Compare the reported diagnostic to the historical parent result in AVRO-4242.",
+      "statement": "Upstream reports a parent NullPointerException. Landed should throw IOException with message \"Missing required metadata: avro.schema\" and no parse cause.",
+      "basis": "Absence precedes parsing and differs from an existing but invalid schema in both message and cause.",
+      "falsifier": "The landed error has the invalid-schema message, a parse cause, or a different class.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException"
+        },
+        "fix": {
+          "return": "IOException|Missing required metadata: avro.schema|null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "unexpected difference",
+          "observation": {
+            "return": "SchemaParseException"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "IOException|Missing required metadata: avro.schema|null"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/observations.json"
+        }
+      },
+      "paired": {
+        "status": "open",
+        "job": "20261201-142000-java-pr-project-dept-avro-3726-64de4f9d",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/change-plan/receipts/44c20ed2e825d3f666b70d0b32dd5585a79c795cb52bbb68aca6fba435122ada.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/change-plan/result.json",
+        "firstOperation": "Compare the parent readback for ['4'] with the registered prediction. Expected {'return': 'NullPointerException'}, observed {'return': 'SchemaParseException'}"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Distinguish invalid schema metadata from an I/O failure while reading a valid container",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "AVRO-4242 reports the earlier missing-value exception. The landed DataFileReader tests assert a checked diagnostic for current and vintage formats. The getMetaString call is virtual in each public DataFileStream constructor path. The semantic-view comparisons leave the container bytes intact and add checks on the cause chain.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-avro-3726-64de4f9d",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 1,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "7fd725e744471ca9fd3829fdab3f688e34c89f99",
+      "finishedAt": "2026-12-01T14:44:33+00:00",
+      "receiptSha256": "6fdcf3ffb37e95e76c41e58828d7b48767177a025198e82991d81d3b87df96f4",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/execution.json",
+      "openPairedClaims": {
+        "q4": {
+          "status": "open",
+          "job": "20261201-142000-java-pr-project-dept-avro-3726-64de4f9d",
+          "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/change-plan/receipts/44c20ed2e825d3f666b70d0b32dd5585a79c795cb52bbb68aca6fba435122ada.json",
+          "changePlan": "runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/change-plan/result.json",
+          "firstOperation": "Compare the parent readback for ['4'] with the registered prediction. Expected {'return': 'NullPointerException'}, observed {'return': 'SchemaParseException'}"
+        }
+      }
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/9581b2d9e711c722546d42536dfae047ee34bdacc80226f6e8f90f8eb70bea1d.json",
+        "job": "20261201-100000-java-pr-project-dept-avro-3726-landed-tes-206cfa92",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [
+      "q4"
+    ],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 1814.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

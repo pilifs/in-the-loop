@@ -1,0 +1,361 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/fasterxml/jackson-databind/pull/6462",
+  "kind": "landed",
+  "summary": "Update an AtomicReference when the value deserializer has no update opinion",
+  "revisions": {
+    "parent": "03bfcb7481207dc53e6d09be6389bad77576f0e4",
+    "fix": "1019408ac599fe3a283791a64fad6f2f5cb58b3c"
+  },
+  "compare": "https://github.com/FasterXML/jackson-databind/compare/03bfcb7481207dc53e6d09be6389bad77576f0e4...1019408ac599fe3a283791a64fad6f2f5cb58b3c",
+  "submittedHead": "77c4e9deed515735e92121d4268241f0d61e1f05",
+  "targetTip": "03bfcb7481207dc53e6d09be6389bad77576f0e4",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "FasterXML/jackson-databind#6462.1",
+      "role": "Intent",
+      "domain": "supportsUpdate returns null.",
+      "statement": "Parent fails with NullPointerException at the update decision (inspect the cause if wrapped) and ref still contains \"a\". Landed returns the original ref containing \"b\".",
+      "basis": "Null means capability unknown. The pinned test asserts reference identity and content.",
+      "falsifier": "A different value or reference is returned, or the failed call modifies its input.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException|a"
+        },
+        "fix": {
+          "return": "true|b|b"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "NullPointerException|a"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-646-70488189/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true|b|b"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-646-70488189/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-databind-646-70488189",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-646-70488189/change-plan/receipts/1369cdaf5fe383f949926052bad114b7361f5c1e2ee5c99e2bb1cffa876c6503.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-databind-646-70488189/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "FasterXML/jackson-databind#6462.2",
+      "role": "Variation",
+      "domain": "Change only the update opinion to Boolean.TRUE.",
+      "statement": "Both return the original ref containing \"b\".",
+      "basis": "An affirmative response selects the merge route on both pins.",
+      "falsifier": "Either pin throws or fails to update the supplied holder.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true|b|b"
+        },
+        "fix": {
+          "return": "true|b|b"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "unexpected difference",
+          "observation": {
+            "return": "NullPointerException|a"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-646-70488189/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true|b|b"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-646-70488189/observations.json"
+        }
+      },
+      "paired": {
+        "status": "open",
+        "job": "20261201-142000-java-pr-project-dept-jackson-databind-646-70488189",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-646-70488189/change-plan/receipts/82604da8df5dd2c0f552128f6b783e007920ec09af47e07422fe11a34f4ce6d1.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-databind-646-70488189/change-plan/result.json",
+        "firstOperation": "Compare the parent readback for ['2'] with the registered prediction. Expected {'return': 'true|b|b'}, observed {'return': 'NullPointerException|a'}"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "FasterXML/jackson-databind#6462.3",
+      "role": "Control",
+      "domain": "Use Boolean.FALSE with the same input.",
+      "statement": "Both return the original holder with a newly deserialized \"b\".",
+      "basis": "The value may be replaced while its enclosing reference is updated.",
+      "falsifier": "The supplied reference retains \"a\" or identity changes.",
+      "control": "Independent expected readback: The value may be replaced while its enclosing reference is updated.",
+      "expected": {
+        "parent": {
+          "return": "true|b|b"
+        },
+        "fix": {
+          "return": "true|b|b"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "unexpected difference",
+          "observation": {
+            "return": "NullPointerException|a"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-646-70488189/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true|b|b"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-646-70488189/observations.json"
+        }
+      },
+      "paired": {
+        "status": "open",
+        "job": "20261201-142000-java-pr-project-dept-jackson-databind-646-70488189",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-646-70488189/change-plan/receipts/2b45c0f6e0680fa6d25a129dd8457c219d30368c06124c762422cb05fbcc78b3.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-databind-646-70488189/change-plan/result.json",
+        "firstOperation": "Compare the parent readback for ['3'] with the registered prediction. Expected {'return': 'true|b|b'}, observed {'return': 'NullPointerException|a'}"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "FasterXML/jackson-databind#6462.4",
+      "role": "Challenge",
+      "domain": "Keep the null opinion and add a second Java alias pointing to the original holder. Read that alias immediately after the call.",
+      "statement": "Parent alias remains \"a\" after failure. Landed alias reads \"b\".",
+      "basis": "Observation through an independent alias distinguishes mutation from a replacement holder.",
+      "falsifier": "The return looks right but the alias has stale contents.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException|a"
+        },
+        "fix": {
+          "return": "true|b|b"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "NullPointerException|a"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-646-70488189/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true|b|b"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-646-70488189/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-databind-646-70488189",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-646-70488189/change-plan/receipts/32cbb5e51ed125ec92878c723af9a8c20a47d4e2c43e956d7c3bd642d3cef4e6.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-databind-646-70488189/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "FasterXML/jackson-databind#6462.5",
+      "role": "Remaining defect",
+      "domain": "Keep the null opinion and change the holder's initial value to null.",
+      "statement": "Parent still fails and the original remains empty. Landed is predicted to return a different AtomicReference holding \"b\" while the original stays empty.",
+      "basis": "The empty-content branch calls referenceValue, bypassing updateReference. This loses the updating reader's holder identity.",
+      "falsifier": "Landed fills the original and returns that same reference.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException|null"
+        },
+        "fix": {
+          "return": "false|b|null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "NullPointerException|null"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-646-70488189/observations.json"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "false|b|null"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-646-70488189/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-databind-646-70488189",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-646-70488189/change-plan/receipts/1c127934371472e7b4dec4cbb1cf552efca1e87d49eda6f79c23ef5be37c84f9.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-databind-646-70488189/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Update an AtomicReference when the value deserializer has no update opinion",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The issue and landed regression cover the unknown opinion with non-null prior content. The older failure and the new empty-holder prediction follow different branches. Reading only the returned contents hides the second discrepancy.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-jackson-databind-646-70488189",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "7fd725e744471ca9fd3829fdab3f688e34c89f99",
+      "finishedAt": "2026-12-01T14:48:53+00:00",
+      "receiptSha256": "1fcc60466ad0d412de503d10334d84f62a773fa313fc7a5cf5f05948b6d1a6f9",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-jackson-databind-646-70488189.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-databind-646-70488189/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-jackson-databind-646-70488189/execution.json",
+      "openPairedClaims": {
+        "q2": {
+          "status": "open",
+          "job": "20261201-142000-java-pr-project-dept-jackson-databind-646-70488189",
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-646-70488189/change-plan/receipts/82604da8df5dd2c0f552128f6b783e007920ec09af47e07422fe11a34f4ce6d1.json",
+          "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-databind-646-70488189/change-plan/result.json",
+          "firstOperation": "Compare the parent readback for ['2'] with the registered prediction. Expected {'return': 'true|b|b'}, observed {'return': 'NullPointerException|a'}"
+        },
+        "q3": {
+          "status": "open",
+          "job": "20261201-142000-java-pr-project-dept-jackson-databind-646-70488189",
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-646-70488189/change-plan/receipts/2b45c0f6e0680fa6d25a129dd8457c219d30368c06124c762422cb05fbcc78b3.json",
+          "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-databind-646-70488189/change-plan/result.json",
+          "firstOperation": "Compare the parent readback for ['3'] with the registered prediction. Expected {'return': 'true|b|b'}, observed {'return': 'NullPointerException|a'}"
+        }
+      }
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/658d081a31e9eeab341a5b4743c29e6eddbd9fea175de619949b080e5c5a5d9c.json",
+        "job": "20261201-100000-java-pr-project-dept-jackson-databind-646-d99f7473",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [
+      "q2",
+      "q3"
+    ],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 10,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2088.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

@@ -86,6 +86,26 @@
           "return": "IOException|Missing required metadata: avro.schema|null"
         }
       }
+    },
+    {
+      "id": "q5",
+      "role": "Narrower obligation",
+      "args": [
+        "5"
+      ],
+      "history": "The valid two-record container with only the schema metadata view returning null. Classify checked I/O versus unchecked failures and inspect the landed diagnostic and cause.",
+      "prediction": "The parent exposes an unchecked failure. The landing reports the missing-metadata IOException, with no parse cause.",
+      "basis": "The explicit absent-value branch is before parsing in the landed reader. The paired forecast of a specific parent exception remains separate.",
+      "refutation": "The parent accepts the missing value, or the landed checked message or immediate cause differs.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "unchecked"
+        },
+        "fix": {
+          "return": "checked|Missing required metadata: avro.schema|true"
+        }
+      }
     }
   ]
 }

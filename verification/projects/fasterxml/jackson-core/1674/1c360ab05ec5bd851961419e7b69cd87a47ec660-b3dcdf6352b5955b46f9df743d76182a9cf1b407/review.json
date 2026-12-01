@@ -1,0 +1,295 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1674",
+  "kind": "landed",
+  "summary": "Preserve Base64 text, padding and separator position at a line boundary",
+  "revisions": {
+    "parent": "1c360ab05ec5bd851961419e7b69cd87a47ec660",
+    "fix": "b3dcdf6352b5955b46f9df743d76182a9cf1b407"
+  },
+  "compare": "https://github.com/FasterXML/jackson-core/compare/1c360ab05ec5bd851961419e7b69cd87a47ec660...b3dcdf6352b5955b46f9df743d76182a9cf1b407",
+  "submittedHead": "7b50970ee6a1918a6de2e7e9557f20977bb3275c",
+  "targetTip": "1c360ab05ec5bd851961419e7b69cd87a47ec660",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "FasterXML/jackson-core#1674.1",
+      "role": "Intent",
+      "domain": "01 02 03, maximum four characters per line",
+      "statement": "Both return the characters `\"AQID~\"` including the two quotation marks and the trailing tilde.",
+      "basis": "One complete 24-bit group consumes four sextets and completes exactly one line before the closing quote.",
+      "falsifier": "Missing final separator, different sextets, or wrong quote position.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "\"AQID~\""
+        },
+        "fix": {
+          "return": "\"AQID~\""
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "\"AQID~\""
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1674-6f431fd2/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "\"AQID~\""
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1674-6f431fd2/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-core-1674-6f431fd2",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1674-6f431fd2/change-plan/receipts/965db347911130836a14eba39561517b75e43121f71ebcdec4895c7310af739f.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-core-1674-6f431fd2/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "FasterXML/jackson-core#1674.2",
+      "role": "Variation",
+      "domain": "Reverse only the input bytes to 03 02 01",
+      "statement": "Both produce `\"AwIB~\"`.",
+      "basis": "The same 24 bits in reverse byte order have sextets 0,48,8,1.",
+      "falsifier": "Reversed bytes are treated as the original sequence or change padding.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "\"AwIB~\""
+        },
+        "fix": {
+          "return": "\"AwIB~\""
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "\"AwIB~\""
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1674-6f431fd2/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "\"AwIB~\""
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1674-6f431fd2/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-core-1674-6f431fd2",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1674-6f431fd2/change-plan/receipts/2301a9f5179c5bb0fe9f5d0def743ac0f251ec57e90ed30f035be650cb9373b2.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-core-1674-6f431fd2/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "FasterXML/jackson-core#1674.3",
+      "role": "Control",
+      "domain": "Use just 01 02 with the same settings",
+      "statement": "Both produce `\"AQI=\"`.",
+      "basis": "A two-byte tail needs one padding character and the partial-chunk path emits no separator.",
+      "falsifier": "Spurious separator or incorrect padding.",
+      "control": "Independent expected readback: A two-byte tail needs one padding character and the partial-chunk path emits no separator.",
+      "expected": {
+        "parent": {
+          "return": "\"AQI=\""
+        },
+        "fix": {
+          "return": "\"AQI=\""
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "\"AQI=\""
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1674-6f431fd2/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "\"AQI=\""
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1674-6f431fd2/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-core-1674-6f431fd2",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1674-6f431fd2/change-plan/receipts/52dcec7027067ce136050a85b8da69a290c63184e3c516e9aa7c25888e25891d.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-core-1674-6f431fd2/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "FasterXML/jackson-core#1674.4",
+      "role": "Challenge",
+      "domain": "Use the intent bytes with the default two-argument encode(input,false) on the same variant and decode the resulting sextets after removing the final two-character backslash-n separator",
+      "statement": "Both yield AQID followed by literal backslash and n. Decoding AQID yields 01 02 03.",
+      "basis": "The two-argument API's wire separator and the decoder provide a second public boundary.",
+      "falsifier": "Wrong separator representation or different decoded bytes.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "AQID\\n|[1, 2, 3]"
+        },
+        "fix": {
+          "return": "AQID\\n|[1, 2, 3]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "AQID\\n|[1, 2, 3]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1674-6f431fd2/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "AQID\\n|[1, 2, 3]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1674-6f431fd2/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-core-1674-6f431fd2",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1674-6f431fd2/change-plan/receipts/ebd3de8f4b6a94d14b9658d26ebae50ffd7bb4bdd8c1f0d63fad2290ffecf048.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-core-1674-6f431fd2/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Preserve Base64 text, padding and separator position at a line boundary",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR describes an allocation change and promises identical text, including trailing separators. The pinned codec test supplies boundary examples. Output equality cannot establish allocation counts or the benchmark's speed. The PR description's general preservation claim has one explicit exception. The parent returns the empty string for empty input, no quotes and a null separator. The landed overload explicitly rejects null with NullPointerException before encoding. Its Javadoc and test document this compatibility change.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-jackson-core-1674-6f431fd2",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "7fd725e744471ca9fd3829fdab3f688e34c89f99",
+      "finishedAt": "2026-12-01T14:48:00+00:00",
+      "receiptSha256": "dd3f34f573c9f78a7f0647ef463752af12cd81376afe0fbbc48536734576c5e3",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-jackson-core-1674-6f431fd2.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-core-1674-6f431fd2/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-jackson-core-1674-6f431fd2/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/35246afe00a4ff49201983ca3be413b909a99959792f8e21fad0016af38649cc.json",
+        "job": "20261201-100000-java-pr-project-dept-jackson-core-1674-la-4d0efe11",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2035.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

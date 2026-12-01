@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/parquet-java/pull/3886",
+  "revisions": {
+    "parent": "89e01ee32ade7add1a7202e84772b3a831a9904b",
+    "fix": "0902b0105b62fdc43d80abe3d3a059b0e8369010"
+  },
+  "entry": "org.apache.parquet.schema.GroupType",
+  "questions": [
+    {
+      "id": "q101",
+      "role": "Narrower obligation",
+      "args": [
+        "1"
+      ],
+      "history": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. L.union(R,false)",
+      "prediction": "Parent throws IncompatibleSchemaModificationException. Landed gives root L, g children [g1,b], leaf a=BINARY and b=BINARY.",
+      "basis": "Receiver fields retain position, a matching primitive adopts the receiver physical type, and right-only b appends.",
+      "refutation": "Landed throws, adopts INT32, or changes a field's position.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "IncompatibleSchemaModificationException"
+        },
+        "fix": {
+          "return": "L:[g1, b]:BINARY:BINARY"
+        }
+      }
+    },
+    {
+      "id": "q102",
+      "role": "Narrower obligation",
+      "args": [
+        "2"
+      ],
+      "history": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Reverse only the ordered pair of input schemas.",
+      "prediction": "Parent throws the same exception class. Landed gives root R, children [g1,b], leaf a=INT32 and b=BINARY.",
+      "basis": "The receiver changes and supplies the conflicting physical type.",
+      "refutation": "A left-biased hard-coded result, missing b, or reordered children.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "IncompatibleSchemaModificationException"
+        },
+        "fix": {
+          "return": "R:[g1, b]:INT32:BINARY"
+        }
+      }
+    },
+    {
+      "id": "q103",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Set strict=true for L.union(R,true).",
+      "prediction": "Both throw IncompatibleSchemaModificationException.",
+      "basis": "Strict merging requires matching primitive types.",
+      "refutation": "A schema is returned on either pin.",
+      "control": "Independent expected readback: Strict merging requires matching primitive types.",
+      "expected": {
+        "parent": {
+          "return": "IncompatibleSchemaModificationException"
+        },
+        "fix": {
+          "return": "IncompatibleSchemaModificationException"
+        }
+      }
+    },
+    {
+      "id": "q104",
+      "role": "Narrower obligation",
+      "args": [
+        "4"
+      ],
+      "history": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. For the original call re-read both input schemas after completion or failure. On the merge also look up b by its name and by its position in g.",
+      "prediction": "Both inputs retain their names, field order and types. The merged schema's two b lookups yield the same optional binary field.",
+      "basis": "Union constructs a result. Consumers can navigate it through name and position independently.",
+      "refutation": "Mutation of L/R or disagreement between named and indexed access.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "IncompatibleSchemaModificationException|true|true"
+        },
+        "fix": {
+          "return": "L:[g1, b]:BINARY:BINARY|true|OPTIONAL|true|true"
+        }
+      }
+    }
+  ]
+}

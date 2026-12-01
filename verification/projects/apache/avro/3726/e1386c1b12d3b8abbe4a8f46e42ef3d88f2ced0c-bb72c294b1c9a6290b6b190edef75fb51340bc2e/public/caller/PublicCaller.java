@@ -20,13 +20,14 @@ public class PublicCaller {
             writer.create(Schema.create(Schema.Type.INT),bytes); writer.append(4); writer.append(9);
         }
         String duplicate="{\"type\":\"enum\",\"name\":\"E\",\"symbols\":[\"X\",\"X\"]}";
-        override.set(q==1?duplicate:q==4?null:"\"int\"");
+        override.set(q==1?duplicate:q>=4?null:"\"int\"");
         ByteArrayInputStream stream=new ByteArrayInputStream(bytes.toByteArray());
         try(DataFileStream<Integer> reader=q==3 ? new DataFileStream<>(stream,new GenericDatumReader<>()) : new View(stream)) {
             List<Integer> records=new ArrayList<>();
             while(reader.hasNext()) records.add(reader.next());
             return reader.getSchema().getType().name()+"|"+records+"|"+reader.hasNext();
         } catch(Exception e) {
+            if(q==5)return e instanceof IOException ? "checked|"+e.getMessage()+"|"+(e.getCause()==null) : (e instanceof RuntimeException?"unchecked":e.getClass().getName());
             String detail=e instanceof IOException ? "|"+e.getMessage()+"|"+(e.getCause()==null?"null":e.getCause().getClass().getSimpleName()) : "";
             return e.getClass().getSimpleName()+detail;
         } finally { override.remove(); }

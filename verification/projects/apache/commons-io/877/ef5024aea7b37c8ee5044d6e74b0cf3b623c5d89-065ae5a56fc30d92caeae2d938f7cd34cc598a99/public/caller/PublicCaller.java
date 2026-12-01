@@ -8,13 +8,16 @@ public class PublicCaller {
     public static String observe(String[] args) throws Exception {
         int q = Integer.parseInt(args[0]);
         FileWriterWithEncoding.Builder builder = FileWriterWithEncoding.builder();
+        org.apache.commons.io.build.AbstractStreamBuilder<?,?> common = builder;
         if (q == 3) {
-            return Boolean.toString(builder.setCharset(Charset.defaultCharset()).getCharset().equals(Charset.defaultCharset()));
+            return Boolean.toString(common.setCharset(Charset.defaultCharset()).getCharset().equals(Charset.defaultCharset()));
         }
         if (q == 2) {
-            builder.setCharsetEncoder(StandardCharsets.UTF_16LE.newEncoder()).setCharset(StandardCharsets.ISO_8859_1);
+            builder.setCharsetEncoder(StandardCharsets.UTF_16LE.newEncoder());
+            common.setCharset(StandardCharsets.ISO_8859_1);
         } else {
-            builder.setCharset(StandardCharsets.ISO_8859_1).setCharsetEncoder(StandardCharsets.UTF_16LE.newEncoder());
+            common.setCharset(StandardCharsets.ISO_8859_1);
+            builder.setCharsetEncoder(StandardCharsets.UTF_16LE.newEncoder());
         }
         if (q != 4) return builder.getCharset().name();
         Path file = Files.createTempFile("writer-", ".txt");

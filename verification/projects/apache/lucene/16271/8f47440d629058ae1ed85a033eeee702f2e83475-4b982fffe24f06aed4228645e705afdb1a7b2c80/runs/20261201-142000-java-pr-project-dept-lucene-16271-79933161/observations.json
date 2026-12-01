@@ -1,0 +1,99 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "f9c904f25d67fe3e658c4f62e912fdc79cc530e551c4cf702ec2ccf49bbb9d2c",
+  "runtimeSha256": "9027875c9072eabad9a58a6fe25869bafd4662581d4687bd57c5a6db55381481",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "8360ad26bcfb1b6177614c444a590e66f741c51843be461401012a79c613f41d"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "de46fe44462b6ad96b2462f99739da7e45c9331d67db2343f81dda0148f2d2cb",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "[false:0:not in top 3 docs, false:0:not in top 3 docs]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "[false:0:not in top 3 docs, false:0:not in top 3 docs]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "[true:1:within top 3 docs]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "[2, 1, 0]|true|true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q5",
+          "outcome": {
+            "return": "[false:0:not in top 3 docs]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "[false:0:Not in top 3 doc(s): excluded by filter, false:0:Not in top 3 doc(s): no vector value in field \"f\"]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "[false:0:Not in top 3 doc(s): no vector value in field \"f\", false:0:Not in top 3 doc(s): excluded by filter]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "[true:1:Within top 3 doc(s)]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "[2, 1, 0]|true|true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q5",
+          "outcome": {
+            "return": "[false:0:Not in top 3 doc(s)]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

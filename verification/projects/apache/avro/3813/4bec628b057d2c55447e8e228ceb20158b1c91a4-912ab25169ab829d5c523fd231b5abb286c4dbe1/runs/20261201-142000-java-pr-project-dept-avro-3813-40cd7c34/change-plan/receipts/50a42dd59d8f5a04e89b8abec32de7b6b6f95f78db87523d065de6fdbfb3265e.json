@@ -1,0 +1,293 @@
+{
+  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "observer": "Change only the offset from \u22121 ns to +1 ns.",
+  "domainBasis": "Positive epoch seconds plus the nanosecond field need no negative adjustment.",
+  "cases": [
+    {
+      "args": [
+        "2"
+      ],
+      "expected": {
+        "return": "1"
+      }
+    }
+  ],
+  "operandScope": "runtime",
+  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
+  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
+  "jdk": {
+    "JAVA_VERSION": "21.0.13",
+    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+    "OS_ARCH": "x86_64"
+  },
+  "sides": {
+    "old": {
+      "commit": "4bec628b057d2c55447e8e228ceb20158b1c91a4",
+      "sourceSha256": "c9594159d428f7b8b0cd9b0b496bae32e13280781b81ebc21e930b52eb5d9a8a",
+      "callerClassSha256": "5b177cf2d930a2c0b179d00faec342f8d599162944215c3e4cbeb1eea01b5196",
+      "classpath": [
+        "d9b77d5ca7e9d8ff985930186cacf680f162ed3ae50512d56a1fd42e88c57419",
+        "dc6fd7da287ef0c8f5b826f2fdb2f97faa98ae6d8dec396db5ea4faf4b7ec8be",
+        "d2e8dd4df1e0f61b786ea06792f5bf4235d8278f158f3be6e997e955931c0c98",
+        "3520a0351f294699e3e1b7a37c7a726afd81e1a89ae702ac7d47ff347fd2ecbf",
+        "21ddb598807d3a51a876704eb979d9296e1c6a6f47ab1826ff88c6d6a127a2d0",
+        "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca",
+        "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f",
+        "df90bba0fe3cb586b7f164e78fe8f8f4da3f2dd5c27fa645f888100ccc25dd72",
+        "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4",
+        "44508fd1576500688c790b190acdd16fec4f8c79a3e0b900afd70503cf055f55",
+        "8268bd018a5709b07209e0d8ca6221a37584ba1bc12ba985b8335a82c648bdd0"
+      ],
+      "dependency": "dc6fd7da287ef0c8f5b826f2fdb2f97faa98ae6d8dec396db5ea4faf4b7ec8be",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "d9b77d5ca7e9d8ff985930186cacf680f162ed3ae50512d56a1fd42e88c57419",
+      "clientArtifactSha256": "d9b77d5ca7e9d8ff985930186cacf680f162ed3ae50512d56a1fd42e88c57419",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "3b1b122b05a308cc581ec7ecad7db290c9531d7a4c3d8cc090d954856cd303b0",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "1"
+            },
+            {
+              "return": "1"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "org.apache.avro.AvroRuntimeException",
+        "org.apache.avro.AvroTypeException",
+        "org.apache.avro.Conversion",
+        "org.apache.avro.JsonProperties",
+        "org.apache.avro.JsonProperties$1",
+        "org.apache.avro.JsonProperties$2",
+        "org.apache.avro.JsonProperties$Null",
+        "org.apache.avro.LogicalType",
+        "org.apache.avro.LogicalTypes",
+        "org.apache.avro.LogicalTypes$BigDecimal",
+        "org.apache.avro.LogicalTypes$Date",
+        "org.apache.avro.LogicalTypes$Decimal",
+        "org.apache.avro.LogicalTypes$Duration",
+        "org.apache.avro.LogicalTypes$LocalTimestampMicros",
+        "org.apache.avro.LogicalTypes$LocalTimestampMillis",
+        "org.apache.avro.LogicalTypes$LocalTimestampNanos",
+        "org.apache.avro.LogicalTypes$LogicalTypeFactory",
+        "org.apache.avro.LogicalTypes$TimeMicros",
+        "org.apache.avro.LogicalTypes$TimeMillis",
+        "org.apache.avro.LogicalTypes$TimestampMicros",
+        "org.apache.avro.LogicalTypes$TimestampMillis",
+        "org.apache.avro.LogicalTypes$TimestampNanos",
+        "org.apache.avro.LogicalTypes$Uuid",
+        "org.apache.avro.NameValidator",
+        "org.apache.avro.Schema",
+        "org.apache.avro.Schema$1",
+        "org.apache.avro.Schema$ArraySchema",
+        "org.apache.avro.Schema$BooleanSchema",
+        "org.apache.avro.Schema$BytesSchema",
+        "org.apache.avro.Schema$DoubleSchema",
+        "org.apache.avro.Schema$EnumSchema",
+        "org.apache.avro.Schema$Field",
+        "org.apache.avro.Schema$FixedSchema",
+        "org.apache.avro.Schema$FloatSchema",
+        "org.apache.avro.Schema$IntSchema",
+        "org.apache.avro.Schema$LongSchema",
+        "org.apache.avro.Schema$MapSchema",
+        "org.apache.avro.Schema$NamedSchema",
+        "org.apache.avro.Schema$NullSchema",
+        "org.apache.avro.Schema$RecordSchema",
+        "org.apache.avro.Schema$StringSchema",
+        "org.apache.avro.Schema$Type",
+        "org.apache.avro.Schema$UnionSchema",
+        "org.apache.avro.SchemaParseException",
+        "org.apache.avro.data.TimeConversions$TimestampNanosConversion",
+        "org.apache.avro.util.MapEntry",
+        "org.apache.avro.util.internal.Accessor",
+        "org.apache.avro.util.internal.Accessor$JsonPropertiesAccessor",
+        "org.apache.avro.util.internal.ThreadLocalWithInitial"
+      ]
+    },
+    "new": {
+      "commit": "912ab25169ab829d5c523fd231b5abb286c4dbe1",
+      "sourceSha256": "c9594159d428f7b8b0cd9b0b496bae32e13280781b81ebc21e930b52eb5d9a8a",
+      "callerClassSha256": "5b177cf2d930a2c0b179d00faec342f8d599162944215c3e4cbeb1eea01b5196",
+      "classpath": [
+        "d9b77d5ca7e9d8ff985930186cacf680f162ed3ae50512d56a1fd42e88c57419",
+        "abc3963df4ce33bce5e7336b9f5f138a4f98d8ee7875726acd9f26c250ee8e05",
+        "d2e8dd4df1e0f61b786ea06792f5bf4235d8278f158f3be6e997e955931c0c98",
+        "3520a0351f294699e3e1b7a37c7a726afd81e1a89ae702ac7d47ff347fd2ecbf",
+        "21ddb598807d3a51a876704eb979d9296e1c6a6f47ab1826ff88c6d6a127a2d0",
+        "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca",
+        "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f",
+        "df90bba0fe3cb586b7f164e78fe8f8f4da3f2dd5c27fa645f888100ccc25dd72",
+        "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4",
+        "44508fd1576500688c790b190acdd16fec4f8c79a3e0b900afd70503cf055f55",
+        "8268bd018a5709b07209e0d8ca6221a37584ba1bc12ba985b8335a82c648bdd0"
+      ],
+      "dependency": "abc3963df4ce33bce5e7336b9f5f138a4f98d8ee7875726acd9f26c250ee8e05",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "d9b77d5ca7e9d8ff985930186cacf680f162ed3ae50512d56a1fd42e88c57419",
+      "clientArtifactSha256": "d9b77d5ca7e9d8ff985930186cacf680f162ed3ae50512d56a1fd42e88c57419",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "7413793f5b0e3ea40471c5fa43768d5e7188397808f436969f15589a07c0cde8",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "1"
+            },
+            {
+              "return": "1"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "org.apache.avro.AvroRuntimeException",
+        "org.apache.avro.AvroTypeException",
+        "org.apache.avro.Conversion",
+        "org.apache.avro.JsonProperties",
+        "org.apache.avro.JsonProperties$1",
+        "org.apache.avro.JsonProperties$2",
+        "org.apache.avro.JsonProperties$Null",
+        "org.apache.avro.LogicalType",
+        "org.apache.avro.LogicalTypes",
+        "org.apache.avro.LogicalTypes$BigDecimal",
+        "org.apache.avro.LogicalTypes$Date",
+        "org.apache.avro.LogicalTypes$Decimal",
+        "org.apache.avro.LogicalTypes$Duration",
+        "org.apache.avro.LogicalTypes$LocalTimestampMicros",
+        "org.apache.avro.LogicalTypes$LocalTimestampMillis",
+        "org.apache.avro.LogicalTypes$LocalTimestampNanos",
+        "org.apache.avro.LogicalTypes$LogicalTypeFactory",
+        "org.apache.avro.LogicalTypes$TimeMicros",
+        "org.apache.avro.LogicalTypes$TimeMillis",
+        "org.apache.avro.LogicalTypes$TimestampMicros",
+        "org.apache.avro.LogicalTypes$TimestampMillis",
+        "org.apache.avro.LogicalTypes$TimestampNanos",
+        "org.apache.avro.LogicalTypes$Uuid",
+        "org.apache.avro.NameValidator",
+        "org.apache.avro.Schema",
+        "org.apache.avro.Schema$1",
+        "org.apache.avro.Schema$ArraySchema",
+        "org.apache.avro.Schema$BooleanSchema",
+        "org.apache.avro.Schema$BytesSchema",
+        "org.apache.avro.Schema$DoubleSchema",
+        "org.apache.avro.Schema$EnumSchema",
+        "org.apache.avro.Schema$Field",
+        "org.apache.avro.Schema$FixedSchema",
+        "org.apache.avro.Schema$FloatSchema",
+        "org.apache.avro.Schema$IntSchema",
+        "org.apache.avro.Schema$LongSchema",
+        "org.apache.avro.Schema$MapSchema",
+        "org.apache.avro.Schema$NamedSchema",
+        "org.apache.avro.Schema$NullSchema",
+        "org.apache.avro.Schema$RecordSchema",
+        "org.apache.avro.Schema$StringSchema",
+        "org.apache.avro.Schema$Type",
+        "org.apache.avro.Schema$UnionSchema",
+        "org.apache.avro.SchemaParseException",
+        "org.apache.avro.data.TimeConversions$TimestampNanosConversion",
+        "org.apache.avro.util.MapEntry",
+        "org.apache.avro.util.internal.Accessor",
+        "org.apache.avro.util.internal.Accessor$JsonPropertiesAccessor",
+        "org.apache.avro.util.internal.ThreadLocalWithInitial"
+      ]
+    }
+  },
+  "status": "preserved",
+  "originalFixtures": [],
+  "runtimeCompanions": [],
+  "observerInvocation": {
+    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+    "codeIndices": [
+      1
+    ]
+  },
+  "workingDirectory": ".",
+  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "invocationVia": null,
+  "probeClasses": {
+    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
+    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
+    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
+    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
+    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
+    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
+    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
+  },
+  "differences": [],
+  "oldOracleDisagreements": [],
+  "elapsedSeconds": 5.668
+}

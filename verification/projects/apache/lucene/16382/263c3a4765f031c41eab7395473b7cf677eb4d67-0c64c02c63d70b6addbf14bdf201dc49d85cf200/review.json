@@ -1,0 +1,295 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/lucene/pull/16382",
+  "kind": "landed",
+  "summary": "Keep escaped stars literal when consecutive wildcards collapse",
+  "revisions": {
+    "parent": "263c3a4765f031c41eab7395473b7cf677eb4d67",
+    "fix": "0c64c02c63d70b6addbf14bdf201dc49d85cf200"
+  },
+  "compare": "https://github.com/apache/lucene/compare/263c3a4765f031c41eab7395473b7cf677eb4d67...0c64c02c63d70b6addbf14bdf201dc49d85cf200",
+  "submittedHead": "8353efd96133f9aebfad05baaf1b577efe54d27d",
+  "targetTip": "8f47440d629058ae1ed85a033eeee702f2e83475",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/lucene#16382.1",
+      "role": "Intent",
+      "domain": "Pattern `a**`, then reference `a*`",
+      "statement": "Both return acceptance vector [false,true,true,false,false]. On the landed revision the two raw automata also have equal state and transition counts. For these tiny raw automata the construction predicts (states,transitions)=(4,6) on the parent and (3,3) on landed for a**.",
+      "basis": "Concatenating two arbitrary suffixes allows exactly the same suffixes as one.",
+      "falsifier": "Different acceptance for either spelling, or different raw counts after landing.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[false, true, true, false, false]|[false, true, true, false, false]|4,6|3,3"
+        },
+        "fix": {
+          "return": "[false, true, true, false, false]|[false, true, true, false, false]|3,3|3,3"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[false, true, true, false, false]|[false, true, true, false, false]|4,6|3,3"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16382-73b87443/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[false, true, true, false, false]|[false, true, true, false, false]|3,3|3,3"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16382-73b87443/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-16382-73b87443",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16382-73b87443/change-plan/receipts/be3eda742817bc628bbf6602ae90472c0f2145daa52983ac0f311e84dab1601f.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16382-73b87443/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/lucene#16382.2",
+      "role": "Variation",
+      "domain": "Reverse the pattern's token order to `**a` only. The one-star reference is its mechanical collapse `*a`. Keep every candidate and its position fixed.",
+      "statement": "Both give [false,true,false,true,false]. For **a the predicted raw counts are (3,5) on the parent and (2,2) on landed, where they match the one-star reference.",
+      "basis": "Reversing the tokens moves the required literal from the start to the end.",
+      "falsifier": "A revision accepts ab, rejects ba, or the landed graph differs in size from its reference.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[false, true, false, true, false]|[false, true, false, true, false]|3,5|2,2"
+        },
+        "fix": {
+          "return": "[false, true, false, true, false]|[false, true, false, true, false]|2,2|2,2"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[false, true, false, true, false]|[false, true, false, true, false]|3,5|2,2"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16382-73b87443/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[false, true, false, true, false]|[false, true, false, true, false]|2,2|2,2"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16382-73b87443/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-16382-73b87443",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16382-73b87443/change-plan/receipts/e4820d586911d9c0a49aa74f39de011185ed350107d0aa46a859bb936ff77138.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16382-73b87443/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/lucene#16382.3",
+      "role": "Control",
+      "domain": "Quote both stars in `a\\*\\*` (pattern text) and also probe the word `a**`.",
+      "statement": "Both accept only the literal three-character word among these inputs.",
+      "basis": "Backslash quotes the next wildcard.",
+      "falsifier": "Either revision accepts plain a or rejects literal a**.",
+      "control": "Independent expected readback: Backslash quotes the next wildcard.",
+      "expected": {
+        "parent": {
+          "return": "[false, false, false, false, false, true]"
+        },
+        "fix": {
+          "return": "[false, false, false, false, false, true]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[false, false, false, false, false, true]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16382-73b87443/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[false, false, false, false, false, true]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16382-73b87443/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-16382-73b87443",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16382-73b87443/change-plan/receipts/62a291206b8d31fdaeffbe98cde59f91375414e179a1058fa7b1a1a579b444a6.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16382-73b87443/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/lucene#16382.4",
+      "role": "Challenge",
+      "domain": "For the original pattern use the independent public `Operations.run` on the determinized automaton for each candidate.",
+      "statement": "Both agree with the runner at every position.",
+      "basis": "The same language has two public membership observers.",
+      "falsifier": "A disagreement for any candidate.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[false, true, true, false, false]|[false, true, true, false, false]"
+        },
+        "fix": {
+          "return": "[false, true, true, false, false]|[false, true, true, false, false]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[false, true, true, false, false]|[false, true, true, false, false]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16382-73b87443/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[false, true, true, false, false]|[false, true, true, false, false]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16382-73b87443/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-16382-73b87443",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16382-73b87443/change-plan/receipts/8807809951dc7b1df41f6a7abd82b9400ee3eaf8e26187bc40e85536e5692d44.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16382-73b87443/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Keep escaped stars literal when consecutive wildcards collapse",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR's TestWildcardQuery compares languages and graph sizes and checks escaped stars separately. These bounded observations predict the public language and shape at both pins. Checking graph size alone misses a change to escaping.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-lucene-16382-73b87443",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "7fd725e744471ca9fd3829fdab3f688e34c89f99",
+      "finishedAt": "2026-12-01T14:57:03+00:00",
+      "receiptSha256": "0b1a0d4d2d5b411cc23b1293ffc51ac11696d3aad0e8e017cce35e976b8e0a05",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-lucene-16382-73b87443.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16382-73b87443/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-lucene-16382-73b87443/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/c4b2af6749fcaebfeee8b7f8acde57183e475913a8d93b771b6d050bed3108eb.json",
+        "job": "20261201-100000-java-pr-project-dept-lucene-16382-landed-b7ed907f",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2578.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

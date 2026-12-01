@@ -1,0 +1,83 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "a630adcf183902d0fdd0e61db8a82502a586835bd8fa36092368eff6df386614",
+  "runtimeSha256": "d402c5a596e2cf71b27abbbc7504ce7943812d6e8167c07d88aa54c2f9922a8e",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "c88642a6f07fb155a90cd3e23f80763ad1d4abe136a29ea059036b77dcfb98a8"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "ddcb7f32a83791bff9d921bdddbb698278f326e1dccfdf7f23053db60dfe32bc",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "[VALUE_NUMBER_FLOAT:false:NaN, VALUE_NUMBER_FLOAT:false:1.5, VALUE_NUMBER_FLOAT:false:Infinity]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "[VALUE_NUMBER_FLOAT:false:Infinity, VALUE_NUMBER_FLOAT:false:1.5, VALUE_NUMBER_FLOAT:false:NaN]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "[VALUE_NUMBER_INT:false:0.0, VALUE_NUMBER_FLOAT:false:1.5]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "[VALUE_NUMBER_FLOAT:false:NaN, VALUE_NUMBER_FLOAT:false:1.5, VALUE_NUMBER_FLOAT:false:Infinity]|[VALUE_NUMBER_FLOAT:true:NaN, VALUE_NUMBER_FLOAT:false:1.5, VALUE_NUMBER_FLOAT:true:Infinity]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "[VALUE_NUMBER_FLOAT:true:NaN, VALUE_NUMBER_FLOAT:false:1.5, VALUE_NUMBER_FLOAT:true:Infinity]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "[VALUE_NUMBER_FLOAT:true:Infinity, VALUE_NUMBER_FLOAT:false:1.5, VALUE_NUMBER_FLOAT:true:NaN]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "[VALUE_NUMBER_INT:false:0.0, VALUE_NUMBER_FLOAT:false:1.5]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "[VALUE_NUMBER_FLOAT:true:NaN, VALUE_NUMBER_FLOAT:false:1.5, VALUE_NUMBER_FLOAT:true:Infinity]|[VALUE_NUMBER_FLOAT:true:NaN, VALUE_NUMBER_FLOAT:false:1.5, VALUE_NUMBER_FLOAT:true:Infinity]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

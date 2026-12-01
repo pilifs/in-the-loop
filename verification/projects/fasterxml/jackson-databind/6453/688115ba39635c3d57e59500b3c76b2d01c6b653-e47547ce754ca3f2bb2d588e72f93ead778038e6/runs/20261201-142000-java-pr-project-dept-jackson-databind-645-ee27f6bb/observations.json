@@ -1,0 +1,107 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "498f04c2598ab25d0ba6e023b1540c19a4bd05ed3d9b7e2077bf1917485c2864",
+  "runtimeSha256": "723be55b57d83c0616b2e59faaf0c623e43c99dfbdef9cd4b54262d490f0d0c1",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "bd269c208f49d6dbbaa0002f2b4aed54ab1e9fe1941d1c566e4fa9532ebd675e"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$A.class": "2ccfa98da3afb559cab119a9b8b16459f9b5ade17c8b266beca4347d9d470cdc",
+        "PublicCaller$B.class": "86ef532b0d486d22071cb8da1895c4d150812b9a5bb334044e42ea39468c83e3",
+        "PublicCaller$Counting.class": "312db1d545551c0639f5f0cbd9451d4cf48e71875e21e29b8eda210f04b85a92",
+        "PublicCaller$DateObject.class": "76b8db77c5596db71c682a35db294485f2cf7582e40af17d4acc1967bad076b2",
+        "PublicCaller$Dates.class": "f1c356e249f8ee929f22828dae7382fecb7d2e1cd53c458d255828ca87d3545c",
+        "PublicCaller$Input.class": "d26ed1dbb3599ab87f6a69d5872560643de34f97d93c9a0eafa84e293ae245f9",
+        "PublicCaller$Pair.class": "1aec9ad0e481008f1c3b028238ec3b85b53bf72bf62b5cc6506d4a8d44febd55",
+        "PublicCaller$ToObject.class": "bd7d20fba23e45d844c4101f768d56b00f22eaa3954ce281a48d50fcf0c502f1",
+        "PublicCaller.class": "e3426f62bc4e61471f79d495d1d8651cac149f836aea3ce8ce059e6dd96a7e9c",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "[\"A\",\"A\",\"B\"]|[A, A, B]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "[\"B\",\"A\",\"A\"]|[B, A, A]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "[null,\"A\",null]|[A]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "[{\"first\":\"A\",\"second\":\"A\"},{\"first\":\"A\",\"second\":\"A\"}]|[A:first, A:second, A:first, A:second]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q5",
+          "outcome": {
+            "return": "{\"stamp\":\"00:00\"}|{\"stamp\":\"02:00\"}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "[\"A\",\"A\",\"B\"]|[A, B]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "[\"B\",\"A\",\"A\"]|[B, A]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "[null,\"A\",null]|[A]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "[{\"first\":\"A\",\"second\":\"A\"},{\"first\":\"A\",\"second\":\"A\"}]|[A:first, A:second]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q5",
+          "outcome": {
+            "return": "{\"stamp\":\"00:00\"}|{\"stamp\":\"00:00\"}"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

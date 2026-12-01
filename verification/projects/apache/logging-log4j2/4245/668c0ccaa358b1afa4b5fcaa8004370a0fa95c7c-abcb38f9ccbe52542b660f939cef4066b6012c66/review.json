@@ -1,0 +1,299 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/logging-log4j2/pull/4245",
+  "kind": "landed",
+  "summary": "Render an empty CSV row for a message with null parameters",
+  "revisions": {
+    "parent": "668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c",
+    "fix": "abcb38f9ccbe52542b660f939cef4066b6012c66"
+  },
+  "compare": "https://github.com/apache/logging-log4j2/compare/668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c...abcb38f9ccbe52542b660f939cef4066b6012c66",
+  "submittedHead": "411009632404fcd0ee9dffd0fb008cd61eb1d031",
+  "targetTip": "04c93c1d33f7d0fc46fe4f390ea1968e8d93c485",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/logging-log4j2#4245.1",
+      "role": "Intent",
+      "domain": "Message returns null parameters and text plain.",
+      "statement": "Parent throws NullPointerException. Landed returns exactly R.",
+      "basis": "A parameter layout emits fields from the parameters. With none, only the record terminator remains.",
+      "falsifier": "Empty output, a literal null field, formatted message text, or an exception on the landed revision.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException"
+        },
+        "fix": {
+          "return": "true|0d0a"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "NullPointerException"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true|0d0a"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/change-plan/receipts/f7cb013a6f2ea0e655028df109a7d7f67d2796f33c23eae27a8ee32da83d70b1.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/logging-log4j2#4245.2",
+      "role": "Variation",
+      "domain": "Change only the parameters result from null to new Object[0].",
+      "statement": "Both return exactly R.",
+      "basis": "The empty array denotes the same arity through a different representation.",
+      "falsifier": "Different record terminators or an added field.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true|0d0a"
+        },
+        "fix": {
+          "return": "true|0d0a"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true|0d0a"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true|0d0a"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/change-plan/receipts/6f7e7f7acf9628ecf4b1b4cc0580ea2e280d5dd5fb4aad61eb859a6a6e2f872b.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/logging-log4j2#4245.3",
+      "role": "Control",
+      "domain": "Return a two-element array [A,B].",
+      "statement": "Both return A,B followed by R, with A first.",
+      "basis": "Commons CSV writes fields in input order.",
+      "falsifier": "Reversal, dropped field, or unquoted additional delimiter.",
+      "control": "Independent expected readback: Commons CSV writes fields in input order.",
+      "expected": {
+        "parent": {
+          "return": "true|412c420d0a"
+        },
+        "fix": {
+          "return": "true|412c420d0a"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true|412c420d0a"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true|412c420d0a"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/change-plan/receipts/b305ed69774af42d1c1562b415677754df149546ef70a3020a26a1530cc056f5.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/logging-log4j2#4245.4",
+      "role": "Challenge",
+      "domain": "Use the intent event with CsvParameterLayout.createLayout(CSVFormat.DEFAULT.withRecordSeparator(\"~\")).",
+      "statement": "Parent throws NullPointerException. Landed returns the single character ~.",
+      "basis": "Empty rows must honor the caller’s configured terminator.",
+      "falsifier": "A hard-coded newline, dropped row, or an escaped terminator.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException"
+        },
+        "fix": {
+          "return": "~"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "NullPointerException"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "~"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/change-plan/receipts/49637b259d8723dd2b8037d1dce8a27664359623b68dab73d32563fdd4cc3a64.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Render an empty CSV row for a message with null parameters",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "Issue #4243 reports the exception and missing appender output. The landed test asserts the plain SimpleMessage result directly. Merely checking for successful logging can hide an omitted row.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "accba30d7cacfb6984e58bf4c00621ff2a0b94b8",
+      "finishedAt": "2026-12-01T14:52:59+00:00",
+      "receiptSha256": "9624a32594a3ad2da98779732ab857a985a34e269897abe1fa03eb039a431c3d",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/4066c5c85da4a2fbe3bbe78c6e0d4fd8ff0bc5634bdecc48c87a548abe102673.json",
+        "job": "20261201-100000-java-pr-project-dept-logging-log4j2-4245-e0e89998",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2334.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "runtimeSetup": {
+    "key": "4549534d361f7236440f4d8b001e428fe439009095e86229429cbdf39a9f5a83",
+    "record": "runtime-setup.json"
+  },
+  "originalDeployment": "original-deployment.json"
+}

@@ -1,0 +1,110 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/apache/commons-io/pull/874",
+  "revisions": {
+    "parent": "1902a0836dd358e95aab9c043c58b42572e65153",
+    "fix": "a49c6036ee0eff901238c117712d860ede36df60"
+  },
+  "job": "20261201-142000-java-pr-project-dept-commons-io-874-2cd5deaf",
+  "planSha256": "4b3a3ae67098908ad0ce02c41ca22418dc11b8f4fa87ae588eaeb61bc55d27cd",
+  "handoffSha256": "b35845235562ffb919ab3d30dd25d2085e9d82b53102b7ffc5d46f2b3ef5c7b2",
+  "rows": [
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "65|-1"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "MalformedInputException"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "240|144|128|128|-1"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "1|[7, 65, 7]|-1|[7, 65, 7]"
+      }
+    },
+    {
+      "claim": "q5",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "65|-1|-1"
+      }
+    },
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "65|MalformedInputException"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "MalformedInputException"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "240|144|128|128|-1"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "1|[7, 65, 7]|MalformedInputException|[7, 65, 7]"
+      }
+    },
+    {
+      "claim": "q5",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "65|MalformedInputException|65"
+      }
+    }
+  ],
+  "classpath": {
+    "pins": {
+      "parent": [
+        {
+          "file": "parent/commons-io-2.23.0-SNAPSHOT.jar",
+          "sha256": "8bd09a04b5deeefa0c4b69911508bbec5f73ec199c4ba561a558df7a04561ac7"
+        }
+      ],
+      "fix": [
+        {
+          "file": "fix/commons-io-2.23.0-SNAPSHOT.jar",
+          "sha256": "31ac4ad3e1758042cad7812650d4345f332bdc142e136e1679901bc3862d5d5c"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json"
+}

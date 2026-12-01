@@ -1,0 +1,345 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/logging-log4j2/pull/4469",
+  "kind": "landed",
+  "summary": "Persist the layout header before the first event",
+  "revisions": {
+    "parent": "df88b41665bdd92287dbf203eb40fb5139992fb2",
+    "fix": "ea28f5a78b22c342fa11087adec1d34f356f7f8d"
+  },
+  "compare": "https://github.com/apache/logging-log4j2/compare/df88b41665bdd92287dbf203eb40fb5139992fb2...ea28f5a78b22c342fa11087adec1d34f356f7f8d",
+  "submittedHead": "a4be39eafde7433e1e218918b9c203e6e8f27d1f",
+  "targetTip": "953933a9b781d6e7400252e1bfe54dda166a9762",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/logging-log4j2#4469.1",
+      "role": "Intent",
+      "domain": "Create a previously nonexistent file, write A then B",
+      "statement": "Parent file has lines [A,B]. Landed has [H,A,B]. Every line ends in one LF.",
+      "basis": "The factory requests a header at creation. The issue and test describe the first header being sent to a null output stream.",
+      "falsifier": "Wrong, duplicate or misplaced header, lost line or different bytes.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "A\nB\n"
+        },
+        "fix": {
+          "return": "H\nA\nB\n"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A\nB\n"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4469-ca90e793/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "H\nA\nB\n"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4469-ca90e793/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-logging-log4j2-4469-ca90e793",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4469-ca90e793/change-plan/receipts/7a14b03221de7059af43e44a2a6c9ee2163dc1fb694cc126ba8d337a8e880c35.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4469-ca90e793/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/logging-log4j2#4469.2",
+      "role": "Variation",
+      "domain": "Reverse only the two data writes to B then A",
+      "statement": "Parent lines [B,A], landed [H,B,A], with the same line terminators.",
+      "basis": "Header delivery precedes all data writes. Caller order controls the body.",
+      "falsifier": "Data reversal also reorders the header or either line is missing.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "B\nA\n"
+        },
+        "fix": {
+          "return": "H\nB\nA\n"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "B\nA\n"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4469-ca90e793/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "H\nB\nA\n"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4469-ca90e793/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-logging-log4j2-4469-ca90e793",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4469-ca90e793/change-plan/receipts/7ab9d003ab95993c5950d78ad12a5fafa291cd50ef9580b4b47d71146a4fcad1.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4469-ca90e793/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/logging-log4j2#4469.3",
+      "role": "Control",
+      "domain": "Prepopulate the path with X followed by LF; leave append=true",
+      "statement": "Both have [X,A,B].",
+      "basis": "Reopening an existing nonempty append target must preserve its existing header/body.",
+      "falsifier": "A second header, truncation or reordered data.",
+      "control": "Independent expected readback: Reopening an existing nonempty append target must preserve its existing header/body.",
+      "expected": {
+        "parent": {
+          "return": "X\nA\nB\n"
+        },
+        "fix": {
+          "return": "X\nA\nB\n"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "X\nA\nB\n"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4469-ca90e793/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "X\nA\nB\n"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4469-ca90e793/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-logging-log4j2-4469-ca90e793",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4469-ca90e793/change-plan/receipts/1ea7aaf9ffb2da26f44cf34842cf497627737f996c6a9b4933a80c05b5a7035e.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4469-ca90e793/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/logging-log4j2#4469.4",
+      "role": "Challenge",
+      "domain": "Keep the intent fixture and read the released output of MemoryMappedFileManager.getFileManager instead",
+      "statement": "Parent [A,B], landed [H,A,B]. No bytes follow the final LF.",
+      "basis": "Both managers implement the same layout contract through different physical write paths. Closing a mapping should leave the logical byte length.",
+      "falsifier": "The opening bytes or post-close length differ between the two managers on landed.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "A\nB\n"
+        },
+        "fix": {
+          "return": "H\nA\nB\n"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A\nB\n"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4469-ca90e793/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "H\nA\nB\n"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4469-ca90e793/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-logging-log4j2-4469-ca90e793",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4469-ca90e793/change-plan/receipts/1b70717bd98558f1e5d59ceea9b397e1a8447eb7df247c27564b66923658f69d.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4469-ca90e793/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "apache/logging-log4j2#4469.5",
+      "role": "Remaining defect",
+      "domain": "Append to a previously created zero-length file with the same layout",
+      "statement": "Both are predicted to produce [A,B] with no header. The landed change still leaves an empty pre-created log without the header required for a self-contained layout.",
+      "basis": "The factory tests file existence, not whether any bytes have been written. The tests prepopulate their existing-file case with nonempty content.",
+      "falsifier": "Landed writes H before A on an existing empty path.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "A\nB\n"
+        },
+        "fix": {
+          "return": "A\nB\n"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A\nB\n"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4469-ca90e793/observations.json"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A\nB\n"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4469-ca90e793/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-logging-log4j2-4469-ca90e793",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4469-ca90e793/change-plan/receipts/4017fdaf9039b348049bfa03412123c5944ae9f35d0e6684066dd72109e8d7c7.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4469-ca90e793/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Persist the layout header before the first event",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR reports that three header-requiring matrix entries failed before the fix and the existing append case passed. Its tests independently read whole files. Merely observing a nonempty file misses both header position and truncation.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-logging-log4j2-4469-ca90e793",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "accba30d7cacfb6984e58bf4c00621ff2a0b94b8",
+      "finishedAt": "2026-12-01T14:53:15+00:00",
+      "receiptSha256": "fd8854a88d0d90724a275c3b4a27c545fa091cc40b1e76b49c3e7109d6de481a",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-logging-log4j2-4469-ca90e793.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4469-ca90e793/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4469-ca90e793/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/97fb3c702fec9ca55c650d720b307d9899d453336d5be9f91d565254a767e0f2.json",
+        "job": "20261201-100000-java-pr-project-dept-logging-log4j2-4469-7f1ef2dc",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 10,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2336.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "runtimeSetup": {
+    "key": "b79bcaeddc6a33571df7be7b08855925fc2f1878f4dfa1a6177db7c464b54113",
+    "record": "runtime-setup.json"
+  },
+  "originalDeployment": "original-deployment.json"
+}

@@ -1,0 +1,106 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "JPPD_VIEW"
+  },
+  "rounds": 12,
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "jackson-databind-6048 compile the exact changed Java sources on both locked revisions",
+  "consumer": "jackson-databind-6048",
+  "describes": {
+    "batch": "java-pr-project-depth-sources",
+    "case": "jackson-databind-6048",
+    "project": "https://github.com/FasterXML/jackson-databind.git",
+    "pullRequest": "https://github.com/FasterXML/jackson-databind/pull/6048",
+    "revisions": {
+      "fix": "f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625",
+      "parent": "93a315d523ce8e065595984bad86e9547658245a"
+    },
+    "task": "source-runtime",
+    "jdk": "jdk-21",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "recipeSha256": "a95d7747875a8ecc3332986cb965b2926dee6d778945472a74bd2fcb58e88c77",
+    "configuration": {
+      "sourceRoots": [
+        "src/main/java"
+      ],
+      "alsoCompile": [],
+      "sourceClosure": false,
+      "coordinates": {
+        "parent": [
+          "tools.jackson.core:jackson-databind:3.1.5"
+        ],
+        "fix": [
+          "tools.jackson.core:jackson-databind:3.1.5"
+        ]
+      },
+      "wholeModule": true
+    },
+    "use": "Every original non-modular Java compilation unit and resource; reproduce PackageVersion from the pinned template and POM. No subject release JAR may supply a class."
+  },
+  "level": "builds",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/jackson-databind.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/java-pr-project-depth-sources/input-lock.json",
+    "entries": [
+      "revision:jackson-databind@93a315d523ce8e065595984bad86e9547658245a",
+      "revision:jackson-databind@f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625",
+      "tool:jdk-21",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "parent",
+        "run": "python3 verification/experiments/java-pr-project-depth/source_runtime.py jackson-databind-6048 parent 93a315d523ce8e065595984bad86e9547658245a f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625"
+      },
+      {
+        "name": "fix",
+        "run": "python3 verification/experiments/java-pr-project-depth/source_runtime.py jackson-databind-6048 fix 93a315d523ce8e065595984bad86e9547658245a f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625"
+      }
+    ],
+    "timeout": 1500,
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "artifacts-parent.json"
+    },
+    {
+      "path": "artifacts-fix.json"
+    }
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "4m"
+  },
+  "requestedBy": {
+    "missing": "The complete Jackson Java source trees can be built without their expired build-only Maven parents; preserve the exact compiler, source, resources, version template and external inputs. Parquet retains its separately scoped recipe.",
+    "askedBy": "Project depth Proof Workflow"
+  }
+}

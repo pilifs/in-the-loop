@@ -1,0 +1,299 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/logging-log4j2/pull/4419",
+  "kind": "landed",
+  "summary": "Mutate the registered logger configuration and respect dotted name boundaries",
+  "revisions": {
+    "parent": "3b80d405578ac732cbc28aca3cc21491acc07fe7",
+    "fix": "37374d9facd9460a7c3eb0954fa9dbee3942572b"
+  },
+  "compare": "https://github.com/apache/logging-log4j2/compare/3b80d405578ac732cbc28aca3cc21491acc07fe7...37374d9facd9460a7c3eb0954fa9dbee3942572b",
+  "submittedHead": "3245e87948bd02b635d05a1e6a7f4a8ecbafa35f",
+  "targetTip": "fa95dbb53261dde1f1f13a5c56d6cde8b2f9596d",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/logging-log4j2#4419.1",
+      "role": "Intent",
+      "domain": "Set additivity false, then true through the mismatched registration key.",
+      "statement": "Parent keeps the registered object's state [true,true]. Merge gives [false,true]. Both retain the same mapped object and config count.",
+      "basis": "A successful change must reach the logger's registered configuration. The original code mutates a candidate which loses putIfAbsent.",
+      "falsifier": "Either state trace differs, or a replacement object hides the mutation.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[true, true]"
+        },
+        "fix": {
+          "return": "[false, true]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[true, true]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4419-0ba38f8f/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[false, true]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4419-0ba38f8f/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-logging-log4j2-4419-0ba38f8f",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4419-0ba38f8f/change-plan/receipts/3f8363c42607fbd298986d2b7c13dfaf007e5bd612e6b250e443e572139e1a08.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4419-0ba38f8f/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/logging-log4j2#4419.2",
+      "role": "Variation",
+      "domain": "Reverse only the setter order to true, then false.",
+      "statement": "Parent remains [true,true]. Merge yields [true,false] on the same registered object.",
+      "basis": "The last supplied setting determines the final flag, and the first read exposes each transition.",
+      "falsifier": "A stale final flag or a second config appears.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[true, true]"
+        },
+        "fix": {
+          "return": "[true, false]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[true, true]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4419-0ba38f8f/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[true, false]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4419-0ba38f8f/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-logging-log4j2-4419-0ba38f8f",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4419-0ba38f8f/change-plan/receipts/15e61c5506104e8160f15d4b884f439c241a26d318a1a8c8bdf4bc42ca968fa5.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4419-0ba38f8f/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/logging-log4j2#4419.3",
+      "role": "Control",
+      "domain": "Change the registered object's name to match its key, leaving the original false-then-true calls fixed.",
+      "statement": "Both give [false,true], unchanged identity and count.",
+      "basis": "Exact-name registration goes through the direct update on both pins.",
+      "falsifier": "The ordinary logger fails to track either setter.",
+      "control": "Independent expected readback: Exact-name registration goes through the direct update on both pins.",
+      "expected": {
+        "parent": {
+          "return": "[false, true]"
+        },
+        "fix": {
+          "return": "[false, true]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[false, true]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4419-0ba38f8f/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[false, true]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4419-0ba38f8f/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-logging-log4j2-4419-0ba38f8f",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4419-0ba38f8f/change-plan/receipts/51bd9a57db09de400422ad95f7e2d21779df430512fb1e93a46d545f0d83e9f3.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4419-0ba38f8f/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/logging-log4j2#4419.4",
+      "role": "Challenge",
+      "domain": "In the caller-classloader LoggerContext configure four exact names at INFO: com.foo, com.foo.child, com.foobar and com.foobar.child. Call Configurator.setAllLevels(\"com.foo\", TRACE), then read Logger.getLevel() in that stated order.",
+      "statement": "Parent returns four TRACE values. Merge returns [TRACE,TRACE,INFO,INFO].",
+      "basis": "Logger ancestry requires a dot boundary. The reported second bug and pinned LoggerTest distinguish a sibling whose characters share a prefix.",
+      "falsifier": "Either true descendant stays INFO, or a sibling changes on the merge.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[TRACE, TRACE, TRACE, TRACE]"
+        },
+        "fix": {
+          "return": "[TRACE, TRACE, INFO, INFO]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[TRACE, TRACE, TRACE, TRACE]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4419-0ba38f8f/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[TRACE, TRACE, INFO, INFO]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4419-0ba38f8f/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-logging-log4j2-4419-0ba38f8f",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4419-0ba38f8f/change-plan/receipts/ee5015e693ab0d5aa1dc84d750de9a6c3f9aa41d7b6fa217d92e9dd16dd02bdf.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4419-0ba38f8f/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Mutate the registered logger configuration and respect dotted name boundaries",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The new AbstractConfigurationTest exercises mismatched registration for addAppender, addFilter and setAdditive, null guards, and duplicate appender names. In the latter fixture the logger must receive the supplied appender even when its name is already registered to another object. The distinct LoggerTest exercises name boundaries, including root and a trailing dot. Looking only at map size or checking only the parent logger misses both failures.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-logging-log4j2-4419-0ba38f8f",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "accba30d7cacfb6984e58bf4c00621ff2a0b94b8",
+      "finishedAt": "2026-12-01T14:53:03+00:00",
+      "receiptSha256": "0b8965305d54579fe64fd799dd3b3af30925f7e156c6dce66f45aa462358e31a",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-logging-log4j2-4419-0ba38f8f.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4419-0ba38f8f/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4419-0ba38f8f/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/e7f455fe408166ab101865779bbb799689e0df990489032c3d111fff4e8ecd44.json",
+        "job": "20261201-100000-java-pr-project-dept-logging-log4j2-4419-b68eaf86",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2324.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "runtimeSetup": {
+    "key": "8a7e518019679bce9dacc2b430c731ada649a8b2ebc324813f1185bf10d8ce45",
+    "record": "runtime-setup.json"
+  },
+  "originalDeployment": "original-deployment.json"
+}

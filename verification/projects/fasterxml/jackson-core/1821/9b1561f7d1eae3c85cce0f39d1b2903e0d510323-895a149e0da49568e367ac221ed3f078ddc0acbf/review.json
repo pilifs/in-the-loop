@@ -1,0 +1,295 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1821",
+  "kind": "landed",
+  "summary": "Keep non-finite classification attached to its own numeric token",
+  "revisions": {
+    "parent": "9b1561f7d1eae3c85cce0f39d1b2903e0d510323",
+    "fix": "895a149e0da49568e367ac221ed3f078ddc0acbf"
+  },
+  "compare": "https://github.com/FasterXML/jackson-core/compare/9b1561f7d1eae3c85cce0f39d1b2903e0d510323...895a149e0da49568e367ac221ed3f078ddc0acbf",
+  "submittedHead": "6bc5b39a689c2447798e09b9f6b890b21a191bfa",
+  "targetTip": "9b1561f7d1eae3c85cce0f39d1b2903e0d510323",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "FasterXML/jackson-core#1821.1",
+      "role": "Intent",
+      "domain": "Feed [NaN,1.5,Infinity].",
+      "statement": "Both emit three VALUE_NUMBER_FLOAT tokens with doubles [NaN,1.5,+∞]. Parent flags [false,false,false] → landed [true,false,true].",
+      "basis": "Jackson’s classification includes advertised non-standard infinities as well as NaN. Ordinary decimal values must start clean.",
+      "falsifier": "A correct double coupled with the wrong flag, or any dropped/reordered token.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[VALUE_NUMBER_FLOAT:false:NaN, VALUE_NUMBER_FLOAT:false:1.5, VALUE_NUMBER_FLOAT:false:Infinity]"
+        },
+        "fix": {
+          "return": "[VALUE_NUMBER_FLOAT:true:NaN, VALUE_NUMBER_FLOAT:false:1.5, VALUE_NUMBER_FLOAT:true:Infinity]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[VALUE_NUMBER_FLOAT:false:NaN, VALUE_NUMBER_FLOAT:false:1.5, VALUE_NUMBER_FLOAT:false:Infinity]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1821-c101581f/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[VALUE_NUMBER_FLOAT:true:NaN, VALUE_NUMBER_FLOAT:false:1.5, VALUE_NUMBER_FLOAT:true:Infinity]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1821-c101581f/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-core-1821-c101581f",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1821-c101581f/change-plan/receipts/94e6546ac5c58dd70792de88837a2520ceb2a5e72efb28cc08199fefed1bba3c.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-core-1821-c101581f/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "FasterXML/jackson-core#1821.2",
+      "role": "Variation",
+      "domain": "Reverse only the numeric token sequence to [Infinity,1.5,NaN].",
+      "statement": "Both return [+∞,1.5,NaN] in that order. Parent flags [false,false,false] → landed [true,false,true].",
+      "basis": "Value reads distinguish endpoint identities even though the endpoints share the same non-finite classification.",
+      "falsifier": "A stale double, wrong flags or inherited text after the decimal.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[VALUE_NUMBER_FLOAT:false:Infinity, VALUE_NUMBER_FLOAT:false:1.5, VALUE_NUMBER_FLOAT:false:NaN]"
+        },
+        "fix": {
+          "return": "[VALUE_NUMBER_FLOAT:true:Infinity, VALUE_NUMBER_FLOAT:false:1.5, VALUE_NUMBER_FLOAT:true:NaN]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[VALUE_NUMBER_FLOAT:false:Infinity, VALUE_NUMBER_FLOAT:false:1.5, VALUE_NUMBER_FLOAT:false:NaN]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1821-c101581f/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[VALUE_NUMBER_FLOAT:true:Infinity, VALUE_NUMBER_FLOAT:false:1.5, VALUE_NUMBER_FLOAT:true:NaN]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1821-c101581f/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-core-1821-c101581f",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1821-c101581f/change-plan/receipts/3a1745d1a5881830293ab5a0576ef4dac10f53dbf57783b4b2c0c99a209813bf.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-core-1821-c101581f/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "FasterXML/jackson-core#1821.3",
+      "role": "Control",
+      "domain": "With the original parser, feed [0,1.5].",
+      "statement": "Both emit VALUE_NUMBER_INT followed by VALUE_NUMBER_FLOAT, with flags [false,false] and numeric values [0,1.5].",
+      "basis": "Neither number uses the non-standard conversion path.",
+      "falsifier": "A spurious flag or wrong token kind.",
+      "control": "Independent expected readback: Neither number uses the non-standard conversion path.",
+      "expected": {
+        "parent": {
+          "return": "[VALUE_NUMBER_INT:false:0.0, VALUE_NUMBER_FLOAT:false:1.5]"
+        },
+        "fix": {
+          "return": "[VALUE_NUMBER_INT:false:0.0, VALUE_NUMBER_FLOAT:false:1.5]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[VALUE_NUMBER_INT:false:0.0, VALUE_NUMBER_FLOAT:false:1.5]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1821-c101581f/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[VALUE_NUMBER_INT:false:0.0, VALUE_NUMBER_FLOAT:false:1.5]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1821-c101581f/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-core-1821-c101581f",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1821-c101581f/change-plan/receipts/2c6d101053fca12592bf757ee546d9edb3d1747b687ce4b5bc1ed462e4b8e7e1.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-core-1821-c101581f/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "FasterXML/jackson-core#1821.4",
+      "role": "Challenge",
+      "domain": "Repeat the intent via the nonblocking ByteBuffer parser, supplying one byte when more input is requested, then compare with a blocking byte-array parser on the same document.",
+      "statement": "Parent byte-buffer flags [false,false,false] while blocking gives [true,false,true]. Landed agrees on [true,false,true], token kinds and ordered doubles for both.",
+      "basis": "Chunk boundaries and feeder types change delivery without changing the JSON values.",
+      "falsifier": "Correct full-feed results but stale flags across a one-byte boundary, or parity only when getDoubleValue runs first.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[VALUE_NUMBER_FLOAT:false:NaN, VALUE_NUMBER_FLOAT:false:1.5, VALUE_NUMBER_FLOAT:false:Infinity]|[VALUE_NUMBER_FLOAT:true:NaN, VALUE_NUMBER_FLOAT:false:1.5, VALUE_NUMBER_FLOAT:true:Infinity]"
+        },
+        "fix": {
+          "return": "[VALUE_NUMBER_FLOAT:true:NaN, VALUE_NUMBER_FLOAT:false:1.5, VALUE_NUMBER_FLOAT:true:Infinity]|[VALUE_NUMBER_FLOAT:true:NaN, VALUE_NUMBER_FLOAT:false:1.5, VALUE_NUMBER_FLOAT:true:Infinity]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[VALUE_NUMBER_FLOAT:false:NaN, VALUE_NUMBER_FLOAT:false:1.5, VALUE_NUMBER_FLOAT:false:Infinity]|[VALUE_NUMBER_FLOAT:true:NaN, VALUE_NUMBER_FLOAT:false:1.5, VALUE_NUMBER_FLOAT:true:Infinity]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1821-c101581f/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[VALUE_NUMBER_FLOAT:true:NaN, VALUE_NUMBER_FLOAT:false:1.5, VALUE_NUMBER_FLOAT:true:Infinity]|[VALUE_NUMBER_FLOAT:true:NaN, VALUE_NUMBER_FLOAT:false:1.5, VALUE_NUMBER_FLOAT:true:Infinity]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1821-c101581f/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-core-1821-c101581f",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1821-c101581f/change-plan/receipts/3ccd1e0b1fa93ba074e118ce4660353229c05d718b05c3ea1ab3b5cada32a563.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-core-1821-c101581f/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Keep non-finite classification attached to its own numeric token",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "Issue #1817 reports false for async NaN while the blocking reader returns true. AsyncNaNHandlingTest and NumberStateReset1817Test cover both feeder types and mixed number histories. Intentionally distinguish Double.isNaN(NaN) from Jackson’s broader token flag.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-jackson-core-1821-c101581f",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "accba30d7cacfb6984e58bf4c00621ff2a0b94b8",
+      "finishedAt": "2026-12-01T14:52:53+00:00",
+      "receiptSha256": "3b34ecf2c9f8e03dae3f6cc10760c985145ea83e0ca01aaf250571227bbd8103",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-jackson-core-1821-c101581f.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-core-1821-c101581f/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-jackson-core-1821-c101581f/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/c75dbdb967d1273ff21183a10a58e53d77ef1bccedd085e92e3fdbddd4d9c3e9.json",
+        "job": "20261201-100000-java-pr-project-dept-jackson-core-1821-la-fd241a17",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2314.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

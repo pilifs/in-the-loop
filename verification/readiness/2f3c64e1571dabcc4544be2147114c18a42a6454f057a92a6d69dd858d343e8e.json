@@ -1,0 +1,107 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "JPPD_VIEW"
+  },
+  "rounds": 12,
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "parquet-java-3867 compile the exact changed Java sources on both locked revisions",
+  "consumer": "parquet-java-3867",
+  "describes": {
+    "batch": "java-pr-project-depth-sources",
+    "case": "parquet-java-3867",
+    "project": "https://github.com/apache/parquet-java.git",
+    "pullRequest": "https://github.com/apache/parquet-java/pull/3867",
+    "revisions": {
+      "fix": "1193f42ac4391705f142e4879f80c04c08f786c8",
+      "parent": "a415da956ff6c2ff072338dd1c683c95dc20d040"
+    },
+    "task": "source-runtime",
+    "jdk": "jdk-21",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "recipeSha256": "9d754a14fa00c121f3693e0c859926c12c96a1d968e8f6e84c8900141945bc27",
+    "configuration": {
+      "sourceRoots": [
+        "parquet-column/src/main/java"
+      ],
+      "alsoCompile": [
+        "parquet-column/src/main/java/org/apache/parquet/column/impl/ColumnReaderImpl.java"
+      ],
+      "sourceClosure": false,
+      "coordinates": {
+        "parent": [
+          "org.apache.parquet:parquet-column:1.18.2"
+        ],
+        "fix": [
+          "org.apache.parquet:parquet-column:1.18.2"
+        ]
+      }
+    },
+    "use": "Narrow exact changed classes on the separately identified released support dependencies. The upstream build stays open."
+  },
+  "level": "builds",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/parquet-java.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/java-pr-project-depth-sources/input-lock.json",
+    "entries": [
+      "revision:parquet-java@1193f42ac4391705f142e4879f80c04c08f786c8",
+      "revision:parquet-java@a415da956ff6c2ff072338dd1c683c95dc20d040",
+      "tool:jdk-21",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "parent",
+        "run": "python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3867 parent a415da956ff6c2ff072338dd1c683c95dc20d040 1193f42ac4391705f142e4879f80c04c08f786c8"
+      },
+      {
+        "name": "fix",
+        "run": "python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3867 fix a415da956ff6c2ff072338dd1c683c95dc20d040 1193f42ac4391705f142e4879f80c04c08f786c8"
+      }
+    ],
+    "timeout": 1500,
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "artifacts-parent.json"
+    },
+    {
+      "path": "artifacts-fix.json"
+    }
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "4m"
+  },
+  "requestedBy": {
+    "missing": "Bind the exact source recipe, including a separate inventory of changed classes and all JAR members.",
+    "askedBy": "Project depth Proof Workflow"
+  }
+}

@@ -1,0 +1,295 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/commons-io/pull/875",
+  "kind": "landed",
+  "summary": "Return each mapped byte as an unsigned int distinct from EOF",
+  "revisions": {
+    "parent": "f9d4c7567f91ac43d50b86116f74ded39efe1165",
+    "fix": "b86c46b9df7f86032f8e01344e4a4e4038c2f366"
+  },
+  "compare": "https://github.com/apache/commons-io/compare/f9d4c7567f91ac43d50b86116f74ded39efe1165...b86c46b9df7f86032f8e01344e4a4e4038c2f366",
+  "submittedHead": "369426d18a95b7aeae27da5a32471acd2c6a035c",
+  "targetTip": "f720b24227eb6972d4281d330ddb64c1416f81a4",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/commons-io#875.1",
+      "role": "Intent",
+      "domain": "File bytes [0x00,0x7F,0x80,0xFF].",
+      "statement": "Parent [0,127,65408,65535,−1] → landed [0,127,128,255,−1].",
+      "basis": "InputStream.read reserves −1 for EOF and returns 0…255 for data. Sign-extending −128 and −1 to short explains the parent values.",
+      "falsifier": "An oversized int, premature EOF, or wrong order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[0, 127, 65408, 65535, -1]"
+        },
+        "fix": {
+          "return": "[0, 127, 128, 255, -1]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0, 127, 65408, 65535, -1]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-875-87cc7a83/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0, 127, 128, 255, -1]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-875-87cc7a83/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-commons-io-875-87cc7a83",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-875-87cc7a83/change-plan/receipts/8f5ab415a163adbba2b1a31d9fa5b25eaf549c13936ca9ebdb0ec1a2e0348e9d.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-commons-io-875-87cc7a83/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/commons-io#875.2",
+      "role": "Variation",
+      "domain": "Reverse only the bytes to [0xFF,0x80,0x7F,0x00].",
+      "statement": "Parent [65535,65408,127,0,−1] → landed [255,128,127,0,−1].",
+      "basis": "The first window now contains the high-bit bytes. The public result still follows file order.",
+      "falsifier": "The old order or a sign error tied to the mapped-window boundary.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[65535, 65408, 127, 0, -1]"
+        },
+        "fix": {
+          "return": "[255, 128, 127, 0, -1]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[65535, 65408, 127, 0, -1]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-875-87cc7a83/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[255, 128, 127, 0, -1]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-875-87cc7a83/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-commons-io-875-87cc7a83",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-875-87cc7a83/change-plan/receipts/8db0191b89f483a6eba3b20b90891ab5b677279c9f0b816bf68e68ef2de8fe2e.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-commons-io-875-87cc7a83/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/commons-io#875.3",
+      "role": "Control",
+      "domain": "Use just [0x00,0x7F].",
+      "statement": "Both return [0,127,−1].",
+      "basis": "These nonnegative byte values are unchanged by widening.",
+      "falsifier": "Either pin changes an ASCII-range value or the final EOF.",
+      "control": "Independent expected readback: These nonnegative byte values are unchanged by widening.",
+      "expected": {
+        "parent": {
+          "return": "[0, 127, -1]"
+        },
+        "fix": {
+          "return": "[0, 127, -1]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0, 127, -1]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-875-87cc7a83/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0, 127, -1]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-875-87cc7a83/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-commons-io-875-87cc7a83",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-875-87cc7a83/change-plan/receipts/fbb11eb578173c62f9b6140941ee56d84c67412465335c1d87609bff203b0287.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-commons-io-875-87cc7a83/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/commons-io#875.4",
+      "role": "Challenge",
+      "domain": "Read the original file through fresh streams with readAllBytes() and with individual read() calls. Compare unsigned bulk bytes against the full ints.",
+      "statement": "Both bulk outputs are [0,127,128,255]. Parent singles disagree at positions 2 and 3; landed singles agree everywhere.",
+      "basis": "Bulk byte transfer and the known on-disk fixture are independent of widening in the single-byte method.",
+      "falsifier": "A landed disagreement or corruption in the bulk path.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[0, 127, 128, 255]|[0, 127, 65408, 65535, -1]"
+        },
+        "fix": {
+          "return": "[0, 127, 128, 255]|[0, 127, 128, 255, -1]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0, 127, 128, 255]|[0, 127, 65408, 65535, -1]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-875-87cc7a83/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0, 127, 128, 255]|[0, 127, 128, 255, -1]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-875-87cc7a83/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-commons-io-875-87cc7a83",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-875-87cc7a83/change-plan/receipts/55f90c28a66ca8cb636e8e7ce12e22b9cea2a396a6a86049ebcd5f0596f17e01.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-commons-io-875-87cc7a83/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Return each mapped byte as an unsigned int distinct from EOF",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The seven-byte upstream regression observes high-bit bytes on both sides of a mapping boundary. Converting the single-byte result back to a Java byte before comparison discards exactly the offending high bits.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-commons-io-875-87cc7a83",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "7fd725e744471ca9fd3829fdab3f688e34c89f99",
+      "finishedAt": "2026-12-01T14:46:59+00:00",
+      "receiptSha256": "6d73a9824b7e18a7258320322c1d51d62fecf530b6acd19c379b72290237ac14",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-commons-io-875-87cc7a83.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-commons-io-875-87cc7a83/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-commons-io-875-87cc7a83/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/2421dd0e18b88d4b638f5fbbae2b4e64fb6a5a02b8dd78411c909b1ca389da61.json",
+        "job": "20261201-100000-java-pr-project-dept-commons-io-875-lande-ecfa8fcd",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 1960.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

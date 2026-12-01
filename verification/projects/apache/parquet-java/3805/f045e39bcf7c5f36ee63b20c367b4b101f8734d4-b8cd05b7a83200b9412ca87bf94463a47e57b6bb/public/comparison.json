@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/parquet-java/pull/3805",
+  "revisions": {
+    "parent": "f045e39bcf7c5f36ee63b20c367b4b101f8734d4",
+    "fix": "b8cd05b7a83200b9412ca87bf94463a47e57b6bb"
+  },
+  "entry": "org.apache.parquet.hadoop.ParquetWriter",
+  "questions": [
+    {
+      "id": "q101",
+      "role": "Narrower obligation",
+      "args": [
+        "1"
+      ],
+      "history": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. After a successful close, call getDataSize()",
+      "prediction": "Parent is predicted to throw NullPointerException on the released column store. Landed returns N exactly, including the footer. Both snapshots yield [3,8].",
+      "basis": "The completed output's byte length is an independent size oracle. Parquet preserves row order within the file. The linked issue reports the parent symptom.",
+      "refutation": "Landed consults the closed stream, omits the footer or returns a different count.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException|[3, 8]"
+        },
+        "fix": {
+          "return": "exact|[3, 8]"
+        }
+      }
+    },
+    {
+      "id": "q102",
+      "role": "Narrower obligation",
+      "args": [
+        "2"
+      ],
+      "history": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Reverse only the two input rows to 8 then 3",
+      "prediction": "Parent throws again. Landed equals the independently measured byte length for this reversed file. Both snapshots yield [8,3].",
+      "basis": "Metadata and encodings can affect the file length. Each writer must account for its own physical output.",
+      "refutation": "The returned length describes the other file or only its pages, or the readback retains the original order.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException|[8, 3]"
+        },
+        "fix": {
+          "return": "exact|[8, 3]"
+        }
+      }
+    },
+    {
+      "id": "q103",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Inspect getDataSize immediately after constructing an otherwise identical writer, before writing any row",
+      "prediction": "Both return 0.",
+      "basis": "The open writer's buffered-data estimate is initially zero, even though the container may already have a header.",
+      "refutation": "A positive initial estimate or an exception.",
+      "control": "Independent expected readback: The open writer's buffered-data estimate is initially zero, even though the container may already have a header.",
+      "expected": {
+        "parent": {
+          "return": "0"
+        },
+        "fix": {
+          "return": "0"
+        }
+      }
+    },
+    {
+      "id": "q104",
+      "role": "Narrower obligation",
+      "args": [
+        "4"
+      ],
+      "history": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Close the original writer a second time and repeat getDataSize; expose the frozen bytes through a seekable in-memory InputFile to ParquetFileReader.open, and read its public getRecordCount()",
+      "prediction": "Second close succeeds on both. Parent size remains unavailable, landed size stays N. Both footers account for exactly two rows, and the frozen bytes are unchanged.",
+      "basis": "The reader independently interprets the footer while the stream can no longer report a position.",
+      "refutation": "A different size after second close, a changed snapshot or an unreadable/inconsistent footer.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException|[3, 8]|NullPointerException|2|true"
+        },
+        "fix": {
+          "return": "exact|[3, 8]|exact|2|true"
+        }
+      }
+    }
+  ]
+}

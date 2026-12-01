@@ -1,0 +1,295 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/fasterxml/jackson-databind/pull/6241",
+  "kind": "landed",
+  "summary": "Use a getter annotated for both map keys and scalar values in either context",
+  "revisions": {
+    "parent": "b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44",
+    "fix": "a95ad4fc2e30708bfae411e4b313129852d47c51"
+  },
+  "compare": "https://github.com/FasterXML/jackson-databind/compare/b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44...a95ad4fc2e30708bfae411e4b313129852d47c51",
+  "submittedHead": "356c120bf54e2206a5ea7b311987ffef41d9c15a",
+  "targetTip": "b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "FasterXML/jackson-databind#6241.1",
+      "role": "Intent",
+      "domain": "List [A,B] as ordinary values",
+      "statement": "Parent fails with InvalidDefinitionException on the first outer value. Landed emits the JSON array of strings [\"va\",\"vb\"] in order.",
+      "basis": "@JsonValue selects the nested value accessor and List order is contractual. The PR identifies the getter being registered only for keys.",
+      "falsifier": "Empty objects, key strings, a reversed list or rejection on landed.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "InvalidDefinitionException|0"
+        },
+        "fix": {
+          "return": "[\"va\",\"vb\"]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "InvalidDefinitionException|0"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-624-c1bb6a4e/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[\"va\",\"vb\"]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-624-c1bb6a4e/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-databind-624-c1bb6a4e",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-624-c1bb6a4e/change-plan/receipts/b089d5613aff0a7829731a3a914184e808cc7cb92d39cfd0d419ca2226550c11.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-databind-624-c1bb6a4e/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "FasterXML/jackson-databind#6241.2",
+      "role": "Variation",
+      "domain": "Reverse only the list order to [B,A]",
+      "statement": "Parent fails on B. Landed yields [\"vb\",\"va\"].",
+      "basis": "The selected scalar belongs to the current instance, including after a serializer has been cached.",
+      "falsifier": "Landed repeats the first scalar or retains the original order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "InvalidDefinitionException|0"
+        },
+        "fix": {
+          "return": "[\"vb\",\"va\"]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "InvalidDefinitionException|0"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-624-c1bb6a4e/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[\"vb\",\"va\"]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-624-c1bb6a4e/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-databind-624-c1bb6a4e",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-624-c1bb6a4e/change-plan/receipts/60041149d78056ed03c48fea9027b666876ed6f530e5b3eb0ef4cbd48d78b22d.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-databind-624-c1bb6a4e/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "FasterXML/jackson-databind#6241.3",
+      "role": "Control",
+      "domain": "Serialize a singleton map mapping A to the literal string ok",
+      "statement": "Both yield the one property ka with string value ok.",
+      "basis": "@JsonKey already governed the key path before the change.",
+      "falsifier": "A field called va or an empty key.",
+      "control": "Independent expected readback: @JsonKey already governed the key path before the change.",
+      "expected": {
+        "parent": {
+          "return": "{\"ka\":\"ok\"}"
+        },
+        "fix": {
+          "return": "{\"ka\":\"ok\"}"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "{\"ka\":\"ok\"}"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-624-c1bb6a4e/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "{\"ka\":\"ok\"}"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-624-c1bb6a4e/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-databind-624-c1bb6a4e",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-624-c1bb6a4e/change-plan/receipts/537e7cea12c033db339996573ad60c8593f36d8165a89e695f7b0a1471d20d04.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-databind-624-c1bb6a4e/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "FasterXML/jackson-databind#6241.4",
+      "role": "Challenge",
+      "domain": "Serialize a LinkedHashMap mapping A→B then B→A. Read its output with an independent streaming parser and record field names and text values in sequence",
+      "statement": "Parent fails on the first map value. Landed gives (ka,vb) then (kb,va) and the object ends.",
+      "basis": "One graph uses both key and value accessors on both objects. Field order follows LinkedHashMap with key sorting disabled by default.",
+      "falsifier": "Correct root-list result but wrong field/value pairing or an extra property.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "InvalidDefinitionException|-1"
+        },
+        "fix": {
+          "return": "[START_OBJECT, FIELD_NAME=ka, VALUE_STRING=vb, FIELD_NAME=kb, VALUE_STRING=va, END_OBJECT]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "InvalidDefinitionException|-1"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-624-c1bb6a4e/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[START_OBJECT, FIELD_NAME=ka, VALUE_STRING=vb, FIELD_NAME=kb, VALUE_STRING=va, END_OBJECT]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-624-c1bb6a4e/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-databind-624-c1bb6a4e",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-624-c1bb6a4e/change-plan/receipts/23b7dd8d2c0f6c3ba6a0da5defc29b484e0a75cb4309cf563563223985996013.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-databind-624-c1bb6a4e/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Use a getter annotated for both map keys and scalar values in either context",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR reports an empty-bean InvalidDefinitionException and gives results for its Java 21 verification. The regression distinguishes root, key, map-value and disabled-annotation cases. Key-only serialization by itself cannot expose the defect.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-jackson-databind-624-c1bb6a4e",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "7fd725e744471ca9fd3829fdab3f688e34c89f99",
+      "finishedAt": "2026-12-01T14:48:47+00:00",
+      "receiptSha256": "3d9f9551f427d955b8bf4ca29a8cb553b788825752e7368e44987f5c5a655348",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-jackson-databind-624-c1bb6a4e.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-databind-624-c1bb6a4e/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-jackson-databind-624-c1bb6a4e/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/b6b1bc90ede46caaa44b501b61188d16786974183af4e231a2559e1158d0c318.json",
+        "job": "20261201-100000-java-pr-project-dept-jackson-databind-624-f53addf5",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2068.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

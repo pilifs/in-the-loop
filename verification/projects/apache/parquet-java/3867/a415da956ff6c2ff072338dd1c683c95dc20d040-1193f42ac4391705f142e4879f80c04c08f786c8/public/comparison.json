@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/parquet-java/pull/3867",
+  "revisions": {
+    "parent": "a415da956ff6c2ff072338dd1c683c95dc20d040",
+    "fix": "1193f42ac4391705f142e4879f80c04c08f786c8"
+  },
+  "entry": "org.apache.parquet.column.impl.ColumnReaderImpl",
+  "questions": [
+    {
+      "id": "q101",
+      "role": "Narrower obligation",
+      "args": [
+        "1"
+      ],
+      "history": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Read the two pages in the given order.",
+      "prediction": "The parent is predicted to fail reading the absent level before producing the first value. The merge yields (0,0,12.5), (0,0,13.5), (0,0,14.5), (0,0,15.5) in order.",
+      "basis": "The two reader levels are identically zero. At eight bytes per double all 16 bytes on each page belong to values. The original report identifies an unsupported level read.",
+      "refutation": "Either pin disagrees, including a merge that reads four values with any wrong level or switched byte boundary.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "level-read|[]"
+        },
+        "fix": {
+          "return": "[0,0,12.5, 0,0,13.5, 0,0,14.5, 0,0,15.5]"
+        }
+      }
+    },
+    {
+      "id": "q102",
+      "role": "Narrower obligation",
+      "args": [
+        "2"
+      ],
+      "history": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Reverse only the order of the two complete pages.",
+      "prediction": "The parent still fails at its first omitted level. Merge returns (0,0) with each value 14.5, 15.5, 12.5, 13.5 in that order.",
+      "basis": "Reordering whole pages preserves internal order and their metadata but changes which two doubles lead the column.",
+      "refutation": "A page is skipped, read twice, or retains its original position.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "level-read|[]"
+        },
+        "fix": {
+          "return": "[0,0,14.5, 0,0,15.5, 0,0,12.5, 0,0,13.5]"
+        }
+      }
+    },
+    {
+      "id": "q103",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Change only the original pages’ unused repetition-level header from PLAIN to RLE.",
+      "prediction": "Both return the original four triples exactly.",
+      "basis": "The pinned regression uses the conventional RLE/RLE header as the required-column control.",
+      "refutation": "Either reader consumes a byte from a value to find a zero level.",
+      "control": "Independent expected readback: The pinned regression uses the conventional RLE/RLE header as the required-column control.",
+      "expected": {
+        "parent": {
+          "return": "[0,0,12.5, 0,0,13.5, 0,0,14.5, 0,0,15.5]"
+        },
+        "fix": {
+          "return": "[0,0,12.5, 0,0,13.5, 0,0,14.5, 0,0,15.5]"
+        }
+      }
+    },
+    {
+      "id": "q104",
+      "role": "Narrower obligation",
+      "args": [
+        "4"
+      ],
+      "history": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Use a repeated double column and two V1 pages written in memory with RLE repetition and definition levels. Store the original four doubles with repetition levels 0,1,0,1 and definition level 1 throughout.",
+      "prediction": "Both must return [(0,1,12.5),(1,1,13.5),(0,1,14.5),(1,1,15.5)] in page order.",
+      "basis": "Both maxima are now positive, so the encoded level streams carry real structure that the reader must honor.",
+      "refutation": "A value is recovered but its row/definition level is zeroed or the second page is misaligned.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "[0,1,12.5, 1,1,13.5, 0,1,14.5, 1,1,15.5]"
+        },
+        "fix": {
+          "return": "[0,1,12.5, 1,1,13.5, 0,1,14.5, 1,1,15.5]"
+        }
+      }
+    }
+  ]
+}

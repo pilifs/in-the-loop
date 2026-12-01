@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/parquet-java/pull/3870",
+  "revisions": {
+    "parent": "567c0ec92533ef34f87b8bd9005f10e3c9fdc83d",
+    "fix": "eb6bfcfe314b7ca786b04cebbd2ed3b0eb48082e"
+  },
+  "entry": "org.apache.parquet.bytes.ByteBufferInputStream",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "One source [1,2] at destination position 1",
+      "prediction": "Both return 2 and consume 2. Parent leaves (position,limit)=(0,3), landed (3,8). Absolute bytes 0..2 are [9,1,2] on both.",
+      "basis": "Two bytes of input extend a one-byte prefix. The issue supplies this exact cursor discrepancy.",
+      "refutation": "The count or bytes differ, or the landed limit shrinks.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "2|2|0,3|[9, 1, 2]"
+        },
+        "fix": {
+          "return": "2|2|3,8|[9, 1, 2]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the source bytes to [2,1]",
+      "prediction": "Same counts and cursors on each respective revision. Absolute bytes become [9,2,1].",
+      "basis": "The stream copies bytes in encounter order independently of cursor bookkeeping.",
+      "refutation": "Data are reordered or reversing them changes the cursor.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "2|2|0,3|[9, 2, 1]"
+        },
+        "fix": {
+          "return": "2|2|3,8|[9, 2, 1]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Keep the payload [1,2], split into two one-byte sources",
+      "prediction": "Both return 2 and leave (3,8) with [9,1,2].",
+      "basis": "The public multi-buffer path already appends. The contract does not vary with physical segmentation.",
+      "refutation": "Either path returns a different count, cursor or prefix.",
+      "control": "Independent expected readback: The public multi-buffer path already appends. The contract does not vary with physical segmentation.",
+      "expected": {
+        "parent": {
+          "return": "2|2|3,8|[9, 1, 2]"
+        },
+        "fix": {
+          "return": "2|2|3,8|[9, 1, 2]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Following the intent read, put byte 7 then flip once and drain via ByteBuffer.get()",
+      "prediction": "Parent yields [7], landed [9,1,2,7].",
+      "basis": "Relative put uses the returned cursor and flip bounds the readable interval. A count-only check cannot observe the lost prefix.",
+      "refutation": "The independent consumer sees extra, lost or overwritten bytes on landed.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[7]"
+        },
+        "fix": {
+          "return": "[9, 1, 2, 7]"
+        }
+      }
+    }
+  ]
+}

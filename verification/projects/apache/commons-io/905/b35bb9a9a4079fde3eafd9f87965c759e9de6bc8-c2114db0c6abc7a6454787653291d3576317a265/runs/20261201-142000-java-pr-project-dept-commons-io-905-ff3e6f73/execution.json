@@ -1,0 +1,94 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/apache/commons-io/pull/905",
+  "revisions": {
+    "parent": "b35bb9a9a4079fde3eafd9f87965c759e9de6bc8",
+    "fix": "c2114db0c6abc7a6454787653291d3576317a265"
+  },
+  "job": "20261201-142000-java-pr-project-dept-commons-io-905-ff3e6f73",
+  "planSha256": "97d6e44dc9eed3d759106e33a1519e5617c0747e15c939dc0702e32f0e8be4d3",
+  "handoffSha256": "1ef901e646ac70de7dd0c2cf62039bb53f5fd6dd0f4f45887f24eeb0fa9f78a2",
+  "rows": [
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[65, 66, 67]|[65, 66, 67, 68, -1]|[65, 66, 67]"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[68, 67, 66]|[68, 67, 66, 65, -1]|[68, 67, 66]"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "0|[]|65"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[65, 66, 67]|4|[65, 66, 67, 68]|-1|[65, 66, 67, 1, -1]"
+      }
+    },
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[1, 1, 1]|[65, 66, 67, 68, -1]|[1, 1, 1, 1, -1]"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[1, 1, 1]|[68, 67, 66, 65, -1]|[1, 1, 1, 1, -1]"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "0|[]|65"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[1, 1, 1]|4|[65, 66, 67, 68]|-1|[1, 1, 1, 1, -1]"
+      }
+    }
+  ],
+  "classpath": {
+    "pins": {
+      "parent": [
+        {
+          "file": "parent/commons-io-2.23.0-SNAPSHOT.jar",
+          "sha256": "aa994b17ba32d346a81336a3d72fcaa70c380549f984282cfd402d5a92212707"
+        }
+      ],
+      "fix": [
+        {
+          "file": "fix/commons-io-2.23.0-SNAPSHOT.jar",
+          "sha256": "14eea4dc0e4a6b7bbd5e9adc877bbbaeee5d1d2077d0c1a8218eb57f081cfc79"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json"
+}

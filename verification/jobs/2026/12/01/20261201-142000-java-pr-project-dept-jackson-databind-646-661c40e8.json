@@ -1,0 +1,55 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-142000-java-pr-project-dept-jackson-databind-646-661c40e8",
+  "title": "Review https://github.com/fasterxml/jackson-databind/pull/6462 on the pinned landed change",
+  "description": "Update an AtomicReference when the value deserializer has no update opinion",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-jackson-databin-6462-efd23c07ea7e",
+  "batch": {
+    "id": "java-pr-project-depth-proofs",
+    "row": "jackson-databind-6462",
+    "work": "661c40e856a0df50cddf068ced0a150bd96fbd6647b0458fc3d76a05f8f5cb56"
+  },
+  "submitted": {
+    "at": "2026-12-01T14:20:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-100000-java-pr-project-dept-jackson-databind-646-d99f7473"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/fasterxml/jackson-databind/6462/03bfcb7481207dc53e6d09be6389bad77576f0e4-1019408ac599fe3a283791a64fad6f2f5cb58b3c be0acb0e3a1f1498b916b9ed7101a1e24f1e04a9886df7f79390e3a5a13a18da"
+    }
+  ],
+  "outputs": [
+    "verification/projects/fasterxml/jackson-databind/6462/03bfcb7481207dc53e6d09be6389bad77576f0e4-1019408ac599fe3a283791a64fad6f2f5cb58b3c/runs"
+  ],
+  "supersedes": "20261201-142000-java-pr-project-dept-jackson-databind-646-70488189"
+}

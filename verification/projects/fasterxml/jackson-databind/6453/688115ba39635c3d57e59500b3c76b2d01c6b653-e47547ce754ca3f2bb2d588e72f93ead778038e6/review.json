@@ -1,0 +1,341 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/fasterxml/jackson-databind/pull/6453",
+  "kind": "landed",
+  "summary": "Reuse a converted value’s delegate once per type and property",
+  "revisions": {
+    "parent": "688115ba39635c3d57e59500b3c76b2d01c6b653",
+    "fix": "e47547ce754ca3f2bb2d588e72f93ead778038e6"
+  },
+  "compare": "https://github.com/FasterXML/jackson-databind/compare/688115ba39635c3d57e59500b3c76b2d01c6b653...e47547ce754ca3f2bb2d588e72f93ead778038e6",
+  "submittedHead": "dd3aaaeec22a2b06209a5501a3d05411c43eaaab",
+  "targetTip": "688115ba39635c3d57e59500b3c76b2d01c6b653",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "FasterXML/jackson-databind#6453.1",
+      "role": "Intent",
+      "domain": "Serialize a list wrapping [A,A,B] with writeValueAsString.",
+      "statement": "Both emit [\"A\",\"A\",\"B\"]. Parent contextualization callbacks [A,A,B] → landed [A,B].",
+      "basis": "The two As share an output class and property context. A B needs a separate delegate.",
+      "falsifier": "A wrong JSON sequence, a redundant landed A callback or reuse of A for B.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[\"A\",\"A\",\"B\"]|[A, A, B]"
+        },
+        "fix": {
+          "return": "[\"A\",\"A\",\"B\"]|[A, B]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[\"A\",\"A\",\"B\"]|[A, A, B]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-645-ee27f6bb/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[\"A\",\"A\",\"B\"]|[A, B]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-645-ee27f6bb/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-databind-645-ee27f6bb",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-645-ee27f6bb/change-plan/receipts/d21a351507f64d34d5059f5c4821a20ce82c5dbf3f7963298d660c7cb5b69cfb.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-databind-645-ee27f6bb/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "FasterXML/jackson-databind#6453.2",
+      "role": "Variation",
+      "domain": "Reverse only the list to [B,A,A].",
+      "statement": "Both emit [\"B\",\"A\",\"A\"]. Parent callbacks [B,A,A] → landed [B,A].",
+      "basis": "First encounter determines contextualization order, repeated output types can reuse the result.",
+      "falsifier": "JSON or callbacks preserve the forward order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[\"B\",\"A\",\"A\"]|[B, A, A]"
+        },
+        "fix": {
+          "return": "[\"B\",\"A\",\"A\"]|[B, A]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[\"B\",\"A\",\"A\"]|[B, A, A]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-645-ee27f6bb/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[\"B\",\"A\",\"A\"]|[B, A]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-645-ee27f6bb/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-databind-645-ee27f6bb",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-645-ee27f6bb/change-plan/receipts/743a3a64c6ca0be4fe465c9daa53ad3a9be0f5f5db2dd0468cffb2e6f0941916.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-databind-645-ee27f6bb/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "FasterXML/jackson-databind#6453.3",
+      "role": "Control",
+      "domain": "Wrap [null,A,null] as three non-null Input instances.",
+      "statement": "Both emit [null,\"A\",null] with one A contextualization.",
+      "basis": "A conversion result of null has no runtime class to resolve.",
+      "falsifier": "Contextualization for a null result, lost positions, or extra calls.",
+      "control": "Independent expected readback: A conversion result of null has no runtime class to resolve.",
+      "expected": {
+        "parent": {
+          "return": "[null,\"A\",null]|[A]"
+        },
+        "fix": {
+          "return": "[null,\"A\",null]|[A]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[null,\"A\",null]|[A]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-645-ee27f6bb/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[null,\"A\",null]|[A]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-645-ee27f6bb/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-databind-645-ee27f6bb",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-645-ee27f6bb/change-plan/receipts/d95efc5ace53c4521ab9df61eee1109dd3ec331725d3c0e7539dc4aad01033fb.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-databind-645-ee27f6bb/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "FasterXML/jackson-databind#6453.4",
+      "role": "Challenge",
+      "domain": "Use the same counting A serializer for two named Input properties first and second on two successive beans, explicitly ordering the properties first,second.",
+      "statement": "Both emit two objects with those two \"A\" fields in that order. Parent makes four A contextualizations, landed two, one per property.",
+      "basis": "Reuse within a property must preserve property-specific context.",
+      "falsifier": "A single delegate shared across both properties or four repeated landed resolutions.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[{\"first\":\"A\",\"second\":\"A\"},{\"first\":\"A\",\"second\":\"A\"}]|[A:first, A:second, A:first, A:second]"
+        },
+        "fix": {
+          "return": "[{\"first\":\"A\",\"second\":\"A\"},{\"first\":\"A\",\"second\":\"A\"}]|[A:first, A:second]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[{\"first\":\"A\",\"second\":\"A\"},{\"first\":\"A\",\"second\":\"A\"}]|[A:first, A:second, A:first, A:second]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-645-ee27f6bb/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[{\"first\":\"A\",\"second\":\"A\"},{\"first\":\"A\",\"second\":\"A\"}]|[A:first, A:second]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-645-ee27f6bb/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-databind-645-ee27f6bb",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-645-ee27f6bb/change-plan/receipts/93d943b4b0b73034dd76049b2e7b44320704ea9fe52ec0cb71be8f6cdae15883.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-databind-645-ee27f6bb/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "FasterXML/jackson-databind#6453.5",
+      "role": "Remaining defect",
+      "domain": "On one mapper, write the Unix epoch via a Date-to-Object converter on a Date property patterned HH:mm. Use a UTC ObjectWriter then a GMT+02:00 ObjectWriter, inspecting the same property in order.",
+      "statement": "Parent is predicted to write [\"00:00\",\"02:00\"]; landed [\"00:00\",\"00:00\"]. The PR explicitly describes the first writer’s timezone remaining in effect.",
+      "basis": "Two writer-level timezones at the same instant differ by two hours, even when the output class and property match.",
+      "falsifier": "Landed honors the second writer’s zone or parent also reuses the first zone.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "{\"stamp\":\"00:00\"}|{\"stamp\":\"02:00\"}"
+        },
+        "fix": {
+          "return": "{\"stamp\":\"00:00\"}|{\"stamp\":\"00:00\"}"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "{\"stamp\":\"00:00\"}|{\"stamp\":\"02:00\"}"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-645-ee27f6bb/observations.json"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "{\"stamp\":\"00:00\"}|{\"stamp\":\"00:00\"}"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-645-ee27f6bb/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-databind-645-ee27f6bb",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-645-ee27f6bb/change-plan/receipts/34f872ddd4719da043b773164c8111f9b71c7d077cca90ac1fa9498bd6c2c8c8.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-databind-645-ee27f6bb/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Reuse a converted value’s delegate once per type and property",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR reports counts 21/5 → 1/1 for its two-type fixture and identifies the writer-timezone limitation. The landed regression also checks null, NON_EMPTY and cross-mapper isolation. Equal JSON on repeated writes does not establish delegate reuse.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-jackson-databind-645-ee27f6bb",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "accba30d7cacfb6984e58bf4c00621ff2a0b94b8",
+      "finishedAt": "2026-12-01T14:53:06+00:00",
+      "receiptSha256": "b4aecc4dfe38774f247bad5ffe525845f0fb9bf2b9ebf5246b6bf5625b91857b",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-jackson-databind-645-ee27f6bb.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-databind-645-ee27f6bb/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-jackson-databind-645-ee27f6bb/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/5b5a3b7ad2accbceae971b8b3e6d6bedb8b29bfbcbef89af70ce1dc371a2b5ad.json",
+        "job": "20261201-100000-java-pr-project-dept-jackson-databind-645-96bc3178",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 10,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2327.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

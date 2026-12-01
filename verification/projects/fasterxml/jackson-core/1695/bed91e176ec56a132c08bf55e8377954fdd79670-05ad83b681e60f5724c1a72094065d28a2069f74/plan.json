@@ -16,7 +16,15 @@
       "statement": "Parent throws W on both closes, records write[61,62] twice (hex), no C or release. Landed throws W then returns normally, records write[61,62], C, release in order.",
       "basis": "The output bytes follow UTF-8. A close that unwinds must still release ownership once.",
       "falsifier": "Missing cleanup on landed, a retried write or different first exception.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[write6162, write6162]|[W[], W[]]"
+        },
+        "fix": {
+          "return": "[write6162, close, release]|[W[], ok]"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "statement": "Each revision has its intent trace with bytes [62,61] on every attempted write.",
       "basis": "Reversal changes encoding order without changing ownership or the failure.",
       "falsifier": "Cleanup order changes or the prefix is reordered.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[write6261, write6261]|[W[], W[]]"
+        },
+        "fix": {
+          "return": "[write6261, close, release]|[W[], ok]"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "statement": "Both write [61,62] once and close once. Parent records write, release, C. Landed records write, C, release. Second close succeeds on both.",
       "basis": "The two implementations place the recycler callback on opposite sides of the underlying close on the success path.",
       "falsifier": "Duplicate output, wrong callback order, or failure after successful close.",
-      "control": "Independent expected readback: The two implementations place the recycler callback on opposite sides of the underlying close on the success path."
+      "control": "Independent expected readback: The two implementations place the recycler callback on opposite sides of the underlying close on the success path.",
+      "expected": {
+        "parent": {
+          "return": "[write6162, release, close]|[ok, ok]"
+        },
+        "fix": {
+          "return": "[write6162, close, release]|[ok, ok]"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "statement": "Parent reports W alone and never calls C. Landed reports the original W with exactly [K] in getSuppressed(), then releases the buffer.",
       "basis": "Java try-with-resources preserves the primary failure and attaches the close failure in order.",
       "falsifier": "W is replaced by K, or K vanishes or appears twice.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[write6162]|[W[]]"
+        },
+        "fix": {
+          "return": "[write6162, close, release]|[W[K]]"
+        }
+      }
     },
     {
       "id": "q5",
@@ -56,7 +88,15 @@
       "statement": "Parent exposes W and never reaches release. Landed closes the stream, invokes the recycler and is predicted to expose R with W absent from its suppressed exceptions.",
       "basis": "The public recycler override runs in a plain finally. A new cleanup failure can replace the primary write failure even though try-with-resources preserves the separate stream-close failure.",
       "falsifier": "Landed reports W as primary or retains W on R.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[write6162]|[W[]]"
+        },
+        "fix": {
+          "return": "[write6162, close, release]|[R[]]"
+        }
+      }
     },
     {
       "id": "q6",
@@ -66,7 +106,15 @@
       "statement": "Parent exposes W and never calls stream.close. Landed attempts the close and is predicted to expose IllegalArgumentException from self-suppression, despite the original buffered write failure. Its buffer is still released once.",
       "basis": "The generated try-with-resources cleanup calls addSuppressed on the primary failure when close also fails. Throwable rejects adding itself. The distinct-W-and-K Challenge cannot expose this case.",
       "falsifier": "Landed exposes W itself, or fails to release the buffer.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[write6162]|[W[]]"
+        },
+        "fix": {
+          "return": "[write6162, close, release]|[IllegalArgumentException[]]"
+        }
+      }
     },
     {
       "id": "general",
@@ -85,7 +133,10 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/fasterxml/jackson-core/1695/bed91e176ec56a132c08bf55e8377954fdd79670-05ad83b681e60f5724c1a72094065d28a2069f74/public",
-    "setupTask": "landed-tests"
+    "setupTask": "source-runtime",
+    "provider": "tools.jackson.core.io.UTF8Writer",
+    "sourceOnly": true,
+    "qualification": "Complete classpath build from this exact Jackson Core revision, its original resources and version template, and the FastDoubleParser 2.0.1 dependency named in its own POM."
   },
   "blocker": "Resolve the original tools.jackson:jackson-base:3.1.7-SNAPSHOT parent POM. The recorded fetch was withheld as absent.",
   "setupLimitation": {
@@ -100,5 +151,12 @@
         "path": "verification/results/2026/12/01/20261201-102337-resolve-7eb2de810b59-jackson-core-1695-f/result.json"
       }
     ]
+  },
+  "priorWork": "Complete classpath build from this exact Jackson Core revision, its original resources and version template, and the FastDoubleParser 2.0.1 dependency named in its own POM. The original setup stop and its receipts are retained below. Every executed product class in this deployment is compiled from the pinned project sources.",
+  "sourceSetup": {
+    "request": "verification/setups/java-pr-project-depth-sources/request.json",
+    "case": "jackson-core-1695",
+    "record": "verification/setups/java-pr-project-depth-sources/setup-record.json",
+    "created": false
   }
 }

@@ -48,7 +48,8 @@ def build(config, case, side, revisions, out, work):
     files = sorted({p for prefix in roots for p in read("ls-tree", "-r", "--name-only", revision, prefix).decode().splitlines()
                     if p.endswith(".java") and not p.endswith("/module-info.java")})
     changed = set(read("diff", "--name-only", revisions["parent"], revisions["fix"]).decode().splitlines())
-    selected = sorted({p for p in files if p in changed or p in config["alsoCompile"]})
+    whole = config.get("wholeModule", False)
+    selected = files if whole else sorted({p for p in files if p in changed or p in config["alsoCompile"]})
     if not selected:
         raise ValueError("the selected original source set is empty")
     materialized = files if config["sourceClosure"] else selected
@@ -60,19 +61,57 @@ def build(config, case, side, revisions, out, work):
         path.write_bytes(data)
         sources[name] = sha(data)
     support = maven_inputs(config["coordinates"][side], work, java)
+    resources = {}
+    generated = {}
+    compilation = [work / name for name in selected]
+    if whole:
+        # No JAR of the subject module is present in either the compiler or JVM classpath.
+        artifact_id = case.rsplit("-", 1)[0]
+        support = [jar for jar in support if not jar.name.startswith(artifact_id + "-")]
+        pom = read("show", revision + ":pom.xml")
+        document = ET.fromstring(pom)
+        ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+        project = {key: document.findtext("m:" + key, namespaces=ns)
+                   or document.findtext("m:parent/m:" + key, namespaces=ns) for key in ("groupId", "artifactId", "version")}
+        if project["artifactId"] != artifact_id or not all(project.values()):
+            raise ValueError("version information is missing from the original POM")
+        sources["pom.xml"] = sha(pom)
+        root = "src/main/java/"
+        for name in read("ls-tree", "-r", "--name-only", revision, root, "src/main/resources/").decode().splitlines():
+            if name.startswith("src/main/resources/"):
+                data = read("show", revision + ":" + name)
+                resources[name.removeprefix("src/main/resources/")] = data
+                sources[name] = sha(data)
+            elif name.endswith("/PackageVersion.java.in"):
+                template = read("show", revision + ":" + name)
+                sources[name] = sha(template)
+                package = name.removeprefix(root).rsplit("/", 1)[0].replace("/", ".")
+                replacements = {"@package@": package, "@projectgroupid@": project["groupId"],
+                                "@projectartifactid@": artifact_id, "@projectversion@": project["version"]}
+                value = template.decode()
+                for token, replacement in replacements.items():
+                    if token not in value:
+                        raise ValueError("unrecognized version template: " + token)
+                    value = value.replace(token, replacement)
+                dest = work / name.removesuffix(".in")
+                dest.write_text(value)
+                compilation.append(dest)
+                generated[name] = {"substitutions": replacements, "javaSha256": sha(dest.read_bytes())}
+        if len(generated) != 1:
+            raise ValueError("the complete module needs its original version template")
     classes = work / "classes"
     classes.mkdir()
     classpath = os.pathsep.join(str(p) for p in support)
     sourcepath = os.pathsep.join(str(work / p) for p in roots) if config["sourceClosure"] else str(classes)
     subprocess.run([java / "bin/javac", "-J-Xmx768m", "-proc:none", "--release", "17", "-g", "-parameters",
                     "-cp", classpath or str(classes), "-sourcepath", sourcepath, "-d", classes,
-                    *[work / name for name in selected]], check=True)
+                    *compilation], check=True)
     bytecode = {p.relative_to(classes).as_posix(): p.read_bytes() for p in sorted(classes.rglob("*.class"))}
     if not bytecode:
         raise ValueError("javac emitted no original classes")
     jar = work / (case + "-exact.jar")
     with zipfile.ZipFile(jar, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        for name, data in bytecode.items():
+        for name, data in {**bytecode, **resources}.items():
             archive.writestr(zipfile.ZipInfo(name), data, compress_type=zipfile.ZIP_DEFLATED)
     keep = out / ("runtime-" + side) / "jars"
     keep.mkdir(parents=True, exist_ok=True)
@@ -85,11 +124,18 @@ def build(config, case, side, revisions, out, work):
             shutil.copyfile(path, dest)
         return {"name": path.name, "bytes": len(data), "sha256": sha(data)}
     main = retain(jar)
-    main["changedClasses"] = {k: sha(v) for k, v in bytecode.items()}
+    main["members"] = {k: sha(v) for k, v in {**bytecode, **resources}.items()}
+    owners = {name.removeprefix(prefix + "/").removesuffix(".java")
+              for prefix in roots for name in selected if name in changed and name.startswith(prefix + "/")}
+    main["changedClasses"] = {name: main["members"][name] for name in bytecode
+                              if name.removesuffix(".class").split("$")[0] in owners}
+    if not main["changedClasses"]:
+        raise ValueError("the source build contains no class touched by this comparison")
     inventory = {"case": case, "revision": revision, "step": side, "jars": [main],
                  "dependencies": [retain(p) for p in support],
-                 "build": {"sourceRoots": roots, "sourceClosure": config["sourceClosure"],
+                 "build": {"sourceRoots": roots, "sourceClosure": config["sourceClosure"], "wholeModule": whole,
                            "selected": selected, "sourceSha256": sources,
+                           "generated": generated, "resources": {name: sha(data) for name, data in resources.items()},
                            "supportCoordinates": config["coordinates"][side],
                            "jdkReleaseSha256": sha((java / "release").read_bytes())}}
     (out / ("artifacts-" + side + ".json")).write_text(json.dumps(inventory, indent=2) + "\n")

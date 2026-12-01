@@ -1,0 +1,3123 @@
+{
+  "schema": "java-change-plan/v1",
+  "change": "https://github.com/apache/logging-log4j2/pull/4469",
+  "launches": {
+    "old": {
+      "production": {
+        "kind": "production",
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "21.0.13",
+            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
+        },
+        "classpath": [
+          {
+            "name": "client.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/client.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/client.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/client.jar",
+            "sha256": "3e936d63ff9be1faadc3a4ac4d5c5972c18d379a6c38aa0701e71c61dad9eb00",
+            "introducedBy": {
+              "root": 0
+            }
+          },
+          {
+            "name": "log4j-core-2.27.0-SNAPSHOT.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/log4j-core-2.27.0-SNAPSHOT.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/log4j-core-2.27.0-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/log4j-core-2.27.0-SNAPSHOT.jar",
+            "sha256": "1ff501a4a0a7fb218949c5c02c61523761c0c83a3f3e9fc9c14ec3d6c1d2da12",
+            "introducedBy": {
+              "root": 1
+            }
+          },
+          {
+            "name": "log4j-api-2.27.0-SNAPSHOT.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/log4j-api-2.27.0-SNAPSHOT.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/log4j-api-2.27.0-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/log4j-api-2.27.0-SNAPSHOT.jar",
+            "sha256": "bcb21ac410fa7d964795757a7e1f6a197fe8f797d822dabdc579a621e7555438",
+            "introducedBy": {
+              "root": 2
+            }
+          },
+          {
+            "name": "commons-compress-1.28.0.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-compress-1.28.0.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-compress-1.28.0.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-compress-1.28.0.jar",
+            "sha256": "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca",
+            "introducedBy": {
+              "root": 3
+            }
+          },
+          {
+            "name": "commons-codec-1.23.0.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-codec-1.23.0.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-codec-1.23.0.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-codec-1.23.0.jar",
+            "sha256": "47504a3ce71d73a1b0af07675546b8d8c5af87f82ef12b6381f9eb3c17dd5a5b",
+            "introducedBy": {
+              "root": 4
+            }
+          },
+          {
+            "name": "commons-io-2.22.0.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-io-2.22.0.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-io-2.22.0.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-io-2.22.0.jar",
+            "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758",
+            "introducedBy": {
+              "root": 5
+            }
+          },
+          {
+            "name": "commons-lang3-3.21.0.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-lang3-3.21.0.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-lang3-3.21.0.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-lang3-3.21.0.jar",
+            "sha256": "a2af247ec4db6eb8947e18e23e0433e4871a7c5d0a40e1f92e46ede54ae1defe",
+            "introducedBy": {
+              "root": 6
+            }
+          },
+          {
+            "name": "commons-csv-1.14.1.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-csv-1.14.1.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-csv-1.14.1.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-csv-1.14.1.jar",
+            "sha256": "32be0e1e76673092f5d12cb790bd2acb6c2ab04c4ea6efc69ea5ee17911c24fe",
+            "introducedBy": {
+              "root": 7
+            }
+          },
+          {
+            "name": "disruptor-1.2.15.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/disruptor-1.2.15.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/disruptor-1.2.15.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/disruptor-1.2.15.jar",
+            "sha256": "bd3154a3fb41594b02950ad52bcd9b775a45577bd4d6ef1bee66ea6885c9f39e",
+            "introducedBy": {
+              "root": 8
+            }
+          },
+          {
+            "name": "slf4j-api-1.7.13.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/slf4j-api-1.7.13.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/slf4j-api-1.7.13.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/slf4j-api-1.7.13.jar",
+            "sha256": "20d68d0c2e4fb984ffc164852b8b68df49a2b8716076f576881bcef7649a0e35",
+            "introducedBy": {
+              "root": 9
+            }
+          },
+          {
+            "name": "disruptor-3.4.4.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/disruptor-3.4.4.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/disruptor-3.4.4.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/disruptor-3.4.4.jar",
+            "sha256": "1524ed31f13bcabee1b6146e67be30c6317cb94fcd0c7c2f7c7a1f3e82087c51",
+            "introducedBy": {
+              "root": 10
+            }
+          },
+          {
+            "name": "jackson-core-2.22.4.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-core-2.22.4.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-core-2.22.4.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-core-2.22.4.jar",
+            "sha256": "2d30c375cddea9657a1e1ef97547a2694b663b355facb4de53a097782b312d1a",
+            "introducedBy": {
+              "root": 11
+            }
+          },
+          {
+            "name": "jackson-databind-2.22.4.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-databind-2.22.4.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-databind-2.22.4.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-databind-2.22.4.jar",
+            "sha256": "d4cbf8947087f305869826801913abdc50735a1fab2074a1993e7bc67ca974a3",
+            "introducedBy": {
+              "root": 12
+            }
+          },
+          {
+            "name": "jackson-annotations-2.22.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-annotations-2.22.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-annotations-2.22.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-annotations-2.22.jar",
+            "sha256": "21ddb598807d3a51a876704eb979d9296e1c6a6f47ab1826ff88c6d6a127a2d0",
+            "introducedBy": {
+              "root": 13
+            }
+          },
+          {
+            "name": "jackson-dataformat-xml-2.22.4.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-dataformat-xml-2.22.4.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-dataformat-xml-2.22.4.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-dataformat-xml-2.22.4.jar",
+            "sha256": "f335b5148fcb4e53f9dcb5c491362ceb60fabfe59bcda5272289d0fbc4bbb6d6",
+            "introducedBy": {
+              "root": 14
+            }
+          },
+          {
+            "name": "woodstox-core-7.2.0.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/woodstox-core-7.2.0.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/woodstox-core-7.2.0.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/woodstox-core-7.2.0.jar",
+            "sha256": "689f5be95f9bb369d6c0e8db99a99f930b0c48d6a69b46151782b5816c7ea820",
+            "introducedBy": {
+              "root": 15
+            }
+          },
+          {
+            "name": "jackson-dataformat-yaml-2.22.4.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-dataformat-yaml-2.22.4.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-dataformat-yaml-2.22.4.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-dataformat-yaml-2.22.4.jar",
+            "sha256": "2f55e2b864f6354b24d4bcccd488f7c4a3fce4977f8c8dbad07242a68e11dde9",
+            "introducedBy": {
+              "root": 16
+            }
+          },
+          {
+            "name": "snakeyaml-2.5.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/snakeyaml-2.5.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/snakeyaml-2.5.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/snakeyaml-2.5.jar",
+            "sha256": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd",
+            "introducedBy": {
+              "root": 17
+            }
+          },
+          {
+            "name": "jackson-core-3.2.4.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-core-3.2.4.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-core-3.2.4.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-core-3.2.4.jar",
+            "sha256": "494b9f5fccf008042d5a72c5bf00629b144c0ba7362a9864cbb02234c9772651",
+            "introducedBy": {
+              "root": 18
+            }
+          },
+          {
+            "name": "jackson-databind-3.2.4.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-databind-3.2.4.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-databind-3.2.4.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-databind-3.2.4.jar",
+            "sha256": "c4af37223d5024f1294a5450598b01b65f30c53d9e906f02c3955ba1fb14a67d",
+            "introducedBy": {
+              "root": 19
+            }
+          },
+          {
+            "name": "jackson-dataformat-yaml-3.2.4.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-dataformat-yaml-3.2.4.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-dataformat-yaml-3.2.4.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-dataformat-yaml-3.2.4.jar",
+            "sha256": "b5edac76d73f983dee7bc929557aa68c38424b9a3b851caf8a382aaca67a9f32",
+            "introducedBy": {
+              "root": 20
+            }
+          },
+          {
+            "name": "snakeyaml-engine-3.0.1.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/snakeyaml-engine-3.0.1.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/snakeyaml-engine-3.0.1.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/snakeyaml-engine-3.0.1.jar",
+            "sha256": "0b638c8806112215e02e58e95cbd9e9a69d4bd540991f47553d053919994cc94",
+            "introducedBy": {
+              "root": 21
+            }
+          },
+          {
+            "name": "jctools-core-4.0.7.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jctools-core-4.0.7.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jctools-core-4.0.7.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jctools-core-4.0.7.jar",
+            "sha256": "fab373e48733e00bdf7114edbdb49f54114b0237e088b161c05984a6705fed50",
+            "introducedBy": {
+              "root": 22
+            }
+          },
+          {
+            "name": "jeromq-0.6.0.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jeromq-0.6.0.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jeromq-0.6.0.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jeromq-0.6.0.jar",
+            "sha256": "4784ff6d6e91b8eecd917b73d07b161c19a808ef870a5bdb760515bb67e208d3",
+            "introducedBy": {
+              "root": 23
+            }
+          },
+          {
+            "name": "jnacl-1.0.0.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jnacl-1.0.0.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jnacl-1.0.0.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jnacl-1.0.0.jar",
+            "sha256": "4accc9d2a56a6dd5198ec5e1c5c05a091da563bccd346fd6578edc083152beaa",
+            "introducedBy": {
+              "root": 24
+            }
+          },
+          {
+            "name": "kafka-clients-3.9.2.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/kafka-clients-3.9.2.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/kafka-clients-3.9.2.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/kafka-clients-3.9.2.jar",
+            "sha256": "014b4ef36884478a932641818b080c36a8f8e2e92dc771e800c9d2694f4f83d8",
+            "introducedBy": {
+              "root": 25
+            }
+          },
+          {
+            "name": "zstd-jni-1.5.7-24.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/zstd-jni-1.5.7-24.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/zstd-jni-1.5.7-24.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/zstd-jni-1.5.7-24.jar",
+            "sha256": "79f5e678ce437f09d5ab55df1c6e7fc8cf6a2eb8e73052f34b143464062fcb0b",
+            "introducedBy": {
+              "root": 26
+            }
+          },
+          {
+            "name": "lz4-java-1.10.1.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/lz4-java-1.10.1.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/lz4-java-1.10.1.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/lz4-java-1.10.1.jar",
+            "sha256": "a58a84c4271e50df4c96ed916ccb7e48a869f8ed9cdcda1ad5d3d4c33b0214a3",
+            "introducedBy": {
+              "root": 27
+            }
+          },
+          {
+            "name": "snappy-java-1.1.10.5.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/snappy-java-1.1.10.5.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/snappy-java-1.1.10.5.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/snappy-java-1.1.10.5.jar",
+            "sha256": "0f3f1857ed33116583f480b4df5c0218836c47bfbc9c6221c0d73f356decf37b",
+            "introducedBy": {
+              "root": 28
+            }
+          },
+          {
+            "name": "javax.mail-1.6.2.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/javax.mail-1.6.2.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/javax.mail-1.6.2.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/javax.mail-1.6.2.jar",
+            "sha256": "45b515e7104944c09e45b9c7bb1ce5dff640486374852dd2b2e80cc3752dfa11",
+            "introducedBy": {
+              "root": 29
+            }
+          },
+          {
+            "name": "activation-1.1.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/activation-1.1.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/activation-1.1.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/activation-1.1.jar",
+            "sha256": "2881c79c9d6ef01c58e62beea13e9d1ac8b8baa16f2fc198ad6e6776defdcdd3",
+            "introducedBy": {
+              "root": 30
+            }
+          },
+          {
+            "name": "stax2-api-4.3.2.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/stax2-api-4.3.2.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/stax2-api-4.3.2.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/stax2-api-4.3.2.jar",
+            "sha256": "7fd6d60212696fb5d6dc422c2a1c8fb82c088d66dd7e4f30738d5d7606eabcd1",
+            "introducedBy": {
+              "root": 31
+            }
+          }
+        ],
+        "environment": {
+          "locale": "C.UTF-8",
+          "timezone": "UTC",
+          "home": "fresh trial",
+          "inputs": []
+        },
+        "orderedRoots": [
+          "/tmp/fast-follow-job-oo4vkxjm/client.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/log4j-core-2.27.0-SNAPSHOT.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/log4j-api-2.27.0-SNAPSHOT.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-compress-1.28.0.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-codec-1.23.0.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-io-2.22.0.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-lang3-3.21.0.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-csv-1.14.1.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/disruptor-1.2.15.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/slf4j-api-1.7.13.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/disruptor-3.4.4.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-core-2.22.4.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-databind-2.22.4.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-annotations-2.22.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-dataformat-xml-2.22.4.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/woodstox-core-7.2.0.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-dataformat-yaml-2.22.4.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/snakeyaml-2.5.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-core-3.2.4.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-databind-3.2.4.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-dataformat-yaml-3.2.4.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/snakeyaml-engine-3.0.1.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jctools-core-4.0.7.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jeromq-0.6.0.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jnacl-1.0.0.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/kafka-clients-3.9.2.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/zstd-jni-1.5.7-24.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/lz4-java-1.10.1.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/snappy-java-1.1.10.5.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/javax.mail-1.6.2.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/activation-1.1.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/stax2-api-4.3.2.jar"
+        ],
+        "loader": {
+          "scope": "application",
+          "delegation": "parent-first"
+        },
+        "clientIndex": 0,
+        "manifestClassPath": {
+          "declarations": [],
+          "bound": [],
+          "absent": [],
+          "unresolved": [],
+          "edges": []
+        },
+        "key": "ff00039df77c6172f496d8b549026d51d1920fd3eb728627b6174f7739399f0e",
+        "commit": "df88b41665bdd92287dbf203eb40fb5139992fb2",
+        "sourceSha256": "7e7f1f291bc770f0a6de9f0fd97698939c8a28dbdc8c98ce1b98c2d20d0bb457",
+        "preparation": "Same compiled project caller and the registered original runtime for this revision."
+      },
+      "classes": [
+        {
+          "bound_release": 21,
+          "candidates": [
+            {
+              "entry": "PublicCaller.class",
+              "provider": "/tmp/fast-follow-job-oo4vkxjm/client.jar",
+              "sha256": "661008ecb4296bdc7e0a16441aeddef82702aa3fdb1f278b239b105566c2cab5"
+            }
+          ],
+          "class": "PublicCaller",
+          "entry": "PublicCaller.class",
+          "index": 0,
+          "manifest": "disabled",
+          "method": {
+            "access": 9,
+            "declared": true,
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "name": "observe",
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "static": true
+          },
+          "provider": "/tmp/fast-follow-job-oo4vkxjm/client.jar",
+          "selected_by": "rule",
+          "sha256": "661008ecb4296bdc7e0a16441aeddef82702aa3fdb1f278b239b105566c2cab5",
+          "shadowed": []
+        }
+      ]
+    },
+    "new": {
+      "production": {
+        "kind": "production",
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "21.0.13",
+            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
+        },
+        "classpath": [
+          {
+            "name": "client.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/client.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/client.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/client.jar",
+            "sha256": "3e936d63ff9be1faadc3a4ac4d5c5972c18d379a6c38aa0701e71c61dad9eb00",
+            "introducedBy": {
+              "root": 0
+            }
+          },
+          {
+            "name": "log4j-core-2.27.0-SNAPSHOT.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/log4j-core-2.27.0-SNAPSHOT.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/log4j-core-2.27.0-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/log4j-core-2.27.0-SNAPSHOT.jar",
+            "sha256": "e6e15c6ec268ea3a25fa54fcbf6e43d80f1fa24cfb359f25a67f794e9ca0cad6",
+            "introducedBy": {
+              "root": 1
+            }
+          },
+          {
+            "name": "log4j-api-2.27.0-SNAPSHOT.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/log4j-api-2.27.0-SNAPSHOT.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/log4j-api-2.27.0-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/log4j-api-2.27.0-SNAPSHOT.jar",
+            "sha256": "bcb21ac410fa7d964795757a7e1f6a197fe8f797d822dabdc579a621e7555438",
+            "introducedBy": {
+              "root": 2
+            }
+          },
+          {
+            "name": "commons-compress-1.28.0.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-compress-1.28.0.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-compress-1.28.0.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-compress-1.28.0.jar",
+            "sha256": "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca",
+            "introducedBy": {
+              "root": 3
+            }
+          },
+          {
+            "name": "commons-codec-1.23.0.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-codec-1.23.0.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-codec-1.23.0.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-codec-1.23.0.jar",
+            "sha256": "47504a3ce71d73a1b0af07675546b8d8c5af87f82ef12b6381f9eb3c17dd5a5b",
+            "introducedBy": {
+              "root": 4
+            }
+          },
+          {
+            "name": "commons-io-2.22.0.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-io-2.22.0.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-io-2.22.0.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-io-2.22.0.jar",
+            "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758",
+            "introducedBy": {
+              "root": 5
+            }
+          },
+          {
+            "name": "commons-lang3-3.21.0.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-lang3-3.21.0.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-lang3-3.21.0.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-lang3-3.21.0.jar",
+            "sha256": "a2af247ec4db6eb8947e18e23e0433e4871a7c5d0a40e1f92e46ede54ae1defe",
+            "introducedBy": {
+              "root": 6
+            }
+          },
+          {
+            "name": "commons-csv-1.14.1.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-csv-1.14.1.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-csv-1.14.1.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-csv-1.14.1.jar",
+            "sha256": "32be0e1e76673092f5d12cb790bd2acb6c2ab04c4ea6efc69ea5ee17911c24fe",
+            "introducedBy": {
+              "root": 7
+            }
+          },
+          {
+            "name": "disruptor-1.2.15.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/disruptor-1.2.15.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/disruptor-1.2.15.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/disruptor-1.2.15.jar",
+            "sha256": "bd3154a3fb41594b02950ad52bcd9b775a45577bd4d6ef1bee66ea6885c9f39e",
+            "introducedBy": {
+              "root": 8
+            }
+          },
+          {
+            "name": "slf4j-api-1.7.13.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/slf4j-api-1.7.13.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/slf4j-api-1.7.13.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/slf4j-api-1.7.13.jar",
+            "sha256": "20d68d0c2e4fb984ffc164852b8b68df49a2b8716076f576881bcef7649a0e35",
+            "introducedBy": {
+              "root": 9
+            }
+          },
+          {
+            "name": "disruptor-3.4.4.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/disruptor-3.4.4.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/disruptor-3.4.4.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/disruptor-3.4.4.jar",
+            "sha256": "1524ed31f13bcabee1b6146e67be30c6317cb94fcd0c7c2f7c7a1f3e82087c51",
+            "introducedBy": {
+              "root": 10
+            }
+          },
+          {
+            "name": "jackson-core-2.22.4.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-core-2.22.4.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-core-2.22.4.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-core-2.22.4.jar",
+            "sha256": "2d30c375cddea9657a1e1ef97547a2694b663b355facb4de53a097782b312d1a",
+            "introducedBy": {
+              "root": 11
+            }
+          },
+          {
+            "name": "jackson-databind-2.22.4.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-databind-2.22.4.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-databind-2.22.4.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-databind-2.22.4.jar",
+            "sha256": "d4cbf8947087f305869826801913abdc50735a1fab2074a1993e7bc67ca974a3",
+            "introducedBy": {
+              "root": 12
+            }
+          },
+          {
+            "name": "jackson-annotations-2.22.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-annotations-2.22.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-annotations-2.22.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-annotations-2.22.jar",
+            "sha256": "21ddb598807d3a51a876704eb979d9296e1c6a6f47ab1826ff88c6d6a127a2d0",
+            "introducedBy": {
+              "root": 13
+            }
+          },
+          {
+            "name": "jackson-dataformat-xml-2.22.4.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-dataformat-xml-2.22.4.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-dataformat-xml-2.22.4.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-dataformat-xml-2.22.4.jar",
+            "sha256": "f335b5148fcb4e53f9dcb5c491362ceb60fabfe59bcda5272289d0fbc4bbb6d6",
+            "introducedBy": {
+              "root": 14
+            }
+          },
+          {
+            "name": "woodstox-core-7.2.0.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/woodstox-core-7.2.0.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/woodstox-core-7.2.0.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/woodstox-core-7.2.0.jar",
+            "sha256": "689f5be95f9bb369d6c0e8db99a99f930b0c48d6a69b46151782b5816c7ea820",
+            "introducedBy": {
+              "root": 15
+            }
+          },
+          {
+            "name": "jackson-dataformat-yaml-2.22.4.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-dataformat-yaml-2.22.4.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-dataformat-yaml-2.22.4.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-dataformat-yaml-2.22.4.jar",
+            "sha256": "2f55e2b864f6354b24d4bcccd488f7c4a3fce4977f8c8dbad07242a68e11dde9",
+            "introducedBy": {
+              "root": 16
+            }
+          },
+          {
+            "name": "snakeyaml-2.5.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/snakeyaml-2.5.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/snakeyaml-2.5.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/snakeyaml-2.5.jar",
+            "sha256": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd",
+            "introducedBy": {
+              "root": 17
+            }
+          },
+          {
+            "name": "jackson-core-3.2.4.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-core-3.2.4.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-core-3.2.4.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-core-3.2.4.jar",
+            "sha256": "494b9f5fccf008042d5a72c5bf00629b144c0ba7362a9864cbb02234c9772651",
+            "introducedBy": {
+              "root": 18
+            }
+          },
+          {
+            "name": "jackson-databind-3.2.4.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-databind-3.2.4.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-databind-3.2.4.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-databind-3.2.4.jar",
+            "sha256": "c4af37223d5024f1294a5450598b01b65f30c53d9e906f02c3955ba1fb14a67d",
+            "introducedBy": {
+              "root": 19
+            }
+          },
+          {
+            "name": "jackson-dataformat-yaml-3.2.4.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-dataformat-yaml-3.2.4.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-dataformat-yaml-3.2.4.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-dataformat-yaml-3.2.4.jar",
+            "sha256": "b5edac76d73f983dee7bc929557aa68c38424b9a3b851caf8a382aaca67a9f32",
+            "introducedBy": {
+              "root": 20
+            }
+          },
+          {
+            "name": "snakeyaml-engine-3.0.1.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/snakeyaml-engine-3.0.1.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/snakeyaml-engine-3.0.1.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/snakeyaml-engine-3.0.1.jar",
+            "sha256": "0b638c8806112215e02e58e95cbd9e9a69d4bd540991f47553d053919994cc94",
+            "introducedBy": {
+              "root": 21
+            }
+          },
+          {
+            "name": "jctools-core-4.0.7.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jctools-core-4.0.7.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jctools-core-4.0.7.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jctools-core-4.0.7.jar",
+            "sha256": "fab373e48733e00bdf7114edbdb49f54114b0237e088b161c05984a6705fed50",
+            "introducedBy": {
+              "root": 22
+            }
+          },
+          {
+            "name": "jeromq-0.6.0.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jeromq-0.6.0.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jeromq-0.6.0.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jeromq-0.6.0.jar",
+            "sha256": "4784ff6d6e91b8eecd917b73d07b161c19a808ef870a5bdb760515bb67e208d3",
+            "introducedBy": {
+              "root": 23
+            }
+          },
+          {
+            "name": "jnacl-1.0.0.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jnacl-1.0.0.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jnacl-1.0.0.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jnacl-1.0.0.jar",
+            "sha256": "4accc9d2a56a6dd5198ec5e1c5c05a091da563bccd346fd6578edc083152beaa",
+            "introducedBy": {
+              "root": 24
+            }
+          },
+          {
+            "name": "kafka-clients-3.9.2.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/kafka-clients-3.9.2.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/kafka-clients-3.9.2.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/kafka-clients-3.9.2.jar",
+            "sha256": "014b4ef36884478a932641818b080c36a8f8e2e92dc771e800c9d2694f4f83d8",
+            "introducedBy": {
+              "root": 25
+            }
+          },
+          {
+            "name": "zstd-jni-1.5.7-24.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/zstd-jni-1.5.7-24.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/zstd-jni-1.5.7-24.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/zstd-jni-1.5.7-24.jar",
+            "sha256": "79f5e678ce437f09d5ab55df1c6e7fc8cf6a2eb8e73052f34b143464062fcb0b",
+            "introducedBy": {
+              "root": 26
+            }
+          },
+          {
+            "name": "lz4-java-1.10.1.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/lz4-java-1.10.1.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/lz4-java-1.10.1.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/lz4-java-1.10.1.jar",
+            "sha256": "a58a84c4271e50df4c96ed916ccb7e48a869f8ed9cdcda1ad5d3d4c33b0214a3",
+            "introducedBy": {
+              "root": 27
+            }
+          },
+          {
+            "name": "snappy-java-1.1.10.5.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/snappy-java-1.1.10.5.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/snappy-java-1.1.10.5.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/snappy-java-1.1.10.5.jar",
+            "sha256": "0f3f1857ed33116583f480b4df5c0218836c47bfbc9c6221c0d73f356decf37b",
+            "introducedBy": {
+              "root": 28
+            }
+          },
+          {
+            "name": "javax.mail-1.6.2.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/javax.mail-1.6.2.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/javax.mail-1.6.2.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/javax.mail-1.6.2.jar",
+            "sha256": "45b515e7104944c09e45b9c7bb1ce5dff640486374852dd2b2e80cc3752dfa11",
+            "introducedBy": {
+              "root": 29
+            }
+          },
+          {
+            "name": "activation-1.1.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/activation-1.1.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/activation-1.1.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/activation-1.1.jar",
+            "sha256": "2881c79c9d6ef01c58e62beea13e9d1ac8b8baa16f2fc198ad6e6776defdcdd3",
+            "introducedBy": {
+              "root": 30
+            }
+          },
+          {
+            "name": "stax2-api-4.3.2.jar",
+            "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/stax2-api-4.3.2.jar",
+            "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/stax2-api-4.3.2.jar",
+            "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/stax2-api-4.3.2.jar",
+            "sha256": "7fd6d60212696fb5d6dc422c2a1c8fb82c088d66dd7e4f30738d5d7606eabcd1",
+            "introducedBy": {
+              "root": 31
+            }
+          }
+        ],
+        "environment": {
+          "locale": "C.UTF-8",
+          "timezone": "UTC",
+          "home": "fresh trial",
+          "inputs": []
+        },
+        "orderedRoots": [
+          "/tmp/fast-follow-job-oo4vkxjm/client.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/log4j-core-2.27.0-SNAPSHOT.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/log4j-api-2.27.0-SNAPSHOT.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-compress-1.28.0.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-codec-1.23.0.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-io-2.22.0.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-lang3-3.21.0.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-csv-1.14.1.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/disruptor-1.2.15.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/slf4j-api-1.7.13.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/disruptor-3.4.4.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-core-2.22.4.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-databind-2.22.4.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-annotations-2.22.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-dataformat-xml-2.22.4.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/woodstox-core-7.2.0.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-dataformat-yaml-2.22.4.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/snakeyaml-2.5.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-core-3.2.4.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-databind-3.2.4.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-dataformat-yaml-3.2.4.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/snakeyaml-engine-3.0.1.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jctools-core-4.0.7.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jeromq-0.6.0.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jnacl-1.0.0.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/kafka-clients-3.9.2.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/zstd-jni-1.5.7-24.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/lz4-java-1.10.1.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/snappy-java-1.1.10.5.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/javax.mail-1.6.2.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/activation-1.1.jar",
+          "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/stax2-api-4.3.2.jar"
+        ],
+        "loader": {
+          "scope": "application",
+          "delegation": "parent-first"
+        },
+        "clientIndex": 0,
+        "manifestClassPath": {
+          "declarations": [],
+          "bound": [],
+          "absent": [],
+          "unresolved": [],
+          "edges": []
+        },
+        "key": "c9200ad783206e416ea3e906736307f2f64c5178302923a0a8c258ddaa525447",
+        "commit": "ea28f5a78b22c342fa11087adec1d34f356f7f8d",
+        "sourceSha256": "7e7f1f291bc770f0a6de9f0fd97698939c8a28dbdc8c98ce1b98c2d20d0bb457",
+        "preparation": "Same compiled project caller and the registered original runtime for this revision."
+      },
+      "classes": [
+        {
+          "bound_release": 21,
+          "candidates": [
+            {
+              "entry": "PublicCaller.class",
+              "provider": "/tmp/fast-follow-job-oo4vkxjm/client.jar",
+              "sha256": "661008ecb4296bdc7e0a16441aeddef82702aa3fdb1f278b239b105566c2cab5"
+            }
+          ],
+          "class": "PublicCaller",
+          "entry": "PublicCaller.class",
+          "index": 0,
+          "manifest": "disabled",
+          "method": {
+            "access": 9,
+            "declared": true,
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "name": "observe",
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "static": true
+          },
+          "provider": "/tmp/fast-follow-job-oo4vkxjm/client.jar",
+          "selected_by": "rule",
+          "sha256": "661008ecb4296bdc7e0a16441aeddef82702aa3fdb1f278b239b105566c2cab5",
+          "shadowed": []
+        }
+      ]
+    }
+  },
+  "inventory": {
+    "inputMode": "supplied only",
+    "candidateCount": 1,
+    "candidates": [
+      {
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "independentlyDiscovered": false
+      }
+    ],
+    "coverage": {
+      "archiveScans": 33,
+      "artifacts": {
+        "3e936d63ff9be1faadc3a4ac4d5c5972c18d379a6c38aa0701e71c61dad9eb00": {
+          "classes": 1,
+          "physicalDefinitions": 1,
+          "skipped": []
+        },
+        "1ff501a4a0a7fb218949c5c02c61523761c0c83a3f3e9fc9c14ec3d6c1d2da12": {
+          "classes": 1263,
+          "physicalDefinitions": 1269,
+          "skipped": [
+            [
+              "module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "bcb21ac410fa7d964795757a7e1f6a197fe8f797d822dabdc579a621e7555438": {
+          "classes": 209,
+          "physicalDefinitions": 212,
+          "skipped": [
+            [
+              "module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca": {
+          "classes": 589,
+          "physicalDefinitions": 589,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "47504a3ce71d73a1b0af07675546b8d8c5af87f82ef12b6381f9eb3c17dd5a5b": {
+          "classes": 162,
+          "physicalDefinitions": 162,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758": {
+          "classes": 428,
+          "physicalDefinitions": 428,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "a2af247ec4db6eb8947e18e23e0433e4871a7c5d0a40e1f92e46ede54ae1defe": {
+          "classes": 439,
+          "physicalDefinitions": 439,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "32be0e1e76673092f5d12cb790bd2acb6c2ab04c4ea6efc69ea5ee17911c24fe": {
+          "classes": 20,
+          "physicalDefinitions": 20,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "bd3154a3fb41594b02950ad52bcd9b775a45577bd4d6ef1bee66ea6885c9f39e": {
+          "classes": 57,
+          "physicalDefinitions": 57,
+          "skipped": []
+        },
+        "20d68d0c2e4fb984ffc164852b8b68df49a2b8716076f576881bcef7649a0e35": {
+          "classes": 29,
+          "physicalDefinitions": 29,
+          "skipped": []
+        },
+        "1524ed31f13bcabee1b6146e67be30c6317cb94fcd0c7c2f7c7a1f3e82087c51": {
+          "classes": 82,
+          "physicalDefinitions": 82,
+          "skipped": []
+        },
+        "2d30c375cddea9657a1e1ef97547a2694b663b355facb4de53a097782b312d1a": {
+          "classes": 213,
+          "physicalDefinitions": 220,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "d4cbf8947087f305869826801913abdc50735a1fab2074a1993e7bc67ca974a3": {
+          "classes": 813,
+          "physicalDefinitions": 813,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "21ddb598807d3a51a876704eb979d9296e1c6a6f47ab1826ff88c6d6a127a2d0": {
+          "classes": 77,
+          "physicalDefinitions": 77,
+          "skipped": [
+            [
+              "module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "f335b5148fcb4e53f9dcb5c491362ceb60fabfe59bcda5272289d0fbc4bbb6d6": {
+          "classes": 63,
+          "physicalDefinitions": 63,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "689f5be95f9bb369d6c0e8db99a99f930b0c48d6a69b46151782b5816c7ea820": {
+          "classes": 945,
+          "physicalDefinitions": 945,
+          "skipped": [
+            [
+              "module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "2f55e2b864f6354b24d4bcccd488f7c4a3fce4977f8c8dbad07242a68e11dde9": {
+          "classes": 24,
+          "physicalDefinitions": 24,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd": {
+          "classes": 234,
+          "physicalDefinitions": 236,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "494b9f5fccf008042d5a72c5bf00629b144c0ba7362a9864cbb02234c9772651": {
+          "classes": 213,
+          "physicalDefinitions": 219,
+          "skipped": [
+            [
+              "module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "c4af37223d5024f1294a5450598b01b65f30c53d9e906f02c3955ba1fb14a67d": {
+          "classes": 909,
+          "physicalDefinitions": 909,
+          "skipped": [
+            [
+              "module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "b5edac76d73f983dee7bc929557aa68c38424b9a3b851caf8a382aaca67a9f32": {
+          "classes": 28,
+          "physicalDefinitions": 28,
+          "skipped": [
+            [
+              "module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "0b638c8806112215e02e58e95cbd9e9a69d4bd540991f47553d053919994cc94": {
+          "classes": 220,
+          "physicalDefinitions": 220,
+          "skipped": [
+            [
+              "module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "fab373e48733e00bdf7114edbdb49f54114b0237e088b161c05984a6705fed50": {
+          "classes": 356,
+          "physicalDefinitions": 356,
+          "skipped": [
+            [
+              "module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "4784ff6d6e91b8eecd917b73d07b161c19a808ef870a5bdb760515bb67e208d3": {
+          "classes": 359,
+          "physicalDefinitions": 359,
+          "skipped": [
+            [
+              "module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "4accc9d2a56a6dd5198ec5e1c5c05a091da563bccd346fd6578edc083152beaa": {
+          "classes": 9,
+          "physicalDefinitions": 9,
+          "skipped": []
+        },
+        "014b4ef36884478a932641818b080c36a8f8e2e92dc771e800c9d2694f4f83d8": {
+          "classes": 3849,
+          "physicalDefinitions": 3849,
+          "skipped": []
+        },
+        "79f5e678ce437f09d5ab55df1c6e7fc8cf6a2eb8e73052f34b143464062fcb0b": {
+          "classes": 42,
+          "physicalDefinitions": 54,
+          "skipped": [
+            [
+              "module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "a58a84c4271e50df4c96ed916ccb7e48a869f8ed9cdcda1ad5d3d4c33b0214a3": {
+          "classes": 82,
+          "physicalDefinitions": 82,
+          "skipped": []
+        },
+        "0f3f1857ed33116583f480b4df5c0218836c47bfbc9c6221c0d73f356decf37b": {
+          "classes": 40,
+          "physicalDefinitions": 40,
+          "skipped": []
+        },
+        "45b515e7104944c09e45b9c7bb1ce5dff640486374852dd2b2e80cc3752dfa11": {
+          "classes": 340,
+          "physicalDefinitions": 340,
+          "skipped": []
+        },
+        "2881c79c9d6ef01c58e62beea13e9d1ac8b8baa16f2fc198ad6e6776defdcdd3": {
+          "classes": 38,
+          "physicalDefinitions": 38,
+          "skipped": []
+        },
+        "7fd6d60212696fb5d6dc422c2a1c8fb82c088d66dd7e4f30738d5d7606eabcd1": {
+          "classes": 124,
+          "physicalDefinitions": 124,
+          "skipped": [
+            [
+              "module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "e6e15c6ec268ea3a25fa54fcbf6e43d80f1fa24cfb359f25a67f794e9ca0cad6": {
+          "classes": 1263,
+          "physicalDefinitions": 1269,
+          "skipped": [
+            [
+              "module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "entryBindings": {
+    "4be2323414032240e30a936e339551a2e00388ea0ee0981b44623a8c72c6ba72": {
+      "schema": "java-entry-binding/v1",
+      "revision": "df88b41665bdd92287dbf203eb40fb5139992fb2",
+      "side": "old",
+      "profile": "production",
+      "graph": "ff00039df77c6172f496d8b549026d51d1920fd3eb728627b6174f7739399f0e",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "status": "bound",
+      "jvm": {
+        "owner": "PublicCaller",
+        "method": "observe",
+        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+        "status": "bound",
+        "codeSource": "file:/tmp/fast-follow-job-oo4vkxjm/client.jar",
+        "physicalEntry": "PublicCaller.class",
+        "sha256": "661008ecb4296bdc7e0a16441aeddef82702aa3fdb1f278b239b105566c2cab5",
+        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
+        "declaringClass": "PublicCaller",
+        "invocation": "invokestatic",
+        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
+      },
+      "checker": {
+        "bound_release": 21,
+        "candidates": [
+          {
+            "entry": "PublicCaller.class",
+            "provider": "/tmp/fast-follow-job-oo4vkxjm/client.jar",
+            "sha256": "661008ecb4296bdc7e0a16441aeddef82702aa3fdb1f278b239b105566c2cab5"
+          }
+        ],
+        "class": "PublicCaller",
+        "entry": "PublicCaller.class",
+        "index": 0,
+        "manifest": "disabled",
+        "method": {
+          "access": 9,
+          "declared": true,
+          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+          "name": "observe",
+          "overloads": [
+            "([Ljava/lang/String;)Ljava/lang/String;"
+          ],
+          "static": true
+        },
+        "provider": "/tmp/fast-follow-job-oo4vkxjm/client.jar",
+        "selected_by": "rule",
+        "sha256": "661008ecb4296bdc7e0a16441aeddef82702aa3fdb1f278b239b105566c2cab5",
+        "shadowed": []
+      },
+      "stockClassPath": {
+        "reason": "stock JBMC has no qualified multi-release class binding for org/apache/logging/log4j/core/impl/ExtendedStackTraceElement.class in provider 1 (/tmp/fast-follow-job-oo4vkxjm/runtime/parent/log4j-core-2.27.0-SNAPSHOT.jar, JDK 21): the deployed class may be META-INF/versions/9/org/apache/logging/log4j/core/impl/ExtendedStackTraceElement.class while the stock command can inspect the base member",
+        "status": "unqualified"
+      },
+      "declarationFlags": {
+        "access": 9,
+        "public": true,
+        "static": true,
+        "synthetic": false,
+        "bridge": false
+      },
+      "providerIndex": 0,
+      "provider": "/tmp/fast-follow-job-oo4vkxjm/client.jar",
+      "artifactSha256": "3e936d63ff9be1faadc3a4ac4d5c5972c18d379a6c38aa0701e71c61dad9eb00",
+      "physicalEntry": "PublicCaller.class",
+      "classSha256": "661008ecb4296bdc7e0a16441aeddef82702aa3fdb1f278b239b105566c2cab5",
+      "candidateOrigins": [
+        {
+          "index": 0,
+          "provider": "/tmp/fast-follow-job-oo4vkxjm/client.jar",
+          "artifactSha256": "3e936d63ff9be1faadc3a4ac4d5c5972c18d379a6c38aa0701e71c61dad9eb00",
+          "entry": "PublicCaller.class",
+          "classSha256": "661008ecb4296bdc7e0a16441aeddef82702aa3fdb1f278b239b105566c2cab5",
+          "release": null,
+          "selected": true,
+          "reason": "effective class in the first provider",
+          "member": {
+            "name": "observe",
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "declared": true,
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "access": 9,
+            "public": true,
+            "static": true,
+            "synthetic": false,
+            "bridge": false
+          }
+        }
+      ]
+    },
+    "d87683d084d603f52aa47db8798e0734566e2ed6beeda80a4d1958215e50465d": {
+      "schema": "java-entry-binding/v1",
+      "revision": "ea28f5a78b22c342fa11087adec1d34f356f7f8d",
+      "side": "new",
+      "profile": "production",
+      "graph": "c9200ad783206e416ea3e906736307f2f64c5178302923a0a8c258ddaa525447",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "status": "bound",
+      "jvm": {
+        "owner": "PublicCaller",
+        "method": "observe",
+        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+        "status": "bound",
+        "codeSource": "file:/tmp/fast-follow-job-oo4vkxjm/client.jar",
+        "physicalEntry": "PublicCaller.class",
+        "sha256": "661008ecb4296bdc7e0a16441aeddef82702aa3fdb1f278b239b105566c2cab5",
+        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
+        "declaringClass": "PublicCaller",
+        "invocation": "invokestatic",
+        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
+      },
+      "checker": {
+        "bound_release": 21,
+        "candidates": [
+          {
+            "entry": "PublicCaller.class",
+            "provider": "/tmp/fast-follow-job-oo4vkxjm/client.jar",
+            "sha256": "661008ecb4296bdc7e0a16441aeddef82702aa3fdb1f278b239b105566c2cab5"
+          }
+        ],
+        "class": "PublicCaller",
+        "entry": "PublicCaller.class",
+        "index": 0,
+        "manifest": "disabled",
+        "method": {
+          "access": 9,
+          "declared": true,
+          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+          "name": "observe",
+          "overloads": [
+            "([Ljava/lang/String;)Ljava/lang/String;"
+          ],
+          "static": true
+        },
+        "provider": "/tmp/fast-follow-job-oo4vkxjm/client.jar",
+        "selected_by": "rule",
+        "sha256": "661008ecb4296bdc7e0a16441aeddef82702aa3fdb1f278b239b105566c2cab5",
+        "shadowed": []
+      },
+      "stockClassPath": {
+        "reason": "stock JBMC has no qualified multi-release class binding for org/apache/logging/log4j/core/impl/ExtendedStackTraceElement.class in provider 1 (/tmp/fast-follow-job-oo4vkxjm/runtime/fix/log4j-core-2.27.0-SNAPSHOT.jar, JDK 21): the deployed class may be META-INF/versions/9/org/apache/logging/log4j/core/impl/ExtendedStackTraceElement.class while the stock command can inspect the base member",
+        "status": "unqualified"
+      },
+      "declarationFlags": {
+        "access": 9,
+        "public": true,
+        "static": true,
+        "synthetic": false,
+        "bridge": false
+      },
+      "providerIndex": 0,
+      "provider": "/tmp/fast-follow-job-oo4vkxjm/client.jar",
+      "artifactSha256": "3e936d63ff9be1faadc3a4ac4d5c5972c18d379a6c38aa0701e71c61dad9eb00",
+      "physicalEntry": "PublicCaller.class",
+      "classSha256": "661008ecb4296bdc7e0a16441aeddef82702aa3fdb1f278b239b105566c2cab5",
+      "candidateOrigins": [
+        {
+          "index": 0,
+          "provider": "/tmp/fast-follow-job-oo4vkxjm/client.jar",
+          "artifactSha256": "3e936d63ff9be1faadc3a4ac4d5c5972c18d379a6c38aa0701e71c61dad9eb00",
+          "entry": "PublicCaller.class",
+          "classSha256": "661008ecb4296bdc7e0a16441aeddef82702aa3fdb1f278b239b105566c2cab5",
+          "release": null,
+          "selected": true,
+          "reason": "effective class in the first provider",
+          "member": {
+            "name": "observe",
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "declared": true,
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "access": 9,
+            "public": true,
+            "static": true,
+            "synthetic": false,
+            "bridge": false
+          }
+        }
+      ]
+    }
+  },
+  "bindingWitnesses": {
+    "4be2323414032240e30a936e339551a2e00388ea0ee0981b44623a8c72c6ba72": [
+      {
+        "claim": "q1",
+        "receipt": {
+          "path": "receipts/7a14b03221de7059af43e44a2a6c9ee2163dc1fb694cc126ba8d337a8e880c35.json",
+          "sha256": "b5fd48a0134c3d2eaa30cafbcede01a69e1df4478039840a884df56f211bb47e"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q2",
+        "receipt": {
+          "path": "receipts/7ab9d003ab95993c5950d78ad12a5fafa291cd50ef9580b4b47d71146a4fcad1.json",
+          "sha256": "483106010f99f52572b29132881ce3175117726f5e8275bb795cf15a46e2642d"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q3",
+        "receipt": {
+          "path": "receipts/1ea7aaf9ffb2da26f44cf34842cf497627737f996c6a9b4933a80c05b5a7035e.json",
+          "sha256": "0ad891ea29c2f485e8cf49573c6f880fd4da516bf77d9879c7e7e64a102f0922"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q4",
+        "receipt": {
+          "path": "receipts/1b70717bd98558f1e5d59ceea9b397e1a8447eb7df247c27564b66923658f69d.json",
+          "sha256": "315bb4b197c82eea10a60b70f1ee2554754c7e109c0693b28bd9479efd5b2aee"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q5",
+        "receipt": {
+          "path": "receipts/4017fdaf9039b348049bfa03412123c5944ae9f35d0e6684066dd72109e8d7c7.json",
+          "sha256": "015071338c4d6c0c773eb1d780b9bd6faacceac9fcbe8ce03867c03519d25567"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      }
+    ],
+    "d87683d084d603f52aa47db8798e0734566e2ed6beeda80a4d1958215e50465d": [
+      {
+        "claim": "q1",
+        "receipt": {
+          "path": "receipts/7a14b03221de7059af43e44a2a6c9ee2163dc1fb694cc126ba8d337a8e880c35.json",
+          "sha256": "b5fd48a0134c3d2eaa30cafbcede01a69e1df4478039840a884df56f211bb47e"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q2",
+        "receipt": {
+          "path": "receipts/7ab9d003ab95993c5950d78ad12a5fafa291cd50ef9580b4b47d71146a4fcad1.json",
+          "sha256": "483106010f99f52572b29132881ce3175117726f5e8275bb795cf15a46e2642d"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q3",
+        "receipt": {
+          "path": "receipts/1ea7aaf9ffb2da26f44cf34842cf497627737f996c6a9b4933a80c05b5a7035e.json",
+          "sha256": "0ad891ea29c2f485e8cf49573c6f880fd4da516bf77d9879c7e7e64a102f0922"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q4",
+        "receipt": {
+          "path": "receipts/1b70717bd98558f1e5d59ceea9b397e1a8447eb7df247c27564b66923658f69d.json",
+          "sha256": "315bb4b197c82eea10a60b70f1ee2554754c7e109c0693b28bd9479efd5b2aee"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q5",
+        "receipt": {
+          "path": "receipts/4017fdaf9039b348049bfa03412123c5944ae9f35d0e6684066dd72109e8d7c7.json",
+          "sha256": "015071338c4d6c0c773eb1d780b9bd6faacceac9fcbe8ce03867c03519d25567"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      }
+    ]
+  },
+  "graphs": {
+    "ff00039df77c6172f496d8b549026d51d1920fd3eb728627b6174f7739399f0e": {
+      "kind": "production",
+      "jdk": {
+        "release": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        },
+        "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
+      },
+      "classpath": [
+        {
+          "name": "client.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/client.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/client.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/client.jar",
+          "sha256": "3e936d63ff9be1faadc3a4ac4d5c5972c18d379a6c38aa0701e71c61dad9eb00",
+          "introducedBy": {
+            "root": 0
+          }
+        },
+        {
+          "name": "log4j-core-2.27.0-SNAPSHOT.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/log4j-core-2.27.0-SNAPSHOT.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/log4j-core-2.27.0-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/log4j-core-2.27.0-SNAPSHOT.jar",
+          "sha256": "1ff501a4a0a7fb218949c5c02c61523761c0c83a3f3e9fc9c14ec3d6c1d2da12",
+          "introducedBy": {
+            "root": 1
+          }
+        },
+        {
+          "name": "log4j-api-2.27.0-SNAPSHOT.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/log4j-api-2.27.0-SNAPSHOT.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/log4j-api-2.27.0-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/log4j-api-2.27.0-SNAPSHOT.jar",
+          "sha256": "bcb21ac410fa7d964795757a7e1f6a197fe8f797d822dabdc579a621e7555438",
+          "introducedBy": {
+            "root": 2
+          }
+        },
+        {
+          "name": "commons-compress-1.28.0.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-compress-1.28.0.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-compress-1.28.0.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-compress-1.28.0.jar",
+          "sha256": "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca",
+          "introducedBy": {
+            "root": 3
+          }
+        },
+        {
+          "name": "commons-codec-1.23.0.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-codec-1.23.0.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-codec-1.23.0.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-codec-1.23.0.jar",
+          "sha256": "47504a3ce71d73a1b0af07675546b8d8c5af87f82ef12b6381f9eb3c17dd5a5b",
+          "introducedBy": {
+            "root": 4
+          }
+        },
+        {
+          "name": "commons-io-2.22.0.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-io-2.22.0.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-io-2.22.0.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-io-2.22.0.jar",
+          "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758",
+          "introducedBy": {
+            "root": 5
+          }
+        },
+        {
+          "name": "commons-lang3-3.21.0.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-lang3-3.21.0.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-lang3-3.21.0.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-lang3-3.21.0.jar",
+          "sha256": "a2af247ec4db6eb8947e18e23e0433e4871a7c5d0a40e1f92e46ede54ae1defe",
+          "introducedBy": {
+            "root": 6
+          }
+        },
+        {
+          "name": "commons-csv-1.14.1.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-csv-1.14.1.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-csv-1.14.1.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-csv-1.14.1.jar",
+          "sha256": "32be0e1e76673092f5d12cb790bd2acb6c2ab04c4ea6efc69ea5ee17911c24fe",
+          "introducedBy": {
+            "root": 7
+          }
+        },
+        {
+          "name": "disruptor-1.2.15.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/disruptor-1.2.15.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/disruptor-1.2.15.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/disruptor-1.2.15.jar",
+          "sha256": "bd3154a3fb41594b02950ad52bcd9b775a45577bd4d6ef1bee66ea6885c9f39e",
+          "introducedBy": {
+            "root": 8
+          }
+        },
+        {
+          "name": "slf4j-api-1.7.13.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/slf4j-api-1.7.13.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/slf4j-api-1.7.13.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/slf4j-api-1.7.13.jar",
+          "sha256": "20d68d0c2e4fb984ffc164852b8b68df49a2b8716076f576881bcef7649a0e35",
+          "introducedBy": {
+            "root": 9
+          }
+        },
+        {
+          "name": "disruptor-3.4.4.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/disruptor-3.4.4.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/disruptor-3.4.4.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/disruptor-3.4.4.jar",
+          "sha256": "1524ed31f13bcabee1b6146e67be30c6317cb94fcd0c7c2f7c7a1f3e82087c51",
+          "introducedBy": {
+            "root": 10
+          }
+        },
+        {
+          "name": "jackson-core-2.22.4.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-core-2.22.4.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-core-2.22.4.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-core-2.22.4.jar",
+          "sha256": "2d30c375cddea9657a1e1ef97547a2694b663b355facb4de53a097782b312d1a",
+          "introducedBy": {
+            "root": 11
+          }
+        },
+        {
+          "name": "jackson-databind-2.22.4.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-databind-2.22.4.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-databind-2.22.4.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-databind-2.22.4.jar",
+          "sha256": "d4cbf8947087f305869826801913abdc50735a1fab2074a1993e7bc67ca974a3",
+          "introducedBy": {
+            "root": 12
+          }
+        },
+        {
+          "name": "jackson-annotations-2.22.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-annotations-2.22.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-annotations-2.22.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-annotations-2.22.jar",
+          "sha256": "21ddb598807d3a51a876704eb979d9296e1c6a6f47ab1826ff88c6d6a127a2d0",
+          "introducedBy": {
+            "root": 13
+          }
+        },
+        {
+          "name": "jackson-dataformat-xml-2.22.4.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-dataformat-xml-2.22.4.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-dataformat-xml-2.22.4.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-dataformat-xml-2.22.4.jar",
+          "sha256": "f335b5148fcb4e53f9dcb5c491362ceb60fabfe59bcda5272289d0fbc4bbb6d6",
+          "introducedBy": {
+            "root": 14
+          }
+        },
+        {
+          "name": "woodstox-core-7.2.0.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/woodstox-core-7.2.0.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/woodstox-core-7.2.0.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/woodstox-core-7.2.0.jar",
+          "sha256": "689f5be95f9bb369d6c0e8db99a99f930b0c48d6a69b46151782b5816c7ea820",
+          "introducedBy": {
+            "root": 15
+          }
+        },
+        {
+          "name": "jackson-dataformat-yaml-2.22.4.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-dataformat-yaml-2.22.4.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-dataformat-yaml-2.22.4.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-dataformat-yaml-2.22.4.jar",
+          "sha256": "2f55e2b864f6354b24d4bcccd488f7c4a3fce4977f8c8dbad07242a68e11dde9",
+          "introducedBy": {
+            "root": 16
+          }
+        },
+        {
+          "name": "snakeyaml-2.5.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/snakeyaml-2.5.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/snakeyaml-2.5.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/snakeyaml-2.5.jar",
+          "sha256": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd",
+          "introducedBy": {
+            "root": 17
+          }
+        },
+        {
+          "name": "jackson-core-3.2.4.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-core-3.2.4.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-core-3.2.4.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-core-3.2.4.jar",
+          "sha256": "494b9f5fccf008042d5a72c5bf00629b144c0ba7362a9864cbb02234c9772651",
+          "introducedBy": {
+            "root": 18
+          }
+        },
+        {
+          "name": "jackson-databind-3.2.4.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-databind-3.2.4.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-databind-3.2.4.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-databind-3.2.4.jar",
+          "sha256": "c4af37223d5024f1294a5450598b01b65f30c53d9e906f02c3955ba1fb14a67d",
+          "introducedBy": {
+            "root": 19
+          }
+        },
+        {
+          "name": "jackson-dataformat-yaml-3.2.4.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-dataformat-yaml-3.2.4.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-dataformat-yaml-3.2.4.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-dataformat-yaml-3.2.4.jar",
+          "sha256": "b5edac76d73f983dee7bc929557aa68c38424b9a3b851caf8a382aaca67a9f32",
+          "introducedBy": {
+            "root": 20
+          }
+        },
+        {
+          "name": "snakeyaml-engine-3.0.1.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/snakeyaml-engine-3.0.1.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/snakeyaml-engine-3.0.1.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/snakeyaml-engine-3.0.1.jar",
+          "sha256": "0b638c8806112215e02e58e95cbd9e9a69d4bd540991f47553d053919994cc94",
+          "introducedBy": {
+            "root": 21
+          }
+        },
+        {
+          "name": "jctools-core-4.0.7.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jctools-core-4.0.7.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jctools-core-4.0.7.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jctools-core-4.0.7.jar",
+          "sha256": "fab373e48733e00bdf7114edbdb49f54114b0237e088b161c05984a6705fed50",
+          "introducedBy": {
+            "root": 22
+          }
+        },
+        {
+          "name": "jeromq-0.6.0.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jeromq-0.6.0.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jeromq-0.6.0.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jeromq-0.6.0.jar",
+          "sha256": "4784ff6d6e91b8eecd917b73d07b161c19a808ef870a5bdb760515bb67e208d3",
+          "introducedBy": {
+            "root": 23
+          }
+        },
+        {
+          "name": "jnacl-1.0.0.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jnacl-1.0.0.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jnacl-1.0.0.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jnacl-1.0.0.jar",
+          "sha256": "4accc9d2a56a6dd5198ec5e1c5c05a091da563bccd346fd6578edc083152beaa",
+          "introducedBy": {
+            "root": 24
+          }
+        },
+        {
+          "name": "kafka-clients-3.9.2.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/kafka-clients-3.9.2.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/kafka-clients-3.9.2.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/kafka-clients-3.9.2.jar",
+          "sha256": "014b4ef36884478a932641818b080c36a8f8e2e92dc771e800c9d2694f4f83d8",
+          "introducedBy": {
+            "root": 25
+          }
+        },
+        {
+          "name": "zstd-jni-1.5.7-24.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/zstd-jni-1.5.7-24.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/zstd-jni-1.5.7-24.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/zstd-jni-1.5.7-24.jar",
+          "sha256": "79f5e678ce437f09d5ab55df1c6e7fc8cf6a2eb8e73052f34b143464062fcb0b",
+          "introducedBy": {
+            "root": 26
+          }
+        },
+        {
+          "name": "lz4-java-1.10.1.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/lz4-java-1.10.1.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/lz4-java-1.10.1.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/lz4-java-1.10.1.jar",
+          "sha256": "a58a84c4271e50df4c96ed916ccb7e48a869f8ed9cdcda1ad5d3d4c33b0214a3",
+          "introducedBy": {
+            "root": 27
+          }
+        },
+        {
+          "name": "snappy-java-1.1.10.5.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/snappy-java-1.1.10.5.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/snappy-java-1.1.10.5.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/snappy-java-1.1.10.5.jar",
+          "sha256": "0f3f1857ed33116583f480b4df5c0218836c47bfbc9c6221c0d73f356decf37b",
+          "introducedBy": {
+            "root": 28
+          }
+        },
+        {
+          "name": "javax.mail-1.6.2.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/javax.mail-1.6.2.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/javax.mail-1.6.2.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/javax.mail-1.6.2.jar",
+          "sha256": "45b515e7104944c09e45b9c7bb1ce5dff640486374852dd2b2e80cc3752dfa11",
+          "introducedBy": {
+            "root": 29
+          }
+        },
+        {
+          "name": "activation-1.1.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/activation-1.1.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/activation-1.1.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/activation-1.1.jar",
+          "sha256": "2881c79c9d6ef01c58e62beea13e9d1ac8b8baa16f2fc198ad6e6776defdcdd3",
+          "introducedBy": {
+            "root": 30
+          }
+        },
+        {
+          "name": "stax2-api-4.3.2.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/stax2-api-4.3.2.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/stax2-api-4.3.2.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/stax2-api-4.3.2.jar",
+          "sha256": "7fd6d60212696fb5d6dc422c2a1c8fb82c088d66dd7e4f30738d5d7606eabcd1",
+          "introducedBy": {
+            "root": 31
+          }
+        }
+      ],
+      "environment": {
+        "locale": "C.UTF-8",
+        "timezone": "UTC",
+        "home": "fresh trial",
+        "inputs": []
+      },
+      "orderedRoots": [
+        "/tmp/fast-follow-job-oo4vkxjm/client.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/log4j-core-2.27.0-SNAPSHOT.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/log4j-api-2.27.0-SNAPSHOT.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-compress-1.28.0.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-codec-1.23.0.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-io-2.22.0.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-lang3-3.21.0.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/commons-csv-1.14.1.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/disruptor-1.2.15.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/slf4j-api-1.7.13.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/disruptor-3.4.4.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-core-2.22.4.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-databind-2.22.4.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-annotations-2.22.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-dataformat-xml-2.22.4.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/woodstox-core-7.2.0.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-dataformat-yaml-2.22.4.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/snakeyaml-2.5.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-core-3.2.4.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-databind-3.2.4.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jackson-dataformat-yaml-3.2.4.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/snakeyaml-engine-3.0.1.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jctools-core-4.0.7.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jeromq-0.6.0.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/jnacl-1.0.0.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/kafka-clients-3.9.2.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/zstd-jni-1.5.7-24.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/lz4-java-1.10.1.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/snappy-java-1.1.10.5.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/javax.mail-1.6.2.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/activation-1.1.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/parent/stax2-api-4.3.2.jar"
+      ],
+      "loader": {
+        "scope": "application",
+        "delegation": "parent-first"
+      },
+      "clientIndex": 0,
+      "manifestClassPath": {
+        "declarations": [],
+        "bound": [],
+        "absent": [],
+        "unresolved": [],
+        "edges": []
+      },
+      "key": "ff00039df77c6172f496d8b549026d51d1920fd3eb728627b6174f7739399f0e",
+      "commit": "df88b41665bdd92287dbf203eb40fb5139992fb2",
+      "sourceSha256": "7e7f1f291bc770f0a6de9f0fd97698939c8a28dbdc8c98ce1b98c2d20d0bb457",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision."
+    },
+    "c9200ad783206e416ea3e906736307f2f64c5178302923a0a8c258ddaa525447": {
+      "kind": "production",
+      "jdk": {
+        "release": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        },
+        "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
+      },
+      "classpath": [
+        {
+          "name": "client.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/client.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/client.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/client.jar",
+          "sha256": "3e936d63ff9be1faadc3a4ac4d5c5972c18d379a6c38aa0701e71c61dad9eb00",
+          "introducedBy": {
+            "root": 0
+          }
+        },
+        {
+          "name": "log4j-core-2.27.0-SNAPSHOT.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/log4j-core-2.27.0-SNAPSHOT.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/log4j-core-2.27.0-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/log4j-core-2.27.0-SNAPSHOT.jar",
+          "sha256": "e6e15c6ec268ea3a25fa54fcbf6e43d80f1fa24cfb359f25a67f794e9ca0cad6",
+          "introducedBy": {
+            "root": 1
+          }
+        },
+        {
+          "name": "log4j-api-2.27.0-SNAPSHOT.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/log4j-api-2.27.0-SNAPSHOT.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/log4j-api-2.27.0-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/log4j-api-2.27.0-SNAPSHOT.jar",
+          "sha256": "bcb21ac410fa7d964795757a7e1f6a197fe8f797d822dabdc579a621e7555438",
+          "introducedBy": {
+            "root": 2
+          }
+        },
+        {
+          "name": "commons-compress-1.28.0.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-compress-1.28.0.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-compress-1.28.0.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-compress-1.28.0.jar",
+          "sha256": "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca",
+          "introducedBy": {
+            "root": 3
+          }
+        },
+        {
+          "name": "commons-codec-1.23.0.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-codec-1.23.0.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-codec-1.23.0.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-codec-1.23.0.jar",
+          "sha256": "47504a3ce71d73a1b0af07675546b8d8c5af87f82ef12b6381f9eb3c17dd5a5b",
+          "introducedBy": {
+            "root": 4
+          }
+        },
+        {
+          "name": "commons-io-2.22.0.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-io-2.22.0.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-io-2.22.0.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-io-2.22.0.jar",
+          "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758",
+          "introducedBy": {
+            "root": 5
+          }
+        },
+        {
+          "name": "commons-lang3-3.21.0.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-lang3-3.21.0.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-lang3-3.21.0.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-lang3-3.21.0.jar",
+          "sha256": "a2af247ec4db6eb8947e18e23e0433e4871a7c5d0a40e1f92e46ede54ae1defe",
+          "introducedBy": {
+            "root": 6
+          }
+        },
+        {
+          "name": "commons-csv-1.14.1.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-csv-1.14.1.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-csv-1.14.1.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-csv-1.14.1.jar",
+          "sha256": "32be0e1e76673092f5d12cb790bd2acb6c2ab04c4ea6efc69ea5ee17911c24fe",
+          "introducedBy": {
+            "root": 7
+          }
+        },
+        {
+          "name": "disruptor-1.2.15.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/disruptor-1.2.15.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/disruptor-1.2.15.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/disruptor-1.2.15.jar",
+          "sha256": "bd3154a3fb41594b02950ad52bcd9b775a45577bd4d6ef1bee66ea6885c9f39e",
+          "introducedBy": {
+            "root": 8
+          }
+        },
+        {
+          "name": "slf4j-api-1.7.13.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/slf4j-api-1.7.13.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/slf4j-api-1.7.13.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/slf4j-api-1.7.13.jar",
+          "sha256": "20d68d0c2e4fb984ffc164852b8b68df49a2b8716076f576881bcef7649a0e35",
+          "introducedBy": {
+            "root": 9
+          }
+        },
+        {
+          "name": "disruptor-3.4.4.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/disruptor-3.4.4.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/disruptor-3.4.4.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/disruptor-3.4.4.jar",
+          "sha256": "1524ed31f13bcabee1b6146e67be30c6317cb94fcd0c7c2f7c7a1f3e82087c51",
+          "introducedBy": {
+            "root": 10
+          }
+        },
+        {
+          "name": "jackson-core-2.22.4.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-core-2.22.4.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-core-2.22.4.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-core-2.22.4.jar",
+          "sha256": "2d30c375cddea9657a1e1ef97547a2694b663b355facb4de53a097782b312d1a",
+          "introducedBy": {
+            "root": 11
+          }
+        },
+        {
+          "name": "jackson-databind-2.22.4.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-databind-2.22.4.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-databind-2.22.4.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-databind-2.22.4.jar",
+          "sha256": "d4cbf8947087f305869826801913abdc50735a1fab2074a1993e7bc67ca974a3",
+          "introducedBy": {
+            "root": 12
+          }
+        },
+        {
+          "name": "jackson-annotations-2.22.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-annotations-2.22.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-annotations-2.22.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-annotations-2.22.jar",
+          "sha256": "21ddb598807d3a51a876704eb979d9296e1c6a6f47ab1826ff88c6d6a127a2d0",
+          "introducedBy": {
+            "root": 13
+          }
+        },
+        {
+          "name": "jackson-dataformat-xml-2.22.4.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-dataformat-xml-2.22.4.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-dataformat-xml-2.22.4.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-dataformat-xml-2.22.4.jar",
+          "sha256": "f335b5148fcb4e53f9dcb5c491362ceb60fabfe59bcda5272289d0fbc4bbb6d6",
+          "introducedBy": {
+            "root": 14
+          }
+        },
+        {
+          "name": "woodstox-core-7.2.0.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/woodstox-core-7.2.0.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/woodstox-core-7.2.0.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/woodstox-core-7.2.0.jar",
+          "sha256": "689f5be95f9bb369d6c0e8db99a99f930b0c48d6a69b46151782b5816c7ea820",
+          "introducedBy": {
+            "root": 15
+          }
+        },
+        {
+          "name": "jackson-dataformat-yaml-2.22.4.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-dataformat-yaml-2.22.4.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-dataformat-yaml-2.22.4.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-dataformat-yaml-2.22.4.jar",
+          "sha256": "2f55e2b864f6354b24d4bcccd488f7c4a3fce4977f8c8dbad07242a68e11dde9",
+          "introducedBy": {
+            "root": 16
+          }
+        },
+        {
+          "name": "snakeyaml-2.5.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/snakeyaml-2.5.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/snakeyaml-2.5.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/snakeyaml-2.5.jar",
+          "sha256": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd",
+          "introducedBy": {
+            "root": 17
+          }
+        },
+        {
+          "name": "jackson-core-3.2.4.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-core-3.2.4.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-core-3.2.4.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-core-3.2.4.jar",
+          "sha256": "494b9f5fccf008042d5a72c5bf00629b144c0ba7362a9864cbb02234c9772651",
+          "introducedBy": {
+            "root": 18
+          }
+        },
+        {
+          "name": "jackson-databind-3.2.4.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-databind-3.2.4.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-databind-3.2.4.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-databind-3.2.4.jar",
+          "sha256": "c4af37223d5024f1294a5450598b01b65f30c53d9e906f02c3955ba1fb14a67d",
+          "introducedBy": {
+            "root": 19
+          }
+        },
+        {
+          "name": "jackson-dataformat-yaml-3.2.4.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-dataformat-yaml-3.2.4.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-dataformat-yaml-3.2.4.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-dataformat-yaml-3.2.4.jar",
+          "sha256": "b5edac76d73f983dee7bc929557aa68c38424b9a3b851caf8a382aaca67a9f32",
+          "introducedBy": {
+            "root": 20
+          }
+        },
+        {
+          "name": "snakeyaml-engine-3.0.1.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/snakeyaml-engine-3.0.1.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/snakeyaml-engine-3.0.1.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/snakeyaml-engine-3.0.1.jar",
+          "sha256": "0b638c8806112215e02e58e95cbd9e9a69d4bd540991f47553d053919994cc94",
+          "introducedBy": {
+            "root": 21
+          }
+        },
+        {
+          "name": "jctools-core-4.0.7.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jctools-core-4.0.7.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jctools-core-4.0.7.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jctools-core-4.0.7.jar",
+          "sha256": "fab373e48733e00bdf7114edbdb49f54114b0237e088b161c05984a6705fed50",
+          "introducedBy": {
+            "root": 22
+          }
+        },
+        {
+          "name": "jeromq-0.6.0.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jeromq-0.6.0.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jeromq-0.6.0.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jeromq-0.6.0.jar",
+          "sha256": "4784ff6d6e91b8eecd917b73d07b161c19a808ef870a5bdb760515bb67e208d3",
+          "introducedBy": {
+            "root": 23
+          }
+        },
+        {
+          "name": "jnacl-1.0.0.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jnacl-1.0.0.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jnacl-1.0.0.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jnacl-1.0.0.jar",
+          "sha256": "4accc9d2a56a6dd5198ec5e1c5c05a091da563bccd346fd6578edc083152beaa",
+          "introducedBy": {
+            "root": 24
+          }
+        },
+        {
+          "name": "kafka-clients-3.9.2.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/kafka-clients-3.9.2.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/kafka-clients-3.9.2.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/kafka-clients-3.9.2.jar",
+          "sha256": "014b4ef36884478a932641818b080c36a8f8e2e92dc771e800c9d2694f4f83d8",
+          "introducedBy": {
+            "root": 25
+          }
+        },
+        {
+          "name": "zstd-jni-1.5.7-24.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/zstd-jni-1.5.7-24.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/zstd-jni-1.5.7-24.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/zstd-jni-1.5.7-24.jar",
+          "sha256": "79f5e678ce437f09d5ab55df1c6e7fc8cf6a2eb8e73052f34b143464062fcb0b",
+          "introducedBy": {
+            "root": 26
+          }
+        },
+        {
+          "name": "lz4-java-1.10.1.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/lz4-java-1.10.1.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/lz4-java-1.10.1.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/lz4-java-1.10.1.jar",
+          "sha256": "a58a84c4271e50df4c96ed916ccb7e48a869f8ed9cdcda1ad5d3d4c33b0214a3",
+          "introducedBy": {
+            "root": 27
+          }
+        },
+        {
+          "name": "snappy-java-1.1.10.5.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/snappy-java-1.1.10.5.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/snappy-java-1.1.10.5.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/snappy-java-1.1.10.5.jar",
+          "sha256": "0f3f1857ed33116583f480b4df5c0218836c47bfbc9c6221c0d73f356decf37b",
+          "introducedBy": {
+            "root": 28
+          }
+        },
+        {
+          "name": "javax.mail-1.6.2.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/javax.mail-1.6.2.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/javax.mail-1.6.2.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/javax.mail-1.6.2.jar",
+          "sha256": "45b515e7104944c09e45b9c7bb1ce5dff640486374852dd2b2e80cc3752dfa11",
+          "introducedBy": {
+            "root": 29
+          }
+        },
+        {
+          "name": "activation-1.1.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/activation-1.1.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/activation-1.1.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/activation-1.1.jar",
+          "sha256": "2881c79c9d6ef01c58e62beea13e9d1ac8b8baa16f2fc198ad6e6776defdcdd3",
+          "introducedBy": {
+            "root": 30
+          }
+        },
+        {
+          "name": "stax2-api-4.3.2.jar",
+          "file": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/stax2-api-4.3.2.jar",
+          "originalFile": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/stax2-api-4.3.2.jar",
+          "deploymentPath": "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/stax2-api-4.3.2.jar",
+          "sha256": "7fd6d60212696fb5d6dc422c2a1c8fb82c088d66dd7e4f30738d5d7606eabcd1",
+          "introducedBy": {
+            "root": 31
+          }
+        }
+      ],
+      "environment": {
+        "locale": "C.UTF-8",
+        "timezone": "UTC",
+        "home": "fresh trial",
+        "inputs": []
+      },
+      "orderedRoots": [
+        "/tmp/fast-follow-job-oo4vkxjm/client.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/log4j-core-2.27.0-SNAPSHOT.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/log4j-api-2.27.0-SNAPSHOT.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-compress-1.28.0.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-codec-1.23.0.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-io-2.22.0.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-lang3-3.21.0.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/commons-csv-1.14.1.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/disruptor-1.2.15.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/slf4j-api-1.7.13.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/disruptor-3.4.4.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-core-2.22.4.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-databind-2.22.4.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-annotations-2.22.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-dataformat-xml-2.22.4.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/woodstox-core-7.2.0.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-dataformat-yaml-2.22.4.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/snakeyaml-2.5.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-core-3.2.4.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-databind-3.2.4.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jackson-dataformat-yaml-3.2.4.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/snakeyaml-engine-3.0.1.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jctools-core-4.0.7.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jeromq-0.6.0.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/jnacl-1.0.0.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/kafka-clients-3.9.2.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/zstd-jni-1.5.7-24.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/lz4-java-1.10.1.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/snappy-java-1.1.10.5.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/javax.mail-1.6.2.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/activation-1.1.jar",
+        "/tmp/fast-follow-job-oo4vkxjm/runtime/fix/stax2-api-4.3.2.jar"
+      ],
+      "loader": {
+        "scope": "application",
+        "delegation": "parent-first"
+      },
+      "clientIndex": 0,
+      "manifestClassPath": {
+        "declarations": [],
+        "bound": [],
+        "absent": [],
+        "unresolved": [],
+        "edges": []
+      },
+      "key": "c9200ad783206e416ea3e906736307f2f64c5178302923a0a8c258ddaa525447",
+      "commit": "ea28f5a78b22c342fa11087adec1d34f356f7f8d",
+      "sourceSha256": "7e7f1f291bc770f0a6de9f0fd97698939c8a28dbdc8c98ce1b98c2d20d0bb457",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision."
+    }
+  },
+  "tools": {
+    "comparator": "935d4dbb817f2900637f9066676dd4abd8f34edac86b0be1fb1baa8980fc37b0",
+    "jvmRunner": "c71844832f0c7c97d208dd215d392e936d94d05245a8e4032fc972b09cbbcd76"
+  },
+  "deploymentQuestions": {
+    "originalBinary": "same client JAR on both deployments",
+    "unchangedSourceBuild": "both supplied preparations record matching source digests",
+    "adaptedApplication": "compare the supplied client and runtime on each side"
+  },
+  "claims": [
+    {
+      "id": "q1",
+      "claimKey": "4d55c0d5ff12c30bb10193323876421b5eab0ed7847e8c470e22a6c46ee59090",
+      "executionKey": "7f0635c582b5d1bf8ab70b11e284112932d96a79413d1e5872fe21b0242e8bc8",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "Create a previously nonexistent file, write A then B",
+      "domain": [
+        {
+          "args": [
+            "1"
+          ],
+          "expected": {
+            "return": "A\nB\n"
+          }
+        }
+      ],
+      "scope": "The factory requests a header at creation. The issue and test describe the first header being sent to a null output stream.",
+      "cohort": "registered",
+      "intent": {
+        "allowedChanges": [
+          {
+            "input": 0,
+            "expectedNew": {
+              "return": "H\nA\nB\n"
+            }
+          }
+        ]
+      },
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "Create a previously nonexistent file, write A then B"
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "4be2323414032240e30a936e339551a2e00388ea0ee0981b44623a8c72c6ba72",
+        "new": "d87683d084d603f52aa47db8798e0734566e2ed6beeda80a4d1958215e50465d"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "1"
+          ],
+          "expected": {
+            "return": "A\nB\n"
+          },
+          "old": {
+            "return": "A\nB\n"
+          },
+          "new": {
+            "return": "H\nA\nB\n"
+          },
+          "intendedChange": {
+            "return": "H\nA\nB\n"
+          },
+          "status": "established",
+          "id": "9d2b6da53672aaba033664df01ba0e6f3dea1fb1e5f2f68a2b0cf6b7875ea42a"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "9d2b6da53672aaba033664df01ba0e6f3dea1fb1e5f2f68a2b0cf6b7875ea42a",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/7a14b03221de7059af43e44a2a6c9ee2163dc1fb694cc126ba8d337a8e880c35.json",
+        "sha256": "b5fd48a0134c3d2eaa30cafbcede01a69e1df4478039840a884df56f211bb47e"
+      },
+      "observerAndReplaySeconds": 5.559
+    },
+    {
+      "id": "q2",
+      "claimKey": "f51de2b16cc585a0f3561c8df8c82050df9b99f49787a2854eb0c376f8678d09",
+      "executionKey": "2bb9575a3ff9e5630c1c26e401c6562a7232efa7b98c231d954ad9b3cb88063e",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "Reverse only the two data writes to B then A",
+      "domain": [
+        {
+          "args": [
+            "2"
+          ],
+          "expected": {
+            "return": "B\nA\n"
+          }
+        }
+      ],
+      "scope": "Header delivery precedes all data writes. Caller order controls the body.",
+      "cohort": "registered",
+      "intent": {
+        "allowedChanges": [
+          {
+            "input": 0,
+            "expectedNew": {
+              "return": "H\nB\nA\n"
+            }
+          }
+        ]
+      },
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "Reverse only the two data writes to B then A"
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "4be2323414032240e30a936e339551a2e00388ea0ee0981b44623a8c72c6ba72",
+        "new": "d87683d084d603f52aa47db8798e0734566e2ed6beeda80a4d1958215e50465d"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "2"
+          ],
+          "expected": {
+            "return": "B\nA\n"
+          },
+          "old": {
+            "return": "B\nA\n"
+          },
+          "new": {
+            "return": "H\nB\nA\n"
+          },
+          "intendedChange": {
+            "return": "H\nB\nA\n"
+          },
+          "status": "established",
+          "id": "46f50c986f73c540396b6c9e21c891f1af7d93af1066f6df3389fefe6841562b"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "46f50c986f73c540396b6c9e21c891f1af7d93af1066f6df3389fefe6841562b",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/7ab9d003ab95993c5950d78ad12a5fafa291cd50ef9580b4b47d71146a4fcad1.json",
+        "sha256": "483106010f99f52572b29132881ce3175117726f5e8275bb795cf15a46e2642d"
+      },
+      "observerAndReplaySeconds": 5.579
+    },
+    {
+      "id": "q3",
+      "claimKey": "aa0283fd498672f03448174e4c9ac0fa8ec6c8294c74adf8cf13060f4c242ecb",
+      "executionKey": "a7ace214df7279ee988018e41d2a927ddd0f23668c2936d1c7a07bcd141e219d",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "Prepopulate the path with X followed by LF; leave append=true",
+      "domain": [
+        {
+          "args": [
+            "3"
+          ],
+          "expected": {
+            "return": "X\nA\nB\n"
+          }
+        }
+      ],
+      "scope": "Reopening an existing nonempty append target must preserve its existing header/body.",
+      "cohort": "control",
+      "intent": "preserve",
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "Prepopulate the path with X followed by LF; leave append=true"
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "4be2323414032240e30a936e339551a2e00388ea0ee0981b44623a8c72c6ba72",
+        "new": "d87683d084d603f52aa47db8798e0734566e2ed6beeda80a4d1958215e50465d"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "3"
+          ],
+          "expected": {
+            "return": "X\nA\nB\n"
+          },
+          "old": {
+            "return": "X\nA\nB\n"
+          },
+          "new": {
+            "return": "X\nA\nB\n"
+          },
+          "status": "established",
+          "id": "fab6dab830b84c282fc7a06ee949add11c46a9bb320f503cb1e2cc9b4d00feec"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "fab6dab830b84c282fc7a06ee949add11c46a9bb320f503cb1e2cc9b4d00feec",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/1ea7aaf9ffb2da26f44cf34842cf497627737f996c6a9b4933a80c05b5a7035e.json",
+        "sha256": "0ad891ea29c2f485e8cf49573c6f880fd4da516bf77d9879c7e7e64a102f0922"
+      },
+      "observerAndReplaySeconds": 5.499
+    },
+    {
+      "id": "q4",
+      "claimKey": "3679c0cb5b715b0b0fbb1628d35cc27497794db2781aae4ab314205438cece6f",
+      "executionKey": "26336941befefe35ad9f7fba7c16dc32c952da0ea25552d905826d55aee6ebcb",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "Keep the intent fixture and read the released output of MemoryMappedFileManager.getFileManager instead",
+      "domain": [
+        {
+          "args": [
+            "4"
+          ],
+          "expected": {
+            "return": "A\nB\n"
+          }
+        }
+      ],
+      "scope": "Both managers implement the same layout contract through different physical write paths. Closing a mapping should leave the logical byte length.",
+      "cohort": "registered",
+      "intent": {
+        "allowedChanges": [
+          {
+            "input": 0,
+            "expectedNew": {
+              "return": "H\nA\nB\n"
+            }
+          }
+        ]
+      },
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "Keep the intent fixture and read the released output of MemoryMappedFileManager.getFileManager instead"
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "4be2323414032240e30a936e339551a2e00388ea0ee0981b44623a8c72c6ba72",
+        "new": "d87683d084d603f52aa47db8798e0734566e2ed6beeda80a4d1958215e50465d"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "4"
+          ],
+          "expected": {
+            "return": "A\nB\n"
+          },
+          "old": {
+            "return": "A\nB\n"
+          },
+          "new": {
+            "return": "H\nA\nB\n"
+          },
+          "intendedChange": {
+            "return": "H\nA\nB\n"
+          },
+          "status": "established",
+          "id": "4568da3019494bcdd98862bfbf43e4fda3e6873317582ba480a75b8204ad91ea"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "4568da3019494bcdd98862bfbf43e4fda3e6873317582ba480a75b8204ad91ea",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/1b70717bd98558f1e5d59ceea9b397e1a8447eb7df247c27564b66923658f69d.json",
+        "sha256": "315bb4b197c82eea10a60b70f1ee2554754c7e109c0693b28bd9479efd5b2aee"
+      },
+      "observerAndReplaySeconds": 5.359
+    },
+    {
+      "id": "q5",
+      "claimKey": "9514cd7ad64f42bd0aaed3fe6aa1878bea1e99cd5487a43fdb35b4d60c88427e",
+      "executionKey": "279ce7ebf47ea52a0eedc36b77e9f01251660d2949de0f48652bd6d6d68b48df",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "Append to a previously created zero-length file with the same layout",
+      "domain": [
+        {
+          "args": [
+            "5"
+          ],
+          "expected": {
+            "return": "A\nB\n"
+          }
+        }
+      ],
+      "scope": "The factory tests file existence, not whether any bytes have been written. The tests prepopulate their existing-file case with nonempty content.",
+      "cohort": "registered",
+      "intent": "preserve",
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "Append to a previously created zero-length file with the same layout"
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "4be2323414032240e30a936e339551a2e00388ea0ee0981b44623a8c72c6ba72",
+        "new": "d87683d084d603f52aa47db8798e0734566e2ed6beeda80a4d1958215e50465d"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "5"
+          ],
+          "expected": {
+            "return": "A\nB\n"
+          },
+          "old": {
+            "return": "A\nB\n"
+          },
+          "new": {
+            "return": "A\nB\n"
+          },
+          "status": "established",
+          "id": "5763bbded78c6eac40029430a033e0e815361f6caca6411b9e6f15d12f9fe6a0"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "5763bbded78c6eac40029430a033e0e815361f6caca6411b9e6f15d12f9fe6a0",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/4017fdaf9039b348049bfa03412123c5944ae9f35d0e6684066dd72109e8d7c7.json",
+        "sha256": "015071338c4d6c0c773eb1d780b9bd6faacceac9fcbe8ce03867c03519d25567"
+      },
+      "observerAndReplaySeconds": 4.904
+    }
+  ],
+  "preparationSeconds": 2.0182,
+  "discovery": {
+    "mode": "supplied entry",
+    "probed": [
+      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+    ],
+    "totalCandidates": 1,
+    "manualProviderIndices": 0,
+    "jvmProbes": 2,
+    "checkerBatches": 1,
+    "boundOnBothRevisions": [
+      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+    ],
+    "selectedEntries": [
+      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+    ]
+  },
+  "executionState": "complete",
+  "counts": {
+    "registered": {
+      "established": 4
+    },
+    "additional": {},
+    "control": {
+      "established": 1
+    }
+  },
+  "wallSeconds": 29.6477,
+  "preservation": {
+    "schema": "preservation-review/v1",
+    "change": "https://github.com/apache/logging-log4j2/pull/4469",
+    "pair": "pair-d46b591fad9522ff36aa69b9",
+    "phase": "complete",
+    "claims": [
+      {
+        "id": "claim-89e25a7fbdc69e44ccbe7af0",
+        "name": "q1",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "4d55c0d5ff12c30bb10193323876421b5eab0ed7847e8c470e22a6c46ee59090"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-d46b591fad9522ff36aa69b9",
+        "claimKey": "4d55c0d5ff12c30bb10193323876421b5eab0ed7847e8c470e22a6c46ee59090",
+        "executionKey": "7f0635c582b5d1bf8ab70b11e284112932d96a79413d1e5872fe21b0242e8bc8",
+        "domain": [
+          {
+            "args": [
+              "1"
+            ],
+            "expected": {
+              "return": "A\nB\n"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "Create a previously nonexistent file, write A then B"
+        ],
+        "observation": "Create a previously nonexistent file, write A then B",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": {
+          "allowedChanges": [
+            {
+              "input": 0,
+              "expectedNew": {
+                "return": "H\nA\nB\n"
+              }
+            }
+          ]
+        },
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/7a14b03221de7059af43e44a2a6c9ee2163dc1fb694cc126ba8d337a8e880c35.json",
+          "sha256": "b5fd48a0134c3d2eaa30cafbcede01a69e1df4478039840a884df56f211bb47e"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "1"
+            ],
+            "expected": {
+              "return": "A\nB\n"
+            },
+            "old": {
+              "return": "A\nB\n"
+            },
+            "new": {
+              "return": "H\nA\nB\n"
+            },
+            "intendedChange": {
+              "return": "H\nA\nB\n"
+            },
+            "status": "established",
+            "id": "9d2b6da53672aaba033664df01ba0e6f3dea1fb1e5f2f68a2b0cf6b7875ea42a"
+          }
+        ]
+      },
+      {
+        "id": "claim-923dbf719ab77ae2c9fcbaa7",
+        "name": "q2",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "f51de2b16cc585a0f3561c8df8c82050df9b99f49787a2854eb0c376f8678d09"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-d46b591fad9522ff36aa69b9",
+        "claimKey": "f51de2b16cc585a0f3561c8df8c82050df9b99f49787a2854eb0c376f8678d09",
+        "executionKey": "2bb9575a3ff9e5630c1c26e401c6562a7232efa7b98c231d954ad9b3cb88063e",
+        "domain": [
+          {
+            "args": [
+              "2"
+            ],
+            "expected": {
+              "return": "B\nA\n"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "Reverse only the two data writes to B then A"
+        ],
+        "observation": "Reverse only the two data writes to B then A",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": {
+          "allowedChanges": [
+            {
+              "input": 0,
+              "expectedNew": {
+                "return": "H\nB\nA\n"
+              }
+            }
+          ]
+        },
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/7ab9d003ab95993c5950d78ad12a5fafa291cd50ef9580b4b47d71146a4fcad1.json",
+          "sha256": "483106010f99f52572b29132881ce3175117726f5e8275bb795cf15a46e2642d"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "2"
+            ],
+            "expected": {
+              "return": "B\nA\n"
+            },
+            "old": {
+              "return": "B\nA\n"
+            },
+            "new": {
+              "return": "H\nB\nA\n"
+            },
+            "intendedChange": {
+              "return": "H\nB\nA\n"
+            },
+            "status": "established",
+            "id": "46f50c986f73c540396b6c9e21c891f1af7d93af1066f6df3389fefe6841562b"
+          }
+        ]
+      },
+      {
+        "id": "claim-e3f0997d847d1ee7dc6e1b4e",
+        "name": "q3",
+        "cohort": "control",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "control",
+          "record": "aa0283fd498672f03448174e4c9ac0fa8ec6c8294c74adf8cf13060f4c242ecb"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-d46b591fad9522ff36aa69b9",
+        "claimKey": "aa0283fd498672f03448174e4c9ac0fa8ec6c8294c74adf8cf13060f4c242ecb",
+        "executionKey": "a7ace214df7279ee988018e41d2a927ddd0f23668c2936d1c7a07bcd141e219d",
+        "domain": [
+          {
+            "args": [
+              "3"
+            ],
+            "expected": {
+              "return": "X\nA\nB\n"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "Prepopulate the path with X followed by LF; leave append=true"
+        ],
+        "observation": "Prepopulate the path with X followed by LF; leave append=true",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": "preserve",
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/1ea7aaf9ffb2da26f44cf34842cf497627737f996c6a9b4933a80c05b5a7035e.json",
+          "sha256": "0ad891ea29c2f485e8cf49573c6f880fd4da516bf77d9879c7e7e64a102f0922"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "3"
+            ],
+            "expected": {
+              "return": "X\nA\nB\n"
+            },
+            "old": {
+              "return": "X\nA\nB\n"
+            },
+            "new": {
+              "return": "X\nA\nB\n"
+            },
+            "status": "established",
+            "id": "fab6dab830b84c282fc7a06ee949add11c46a9bb320f503cb1e2cc9b4d00feec"
+          }
+        ]
+      },
+      {
+        "id": "claim-20efbf2ac4199f4609774433",
+        "name": "q4",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "3679c0cb5b715b0b0fbb1628d35cc27497794db2781aae4ab314205438cece6f"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-d46b591fad9522ff36aa69b9",
+        "claimKey": "3679c0cb5b715b0b0fbb1628d35cc27497794db2781aae4ab314205438cece6f",
+        "executionKey": "26336941befefe35ad9f7fba7c16dc32c952da0ea25552d905826d55aee6ebcb",
+        "domain": [
+          {
+            "args": [
+              "4"
+            ],
+            "expected": {
+              "return": "A\nB\n"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "Keep the intent fixture and read the released output of MemoryMappedFileManager.getFileManager instead"
+        ],
+        "observation": "Keep the intent fixture and read the released output of MemoryMappedFileManager.getFileManager instead",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": {
+          "allowedChanges": [
+            {
+              "input": 0,
+              "expectedNew": {
+                "return": "H\nA\nB\n"
+              }
+            }
+          ]
+        },
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/1b70717bd98558f1e5d59ceea9b397e1a8447eb7df247c27564b66923658f69d.json",
+          "sha256": "315bb4b197c82eea10a60b70f1ee2554754c7e109c0693b28bd9479efd5b2aee"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "4"
+            ],
+            "expected": {
+              "return": "A\nB\n"
+            },
+            "old": {
+              "return": "A\nB\n"
+            },
+            "new": {
+              "return": "H\nA\nB\n"
+            },
+            "intendedChange": {
+              "return": "H\nA\nB\n"
+            },
+            "status": "established",
+            "id": "4568da3019494bcdd98862bfbf43e4fda3e6873317582ba480a75b8204ad91ea"
+          }
+        ]
+      },
+      {
+        "id": "claim-2b6d23c750cfefd4dec6dc88",
+        "name": "q5",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "9514cd7ad64f42bd0aaed3fe6aa1878bea1e99cd5487a43fdb35b4d60c88427e"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-d46b591fad9522ff36aa69b9",
+        "claimKey": "9514cd7ad64f42bd0aaed3fe6aa1878bea1e99cd5487a43fdb35b4d60c88427e",
+        "executionKey": "279ce7ebf47ea52a0eedc36b77e9f01251660d2949de0f48652bd6d6d68b48df",
+        "domain": [
+          {
+            "args": [
+              "5"
+            ],
+            "expected": {
+              "return": "A\nB\n"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "Append to a previously created zero-length file with the same layout"
+        ],
+        "observation": "Append to a previously created zero-length file with the same layout",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": "preserve",
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/4017fdaf9039b348049bfa03412123c5944ae9f35d0e6684066dd72109e8d7c7.json",
+          "sha256": "015071338c4d6c0c773eb1d780b9bd6faacceac9fcbe8ce03867c03519d25567"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "5"
+            ],
+            "expected": {
+              "return": "A\nB\n"
+            },
+            "old": {
+              "return": "A\nB\n"
+            },
+            "new": {
+              "return": "A\nB\n"
+            },
+            "status": "established",
+            "id": "5763bbded78c6eac40029430a033e0e815361f6caca6411b9e6f15d12f9fe6a0"
+          }
+        ]
+      }
+    ],
+    "frameworkObligations": [],
+    "entries": [
+      {
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "workflows": [
+          "claim-89e25a7fbdc69e44ccbe7af0",
+          "claim-923dbf719ab77ae2c9fcbaa7",
+          "claim-e3f0997d847d1ee7dc6e1b4e",
+          "claim-20efbf2ac4199f4609774433",
+          "claim-2b6d23c750cfefd4dec6dc88"
+        ],
+        "selected": true,
+        "reason": "public workflow",
+        "openFrameworkObligations": [],
+        "status": "in scope",
+        "id": "entry-d0e2f9c436d860d021eef24c"
+      }
+    ],
+    "rankedEntries": 1,
+    "candidates": null,
+    "disputes": [],
+    "bytecode": {
+      "status": "unavailable",
+      "scope": "pair-d46b591fad9522ff36aa69b9",
+      "methods": [],
+      "byRole": null,
+      "localized": null,
+      "unexamined": null,
+      "onlyStaticOrExecuted": null,
+      "noEvidence": null,
+      "changedClasses": null,
+      "uncertainClasses": null,
+      "changedResources": null,
+      "providerMoves": null,
+      "otherPhysicalChanges": null,
+      "unknown": {},
+      "limitations": []
+    }
+  }
+}

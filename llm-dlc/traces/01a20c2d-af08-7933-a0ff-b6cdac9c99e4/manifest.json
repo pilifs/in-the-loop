@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-01T14:47:36.425Z",
-  "duration_seconds": 635806,
+  "ended": "2026-12-01T15:04:54.175Z",
+  "duration_seconds": 636843,
   "stats": {
     "turns": 57,
-    "api_calls": 9260,
-    "tool_calls": 22545,
-    "tool_errors": 475,
+    "api_calls": 9297,
+    "tool_calls": 22640,
+    "tool_errors": 477,
     "compactions": 39,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 12667263,
-      "output_tokens": 5481893,
-      "cache_read_input_tokens": 2552896256,
+      "input_tokens": 12682901,
+      "output_tokens": 5512627,
+      "cache_read_input_tokens": 2564596736,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 12238,
-    "exec": 8829,
-    "apply_patch": 1193,
+    "Bash": 12291,
+    "exec": 8867,
+    "apply_patch": 1197,
     "wait": 128,
     "sleep": 110,
     "send_message": 35,
@@ -464,6 +464,8 @@
     "verification/blind-caller/trace-policy.json",
     "verification/blind-caller/trace_control.py",
     "verification/experiments/java-pr-fast-follow/audit.py",
+    "verification/experiments/java-pr-project-depth/audit.py",
+    "verification/experiments/java-pr-project-depth/source_runtime.py",
     "verification/experiments/proof-assembly-line/replay.py",
     "verification/findings.md",
     "verification/generated-observers/campaign.py",
@@ -1384,24 +1386,24 @@
     {
       "index": 39,
       "started": "2026-12-01T09:12:05.759Z",
-      "ended": "2026-12-01T14:47:36.425Z",
+      "ended": "2026-12-01T15:04:54.175Z",
       "turns": 2,
-      "api_calls": 99,
+      "api_calls": 136,
       "usage": {
-        "input_tokens": 272796,
-        "output_tokens": 77714,
-        "cache_read_input_tokens": 18194176,
+        "input_tokens": 288434,
+        "output_tokens": 108448,
+        "cache_read_input_tokens": 29894656,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 285561
+      "peak_context_tokens": 328712
     }
   ],
   "log": {
-    "sha256": "84e6eb12f1cb2ed79c0bfe841d7ede891f78bd1b1caae720bda8ca69d503c49b",
-    "bytes": 151110510,
-    "lines": 72899,
-    "gzip_bytes": 27548881,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/84e6eb12f1cb2ed79c0bfe841d7ede891f78bd1b1caae720bda8ca69d503c49b.jsonl.gz"
+    "sha256": "5c70733427da0c77d6ba6b96990b4fd996dfe304bf42028e3a7e89e867f09145",
+    "bytes": 151590778,
+    "lines": 73206,
+    "gzip_bytes": 27617415,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/5c70733427da0c77d6ba6b96990b4fd996dfe304bf42028e3a7e89e867f09145.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -5887,6 +5889,14 @@
       "summary": "Exercise project-depth state and lifecycle claims (verification pending)",
       "body": "The project-depth proof batch now has 40 case jobs. The new registrations observe Lucene scoring and metadata, Jackson serializers and parsers, servlet destruction, and Log4j builders, layouts and logger state using their exact artifacts. The fixtures validated and compiled before measurement. Separate pin job 6b0d4b76 will prepare exact source closures for cases whose standard build setup stopped. The original first attempts and wider obligations stay visible.",
       "log_sha256": "84e6eb12f1cb2ed79c0bfe841d7ede891f78bd1b1caae720bda8ca69d503c49b"
+    },
+    {
+      "change_id": "vsuwxmtpozopltzmqtxmpkpynmwznlok",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Qualify the first project-depth results (verification pending)",
+      "body": "The original JVMs located two different starting points: Avro's semantic metadata view throws SchemaParseException on its parent and Jackson's raw AtomicReference reader derives its value type from the erased receiver. Freeze separate diagnostic and typed-reader questions in 4218840f and 661c40e8. Commons IO job d7853b00 calls the inherited charset setter through its shared binary descriptor; the old client-linkage result remains in the review.\n\nAll 41 exact-build comparisons now have compiled public callers, including final Spring job 9c164e2a. The eleven additional runtime receipts were recovered, and the nine incomplete source-build comparisons have frozen callers and explicit projection scopes. Tests of the change ran before committing.",
+      "log_sha256": "5c70733427da0c77d6ba6b96990b4fd996dfe304bf42028e3a7e89e867f09145"
     }
   ],
   "logs": {
@@ -6423,6 +6433,12 @@
       "lines": 55123,
       "gzip_bytes": 20313538,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/5c511b21c3e0c7caa9a15bc6c56fc560dd347602dc625b544b6ad64dd5966d8f.jsonl.gz"
+    },
+    "5c70733427da0c77d6ba6b96990b4fd996dfe304bf42028e3a7e89e867f09145": {
+      "bytes": 151590778,
+      "lines": 73206,
+      "gzip_bytes": 27617415,
+      "url": null
     },
     "5f00a3b1142c36cf04f04e28498cd4333436a9826ba31d12a97345afcf5c87de": {
       "bytes": 146869654,

@@ -16,7 +16,8 @@
       "statement": "Parent throws IncompatibleSchemaModificationException. Landed gives root L, g children [g1,b], leaf a=BINARY and b=BINARY.",
       "basis": "Receiver fields retain position, a matching primitive adopts the receiver physical type, and right-only b appends.",
       "falsifier": "Landed throws, adopts INT32, or changes a field's position.",
-      "control": "q3"
+      "control": "q3",
+      "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
     },
     {
       "id": "q2",
@@ -26,7 +27,8 @@
       "statement": "Parent throws the same exception class. Landed gives root R, children [g1,b], leaf a=INT32 and b=BINARY.",
       "basis": "The receiver changes and supplies the conflicting physical type.",
       "falsifier": "A left-biased hard-coded result, missing b, or reordered children.",
-      "control": "q3"
+      "control": "q3",
+      "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
     },
     {
       "id": "q3",
@@ -36,7 +38,8 @@
       "statement": "Both throw IncompatibleSchemaModificationException.",
       "basis": "Strict merging requires matching primitive types.",
       "falsifier": "A schema is returned on either pin.",
-      "control": "Independent expected readback: Strict merging requires matching primitive types."
+      "control": "Independent expected readback: Strict merging requires matching primitive types.",
+      "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
     },
     {
       "id": "q4",
@@ -46,7 +49,80 @@
       "statement": "Both inputs retain their names, field order and types. The merged schema's two b lookups yield the same optional binary field.",
       "basis": "Union constructs a result. Consumers can navigate it through name and position independently.",
       "falsifier": "Mutation of L/R or disagreement between named and indexed access.",
-      "control": "q3"
+      "control": "q3",
+      "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+    },
+    {
+      "id": "q101",
+      "role": "Narrower obligation",
+      "projectionOf": "q1",
+      "statement": "Parent throws IncompatibleSchemaModificationException. Landed gives root L, g children [g1,b], leaf a=BINARY and b=BINARY.",
+      "domain": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. L.union(R,false)",
+      "basis": "Receiver fields retain position, a matching primitive adopts the receiver physical type, and right-only b appends.",
+      "falsifier": "Landed throws, adopts INT32, or changes a field's position.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "IncompatibleSchemaModificationException"
+        },
+        "fix": {
+          "return": "L:[g1, b]:BINARY:BINARY"
+        }
+      }
+    },
+    {
+      "id": "q102",
+      "role": "Narrower obligation",
+      "projectionOf": "q2",
+      "statement": "Parent throws the same exception class. Landed gives root R, children [g1,b], leaf a=INT32 and b=BINARY.",
+      "domain": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Reverse only the ordered pair of input schemas.",
+      "basis": "The receiver changes and supplies the conflicting physical type.",
+      "falsifier": "A left-biased hard-coded result, missing b, or reordered children.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "IncompatibleSchemaModificationException"
+        },
+        "fix": {
+          "return": "R:[g1, b]:INT32:BINARY"
+        }
+      }
+    },
+    {
+      "id": "q103",
+      "role": "Control",
+      "projectionOf": "q3",
+      "statement": "Both throw IncompatibleSchemaModificationException.",
+      "domain": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Set strict=true for L.union(R,true).",
+      "basis": "Strict merging requires matching primitive types.",
+      "falsifier": "A schema is returned on either pin.",
+      "control": "Independent expected readback: Strict merging requires matching primitive types.",
+      "expected": {
+        "parent": {
+          "return": "IncompatibleSchemaModificationException"
+        },
+        "fix": {
+          "return": "IncompatibleSchemaModificationException"
+        }
+      }
+    },
+    {
+      "id": "q104",
+      "role": "Narrower obligation",
+      "projectionOf": "q4",
+      "statement": "Both inputs retain their names, field order and types. The merged schema's two b lookups yield the same optional binary field.",
+      "domain": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. For the original call re-read both input schemas after completion or failure. On the merge also look up b by its name and by its position in g.",
+      "basis": "Union constructs a result. Consumers can navigate it through name and position independently.",
+      "falsifier": "Mutation of L/R or disagreement between named and indexed access.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "IncompatibleSchemaModificationException|true|true"
+        },
+        "fix": {
+          "return": "L:[g1, b]:BINARY:BINARY|true|OPTIONAL|true|true"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,7 +141,10 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/apache/parquet-java/3886/89e01ee32ade7add1a7202e84772b3a831a9904b-0902b0105b62fdc43d80abe3d3a059b0e8369010/public",
-    "setupTask": "landed-tests"
+    "setupTask": "source-runtime",
+    "provider": "org.apache.parquet.schema.GroupType",
+    "sourceOnly": true,
+    "qualification": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs."
   },
   "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file.",
   "setupLimitation": {
@@ -84,5 +163,12 @@
         "path": "verification/results/2026/12/01/20261201-100000-java-pr-project-dept-released-parquet-jav-109eff0a/result.json"
       }
     ]
+  },
+  "priorWork": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. The original setup stop and its receipts are retained below. The original-build questions remain separate from the qualified projection.",
+  "sourceSetup": {
+    "request": "verification/setups/java-pr-project-depth-sources/request.json",
+    "case": "parquet-java-3886",
+    "record": "verification/setups/java-pr-project-depth-sources/setup-record.json",
+    "created": false
   }
 }

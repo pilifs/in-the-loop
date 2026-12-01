@@ -1,0 +1,110 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/fasterxml/jackson-databind/pull/6235",
+  "revisions": {
+    "parent": "c59ce26302bb9cfdc8084ffee1e1318ad1db3d99",
+    "fix": "3bd91d4aa031b4e610156aee9d116fea0a3b3023"
+  },
+  "job": "20261201-142000-java-pr-project-dept-jackson-databind-623-e68fe982",
+  "planSha256": "6496e48db43de6c9e90bbb65a0a28b676c316f4b6bf7f9d59777682bd008d104",
+  "handoffSha256": "b29828dd035a14ffe59bf34b6edc02f1db967cc0eed781dff3481fc5bfdf4cc2",
+  "rows": [
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[0,11]|[JANUARY, DECEMBER]"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[11,0]|[DECEMBER, JANUARY]"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[0,11]|[JANUARY, DECEMBER]"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[date-time]"
+      }
+    },
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[\"JANUARY\",\"DECEMBER\"]|[JANUARY, DECEMBER]"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[\"DECEMBER\",\"JANUARY\"]|[DECEMBER, JANUARY]"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[0,11]|[JANUARY, DECEMBER]"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[JANUARY, FEBRUARY, MARCH, APRIL, MAY, JUNE, JULY, AUGUST, SEPTEMBER, OCTOBER, NOVEMBER, DECEMBER]"
+      }
+    }
+  ],
+  "classpath": {
+    "pins": {
+      "parent": [
+        {
+          "file": "parent/jackson-databind-3.3.0-SNAPSHOT.jar",
+          "sha256": "7255c045578492fa9f03ba1d5b06ecf576dbc6bdaa6897d0a967ebb4725dfdc4"
+        },
+        {
+          "file": "parent/jackson-annotations-2.23-20261106.041643-18.jar",
+          "sha256": "838ae67b1430bed7cf66b4560d7e86bb8b08745d33e0fb78ebc582e712dacce3"
+        },
+        {
+          "file": "parent/jackson-core-3.3.0-20261106.043746-116.jar",
+          "sha256": "f08441718942668bb1eb7b9834e05a08bd68f6cc1f75760ea02328a2a1175b0e"
+        }
+      ],
+      "fix": [
+        {
+          "file": "fix/jackson-databind-3.3.0-SNAPSHOT.jar",
+          "sha256": "cb25b7f2fcaa1ed12fd7bd5dc23c0af77ba243b444adeffa47a3b218e805757c"
+        },
+        {
+          "file": "fix/jackson-annotations-2.23-20261106.041643-18.jar",
+          "sha256": "838ae67b1430bed7cf66b4560d7e86bb8b08745d33e0fb78ebc582e712dacce3"
+        },
+        {
+          "file": "fix/jackson-core-3.3.0-20261106.043746-116.jar",
+          "sha256": "f08441718942668bb1eb7b9834e05a08bd68f6cc1f75760ea02328a2a1175b0e"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json"
+}

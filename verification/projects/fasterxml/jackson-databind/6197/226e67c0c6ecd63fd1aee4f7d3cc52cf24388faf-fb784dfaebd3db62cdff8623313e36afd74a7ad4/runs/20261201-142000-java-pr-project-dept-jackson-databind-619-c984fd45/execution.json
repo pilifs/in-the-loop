@@ -1,0 +1,110 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/fasterxml/jackson-databind/pull/6197",
+  "revisions": {
+    "parent": "226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf",
+    "fix": "fb784dfaebd3db62cdff8623313e36afd74a7ad4"
+  },
+  "job": "20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45",
+  "planSha256": "ed22a400a9c725018f9e6e6e8857bb19d56a73498bb0d7fa4a6212e0a403b3d2",
+  "handoffSha256": "66a5880a6916c6fe381803a2aeaeac59536be8ba2145988af1488c713d952e70",
+  "rows": [
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[ClassCastException, ClassCastException]|[]|[]|true"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[ClassCastException, ClassCastException]|[]|[]|true"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[ok]|[A]|[A]|true"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[ClassCastException]|[S]|[]|true"
+      }
+    },
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[ok, ok]|[A, B]|[A, B]|true"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[ok, ok]|[B, A]|[B, A]|true"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[ok]|[A]|[A]|true"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[DatabindException:true]|[A, S]|[A]|true"
+      }
+    }
+  ],
+  "classpath": {
+    "pins": {
+      "parent": [
+        {
+          "file": "parent/jackson-databind-3.3.0-SNAPSHOT.jar",
+          "sha256": "4d291578d1dcb44be03b5b8181e4622c724b8aae76c11b1db44b1c50369c9347"
+        },
+        {
+          "file": "parent/jackson-annotations-2.23-20261106.041643-18.jar",
+          "sha256": "838ae67b1430bed7cf66b4560d7e86bb8b08745d33e0fb78ebc582e712dacce3"
+        },
+        {
+          "file": "parent/jackson-core-3.3.0-20261106.043746-116.jar",
+          "sha256": "f08441718942668bb1eb7b9834e05a08bd68f6cc1f75760ea02328a2a1175b0e"
+        }
+      ],
+      "fix": [
+        {
+          "file": "fix/jackson-databind-3.3.0-SNAPSHOT.jar",
+          "sha256": "83a9c0c26b4fd16e8af8764830146fb9c43d078c7dd8ca43b89484efd28f671c"
+        },
+        {
+          "file": "fix/jackson-annotations-2.23-20261106.041643-18.jar",
+          "sha256": "838ae67b1430bed7cf66b4560d7e86bb8b08745d33e0fb78ebc582e712dacce3"
+        },
+        {
+          "file": "fix/jackson-core-3.3.0-20261106.043746-116.jar",
+          "sha256": "f08441718942668bb1eb7b9834e05a08bd68f6cc1f75760ea02328a2a1175b0e"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json"
+}

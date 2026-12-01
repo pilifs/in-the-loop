@@ -1,0 +1,84 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "10b03cf851843e21b614d978c58357855dddb016a6038ae547f0cf4fb02ecc3f",
+  "runtimeSha256": "bfb48fbd3ede7580bf9a96f98ac604613238fbdb2ccfeca4f5e3ed1edcc934d2",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "1e56c4dc44e39b991da9bfbd4a083d5cfdc8f23fb2573fb661486944fdfd47cb"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$View.class": "9de66d31a3f1273fe2dec05721847e592866db6f71fd8a80bf61b0f0f159e63c",
+        "PublicCaller.class": "1c85dc86a969cfac9546e43f0bf6a07743e8eebbea71892e84bf790db034cd86",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "SchemaParseException"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "INT|[4, 9]|false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "INT|[4, 9]|false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "SchemaParseException"
+          },
+          "prediction": "refuted"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "IOException|Invalid schema in metadata: avro.schema|SchemaParseException"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "INT|[4, 9]|false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "INT|[4, 9]|false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "IOException|Missing required metadata: avro.schema|null"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

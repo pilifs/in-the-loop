@@ -99,6 +99,74 @@
       }
     },
     {
+      "id": "q6",
+      "role": "Control",
+      "statement": "Both original mappers return a distinct holder containing b and leave the original a unchanged.",
+      "domain": "Non-updating reader with explicit AtomicReference<String> type, JSON string b, and a separate holder containing a.",
+      "basis": "Ordinary typed deserialization constructs a value, independently of whether an updater consults its custom value deserializer.",
+      "falsifier": "The read fails, mutates the separate holder or returns anything other than b.",
+      "control": "Independent construction and alias readback.",
+      "expected": {
+        "parent": {
+          "return": "b|a|true"
+        },
+        "fix": {
+          "return": "b|a|true"
+        }
+      }
+    },
+    {
+      "id": "q7",
+      "role": "Narrower obligation",
+      "statement": "Both pins consult the custom true opinion and update the same holder to b.",
+      "domain": "Supply the AtomicReference<String> JavaType to readerFor(...).withValueToUpdate(holder). The registered StringDeserializer reports true and records every supportsUpdate call.",
+      "basis": "An explicit JavaType retains the element class when selecting the reference content deserializer. The holder alias reads the independent poststate.",
+      "falsifier": "The hook is absent or repeated, an exception escapes, or either the identity or the new content differs.",
+      "control": "q6",
+      "expected": {
+        "parent": {
+          "return": "true|b|b|[true]"
+        },
+        "fix": {
+          "return": "true|b|b|[true]"
+        }
+      }
+    },
+    {
+      "id": "q8",
+      "role": "Narrower obligation",
+      "statement": "Both pins consult the custom false opinion and update the same holder to b.",
+      "domain": "Supply the AtomicReference<String> JavaType to readerFor(...).withValueToUpdate(holder). The registered StringDeserializer reports false and records every supportsUpdate call.",
+      "basis": "An explicit JavaType retains the element class when selecting the reference content deserializer. The holder alias reads the independent poststate.",
+      "falsifier": "The hook is absent or repeated, an exception escapes, or either the identity or the new content differs.",
+      "control": "q6",
+      "expected": {
+        "parent": {
+          "return": "true|b|b|[false]"
+        },
+        "fix": {
+          "return": "true|b|b|[false]"
+        }
+      }
+    },
+    {
+      "id": "q9",
+      "role": "Narrower obligation",
+      "statement": "The erased updating reader does not consult this StringDeserializer. Parent fails before changing a and the landing fills the original holder with b.",
+      "domain": "Use readerForUpdating on a plain AtomicReference with a false-opinion recording StringDeserializer. Record callback invocations alongside outcome and independent alias.",
+      "basis": "ObjectMapper.readerForUpdating derives its JavaType from the raw receiver class. Selecting a generic content deserializer does not make the configured string hook observable.",
+      "falsifier": "The custom hook is called or a pin yields a different holder state.",
+      "control": "q6",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException|a|[]"
+        },
+        "fix": {
+          "return": "true|b|b|[]"
+        }
+      }
+    },
+    {
       "id": "general",
       "role": "Formal obligation",
       "statement": "Update an AtomicReference when the value deserializer has no update opinion",

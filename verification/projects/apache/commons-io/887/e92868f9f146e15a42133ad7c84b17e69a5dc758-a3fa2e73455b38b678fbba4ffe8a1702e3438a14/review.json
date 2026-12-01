@@ -1,0 +1,341 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/commons-io/pull/887",
+  "kind": "landed",
+  "summary": "Accept mixed option types when opening an in-memory channel",
+  "revisions": {
+    "parent": "e92868f9f146e15a42133ad7c84b17e69a5dc758",
+    "fix": "a3fa2e73455b38b678fbba4ffe8a1702e3438a14"
+  },
+  "compare": "https://github.com/apache/commons-io/compare/e92868f9f146e15a42133ad7c84b17e69a5dc758...a3fa2e73455b38b678fbba4ffe8a1702e3438a14",
+  "submittedHead": "30638e63769901ce5fc1083831856f509096f61e",
+  "targetTip": "6c3164e8795802895c2ca9a3216659556b4aa5a2",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/commons-io#887.1",
+      "role": "Intent",
+      "domain": "Options [WRITE,NOFOLLOW_LINKS], using StandardOpenOption and LinkOption.",
+      "statement": "Parent fails to construct with ClassCastException. Landed writes one byte and reads [30,20].",
+      "basis": "Java enum constants from unrelated enum classes cannot be sorted by their natural comparison. Only WRITE affects writability here.",
+      "falsifier": "Failure on either landed write or readback, or changed length.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "ClassCastException"
+        },
+        "fix": {
+          "return": "1|1|2|2|[30, 20]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "ClassCastException"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-887-3218f654/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1|1|2|2|[30, 20]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-887-3218f654/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-commons-io-887-3218f654",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-887-3218f654/change-plan/receipts/2aa1039258ace1c921bdde784aca905ba05451167c233a7ad1c7c0294aeab828.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-commons-io-887-3218f654/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/commons-io#887.2",
+      "role": "Variation",
+      "domain": "Reverse only the options to [NOFOLLOW_LINKS,WRITE].",
+      "statement": "Parent still fails construction with ClassCastException. Landed again reads [30,20].",
+      "basis": "Option membership is invariant under reversal.",
+      "falsifier": "The writable result depends on enumeration order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "ClassCastException"
+        },
+        "fix": {
+          "return": "1|1|2|2|[30, 20]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "ClassCastException"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-887-3218f654/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1|1|2|2|[30, 20]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-887-3218f654/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-commons-io-887-3218f654",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-887-3218f654/change-plan/receipts/3aa9122faf6a49db7f62f9ad057adf2e5fea97d1b6ae8a87110d64516478b35d.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-commons-io-887-3218f654/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/commons-io#887.3",
+      "role": "Control",
+      "domain": "Use READ alone. Attempt a write, then read.",
+      "statement": "Both throw NonWritableChannelException, leave position zero, and read [10,20].",
+      "basis": "A read-only channel must reject writes without modifying bytes.",
+      "falsifier": "Successful write or changed position/content.",
+      "control": "Independent expected readback: A read-only channel must reject writes without modifying bytes.",
+      "expected": {
+        "parent": {
+          "return": "NonWritableChannelException|0|2|2|[10, 20]"
+        },
+        "fix": {
+          "return": "NonWritableChannelException|0|2|2|[10, 20]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "NonWritableChannelException|0|2|2|[10, 20]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-887-3218f654/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "NonWritableChannelException|0|2|2|[10, 20]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-887-3218f654/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-commons-io-887-3218f654",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-887-3218f654/change-plan/receipts/57925d77bd0a63668f07e6921271ed620330195f0f5ee4795ab0a265fb5df3f6.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-commons-io-887-3218f654/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/commons-io#887.4",
+      "role": "Challenge",
+      "domain": "With [NOFOLLOW_LINKS,READ], observe the same read-only post-failure state.",
+      "statement": "Parent throws ClassCastException before yielding a channel. Landed constructs, rejects the write and reads [10,20].",
+      "basis": "An unrelated option must not grant write access.",
+      "falsifier": "A writable mixed read-only channel or loss of the original bytes.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "ClassCastException"
+        },
+        "fix": {
+          "return": "NonWritableChannelException|0|2|2|[10, 20]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "ClassCastException"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-887-3218f654/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "NonWritableChannelException|0|2|2|[10, 20]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-887-3218f654/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-commons-io-887-3218f654",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-887-3218f654/change-plan/receipts/b26b7e29083ce895ef70f3e89dc61f5aff84585b82ae5bed1bd396190668adb0.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-commons-io-887-3218f654/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "apache/commons-io#887.5",
+      "role": "Remaining defect",
+      "domain": "Use APPEND alone and write [30] immediately to the existing two-byte array.",
+      "statement": "Both are predicted to read back [30,20] at length 2. Reading APPEND in its standard end-of-content sense would produce [10,20,30].",
+      "basis": "The constructor only sets a writable flag and positional writes start at zero. This tests the meaning of APPEND beyond accepting that option.",
+      "falsifier": "The landed channel appends without an explicit seek and has length 3.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "1|1|2|2|[30, 20]"
+        },
+        "fix": {
+          "return": "1|1|2|2|[30, 20]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1|1|2|2|[30, 20]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-887-3218f654/observations.json"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1|1|2|2|[30, 20]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-887-3218f654/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-commons-io-887-3218f654",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-887-3218f654/change-plan/receipts/56d6f6b90130465fff6493a6e3d0d6c6e0f17d853e0925e1047114ca98579f9e.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-commons-io-887-3218f654/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Accept mixed option types when opening an in-memory channel",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "ByteArraySeekableByteChannelTest covers heterogeneous read-only and writable option arrays. The PR reports its test run. A successful get() alone cannot establish access permissions or byte preservation. APPEND semantics on this in-memory channel remain a separate question.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-commons-io-887-3218f654",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "7fd725e744471ca9fd3829fdab3f688e34c89f99",
+      "finishedAt": "2026-12-01T14:47:49+00:00",
+      "receiptSha256": "93cc0afaa49e4cf5d3af5dbcdb4e5ba4bcfb9990d97c1dd68b614e85f5eafa9f",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-commons-io-887-3218f654.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-commons-io-887-3218f654/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-commons-io-887-3218f654/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/0f1589080b37e225d97eec02c3d23cf84b0b0640938625a71820848d6f6e6ea3.json",
+        "job": "20261201-100000-java-pr-project-dept-commons-io-887-lande-8291a681",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 10,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2024.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

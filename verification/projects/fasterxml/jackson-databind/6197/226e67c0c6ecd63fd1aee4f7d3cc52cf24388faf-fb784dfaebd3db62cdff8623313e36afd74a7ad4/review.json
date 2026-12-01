@@ -1,0 +1,295 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/fasterxml/jackson-databind/pull/6197",
+  "kind": "landed",
+  "summary": "Serialize AutoCloseable beans before closing them on caller-owned generators",
+  "revisions": {
+    "parent": "226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf",
+    "fix": "fb784dfaebd3db62cdff8623313e36afd74a7ad4"
+  },
+  "compare": "https://github.com/FasterXML/jackson-databind/compare/226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf...fb784dfaebd3db62cdff8623313e36afd74a7ad4",
+  "submittedHead": "169e9a66c1c297bc5bd611a87f11eafba70e15a7",
+  "targetTip": "226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "FasterXML/jackson-databind#6197.1",
+      "role": "Intent",
+      "domain": "Write beans A then B.",
+      "statement": "Parent throws ClassCastException for each, emits no root values and closes neither. Landed writes objects with ids [A,B] and logs closes [A,B].",
+      "basis": "A caller opting into close-on-write expects one close for each completed serialization. The parent casts before writing.",
+      "falsifier": "An omitted or repeated close, changed order, or a successful write without the corresponding JSON.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[ClassCastException, ClassCastException]|[]|[]|true"
+        },
+        "fix": {
+          "return": "[ok, ok]|[A, B]|[A, B]|true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[ClassCastException, ClassCastException]|[]|[]|true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[ok, ok]|[A, B]|[A, B]|true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/change-plan/receipts/6c149098635ea2392f11cb26f40b418f0e9ed4a1d97437a1aa1e3815c3ec2a18.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "FasterXML/jackson-databind#6197.2",
+      "role": "Variation",
+      "domain": "Reverse only the bean order to B then A.",
+      "statement": "Parent repeats the two cast failures with no output or closes. Landed root ids and close log are both [B,A].",
+      "basis": "Distinct public values distinguish processing order.",
+      "falsifier": "A trace or root sequence retains the first order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[ClassCastException, ClassCastException]|[]|[]|true"
+        },
+        "fix": {
+          "return": "[ok, ok]|[B, A]|[B, A]|true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[ClassCastException, ClassCastException]|[]|[]|true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[ok, ok]|[B, A]|[B, A]|true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/change-plan/receipts/3df505eba010946a12349e81df4ce117630dbf8cc9cde15bbdeed357210abd5f.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "FasterXML/jackson-databind#6197.3",
+      "role": "Control",
+      "domain": "Use mapper.writer().writeValue(g,bean) with A.",
+      "statement": "Both emit one object with id A, close A once, and leave g open.",
+      "basis": "The PR reports that the ObjectWriter entry already accepted AutoCloseable.",
+      "falsifier": "Cast failure, missing JSON, missed close, or generator closure.",
+      "control": "Independent expected readback: The PR reports that the ObjectWriter entry already accepted AutoCloseable.",
+      "expected": {
+        "parent": {
+          "return": "[ok]|[A]|[A]|true"
+        },
+        "fix": {
+          "return": "[ok]|[A]|[A]|true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[ok]|[A]|[A]|true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[ok]|[A]|[A]|true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/change-plan/receipts/1dc08c76a82971e93a89e54a764ec84f0ce6b15bf1f4ff095264378223449065.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "FasterXML/jackson-databind#6197.4",
+      "role": "Challenge",
+      "domain": "Use a bean with id A whose close throws a checked Exception. After catching the mapper failure, write the string sentinel S to the same g.",
+      "statement": "Parent fails the early cast and emits only S. Landed raises DatabindException after emitting A, retains the close failure as its cause, and emits S after the object.",
+      "basis": "Ownership of the generator remains with its caller. Parsing the sink distinguishes completion from premature failure.",
+      "falsifier": "An unusable generator, loss of the first landed root, wrong exception/cause, or reversed root order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[ClassCastException]|[S]|[]|true"
+        },
+        "fix": {
+          "return": "[DatabindException:true]|[A, S]|[A]|true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[ClassCastException]|[S]|[]|true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[DatabindException:true]|[A, S]|[A]|true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/change-plan/receipts/3542b5896fc18f4e617f39e712bf37e3235974681c53d456af5af6fc6ea8ba16.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Serialize AutoCloseable beans before closing them on caller-owned generators",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR reports the mapper/writer discrepancy. CloseAutoCloseableTest also exercises independent writer and sequence paths. Checking that an exception occurred without reading the generator or the sink misses failures at different stages.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "7fd725e744471ca9fd3829fdab3f688e34c89f99",
+      "finishedAt": "2026-12-01T14:48:48+00:00",
+      "receiptSha256": "fda1abc4aa66d92a064d328f4d7fc48b8b3a75be430f23ce92c2dd9d7238d427",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/3a72b199de459c7846155204560f95ffc769df63cc352242e7146b2a960b4ec1.json",
+        "job": "20261201-100000-java-pr-project-dept-jackson-databind-619-a7bda5a7",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2083.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

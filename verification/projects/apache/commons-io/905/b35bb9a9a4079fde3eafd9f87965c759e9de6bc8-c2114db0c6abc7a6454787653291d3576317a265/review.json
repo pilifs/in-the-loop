@@ -1,0 +1,295 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/commons-io/pull/905",
+  "kind": "landed",
+  "summary": "Count delegate reads once during BOM detection and single-byte reads",
+  "revisions": {
+    "parent": "b35bb9a9a4079fde3eafd9f87965c759e9de6bc8",
+    "fix": "c2114db0c6abc7a6454787653291d3576317a265"
+  },
+  "compare": "https://github.com/apache/commons-io/compare/b35bb9a9a4079fde3eafd9f87965c759e9de6bc8...c2114db0c6abc7a6454787653291d3576317a265",
+  "submittedHead": "762bd9fc2322d763e5726403b79e3caae3ab2f07",
+  "targetTip": "b35bb9a9a4079fde3eafd9f87965c759e9de6bc8",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/commons-io#905.1",
+      "role": "Intent",
+      "domain": "Use the four bytes A,B,C,D.",
+      "statement": "Both return [65,66,67,68,−1]. Parent callback trace [65,66,67] → landed [1,1,1,1,−1]. The first three events occur during get().",
+      "basis": "BOM detection consumes three actual bytes. Replaying that prefix does not consume the delegate again.",
+      "falsifier": "Correct payload with byte values, duplicates, a missing fourth count, or a missing EOF in the landed trace.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[65, 66, 67]|[65, 66, 67, 68, -1]|[65, 66, 67]"
+        },
+        "fix": {
+          "return": "[1, 1, 1]|[65, 66, 67, 68, -1]|[1, 1, 1, 1, -1]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[65, 66, 67]|[65, 66, 67, 68, -1]|[65, 66, 67]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-905-ff3e6f73/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[1, 1, 1]|[65, 66, 67, 68, -1]|[1, 1, 1, 1, -1]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-905-ff3e6f73/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-commons-io-905-ff3e6f73",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-905-ff3e6f73/change-plan/receipts/e53073aece2c0761a37c9d22402d2967ccea725735ce4b12918023e543764bc4.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-commons-io-905-ff3e6f73/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/commons-io#905.2",
+      "role": "Variation",
+      "domain": "Reverse only the four input bytes to D,C,B,A.",
+      "statement": "Both return [68,67,66,65,−1]. Parent callbacks [68,67,66] → landed [1,1,1,1,−1].",
+      "basis": "Byte identity changes the payload order while the number and order of delegate operations stay fixed.",
+      "falsifier": "A count follows the payload value or the replay returns the old byte order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[68, 67, 66]|[68, 67, 66, 65, -1]|[68, 67, 66]"
+        },
+        "fix": {
+          "return": "[1, 1, 1]|[68, 67, 66, 65, -1]|[1, 1, 1, 1, -1]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[68, 67, 66]|[68, 67, 66, 65, -1]|[68, 67, 66]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-905-ff3e6f73/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[1, 1, 1]|[68, 67, 66, 65, -1]|[1, 1, 1, 1, -1]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-905-ff3e6f73/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-commons-io-905-ff3e6f73",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-905-ff3e6f73/change-plan/receipts/56b52a86fa7e05fdf77577815d53e03cb1bbef28d963cca67ca143da541751cc.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-commons-io-905-ff3e6f73/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/commons-io#905.3",
+      "role": "Control",
+      "domain": "After construction clear calls, then read(dst,0,0).",
+      "statement": "Both return 0 and issue no callback. The next read still returns A.",
+      "basis": "A zero-length request need not consume any input.",
+      "falsifier": "A callback, nonzero length, or an advanced cursor.",
+      "control": "Independent expected readback: A zero-length request need not consume any input.",
+      "expected": {
+        "parent": {
+          "return": "0|[]|65"
+        },
+        "fix": {
+          "return": "0|[]|65"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "0|[]|65"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-905-ff3e6f73/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "0|[]|65"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-905-ff3e6f73/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-commons-io-905-ff3e6f73",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-905-ff3e6f73/change-plan/receipts/993015065b6024ab68abd8fbeed841a467cac5debbe3f397046f9f07d92cf3a3.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-commons-io-905-ff3e6f73/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/commons-io#905.4",
+      "role": "Challenge",
+      "domain": "On the same four-byte input use a four-byte bulk destination, then a second bulk read at EOF.",
+      "statement": "Both return 4 with ABCD and then −1. Including construction, parent callbacks [65,66,67,1,−1] → landed [1,1,1,1,−1].",
+      "basis": "Only D came from the delegate during the first bulk call.",
+      "falsifier": "A count of four at bulk delivery double-counts the buffered prefix, or payload differs between the public read APIs.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[65, 66, 67]|4|[65, 66, 67, 68]|-1|[65, 66, 67, 1, -1]"
+        },
+        "fix": {
+          "return": "[1, 1, 1]|4|[65, 66, 67, 68]|-1|[1, 1, 1, 1, -1]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[65, 66, 67]|4|[65, 66, 67, 68]|-1|[65, 66, 67, 1, -1]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-905-ff3e6f73/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[1, 1, 1]|4|[65, 66, 67, 68]|-1|[1, 1, 1, 1, -1]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-905-ff3e6f73/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-commons-io-905-ff3e6f73",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-905-ff3e6f73/change-plan/receipts/9d44699e62d0f8bdc03d4e689dc74b461968ad6c888f940845282338ce580b45.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-commons-io-905-ff3e6f73/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Count delegate reads once during BOM detection and single-byte reads",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "BOMInputStreamTest pins the probe count, buffered replay, bulk crossing and EOF. The earlier readBom passed byte values and read() omitted its delegate callback. Payload-only assertions cannot distinguish the two revisions.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-commons-io-905-ff3e6f73",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "7fd725e744471ca9fd3829fdab3f688e34c89f99",
+      "finishedAt": "2026-12-01T14:47:45+00:00",
+      "receiptSha256": "ef805ed7b3e7287d09db5889720ce0b3630fd801ca91701396d35b0fdadd882d",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-commons-io-905-ff3e6f73.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-commons-io-905-ff3e6f73/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-commons-io-905-ff3e6f73/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/a7d33fd980e35d687580f7fe11c4c84b789e29690a6c32add01ed1ca32d6ba45.json",
+        "job": "20261201-100000-java-pr-project-dept-commons-io-905-lande-c0a17953",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2020.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

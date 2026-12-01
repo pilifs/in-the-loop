@@ -1,0 +1,295 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/fasterxml/jackson-databind/pull/6235",
+  "kind": "landed",
+  "summary": "Emit enum names for string-shaped Month values",
+  "revisions": {
+    "parent": "c59ce26302bb9cfdc8084ffee1e1318ad1db3d99",
+    "fix": "3bd91d4aa031b4e610156aee9d116fea0a3b3023"
+  },
+  "compare": "https://github.com/FasterXML/jackson-databind/compare/c59ce26302bb9cfdc8084ffee1e1318ad1db3d99...3bd91d4aa031b4e610156aee9d116fea0a3b3023",
+  "submittedHead": "6f1e60d6cf4c6dfa14769af9fee058b1f1e81865",
+  "targetTip": "c59ce26302bb9cfdc8084ffee1e1318ad1db3d99",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "FasterXML/jackson-databind#6235.1",
+      "role": "Intent",
+      "domain": "Write [JANUARY,DECEMBER].",
+      "statement": "Parent writes integer tokens [0,11]. Landed writes strings [\"JANUARY\",\"DECEMBER\"] and reads those months in order.",
+      "basis": "The explicit shape requests text, and Month.name() is independent of locale and numeric indexing.",
+      "falsifier": "Numeric output, localized labels, or a readback with different months.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[0,11]|[JANUARY, DECEMBER]"
+        },
+        "fix": {
+          "return": "[\"JANUARY\",\"DECEMBER\"]|[JANUARY, DECEMBER]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0,11]|[JANUARY, DECEMBER]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-623-e68fe982/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[\"JANUARY\",\"DECEMBER\"]|[JANUARY, DECEMBER]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-623-e68fe982/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-databind-623-e68fe982",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-623-e68fe982/change-plan/receipts/d582ad178e84b576a6354632b54f2e572eb61cd2ea12e0ed076420811134d296.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-databind-623-e68fe982/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "FasterXML/jackson-databind#6235.2",
+      "role": "Variation",
+      "domain": "Reverse only the input array.",
+      "statement": "Parent [11,0] → landed [\"DECEMBER\",\"JANUARY\"], with that same readback order.",
+      "basis": "Array serialization preserves encounter order.",
+      "falsifier": "Reversal is ignored or enum names become their ordinals.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[11,0]|[DECEMBER, JANUARY]"
+        },
+        "fix": {
+          "return": "[\"DECEMBER\",\"JANUARY\"]|[DECEMBER, JANUARY]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[11,0]|[DECEMBER, JANUARY]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-623-e68fe982/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[\"DECEMBER\",\"JANUARY\"]|[DECEMBER, JANUARY]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-623-e68fe982/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-databind-623-e68fe982",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-623-e68fe982/change-plan/receipts/70c4681bf818fecb83cfa6e1f665f258b25222b10c106d73f3a9e77b337914e7.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-databind-623-e68fe982/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "FasterXML/jackson-databind#6235.3",
+      "role": "Control",
+      "domain": "Remove the string override, keep ONE_BASED_MONTHS disabled.",
+      "statement": "Both emit [0,11] for the original two months.",
+      "basis": "The default Month representation at these pins is a numeric index.",
+      "falsifier": "A string leaks into default output or the origin changes to one.",
+      "control": "Independent expected readback: The default Month representation at these pins is a numeric index.",
+      "expected": {
+        "parent": {
+          "return": "[0,11]|[JANUARY, DECEMBER]"
+        },
+        "fix": {
+          "return": "[0,11]|[JANUARY, DECEMBER]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0,11]|[JANUARY, DECEMBER]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-623-e68fe982/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0,11]|[JANUARY, DECEMBER]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-623-e68fe982/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-databind-623-e68fe982",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-623-e68fe982/change-plan/receipts/1293d6e112ccf3016e7d8d91d7aff87e2695c340f0d3ab27c2bd2035ecb049d3.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-databind-623-e68fe982/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "FasterXML/jackson-databind#6235.4",
+      "role": "Challenge",
+      "domain": "Keep the STRING override and use acceptJsonFormatVisitor on Month.class with a recording JsonStringFormatVisitor.",
+      "statement": "Parent advertises the date-time string format and supplies no enum list. Landed calls enumTypes with names in Month.values() order, JANUARY through DECEMBER, each exactly once.",
+      "basis": "Every listed spelling can be compared with the serializer’s public output for the corresponding month.",
+      "falsifier": "A misleading format marker or any missing, duplicated, or reordered advertised name.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[date-time]"
+        },
+        "fix": {
+          "return": "[JANUARY, FEBRUARY, MARCH, APRIL, MAY, JUNE, JULY, AUGUST, SEPTEMBER, OCTOBER, NOVEMBER, DECEMBER]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[date-time]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-623-e68fe982/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[JANUARY, FEBRUARY, MARCH, APRIL, MAY, JUNE, JULY, AUGUST, SEPTEMBER, OCTOBER, NOVEMBER, DECEMBER]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-623-e68fe982/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-databind-623-e68fe982",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-623-e68fe982/change-plan/receipts/ff7e2d37b84249f2e87c8cdecc67511dfe0272c0c27249c1a17c4b76c7bd1cf1.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-databind-623-e68fe982/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Emit enum names for string-shaped Month values",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "MonthSerializerTest covers annotated and configuration overrides across all months and index settings. DateTimeSchemasTest observes the visitor. Token-only parsing as text can hide a numeric representation.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-jackson-databind-623-e68fe982",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "accba30d7cacfb6984e58bf4c00621ff2a0b94b8",
+      "finishedAt": "2026-12-01T14:52:58+00:00",
+      "receiptSha256": "d656250221f2ba779c728d9e678783f19e94e5275b945f6a0d9fefa62bcc7bc5",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-jackson-databind-623-e68fe982.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-databind-623-e68fe982/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-jackson-databind-623-e68fe982/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/123138f2be2e1a02c3671b33a1a70300d0100f4de2d9f6078ff815a29983a46a.json",
+        "job": "20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2319.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}
