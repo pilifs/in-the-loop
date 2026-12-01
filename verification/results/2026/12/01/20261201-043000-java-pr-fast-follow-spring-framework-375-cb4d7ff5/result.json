@@ -1,0 +1,718 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-043000-java-pr-fast-follow-spring-framework-375-cb4d7ff5",
+  "title": "spring-framework-37585: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 6m26s, peak 4.5 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-043000-java-pr-fast-follow-spring-framework-375-cb4d7ff5.json",
+    "sha256": "3ac22d695add0b2f3c7df361d2d601fd130bb75a5c6a3676cadb56dad84f1fa5",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-043000-java-pr-fast-follow-spring-framework-375-cb4d7ff5",
+      "title": "spring-framework-37585: landed-tests on the prepared inputs",
+      "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/893c46fc3c9e57b3f298b7d8d5b039b6dd29e50a5a5c72dfbdf1730570cde732.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "java-pr-fast-follow"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "spring-framework-37585",
+      "batch": {
+        "id": "java-pr-fast-follow",
+        "row": "spring-framework-37585-landed-tests",
+        "work": "cb4d7ff57b4df815bda90373dd7e56cbd741c0af95b3ef173e035df949749c55"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/java-pr-fast-follow-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-01T04:30:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "893c46fc3c9e57b3f298b7d8d5b039b6dd29e50a5a5c72dfbdf1730570cde732"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=62c0f6f59e6be8cd4f20046cceceb5b31f56f63c CASE_PARENT=393e5c4b14baa4f56692299178d1fc9b6a7088fc bash verification/setups/java-pr-fast-follow/case_task.sh spring-framework-37585 fix verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=62c0f6f59e6be8cd4f20046cceceb5b31f56f63c CASE_PARENT=393e5c4b14baa4f56692299178d1fc9b6a7088fc bash verification/setups/java-pr-fast-follow/case_task.sh spring-framework-37585 parent verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/reports/parent/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=62c0f6f59e6be8cd4f20046cceceb5b31f56f63c CASE_PARENT=393e5c4b14baa4f56692299178d1fc9b6a7088fc bash verification/setups/java-pr-fast-follow/case_task.sh spring-framework-37585 transplant verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/tests-fix.json",
+        "verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/artifacts-fix.json",
+        "verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/tests-parent.json",
+        "verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/artifacts-parent.json",
+        "verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/tests-transplant.json"
+      ],
+      "supersedes": "20261201-043000-java-pr-fast-follow-spring-framework-375-4f0275bc"
+    }
+  },
+  "sourceCommit": "c7f19c25505aa254d91b9ad6e4025c9bdabaf60c",
+  "startedAt": "2026-12-01T06:28:38+00:00",
+  "finishedAt": "2026-12-01T06:35:33+00:00",
+  "wallSeconds": 415.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1756108,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 4858974208,
+    "wallSeconds": 386.8,
+    "cpuSeconds": 1019.1,
+    "memoryOfEstimate": 0.75,
+    "durationOfEstimate": 0.11
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=62c0f6f59e6be8cd4f20046cceceb5b31f56f63c CASE_PARENT=393e5c4b14baa4f56692299178d1fc9b6a7088fc bash verification/setups/java-pr-fast-follow/case_task.sh spring-framework-37585 fix verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 136.04,
+      "cpuSeconds": 360.966,
+      "cpuThrottledSeconds": 37.847,
+      "peakMemoryBytes": 4076490752,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 73,
+        "bytes": 3652,
+        "sha256": "2f3e205bd076f7a8a4e3a4691a30c35c09676a2eff2367b24ddc8431ff491214",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :spring-core:objenesisRepackJar",
+        "> Task :spring-core:processResources",
+        "> Task :spring-core:processJava21Resources NO-SOURCE",
+        "> Task :spring-core:processJava24Resources NO-SOURCE",
+        "> Task :spring-core:processTestFixturesResources NO-SOURCE",
+        "> Task :spring-core:processTestResources",
+        "> Task :spring-core:compileKotlin",
+        "> Task :spring-core:compileJava",
+        "> Task :spring-core:classes",
+        "> Task :spring-core:compileJava21Kotlin NO-SOURCE",
+        "> Task :spring-core:compileJava21Java",
+        "> Task :spring-core:compileJava24Kotlin NO-SOURCE",
+        "> Task :spring-core:compileJava24Java",
+        "> Task :spring-core:java21Classes",
+        "> Task :spring-core:java24Classes",
+        "> Task :spring-core:jar",
+        "> Task :spring-core:compileTestFixturesKotlin NO-SOURCE",
+        "> Task :spring-core:compileTestFixturesJava",
+        "> Task :spring-core:testFixturesClasses",
+        "> Task :spring-core:testFixturesJar",
+        "> Task :spring-core:compileTestKotlin",
+        "> Task :spring-core:compileTestJava",
+        "> Task :spring-core:testClasses",
+        "",
+        "> Task :spring-core:test",
+        "OpenJDK 64-Bit Server VM warning: Option AllowRedefinitionToAddDeleteMethods was deprecated in version 13.0 and will likely be removed in a future release.",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-spring-framework-375-cb4d7ff5/001-bbd523/work/verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/.build-spring-framework-375",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 2m 10s",
+        "24 actionable tasks: 24 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"spring-framework-37585\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"org.springframework.core.SimpleAliasRegistryTests\"], \"reports\": 2, \"revision\": \"62c0f6f59e6be8cd4f20046cceceb5b31f56f63c\", \"skipped\": 0, \"step\": \"fix\", \"tests\": 23}",
+        "3 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 2,
+          "suites": [
+            "org.springframework.build.multirelease.MultiReleaseJarPluginTests",
+            "org.springframework.core.SimpleAliasRegistryTests"
+          ],
+          "executed": 23,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=62c0f6f59e6be8cd4f20046cceceb5b31f56f63c CASE_PARENT=393e5c4b14baa4f56692299178d1fc9b6a7088fc bash verification/setups/java-pr-fast-follow/case_task.sh spring-framework-37585 parent verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 132.242,
+      "cpuSeconds": 352.218,
+      "cpuThrottledSeconds": 39.635,
+      "peakMemoryBytes": 4858974208,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 73,
+        "bytes": 3660,
+        "sha256": "953981ff009832c3543a6d8bb52336c65619db419efa98e276ef20335973d997",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :spring-core:objenesisRepackJar",
+        "> Task :spring-core:processResources",
+        "> Task :spring-core:processJava21Resources NO-SOURCE",
+        "> Task :spring-core:processJava24Resources NO-SOURCE",
+        "> Task :spring-core:processTestFixturesResources NO-SOURCE",
+        "> Task :spring-core:processTestResources",
+        "> Task :spring-core:compileKotlin",
+        "> Task :spring-core:compileJava",
+        "> Task :spring-core:classes",
+        "> Task :spring-core:compileJava21Kotlin NO-SOURCE",
+        "> Task :spring-core:compileJava21Java",
+        "> Task :spring-core:compileJava24Kotlin NO-SOURCE",
+        "> Task :spring-core:compileJava24Java",
+        "> Task :spring-core:java21Classes",
+        "> Task :spring-core:java24Classes",
+        "> Task :spring-core:jar",
+        "> Task :spring-core:compileTestFixturesKotlin NO-SOURCE",
+        "> Task :spring-core:compileTestFixturesJava",
+        "> Task :spring-core:testFixturesClasses",
+        "> Task :spring-core:testFixturesJar",
+        "> Task :spring-core:compileTestKotlin",
+        "> Task :spring-core:compileTestJava",
+        "> Task :spring-core:testClasses",
+        "",
+        "> Task :spring-core:test",
+        "OpenJDK 64-Bit Server VM warning: Option AllowRedefinitionToAddDeleteMethods was deprecated in version 13.0 and will likely be removed in a future release.",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-spring-framework-375-cb4d7ff5/001-bbd523/work/verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/.build-spring-framework-375",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 2m 7s",
+        "24 actionable tasks: 24 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"spring-framework-37585\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"org.springframework.core.SimpleAliasRegistryTests\"], \"reports\": 2, \"revision\": \"393e5c4b14baa4f56692299178d1fc9b6a7088fc\", \"skipped\": 0, \"step\": \"parent\", \"tests\": 22}",
+        "3 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 2,
+          "suites": [
+            "org.springframework.build.multirelease.MultiReleaseJarPluginTests",
+            "org.springframework.core.SimpleAliasRegistryTests"
+          ],
+          "executed": 22,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=62c0f6f59e6be8cd4f20046cceceb5b31f56f63c CASE_PARENT=393e5c4b14baa4f56692299178d1fc9b6a7088fc bash verification/setups/java-pr-fast-follow/case_task.sh spring-framework-37585 transplant verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 118.517,
+      "cpuSeconds": 305.959,
+      "cpuThrottledSeconds": 29.752,
+      "peakMemoryBytes": 4395520000,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 86,
+        "bytes": 4562,
+        "sha256": "038a6c488d1a122ee2c2b118140123333facca759a5aa717dcbe02693be09b90",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :spring-core:compileJava24Java",
+        "> Task :spring-core:java21Classes",
+        "> Task :spring-core:java24Classes",
+        "> Task :spring-core:jar",
+        "> Task :spring-core:compileTestFixturesKotlin NO-SOURCE",
+        "> Task :spring-core:compileTestFixturesJava",
+        "> Task :spring-core:testFixturesClasses",
+        "> Task :spring-core:testFixturesJar",
+        "> Task :spring-core:compileTestKotlin",
+        "> Task :spring-core:compileTestJava",
+        "> Task :spring-core:testClasses",
+        "",
+        "> Task :spring-core:test",
+        "OpenJDK 64-Bit Server VM warning: Option AllowRedefinitionToAddDeleteMethods was deprecated in version 13.0 and will likely be removed in a future release.",
+        "",
+        "SimpleAliasRegistryTests > resolveAliasesWithPlaceholderReplacementCircularReference() FAILED",
+        "    java.lang.AssertionError at SimpleAliasRegistryTests.java:242",
+        "",
+        "19 tests completed, 1 failed",
+        "",
+        "> Task :spring-core:test FAILED",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-spring-framework-375-cb4d7ff5/001-bbd523/work/verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/.build-spring-framework-375",
+        "",
+        "FAILURE: Build failed with an exception.",
+        "",
+        "* What went wrong:",
+        "Execution failed for task ':spring-core:test'.",
+        "> There were failing tests. See the report at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-spring-framework-375-cb4d7ff5/001-bbd523/work/verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/.build-spring-framework-37",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD FAILED in 1m 54s",
+        "24 actionable tasks: 24 executed",
+        "build-exit=1",
+        "{\"buildExit\": 1, \"case\": \"spring-framework-37585\", \"errors\": 0, \"failing\": [\"org.springframework.core.SimpleAliasRegistryTests.resolveAliasesWithPlaceholderReplacementCircularReference()\"], \"failures\": 1, \"landedClasses\": [\"org.springframework.core.SimpleAliasRegistryTests\"], \"reports\": 2, \"revision"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 278,
+      "sha256": "0c46ce7615eeb2ffd4d468e03e91a7f774041b288b6ff989f2e60f7d78e2b243",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 869,
+      "sha256": "f765238423b54e96022cad4170e106ed6a59e47b79436b7eb357dbdd519bf191",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 281,
+      "sha256": "690760e34f7ef53c8325cbd26b9d1a1b71b622b7ac210313a6143f4675ba5dd7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 872,
+      "sha256": "629bc56807285669f60e50b43b3e396c4fa9718d475a9733c065fe3bd26cb355",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 416,
+      "sha256": "c5b45a479a83b04cd9075c0df6359d813e0f63029f70139329ffee0ac60d89dd",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T06:36:52+00:00",
+    "applied": [
+      "verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/tests-fix.json",
+      "verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/artifacts-fix.json",
+      "verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/tests-parent.json",
+      "verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/artifacts-parent.json",
+      "verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "a904afa1f469c6230d543ed50dc647f6e0351ad09c2d22086b659b8ea7fd075c"
+  },
+  "attempt": {
+    "id": "20261201-043000-java-pr-fast-follow-spring-framework-375-cb4d7ff5.001.bbd523",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-spring-framework-375-cb4d7ff5/001-bbd523",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "893c46fc3c9e57b3f298b7d8d5b039b6dd29e50a5a5c72dfbdf1730570cde732",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-spring-framework-375-cb4d7ff5/001-bbd523/readiness/893c46fc3c9e57b3",
+      "env": "JPFF_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-spring-framework-375-cb4d7ff5/001-bbd523/readiness/893c46fc3c9e57b3/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-spring-framework-375-cb4d7ff5/001-bbd523/readiness/893c46fc3c9e57b3/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-spring-framework-375-cb4d7ff5/001-bbd523/readiness/893c46fc3c9e57b3/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "2d2b4bf4385b67d39cde22ae27d7310249a1d6357ae36f80f7593743c3dfa66b",
+      "receiptAt": "2026-12-01T06:06:11+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/spring-framework.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261201-052753-resolve-893c46fc3c9e-spring-framework-37",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 28.0,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-spring-framework-375-cb4d7ff5.001.bbd523"
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-spring-framework-375-cb4d7ff5.001.bbd523"
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-spring-framework-375-cb4d7ff5.001.bbd523"
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-spring-framework-375-cb4d7ff5.001.bbd523"
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-spring-framework-375-cb4d7ff5.001.bbd523"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 7118.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 415.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 28.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 386.8,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 1019.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 386.7
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T063533Z-7520310dfa1af746",
+      "outputs": "20261201T063533Z-774779dd9a34613a",
+      "diff": "20261201T063533Z-7915139c7d80c10d"
+    }
+  }
+}

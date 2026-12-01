@@ -1,0 +1,89 @@
+transplanted spring-core/src/test/java/org/springframework/util/NumberUtilsTests.java
+case=spring-framework-37586 step=transplant revision=e52815a5cbb01bc9f3a585f1425644091f38d820 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+main modules: spring-core
+landed test classes at this pin: org.springframework.util.NumberUtilsTests 
+
+Welcome to Gradle 9.8.2!
+
+Here are the highlights of this release:
+ - Java 27 support
+ - Maven mirror settings reuse
+ - Linked problem locations in build output
+
+For more details see https://docs.gradle.org/9.8.2/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :buildSrc:compileJava
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+> Task :buildSrc:compileTestJava
+> Task :buildSrc:compileTestGroovy NO-SOURCE
+> Task :buildSrc:processTestResources NO-SOURCE
+> Task :buildSrc:testClasses
+> Task :buildSrc:checkstyleMain
+> Task :buildSrc:checkstyleTest
+> Task :buildSrc:pluginUnderTestMetadata
+> Task :buildSrc:test
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :spring-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-core:javapoetRepackJar
+> Task :spring-core:objenesisRepackJar
+> Task :spring-core:processResources
+> Task :spring-core:processJava21Resources NO-SOURCE
+> Task :spring-core:processJava24Resources NO-SOURCE
+> Task :spring-core:processTestFixturesResources NO-SOURCE
+> Task :spring-core:processTestResources
+> Task :spring-core:compileKotlin
+> Task :spring-core:compileJava
+> Task :spring-core:classes
+> Task :spring-core:compileJava21Kotlin NO-SOURCE
+> Task :spring-core:compileJava21Java
+> Task :spring-core:compileJava24Kotlin NO-SOURCE
+> Task :spring-core:compileJava24Java
+> Task :spring-core:java21Classes
+> Task :spring-core:java24Classes
+> Task :spring-core:jar
+> Task :spring-core:compileTestFixturesKotlin NO-SOURCE
+> Task :spring-core:compileTestFixturesJava
+> Task :spring-core:testFixturesClasses
+> Task :spring-core:testFixturesJar
+> Task :spring-core:compileTestKotlin
+> Task :spring-core:compileTestJava
+> Task :spring-core:testClasses
+
+> Task :spring-core:test
+OpenJDK 64-Bit Server VM warning: Option AllowRedefinitionToAddDeleteMethods was deprecated in version 13.0 and will likely be removed in a future release.
+
+NumberUtilsTests > convertFloatingPointToBigInteger() FAILED
+    org.opentest4j.AssertionFailedError at NumberUtilsTests.java:404
+
+NumberUtilsTests > convertFloatingPointToLong() FAILED
+    java.lang.AssertionError at NumberUtilsTests.java:455
+
+24 tests completed, 2 failed
+
+> Task :spring-core:test FAILED
+
+[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-spring-framework-375-de286c89/001-441059/work/verification/setups/java-pr-fast-follow/out/spring-framework-37586/landed-tests/.build-spring-framework-37586-transplant-FtUmU9/tree/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':spring-core:test'.
+> There were failing tests. See the report at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-spring-framework-375-de286c89/001-441059/work/verification/setups/java-pr-fast-follow/out/spring-framework-37586/landed-tests/.build-spring-framework-37586-transplant-FtUmU9/tree/spring-core/build/reports/tests/test/index.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 1m 54s
+24 actionable tasks: 24 executed
+build-exit=1
+{"buildExit": 1, "case": "spring-framework-37586", "errors": 0, "failing": ["org.springframework.util.NumberUtilsTests.convertFloatingPointToBigInteger()", "org.springframework.util.NumberUtilsTests.convertFloatingPointToLong()"], "failures": 2, "landedClasses": ["org.springframework.util.NumberUtilsTests"], "reports": 2, "revision": "e52815a5cbb01bc9f3a585f1425644091f38d820", "skipped": 0, "step": "transplant", "tests": 28, "verdict": "fails"}

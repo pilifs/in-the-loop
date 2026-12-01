@@ -1,0 +1,74 @@
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/spring-framework-37776/landed-tests/tests-fix.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "spring-framework-37776", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.aop.support.AopUtilsTests"], "reports": 2, "revision": "ee247528d86f68ec5bbd1c3321275e212e82731d", "skipped": 0, "step": "fix", "tests": 14}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/spring-framework-37776/landed-tests/artifacts-fix.json
+@@ -0,0 +1,28 @@
++{
++ "case": "spring-framework-37776",
++ "changedSources": [
++  "org/springframework/aop/support/AopUtils",
++  "org/springframework/aop/support/MethodMatchers"
++ ],
++ "jars": [
++  {
++   "bytes": 429039,
++   "changedClasses": {
++    "org/springframework/aop/support/AopUtils$KotlinDelegate.class": "8a00dbbebe5039f9eed52a643c3b3921d6d597ce85652413c4b71fd4e34bd120",
++    "org/springframework/aop/support/AopUtils.class": "d5b8fd70107fe0392bd299c50c2486cf63d85b2c7e9269586de1c11980a08ab1",
++    "org/springframework/aop/support/MethodMatchers$ClassFilterAwareUnionIntroductionAwareMethodMatcher.class": "cdccdc0ca964bbd3b1f1cf47c94abc07246bc0321b0c4fc27bb992d9289d0fe9",
++    "org/springframework/aop/support/MethodMatchers$ClassFilterAwareUnionMethodMatcher.class": "377255d344b6cd9328dc1debde4d6f0e8f10da859313b3deaa267588d2302542",
++    "org/springframework/aop/support/MethodMatchers$IntersectionIntroductionAwareMethodMatcher.class": "682bd5230d4af207f5dfb8f83c458aa12a8b618d58ac8f9709afad154ae14a3c",
++    "org/springframework/aop/support/MethodMatchers$IntersectionMethodMatcher.class": "1028e297317e093f8ab560a7c96375bad2daa8cbf95fb58aa1d59167f0e646d3",
++    "org/springframework/aop/support/MethodMatchers$NegateMethodMatcher.class": "e81ad4148f892306f49908661738d10d8b6d60beb67d73e9b31f6c8e97f2297f",
++    "org/springframework/aop/support/MethodMatchers$UnionIntroductionAwareMethodMatcher.class": "f99fe07cbf0a429ecc67d7af5008310f0b2149c3229f3fc0bfbe7e612e5c9fef",
++    "org/springframework/aop/support/MethodMatchers$UnionMethodMatcher.class": "562d8ac35ed434d5ece4efd07c36fc2e5bf50487c41da9eb556eef7daead2364",
++    "org/springframework/aop/support/MethodMatchers.class": "12690dd41209f2f219489c873b727e83c8e9dc21ed721b6dc101dc07bf996004"
++   },
++   "name": "spring-aop-7.1.1-SNAPSHOT.jar",
++   "sha256": "b154e52b4d31fcb69f33d65be011c994c4438cbc5a912c37f285af7ea921152a"
++  }
++ ],
++ "revision": "ee247528d86f68ec5bbd1c3321275e212e82731d",
++ "step": "fix"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/spring-framework-37776/landed-tests/tests-parent.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "spring-framework-37776", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.aop.support.AopUtilsTests"], "reports": 2, "revision": "fe4f1859749febef72762b4b86e1ffff5d2d989c", "skipped": 0, "step": "parent", "tests": 11}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/spring-framework-37776/landed-tests/artifacts-parent.json
+@@ -0,0 +1,28 @@
++{
++ "case": "spring-framework-37776",
++ "changedSources": [
++  "org/springframework/aop/support/AopUtils",
++  "org/springframework/aop/support/MethodMatchers"
++ ],
++ "jars": [
++  {
++   "bytes": 428230,
++   "changedClasses": {
++    "org/springframework/aop/support/AopUtils$KotlinDelegate.class": "07512be13d5bc7133c4dabfb77fa2cb4f23a2539db5d0cffc7d0d95aa9f973d6",
++    "org/springframework/aop/support/AopUtils.class": "3f0fcc324396991658d5c7675dcbeef960f1433191e6eaab89296ce184934b5b",
++    "org/springframework/aop/support/MethodMatchers$ClassFilterAwareUnionIntroductionAwareMethodMatcher.class": "aa1e0bff87fd4739a0e9d051640fe87da86a4edcba37ccf31b4897c01a7e3073",
++    "org/springframework/aop/support/MethodMatchers$ClassFilterAwareUnionMethodMatcher.class": "5d3264a2d2768cdd264d38651180f4b6f1b16ef7070f4e8b5f8512c52c2ff6cc",
++    "org/springframework/aop/support/MethodMatchers$IntersectionIntroductionAwareMethodMatcher.class": "d5211f9180a1f2893f1893dfc7baf577258146b6ae965036eee8a7118857e92c",
++    "org/springframework/aop/support/MethodMatchers$IntersectionMethodMatcher.class": "4fa82b9779a49d31c7ba757947aac0c610548b3088bea4e70fcb729ef1a906b6",
++    "org/springframework/aop/support/MethodMatchers$NegateMethodMatcher.class": "70bee271f05a17397fbd32a37c926943c506613bfb54290fb8118c2c24b37555",
++    "org/springframework/aop/support/MethodMatchers$UnionIntroductionAwareMethodMatcher.class": "ff9bb0f960f1a8ff559fd6992c2795d41a320086c176d6b8465fd06f8464f123",
++    "org/springframework/aop/support/MethodMatchers$UnionMethodMatcher.class": "f728e9277d8c9cc77b7225ca5f01bdd3e0ab4d194f4d2aca1f895f0501a2be95",
++    "org/springframework/aop/support/MethodMatchers.class": "ead337e5b40008be4cf90c0f0f8a1de45680756caa76309288b5bd5b5f97a573"
++   },
++   "name": "spring-aop-7.1.1-SNAPSHOT.jar",
++   "sha256": "aee3c3946614a4cd411b3395ecb5ab9451501f0c86d9b175d22110772799333e"
++  }
++ ],
++ "revision": "fe4f1859749febef72762b4b86e1ffff5d2d989c",
++ "step": "parent"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/spring-framework-37776/landed-tests/tests-transplant.json
+@@ -0,0 +1 @@
++{"buildExit": 1, "case": "spring-framework-37776", "errors": 0, "failing": ["org.springframework.aop.support.AopUtilsTests.canApplyEvaluatesClassFilterOnceForIntersectionOfUnionPointcuts()", "org.springframework.aop.support.AopUtilsTests.canApplyEvaluatesClassFilterOnceForUnionPointcut()"], "failures": 2, "landedClasses": ["org.springframework.aop.support.AopUtilsTests"], "reports": 2, "revision": "fe4f1859749febef72762b4b86e1ffff5d2d989c", "skipped": 0, "step": "transplant", "tests": 14, "verdict": "fails"}
