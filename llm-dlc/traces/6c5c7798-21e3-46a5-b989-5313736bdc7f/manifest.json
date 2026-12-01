@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-01T03:42:29.032Z",
-  "duration_seconds": 1332902,
+  "ended": "2026-12-01T03:59:22.102Z",
+  "duration_seconds": 1333915,
   "stats": {
     "turns": 2174,
-    "api_calls": 9204,
-    "tool_calls": 8033,
+    "api_calls": 9210,
+    "tool_calls": 8040,
     "tool_errors": 92,
     "compactions": 20,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 22956,
-      "output_tokens": 3686369,
-      "cache_read_input_tokens": 3035198429,
-      "cache_creation_input_tokens": 12963173
+      "input_tokens": 22970,
+      "output_tokens": 3692644,
+      "cache_read_input_tokens": 3039155639,
+      "cache_creation_input_tokens": 12969483
     }
   },
   "tools": {
-    "Bash": 7673,
-    "SendMessage": 163,
+    "Bash": 7679,
+    "SendMessage": 164,
     "Edit": 59,
     "ToolSearch": 30,
     "Read": 28,
@@ -371,24 +371,24 @@
     {
       "index": 20,
       "started": "2026-11-29T15:39:21.966Z",
-      "ended": "2026-12-01T03:42:29.032Z",
+      "ended": "2026-12-01T03:59:22.102Z",
       "turns": 121,
-      "api_calls": 572,
+      "api_calls": 578,
       "usage": {
-        "input_tokens": 1410,
-        "output_tokens": 267179,
-        "cache_read_input_tokens": 243733416,
-        "cache_creation_input_tokens": 1303077
+        "input_tokens": 1424,
+        "output_tokens": 273454,
+        "cache_read_input_tokens": 247690626,
+        "cache_creation_input_tokens": 1309387
       },
-      "peak_context_tokens": 657267
+      "peak_context_tokens": 663577
     }
   ],
   "log": {
-    "sha256": "eddf79747080f6014267dc01ce430c0c70c8e15b030fe801818a26bdde7bd7c8",
-    "bytes": 138200355,
-    "lines": 81764,
-    "gzip_bytes": 21137096,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/eddf79747080f6014267dc01ce430c0c70c8e15b030fe801818a26bdde7bd7c8.jsonl.gz"
+    "sha256": "9bf299e4767668d01d9c1b06e5b9611227003bba47e8b15618fc32e63dc55b15",
+    "bytes": 138329660,
+    "lines": 81829,
+    "gzip_bytes": 21156668,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/9bf299e4767668d01d9c1b06e5b9611227003bba47e8b15618fc32e63dc55b15.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -21159,6 +21159,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
       "log_sha256": "eddf79747080f6014267dc01ce430c0c70c8e15b030fe801818a26bdde7bd7c8"
+    },
+    {
+      "change_id": "ozrnopqynulmslllwtupsxtznzmkvqzm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "VF-096: a commit's second trace line for one session is left out of the manifest",
+      "body": "The third log the promotion dry run calls missing, 01a20c2d/e5cf5761e486, is named by commit c00c6f585c7b (uqwkxwwz), which carries two trace lines for that session since the watcher folded wquvktkr into it at the user's choice. link_commits records only the first log per commit and session, so the second stays unreferenced and a re-sync cannot list it (tried and taken back). The finding asks link_commits to record every log a commit names, so the next promotion sees none missing.",
+      "log_sha256": "9bf299e4767668d01d9c1b06e5b9611227003bba47e8b15618fc32e63dc55b15"
     }
   ],
   "logs": {
@@ -26061,6 +26069,12 @@
       "lines": 23695,
       "gzip_bytes": 8130436,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/9b4c5d5a8e6da773c7203acd4b2ce4decaeeea53941a7f9ebeb6d01b9d8e0513.jsonl.gz"
+    },
+    "9bf299e4767668d01d9c1b06e5b9611227003bba47e8b15618fc32e63dc55b15": {
+      "bytes": 138329660,
+      "lines": 81829,
+      "gzip_bytes": 21156668,
+      "url": null
     },
     "9bfccd600bf87431f8704e3238bd29cac4515f87955b3a25ede9ff65d46d8ea6": {
       "bytes": 53567476,

@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-01T03:27:14.125Z",
-  "duration_seconds": 1176571,
+  "ended": "2026-12-01T03:57:32.053Z",
+  "duration_seconds": 1178389,
   "stats": {
     "turns": 425,
-    "api_calls": 4411,
-    "tool_calls": 3851,
+    "api_calls": 4416,
+    "tool_calls": 3856,
     "tool_errors": 33,
     "compactions": 14,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 110007,
-      "output_tokens": 2727237,
-      "cache_read_input_tokens": 1554515231,
-      "cache_creation_input_tokens": 8929323
+      "input_tokens": 110019,
+      "output_tokens": 2730684,
+      "cache_read_input_tokens": 1555574387,
+      "cache_creation_input_tokens": 8936270
     }
   },
   "tools": {
-    "Bash": 3429,
-    "SendMessage": 150,
+    "Bash": 3433,
+    "SendMessage": 151,
     "Edit": 83,
     "Read": 63,
     "Write": 47,
@@ -319,24 +319,24 @@
     {
       "index": 14,
       "started": "2026-12-01T01:58:22.027Z",
-      "ended": "2026-12-01T03:27:14.125Z",
+      "ended": "2026-12-01T03:57:32.053Z",
       "turns": 4,
-      "api_calls": 37,
+      "api_calls": 42,
       "usage": {
-        "input_tokens": 90,
-        "output_tokens": 21287,
-        "cache_read_input_tokens": 6417373,
-        "cache_creation_input_tokens": 180824
+        "input_tokens": 102,
+        "output_tokens": 24734,
+        "cache_read_input_tokens": 7476529,
+        "cache_creation_input_tokens": 187771
       },
-      "peak_context_tokens": 209220
+      "peak_context_tokens": 216167
     }
   ],
   "log": {
-    "sha256": "11b3a6e287d9cdfe521e39059fd1da3de993ae1d4d7964123d1deb1bd55fbf43",
-    "bytes": 74682583,
-    "lines": 36642,
-    "gzip_bytes": 12360178,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/11b3a6e287d9cdfe521e39059fd1da3de993ae1d4d7964123d1deb1bd55fbf43.jsonl.gz"
+    "sha256": "7719722d57f0bc455f864c5b905ff0244eeb844aab49229dd58921227d8b1550",
+    "bytes": 74754836,
+    "lines": 36684,
+    "gzip_bytes": 12369291,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/7719722d57f0bc455f864c5b905ff0244eeb844aab49229dd58921227d8b1550.jsonl.gz"
   },
   "subagents": [
     {
@@ -18745,6 +18745,22 @@
       "summary": "Publish the qualified assembly trial and recover interrupted deliveries",
       "body": "Two independent project reports established six bounded side claims and replayed two parent counterexamples. Spring Boot #51173 records its missing offline provider. With identical pinned inputs, a warm checker, measured job times and collector pickup delays, one generation, two setup and one proof slot delivered the three dispositions in 96.29 seconds versus 215.94 serial. The real admission-to-report duration was 56 minutes 31 seconds including workflow development and repairs. Separate model handoffs were tested with stand-ins. All original attempts remain attributable.\n\nThe integration writer retains base-bound source proposals and their overlaps, reserves example numbers, and owns catalog and timing publication. Scoped acknowledgments, journaled batch recovery, attributed host and model budgets, an interrupted continuation and a frozen session publication have regressions. A selected-path commit now protects another session's newer edits. Independent collection verified four authentic receipts and 134 outputs in both orders. The two timing workers produced byte-identical inventories in opposite jj landing orders. All 2,602 historical test costs and all 56 existing tier exceptions were preserved. The final affected selection passed 93 of 93 suites, all three reports reopened by revision, and 53 local links resolved.",
       "log_sha256": "11b3a6e287d9cdfe521e39059fd1da3de993ae1d4d7964123d1deb1bd55fbf43"
+    },
+    {
+      "change_id": "nntvrrrylursprxzullpolvmlwnxxpnl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
+      "log_sha256": "7719722d57f0bc455f864c5b905ff0244eeb844aab49229dd58921227d8b1550"
+    },
+    {
+      "change_id": "ozrnopqynulmslllwtupsxtznzmkvqzm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "VF-096: a commit's second trace line for one session is left out of the manifest",
+      "body": "The third log the promotion dry run calls missing, 01a20c2d/e5cf5761e486, is named by commit c00c6f585c7b (uqwkxwwz), which carries two trace lines for that session since the watcher folded wquvktkr into it at the user's choice. link_commits records only the first log per commit and session, so the second stays unreferenced and a re-sync cannot list it (tried and taken back). The finding asks link_commits to record every log a commit names, so the next promotion sees none missing.",
+      "log_sha256": "7719722d57f0bc455f864c5b905ff0244eeb844aab49229dd58921227d8b1550"
     }
   ],
   "logs": {
@@ -20049,6 +20065,12 @@
       "lines": 18978,
       "gzip_bytes": 7241339,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/7716a7eca8d060bb389caaab3d64c8b1ba803ad71b13e086927bf72054217f26.jsonl.gz"
+    },
+    "7719722d57f0bc455f864c5b905ff0244eeb844aab49229dd58921227d8b1550": {
+      "bytes": 74754836,
+      "lines": 36684,
+      "gzip_bytes": 12369291,
+      "url": null
     },
     "7783eb3e12672fd2a7b1ab372adc3e30434191c98bef83603d6be0e5a6c2c0ba": {
       "bytes": 45588083,

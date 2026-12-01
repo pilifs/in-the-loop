@@ -18,6 +18,20 @@ Each entry has an id (`VF-NNN`, never reused), and these fields:
 
 ## Open
 
+### VF-096: a commit with two trace lines for one session has its second log left out of the manifest, and the promotion then calls that log missing
+
+- **Status**: open, product work in `sync.py`'s `link_commits`. It blocks the next promotion (the user's condition that the candidate's manifests account for every log).
+- **Raised**: 2026-12-01 by the watcher, from the promotion dry run of `086f91cab058`, after the advisor traced the third missing log.
+- **Found**:
+  - **The missing log.** The dry run named `01a20c2d…/e5cf5761e486` as MISSING: commit `c00c6f585c7b` points at it, and session `01a20c2d`'s manifest on the line does not list it. That session is the Codex domain agent of entries 35 and 36. The log file is still stored in the default checkout.
+  - **How the commit got two trace lines.** `c00c6f585c7b` is `uqwkxwwz` ("Carry public PRs and verified setup through the Proof Workflow"). On 2026-12-01, at the user's choice, the watcher folded the conflicted commit `wquvktkr` into it (`jj squash --from wquvktkr --into uqwkxwwz`), and jj combined both descriptions. So `uqwkxwwz` now carries two `LLM-Trace` lines for `01a20c2d`: its own (`25bae63f0809…`) and `wquvktkr`'s (`e5cf5761e486…`). The commit is on `develop` and immutable.
+  - **Why the manifest drops it.** `link_commits` records, for each commit, only the first log named for the session (`log_sha256: shas[0]`), and `finalize_logs` keeps only the logs the commits reference. So the second log is unreferenced, and a re-sync (`sync.py sync 01a20c2d…`, tried and taken back) still leaves it out. The promotion's check reads every trace line, so it calls the log missing.
+- **Needs**:
+  - `link_commits` should record every log a commit names for a session (a list, or one entry per trace line), and `finalize_logs` should keep each of them. The readers of `commits[].log_sha256` (`sync.py trace`, the promotion's evidence, the summaries) should take the list.
+  - Then a sync of `01a20c2d` lists `e5cf5761e486`, and the next promotion dry run shows no missing log.
+  - Folding a commit into another, as here, is the case that makes it; any commit described with two trace lines for one session would do the same.
+- **Closes when**: a test with a made-up commit carrying two trace lines for one session shows both logs in its manifest, and the promotion dry run of the line names no missing log.
+
 ### VF-095: show which build bytes changed, where missing traces live, and what a throwing call produced
 
 - **Status**: open. The three checks below can be implemented and verified independently.
