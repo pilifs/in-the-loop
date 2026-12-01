@@ -1,0 +1,159 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/junit-team/junit-framework/pull/6281",
+  "revisions": {
+    "parent": "d5bb51782c9c66addfdecb22b9cd7cdd1609f57b",
+    "fix": "7d2f611ee153f8cf031ef03093c393c26520ad6d"
+  },
+  "job": "20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14",
+  "planSha256": "87e36084ee59e12d6225939b4ab4b5cc1484e338073ec5d9637deb476a772e4e",
+  "handoffSha256": "dc19051e6eb73c1064090ce4732ba21452976bd001668ab5ee6f0b37c66d7add",
+  "rows": [
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[A-in, A-out, B, test, after]"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[B, A-in, A-out, test, after]"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[A-in, A-out, B, test, after]"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[A-in, A-out, B, T-in, T-out, after]"
+      }
+    },
+    {
+      "claim": "q5",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[A-in, A-out, B, test, after, after-callback]"
+      }
+    },
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[A-in, A-out]"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[B, A-in, A-out]"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[A-in, A-out, B, test, after]"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[A-in, A-out, B, T-in, T-out, after]"
+      }
+    },
+    {
+      "claim": "q5",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[A-in, A-out, after-callback]"
+      }
+    }
+  ],
+  "freshBuilds": "fresh-builds.json",
+  "classpath": {
+    "pins": {
+      "parent": [
+        {
+          "file": "parent/junit-jupiter-engine-6.2.0-SNAPSHOT.jar",
+          "sha256": "548697d62503bb593bbdad3ff91f7640e1a343244b95a0df475d7dca808d2567"
+        },
+        {
+          "file": "parent/junit-platform-launcher-6.2.0-SNAPSHOT.jar",
+          "sha256": "7c19b7d2cbb0a62a05b3b86352c36e594c4fef754eb2c34ee11106e8ff3c74e3"
+        },
+        {
+          "file": "parent/junit-jupiter-params-6.2.0-SNAPSHOT.jar",
+          "sha256": "345d92a962db2967c65506bb7ac1976adf6ecd08fc1c881fc0cf0b99d8405041"
+        },
+        {
+          "file": "parent/junit-platform-engine-6.2.0-SNAPSHOT.jar",
+          "sha256": "ef679351c240c7ccc885e4726065408ea41bc64a8d6ce77abcd5de106a31de46"
+        },
+        {
+          "file": "parent/junit-jupiter-api-6.2.0-SNAPSHOT.jar",
+          "sha256": "226cbcd97f80f6d1d412b7585f77e52e87f3c42effd176f156b440cf2adda371"
+        },
+        {
+          "file": "parent/opentest4j-1.3.0.jar",
+          "sha256": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b"
+        },
+        {
+          "file": "parent/junit-platform-commons-6.2.0-SNAPSHOT.jar",
+          "sha256": "43cd527c5dc69862d58e393f2d5307d9582f8c8b4ba7fa9a07d199a458aaba8e"
+        }
+      ],
+      "fix": [
+        {
+          "file": "fix/junit-jupiter-engine-6.2.0-SNAPSHOT.jar",
+          "sha256": "5c4cf24d2555f53c22ff36833bb723372ed6d736eeec617ecde30d512b8bd3c4"
+        },
+        {
+          "file": "fix/junit-platform-launcher-6.2.0-SNAPSHOT.jar",
+          "sha256": "82256e27fc9f94a9d8d450670bc596095f33a8c96cb6d3ace10bc2b05c4e1207"
+        },
+        {
+          "file": "fix/junit-jupiter-params-6.2.0-SNAPSHOT.jar",
+          "sha256": "b8adcded670edf406bf220ba33a3b3f71256d81e78a39a734f7761b21d0ea5d7"
+        },
+        {
+          "file": "fix/junit-platform-engine-6.2.0-SNAPSHOT.jar",
+          "sha256": "923beba589a6c378fb5c948d3f48063d9e62982bbb0b8f3a79705a8ff1351b2b"
+        },
+        {
+          "file": "fix/junit-jupiter-api-6.2.0-SNAPSHOT.jar",
+          "sha256": "9da643cb17ae1355ca04f588496666a7f235b8b8d062375149735f629cbbd966"
+        },
+        {
+          "file": "fix/opentest4j-1.3.0.jar",
+          "sha256": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b"
+        },
+        {
+          "file": "fix/junit-platform-commons-6.2.0-SNAPSHOT.jar",
+          "sha256": "f90d3c3ee44bee20726824a7bc072ee285e7d5e108f401e6f971d2f61b925ad6"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json"
+}

@@ -1,0 +1,406 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14",
+  "title": "Review https://github.com/junit-team/junit-framework/pull/6281 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 39.9s, peak 181.1 MiB (estimated 4m00s, 4.0 GiB); 11 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14.json",
+    "sha256": "2efc02af035fc776921a1fdc4acadabc892c4c683060ef1cfcf9046dff340875",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14",
+      "title": "Review https://github.com/junit-team/junit-framework/pull/6281 on the pinned landed change",
+      "description": "Jupiter should honor cancellation between setup callbacks and the test body while still executing cleanup.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "target:change-plan",
+          "public:jvm"
+        ]
+      },
+      "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+      "case": "pr-junit-framework-6281-12f9a3a2a496",
+      "batch": {
+        "id": "java-pr-fast-follow-proofs",
+        "row": "junit-framework-6281",
+        "work": "7976ad14276fba9c84ed1c30b4f0b7bfa312cc91f4477f776404a9317cbe8443"
+      },
+      "submitted": {
+        "at": "2026-12-01T07:40:00Z"
+      },
+      "needs": [
+        {
+          "job": "20261201-043000-java-pr-fast-follow-junit-framework-6281-59713803"
+        },
+        {
+          "job": "20261201-081310-resolve-90234648adde-junit-framework-628"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "4m",
+        "timeout": "14m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Compare the frozen public histories on the original runtimes",
+          "phase": "proof",
+          "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d cc9295162656b8d705b3ac5b0636eb242d01de20d9125c37d21adbbced189991"
+        }
+      ],
+      "outputs": [
+        "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs"
+      ],
+      "supersedes": "20261201-074000-java-pr-fast-follow-junit-framework-6281-be0e16b7"
+    }
+  },
+  "sourceCommit": "144307e5dc4ca4e3eb8b2a863a8971e8d497396a",
+  "startedAt": "2026-12-01T08:48:53+00:00",
+  "finishedAt": "2026-12-01T08:53:14+00:00",
+  "wallSeconds": 261.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3235690,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 840.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 189931520,
+    "wallSeconds": 39.9,
+    "cpuSeconds": 64.0,
+    "memoryOfEstimate": 0.04,
+    "durationOfEstimate": 0.17
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Compare the frozen public histories on the original runtimes",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d cc9295162656b8d705b3ac5b0636eb242d01de20d9125c37d21adbbced189991",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 840.0,
+      "cancelled": false,
+      "wallSeconds": 39.863,
+      "cpuSeconds": 63.998,
+      "cpuThrottledSeconds": 11.597,
+      "peakMemoryBytes": 189931520,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-compare-the-frozen-public-hist.log",
+        "lines": 217,
+        "bytes": 10518,
+        "sha256": "4cb5b7672ad0de734f8222eb8d67087b419bcd57bf92ac8c4fff66074e50bcec",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "warning: unknown enum constant Status.STABLE",
+        "warning: unknown enum constant Status.STABLE",
+        "warning: unknown enum constant Status.STABLE",
+        "warning: unknown enum constant Status.STABLE",
+        "warning: unknown enum constant Status.STABLE",
+        "warning: unknown enum constant Status.STABLE",
+        "warning: unknown enum constant Status.STABLE",
+        "warning: unknown enum constant Status.DEPRECATED",
+        "warning: unknown enum constant Status.MAINTAINED",
+        "warning: unknown enum constant Status.EXPERIMENTAL",
+        "warning: unknown enum constant Status.STABLE",
+        "warning: unknown enum constant Status.MAINTAINED",
+        "warning: unknown enum constant Status.STABLE",
+        "warning: unknown enum constant Status.STABLE",
+        "warning: unknown enum constant Status.STABLE",
+        "warning: unknown enum constant Status.MAINTAINED",
+        "warning: unknown enum constant Status.STABLE",
+        "warning: unknown enum constant Status.INTERNAL",
+        "warning: unknown enum constant Status.INTERNAL",
+        "warning: unknown enum constant Status.INTERNAL",
+        "warning: unknown enum constant Status.INTERNAL",
+        "warning: unknown enum constant Status.MAINTAINED",
+        "warning: unknown enum constant Status.DEPRECATED",
+        "warning: unknown enum constant Status.MAINTAINED",
+        "warning: unknown enum constant Status.MAINTAINED",
+        "warning: unknown enum constant Status.DEPRECATED",
+        "warning: unknown enum constant Status.MAINTAINED",
+        "warning: unknown enum constant Status.MAINTAINED",
+        "warning: unknown enum constant Status.MAINTAINED",
+        "warning: unknown enum constant Status.STABLE",
+        "warning: unknown enum constant Status.STABLE",
+        "warning: unknown enum constant Status.STABLE",
+        "warning: unknown enum constant Status.STABLE",
+        "warning: unknown enum constant Status.STABLE",
+        "warning: unknown enum constant Status.STABLE",
+        "warning: unknown enum constant Status.STABLE",
+        "warning: unknown enum constant Status.MAINTAINED",
+        "100 warnings",
+        "only showing the first 100 warnings, of 103 total; use -Xmaxwarns if you would like to see more",
+        "change-plan [('q1', 'refuted'), ('q2', 'refuted'), ('q3', 'established'), ('q4', 'established'), ('q5', 'established')]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/change-plan/receipts/018c47903df32d464a72361f38b7220bdc9311bb40c53a58308f46cd9a8c3861.json",
+      "change": "added",
+      "bytes": 23894,
+      "sha256": "67896e8c4699db7f04b63a9503d9acaef865e64eadb5686c96beb646ba59af0d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/change-plan/receipts/5b8f169d56df35356b2797fac039ed853d2749e3aa1ada508ec318be20698ca4.json",
+      "change": "added",
+      "bytes": 23647,
+      "sha256": "3713ae25743aa20e4124dceffce00bdb6ca83817b6f528600b0e69040977d025",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/change-plan/receipts/c336dbdbf8a35b28591cb0c85c29e220128e3fd64044ffae1564be9147b86e77.json",
+      "change": "added",
+      "bytes": 23966,
+      "sha256": "4bc03e885f1469a335c09e60a2d27a6c7405f89604f72b0aef55041e816c3b08",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/change-plan/receipts/e8364874198958658f171922860e048f68ff3f3654f60c60540742ec643c66fc.json",
+      "change": "added",
+      "bytes": 23626,
+      "sha256": "3cbf12fc6d83f287ea1dfc95e88b8dfe84b47ed010ef77a69600e21c3b36e254",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/change-plan/receipts/f6890a3274aeb60bb1ad4b9585d3b71006c0419c46723cf1067cac0ed397e8cd.json",
+      "change": "added",
+      "bytes": 24049,
+      "sha256": "59938e6ed64265aafcada2911ea0042085a646769dcfa0a105225d431c4c0ce1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/change-plan/result.json",
+      "change": "added",
+      "bytes": 75107,
+      "sha256": "ac3b96be0612bcc7625ce213d2ab5fdef6f6ed807c700fe989794891f94dd4da",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/change-plan/result.preservation.md",
+      "change": "added",
+      "bytes": 6942,
+      "sha256": "f15849a76068896333ffc45879ff7f5d23c0fa00ada45ff20e16df054ed45709",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/execution.json",
+      "change": "added",
+      "bytes": 4660,
+      "sha256": "988308b384f62b0fdc648653b5bf4e6fb31e744eec898f5d6cbc7f7027c5a8f3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/fresh-builds.json",
+      "change": "added",
+      "bytes": 4718,
+      "sha256": "aaf7e4be180b355ead6d8cb876027ff77a8a95e7b3161139dfaa6ee8550254de",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/observations.json",
+      "change": "added",
+      "bytes": 3395,
+      "sha256": "f096f9efa9c8e09d95e626430df8a4511ed0afd4d815fe2b54ca692503b230a6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/runtime.json",
+      "change": "added",
+      "bytes": 2824,
+      "sha256": "a43fde92f9691fcf3a9b676742e4d92e358c992ff611f82e0c6318e92fd94a89",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T08:54:15+00:00",
+    "applied": [
+      "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/change-plan/receipts/018c47903df32d464a72361f38b7220bdc9311bb40c53a58308f46cd9a8c3861.json",
+      "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/change-plan/receipts/5b8f169d56df35356b2797fac039ed853d2749e3aa1ada508ec318be20698ca4.json",
+      "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/change-plan/receipts/c336dbdbf8a35b28591cb0c85c29e220128e3fd64044ffae1564be9147b86e77.json",
+      "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/change-plan/receipts/e8364874198958658f171922860e048f68ff3f3654f60c60540742ec643c66fc.json",
+      "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/change-plan/receipts/f6890a3274aeb60bb1ad4b9585d3b71006c0419c46723cf1067cac0ed397e8cd.json",
+      "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/change-plan/result.json",
+      "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/change-plan/result.preservation.md",
+      "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/execution.json",
+      "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/fresh-builds.json",
+      "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/observations.json",
+      "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "2053c95ebf281941c9c0015e811846bb89df5f8d2e51da5dcd89aa6599db089a"
+  },
+  "attempt": {
+    "id": "20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14.001.08d730",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/001-08d730",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "9c9e481f88a00c06690abd021ba5b566086785dc",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/9c9e481f88a00c06690abd021ba5b566086785dc/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 220.3,
+  "declared": [
+    {
+      "path": "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 11
+      },
+      "producer": "20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14.001.08d730"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 4133.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 261.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 220.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 39.9,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 64.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 39.9
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T085314Z-237336c6a39416d5",
+      "outputs": "20261201T085314Z-3003851e5330f715",
+      "diff": "20261201T085314Z-347722563b402a4e"
+    }
+  }
+}

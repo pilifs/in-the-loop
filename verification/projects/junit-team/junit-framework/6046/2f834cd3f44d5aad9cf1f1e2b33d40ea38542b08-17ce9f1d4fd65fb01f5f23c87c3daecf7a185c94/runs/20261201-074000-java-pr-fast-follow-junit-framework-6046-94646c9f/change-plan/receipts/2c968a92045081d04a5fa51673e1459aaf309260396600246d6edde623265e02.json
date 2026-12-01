@@ -1,0 +1,215 @@
+{
+  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "observer": "Use literal `left/right-$literal` with the same recording source.",
+  "domainBasis": "There is no match for the placeholder pattern.",
+  "cases": [
+    {
+      "args": [
+        "3"
+      ],
+      "expected": {
+        "return": "left/right-$literal,true,0"
+      }
+    }
+  ],
+  "operandScope": "runtime",
+  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
+  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
+  "jdk": {
+    "JAVA_VERSION": "25.0.5",
+    "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
+    "OS_ARCH": "x86_64"
+  },
+  "sides": {
+    "old": {
+      "commit": "2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08",
+      "sourceSha256": "939e28cc88d1386750ec237af2256d58edce3d8d60d6fabb7c2ee7abfcb9244b",
+      "callerClassSha256": "4f2502c7ee216c3216eb0c0ecb4c0258665c25f9a706a45c2b2bcd8b86cc404c",
+      "classpath": [
+        "acd9dd1f82166417ba704aa830e6784f3168db664705317c639cfe8bc255a6c6",
+        "f15a5418635b1beb059a48908c7d7fbbfe6de479ed869411286af84ba8fc8917",
+        "78baa9b2cc6141e41a19a4cd21a78ea213c4c4bde5faeba3c5ea765a6f28a805",
+        "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
+        "c85a7a4f1a88923bce7746d30088570c1127b1c12435f014147fbad2507fe5ad"
+      ],
+      "dependency": "f15a5418635b1beb059a48908c7d7fbbfe6de479ed869411286af84ba8fc8917",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "acd9dd1f82166417ba704aa830e6784f3168db664705317c639cfe8bc255a6c6",
+      "clientArtifactSha256": "acd9dd1f82166417ba704aa830e6784f3168db664705317c639cfe8bc255a6c6",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "6e077a742b734e071bec5771bb68da495085775a6da27b5e37c1ee34a67ff446",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "left/right-$literal,true,0"
+            },
+            {
+              "return": "left/right-$literal,true,0"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "org.junit.platform.launcher.LauncherDiscoveryListener",
+        "org.junit.platform.launcher.LauncherDiscoveryListener$1",
+        "org.junit.platform.launcher.LauncherDiscoveryRequest",
+        "org.junit.platform.launcher.core.DefaultDiscoveryRequest",
+        "org.junit.platform.launcher.core.HierarchicalOutputDirectoryCreator",
+        "org.junit.platform.launcher.core.LauncherConfigurationParameters",
+        "org.junit.platform.launcher.core.LauncherConfigurationParameters$Builder",
+        "org.junit.platform.launcher.core.LauncherConfigurationParameters$ParameterProvider",
+        "org.junit.platform.launcher.core.LauncherConfigurationParameters$ParameterProvider$1",
+        "org.junit.platform.launcher.core.LauncherConfigurationParameters$ParameterProvider$2",
+        "org.junit.platform.launcher.core.LauncherConfigurationParameters$ParameterProvider$3",
+        "org.junit.platform.launcher.core.LauncherDiscoveryRequestBuilder",
+        "org.junit.platform.launcher.listeners.OutputDir",
+        "org.junit.platform.launcher.listeners.discovery.AbortOnFailureLauncherDiscoveryListener",
+        "org.junit.platform.launcher.listeners.discovery.LauncherDiscoveryListeners",
+        "org.junit.platform.launcher.listeners.discovery.LauncherDiscoveryListeners$LauncherDiscoveryListenerType"
+      ]
+    },
+    "new": {
+      "commit": "17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94",
+      "sourceSha256": "939e28cc88d1386750ec237af2256d58edce3d8d60d6fabb7c2ee7abfcb9244b",
+      "callerClassSha256": "4f2502c7ee216c3216eb0c0ecb4c0258665c25f9a706a45c2b2bcd8b86cc404c",
+      "classpath": [
+        "acd9dd1f82166417ba704aa830e6784f3168db664705317c639cfe8bc255a6c6",
+        "fc5529e407de6729c1f901e2dc21051b8fe092bc7497220553d7f2d61d938b8f",
+        "9a10d66a6919245d3bfd3c757ca9b1e87f846327ffc93ae720bf5b8a0fa4a8e4",
+        "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
+        "078562e8c84836ca5e556f825073291f228e639ec78d83a449df9ab6a8dcd0e6"
+      ],
+      "dependency": "fc5529e407de6729c1f901e2dc21051b8fe092bc7497220553d7f2d61d938b8f",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "acd9dd1f82166417ba704aa830e6784f3168db664705317c639cfe8bc255a6c6",
+      "clientArtifactSha256": "acd9dd1f82166417ba704aa830e6784f3168db664705317c639cfe8bc255a6c6",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "e0d9aed0105b16618bb250980134bed902b66b92692f7f428716fe8fdc5f924e",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "left/right-$literal,true,0"
+            },
+            {
+              "return": "left/right-$literal,true,0"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "org.junit.platform.launcher.LauncherDiscoveryListener",
+        "org.junit.platform.launcher.LauncherDiscoveryListener$1",
+        "org.junit.platform.launcher.LauncherDiscoveryRequest",
+        "org.junit.platform.launcher.core.DefaultDiscoveryRequest",
+        "org.junit.platform.launcher.core.HierarchicalOutputDirectoryCreator",
+        "org.junit.platform.launcher.core.LauncherConfigurationParameters",
+        "org.junit.platform.launcher.core.LauncherConfigurationParameters$Builder",
+        "org.junit.platform.launcher.core.LauncherConfigurationParameters$ParameterProvider",
+        "org.junit.platform.launcher.core.LauncherConfigurationParameters$ParameterProvider$1",
+        "org.junit.platform.launcher.core.LauncherConfigurationParameters$ParameterProvider$2",
+        "org.junit.platform.launcher.core.LauncherConfigurationParameters$ParameterProvider$3",
+        "org.junit.platform.launcher.core.LauncherDiscoveryRequestBuilder",
+        "org.junit.platform.launcher.listeners.OutputDir",
+        "org.junit.platform.launcher.listeners.discovery.AbortOnFailureLauncherDiscoveryListener",
+        "org.junit.platform.launcher.listeners.discovery.LauncherDiscoveryListeners",
+        "org.junit.platform.launcher.listeners.discovery.LauncherDiscoveryListeners$LauncherDiscoveryListenerType"
+      ]
+    }
+  },
+  "status": "preserved",
+  "originalFixtures": [],
+  "runtimeCompanions": [],
+  "observerInvocation": {
+    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+    "codeIndices": [
+      1
+    ]
+  },
+  "workingDirectory": ".",
+  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "invocationVia": null,
+  "probeClasses": {
+    "UpgradeClassLookup": "dfbdb3627849d2286d6e8a30bd358e13585b9bd8160e6bffa9ddd44004062bda",
+    "UpgradeObservation": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37",
+    "UpgradeProbe": "86a8b8efa938619c5a800de67dbfe2798664f0979aed66d6e3bfd09ecdbc0c39",
+    "UpgradeTrace$CheckedReplay": "3e7148a51d62b2c9788dc9139dc719da45d74ccf02225c3154b6b550c1b1c4d2",
+    "UpgradeTrace$NumericInputs": "fe12d7f7522574fb5b19b437b1d9bb2481aeb9f843daebfcfe3a3beed329e1a8",
+    "UpgradeTrace$PublicActions": "f1a5f396d83380eeee2a50d1361ee71d86eadceb68c90907add98a0693a5dea0",
+    "UpgradeTrace": "3b2c41894d0f80e48fe3cc3a3452028690f9e07a7af9909dbb8b95b035fd5aff"
+  },
+  "differences": [],
+  "oldOracleDisagreements": [],
+  "elapsedSeconds": 4.117
+}
