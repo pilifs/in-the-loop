@@ -5,7 +5,7 @@ The list contains 50 bare URLs. Searches of the case directories in the availabl
 | PR | State | Authoring-time check and open question |
 |---|---|---|
 | apache/commons-io#874 | written | Compared encode/flush, compact/flip and both read loops with testCodingError. Prefix order, exception subtype and the single post-error read remain open. |
-| apache/lucene#16382 | written | Read both wildcard parsers and TestWildcardQuery. The landed code reuses the wildcard segment and preserves literal escapes. Membership vectors and public raw graph comparisons remain unmeasured. |
+| apache/lucene#16382 | written | Read both wildcard parsers and TestWildcardQuery. The landed code reuses the wildcard segment and preserves literal escapes. Traced the raw sizes for the two tiny patterns through concatenation and dead-state removal. The counts and membership vectors remain unmeasured. |
 | apache/avro#3813 | written | Checked the negative adjustment and inverse against TestTimeConversions at the landed pair. Calculated the positive-side and composed readback values. Runtime results remain open. |
 | apache/parquet-java#3870 | written | Read public cursor contract, both single-buffer bodies and the two-layout regression matrix. Derived the post-put/flip byte sequences; runtime readback remains open. |
 | FasterXML/jackson-databind#6048 | written | Read the pinned contextualization branch and both landed list regressions. They distinguish a converter alone from a converter combined with contentUsing. Public two-element callback and ordering checks remain open. |
@@ -27,11 +27,11 @@ The list contains 50 bare URLs. Searches of the case directories in the availabl
 | spring-projects/spring-framework#37599 | written | Compared both constructor versions and selectorsAreNotChangedByBuilderAfterBuild. Build/mutate reversal and the independent assignable-type history await public execution. |
 | apache/lucene#16593 | written | Compared the default predicate to the two bulk overrides and the tail-window checks. Calculated intermediate ordered candidates at offset 64. Runtime and speed remain open. |
 | apache/logging-log4j2#4420 | written | Read addStructuredData, union, prefix handling and sorted appendMap on the pins against Rfc5424LayoutTest. Reverse duplicate-key precedence and distinct prefixes within a merged element remain open. |
-| apache/avro#3822 | not yet | Await the two-revision source review. |
-| FasterXML/jackson-core#1695 | not yet | Await the two-revision source review. |
-| apache/commons-io#868 | not yet | Await the two-revision source review. |
-| FasterXML/jackson-databind#6235 | not yet | Await the two-revision source review. |
-| apache/lucene#17001 | not yet | Await the two-revision source review. |
+| apache/avro#3822 | written | Read the grammar (symbols and defaults accept identifier tokens including keywords), both writer branches, the protocol round-trip test and its two-enum fixture. The standalone schema and reversed-symbol public results remain open. |
+| FasterXML/jackson-core#1695 | written | Read both close paths and the tracked recycler/stream fixtures. Derived successful cleanup order and the suppressed-exception sequence; public callback traces remain open. |
+| apache/commons-io#868 | written | Read the landed loop and ByteArrayOutputStreamTest. Count/identity and public input-stream readback across a small buffer remain open. |
+| FasterXML/jackson-databind#6235 | written | Compared the serializer, before/after visitor behavior and the iteration of Month.values() in the landed source. Reversed array and visitor-to-writer agreement remain open. |
+| apache/lucene#17001 | written | Checked both tokenizers’ String constructors, migration notes, the pinned nondeterministic regressions and the issue. Derived exact match and gap offsets on xab!ac?. Reversal and public stream readback remain open. |
 | apache/parquet-java#3950 | not yet | Await the two-revision source review. |
 | spring-projects/spring-framework#37081 | not yet | Await the two-revision source review. |
 | apache/logging-log4j2#4469 | not yet | Await the two-revision source review. |
