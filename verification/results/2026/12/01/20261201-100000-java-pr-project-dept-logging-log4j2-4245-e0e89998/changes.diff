@@ -1,0 +1,54 @@
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/logging-log4j2-4245/landed-tests/tests-fix.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "logging-log4j2-4245", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.logging.log4j.core.layout.CsvParameterLayoutTest"], "reports": 1, "revision": "abcb38f9ccbe52542b660f939cef4066b6012c66", "skipped": 0, "step": "fix", "tests": 16}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/logging-log4j2-4245/landed-tests/artifacts-fix.json
+@@ -0,0 +1,18 @@
++{
++ "case": "logging-log4j2-4245",
++ "changedSources": [
++  "org/apache/logging/log4j/core/layout/CsvParameterLayout"
++ ],
++ "jars": [
++  {
++   "bytes": 2022726,
++   "changedClasses": {
++    "org/apache/logging/log4j/core/layout/CsvParameterLayout.class": "0c4edead9bd85614bd232ff66c58262f70b386a67f1e3044a096a464460e50e0"
++   },
++   "name": "log4j-core-2.27.0-SNAPSHOT.jar",
++   "sha256": "3eedf2ffca0dfb94ce1032055957c0c1cd98ab00ef0d30c8bc8f78e5d1ae94b5"
++  }
++ ],
++ "revision": "abcb38f9ccbe52542b660f939cef4066b6012c66",
++ "step": "fix"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/logging-log4j2-4245/landed-tests/tests-parent.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "logging-log4j2-4245", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.logging.log4j.core.layout.CsvParameterLayoutTest"], "reports": 1, "revision": "668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c", "skipped": 0, "step": "parent", "tests": 14}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/logging-log4j2-4245/landed-tests/artifacts-parent.json
+@@ -0,0 +1,18 @@
++{
++ "case": "logging-log4j2-4245",
++ "changedSources": [
++  "org/apache/logging/log4j/core/layout/CsvParameterLayout"
++ ],
++ "jars": [
++  {
++   "bytes": 2022653,
++   "changedClasses": {
++    "org/apache/logging/log4j/core/layout/CsvParameterLayout.class": "aa4f4efec9aacacd7d4c52f12600e12d49c712650744c8f5e883600222696e2d"
++   },
++   "name": "log4j-core-2.27.0-SNAPSHOT.jar",
++   "sha256": "2a55da6b74009742d6e032267e320f7b56bb81d2c9ac125af1744a85c927fd66"
++  }
++ ],
++ "revision": "668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c",
++ "step": "parent"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/logging-log4j2-4245/landed-tests/tests-transplant.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "logging-log4j2-4245", "errors": 2, "failing": ["org.apache.logging.log4j.core.layout.CsvParameterLayoutTest.testNullParametersProduceEmptyRecord[LoggerContextRule [configLocation=csvParamsMixedAsync.xml, contextSelectorClass=null]]", "org.apache.logging.log4j.core.layout.CsvParameterLayoutTest.testNullParametersProduceEmptyRecord[LoggerContextRule [configLocation=csvParamsSync.xml, contextSelectorClass=null]]"], "failures": 0, "landedClasses": ["org.apache.logging.log4j.core.layout.CsvParameterLayoutTest"], "reports": 1, "revision": "668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c", "skipped": 0, "step": "transplant", "tests": 16, "verdict": "fails"}
