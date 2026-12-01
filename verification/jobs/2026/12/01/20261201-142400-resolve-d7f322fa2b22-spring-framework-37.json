@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-142400-resolve-d7f322fa2b22-spring-framework-37",
+  "title": "Resolve readiness d7f322fa2b22: spring-framework-37192 ordered companion JARs for the original public caller",
+  "description": "Makes the operation in verification/readiness/d7f322fa2b2281e694c566cddc1e945530fedbb82bef06575d7728b751faafe1.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261201-100000-java-pr-project-dept-spring-framework-371-daa4cf6d.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "d7f322fa2b2281e694c566cddc1e945530fedbb82bef06575d7728b751faafe1"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261201-100000-java-pr-project-dept-spring-framework-371-daa4cf6d"
+    ],
+    "paths": [
+      "verification/readiness/d7f322fa2b2281e694c566cddc1e945530fedbb82bef06575d7728b751faafe1.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "spring-framework-37192",
+  "submitted": {
+    "at": "2026-12-01T14:24:00+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the java-pr-project-depth-brief run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "c2fa6126a443707316c2d5989429abde3b71f29b"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "12m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/d7f322fa2b2281e694c566cddc1e945530fedbb82bef06575d7728b751faafe1.json --receipt verification/readiness/receipts/d7f322fa2b2281e694c566cddc1e945530fedbb82bef06575d7728b751faafe1.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/d7f322fa2b2281e694c566cddc1e945530fedbb82bef06575d7728b751faafe1.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "JPPD_VIEW"
+  },
+  "rounds": 16,
+  "door": {
+    "tools": [
+      "gradle"
+    ]
+  },
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/"
+  ],
+  "schema": "itl-readiness-operation/v1",
+  "title": "spring-framework-37599 ordered companion JARs for the original public caller",
+  "consumer": "spring-framework-37599",
+  "describes": {
+    "batch": "java-pr-project-depth",
+    "case": "spring-framework-37599",
+    "project": "https://github.com/spring-projects/spring-framework.git",
+    "pullRequest": "https://github.com/spring-projects/spring-framework/pull/37599",
+    "revisions": {
+      "fix": "a5e9021c0c1b0814f6e56f36a79d7169895cc29c",
+      "parent": "b34ac80089f828a65a86a8453eb95d2e206fee5e"
+    },
+    "task": "caller-runtime",
+    "jdk": "jdk-25",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "modules": "spring-web",
+    "recipeSha256": "46b762616f80e776f781edc448afbc2119b3a2ee9bdd2653d0a7e89844838ecb",
+    "classpath": "The original reactor/runtimeClasspath and its owning module, on each exact revision."
+  },
+  "level": "builds",
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/spring-framework.git",
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "downloads/gradle-9.9.2-bin.zip",
+      "url": "https://services.gradle.org/distributions/gradle-9.9.2-bin.zip",
+      "sha256": "971fcd7150ca4ba04852c0b2ca0d2d0ab9468e14b03473eab19528809914c76b"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/java-pr-project-depth/input-lock.json",
+    "entries": [
+      "revision:spring-framework@a5e9021c0c1b0814f6e56f36a79d7169895cc29c",
+      "revision:spring-framework@b34ac80089f828a65a86a8453eb95d2e206fee5e",
+      "tool:gradle-9.9.2",
+      "tool:jdk-17",
+      "tool:jdk-21",
+      "tool:jdk-25"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "CASE_CAPTURE_RUNTIME=spring-web CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=a5e9021c0c1b0814f6e56f36a79d7169895cc29c CASE_PARENT=b34ac80089f828a65a86a8453eb95d2e206fee5e bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37599 fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "CASE_CAPTURE_RUNTIME=spring-web CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=a5e9021c0c1b0814f6e56f36a79d7169895cc29c CASE_PARENT=b34ac80089f828a65a86a8453eb95d2e206fee5e bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37599 parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600,
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "artifacts-parent.json"
+    },
+    {
+      "path": "artifacts-fix.json"
+    }
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "12m"
+  },
+  "requestedBy": {
+    "missing": "The landed-test output retains the changed module but the project caller also loads exact same-revision companion modules from its original runtime.",
+    "askedBy": "Project depth Proof Workflow"
+  }
+}

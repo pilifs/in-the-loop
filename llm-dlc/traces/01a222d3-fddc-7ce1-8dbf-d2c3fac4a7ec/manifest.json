@@ -1179,72 +1179,72 @@
     },
     {
       "change_id": "pnymmpsunvxwmrskxlqomlxrtxtsokso",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "8b0a2f7bacdeeb5da91405d261dc3dcf0c212e2a",
+      "immutable": true,
       "summary": "Pin the 100 revisions of the Java project-depth brief's setup (verification pending)",
       "body": "Stage 1 of the setup of llm-dlc/loops/java-pr-project-depth-brief.md, through /run-setup: one request (verification/setups/java-pr-project-depth/request.json, written by make_request.py from the brief's 50 case paragraphs) pinning both sides of every pair over 8 repositories. 82 of the 100 revisions are not in this machine's shallow mirrors, so the pin job fetches them from each project's GitHub repository. Pin job 20261201-100000-java-pr-project-dept-pin-af55a312 (batch java-pr-project-depth-pin). The tasks come in stage 2, once the build files can be read from the mirrors. Checked with jobs/setup.py check.",
       "log_sha256": "8359b9e829106433a8b82939d64ea87779d69b2cd34f6b5eee86333d690d58ba"
     },
     {
       "change_id": "rpywrpqukzpnnkstwosrrxqvquuyrqyk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "938d13625a9c6e760ed687f4ee6f3125c7e2cff7",
+      "immutable": true,
       "summary": "Adopt three other sessions' logs into this workspace",
       "body": "sync.py check reported three logs of sessions 6c5c7798 and e61d882b (from the default checkout) as neither stored here nor uploaded; sync.py adopt-logs brought them in, and check reports 0 errors.",
       "log_sha256": "8359b9e829106433a8b82939d64ea87779d69b2cd34f6b5eee86333d690d58ba"
     },
     {
       "change_id": "pxpmosluyozvlsyymrworlrttuunntpm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d888136eeab3136a0c9aa19e4fcd75d67552c2e2",
+      "immutable": true,
       "summary": "Ask for the tasks and parquet's released inputs of the Java project-depth setup (verification pending)",
       "body": "Stage 2 of the setup of llm-dlc/loops/java-pr-project-depth-brief.md. The stage-1 pin job (20261201-100000-java-pr-project-dept-pin-af55a312) passed and the lock composed with no problems. make_request.py now reads the pinned trees and adds one landed-tests task at tests-run for each of the 44 buildable cases (case_task.sh, adapted from the fast-follow setup's with Lucene's src/java and src/test layout, its gradle.properties generator, Avro's toolchains 11/17/21 and a bnd baseline skip), the JDKs 11/17/21/25, Maven 3.10.0 and the seven Gradle distributions the wrappers name (9.6.1 to 9.9.2). parquet-java's pins cannot be built here (parquet-format-structures needs a thrift 0.25.0 executable this machine does not hold), so its six cases fall back to released inputs on both sides. The request is pinned again: batch java-pr-project-depth-pin, 13 jobs (the pin job and 12 released-input jobs). Ten judgment calls recorded with setup.py judge. Checked with setup.py check; the selection of landed test classes and modules was dry-run over all 50 diffs from the mirrors.",
       "log_sha256": "8359b9e829106433a8b82939d64ea87779d69b2cd34f6b5eee86333d690d58ba"
     },
     {
       "change_id": "yszmnovltvysuoprkzwkvovowyqtuwtl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "42ff4fbcd3cbf9e49293531f8db8a73ba8ddbb71",
+      "immutable": true,
       "summary": "Correct the signature count on the project-depth setup page",
       "body": "The page said 85 signatures verified; the lock has 79 verified, 9 missing and 11 not checked over 99 distinct revisions.",
       "log_sha256": "8359b9e829106433a8b82939d64ea87779d69b2cd34f6b5eee86333d690d58ba"
     },
     {
       "change_id": "sklqpvlmvyvyyorluslooymyvnqsotlo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d5cd31a57a581d635ca1b30eab7584d3f9d5ced7",
+      "immutable": true,
       "summary": "Ask for the 44 landed-test tasks of the Java project-depth setup (verification pending)",
       "body": "The stage-2 pin job (20261201-100000-java-pr-project-dept-pin-996e85d8) passed and setup.py lock composed the input lock again with no problems. The 12 parquet released-input jobs matched only the parent sides of #3867, #3870 and #3915 (1.18.1, 1.18.2); no landed side matches a release, recorded as judgment J11.\n\nsetup.py tasks wrote one readiness operation per landed-tests task (44, all at tests-run) and the manifest; submitted as batch java-pr-project-depth (44 jobs, verification/batches/java-pr-project-depth.json).",
       "log_sha256": "8359b9e829106433a8b82939d64ea87779d69b2cd34f6b5eee86333d690d58ba"
     },
     {
       "change_id": "twrltwzkpkvtyzxtouvxvxuzxlnpxskw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "045098af67b49fcce743558266d46921129e3ad1",
+      "immutable": true,
       "summary": "Write the interim setup record of the Java project-depth setup",
       "body": "setup.py record wrote the Setup record section from the lock and the judgments: the three parquet parent sides that match a release are ready as released inputs; the 44 tasks show as withheld until their receipts arrive (batch java-pr-project-depth).",
       "log_sha256": "8359b9e829106433a8b82939d64ea87779d69b2cd34f6b5eee86333d690d58ba"
     },
     {
       "change_id": "txvzvkmstkmzmtvwonwsvnrmxkmsnukk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ea574d2cfc4d35b42367da92432c6dbeaadd5748",
+      "immutable": true,
       "summary": "Ask again for 18 Java project-depth tasks with the settings their first resolution showed (verification pending)",
       "body": "Of the 44 landed-test tasks of the java-pr-project-depth setup, 23 came back ready at tests-run and 21 withheld. Their offline logs show: all ten Lucene tasks ran their landed tests clean, then failed because Lucene's temp-cleanup service lists .gradle/tmp, which only its gradlew makes; the five Log4j 2 tasks failed on logging-parent's validate-changelog, which reads an XSD from logging.apache.org; jackson-databind #6241's POM runs the whole suite and seven Mockito tests could not self-attach Byte Buddy 1.15.10 in the sandbox; jackson-core #1636 and Avro #3822's parent copies of the landed class run nothing as the landing meant. case_task.sh gains two settings (CASE_GRADLE_TMPDIR=project, CASE_PARENT_TESTS=none) and make_request.py sets them, -Dxml.skip=true, or -Djdk.attach.allowAttachSelf=true per case, so exactly those 18 tasks get new readiness operations; the 23 ready ones keep theirs. Judgments J12 to J15 record why; the setup record and its page are rewritten (56 asked, 29 ready, 30 withheld for now, 15 judgments).",
       "log_sha256": "8359b9e829106433a8b82939d64ea87779d69b2cd34f6b5eee86333d690d58ba"
     },
     {
       "change_id": "rsolrywyptvtsxsnntzzrxnrwxmpomqw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b91850cde8c496280bc81acc5748997085d08cf9",
+      "immutable": true,
       "summary": "Set three Jackson 3.1 cases of the Java project-depth setup up from released inputs, and pin again (verification pending)",
       "body": "jackson-core #1619 and #1695 and jackson-databind #6048 were withheld at the fetch stage: their parent tools.jackson:jackson-base 3.1.5-SNAPSHOT or 3.1.7-SNAPSHOT is gone from Sonatype's snapshots (HTTP 404) and no source this machine may use holds it. By the user's standing decision of 2026-11-26 they get released candidates on both sides (jackson-core 3.1.4-3.1.6 and 3.1.6-3.1.8, jackson-databind 3.1.4-3.1.6, matched by git blob id of the changed files), beside their withheld tasks; judgment J16 says why. The request's inputs changed, so the pin job and every released-input job run again (19 jobs). The setup record is left as written before J16 until the lock composes again.",
       "log_sha256": "8359b9e829106433a8b82939d64ea87779d69b2cd34f6b5eee86333d690d58ba"
     },
     {
       "change_id": "rsztkwymspnzkopymuoynwzuqswkuxky",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2ff2324166d8d54b4f51e1a8c6e189948460303b",
+      "immutable": true,
       "summary": "Allow list: agent proposed cefaf393",
       "body": "agent proposed 1 value(s) with sync.py allow propose; the command committed the proposal itself. A proposal waives nothing until a person approves it.\n\ncefaf393  long-token  Enu…st (47 chars): A Java test class name (com.fasterxml.jackson.databind.deser.enums.EnumSet...Test, 47 chars) in Maven surefire output that this setup session read from a readiness job's log; not a credential",
       "log_sha256": "8359b9e829106433a8b82939d64ea87779d69b2cd34f6b5eee86333d690d58ba"
