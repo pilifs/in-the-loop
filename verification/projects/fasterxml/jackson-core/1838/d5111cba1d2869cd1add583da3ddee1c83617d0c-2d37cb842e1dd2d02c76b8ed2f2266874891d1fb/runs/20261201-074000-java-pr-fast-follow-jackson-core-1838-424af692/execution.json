@@ -1,0 +1,118 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1838",
+  "revisions": {
+    "parent": "d5111cba1d2869cd1add583da3ddee1c83617d0c",
+    "fix": "2d37cb842e1dd2d02c76b8ed2f2266874891d1fb"
+  },
+  "job": "20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692",
+  "planSha256": "5229298782583b022107878e846fde8287c7362e8ce68d3c4e215fe1a786287f",
+  "handoffSha256": "ae4966d2b2fcbcc5586641ae3d7c43bcebef8ea2d2b0d1a4ea4e74152095446b",
+  "rows": [
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "'green'|true|none,quoted"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "\"green\"|true|none,quoted"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "'green'|true|none,none"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "{'green':'green'}|true|both,quoted"
+      }
+    },
+    {
+      "claim": "q5",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "{'green':'green'}|true|quoted,quoted"
+      }
+    },
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "'green'|true|none,raw"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "\"green\"|true|none,quoted"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "'green'|true|none,none"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "{'green':'green'}|true|raw,raw"
+      }
+    },
+    {
+      "claim": "q5",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "{'green':'green'}|true|raw,raw"
+      }
+    }
+  ],
+  "classpath": {
+    "pins": {
+      "parent": [
+        {
+          "file": "parent/jackson-core-3.1.9-SNAPSHOT.jar",
+          "sha256": "9e27bf6e1d59c2c5b405e78dafe23c74ed0a0ce8ca44cd37705a00e60acb6694"
+        },
+        {
+          "file": "parent/fastdoubleparser-2.0.1.jar",
+          "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+        }
+      ],
+      "fix": [
+        {
+          "file": "fix/jackson-core-3.1.9-SNAPSHOT.jar",
+          "sha256": "c51482cfa93b29aa801278535a0486673871392ea35777ff8eb3943ad30103c1"
+        },
+        {
+          "file": "fix/fastdoubleparser-2.0.1.jar",
+          "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json"
+}
