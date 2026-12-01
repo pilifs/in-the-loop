@@ -1,0 +1,80 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-043000-java-pr-fast-follow-commons-codec-448-la-5dd2b7ab",
+  "title": "commons-codec-448: landed-tests on the prepared inputs",
+  "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/00d4d55792444fa96ced211b88b3b12283068fe09d92abe19ce99f62a6596793.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "java-pr-fast-follow"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "commons-codec-448",
+  "batch": {
+    "id": "java-pr-fast-follow",
+    "row": "commons-codec-448-landed-tests",
+    "work": "5dd2b7ab9c9ed881df7bafea8a9c1301e7672f05caffc33681714db22354dc6c"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-fast-follow-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T04:30:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "00d4d55792444fa96ced211b88b3b12283068fe09d92abe19ce99f62a6596793"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-codec-full.git\" CASE_FIX=38087c0fc5233120a60c23de5318a4fb12ba648a CASE_PARENT=98eead1dcb3c469210f04832cfd309be46f680be bash verification/setups/java-pr-fast-follow/case_task.sh commons-codec-448 fix verification/setups/java-pr-fast-follow/out/commons-codec-448/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-fast-follow/out/commons-codec-448/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-codec-full.git\" CASE_FIX=38087c0fc5233120a60c23de5318a4fb12ba648a CASE_PARENT=98eead1dcb3c469210f04832cfd309be46f680be bash verification/setups/java-pr-fast-follow/case_task.sh commons-codec-448 parent verification/setups/java-pr-fast-follow/out/commons-codec-448/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-fast-follow/out/commons-codec-448/landed-tests/reports/parent/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-codec-full.git\" CASE_FIX=38087c0fc5233120a60c23de5318a4fb12ba648a CASE_PARENT=98eead1dcb3c469210f04832cfd309be46f680be bash verification/setups/java-pr-fast-follow/case_task.sh commons-codec-448 transplant verification/setups/java-pr-fast-follow/out/commons-codec-448/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/java-pr-fast-follow/out/commons-codec-448/landed-tests/tests-fix.json",
+    "verification/setups/java-pr-fast-follow/out/commons-codec-448/landed-tests/artifacts-fix.json",
+    "verification/setups/java-pr-fast-follow/out/commons-codec-448/landed-tests/tests-parent.json",
+    "verification/setups/java-pr-fast-follow/out/commons-codec-448/landed-tests/artifacts-parent.json",
+    "verification/setups/java-pr-fast-follow/out/commons-codec-448/landed-tests/tests-transplant.json"
+  ],
+  "supersedes": "20261201-043000-java-pr-fast-follow-commons-codec-448-la-5327ba04"
+}
