@@ -52,6 +52,27 @@ GRADLE_HOME = "a Gradle user home of the step's own, emptied at the start of eac
 PARQUET_RELEASES = ["1.19.0", "1.18.3", "1.18.2", "1.18.1"]
 # Heavier than the rest: Lucene #17001's landed TestRandomChains (lucene/analysis.tests) builds every analysis module.
 HEAVY = {"lucene-17001": {"resources": {"cpus": 4, "memory": "8G", "duration": "90m"}, "timeout": 7200}}
+# Settings a case's steps make, from what the first resolution of the stage-2 tasks showed (each one's receipt is the
+# evidence; the setup record's judgment calls say why):
+# - Lucene: its gradlew makes .gradle/tmp and points java.io.tmpdir there, and its build service lists that folder
+#   when the build ends; the step calls Gradle itself, so it does the same (each Lucene task ran its landed tests and
+#   then failed on NoSuchFileException .gradle/tmp).
+# - Log4j 2: logging-parent's validate-changelog execution reads its schema from logging.apache.org, which no
+#   offline run can; -Dxml.skip=true skips it (the step already skips the build's other checks).
+# - jackson-databind #6241: its POM runs the whole PrimarySuite whatever -Dtest says, and seven Mockito tests there
+#   fail before the landed class is reached: Byte Buddy 1.15.10 cannot self-attach through an external process in
+#   the sandbox (the Jackson 2 pin of #6462, on Byte Buddy 1.18.15, does). The JVMs are told they may attach to
+#   themselves, so Byte Buddy attaches in process.
+# - jackson-core #1636 and Avro #3822: the parent's copy of the landed class runs nothing as the landing meant
+#   (#1636's PointerFromContextTest has no @Test there: the landing added them; Avro's IdlUtilsTest is the dormant
+#   class the landing renamed and repaired, "Enable and fix the dormant IdlUtils tests"), so the parent builds the
+#   jars alone and the transplant runs the fix's tests on the parent's code.
+CASE_ENV = {**{f"lucene-{n}": "CASE_GRADLE_TMPDIR=project" for n in (16382, 17045, 16582, 16593, 17001, 16530, 16139, 16271, 17067, 16989)},
+            **{f"logging-log4j2-{n}": "CASE_MAVEN_FLAGS=-Dxml.skip=true" for n in (4474, 4245, 4420, 4469, 4419)},
+            "jackson-databind-6241": "JAVA_TOOL_OPTIONS=-Djdk.attach.allowAttachSelf=true",
+            "jackson-core-1636": "CASE_PARENT_TESTS=none",
+            "avro-3822": "CASE_PARENT_TESTS=none"}
+PARENT_RUNS_NONE = {"jackson-core-1636", "avro-3822"}
 RESOLVE = ["file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
            "https://repo.maven.apache.org/maven2/",
            "https://plugins.gradle.org/m2/"]
@@ -163,8 +184,10 @@ def main() -> None:
             operation["rounds"] = 16
         case["operation"] = operation
         env = f'CASE_MIRROR="$HOME/.cache/in-the-loop/git-mirrors/{repo}.git" CASE_FIX={c["fix"]} CASE_PARENT={c["parent"]}'
+        if name in CASE_ENV:
+            env = f"{CASE_ENV[name]} {env}"
         out = f"verification/setups/{BATCH}/out/{name}/landed-tests"
-        parent_has = parent_has_landed(repo, c["parent"], c["fix"])
+        parent_has = parent_has_landed(repo, c["parent"], c["fix"]) and name not in PARENT_RUNS_NONE
         consumer_steps = []
         for step in ("fix", "parent", "transplant"):
             s_ = {"name": step, "run": f"CASE_JARS_TO=/tmp/jars {env} bash {SCRIPT} {name} {step} {out}", "phase": "test"}
@@ -185,6 +208,9 @@ def main() -> None:
             describes["gradleHome"] = GRADLE_HOME
         if repo == "lucene":
             describes["gradleProperties"] = "written from gradle/template.gradle.properties by Lucene's own generator, as its gradlew does"
+            describes["gradleTmp"] = "the tree's .gradle/tmp, made and given as java.io.tmpdir, as Lucene's gradlew does (LUCENE-9471)"
+        if name in PARENT_RUNS_NONE:
+            describes["parentTests"] = "none: the parent's copy of the landed class runs nothing as the landing meant; the parent builds the jars alone"
         case["tasks"] = [{
             "name": "landed-tests",
             "level": "tests-run",

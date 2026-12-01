@@ -38,6 +38,15 @@
 # Lucene's gradlew writes gradle.properties from gradle/template.gradle.properties before its first build; the step
 # calls Gradle itself, so it runs the same generator the same way when the file is absent. CASE_MAVEN_FLAGS, when the
 # step sets it, is added to a Maven build's command line (the request says which case and why).
+#
+# Two more settings a step may make (the request says which case and why):
+#   CASE_GRADLE_TMPDIR=project  make the tree's .gradle/tmp and give Gradle -Djava.io.tmpdir there, as Lucene's gradlew
+#                               does (LUCENE-9471): Lucene's build service lists that folder when the build ends and fails
+#                               the build when it is not there.
+#   CASE_PARENT_TESTS=none      at the parent, run no landed class: the parent's copy of the landed test runs nothing as
+#                               the landing meant (it holds no runnable test there, or is a dormant class the landing
+#                               renamed and repaired), so the parent step builds the jars alone, as it does where the
+#                               landing added its classes. The transplant step still runs the fix's tests on the parent.
 set -uo pipefail
 c=$1 step=$2 out=$3
 : "${CASE_MIRROR:?}" "${CASE_FIX:?}" "${CASE_PARENT:?}"
@@ -115,6 +124,10 @@ for module, fqcn in run:
         seen.add((module, fqcn)); print(f"{module}\t{fqcn}")
 PY
 )
+if test "$step" = parent && test "${CASE_PARENT_TESTS:-}" = none; then
+  echo "CASE_PARENT_TESTS=none: the parent's copies of the landed classes are not run (the request says why): $(printf '%s\n' "$plan" | cut -f2 | tr '\n' ' ')"
+  plan=""
+fi
 MAIN='(^|/)src/(main/)?java/.+\.java$'
 main_modules=$(printf '%s\n' "$changed" | grep -E "$MAIN" | sed -E 's#^(.*)/src/(main/)?java/.*#\1#; s#^src/(main/)?java/.*#.#' | sort -u)
 main_classes=$(printf '%s\n' "$changed" | grep -E "$MAIN" | sed -E 's#^(.*/)?src/(main/)?java/##; s#\.java$##')
@@ -164,6 +177,9 @@ case $tool in
     gen=build-tools/build-infra/src/main/java/org/apache/lucene/gradle/GradlePropertiesGenerator.java
     if test "$repo" = lucene && test ! -e gradle.properties && test -f "$gen"; then
       "$jdk/bin/java" "$gen" gradle/template.gradle.properties gradle.properties || { echo "Lucene's gradle.properties generator failed"; exit 2; }
+    fi
+    if test "${CASE_GRADLE_TMPDIR:-}" = project; then
+      mkdir -p "$tree/.gradle/tmp"; export GRADLE_OPTS="${GRADLE_OPTS:-} -Djava.io.tmpdir=$tree/.gradle/tmp"
     fi
     how=--offline; test -z "${ITL_READINESS_DOOR:-}" || how=
     test -z "${ITL_READINESS_GRADLE_INIT:-}" || how=

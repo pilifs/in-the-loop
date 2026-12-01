@@ -311,11 +311,11 @@
      "steps": [
       {
        "name": "fix",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=0c64c02c63d70b6addbf14bdf201dc49d85cf200 CASE_PARENT=263c3a4765f031c41eab7395473b7cf677eb4d67 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16382 fix \"$ITL_READINESS_OUT\""
+       "run": "CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=0c64c02c63d70b6addbf14bdf201dc49d85cf200 CASE_PARENT=263c3a4765f031c41eab7395473b7cf677eb4d67 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16382 fix \"$ITL_READINESS_OUT\""
       },
       {
        "name": "parent",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=0c64c02c63d70b6addbf14bdf201dc49d85cf200 CASE_PARENT=263c3a4765f031c41eab7395473b7cf677eb4d67 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16382 parent \"$ITL_READINESS_OUT\""
+       "run": "CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=0c64c02c63d70b6addbf14bdf201dc49d85cf200 CASE_PARENT=263c3a4765f031c41eab7395473b7cf677eb4d67 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16382 parent \"$ITL_READINESS_OUT\""
       }
      ],
      "tests": {
@@ -349,14 +349,15 @@
       "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true,
       "gradleHome": "a Gradle user home of the step's own, emptied at the start of each run",
-      "gradleProperties": "written from gradle/template.gradle.properties by Lucene's own generator, as its gradlew does"
+      "gradleProperties": "written from gradle/template.gradle.properties by Lucene's own generator, as its gradlew does",
+      "gradleTmp": "the tree's .gradle/tmp, made and given as java.io.tmpdir, as Lucene's gradlew does (LUCENE-9471)"
      },
      "consumer": {
       "stopOnFailure": false,
       "steps": [
        {
         "name": "fix",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=0c64c02c63d70b6addbf14bdf201dc49d85cf200 CASE_PARENT=263c3a4765f031c41eab7395473b7cf677eb4d67 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16382 fix verification/setups/java-pr-project-depth/out/lucene-16382/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=0c64c02c63d70b6addbf14bdf201dc49d85cf200 CASE_PARENT=263c3a4765f031c41eab7395473b7cf677eb4d67 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16382 fix verification/setups/java-pr-project-depth/out/lucene-16382/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -369,7 +370,7 @@
        },
        {
         "name": "parent",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=0c64c02c63d70b6addbf14bdf201dc49d85cf200 CASE_PARENT=263c3a4765f031c41eab7395473b7cf677eb4d67 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16382 parent verification/setups/java-pr-project-depth/out/lucene-16382/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=0c64c02c63d70b6addbf14bdf201dc49d85cf200 CASE_PARENT=263c3a4765f031c41eab7395473b7cf677eb4d67 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16382 parent verification/setups/java-pr-project-depth/out/lucene-16382/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -382,7 +383,7 @@
        },
        {
         "name": "transplant",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=0c64c02c63d70b6addbf14bdf201dc49d85cf200 CASE_PARENT=263c3a4765f031c41eab7395473b7cf677eb4d67 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16382 transplant verification/setups/java-pr-project-depth/out/lucene-16382/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=0c64c02c63d70b6addbf14bdf201dc49d85cf200 CASE_PARENT=263c3a4765f031c41eab7395473b7cf677eb4d67 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16382 transplant verification/setups/java-pr-project-depth/out/lucene-16382/landed-tests",
         "phase": "test"
        }
       ],
@@ -1015,11 +1016,11 @@
      "steps": [
       {
        "name": "fix",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=140ff0af9c1b56268bf42af2e48503fe1a6ae99a CASE_PARENT=a2ff4fa45e29be1df3fd25b8bb4bd866825fec4c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4474 fix \"$ITL_READINESS_OUT\""
+       "run": "CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=140ff0af9c1b56268bf42af2e48503fe1a6ae99a CASE_PARENT=a2ff4fa45e29be1df3fd25b8bb4bd866825fec4c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4474 fix \"$ITL_READINESS_OUT\""
       },
       {
        "name": "parent",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=140ff0af9c1b56268bf42af2e48503fe1a6ae99a CASE_PARENT=a2ff4fa45e29be1df3fd25b8bb4bd866825fec4c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4474 parent \"$ITL_READINESS_OUT\""
+       "run": "CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=140ff0af9c1b56268bf42af2e48503fe1a6ae99a CASE_PARENT=a2ff4fa45e29be1df3fd25b8bb4bd866825fec4c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4474 parent \"$ITL_READINESS_OUT\""
       }
      ],
      "tests": {
@@ -1058,7 +1059,7 @@
       "steps": [
        {
         "name": "fix",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=140ff0af9c1b56268bf42af2e48503fe1a6ae99a CASE_PARENT=a2ff4fa45e29be1df3fd25b8bb4bd866825fec4c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4474 fix verification/setups/java-pr-project-depth/out/logging-log4j2-4474/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=140ff0af9c1b56268bf42af2e48503fe1a6ae99a CASE_PARENT=a2ff4fa45e29be1df3fd25b8bb4bd866825fec4c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4474 fix verification/setups/java-pr-project-depth/out/logging-log4j2-4474/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -1071,7 +1072,7 @@
        },
        {
         "name": "parent",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=140ff0af9c1b56268bf42af2e48503fe1a6ae99a CASE_PARENT=a2ff4fa45e29be1df3fd25b8bb4bd866825fec4c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4474 parent verification/setups/java-pr-project-depth/out/logging-log4j2-4474/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=140ff0af9c1b56268bf42af2e48503fe1a6ae99a CASE_PARENT=a2ff4fa45e29be1df3fd25b8bb4bd866825fec4c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4474 parent verification/setups/java-pr-project-depth/out/logging-log4j2-4474/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -1084,7 +1085,7 @@
        },
        {
         "name": "transplant",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=140ff0af9c1b56268bf42af2e48503fe1a6ae99a CASE_PARENT=a2ff4fa45e29be1df3fd25b8bb4bd866825fec4c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4474 transplant verification/setups/java-pr-project-depth/out/logging-log4j2-4474/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=140ff0af9c1b56268bf42af2e48503fe1a6ae99a CASE_PARENT=a2ff4fa45e29be1df3fd25b8bb4bd866825fec4c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4474 transplant verification/setups/java-pr-project-depth/out/logging-log4j2-4474/landed-tests",
         "phase": "test"
        }
       ],
@@ -1243,11 +1244,11 @@
      "steps": [
       {
        "name": "fix",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=b5a4546a59645cf1d4280f84d58d4845e668c458 CASE_PARENT=1a59f96fc6de143c32ac0a8c610f3d470f62d407 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17045 fix \"$ITL_READINESS_OUT\""
+       "run": "CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=b5a4546a59645cf1d4280f84d58d4845e668c458 CASE_PARENT=1a59f96fc6de143c32ac0a8c610f3d470f62d407 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17045 fix \"$ITL_READINESS_OUT\""
       },
       {
        "name": "parent",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=b5a4546a59645cf1d4280f84d58d4845e668c458 CASE_PARENT=1a59f96fc6de143c32ac0a8c610f3d470f62d407 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17045 parent \"$ITL_READINESS_OUT\""
+       "run": "CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=b5a4546a59645cf1d4280f84d58d4845e668c458 CASE_PARENT=1a59f96fc6de143c32ac0a8c610f3d470f62d407 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17045 parent \"$ITL_READINESS_OUT\""
       }
      ],
      "tests": {
@@ -1281,14 +1282,15 @@
       "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true,
       "gradleHome": "a Gradle user home of the step's own, emptied at the start of each run",
-      "gradleProperties": "written from gradle/template.gradle.properties by Lucene's own generator, as its gradlew does"
+      "gradleProperties": "written from gradle/template.gradle.properties by Lucene's own generator, as its gradlew does",
+      "gradleTmp": "the tree's .gradle/tmp, made and given as java.io.tmpdir, as Lucene's gradlew does (LUCENE-9471)"
      },
      "consumer": {
       "stopOnFailure": false,
       "steps": [
        {
         "name": "fix",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=b5a4546a59645cf1d4280f84d58d4845e668c458 CASE_PARENT=1a59f96fc6de143c32ac0a8c610f3d470f62d407 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17045 fix verification/setups/java-pr-project-depth/out/lucene-17045/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=b5a4546a59645cf1d4280f84d58d4845e668c458 CASE_PARENT=1a59f96fc6de143c32ac0a8c610f3d470f62d407 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17045 fix verification/setups/java-pr-project-depth/out/lucene-17045/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -1301,7 +1303,7 @@
        },
        {
         "name": "parent",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=b5a4546a59645cf1d4280f84d58d4845e668c458 CASE_PARENT=1a59f96fc6de143c32ac0a8c610f3d470f62d407 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17045 parent verification/setups/java-pr-project-depth/out/lucene-17045/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=b5a4546a59645cf1d4280f84d58d4845e668c458 CASE_PARENT=1a59f96fc6de143c32ac0a8c610f3d470f62d407 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17045 parent verification/setups/java-pr-project-depth/out/lucene-17045/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -1314,7 +1316,7 @@
        },
        {
         "name": "transplant",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=b5a4546a59645cf1d4280f84d58d4845e668c458 CASE_PARENT=1a59f96fc6de143c32ac0a8c610f3d470f62d407 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17045 transplant verification/setups/java-pr-project-depth/out/lucene-17045/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=b5a4546a59645cf1d4280f84d58d4845e668c458 CASE_PARENT=1a59f96fc6de143c32ac0a8c610f3d470f62d407 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17045 transplant verification/setups/java-pr-project-depth/out/lucene-17045/landed-tests",
         "phase": "test"
        }
       ],
@@ -1703,11 +1705,11 @@
      "steps": [
       {
        "name": "fix",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=a983197a26f9279f64bbafcc6d26799ff5a008b3 CASE_PARENT=a599dc31b38fb1d7764661df2b36459244e96c64 bash verification/setups/java-pr-project-depth/case_task.sh jackson-core-1636 fix \"$ITL_READINESS_OUT\""
+       "run": "CASE_PARENT_TESTS=none CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=a983197a26f9279f64bbafcc6d26799ff5a008b3 CASE_PARENT=a599dc31b38fb1d7764661df2b36459244e96c64 bash verification/setups/java-pr-project-depth/case_task.sh jackson-core-1636 fix \"$ITL_READINESS_OUT\""
       },
       {
        "name": "parent",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=a983197a26f9279f64bbafcc6d26799ff5a008b3 CASE_PARENT=a599dc31b38fb1d7764661df2b36459244e96c64 bash verification/setups/java-pr-project-depth/case_task.sh jackson-core-1636 parent \"$ITL_READINESS_OUT\""
+       "run": "CASE_PARENT_TESTS=none CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=a983197a26f9279f64bbafcc6d26799ff5a008b3 CASE_PARENT=a599dc31b38fb1d7764661df2b36459244e96c64 bash verification/setups/java-pr-project-depth/case_task.sh jackson-core-1636 parent \"$ITL_READINESS_OUT\""
       }
      ],
      "tests": {
@@ -1739,14 +1741,15 @@
       "build": "maven on jdk-21",
       "landedTests": "every changed test file under a src/test (Lucene) or src/test/java whose name Surefire's default includes take (Test*, *Test, *Tests, *TestCase); an abstract one through its concrete subclasses",
       "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
-      "parentHasLandedTests": true
+      "parentHasLandedTests": false,
+      "parentTests": "none: the parent's copy of the landed class runs nothing as the landing meant; the parent builds the jars alone"
      },
      "consumer": {
       "stopOnFailure": false,
       "steps": [
        {
         "name": "fix",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=a983197a26f9279f64bbafcc6d26799ff5a008b3 CASE_PARENT=a599dc31b38fb1d7764661df2b36459244e96c64 bash verification/setups/java-pr-project-depth/case_task.sh jackson-core-1636 fix verification/setups/java-pr-project-depth/out/jackson-core-1636/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_PARENT_TESTS=none CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=a983197a26f9279f64bbafcc6d26799ff5a008b3 CASE_PARENT=a599dc31b38fb1d7764661df2b36459244e96c64 bash verification/setups/java-pr-project-depth/case_task.sh jackson-core-1636 fix verification/setups/java-pr-project-depth/out/jackson-core-1636/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -1759,20 +1762,12 @@
        },
        {
         "name": "parent",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=a983197a26f9279f64bbafcc6d26799ff5a008b3 CASE_PARENT=a599dc31b38fb1d7764661df2b36459244e96c64 bash verification/setups/java-pr-project-depth/case_task.sh jackson-core-1636 parent verification/setups/java-pr-project-depth/out/jackson-core-1636/landed-tests",
-        "phase": "test",
-        "promises": {
-         "tests": {
-          "min": 1,
-          "reports": [
-           "verification/setups/java-pr-project-depth/out/jackson-core-1636/landed-tests/reports/parent/**/TEST-*.xml"
-          ]
-         }
-        }
+        "run": "CASE_JARS_TO=/tmp/jars CASE_PARENT_TESTS=none CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=a983197a26f9279f64bbafcc6d26799ff5a008b3 CASE_PARENT=a599dc31b38fb1d7764661df2b36459244e96c64 bash verification/setups/java-pr-project-depth/case_task.sh jackson-core-1636 parent verification/setups/java-pr-project-depth/out/jackson-core-1636/landed-tests",
+        "phase": "test"
        },
        {
         "name": "transplant",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=a983197a26f9279f64bbafcc6d26799ff5a008b3 CASE_PARENT=a599dc31b38fb1d7764661df2b36459244e96c64 bash verification/setups/java-pr-project-depth/case_task.sh jackson-core-1636 transplant verification/setups/java-pr-project-depth/out/jackson-core-1636/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_PARENT_TESTS=none CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=a983197a26f9279f64bbafcc6d26799ff5a008b3 CASE_PARENT=a599dc31b38fb1d7764661df2b36459244e96c64 bash verification/setups/java-pr-project-depth/case_task.sh jackson-core-1636 transplant verification/setups/java-pr-project-depth/out/jackson-core-1636/landed-tests",
         "phase": "test"
        }
       ],
@@ -1823,11 +1818,11 @@
      "steps": [
       {
        "name": "fix",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=abcb38f9ccbe52542b660f939cef4066b6012c66 CASE_PARENT=668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4245 fix \"$ITL_READINESS_OUT\""
+       "run": "CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=abcb38f9ccbe52542b660f939cef4066b6012c66 CASE_PARENT=668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4245 fix \"$ITL_READINESS_OUT\""
       },
       {
        "name": "parent",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=abcb38f9ccbe52542b660f939cef4066b6012c66 CASE_PARENT=668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4245 parent \"$ITL_READINESS_OUT\""
+       "run": "CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=abcb38f9ccbe52542b660f939cef4066b6012c66 CASE_PARENT=668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4245 parent \"$ITL_READINESS_OUT\""
       }
      ],
      "tests": {
@@ -1866,7 +1861,7 @@
       "steps": [
        {
         "name": "fix",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=abcb38f9ccbe52542b660f939cef4066b6012c66 CASE_PARENT=668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4245 fix verification/setups/java-pr-project-depth/out/logging-log4j2-4245/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=abcb38f9ccbe52542b660f939cef4066b6012c66 CASE_PARENT=668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4245 fix verification/setups/java-pr-project-depth/out/logging-log4j2-4245/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -1879,7 +1874,7 @@
        },
        {
         "name": "parent",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=abcb38f9ccbe52542b660f939cef4066b6012c66 CASE_PARENT=668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4245 parent verification/setups/java-pr-project-depth/out/logging-log4j2-4245/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=abcb38f9ccbe52542b660f939cef4066b6012c66 CASE_PARENT=668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4245 parent verification/setups/java-pr-project-depth/out/logging-log4j2-4245/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -1892,7 +1887,7 @@
        },
        {
         "name": "transplant",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=abcb38f9ccbe52542b660f939cef4066b6012c66 CASE_PARENT=668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4245 transplant verification/setups/java-pr-project-depth/out/logging-log4j2-4245/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=abcb38f9ccbe52542b660f939cef4066b6012c66 CASE_PARENT=668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4245 transplant verification/setups/java-pr-project-depth/out/logging-log4j2-4245/landed-tests",
         "phase": "test"
        }
       ],
@@ -2053,11 +2048,11 @@
      "steps": [
       {
        "name": "fix",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a4d32c044e06430dd9ad452cc41ff4f6550073ef CASE_PARENT=bc9adc96cc58d1e20761d961a2ab865eaede3962 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16582 fix \"$ITL_READINESS_OUT\""
+       "run": "CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a4d32c044e06430dd9ad452cc41ff4f6550073ef CASE_PARENT=bc9adc96cc58d1e20761d961a2ab865eaede3962 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16582 fix \"$ITL_READINESS_OUT\""
       },
       {
        "name": "parent",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a4d32c044e06430dd9ad452cc41ff4f6550073ef CASE_PARENT=bc9adc96cc58d1e20761d961a2ab865eaede3962 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16582 parent \"$ITL_READINESS_OUT\""
+       "run": "CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a4d32c044e06430dd9ad452cc41ff4f6550073ef CASE_PARENT=bc9adc96cc58d1e20761d961a2ab865eaede3962 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16582 parent \"$ITL_READINESS_OUT\""
       }
      ],
      "tests": {
@@ -2091,14 +2086,15 @@
       "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true,
       "gradleHome": "a Gradle user home of the step's own, emptied at the start of each run",
-      "gradleProperties": "written from gradle/template.gradle.properties by Lucene's own generator, as its gradlew does"
+      "gradleProperties": "written from gradle/template.gradle.properties by Lucene's own generator, as its gradlew does",
+      "gradleTmp": "the tree's .gradle/tmp, made and given as java.io.tmpdir, as Lucene's gradlew does (LUCENE-9471)"
      },
      "consumer": {
       "stopOnFailure": false,
       "steps": [
        {
         "name": "fix",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a4d32c044e06430dd9ad452cc41ff4f6550073ef CASE_PARENT=bc9adc96cc58d1e20761d961a2ab865eaede3962 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16582 fix verification/setups/java-pr-project-depth/out/lucene-16582/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a4d32c044e06430dd9ad452cc41ff4f6550073ef CASE_PARENT=bc9adc96cc58d1e20761d961a2ab865eaede3962 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16582 fix verification/setups/java-pr-project-depth/out/lucene-16582/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -2111,7 +2107,7 @@
        },
        {
         "name": "parent",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a4d32c044e06430dd9ad452cc41ff4f6550073ef CASE_PARENT=bc9adc96cc58d1e20761d961a2ab865eaede3962 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16582 parent verification/setups/java-pr-project-depth/out/lucene-16582/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a4d32c044e06430dd9ad452cc41ff4f6550073ef CASE_PARENT=bc9adc96cc58d1e20761d961a2ab865eaede3962 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16582 parent verification/setups/java-pr-project-depth/out/lucene-16582/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -2124,7 +2120,7 @@
        },
        {
         "name": "transplant",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a4d32c044e06430dd9ad452cc41ff4f6550073ef CASE_PARENT=bc9adc96cc58d1e20761d961a2ab865eaede3962 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16582 transplant verification/setups/java-pr-project-depth/out/lucene-16582/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a4d32c044e06430dd9ad452cc41ff4f6550073ef CASE_PARENT=bc9adc96cc58d1e20761d961a2ab865eaede3962 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16582 transplant verification/setups/java-pr-project-depth/out/lucene-16582/landed-tests",
         "phase": "test"
        }
       ],
@@ -2635,11 +2631,11 @@
      "steps": [
       {
        "name": "fix",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=25c489a9babe1e08b76dd2a10b6d3609b0d34f39 CASE_PARENT=8e3801b7655a01b4b47653e0e9c264a0f67cfeca bash verification/setups/java-pr-project-depth/case_task.sh lucene-16593 fix \"$ITL_READINESS_OUT\""
+       "run": "CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=25c489a9babe1e08b76dd2a10b6d3609b0d34f39 CASE_PARENT=8e3801b7655a01b4b47653e0e9c264a0f67cfeca bash verification/setups/java-pr-project-depth/case_task.sh lucene-16593 fix \"$ITL_READINESS_OUT\""
       },
       {
        "name": "parent",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=25c489a9babe1e08b76dd2a10b6d3609b0d34f39 CASE_PARENT=8e3801b7655a01b4b47653e0e9c264a0f67cfeca bash verification/setups/java-pr-project-depth/case_task.sh lucene-16593 parent \"$ITL_READINESS_OUT\""
+       "run": "CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=25c489a9babe1e08b76dd2a10b6d3609b0d34f39 CASE_PARENT=8e3801b7655a01b4b47653e0e9c264a0f67cfeca bash verification/setups/java-pr-project-depth/case_task.sh lucene-16593 parent \"$ITL_READINESS_OUT\""
       }
      ],
      "tests": {
@@ -2673,14 +2669,15 @@
       "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true,
       "gradleHome": "a Gradle user home of the step's own, emptied at the start of each run",
-      "gradleProperties": "written from gradle/template.gradle.properties by Lucene's own generator, as its gradlew does"
+      "gradleProperties": "written from gradle/template.gradle.properties by Lucene's own generator, as its gradlew does",
+      "gradleTmp": "the tree's .gradle/tmp, made and given as java.io.tmpdir, as Lucene's gradlew does (LUCENE-9471)"
      },
      "consumer": {
       "stopOnFailure": false,
       "steps": [
        {
         "name": "fix",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=25c489a9babe1e08b76dd2a10b6d3609b0d34f39 CASE_PARENT=8e3801b7655a01b4b47653e0e9c264a0f67cfeca bash verification/setups/java-pr-project-depth/case_task.sh lucene-16593 fix verification/setups/java-pr-project-depth/out/lucene-16593/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=25c489a9babe1e08b76dd2a10b6d3609b0d34f39 CASE_PARENT=8e3801b7655a01b4b47653e0e9c264a0f67cfeca bash verification/setups/java-pr-project-depth/case_task.sh lucene-16593 fix verification/setups/java-pr-project-depth/out/lucene-16593/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -2693,7 +2690,7 @@
        },
        {
         "name": "parent",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=25c489a9babe1e08b76dd2a10b6d3609b0d34f39 CASE_PARENT=8e3801b7655a01b4b47653e0e9c264a0f67cfeca bash verification/setups/java-pr-project-depth/case_task.sh lucene-16593 parent verification/setups/java-pr-project-depth/out/lucene-16593/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=25c489a9babe1e08b76dd2a10b6d3609b0d34f39 CASE_PARENT=8e3801b7655a01b4b47653e0e9c264a0f67cfeca bash verification/setups/java-pr-project-depth/case_task.sh lucene-16593 parent verification/setups/java-pr-project-depth/out/lucene-16593/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -2706,7 +2703,7 @@
        },
        {
         "name": "transplant",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=25c489a9babe1e08b76dd2a10b6d3609b0d34f39 CASE_PARENT=8e3801b7655a01b4b47653e0e9c264a0f67cfeca bash verification/setups/java-pr-project-depth/case_task.sh lucene-16593 transplant verification/setups/java-pr-project-depth/out/lucene-16593/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=25c489a9babe1e08b76dd2a10b6d3609b0d34f39 CASE_PARENT=8e3801b7655a01b4b47653e0e9c264a0f67cfeca bash verification/setups/java-pr-project-depth/case_task.sh lucene-16593 transplant verification/setups/java-pr-project-depth/out/lucene-16593/landed-tests",
         "phase": "test"
        }
       ],
@@ -2754,11 +2751,11 @@
      "steps": [
       {
        "name": "fix",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=0abfa7ded449895129656ad80b946b3bb2869606 CASE_PARENT=5077b39cefdd83aaddff50d01a4d737ccb318e07 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4420 fix \"$ITL_READINESS_OUT\""
+       "run": "CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=0abfa7ded449895129656ad80b946b3bb2869606 CASE_PARENT=5077b39cefdd83aaddff50d01a4d737ccb318e07 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4420 fix \"$ITL_READINESS_OUT\""
       },
       {
        "name": "parent",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=0abfa7ded449895129656ad80b946b3bb2869606 CASE_PARENT=5077b39cefdd83aaddff50d01a4d737ccb318e07 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4420 parent \"$ITL_READINESS_OUT\""
+       "run": "CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=0abfa7ded449895129656ad80b946b3bb2869606 CASE_PARENT=5077b39cefdd83aaddff50d01a4d737ccb318e07 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4420 parent \"$ITL_READINESS_OUT\""
       }
      ],
      "tests": {
@@ -2797,7 +2794,7 @@
       "steps": [
        {
         "name": "fix",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=0abfa7ded449895129656ad80b946b3bb2869606 CASE_PARENT=5077b39cefdd83aaddff50d01a4d737ccb318e07 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4420 fix verification/setups/java-pr-project-depth/out/logging-log4j2-4420/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=0abfa7ded449895129656ad80b946b3bb2869606 CASE_PARENT=5077b39cefdd83aaddff50d01a4d737ccb318e07 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4420 fix verification/setups/java-pr-project-depth/out/logging-log4j2-4420/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -2810,7 +2807,7 @@
        },
        {
         "name": "parent",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=0abfa7ded449895129656ad80b946b3bb2869606 CASE_PARENT=5077b39cefdd83aaddff50d01a4d737ccb318e07 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4420 parent verification/setups/java-pr-project-depth/out/logging-log4j2-4420/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=0abfa7ded449895129656ad80b946b3bb2869606 CASE_PARENT=5077b39cefdd83aaddff50d01a4d737ccb318e07 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4420 parent verification/setups/java-pr-project-depth/out/logging-log4j2-4420/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -2823,7 +2820,7 @@
        },
        {
         "name": "transplant",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=0abfa7ded449895129656ad80b946b3bb2869606 CASE_PARENT=5077b39cefdd83aaddff50d01a4d737ccb318e07 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4420 transplant verification/setups/java-pr-project-depth/out/logging-log4j2-4420/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=0abfa7ded449895129656ad80b946b3bb2869606 CASE_PARENT=5077b39cefdd83aaddff50d01a4d737ccb318e07 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4420 transplant verification/setups/java-pr-project-depth/out/logging-log4j2-4420/landed-tests",
         "phase": "test"
        }
       ],
@@ -2868,11 +2865,11 @@
      "steps": [
       {
        "name": "fix",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=326950f40c1172f7564c757b0e51c39883721083 CASE_PARENT=87212a6d47247a30dff247d16386d722c56d4390 bash verification/setups/java-pr-project-depth/case_task.sh avro-3822 fix \"$ITL_READINESS_OUT\""
+       "run": "CASE_PARENT_TESTS=none CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=326950f40c1172f7564c757b0e51c39883721083 CASE_PARENT=87212a6d47247a30dff247d16386d722c56d4390 bash verification/setups/java-pr-project-depth/case_task.sh avro-3822 fix \"$ITL_READINESS_OUT\""
       },
       {
        "name": "parent",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=326950f40c1172f7564c757b0e51c39883721083 CASE_PARENT=87212a6d47247a30dff247d16386d722c56d4390 bash verification/setups/java-pr-project-depth/case_task.sh avro-3822 parent \"$ITL_READINESS_OUT\""
+       "run": "CASE_PARENT_TESTS=none CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=326950f40c1172f7564c757b0e51c39883721083 CASE_PARENT=87212a6d47247a30dff247d16386d722c56d4390 bash verification/setups/java-pr-project-depth/case_task.sh avro-3822 parent \"$ITL_READINESS_OUT\""
       }
      ],
      "tests": {
@@ -2904,14 +2901,15 @@
       "build": "maven on jdk-21, toolchains 11, 17 and 21",
       "landedTests": "every changed test file under a src/test (Lucene) or src/test/java whose name Surefire's default includes take (Test*, *Test, *Tests, *TestCase); an abstract one through its concrete subclasses",
       "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
-      "parentHasLandedTests": true
+      "parentHasLandedTests": false,
+      "parentTests": "none: the parent's copy of the landed class runs nothing as the landing meant; the parent builds the jars alone"
      },
      "consumer": {
       "stopOnFailure": false,
       "steps": [
        {
         "name": "fix",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=326950f40c1172f7564c757b0e51c39883721083 CASE_PARENT=87212a6d47247a30dff247d16386d722c56d4390 bash verification/setups/java-pr-project-depth/case_task.sh avro-3822 fix verification/setups/java-pr-project-depth/out/avro-3822/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_PARENT_TESTS=none CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=326950f40c1172f7564c757b0e51c39883721083 CASE_PARENT=87212a6d47247a30dff247d16386d722c56d4390 bash verification/setups/java-pr-project-depth/case_task.sh avro-3822 fix verification/setups/java-pr-project-depth/out/avro-3822/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -2924,20 +2922,12 @@
        },
        {
         "name": "parent",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=326950f40c1172f7564c757b0e51c39883721083 CASE_PARENT=87212a6d47247a30dff247d16386d722c56d4390 bash verification/setups/java-pr-project-depth/case_task.sh avro-3822 parent verification/setups/java-pr-project-depth/out/avro-3822/landed-tests",
-        "phase": "test",
-        "promises": {
-         "tests": {
-          "min": 1,
-          "reports": [
-           "verification/setups/java-pr-project-depth/out/avro-3822/landed-tests/reports/parent/**/TEST-*.xml"
-          ]
-         }
-        }
+        "run": "CASE_JARS_TO=/tmp/jars CASE_PARENT_TESTS=none CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=326950f40c1172f7564c757b0e51c39883721083 CASE_PARENT=87212a6d47247a30dff247d16386d722c56d4390 bash verification/setups/java-pr-project-depth/case_task.sh avro-3822 parent verification/setups/java-pr-project-depth/out/avro-3822/landed-tests",
+        "phase": "test"
        },
        {
         "name": "transplant",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=326950f40c1172f7564c757b0e51c39883721083 CASE_PARENT=87212a6d47247a30dff247d16386d722c56d4390 bash verification/setups/java-pr-project-depth/case_task.sh avro-3822 transplant verification/setups/java-pr-project-depth/out/avro-3822/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_PARENT_TESTS=none CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=326950f40c1172f7564c757b0e51c39883721083 CASE_PARENT=87212a6d47247a30dff247d16386d722c56d4390 bash verification/setups/java-pr-project-depth/case_task.sh avro-3822 transplant verification/setups/java-pr-project-depth/out/avro-3822/landed-tests",
         "phase": "test"
        }
       ],
@@ -3338,11 +3328,11 @@
      "steps": [
       {
        "name": "fix",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a20960887bdb3fd760e04e7d60da5ce18251ae9a CASE_PARENT=cebd99d6c9455d186023f1b6824028b69a355a51 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17001 fix \"$ITL_READINESS_OUT\""
+       "run": "CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a20960887bdb3fd760e04e7d60da5ce18251ae9a CASE_PARENT=cebd99d6c9455d186023f1b6824028b69a355a51 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17001 fix \"$ITL_READINESS_OUT\""
       },
       {
        "name": "parent",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a20960887bdb3fd760e04e7d60da5ce18251ae9a CASE_PARENT=cebd99d6c9455d186023f1b6824028b69a355a51 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17001 parent \"$ITL_READINESS_OUT\""
+       "run": "CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a20960887bdb3fd760e04e7d60da5ce18251ae9a CASE_PARENT=cebd99d6c9455d186023f1b6824028b69a355a51 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17001 parent \"$ITL_READINESS_OUT\""
       }
      ],
      "tests": {
@@ -3376,14 +3366,15 @@
       "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true,
       "gradleHome": "a Gradle user home of the step's own, emptied at the start of each run",
-      "gradleProperties": "written from gradle/template.gradle.properties by Lucene's own generator, as its gradlew does"
+      "gradleProperties": "written from gradle/template.gradle.properties by Lucene's own generator, as its gradlew does",
+      "gradleTmp": "the tree's .gradle/tmp, made and given as java.io.tmpdir, as Lucene's gradlew does (LUCENE-9471)"
      },
      "consumer": {
       "stopOnFailure": false,
       "steps": [
        {
         "name": "fix",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a20960887bdb3fd760e04e7d60da5ce18251ae9a CASE_PARENT=cebd99d6c9455d186023f1b6824028b69a355a51 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17001 fix verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a20960887bdb3fd760e04e7d60da5ce18251ae9a CASE_PARENT=cebd99d6c9455d186023f1b6824028b69a355a51 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17001 fix verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -3396,7 +3387,7 @@
        },
        {
         "name": "parent",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a20960887bdb3fd760e04e7d60da5ce18251ae9a CASE_PARENT=cebd99d6c9455d186023f1b6824028b69a355a51 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17001 parent verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a20960887bdb3fd760e04e7d60da5ce18251ae9a CASE_PARENT=cebd99d6c9455d186023f1b6824028b69a355a51 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17001 parent verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -3409,7 +3400,7 @@
        },
        {
         "name": "transplant",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a20960887bdb3fd760e04e7d60da5ce18251ae9a CASE_PARENT=cebd99d6c9455d186023f1b6824028b69a355a51 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17001 transplant verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a20960887bdb3fd760e04e7d60da5ce18251ae9a CASE_PARENT=cebd99d6c9455d186023f1b6824028b69a355a51 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17001 transplant verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests",
         "phase": "test"
        }
       ],
@@ -3702,11 +3693,11 @@
      "steps": [
       {
        "name": "fix",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=ea28f5a78b22c342fa11087adec1d34f356f7f8d CASE_PARENT=df88b41665bdd92287dbf203eb40fb5139992fb2 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4469 fix \"$ITL_READINESS_OUT\""
+       "run": "CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=ea28f5a78b22c342fa11087adec1d34f356f7f8d CASE_PARENT=df88b41665bdd92287dbf203eb40fb5139992fb2 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4469 fix \"$ITL_READINESS_OUT\""
       },
       {
        "name": "parent",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=ea28f5a78b22c342fa11087adec1d34f356f7f8d CASE_PARENT=df88b41665bdd92287dbf203eb40fb5139992fb2 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4469 parent \"$ITL_READINESS_OUT\""
+       "run": "CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=ea28f5a78b22c342fa11087adec1d34f356f7f8d CASE_PARENT=df88b41665bdd92287dbf203eb40fb5139992fb2 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4469 parent \"$ITL_READINESS_OUT\""
       }
      ],
      "tests": {
@@ -3745,7 +3736,7 @@
       "steps": [
        {
         "name": "fix",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=ea28f5a78b22c342fa11087adec1d34f356f7f8d CASE_PARENT=df88b41665bdd92287dbf203eb40fb5139992fb2 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4469 fix verification/setups/java-pr-project-depth/out/logging-log4j2-4469/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=ea28f5a78b22c342fa11087adec1d34f356f7f8d CASE_PARENT=df88b41665bdd92287dbf203eb40fb5139992fb2 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4469 fix verification/setups/java-pr-project-depth/out/logging-log4j2-4469/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -3758,7 +3749,7 @@
        },
        {
         "name": "parent",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=ea28f5a78b22c342fa11087adec1d34f356f7f8d CASE_PARENT=df88b41665bdd92287dbf203eb40fb5139992fb2 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4469 parent verification/setups/java-pr-project-depth/out/logging-log4j2-4469/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=ea28f5a78b22c342fa11087adec1d34f356f7f8d CASE_PARENT=df88b41665bdd92287dbf203eb40fb5139992fb2 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4469 parent verification/setups/java-pr-project-depth/out/logging-log4j2-4469/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -3771,7 +3762,7 @@
        },
        {
         "name": "transplant",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=ea28f5a78b22c342fa11087adec1d34f356f7f8d CASE_PARENT=df88b41665bdd92287dbf203eb40fb5139992fb2 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4469 transplant verification/setups/java-pr-project-depth/out/logging-log4j2-4469/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=ea28f5a78b22c342fa11087adec1d34f356f7f8d CASE_PARENT=df88b41665bdd92287dbf203eb40fb5139992fb2 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4469 transplant verification/setups/java-pr-project-depth/out/logging-log4j2-4469/landed-tests",
         "phase": "test"
        }
       ],
@@ -4044,11 +4035,11 @@
      "steps": [
       {
        "name": "fix",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=7fbd268187fbac24853291acb098f03e65233ba1 CASE_PARENT=e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16530 fix \"$ITL_READINESS_OUT\""
+       "run": "CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=7fbd268187fbac24853291acb098f03e65233ba1 CASE_PARENT=e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16530 fix \"$ITL_READINESS_OUT\""
       },
       {
        "name": "parent",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=7fbd268187fbac24853291acb098f03e65233ba1 CASE_PARENT=e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16530 parent \"$ITL_READINESS_OUT\""
+       "run": "CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=7fbd268187fbac24853291acb098f03e65233ba1 CASE_PARENT=e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16530 parent \"$ITL_READINESS_OUT\""
       }
      ],
      "tests": {
@@ -4082,14 +4073,15 @@
       "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true,
       "gradleHome": "a Gradle user home of the step's own, emptied at the start of each run",
-      "gradleProperties": "written from gradle/template.gradle.properties by Lucene's own generator, as its gradlew does"
+      "gradleProperties": "written from gradle/template.gradle.properties by Lucene's own generator, as its gradlew does",
+      "gradleTmp": "the tree's .gradle/tmp, made and given as java.io.tmpdir, as Lucene's gradlew does (LUCENE-9471)"
      },
      "consumer": {
       "stopOnFailure": false,
       "steps": [
        {
         "name": "fix",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=7fbd268187fbac24853291acb098f03e65233ba1 CASE_PARENT=e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16530 fix verification/setups/java-pr-project-depth/out/lucene-16530/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=7fbd268187fbac24853291acb098f03e65233ba1 CASE_PARENT=e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16530 fix verification/setups/java-pr-project-depth/out/lucene-16530/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -4102,7 +4094,7 @@
        },
        {
         "name": "parent",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=7fbd268187fbac24853291acb098f03e65233ba1 CASE_PARENT=e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16530 parent verification/setups/java-pr-project-depth/out/lucene-16530/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=7fbd268187fbac24853291acb098f03e65233ba1 CASE_PARENT=e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16530 parent verification/setups/java-pr-project-depth/out/lucene-16530/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -4115,7 +4107,7 @@
        },
        {
         "name": "transplant",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=7fbd268187fbac24853291acb098f03e65233ba1 CASE_PARENT=e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16530 transplant verification/setups/java-pr-project-depth/out/lucene-16530/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=7fbd268187fbac24853291acb098f03e65233ba1 CASE_PARENT=e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16530 transplant verification/setups/java-pr-project-depth/out/lucene-16530/landed-tests",
         "phase": "test"
        }
       ],
@@ -4626,11 +4618,11 @@
      "steps": [
       {
        "name": "fix",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=81b810d73f33367e466c8d2810ee19d6fb736d53 CASE_PARENT=372b1db88a5614ba3f0a927ab05e858e5087782e bash verification/setups/java-pr-project-depth/case_task.sh lucene-16139 fix \"$ITL_READINESS_OUT\""
+       "run": "CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=81b810d73f33367e466c8d2810ee19d6fb736d53 CASE_PARENT=372b1db88a5614ba3f0a927ab05e858e5087782e bash verification/setups/java-pr-project-depth/case_task.sh lucene-16139 fix \"$ITL_READINESS_OUT\""
       },
       {
        "name": "parent",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=81b810d73f33367e466c8d2810ee19d6fb736d53 CASE_PARENT=372b1db88a5614ba3f0a927ab05e858e5087782e bash verification/setups/java-pr-project-depth/case_task.sh lucene-16139 parent \"$ITL_READINESS_OUT\""
+       "run": "CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=81b810d73f33367e466c8d2810ee19d6fb736d53 CASE_PARENT=372b1db88a5614ba3f0a927ab05e858e5087782e bash verification/setups/java-pr-project-depth/case_task.sh lucene-16139 parent \"$ITL_READINESS_OUT\""
       }
      ],
      "tests": {
@@ -4664,14 +4656,15 @@
       "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true,
       "gradleHome": "a Gradle user home of the step's own, emptied at the start of each run",
-      "gradleProperties": "written from gradle/template.gradle.properties by Lucene's own generator, as its gradlew does"
+      "gradleProperties": "written from gradle/template.gradle.properties by Lucene's own generator, as its gradlew does",
+      "gradleTmp": "the tree's .gradle/tmp, made and given as java.io.tmpdir, as Lucene's gradlew does (LUCENE-9471)"
      },
      "consumer": {
       "stopOnFailure": false,
       "steps": [
        {
         "name": "fix",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=81b810d73f33367e466c8d2810ee19d6fb736d53 CASE_PARENT=372b1db88a5614ba3f0a927ab05e858e5087782e bash verification/setups/java-pr-project-depth/case_task.sh lucene-16139 fix verification/setups/java-pr-project-depth/out/lucene-16139/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=81b810d73f33367e466c8d2810ee19d6fb736d53 CASE_PARENT=372b1db88a5614ba3f0a927ab05e858e5087782e bash verification/setups/java-pr-project-depth/case_task.sh lucene-16139 fix verification/setups/java-pr-project-depth/out/lucene-16139/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -4684,7 +4677,7 @@
        },
        {
         "name": "parent",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=81b810d73f33367e466c8d2810ee19d6fb736d53 CASE_PARENT=372b1db88a5614ba3f0a927ab05e858e5087782e bash verification/setups/java-pr-project-depth/case_task.sh lucene-16139 parent verification/setups/java-pr-project-depth/out/lucene-16139/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=81b810d73f33367e466c8d2810ee19d6fb736d53 CASE_PARENT=372b1db88a5614ba3f0a927ab05e858e5087782e bash verification/setups/java-pr-project-depth/case_task.sh lucene-16139 parent verification/setups/java-pr-project-depth/out/lucene-16139/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -4697,7 +4690,7 @@
        },
        {
         "name": "transplant",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=81b810d73f33367e466c8d2810ee19d6fb736d53 CASE_PARENT=372b1db88a5614ba3f0a927ab05e858e5087782e bash verification/setups/java-pr-project-depth/case_task.sh lucene-16139 transplant verification/setups/java-pr-project-depth/out/lucene-16139/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=81b810d73f33367e466c8d2810ee19d6fb736d53 CASE_PARENT=372b1db88a5614ba3f0a927ab05e858e5087782e bash verification/setups/java-pr-project-depth/case_task.sh lucene-16139 transplant verification/setups/java-pr-project-depth/out/lucene-16139/landed-tests",
         "phase": "test"
        }
       ],
@@ -4745,11 +4738,11 @@
      "steps": [
       {
        "name": "fix",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=a95ad4fc2e30708bfae411e4b313129852d47c51 CASE_PARENT=b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6241 fix \"$ITL_READINESS_OUT\""
+       "run": "JAVA_TOOL_OPTIONS=-Djdk.attach.allowAttachSelf=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=a95ad4fc2e30708bfae411e4b313129852d47c51 CASE_PARENT=b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6241 fix \"$ITL_READINESS_OUT\""
       },
       {
        "name": "parent",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=a95ad4fc2e30708bfae411e4b313129852d47c51 CASE_PARENT=b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6241 parent \"$ITL_READINESS_OUT\""
+       "run": "JAVA_TOOL_OPTIONS=-Djdk.attach.allowAttachSelf=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=a95ad4fc2e30708bfae411e4b313129852d47c51 CASE_PARENT=b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6241 parent \"$ITL_READINESS_OUT\""
       }
      ],
      "tests": {
@@ -4788,7 +4781,7 @@
       "steps": [
        {
         "name": "fix",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=a95ad4fc2e30708bfae411e4b313129852d47c51 CASE_PARENT=b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6241 fix verification/setups/java-pr-project-depth/out/jackson-databind-6241/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars JAVA_TOOL_OPTIONS=-Djdk.attach.allowAttachSelf=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=a95ad4fc2e30708bfae411e4b313129852d47c51 CASE_PARENT=b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6241 fix verification/setups/java-pr-project-depth/out/jackson-databind-6241/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -4801,7 +4794,7 @@
        },
        {
         "name": "parent",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=a95ad4fc2e30708bfae411e4b313129852d47c51 CASE_PARENT=b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6241 parent verification/setups/java-pr-project-depth/out/jackson-databind-6241/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars JAVA_TOOL_OPTIONS=-Djdk.attach.allowAttachSelf=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=a95ad4fc2e30708bfae411e4b313129852d47c51 CASE_PARENT=b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6241 parent verification/setups/java-pr-project-depth/out/jackson-databind-6241/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -4814,7 +4807,7 @@
        },
        {
         "name": "transplant",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=a95ad4fc2e30708bfae411e4b313129852d47c51 CASE_PARENT=b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6241 transplant verification/setups/java-pr-project-depth/out/jackson-databind-6241/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars JAVA_TOOL_OPTIONS=-Djdk.attach.allowAttachSelf=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=a95ad4fc2e30708bfae411e4b313129852d47c51 CASE_PARENT=b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6241 transplant verification/setups/java-pr-project-depth/out/jackson-databind-6241/landed-tests",
         "phase": "test"
        }
       ],
@@ -5095,11 +5088,11 @@
      "steps": [
       {
        "name": "fix",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=4b982fffe24f06aed4228645e705afdb1a7b2c80 CASE_PARENT=8f47440d629058ae1ed85a033eeee702f2e83475 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16271 fix \"$ITL_READINESS_OUT\""
+       "run": "CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=4b982fffe24f06aed4228645e705afdb1a7b2c80 CASE_PARENT=8f47440d629058ae1ed85a033eeee702f2e83475 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16271 fix \"$ITL_READINESS_OUT\""
       },
       {
        "name": "parent",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=4b982fffe24f06aed4228645e705afdb1a7b2c80 CASE_PARENT=8f47440d629058ae1ed85a033eeee702f2e83475 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16271 parent \"$ITL_READINESS_OUT\""
+       "run": "CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=4b982fffe24f06aed4228645e705afdb1a7b2c80 CASE_PARENT=8f47440d629058ae1ed85a033eeee702f2e83475 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16271 parent \"$ITL_READINESS_OUT\""
       }
      ],
      "tests": {
@@ -5133,14 +5126,15 @@
       "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true,
       "gradleHome": "a Gradle user home of the step's own, emptied at the start of each run",
-      "gradleProperties": "written from gradle/template.gradle.properties by Lucene's own generator, as its gradlew does"
+      "gradleProperties": "written from gradle/template.gradle.properties by Lucene's own generator, as its gradlew does",
+      "gradleTmp": "the tree's .gradle/tmp, made and given as java.io.tmpdir, as Lucene's gradlew does (LUCENE-9471)"
      },
      "consumer": {
       "stopOnFailure": false,
       "steps": [
        {
         "name": "fix",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=4b982fffe24f06aed4228645e705afdb1a7b2c80 CASE_PARENT=8f47440d629058ae1ed85a033eeee702f2e83475 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16271 fix verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=4b982fffe24f06aed4228645e705afdb1a7b2c80 CASE_PARENT=8f47440d629058ae1ed85a033eeee702f2e83475 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16271 fix verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -5153,7 +5147,7 @@
        },
        {
         "name": "parent",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=4b982fffe24f06aed4228645e705afdb1a7b2c80 CASE_PARENT=8f47440d629058ae1ed85a033eeee702f2e83475 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16271 parent verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=4b982fffe24f06aed4228645e705afdb1a7b2c80 CASE_PARENT=8f47440d629058ae1ed85a033eeee702f2e83475 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16271 parent verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -5166,7 +5160,7 @@
        },
        {
         "name": "transplant",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=4b982fffe24f06aed4228645e705afdb1a7b2c80 CASE_PARENT=8f47440d629058ae1ed85a033eeee702f2e83475 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16271 transplant verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=4b982fffe24f06aed4228645e705afdb1a7b2c80 CASE_PARENT=8f47440d629058ae1ed85a033eeee702f2e83475 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16271 transplant verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests",
         "phase": "test"
        }
       ],
@@ -5459,11 +5453,11 @@
      "steps": [
       {
        "name": "fix",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=37374d9facd9460a7c3eb0954fa9dbee3942572b CASE_PARENT=3b80d405578ac732cbc28aca3cc21491acc07fe7 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4419 fix \"$ITL_READINESS_OUT\""
+       "run": "CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=37374d9facd9460a7c3eb0954fa9dbee3942572b CASE_PARENT=3b80d405578ac732cbc28aca3cc21491acc07fe7 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4419 fix \"$ITL_READINESS_OUT\""
       },
       {
        "name": "parent",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=37374d9facd9460a7c3eb0954fa9dbee3942572b CASE_PARENT=3b80d405578ac732cbc28aca3cc21491acc07fe7 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4419 parent \"$ITL_READINESS_OUT\""
+       "run": "CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=37374d9facd9460a7c3eb0954fa9dbee3942572b CASE_PARENT=3b80d405578ac732cbc28aca3cc21491acc07fe7 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4419 parent \"$ITL_READINESS_OUT\""
       }
      ],
      "tests": {
@@ -5502,7 +5496,7 @@
       "steps": [
        {
         "name": "fix",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=37374d9facd9460a7c3eb0954fa9dbee3942572b CASE_PARENT=3b80d405578ac732cbc28aca3cc21491acc07fe7 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4419 fix verification/setups/java-pr-project-depth/out/logging-log4j2-4419/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=37374d9facd9460a7c3eb0954fa9dbee3942572b CASE_PARENT=3b80d405578ac732cbc28aca3cc21491acc07fe7 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4419 fix verification/setups/java-pr-project-depth/out/logging-log4j2-4419/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -5515,7 +5509,7 @@
        },
        {
         "name": "parent",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=37374d9facd9460a7c3eb0954fa9dbee3942572b CASE_PARENT=3b80d405578ac732cbc28aca3cc21491acc07fe7 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4419 parent verification/setups/java-pr-project-depth/out/logging-log4j2-4419/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=37374d9facd9460a7c3eb0954fa9dbee3942572b CASE_PARENT=3b80d405578ac732cbc28aca3cc21491acc07fe7 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4419 parent verification/setups/java-pr-project-depth/out/logging-log4j2-4419/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -5528,7 +5522,7 @@
        },
        {
         "name": "transplant",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=37374d9facd9460a7c3eb0954fa9dbee3942572b CASE_PARENT=3b80d405578ac732cbc28aca3cc21491acc07fe7 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4419 transplant verification/setups/java-pr-project-depth/out/logging-log4j2-4419/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=37374d9facd9460a7c3eb0954fa9dbee3942572b CASE_PARENT=3b80d405578ac732cbc28aca3cc21491acc07fe7 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4419 transplant verification/setups/java-pr-project-depth/out/logging-log4j2-4419/landed-tests",
         "phase": "test"
        }
       ],
@@ -5573,11 +5567,11 @@
      "steps": [
       {
        "name": "fix",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=85db434b000b1a938f475e8eda353d532796688f CASE_PARENT=b1099362566b3c68bc7acb0d71f70ca75811566a bash verification/setups/java-pr-project-depth/case_task.sh lucene-17067 fix \"$ITL_READINESS_OUT\""
+       "run": "CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=85db434b000b1a938f475e8eda353d532796688f CASE_PARENT=b1099362566b3c68bc7acb0d71f70ca75811566a bash verification/setups/java-pr-project-depth/case_task.sh lucene-17067 fix \"$ITL_READINESS_OUT\""
       },
       {
        "name": "parent",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=85db434b000b1a938f475e8eda353d532796688f CASE_PARENT=b1099362566b3c68bc7acb0d71f70ca75811566a bash verification/setups/java-pr-project-depth/case_task.sh lucene-17067 parent \"$ITL_READINESS_OUT\""
+       "run": "CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=85db434b000b1a938f475e8eda353d532796688f CASE_PARENT=b1099362566b3c68bc7acb0d71f70ca75811566a bash verification/setups/java-pr-project-depth/case_task.sh lucene-17067 parent \"$ITL_READINESS_OUT\""
       }
      ],
      "tests": {
@@ -5611,14 +5605,15 @@
       "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true,
       "gradleHome": "a Gradle user home of the step's own, emptied at the start of each run",
-      "gradleProperties": "written from gradle/template.gradle.properties by Lucene's own generator, as its gradlew does"
+      "gradleProperties": "written from gradle/template.gradle.properties by Lucene's own generator, as its gradlew does",
+      "gradleTmp": "the tree's .gradle/tmp, made and given as java.io.tmpdir, as Lucene's gradlew does (LUCENE-9471)"
      },
      "consumer": {
       "stopOnFailure": false,
       "steps": [
        {
         "name": "fix",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=85db434b000b1a938f475e8eda353d532796688f CASE_PARENT=b1099362566b3c68bc7acb0d71f70ca75811566a bash verification/setups/java-pr-project-depth/case_task.sh lucene-17067 fix verification/setups/java-pr-project-depth/out/lucene-17067/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=85db434b000b1a938f475e8eda353d532796688f CASE_PARENT=b1099362566b3c68bc7acb0d71f70ca75811566a bash verification/setups/java-pr-project-depth/case_task.sh lucene-17067 fix verification/setups/java-pr-project-depth/out/lucene-17067/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -5631,7 +5626,7 @@
        },
        {
         "name": "parent",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=85db434b000b1a938f475e8eda353d532796688f CASE_PARENT=b1099362566b3c68bc7acb0d71f70ca75811566a bash verification/setups/java-pr-project-depth/case_task.sh lucene-17067 parent verification/setups/java-pr-project-depth/out/lucene-17067/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=85db434b000b1a938f475e8eda353d532796688f CASE_PARENT=b1099362566b3c68bc7acb0d71f70ca75811566a bash verification/setups/java-pr-project-depth/case_task.sh lucene-17067 parent verification/setups/java-pr-project-depth/out/lucene-17067/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -5644,7 +5639,7 @@
        },
        {
         "name": "transplant",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=85db434b000b1a938f475e8eda353d532796688f CASE_PARENT=b1099362566b3c68bc7acb0d71f70ca75811566a bash verification/setups/java-pr-project-depth/case_task.sh lucene-17067 transplant verification/setups/java-pr-project-depth/out/lucene-17067/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=85db434b000b1a938f475e8eda353d532796688f CASE_PARENT=b1099362566b3c68bc7acb0d71f70ca75811566a bash verification/setups/java-pr-project-depth/case_task.sh lucene-17067 transplant verification/setups/java-pr-project-depth/out/lucene-17067/landed-tests",
         "phase": "test"
        }
       ],
@@ -5921,11 +5916,11 @@
      "steps": [
       {
        "name": "fix",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=fa859ba65f605856c39991bbb37016cf37110448 CASE_PARENT=fb76d84770a876284d8b722764e18620a1f01d6d bash verification/setups/java-pr-project-depth/case_task.sh lucene-16989 fix \"$ITL_READINESS_OUT\""
+       "run": "CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=fa859ba65f605856c39991bbb37016cf37110448 CASE_PARENT=fb76d84770a876284d8b722764e18620a1f01d6d bash verification/setups/java-pr-project-depth/case_task.sh lucene-16989 fix \"$ITL_READINESS_OUT\""
       },
       {
        "name": "parent",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=fa859ba65f605856c39991bbb37016cf37110448 CASE_PARENT=fb76d84770a876284d8b722764e18620a1f01d6d bash verification/setups/java-pr-project-depth/case_task.sh lucene-16989 parent \"$ITL_READINESS_OUT\""
+       "run": "CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=fa859ba65f605856c39991bbb37016cf37110448 CASE_PARENT=fb76d84770a876284d8b722764e18620a1f01d6d bash verification/setups/java-pr-project-depth/case_task.sh lucene-16989 parent \"$ITL_READINESS_OUT\""
       }
      ],
      "tests": {
@@ -5959,14 +5954,15 @@
       "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": false,
       "gradleHome": "a Gradle user home of the step's own, emptied at the start of each run",
-      "gradleProperties": "written from gradle/template.gradle.properties by Lucene's own generator, as its gradlew does"
+      "gradleProperties": "written from gradle/template.gradle.properties by Lucene's own generator, as its gradlew does",
+      "gradleTmp": "the tree's .gradle/tmp, made and given as java.io.tmpdir, as Lucene's gradlew does (LUCENE-9471)"
      },
      "consumer": {
       "stopOnFailure": false,
       "steps": [
        {
         "name": "fix",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=fa859ba65f605856c39991bbb37016cf37110448 CASE_PARENT=fb76d84770a876284d8b722764e18620a1f01d6d bash verification/setups/java-pr-project-depth/case_task.sh lucene-16989 fix verification/setups/java-pr-project-depth/out/lucene-16989/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=fa859ba65f605856c39991bbb37016cf37110448 CASE_PARENT=fb76d84770a876284d8b722764e18620a1f01d6d bash verification/setups/java-pr-project-depth/case_task.sh lucene-16989 fix verification/setups/java-pr-project-depth/out/lucene-16989/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -5979,12 +5975,12 @@
        },
        {
         "name": "parent",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=fa859ba65f605856c39991bbb37016cf37110448 CASE_PARENT=fb76d84770a876284d8b722764e18620a1f01d6d bash verification/setups/java-pr-project-depth/case_task.sh lucene-16989 parent verification/setups/java-pr-project-depth/out/lucene-16989/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=fa859ba65f605856c39991bbb37016cf37110448 CASE_PARENT=fb76d84770a876284d8b722764e18620a1f01d6d bash verification/setups/java-pr-project-depth/case_task.sh lucene-16989 parent verification/setups/java-pr-project-depth/out/lucene-16989/landed-tests",
         "phase": "test"
        },
        {
         "name": "transplant",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=fa859ba65f605856c39991bbb37016cf37110448 CASE_PARENT=fb76d84770a876284d8b722764e18620a1f01d6d bash verification/setups/java-pr-project-depth/case_task.sh lucene-16989 transplant verification/setups/java-pr-project-depth/out/lucene-16989/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=fa859ba65f605856c39991bbb37016cf37110448 CASE_PARENT=fb76d84770a876284d8b722764e18620a1f01d6d bash verification/setups/java-pr-project-depth/case_task.sh lucene-16989 transplant verification/setups/java-pr-project-depth/out/lucene-16989/landed-tests",
         "phase": "test"
        }
       ],

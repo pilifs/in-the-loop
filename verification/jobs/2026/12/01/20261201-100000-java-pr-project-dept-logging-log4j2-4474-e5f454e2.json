@@ -1,0 +1,80 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-100000-java-pr-project-dept-logging-log4j2-4474-e5f454e2",
+  "title": "logging-log4j2-4474: landed-tests on the prepared inputs",
+  "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/c15ca6c9b31c86ee0477a477ccb3c7021e75e523135e0c1f13ec8c6452cfd8bd.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "java-pr-project-depth"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "logging-log4j2-4474",
+  "batch": {
+    "id": "java-pr-project-depth",
+    "row": "logging-log4j2-4474-landed-tests",
+    "work": "e5f454e281ff0735d13615026b5b2a88e1c0ad7578cf1c9cbeaed76a0dc688dc"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T10:00:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "c15ca6c9b31c86ee0477a477ccb3c7021e75e523135e0c1f13ec8c6452cfd8bd"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "6G",
+    "duration": "45m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=140ff0af9c1b56268bf42af2e48503fe1a6ae99a CASE_PARENT=a2ff4fa45e29be1df3fd25b8bb4bd866825fec4c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4474 fix verification/setups/java-pr-project-depth/out/logging-log4j2-4474/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-project-depth/out/logging-log4j2-4474/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=140ff0af9c1b56268bf42af2e48503fe1a6ae99a CASE_PARENT=a2ff4fa45e29be1df3fd25b8bb4bd866825fec4c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4474 parent verification/setups/java-pr-project-depth/out/logging-log4j2-4474/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-project-depth/out/logging-log4j2-4474/landed-tests/reports/parent/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=140ff0af9c1b56268bf42af2e48503fe1a6ae99a CASE_PARENT=a2ff4fa45e29be1df3fd25b8bb4bd866825fec4c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4474 transplant verification/setups/java-pr-project-depth/out/logging-log4j2-4474/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/java-pr-project-depth/out/logging-log4j2-4474/landed-tests/tests-fix.json",
+    "verification/setups/java-pr-project-depth/out/logging-log4j2-4474/landed-tests/artifacts-fix.json",
+    "verification/setups/java-pr-project-depth/out/logging-log4j2-4474/landed-tests/tests-parent.json",
+    "verification/setups/java-pr-project-depth/out/logging-log4j2-4474/landed-tests/artifacts-parent.json",
+    "verification/setups/java-pr-project-depth/out/logging-log4j2-4474/landed-tests/tests-transplant.json"
+  ],
+  "supersedes": "20261201-100000-java-pr-project-dept-logging-log4j2-4474-6824d30b"
+}

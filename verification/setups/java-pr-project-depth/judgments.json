@@ -77,5 +77,34 @@
     "why": "The released-input jobs found no candidate holding a fix side's changed files: 1.18.2 and 1.18.1 hold the parents' versions, and the sources of 1.19.0 and 1.18.3 are not on Maven Central (HTTP 404), so those candidates were unreadable. A release that does not hold the landed files cannot show the landed behaviour, and one that holds only some of a parent's files is not that parent, so using the nearest would be no released input. Building the pins stays out of reach (thrift 0.25.0, J9). Every parquet claim compares the two sides, so none has both sides prepared; a parent-side released input supports only an observation of the parent's behaviour, and it is a release, not a build of the revision.",
     "rely": "may-not",
     "at": "2026-12-01T10:22:40+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5)",
+    "what": "Lucene's ten tasks make the tree's .gradle/tmp and give Gradle -Djava.io.tmpdir there (CASE_GRADLE_TMPDIR=project), as Lucene's gradlew does, and are asked again",
+    "why": "Each of the ten ran its landed test classes with no failure at both pins and then failed the build on NoSuchFileException .gradle/tmp: Lucene's gradleTempCleanupService (WipeGradleTempPlugin, LUCENE-9471) lists that folder when the build ends, and only gradlew makes it; the step calls the pinned Gradle directly (J6, J7)",
+    "rely": "may",
+    "at": "2026-12-01T12:51:36+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5)",
+    "what": "Log4j 2's five tasks skip logging-parent's validate-changelog execution (-Dxml.skip=true) and are asked again",
+    "why": "All five failed at their first module, offline and in the fetch run alike, because that execution reads its XSD from https://logging.apache.org/xml/ns/, which no run behind the door can reach; it validates the src/changelog entries and builds nothing a claim reads, like the checks J5 already skips",
+    "rely": "may",
+    "at": "2026-12-01T12:51:36+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5)",
+    "what": "jackson-databind #6241's JVMs run with JAVA_TOOL_OPTIONS=-Djdk.attach.allowAttachSelf=true, and the task is asked again",
+    "why": "Its POM fixes surefire's test to PrimarySuite, so the whole suite runs whatever -Dtest names; at both pins the same seven Mockito tests (LazyIgnoralForNumbers3730Test, TypeFactoryWithClassLoaderTest) failed because Byte Buddy 1.15.10, the version this 2.23 pin resolves, could not self-attach through an external process in the sandbox, while the 2.24 pin of #6462 on Byte Buddy 1.18.15 ran the same suite clean. Letting the JVM attach to itself lets Byte Buddy attach in process; the landed MapKeyAnnotationsTest needs no agent",
+    "case": "jackson-databind-6241",
+    "rely": "may",
+    "at": "2026-12-01T12:51:36+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5)",
+    "what": "For jackson-core #1636 and Avro #3822 the parent step builds the jars alone and runs no landed class (CASE_PARENT_TESTS=none); both tasks are asked again",
+    "why": "The parent's copy of the landed class runs nothing as the landing meant: #1636's PointerFromContextTest has no @Test at the parent (JUnit 5 ran 0 tests; the landing added the annotations), and Avro's IdlUtilsTest is the dormant class #3822 renamed to TestIdlUtils and repaired (its commit: 'Enable and fix the dormant IdlUtils tests'), failing 14 of 18 at the parent. A domain agent may rely on the parent's jars, not on a landed test having run at the parent; the consuming job's transplant step runs the fix's tests on the parent's code",
+    "rely": "may",
+    "at": "2026-12-01T12:51:36+00:00"
   }
 ]

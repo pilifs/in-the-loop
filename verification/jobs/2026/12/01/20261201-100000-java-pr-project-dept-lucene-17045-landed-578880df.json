@@ -1,0 +1,80 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-100000-java-pr-project-dept-lucene-17045-landed-578880df",
+  "title": "lucene-17045: landed-tests on the prepared inputs",
+  "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/9310a956c8c31392eb8a83b2d299cae83a89faa125169a01d490d4edc005270f.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "java-pr-project-depth"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "lucene-17045",
+  "batch": {
+    "id": "java-pr-project-depth",
+    "row": "lucene-17045-landed-tests",
+    "work": "578880dfeb8116b7133362d88c7f470aacaa9302c57161c50bb0ef5e10138da6"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T10:00:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "9310a956c8c31392eb8a83b2d299cae83a89faa125169a01d490d4edc005270f"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=b5a4546a59645cf1d4280f84d58d4845e668c458 CASE_PARENT=1a59f96fc6de143c32ac0a8c610f3d470f62d407 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17045 fix verification/setups/java-pr-project-depth/out/lucene-17045/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-project-depth/out/lucene-17045/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=b5a4546a59645cf1d4280f84d58d4845e668c458 CASE_PARENT=1a59f96fc6de143c32ac0a8c610f3d470f62d407 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17045 parent verification/setups/java-pr-project-depth/out/lucene-17045/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-project-depth/out/lucene-17045/landed-tests/reports/parent/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=b5a4546a59645cf1d4280f84d58d4845e668c458 CASE_PARENT=1a59f96fc6de143c32ac0a8c610f3d470f62d407 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17045 transplant verification/setups/java-pr-project-depth/out/lucene-17045/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/java-pr-project-depth/out/lucene-17045/landed-tests/tests-fix.json",
+    "verification/setups/java-pr-project-depth/out/lucene-17045/landed-tests/artifacts-fix.json",
+    "verification/setups/java-pr-project-depth/out/lucene-17045/landed-tests/tests-parent.json",
+    "verification/setups/java-pr-project-depth/out/lucene-17045/landed-tests/artifacts-parent.json",
+    "verification/setups/java-pr-project-depth/out/lucene-17045/landed-tests/tests-transplant.json"
+  ],
+  "supersedes": "20261201-100000-java-pr-project-dept-lucene-17045-landed-872a0c91"
+}
