@@ -1,0 +1,68 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "Each recorded original archive is a separate verified read."
+  },
+  "view": {
+    "env": "ASSEMBLY_INPUTS"
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "Compile one public caller against each captured original classpath",
+  "consumer": "pr-commons-lang-1635-6840590087fe",
+  "describes": {
+    "batch": "assembly-commons-lang-1635",
+    "case": "pr-commons-lang-1635-6840590087fe",
+    "project": "https://github.com/apache/commons-lang.git",
+    "pullRequest": "https://github.com/apache/commons-lang/pull/1635",
+    "revisions": {
+      "parent": "1dd7cb14c233140a8e76ba5441b6360a239a98dc",
+      "fix": "5904c573ffacaa5d8836ffc2b346f400c8901ed1"
+    },
+    "task": "original-callers",
+    "jdk": "jdk-21"
+  },
+  "level": "builds",
+  "repositories": [],
+  "reads": [
+    {
+      "path": "/home/filip/.cache/in-the-loop/targets/sha256/e8/e83aa9d86adf5d0c613f107c54faedd5f9e57f12cdb4ec308f554537c35e2f38",
+      "sha256": "e83aa9d86adf5d0c613f107c54faedd5f9e57f12cdb4ec308f554537c35e2f38"
+    },
+    {
+      "path": "/home/filip/.cache/in-the-loop/targets/sha256/4f/4f6b509b49e10b69de68d29cd4c7c0f378a6ee5f9e97f22778e24290de675d1c",
+      "sha256": "4f6b509b49e10b69de68d29cd4c7c0f378a6ee5f9e97f22778e24290de675d1c"
+    },
+    "~/.cache/in-the-loop/git-mirrors/commons-lang.git",
+    {
+      "path": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/assembly-commons-lang-1635/input-lock.json",
+    "entries": [
+      "revision:commons-lang@1dd7cb14c233140a8e76ba5441b6360a239a98dc",
+      "revision:commons-lang@5904c573ffacaa5d8836ffc2b346f400c8901ed1",
+      "tool:jdk-21"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "both",
+        "run": "python3 verification/experiments/proof-assembly-line/deployment.py examples/375-commons-lang-decimal-precision /home/filip/.cache/in-the-loop/targets/sha256 /home/filip/.sdkman/candidates/java/21.0.13.0+9-tem"
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "path": "deployment.json",
+      "contains": "classpath"
+    }
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "2m"
+  }
+}

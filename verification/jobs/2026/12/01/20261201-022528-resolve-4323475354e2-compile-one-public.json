@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-022528-resolve-4323475354e2-compile-one-public",
+  "title": "Resolve readiness 4323475354e2: Compile one public caller against each captured original classpath",
+  "description": "Makes the operation in verification/readiness/4323475354e29bc1f813431af9474bf38c2f0f8b1b9d567a8bc7a2ec5b55676b.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261201-015531-assembly-commons-lan-pr-commons-lang-1635-61803e10.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "4323475354e29bc1f813431af9474bf38c2f0f8b1b9d567a8bc7a2ec5b55676b"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261201-015531-assembly-commons-lan-pr-commons-lang-1635-61803e10"
+    ],
+    "paths": [
+      "verification/readiness/4323475354e29bc1f813431af9474bf38c2f0f8b1b9d567a8bc7a2ec5b55676b.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "pr-commons-lang-1635-6840590087fe",
+  "submitted": {
+    "at": "2026-12-01T02:25:28+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the in-the-loop-proof-assembly-line run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "2b1eba648ac70da24965f92bb93964b79457fbdf"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "2m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/4323475354e29bc1f813431af9474bf38c2f0f8b1b9d567a8bc7a2ec5b55676b.json --receipt verification/readiness/receipts/4323475354e29bc1f813431af9474bf38c2f0f8b1b9d567a8bc7a2ec5b55676b.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/4323475354e29bc1f813431af9474bf38c2f0f8b1b9d567a8bc7a2ec5b55676b.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
