@@ -7,9 +7,9 @@ The submission contains 50 distinct URLs in the order below. No comparison recor
 | apache/commons-io#932 | written | Read the pinned skip guard, cursor arithmetic, and shrink/regrow regression. Derived the adjacent overflow result. Reader and reset histories remain unexecuted. |
 | google/gson#3035 | written | Compared the tree writer’s type exemptions with the strict writer’s numeric grammar and the pinned large-number tests. Public adapter and custom Number parity remain open. |
 | spring-projects/spring-framework#37593 | written | Read both ProfilesParser state machines and merged ProfilesTests. Inferred reversal truth tables and triple-operator acceptance. Public outcomes remain open. |
-| jhy/jsoup#2596 | not yet | Await the case review and two-revision observations. |
-| apache/commons-collections#696 | not yet | Await the case review and two-revision observations. |
-| google/gson#3130 | not yet | Await the case review and two-revision observations. |
+| jhy/jsoup#2596 | written | Checked the two removed punctuation alternatives in Tokeniser and the parser and DOM fixtures for the attribute exception. Public string and DOM results remain open. |
+| apache/commons-collections#696 | written | Read the factory’s ordered copy and removal, first-match loop, and regression’s size-only assertion. Reversal, immutable view and comparator-key behavior remain open. |
+| google/gson#3130 | written | Checked TreeTypeAdapter’s catch scope and TreeTypeAdaptersTest’s identity, prefix and EOF assertions against issue #1907. Public exception and callback observations remain open. |
 | FasterXML/jackson-core#1818 | not yet | Await the case review and two-revision observations. |
 | vavr-io/vavr#3387 | not yet | Await the case review and two-revision observations. |
 | apache/commons-collections#692 | not yet | Await the case review and two-revision observations. |

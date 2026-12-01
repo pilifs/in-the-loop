@@ -70,3 +70,67 @@ The submission lists bare PR URLs. It supplies no Proof Workflow comparison reco
 **Technical notes.** Spring Framework spring-core Gradle module. A predicate over two names suffices. No annotation scan or application context is necessary.
 
 **Sources.** [ProfilesParser.java](https://github.com/spring-projects/spring-framework/blob/02ae0d4790499ae81c66020f1fbaa1a5855234c4/spring-core/src/main/java/org/springframework/core/env/ProfilesParser.java) · [ProfilesTests.java](https://github.com/spring-projects/spring-framework/blob/02ae0d4790499ae81c66020f1fbaa1a5855234c4/spring-core/src/test/java/org/springframework/core/env/ProfilesTests.java) · [spring-core.gradle](https://github.com/spring-projects/spring-framework/blob/02ae0d4790499ae81c66020f1fbaa1a5855234c4/spring-core/spring-core.gradle)
+
+## jhy/jsoup#2596 · jsoup #2596 — Decode legacy named references before attribute punctuation
+
+**Change and revisions.** Decode named entities before - and _ in attributes. Merged. Compare parent `444c5a5d9ebf958aa5e834841455bf74384b9297` with landed `cd22c55b4628e5bc4d02d46973df7cc57cd2493d`. Submitted head `f59fa715f93ec8e84dec98255dfbcf2b7882afea`. Target tip `444c5a5d9ebf958aa5e834841455bf74384b9297`. [PR](https://github.com/jhy/jsoup/pull/2596) · [Immutable comparison](https://github.com/jhy/jsoup/compare/444c5a5d9ebf958aa5e834841455bf74384b9297...cd22c55b4628e5bc4d02d46973df7cc57cd2493d)
+
+**Public scenario.** Call Parser.unescapeEntities(input, true) on an in-memory HTML attribute value. Observe the entire returned UTF-16 string, including the character immediately following the reference.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| jhy/jsoup#2596.1 · Intent | Pass `"&copy-"`. | Parent returns the literal `&copy-`. Landed returns `©-`. | HTML’s historical attribute exception for a missing semicolon applies before an ASCII alphanumeric or equals sign. A hyphen satisfies neither condition. | The reference remains spelled out on the merge or the hyphen disappears. |
+| jhy/jsoup#2596.2 · Variation | Replace only the following hyphen with underscore. | Parent returns `&copy_`. Landed returns `©_`. | Underscore is likewise outside the attribute exception. | The two punctuation cases disagree about decoding. |
+| jhy/jsoup#2596.3 · Control | Use `"&copy="` as the full attribute value. | Both preserve the literal `&copy=`. | Equals triggers the semicolonless attribute exception. | Either call yields a copyright sign. |
+| jhy/jsoup#2596.4 · Challenge | Parse `<a title="&copy-">&copy-</a>` with Jsoup.parse, then read attr("title") and text() in that order. | Parent gives [`&copy-`, `©-`]. Landed gives [`©-`, `©-`]. | Text context has no attribute exception. Reading the parsed DOM checks tokenizer state and both consumers. | Decoding only works through the standalone unescaper or damages the text node. |
+
+**Evidence and limits.** Issue #2588 and the pinned ParserTest and HtmlParserTest cover punctuation and equals in the two contexts. A semicolon-terminated entity is accepted by both revisions and would miss this change.
+
+**Technical notes.** jsoup root Maven module. Use the HTML parser and literal attribute, with no URL resolution or network.
+
+**Sources.** [Tokeniser.java](https://github.com/jhy/jsoup/blob/cd22c55b4628e5bc4d02d46973df7cc57cd2493d/src/main/java/org/jsoup/parser/Tokeniser.java) · [HtmlParserTest.java](https://github.com/jhy/jsoup/blob/cd22c55b4628e5bc4d02d46973df7cc57cd2493d/src/test/java/org/jsoup/parser/HtmlParserTest.java) · [ParserTest.java](https://github.com/jhy/jsoup/blob/cd22c55b4628e5bc4d02d46973df7cc57cd2493d/src/test/java/org/jsoup/parser/ParserTest.java) · [pom.xml](https://github.com/jhy/jsoup/blob/cd22c55b4628e5bc4d02d46973df7cc57cd2493d/pom.xml) · [Issue #2588](https://github.com/jhy/jsoup/issues/2588)
+
+## apache/commons-collections#696 · commons-collections #696 — Preserve the switch map and its first-match priority
+
+**Change and revisions.** Do not mutate the input map in SwitchTransformer.switchTransformer. Merged. Compare parent `970c4da2ad02562d82a6047088e1828e13413ca0` with landed `95283b08ea1ec83b09b4bb8ae0c8004da5476b8d`. Submitted head `1b44759bdce8c7a7ae68241f490b2d824e2a7762`. Target tip `cb4886d6fd6a23175558ba93ef01b420b4556a5f`. [PR](https://github.com/apache/commons-collections/pull/696) · [Immutable comparison](https://github.com/apache/commons-collections/compare/970c4da2ad02562d82a6047088e1828e13413ca0...95283b08ea1ec83b09b4bb8ae0c8004da5476b8d)
+
+**Public scenario.** Create a LinkedHashMap with two distinguishable predicates A and B that both match "x" and transformers returning their labels. Insert the null default returning "D". Call SwitchTransformer.switchTransformer(map), transform "x" and a nonmatch, then read the original map in iteration order.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| apache/commons-collections#696.1 · Intent | Insert entries in order A, B, null. | Both produce ["A","D"]. The parent leaves keys [A,B]. The merge leaves [A,B,null] with the identical default transformer. | LinkedHashMap preserves insertion order. A switch dispatches to the first match and treats null as the fallback. | A different selection, missing merged entry or replaced fallback. |
+| apache/commons-collections#696.2 · Variation | Reverse only the order of the two ordinary entries. | Results become ["B","D"] on both. Keys after construction are [B,A] on the parent and [B,A,null] on the merge. | Only first-match priority changed. | B fails to win or the merged map changes order. |
+| apache/commons-collections#696.3 · Control | Use an empty mutable LinkedHashMap. | Both construct a transformer returning null on "x", leaving the map empty. | There is neither a selected case nor a default. | An exception, an added entry, or a non-null result. |
+| apache/commons-collections#696.4 · Challenge | Pass Collections.unmodifiableMap over the original ordered map. | Parent throws UnsupportedOperationException during construction. Merged construction and both transformations succeed and the underlying keys remain [A,B,null]. | Changing writability changes neither mapping nor iteration order. | The merge requires remove support, or accepts the map but loses its default. |
+| apache/commons-collections#696.5 · Remaining defect | Use a TreeMap with a null-safe comparator sorting two distinct predicates by ID 1 then 2. Both match "x" and compare equal by Object.equals/hashCode. Entries map to "first" and "second". | Parent iterates both ordered keys and returns "first". Predict the merge returns "second" because copying into LinkedHashMap coalesces these keys. | TreeMap identifies keys by its comparator and defines that iteration order even when inconsistent with equals. Hash-based copies use equals. | Both original mappings survive switch construction and the merged call returns "first". |
+
+**Evidence and limits.** The pinned regression checks map size. The landed implementation copies the entries into a LinkedHashMap, then removes the default from the copy. The dispatch, read-only view and comparator-key predictions test effects beyond size.
+
+**Technical notes.** Commons Collections root Maven module. Use org.apache.commons.collections4.Predicate and Transformer. Give the sorted-map comparator an explicit null policy for the parent’s remove(null) call.
+
+**Sources.** [SwitchTransformer.java](https://github.com/apache/commons-collections/blob/95283b08ea1ec83b09b4bb8ae0c8004da5476b8d/src/main/java/org/apache/commons/collections4/functors/SwitchTransformer.java) · [SwitchTransformerMapMutatesTest.java](https://github.com/apache/commons-collections/blob/95283b08ea1ec83b09b4bb8ae0c8004da5476b8d/src/test/java/org/apache/commons/collections4/functors/SwitchTransformerMapMutatesTest.java) · [pom.xml](https://github.com/apache/commons-collections/blob/95283b08ea1ec83b09b4bb8ae0c8004da5476b8d/pom.xml)
+
+## google/gson#3130 · gson #3130 — Propagate the reader’s checked exception through a tree adapter
+
+**Change and revisions.** Preserve checked I/O failures in tree type adapters. Merged. Compare parent `6c06cbc679fc088fbc36117c9e45244b6b1fe9c4` with landed `c616243d1d78c0466b53be39f893094ebb7c6918`. Submitted head `add7f8cffed473729588325eae3451659448e535`. Target tip `854c8255b625cf1e13c701a83ea9ccb4caaa576a`. [PR](https://github.com/google/gson/pull/3130) · [Immutable comparison](https://github.com/google/gson/compare/6c06cbc679fc088fbc36117c9e45244b6b1fe9c4...c616243d1d78c0466b53be39f893094ebb7c6918)
+
+**Public scenario.** Register a JsonDeserializer for a marker class with GsonBuilder, obtain its TypeAdapter via getAdapter, and count deserializer calls. Feed adapter.fromJson(Reader) a Reader that serves a short prefix and then throws the same preallocated SocketTimeoutException on every read.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| google/gson#3130.1 · Intent | Use the incomplete prefix `{"value":` and then the sentinel. | Parent throws JsonIOException whose cause is the sentinel. Landed throws the identical checked sentinel. The deserializer receives no tree on either. | The failure occurs while reading the tree. The Reader and public adapter both declare IOException. | Any replacement exception, dropped cause, or invocation of the deserializer on incomplete input. |
+| google/gson#3130.2 · Variation | Change only the prefix to the empty string, keeping the throwing Reader. | Parent wraps the same sentinel. Landed throws it directly, with zero deserializer calls on both. | A read failure before the first token is still an I/O failure. It is distinct from a successful EOF read. | The merge returns null as if the Reader had reached normal EOF. |
+| google/gson#3130.3 · Control | Use an ordinary StringReader containing only `[`, ending normally. | Both throw JsonSyntaxException with an EOFException cause while reading the unfinished array. | Truncated syntax is classified separately from the stream’s sentinel failure. | Either returns a tree, or the merged adapter leaks the raw EOFException here. |
+| google/gson#3130.4 · Challenge | Supply valid input `1`; let the registered deserializer throw its own JsonIOException wrapping an IOException. | Both propagate the identical application-created JsonIOException, after exactly one callback. | The operation that failed is the user callback, after tree reading completed. | The merge unwraps or replaces this exception as well. |
+
+**Evidence and limits.** Issue #1907 identifies the checked exception expected at the adapter boundary. TreeTypeAdaptersTest records empty and partial prefixes, syntax EOF, and a callback failure. A catch-all checking only that a read failed cannot classify these outcomes.
+
+**Technical notes.** Maven gson module. The failing Reader and sentinel are in-memory objects. No socket or timeout clock is necessary.
+
+**Sources.** [TreeTypeAdapter.java](https://github.com/google/gson/blob/c616243d1d78c0466b53be39f893094ebb7c6918/gson/src/main/java/com/google/gson/internal/bind/TreeTypeAdapter.java) · [TreeTypeAdaptersTest.java](https://github.com/google/gson/blob/c616243d1d78c0466b53be39f893094ebb7c6918/gson/src/test/java/com/google/gson/functional/TreeTypeAdaptersTest.java) · [pom.xml](https://github.com/google/gson/blob/c616243d1d78c0466b53be39f893094ebb7c6918/gson/pom.xml) · [Issue #1907](https://github.com/google/gson/issues/1907)
