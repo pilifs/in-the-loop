@@ -1,0 +1,131 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/google/guava/pull/8882",
+  "revisions": {
+    "parent": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
+    "fix": "616f95b51edc6814c33d2d9e465049bd605f9327"
+  },
+  "entry": "On a fresh Android-flavor `ImmutableMap.Builder<String,Integer>`, insert the indicated entries in order. Call `buildOrThrow()`, catch the exception, and inspect the conflicting entries it names. The keys and values below distinguish the first and last conflict without relying on diagnostic punctuation.",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Insert [a=1, a=2, b=3, b=4]",
+      "prediction": "Both throw IllegalArgumentException. Parent identifies b=4 and b=3. Landed identifies a=2 and a=1.",
+      "basis": "The first duplicate in encounter order is a, the last is b. The public duplicate-key exception includes both competing mappings.",
+      "refutation": "Success, a different exception type, or identification of the opposite pair.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "IllegalArgumentException|[b=4, b=3]"
+        },
+        "fix": {
+          "return": "IllegalArgumentException|[a=2, a=1]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the input list to [b=4, b=3, a=2, a=1]",
+      "prediction": "Parent identifies a=1 and a=2. Landed identifies b=3 and b=4. Both throw the same exception type as in the intent.",
+      "basis": "The first and last collision swap while the keys and values stay fixed.",
+      "refutation": "The diagnostic still identifies the same key as in the intent on either revision.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "IllegalArgumentException|[a=1, a=2]"
+        },
+        "fix": {
+          "return": "IllegalArgumentException|[b=3, b=4]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Build [b=3, a=1] with unique keys",
+      "prediction": "Both return entries [b=3, a=1] in that order. Looking up a yields 1.",
+      "basis": "The public builder preserves first-insertion order without a value comparator.",
+      "refutation": "An exception, missing mapping, or reversed iteration.",
+      "control": "Independent expected readback: The public builder preserves first-insertion order without a value comparator.",
+      "expected": {
+        "parent": {
+          "return": "[b=3, a=1]|1"
+        },
+        "fix": {
+          "return": "[b=3, a=1]|1"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Instead of a throwing build on the intent entries, use a fresh builder and call buildKeepingLast. Read entries, then look up b and a.",
+      "prediction": "Both return [a=2, b=4] in that order, and lookups [4,2].",
+      "basis": "First occurrence determines key position and last occurrence determines value. Point lookups also exercise the compacted table.",
+      "refutation": "Right values in the wrong iteration order, or disagreement between iteration and lookup.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[a=2, b=4]|4,2"
+        },
+        "fix": {
+          "return": "[a=2, b=4]|4,2"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "args": [
+        "5"
+      ],
+      "history": "Copy an AbstractCollection of entries whose iterator yields [a=1,b=2] but whose reported size is 0, using the public Iterable overload",
+      "prediction": "Parent iterates and returns [a=1,b=2]. Landed is predicted to return an empty map without obtaining the iterator.",
+      "basis": "The new test exercises an underreported size of 2. The zero-size fast path returns before iteration. This is a limit of that robustness claim for inconsistent size reports, outside ordinary Collection size semantics.",
+      "refutation": "Landed reads the two entries, or parent also returns empty.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[a=1, b=2]|iterated=true"
+        },
+        "fix": {
+          "return": "[]|iterated=false"
+        }
+      }
+    },
+    {
+      "id": "q6",
+      "role": "Remaining defect",
+      "args": [
+        "6"
+      ],
+      "history": "On a fresh builder holding the intent entries, first buildKeepingLast, then buildOrThrow on the same builder",
+      "prediction": "Both are predicted to identify the last collision (b=4 and b=3) in the later exception, even on landed.",
+      "basis": "The nonthrowing build caches the last duplicate. The throwing build consults the cached diagnostic first. The key chosen for a diagnostic is observable but unspecified by the public exception contract.",
+      "refutation": "The second build on landed identifies the first collision a or succeeds.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "IllegalArgumentException|[b=4, b=3]"
+        },
+        "fix": {
+          "return": "IllegalArgumentException|[b=4, b=3]"
+        }
+      }
+    }
+  ]
+}

@@ -16,7 +16,15 @@
       "statement": "Both give epochs [10,10,10], membership [true,false,false], current epochs [10,−1,−1], names [range,roundrobin]. M's current assignment contains T/0 at epoch 10 and has no T/1 or T/2.",
       "basis": "A stable group's existing generation carries forward. Only T/0 was assigned and still exists. The two join preferences are retained for the classic member.",
       "falsifier": "Target and current disagree on partition 0, a stale partition survives, or the returned preference order changes.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[10, 10, 10]|[true, false, false]|[10, -1, -1]|[10, -1, -1]|[range, roundrobin]"
+        },
+        "fix": {
+          "return": "[10, 10, 10]|[true, false, false]|[10, -1, -1]|[10, -1, -1]|[range, roundrobin]"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "statement": "Both return names [roundrobin,range]. The three epochs and both partition vectors remain exactly as in the intent.",
       "basis": "Both subscriptions describe the same topic. Reordering preferences changes stored priority while leaving the previously assigned partitions and generation intact.",
       "falsifier": "Either result rewrites the names in the original order or changes ownership or epochs.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[10, 10, 10]|[true, false, false]|[10, -1, -1]|[10, -1, -1]|[roundrobin, range]"
+        },
+        "fix": {
+          "return": "[10, 10, 10]|[true, false, false]|[10, -1, -1]|[10, -1, -1]|[roundrobin, range]"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "statement": "Both return M with epochs [10,10,10], names [range,roundrobin], target membership [false,false,false] and current epochs [−1,−1,−1].",
       "basis": "A joined member can have no assignment yet. Its membership metadata and subscription still exist.",
       "falsifier": "A decoding error or any reported ownership.",
-      "control": "Independent expected readback: A joined member can have no assignment yet. Its membership metadata and subscription still exist."
+      "control": "Independent expected readback: A joined member can have no assignment yet. Its membership metadata and subscription still exist.",
+      "expected": {
+        "parent": {
+          "return": "[10, 10, 10]|[false, false, false]|[-1, -1, -1]|[-1, -1, -1]|[range, roundrobin]"
+        },
+        "fix": {
+          "return": "[10, 10, 10]|[false, false, false]|[-1, -1, -1]|[-1, -1, -1]|[range, roundrobin]"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "statement": "Both append these five records in order — M's subscription, G's epoch, M's target assignment, G's target-assignment metadata, M's current assignment. The first retains [range,roundrobin]. Both assignment records name only T/0. The group and assignment epochs are 10.",
       "basis": "Recovery needs the subscription and group metadata as well as both assignment views. A correct in-memory member alone cannot establish what will be replayed.",
       "falsifier": "Missing, reordered or extra records, a different protocol order, or a persisted target/current partition missing from its counterpart.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "ConsumerGroupMemberMetadataKey=[range, roundrobin]|ConsumerGroupMetadataKey=10|ConsumerGroupTargetAssignmentMemberKey=[T[0]]|ConsumerGroupTargetAssignmentMetadataKey=10|ConsumerGroupCurrentMemberAssignmentKey=10/[T[0]]"
+        },
+        "fix": {
+          "return": "ConsumerGroupMemberMetadataKey=[range, roundrobin]|ConsumerGroupMetadataKey=10|ConsumerGroupTargetAssignmentMemberKey=[T[0]]|ConsumerGroupTargetAssignmentMetadataKey=10|ConsumerGroupCurrentMemberAssignmentKey=10/[T[0]]"
+        }
+      }
     },
     {
       "id": "q5",
@@ -56,7 +88,15 @@
       "statement": "Both are predicted to throw IllegalStateException naming T's UUID, partition 0 and the already-held epoch 10. No converted group returns.",
       "basis": "A single partition can have at most one owner. The converter updates members independently at epoch 10. The second attempt to install that epoch for an already owned partition is rejected. The PR reserves single-owner resolution for later work.",
       "falsifier": "Either conversion returns a group with one resolved owner or returns a group with two owners, or a different error occurs before the ownership conflict.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "IllegalStateException|Cannot set the epoch of T-0 to 10 because the partition is still owned at epoch 10"
+        },
+        "fix": {
+          "return": "IllegalStateException|Cannot set the epoch of T-0 to 10 because the partition is still owned at epoch 10"
+        }
+      }
     },
     {
       "id": "q6",
@@ -66,7 +106,15 @@
       "statement": "Both are predicted to report [500,777] even though the coordinator received no update. The source classic member should still report 500.",
       "basis": "ConsumerGroupMember documents itself as immutable. Its public metadata accessor returns the stored mutable classic metadata value, and timeout lookup reads that value.",
       "falsifier": "The setter cannot affect the converted member or its timeout still reads 500 after mutation.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "500|777|500"
+        },
+        "fix": {
+          "return": "500|777|500"
+        }
+      }
     },
     {
       "id": "general",
@@ -85,7 +133,10 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/apache/kafka/24440/8cdab7aace97151927a14ad99899979bf418cb02-b96f096fb2a355c57f1cb978b357f2e1f917d48e/public",
-    "setupTask": "landed-tests"
+    "setupTask": "caller-runtime",
+    "provider": "org.apache.kafka.coordinator.group.modern.consumer.ConsumerGroup",
+    "sourceOnly": true,
+    "qualification": "Finite application change plan with independent original-JVM readbacks."
   },
   "verificationBatch": {
     "name": "java-pr-intake-2026-11-30-proofs",

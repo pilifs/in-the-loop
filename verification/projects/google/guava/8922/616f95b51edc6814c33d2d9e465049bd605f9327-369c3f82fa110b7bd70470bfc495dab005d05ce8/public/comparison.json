@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/google/guava/pull/8922",
+  "revisions": {
+    "parent": "616f95b51edc6814c33d2d9e465049bd605f9327",
+    "fix": "369c3f82fa110b7bd70470bfc495dab005d05ce8"
+  },
+  "entry": "Obtain `Hashing.farmHashFingerprint64()`. Build a nine-byte array with sentinel 99 followed by the eight payload bytes. Call `hashBytes(array, 1, 8).asLong()` and read the 64 result bits in hexadecimal. The scalar oracle, `hashLong(word).asLong()`, accepts the same eight bytes packed least-significant first and computes the result without reading the array.",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Payload 01 02 03 04 05 06 07 08 after the sentinel",
+      "prediction": "Both return `f3d2cee53d149ec9`, the hash of the scalar word `0807060504030201` (hex).",
+      "basis": "Eight bytes fit exactly. The scalar and slice encode the same value. The independent unsigned arithmetic gives the stated fingerprint.",
+      "refutation": "Rejection at the last valid start, or a different bit pattern.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "f3d2cee53d149ec9|f3d2cee53d149ec9"
+        },
+        "fix": {
+          "return": "f3d2cee53d149ec9|f3d2cee53d149ec9"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the eight payload bytes to 08 07 06 05 04 03 02 01",
+      "prediction": "Both return `2493b47cc124f01c`, matching the scalar word `0102030405060708`.",
+      "basis": "The byte order reverses the scalar word. The start, length and sentinel stay fixed.",
+      "refutation": "The old fingerprint survives the reversal or either public entry disagrees.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "2493b47cc124f01c|2493b47cc124f01c"
+        },
+        "fix": {
+          "return": "2493b47cc124f01c|2493b47cc124f01c"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Hash the four UTF-8 bytes of `test`",
+      "prediction": "Both return the signed long 8581389452482819506.",
+      "basis": "The pinned simple-vector test supplies this literal. A four-byte input takes the shorter path.",
+      "refutation": "Either fingerprint differs from the published test vector.",
+      "control": "Independent expected readback: The pinned simple-vector test supplies this literal. A four-byte input takes the shorter path.",
+      "expected": {
+        "parent": {
+          "return": "8581389452482819506"
+        },
+        "fix": {
+          "return": "8581389452482819506"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Wrap the original nine-byte array in a heap ByteBuffer, set position 1 and limit 9, and pass it to `hashBytes(buffer)`",
+      "prediction": "Both return the intent fingerprint and leave position and limit at 9. The sentinel is still 99 at absolute index 0.",
+      "basis": "Only the remaining eight bytes are consumed. The returned hash and public cursor jointly check offset handling.",
+      "refutation": "A correct hash with position 1, consumption of the sentinel, or a different hash.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "f3d2cee53d149ec9|9|9|99"
+        },
+        "fix": {
+          "return": "f3d2cee53d149ec9|9|9|99"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/google/guava/pull/8919",
+  "revisions": {
+    "parent": "16a9447acdc549fd23866bb1af2d2077f03c7e7b",
+    "fix": "0934bda08fa75a2d3bfb30ba721904b436dd82d3"
+  },
+  "entry": "Call `MapTestSuiteBuilder.using(generator).named(\"ordered\").withFeatures(SUPPORTS_REMOVE, KNOWN_ORDER, SEVERAL).createTestSuite()`. Supply a `TestStringMapGenerator` whose first three sample entries are `C=c,B=b,A=a`, with two distinct unused samples. Preserve the supplied entries’ order in `create` and in the generator’s `order`. The diagnostic map delegates to a `LinkedHashMap`. Its only deliberate fault is to sort surviving entries by ascending key after successfully removing B. It still returns the correct old value. In the generated suite find the primary map’s `MapRemoveTester` leaves by method name. Run `testRemove_present` and then, in the caller’s chosen order, the first, middle and last `*PreservesOrder` methods where present. Record absence, pass, assertion failure or error separately for each.",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Samples `[C,B,A]`, diagnostic map",
+      "prediction": "Parent yields `[pass, absent, absent, absent]`. Landed yields `[pass, pass, assertion failure, pass]`. Middle removal returns b and leaves keys `[A,C]` against expected `[C,A]`.",
+      "basis": "Removing B from the generator’s order preserves the relative positions of C and A. Size, values and membership all remain correct.",
+      "refutation": "Missing landed methods, a passing middle check, an error in place of its assertion, or a first/last failure.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "pass,absent,absent,absent|c=[B, A]/b=[A, C]/a=[C, B]"
+        },
+        "fix": {
+          "return": "pass,pass,assertion,pass|c=[B, A]/b=[A, C]/a=[C, B]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the three used sample entries to `[A,B,C]`",
+      "prediction": "Parent gives the same four outcomes as above. Landed gives four passes. The same faulty middle removal now leaves the expected `[A,C]`.",
+      "basis": "Sorting the two survivors happens to preserve their insertion order in this direction.",
+      "refutation": "The landed middle check still fails, or any parent order-test leaf appears.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "pass,absent,absent,absent|a=[B, C]/b=[A, C]/c=[A, B]"
+        },
+        "fix": {
+          "return": "pass,pass,pass,pass|a=[B, C]/b=[A, C]/c=[A, B]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Original samples, ordinary `LinkedHashMap` with no sorting on removal",
+      "prediction": "Parent gives `[pass, absent, absent, absent]`. All four landed checks pass. First, middle and last removal leave `[B,A]`, `[C,A]` and `[C,B]`, respectively.",
+      "basis": "Removing one key from an insertion-ordered map preserves the relative order of the other two.",
+      "refutation": "Any order failure on the conforming map or an incorrect survivor sequence.",
+      "control": "Independent expected readback: Removing one key from an insertion-ordered map preserves the relative order of the other two.",
+      "expected": {
+        "parent": {
+          "return": "pass,absent,absent,absent|c=[B, A]/b=[C, A]/a=[C, B]"
+        },
+        "fix": {
+          "return": "pass,pass,pass,pass|c=[B, A]/b=[C, A]/a=[C, B]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Original input order, but a `TreeMap` generator that declares ascending key order in `order`",
+      "prediction": "Parent gives `[pass, absent, absent, absent]`. Landed gives four passes. The three order tests remove A, B and C respectively, leaving `[B,C]`, `[A,C]`, `[A,B]`.",
+      "basis": "Both generation and removal expectations follow the sorted map’s contract even though its input arrives as C, B, A.",
+      "refutation": "A landed failure or removal of C as the first ordered entry.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "pass,absent,absent,absent|a=[B, C]/b=[A, C]/c=[A, B]"
+        },
+        "fix": {
+          "return": "pass,pass,pass,pass|a=[B, C]/b=[A, C]/c=[A, B]"
+        }
+      }
+    }
+  ]
+}

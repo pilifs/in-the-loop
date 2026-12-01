@@ -16,7 +16,15 @@
       "statement": "Both yield keys `[A,B,C]` and entries `[A=1,A=3,B=2,C=4]`.",
       "basis": "Group keys by first encounter. Retain the order of values within each group even when another key intervenes between two puts.",
       "falsifier": "An exception when the hint is exceeded, an entry in a different position, or a missing value.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[A, B, C]|[A=1, A=3, B=2, C=4]"
+        },
+        "fix": {
+          "return": "[A, B, C]|[A=1, A=3, B=2, C=4]"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "statement": "Both yield keys `[C,A,B]` and entries `[C=4,A=3,A=1,B=2]`.",
       "basis": "Reversal changes both the first encounter of keys and the order of A’s two values.",
       "falsifier": "Keys appear sorted or in the previous order, or A’s values remain `[1,3]`.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[C, A, B]|[C=4, A=3, A=1, B=2]"
+        },
+        "fix": {
+          "return": "[C, A, B]|[C=4, A=3, A=1, B=2]"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "statement": "Both yield `[A,B,C]` and `[A=1,A=3,B=2,C=4]`.",
       "basis": "Zero follows the unchanged lazy unsized factory, which the public builder documents as semantically equivalent.",
       "falsifier": "A different sequence solely from choosing the zero hint.",
-      "control": "Independent expected readback: Zero follows the unchanged lazy unsized factory, which the public builder documents as semantically equivalent."
+      "control": "Independent expected readback: Zero follows the unchanged lazy unsized factory, which the public builder documents as semantically equivalent.",
+      "expected": {
+        "parent": {
+          "return": "[A, B, C]|[A=1, A=3, B=2, C=4]"
+        },
+        "fix": {
+          "return": "[A, B, C]|[A=1, A=3, B=2, C=4]"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "statement": "On both pins the first result still yields `[A=1,A=3,B=2,C=4]`. The second yields `[A=1,A=3,A=1,B=2,B=5,C=4]`.",
       "basis": "Each built list multimap is immutable. Builder reuse appends within existing groups, including duplicate mappings, without moving the keys.",
       "falsifier": "The first snapshot changes, the duplicate disappears, or B shifts position.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[A=1, A=3, B=2, C=4]|[A=1, A=3, A=1, B=2, B=5, C=4]"
+        },
+        "fix": {
+          "return": "[A=1, A=3, B=2, C=4]|[A=1, A=3, A=1, B=2, B=5, C=4]"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,7 +97,10 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "com.google.common.collect.ImmutableListMultimap",
+    "sourceOnly": true,
+    "qualification": "Finite application change plan with independent original-JVM readbacks."
   },
   "verificationBatch": {
     "name": "java-pr-intake-2026-11-30-proofs",

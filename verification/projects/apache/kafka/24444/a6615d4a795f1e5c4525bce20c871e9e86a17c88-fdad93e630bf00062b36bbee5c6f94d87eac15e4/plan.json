@@ -16,7 +16,15 @@
       "statement": "Parent requests PREFERRED on all partitions, reports T's election then U's error and fails. Landed requests PREFERRED on T alone, reports T's election and succeeds.",
       "basis": "Only T's ISR has been awaited. U is outside the named target but inside the all-partitions domain.",
       "falsifier": "A request for U from the landed arguments, a missing T, or success despite the requested U failing.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[PREFERRED:all]|[success:T, error:U]|[1]"
+        },
+        "fix": {
+          "return": "[PREFERRED:[preferred-topic-0]]|[success:T]|[0]"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "statement": "Parent still passes null, prints T's success before U's error, and exits 1. Landed still passes the singleton T, prints only T's success and exits 0.",
       "basis": "Diagnostic category order is independent of the iteration order of the response. Each nonempty category has one member.",
       "falsifier": "Parent prints U's error before T's success, or either status or scope changes on reversal.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[PREFERRED:all]|[success:T, error:U]|[1]"
+        },
+        "fix": {
+          "return": "[PREFERRED:[preferred-topic-0]]|[success:T]|[0]"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "statement": "Both request exactly T once, report T and succeed.",
       "basis": "There is no production-file delta. Scope follows the argument vector even on the parent.",
       "falsifier": "The parent requests all, U appears in either response, or either command fails.",
-      "control": "Independent expected readback: There is no production-file delta. Scope follows the argument vector even on the parent."
+      "control": "Independent expected readback: There is no production-file delta. Scope follows the argument vector even on the parent.",
+      "expected": {
+        "parent": {
+          "return": "[PREFERRED:[preferred-topic-0]]|[success:T]|[0]"
+        },
+        "fix": {
+          "return": "[PREFERRED:[preferred-topic-0]]|[success:T]|[0]"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "statement": "Parent reports T's successful election, then U's already-elected diagnostic and exits 0. Landed again reports only T and exits 0.",
       "basis": "A legitimately unchanged partition is a successful no-op with a distinct diagnostic. It is visible only within the requested scope.",
       "falsifier": "Failure on the no-op, U printed for the targeted invocation, or missing or reversed categories on the all-partitions call.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[PREFERRED:all]|[success:T, noop:U]|[0]"
+        },
+        "fix": {
+          "return": "[PREFERRED:[preferred-topic-0]]|[success:T]|[0]"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,7 +97,10 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4/public",
-    "setupTask": "landed-tests"
+    "setupTask": "caller-runtime",
+    "provider": "org.apache.kafka.tools.LeaderElectionCommand",
+    "sourceOnly": true,
+    "qualification": "Finite application change plan with independent original-JVM readbacks."
   },
   "verificationBatch": {
     "name": "java-pr-intake-2026-11-30-proofs",

@@ -16,7 +16,15 @@
       "statement": "Both emit `[0]` and return 1, then emit `[1,2,3]` and return END.",
       "basis": "Every ID in `[0,4)` matches. A half-open window excludes its upper bound. The next match is exactly 1, so the first return is bounded both above and below by 1.",
       "falsifier": "A duplicate, missing or out-of-order ID, an ID in the wrong window, or a different return.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[0]->1|[1, 2, 3]->END"
+        },
+        "fix": {
+          "return": "[0]->1|[1, 2, 3]->END"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "statement": "Both emit `[0,1,2]` and return 3, then emit `[3]` and return END.",
       "basis": "Moving the boundary to 3 leaves the same four matching IDs and makes 3 the first possible uncollected match.",
       "falsifier": "Doc 3 appears in the first batch, doc 2 reappears in the second, or either return differs.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[0, 1, 2]->3|[3]->END"
+        },
+        "fix": {
+          "return": "[0, 1, 2]->3|[3]->END"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "statement": "Both collect `[0,1,2,3]` in order and return END.",
       "basis": "The complete match list for `all(4)` is known independently of how the request is partitioned.",
       "falsifier": "A different ordered list or a finite continuation.",
-      "control": "Independent expected readback: The complete match list for `all(4)` is known independently of how the request is partitioned."
+      "control": "Independent expected readback: The complete match list for `all(4)` is known independently of how the request is partitioned.",
+      "expected": {
+        "parent": {
+          "return": "[0, 1, 2, 3]->END"
+        },
+        "fix": {
+          "return": "[0, 1, 2, 3]->END"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "statement": "Both emit `[0]` and return 1, then emit `[2,3]` and return END.",
       "basis": "The next-call precondition admits a gap. Doc 1 is a real match, but belongs to neither requested interval.",
       "falsifier": "Emitting doc 1 on resumption, dropping doc 2, or restarting collection from 0.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[0]->1|[2, 3]->END"
+        },
+        "fix": {
+          "return": "[0]->1|[2, 3]->END"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,7 +97,10 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "org.apache.lucene.search.ScorerSupplier",
+    "sourceOnly": true,
+    "qualification": "Finite application change plan with independent original-JVM readbacks."
   },
   "verificationBatch": {
     "name": "java-pr-intake-2026-11-30-proofs",

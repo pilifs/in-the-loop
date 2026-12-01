@@ -1,0 +1,55 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-lucene-16982-df61c412e968-proof",
+  "created": "2026-12-01T17:54:35+00:00",
+  "title": "Review https://github.com/apache/lucene/pull/16982 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/apache/lucene/pull/16982 on the pinned landed change",
+        "description": "Resume bulk scoring at the next document window",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-lucene-16982-df61c412e968",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-170000-java-pr-intake-2026-lucene-16982-landed-5010ee61"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "16m"
+        },
+        "steps": [
+          {
+            "name": "Measure original caller histories and qualify the application change plan",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6 4762be7414815a9d73b2bb098e5527cb953e0c04d61adaec391d4a374196cbdc"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/runs"
+        ],
+        "expected": "Retain independent observations, the application change-plan receipts and the first unqualified operation on any open history."
+      }
+    }
+  ]
+}

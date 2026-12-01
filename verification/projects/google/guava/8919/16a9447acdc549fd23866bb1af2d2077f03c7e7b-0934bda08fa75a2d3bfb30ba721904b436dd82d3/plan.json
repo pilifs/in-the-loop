@@ -16,7 +16,15 @@
       "statement": "Parent yields `[pass, absent, absent, absent]`. Landed yields `[pass, pass, assertion failure, pass]`. Middle removal returns b and leaves keys `[A,C]` against expected `[C,A]`.",
       "basis": "Removing B from the generator’s order preserves the relative positions of C and A. Size, values and membership all remain correct.",
       "falsifier": "Missing landed methods, a passing middle check, an error in place of its assertion, or a first/last failure.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "pass,absent,absent,absent|c=[B, A]/b=[A, C]/a=[C, B]"
+        },
+        "fix": {
+          "return": "pass,pass,assertion,pass|c=[B, A]/b=[A, C]/a=[C, B]"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "statement": "Parent gives the same four outcomes as above. Landed gives four passes. The same faulty middle removal now leaves the expected `[A,C]`.",
       "basis": "Sorting the two survivors happens to preserve their insertion order in this direction.",
       "falsifier": "The landed middle check still fails, or any parent order-test leaf appears.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "pass,absent,absent,absent|a=[B, C]/b=[A, C]/c=[A, B]"
+        },
+        "fix": {
+          "return": "pass,pass,pass,pass|a=[B, C]/b=[A, C]/c=[A, B]"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "statement": "Parent gives `[pass, absent, absent, absent]`. All four landed checks pass. First, middle and last removal leave `[B,A]`, `[C,A]` and `[C,B]`, respectively.",
       "basis": "Removing one key from an insertion-ordered map preserves the relative order of the other two.",
       "falsifier": "Any order failure on the conforming map or an incorrect survivor sequence.",
-      "control": "Independent expected readback: Removing one key from an insertion-ordered map preserves the relative order of the other two."
+      "control": "Independent expected readback: Removing one key from an insertion-ordered map preserves the relative order of the other two.",
+      "expected": {
+        "parent": {
+          "return": "pass,absent,absent,absent|c=[B, A]/b=[C, A]/a=[C, B]"
+        },
+        "fix": {
+          "return": "pass,pass,pass,pass|c=[B, A]/b=[C, A]/a=[C, B]"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "statement": "Parent gives `[pass, absent, absent, absent]`. Landed gives four passes. The three order tests remove A, B and C respectively, leaving `[B,C]`, `[A,C]`, `[A,B]`.",
       "basis": "Both generation and removal expectations follow the sorted map’s contract even though its input arrives as C, B, A.",
       "falsifier": "A landed failure or removal of C as the first ordered entry.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "pass,absent,absent,absent|a=[B, C]/b=[A, C]/c=[A, B]"
+        },
+        "fix": {
+          "return": "pass,pass,pass,pass|a=[B, C]/b=[A, C]/c=[A, B]"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,7 +97,10 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/google/guava/8919/16a9447acdc549fd23866bb1af2d2077f03c7e7b-0934bda08fa75a2d3bfb30ba721904b436dd82d3/public",
-    "setupTask": "landed-tests"
+    "setupTask": "caller-runtime",
+    "provider": "com.google.common.collect.testing.testers.MapRemoveTester",
+    "sourceOnly": true,
+    "qualification": "Finite application change plan with independent original-JVM readbacks."
   },
   "verificationBatch": {
     "name": "java-pr-intake-2026-11-30-proofs",

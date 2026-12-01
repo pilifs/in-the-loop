@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-181000-java-pr-intake-2026-pin-3d1a293d",
+  "title": "Pin the inputs of the setup java-pr-intake-2026-11-30-observation-jdk",
+  "description": "The pin job of the setup request verification/setups/java-pr-intake-2026-11-30-observation-jdk/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. It reads what this machine holds and has no network.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "java-pr-intake-2026-11-30-observation-jdk"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "java-pr-intake-2026-11-30-observation-jdk-pin",
+    "row": "pin",
+    "work": "3d1a293d2fa0b9bf3592c873fa3c2b58359b8e5b815315df7dd33ad0ed85e822"
+  },
+  "submitted": {
+    "by": "Java intake Proof Workflow",
+    "at": "2026-12-01T18:10:00+00:00"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "5m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "prepare",
+      "run": "python3 jobs/setup.py pin verification/setups/java-pr-intake-2026-11-30-observation-jdk/request.json --run --out verification/setups/java-pr-intake-2026-11-30-observation-jdk/pins.json --inputs 8d0af1158627aafb3e4795609004446de42892eede810652680aa8e0dcf4dfe3"
+    }
+  ],
+  "outputs": [
+    "verification/setups/java-pr-intake-2026-11-30-observation-jdk/pins.json"
+  ]
+}

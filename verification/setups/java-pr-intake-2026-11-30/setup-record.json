@@ -27,6 +27,19 @@
       "level": "tests-run"
     },
     {
+      "case": "kafka-24444",
+      "source": "kafka",
+      "pullRequest": "https://github.com/apache/kafka/pull/24444",
+      "revisions": {
+        "fix": "fdad93e630bf00062b36bbee5c6f94d87eac15e4",
+        "parent": "a6615d4a795f1e5c4525bce20c871e9e86a17c88"
+      },
+      "task": "caller-runtime",
+      "level": "builds",
+      "missing": "The original tests ran, but their retained modules do not contain the other same-revision reactor classes needed by the public caller.",
+      "askedBy": "Java intake Proof Workflow"
+    },
+    {
       "case": "lucene-16982",
       "source": "lucene",
       "pullRequest": "https://github.com/apache/lucene/pull/16982",
@@ -60,6 +73,19 @@
       "level": "tests-run"
     },
     {
+      "case": "kafka-24425",
+      "source": "kafka",
+      "pullRequest": "https://github.com/apache/kafka/pull/24425",
+      "revisions": {
+        "fix": "23d53d245fbabf46a820258f6c0245e5a047c08d",
+        "parent": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f"
+      },
+      "task": "caller-runtime",
+      "level": "builds",
+      "missing": "The original tests ran, but their retained modules do not contain the other same-revision reactor classes needed by the public caller.",
+      "askedBy": "Java intake Proof Workflow"
+    },
+    {
       "case": "guava-8882",
       "source": "guava",
       "pullRequest": "https://github.com/google/guava/pull/8882",
@@ -82,6 +108,19 @@
       "level": "tests-run"
     },
     {
+      "case": "guava-8921",
+      "source": "guava",
+      "pullRequest": "https://github.com/google/guava/pull/8921",
+      "revisions": {
+        "fix": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
+        "parent": "0934bda08fa75a2d3bfb30ba721904b436dd82d3"
+      },
+      "task": "observation-jdk",
+      "level": "builds",
+      "missing": "The original build and test receipts cover JDK 25 and 17.0.21+9. The brief names 17.0.10+7 for its public call histories.",
+      "askedBy": "Java intake Proof Workflow"
+    },
+    {
       "case": "guava-8919",
       "source": "guava",
       "pullRequest": "https://github.com/google/guava/pull/8919",
@@ -91,6 +130,19 @@
       },
       "task": "landed-tests",
       "level": "tests-run"
+    },
+    {
+      "case": "guava-8919",
+      "source": "guava",
+      "pullRequest": "https://github.com/google/guava/pull/8919",
+      "revisions": {
+        "fix": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+        "parent": "16a9447acdc549fd23866bb1af2d2077f03c7e7b"
+      },
+      "task": "caller-runtime",
+      "level": "builds",
+      "missing": "The original tests ran, but their retained modules do not contain the other same-revision reactor classes needed by the public caller.",
+      "askedBy": "Java intake Proof Workflow"
     },
     {
       "case": "guava-8920",
@@ -104,6 +156,19 @@
       "level": "tests-run"
     },
     {
+      "case": "kafka-24438",
+      "source": "kafka",
+      "pullRequest": "https://github.com/apache/kafka/pull/24438",
+      "revisions": {
+        "fix": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+        "parent": "b96f096fb2a355c57f1cb978b357f2e1f917d48e"
+      },
+      "task": "workflow-documents",
+      "level": "builds",
+      "missing": "The source-only comparison needs the original YAML blobs and a real YAML reader as a receipt-bound deployment.",
+      "askedBy": "Java intake Proof Workflow"
+    },
+    {
       "case": "kafka-24440",
       "source": "kafka",
       "pullRequest": "https://github.com/apache/kafka/pull/24440",
@@ -113,6 +178,19 @@
       },
       "task": "landed-tests",
       "level": "tests-run"
+    },
+    {
+      "case": "kafka-24440",
+      "source": "kafka",
+      "pullRequest": "https://github.com/apache/kafka/pull/24440",
+      "revisions": {
+        "fix": "b96f096fb2a355c57f1cb978b357f2e1f917d48e",
+        "parent": "8cdab7aace97151927a14ad99899979bf418cb02"
+      },
+      "task": "caller-runtime",
+      "level": "builds",
+      "missing": "The original tests ran, but their retained modules do not contain the other same-revision reactor classes needed by the public caller.",
+      "askedBy": "Java intake Proof Workflow"
     }
   ],
   "ready": [
@@ -124,8 +202,8 @@
       "operation": "verification/readiness/5d279b19f783d1296038e709b3d7497752cd7d381b8b2a4231eb595098fc2489.json",
       "job": {
         "id": "20261201-170000-java-pr-intake-2026-kafka-24444-landed-t-6e037720",
-        "state": "recorded-elsewhere",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/5d279b19f783d1296038e709b3d7497752cd7d381b8b2a4231eb595098fc2489.json",
       "starts": {
@@ -300,8 +378,8 @@
       "operation": "verification/readiness/875c3276b78f5d639f63794ef6068c5962406b1eecc70cde369442e9a0bbfd37.json",
       "job": {
         "id": "20261201-170000-java-pr-intake-2026-lucene-16982-landed-5010ee61",
-        "state": "recorded-elsewhere",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/875c3276b78f5d639f63794ef6068c5962406b1eecc70cde369442e9a0bbfd37.json",
       "starts": {
@@ -345,8 +423,8 @@
       "operation": "verification/readiness/b6ffa2002dca8a96370f578ef59a2d25269d5e45ccbb7073dc64a8f8473e178f.json",
       "job": {
         "id": "20261201-170000-java-pr-intake-2026-guava-8922-landed-te-f094c5cc",
-        "state": "recorded-elsewhere",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/b6ffa2002dca8a96370f578ef59a2d25269d5e45ccbb7073dc64a8f8473e178f.json",
       "starts": {
@@ -391,8 +469,8 @@
       "operation": "verification/readiness/4e95a9163cd517557c4e53805ad8615a86d5623145eb2442a6aba712fa7e9559.json",
       "job": {
         "id": "20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf",
-        "state": "recorded-elsewhere",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/4e95a9163cd517557c4e53805ad8615a86d5623145eb2442a6aba712fa7e9559.json",
       "starts": {
@@ -545,6 +623,50 @@
       "bundle": "a8a4644d8c8be9af5bc43b1ead833ab568aa047abd0c03be91d1ce926c8137e2"
     },
     {
+      "case": "kafka-24425",
+      "task": "caller-runtime",
+      "level": "builds",
+      "key": "763046d809b56d9aeacdc0803c879bc83490ea494199a3008def375ef531e380",
+      "operation": "verification/readiness/763046d809b56d9aeacdc0803c879bc83490ea494199a3008def375ef531e380.json",
+      "job": {
+        "id": "20261201-170000-java-pr-intake-2026-kafka-24425-caller-r-f738bc80",
+        "state": "unschedulable",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/763046d809b56d9aeacdc0803c879bc83490ea494199a3008def375ef531e380.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 535,
+        "bytes": 251153013,
+        "seconds": 7.635,
+        "reused": 1,
+        "reusedBytes": 134970743,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 574,
+          "outside": 20
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": []
+      },
+      "lock": [
+        "revision:kafka@23d53d245fbabf46a820258f6c0245e5a047c08d",
+        "revision:kafka@9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+        "tool:gradle-9.9.3",
+        "tool:jdk-17",
+        "tool:jdk-21",
+        "tool:jdk-25"
+      ],
+      "bundle": "edc711d9c1b7644de238dd30dd2168199d26efb0043e7137672c4045fa22dadb"
+    },
+    {
       "case": "guava-8882",
       "task": "landed-tests",
       "level": "tests-run",
@@ -552,8 +674,8 @@
       "operation": "verification/readiness/a8875ecbfccebea1da5d71c1f8068db7451ff9d3664bc01b047464fa6fe86686.json",
       "job": {
         "id": "20261201-170000-java-pr-intake-2026-guava-8882-landed-te-ebcb8608",
-        "state": "recorded-elsewhere",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/a8875ecbfccebea1da5d71c1f8068db7451ff9d3664bc01b047464fa6fe86686.json",
       "starts": {
@@ -598,8 +720,8 @@
       "operation": "verification/readiness/f5bd5525372289a81a05c1104325984041a3d6900a66662d064ca3e280e4d949.json",
       "job": {
         "id": "20261201-170000-java-pr-intake-2026-guava-8921-landed-te-1b1962ea",
-        "state": "recorded-elsewhere",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/f5bd5525372289a81a05c1104325984041a3d6900a66662d064ca3e280e4d949.json",
       "starts": {
@@ -637,6 +759,66 @@
       "bundle": "4d127426a074b6ba816bd20aa6f4f66aef1dee28b44cb2e9edfdcd8d37fdecb8"
     },
     {
+      "case": "guava-8921",
+      "task": "observation-jdk",
+      "level": "builds",
+      "key": "e8f19222180ef96f4034dc774a83983cb99b7d642b190cfbcc3e1b9b79edc25e",
+      "operation": "verification/readiness/e8f19222180ef96f4034dc774a83983cb99b7d642b190cfbcc3e1b9b79edc25e.json",
+      "job": {
+        "id": "20261201-170000-java-pr-intake-2026-guava-8921-observati-7e96001d",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/e8f19222180ef96f4034dc774a83983cb99b7d642b190cfbcc3e1b9b79edc25e.json",
+      "starts": {
+        "fetchRun": 0,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1,
+        "bytes": 192205930,
+        "seconds": 11.979,
+        "reused": 0,
+        "reusedBytes": 0,
+        "outside": {
+          "files": 1,
+          "bytes": 192205930
+        },
+        "doorAsked": {
+          "questions": 0,
+          "outside": 0
+        },
+        "unlistedMode": "warn",
+        "unlisted": [
+          {
+            "folder": "https://github.com/adoptium/",
+            "first": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.10%2B7/OpenJDK17U-jdk_x64_linux_hotspot_17.0.10_7.tar.gz",
+            "requests": 1
+          }
+        ],
+        "redirects": [
+          {
+            "from": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.10%2B7/OpenJDK17U-jdk_x64_linux_hotspot_17.0.10_7.tar.gz",
+            "to": "https://release-assets.githubusercontent.com/github-production-release-asset/372925194/2f5b5590-079c-4f7b-8243-0cc9ae2fb9ee?…",
+            "code": 302
+          }
+        ]
+      },
+      "lock": [
+        "revision:guava@0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+        "revision:guava@9d7e29c251d8ad9ae0401a5b21f795409661c99c",
+        "tool:jdk-11",
+        "tool:jdk-17",
+        "tool:jdk-21",
+        "tool:jdk-25",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "8f91de3c8bb16d6570bef64232c9810a722d64aa8c4e252a302e4f2ca4fdb887",
+      "warnings": [
+        "this resolution fetched from https://github.com/adoptium/ (1 request(s), first https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.10%2B7/OpenJDK17U-jdk_x64_linux_hotspot_17.0.10_7.tar.gz): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+      ]
+    },
+    {
       "case": "guava-8919",
       "task": "landed-tests",
       "level": "tests-run",
@@ -644,8 +826,8 @@
       "operation": "verification/readiness/51facb0752b0b1281f5ff1db8f67108f05f18a1d8894156ef2efe276ba433734.json",
       "job": {
         "id": "20261201-170000-java-pr-intake-2026-guava-8919-landed-te-69359f1c",
-        "state": "recorded-elsewhere",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/51facb0752b0b1281f5ff1db8f67108f05f18a1d8894156ef2efe276ba433734.json",
       "starts": {
@@ -683,6 +865,51 @@
       "bundle": "369ba23eac2143effd4ebc83cc9115141671cf3a2ed432e03ca486928d9ca044"
     },
     {
+      "case": "guava-8919",
+      "task": "caller-runtime",
+      "level": "builds",
+      "key": "a5083d70d0620e62518ce3355e1c5b506db8f312497e191b87b4ba5c1a826b39",
+      "operation": "verification/readiness/a5083d70d0620e62518ce3355e1c5b506db8f312497e191b87b4ba5c1a826b39.json",
+      "job": {
+        "id": "20261201-170000-java-pr-intake-2026-guava-8919-caller-ru-259e369c",
+        "state": "finished",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/a5083d70d0620e62518ce3355e1c5b506db8f312497e191b87b4ba5c1a826b39.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 693,
+        "bytes": 102990130,
+        "seconds": 8.068,
+        "reused": 0,
+        "reusedBytes": 0,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 693,
+          "outside": 0
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": []
+      },
+      "lock": [
+        "revision:guava@0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+        "revision:guava@16a9447acdc549fd23866bb1af2d2077f03c7e7b",
+        "tool:jdk-11",
+        "tool:jdk-17",
+        "tool:jdk-21",
+        "tool:jdk-25",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "0771dc068ff7e300d85a432999375d8aa5abc0c3dccda23fc097c09b18bfeff4"
+    },
+    {
       "case": "guava-8920",
       "task": "landed-tests",
       "level": "tests-run",
@@ -690,8 +917,8 @@
       "operation": "verification/readiness/7588b3410dfa3c11af114145d86a14b6ffaf2cf87aedf412abe61cdadab8d16d.json",
       "job": {
         "id": "20261201-170000-java-pr-intake-2026-guava-8920-landed-te-549f2466",
-        "state": "recorded-elsewhere",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/7588b3410dfa3c11af114145d86a14b6ffaf2cf87aedf412abe61cdadab8d16d.json",
       "starts": {
@@ -729,6 +956,47 @@
       "bundle": "ad24625c587340ad55b6181c44f4da3c31a7eb383433ffbbec576acebdd1b7cd"
     },
     {
+      "case": "kafka-24438",
+      "task": "workflow-documents",
+      "level": "builds",
+      "key": "8bb7049457df3917c6fd31cbfed3813dc80015ccf14a763176f543208aa14bf0",
+      "operation": "verification/readiness/8bb7049457df3917c6fd31cbfed3813dc80015ccf14a763176f543208aa14bf0.json",
+      "job": {
+        "id": "20261201-170000-java-pr-intake-2026-kafka-24438-workflow-c65b17b0",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/8bb7049457df3917c6fd31cbfed3813dc80015ccf14a763176f543208aa14bf0.json",
+      "starts": {
+        "fetchRun": 0,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 0,
+        "bytes": 0,
+        "seconds": 0,
+        "reused": 0,
+        "reusedBytes": 0,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 0,
+          "outside": 0
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": []
+      },
+      "lock": [
+        "revision:kafka@9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+        "revision:kafka@b96f096fb2a355c57f1cb978b357f2e1f917d48e",
+        "tool:jdk-17"
+      ],
+      "bundle": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
       "case": "kafka-24440",
       "task": "landed-tests",
       "level": "tests-run",
@@ -736,8 +1004,8 @@
       "operation": "verification/readiness/c55f0ef138dfeadcaf6c8eeee59c5475c99bc2591598901d2a682b8d087aaa7e.json",
       "job": {
         "id": "20261201-170000-java-pr-intake-2026-kafka-24440-landed-t-601f9836",
-        "state": "recorded-elsewhere",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/c55f0ef138dfeadcaf6c8eeee59c5475c99bc2591598901d2a682b8d087aaa7e.json",
       "starts": {
@@ -772,9 +1040,69 @@
         "tool:jdk-25"
       ],
       "bundle": "eb549cbd8f6fdaa99406d2b758d1962fafdd1cdf3420d6af0009127dc6b45e3d"
+    },
+    {
+      "case": "kafka-24440",
+      "task": "caller-runtime",
+      "level": "builds",
+      "key": "c0d0a1193c97d827ab5992b02068fdef61d8fd331ae06acc78e071644866e397",
+      "operation": "verification/readiness/c0d0a1193c97d827ab5992b02068fdef61d8fd331ae06acc78e071644866e397.json",
+      "job": {
+        "id": "20261201-170000-java-pr-intake-2026-kafka-24440-caller-r-ac065c92",
+        "state": "unschedulable",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/c0d0a1193c97d827ab5992b02068fdef61d8fd331ae06acc78e071644866e397.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 490,
+        "bytes": 246676559,
+        "seconds": 7.377,
+        "reused": 1,
+        "reusedBytes": 134970743,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 529,
+          "outside": 20
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": []
+      },
+      "lock": [
+        "revision:kafka@8cdab7aace97151927a14ad99899979bf418cb02",
+        "revision:kafka@b96f096fb2a355c57f1cb978b357f2e1f917d48e",
+        "tool:gradle-9.9.3",
+        "tool:jdk-17",
+        "tool:jdk-21",
+        "tool:jdk-25"
+      ],
+      "bundle": "254087ef2380571041c214784472ff7d21187245e3ccf4872231d776524ca6b1"
     }
   ],
-  "withheld": [],
+  "withheld": [
+    {
+      "case": "kafka-24444",
+      "task": "caller-runtime",
+      "level": "builds",
+      "key": "e21c1cd5cbe771132472fd9d423c4cc4a7027866f8aa5b56d55884e515df94bf",
+      "operation": "verification/readiness/e21c1cd5cbe771132472fd9d423c4cc4a7027866f8aa5b56d55884e515df94bf.json",
+      "job": {
+        "id": "20261201-170000-java-pr-intake-2026-kafka-24444-caller-r-9d2f6e57",
+        "state": "unschedulable",
+        "status": null
+      },
+      "stage": null,
+      "outcome": null,
+      "why": "waiting: resolution job 20261201-180608-resolve-e21c1cd5cbe7-kafka-24444-ordered for readiness e21c1cd5cbe7 has not finished"
+    }
+  ],
   "judgments": [
     {
       "by": "the setup agent (Claude Opus 5.5)",
@@ -911,6 +1239,21 @@
       "rely": "may",
       "at": "2026-12-01T17:39:41+00:00",
       "n": 16
+    },
+    {
+      "by": "Java intake Proof Workflow",
+      "what": "Bind the Kafka and Guava testlib public callers to additional same-revision runtime exports. Read the action contract from the two original workflow YAML blobs with a fixed YAML reader.",
+      "why": "The original test invocations retained only their primary production JARs. Each additional task records the runtime that its caller actually uses. The workflow comparison has no Kafka binary entry.",
+      "at": "2026-12-01T18:10:59+00:00",
+      "n": 17
+    },
+    {
+      "by": "Java intake Proof Workflow",
+      "what": "Use the publisher-checksummed Temurin OpenJDK 17.0.10+7 archive for the brief's fresh-loader observations.",
+      "why": "The preparation receipt identifies the exact release and javac. The original upstream tests still attest 17.0.21+9. The additional JDK comes from the publisher's official release using the matching Eclipse checksum.",
+      "case": "guava-8921",
+      "at": "2026-12-01T18:10:59+00:00",
+      "n": 18
     }
   ],
   "rely": {
@@ -919,11 +1262,16 @@
       "lucene-16982 landed-tests: ready at `tests-run` by receipt `875c3276b78f`: the task ran through with no network on the base and the bundle the receipt names, and 22 test(s) executed.",
       "guava-8922 landed-tests: ready at `tests-run` by receipt `b6ffa2002dca`: the task ran through with no network on the base and the bundle the receipt names, and 24 test(s) executed.",
       "kafka-24425 landed-tests: ready at `tests-run` by receipt `4e95a9163cd5`: the task ran through with no network on the base and the bundle the receipt names, and 143 test(s) executed.",
+      "kafka-24425 caller-runtime: ready at `builds` by receipt `763046d809b5`: the task ran through with no network on the base and the bundle the receipt names.",
       "guava-8882 landed-tests: ready at `tests-run` by receipt `a8875ecbfcce`: the task ran through with no network on the base and the bundle the receipt names, and 18537 test(s) executed.",
       "guava-8921 landed-tests: ready at `tests-run` by receipt `f5bd55253722`: the task ran through with no network on the base and the bundle the receipt names, and 80 test(s) executed.",
+      "guava-8921 observation-jdk: ready at `builds` by receipt `e8f19222180e`: the task ran through with no network on the base and the bundle the receipt names.",
       "guava-8919 landed-tests: ready at `tests-run` by receipt `51facb0752b0`: the task ran through with no network on the base and the bundle the receipt names, and 648258 test(s) executed.",
+      "guava-8919 caller-runtime: ready at `builds` by receipt `a5083d70d062`: the task ran through with no network on the base and the bundle the receipt names.",
       "guava-8920 landed-tests: ready at `tests-run` by receipt `7588b3410dfa`: the task ran through with no network on the base and the bundle the receipt names, and 16162 test(s) executed.",
+      "kafka-24438 workflow-documents: ready at `builds` by receipt `8bb7049457df`: the task ran through with no network on the base and the bundle the receipt names.",
       "kafka-24440 landed-tests: ready at `tests-run` by receipt `c55f0ef138df`: the task ran through with no network on the base and the bundle the receipt names, and 270 test(s) executed.",
+      "kafka-24440 caller-runtime: ready at `builds` by receipt `c0d0a1193c97`: the task ran through with no network on the base and the bundle the receipt names.",
       "revision `fdad93e630bf00062b36bbee5c6f94d87eac15e4` of kafka: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
       "revision `23d53d245fbabf46a820258f6c0245e5a047c08d` of kafka: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
       "revision `9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f` of kafka: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
@@ -944,6 +1292,8 @@
       "guava-8882: Record guava-8882's transplant as distinguishing evidence: the landed Android ImmutableMapTest run on the parent fails exactly one test, testBuildKeepingLastShrinksHashTable (9,270 run, 1 failure), and passes in full at the fix (the setup agent (Claude Opus 5.5): The transplant step reports the failure without failing the job, which is what J3 set it up to do. The failing test is the landed regression of keep-last compaction, not the brief's first-duplicate diagnostic, so it says the parent and landed builders differ in the table they build, not which duplicate they name.)"
     ],
     "mayNot": [
+      "kafka-24444 caller-runtime: no readiness yet (waiting).",
+      "guava-8921 observation-jdk: this resolution fetched from https://github.com/adoptium/ (1 request(s), first https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.10%2B7/OpenJDK17U-jdk_x64_linux_hotspot_17.0.10_7.tar.gz): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not",
       "revision `a6615d4a795f1e5c4525bce20c871e9e86a17c88` of kafka is pinned by its id alone: its signature is not checked (its key is not among the batch's keys, and no key is looked up outside; key `72E522CC9FCBBAC9`).",
       "revision `369c3f82fa110b7bd70470bfc495dab005d05ce8` of guava is pinned by its id alone: its signature is missing.",
       "revision `616f95b51edc6814c33d2d9e465049bd605f9327` of guava is pinned by its id alone: its signature is missing.",

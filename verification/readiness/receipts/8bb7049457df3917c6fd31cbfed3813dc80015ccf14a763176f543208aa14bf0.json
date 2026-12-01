@@ -1,0 +1,225 @@
+{
+  "schema": "itl-readiness-receipt/v1",
+  "key": "8bb7049457df3917c6fd31cbfed3813dc80015ccf14a763176f543208aa14bf0",
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
+    },
+    "view": {
+      "env": "JPI_VIEW"
+    },
+    "rounds": 6,
+    "schema": "itl-readiness-operation/v1",
+    "title": "Package the two original Kafka workflow YAML blobs at each revision",
+    "consumer": "kafka-24438",
+    "describes": {
+      "batch": "java-pr-intake-2026-11-30",
+      "case": "kafka-24438",
+      "project": "https://github.com/apache/kafka.git",
+      "pullRequest": "https://github.com/apache/kafka/pull/24438",
+      "revisions": {
+        "fix": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+        "parent": "b96f096fb2a355c57f1cb978b357f2e1f917d48e"
+      },
+      "task": "workflow-documents",
+      "jdk": "jdk-17",
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first",
+      "parser": "org.yaml:snakeyaml:2.5",
+      "parserSha256": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd",
+      "recipeSha256": "460cc71b322e3145283b196bf431cc309d5456dc9185ec66d0616e3fe567b9df"
+    },
+    "level": "builds",
+    "repositories": [
+      "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+      "https://repo.maven.apache.org/maven2/",
+      "https://plugins.gradle.org/m2/"
+    ],
+    "reads": [
+      {
+        "path": "/home/filip/.cache/in-the-loop/readiness/bundles/c55f0ef138dfeadcaf6c8eeee59c5475c99bc2591598901d2a682b8d087aaa7e/m2/org/yaml/snakeyaml/2.5/snakeyaml-2.5.jar",
+        "sha256": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
+      },
+      "~/.cache/in-the-loop/git-mirrors/kafka.git",
+      {
+        "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+        "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+      }
+    ],
+    "lock": {
+      "file": "verification/setups/java-pr-intake-2026-11-30/input-lock.json",
+      "entries": [
+        "revision:kafka@9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+        "revision:kafka@b96f096fb2a355c57f1cb978b357f2e1f917d48e",
+        "tool:jdk-17"
+      ]
+    },
+    "task": {
+      "steps": [
+        {
+          "name": "parent",
+          "run": "python3 verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/adapter/package_inputs.py parent /home/filip/.cache/in-the-loop/readiness/bundles/c55f0ef138dfeadcaf6c8eeee59c5475c99bc2591598901d2a682b8d087aaa7e/m2/org/yaml/snakeyaml/2.5/snakeyaml-2.5.jar"
+        },
+        {
+          "name": "fix",
+          "run": "python3 verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/adapter/package_inputs.py fix /home/filip/.cache/in-the-loop/readiness/bundles/c55f0ef138dfeadcaf6c8eeee59c5475c99bc2591598901d2a682b8d087aaa7e/m2/org/yaml/snakeyaml/2.5/snakeyaml-2.5.jar"
+        }
+      ],
+      "independent": true
+    },
+    "outputs": [
+      {
+        "path": "artifacts-parent.json"
+      },
+      {
+        "path": "artifacts-fix.json"
+      }
+    ],
+    "resources": {
+      "cpus": 1,
+      "memory": "512M",
+      "duration": "30s"
+    },
+    "requestedBy": {
+      "missing": "The source-only comparison needs the original YAML blobs and a real YAML reader as a receipt-bound deployment.",
+      "askedBy": "Java intake Proof Workflow"
+    }
+  },
+  "level": "builds",
+  "state": "ready",
+  "stage": null,
+  "outcome": "ready",
+  "why": null,
+  "bundle": {
+    "path": "/home/filip/.cache/in-the-loop/readiness/bundles/8bb7049457df3917c6fd31cbfed3813dc80015ccf14a763176f543208aa14bf0",
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "files": []
+  },
+  "offline": {
+    "network": {
+      "mode": "none",
+      "enforced": true,
+      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+      "probe": {
+        "interfaces": [
+          "lo"
+        ],
+        "connect": "OSError: Network is unreachable",
+        "lookup": "gaierror: Temporary failure in name resolution",
+        "processes": 2,
+        "sockets": []
+      },
+      "alone": {
+        "home": "empty, of this run",
+        "tmp": "empty, of this run",
+        "reads": [
+          "/usr/share/base-files",
+          "/home/filip/.cache/in-the-loop/readiness/staging/8bb7049457df3917-1d372bd8",
+          "/home/filip/.cache/in-the-loop/readiness/bundles/c55f0ef138dfeadcaf6c8eeee59c5475c99bc2591598901d2a682b8d087aaa7e/m2/org/yaml/snakeyaml/2.5/snakeyaml-2.5.jar",
+          "/home/filip/.cache/in-the-loop/git-mirrors/kafka.git",
+          "/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem"
+        ],
+        "workTree": "the task's own, as each round leaves it for the next"
+      }
+    },
+    "steps": [
+      {
+        "name": "parent",
+        "run": "python3 verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/adapter/package_inputs.py parent /home/filip/.cache/in-the-loop/readiness/bundles/c55f0ef138dfeadcaf6c8eeee59c5475c99bc2591598901d2a682b8d087aaa7e/m2/org/yaml/snakeyaml/2.5/snakeyaml-2.5.jar",
+        "exitCode": 0,
+        "seconds": 0.8
+      },
+      {
+        "name": "fix",
+        "run": "python3 verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/adapter/package_inputs.py fix /home/filip/.cache/in-the-loop/readiness/bundles/c55f0ef138dfeadcaf6c8eeee59c5475c99bc2591598901d2a682b8d087aaa7e/m2/org/yaml/snakeyaml/2.5/snakeyaml-2.5.jar",
+        "exitCode": 0,
+        "seconds": 0.9
+      }
+    ],
+    "round": 1,
+    "log": "/home/filip/.cache/in-the-loop/readiness/work/8bb7049457df3917-910f1927/consumer-1.log",
+    "outputs": [
+      {
+        "path": "artifacts-parent.json",
+        "sha256": "9251ffd2cb4668f0f8aa8a9c91db9e50888eef32d0359d370cca9abe9a849a9d"
+      },
+      {
+        "path": "artifacts-fix.json",
+        "sha256": "1e42257c51b9ea30bcd0a9c244d8ddd42f1337126ea9aecf4370fe5d87e16cce"
+      }
+    ]
+  },
+  "rounds": [
+    {
+      "n": 1,
+      "fetched": [],
+      "missing": [],
+      "result": "passed",
+      "offlineSeconds": 1.8
+    }
+  ],
+  "fetch": {
+    "files": 0,
+    "bytes": 0,
+    "seconds": 0,
+    "reused": 0,
+    "reusedBytes": 0,
+    "outside": {
+      "files": 0,
+      "bytes": 0
+    },
+    "doorAsked": {
+      "questions": 0,
+      "outside": 0
+    },
+    "unlistedMode": "warn",
+    "unlisted": [],
+    "redirects": []
+  },
+  "base": {
+    "path": "/usr/share/base-files",
+    "without": [],
+    "reconstructed": false,
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
+  },
+  "reads": [
+    {
+      "path": "/home/filip/.cache/in-the-loop/readiness/bundles/c55f0ef138dfeadcaf6c8eeee59c5475c99bc2591598901d2a682b8d087aaa7e/m2/org/yaml/snakeyaml/2.5/snakeyaml-2.5.jar",
+      "verified": true,
+      "sha256": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd",
+      "files": 1,
+      "bytes": 340015
+    },
+    {
+      "path": "~/.cache/in-the-loop/git-mirrors/kafka.git",
+      "verified": false
+    },
+    {
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "verified": true,
+      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+      "files": 454,
+      "bytes": 332654293
+    }
+  ],
+  "resolvedBy": {
+    "job": "20261201-180608-resolve-8bb7049457df-package-the-two-ori",
+    "host": "claude-vm"
+  },
+  "startedAt": "2026-12-01T18:08:26+00:00",
+  "at": "2026-12-01T18:08:28+00:00",
+  "attempts": [],
+  "lock": {
+    "file": "verification/setups/java-pr-intake-2026-11-30/input-lock.json",
+    "entries": [
+      "revision:kafka@9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+      "revision:kafka@b96f096fb2a355c57f1cb978b357f2e1f917d48e",
+      "tool:jdk-17"
+    ]
+  },
+  "starts": {
+    "fetchRun": 0,
+    "offline": 1
+  }
+}
