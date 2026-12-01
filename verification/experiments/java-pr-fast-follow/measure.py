@@ -11,7 +11,7 @@ import zipfile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path[:0] = [str(ROOT / "llm-dlc/tools"), str(ROOT / "examples/tools")]
-from project_evidence import digest, load, original_jars, write
+from project_evidence import digest, job_setup, load, original_jars, write
 from targets import change_plan, public_comparison
 
 ENTRY = "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
@@ -26,6 +26,19 @@ def prepare(directory, work, handoff, task):
         raise ValueError("the original task readiness no longer matches")
     if digest((ROOT / handoff["lock"]).read_bytes()) != handoff["lockSha256"]:
         raise ValueError("the comparison input lock changed")
+    extra = inputs.get("runtimeReceipt")
+    if extra:
+        public = ROOT / extra["receipt"]
+        source = public if public.is_file() else Path.home() / ".cache/in-the-loop/readiness/receipts" / (extra["key"] + ".json")
+        if digest(source.read_bytes()) != extra["sha256"]:
+            raise ValueError("the additional runtime receipt has changed")
+        receipt = load(source)
+        why = job_setup.shows_ready(receipt, extra["key"], "builds")
+        subject = receipt["operation"]["describes"]
+        if (why or receipt["resolvedBy"]["job"] != extra["job"] or subject["revisions"] != handoff["revisions"]
+                or subject["case"] != handoff["setup"]["case"]):
+            raise ValueError("additional runtime is not qualified on the same comparison: " + str(why))
+    changes = []
     cache = work / "runtime"
     jars = original_jars(handoff, task)
     for side in ("parent", "fix"):
@@ -47,16 +60,25 @@ def prepare(directory, work, handoff, task):
                     raise ValueError("ambiguous deployment path " + row["path"])
                 continue
             file = Path(row["source"]).expanduser()
-            if row["kind"] == "original":
+            if row["kind"] in ("original", "runtime companion"):
                 if producer[file.name]["sha256"] != row["sha256"]:
                     raise ValueError("JAR does not match original offline result")
-                if file.name not in original:
-                    raise ValueError("JAR missing from original build manifest")
+                if row["kind"] == "original":
+                    if file.name not in original:
+                        raise ValueError("JAR missing from original build manifest")
+                    prior = original[file.name]
+                    if prior["sha256"] != row["sha256"]:
+                        classes = prior["changedClasses"]
+                        with zipfile.ZipFile(file) as jar:
+                            if not classes or any(digest(jar.read(n)) != sha for n, sha in classes.items()):
+                                raise ValueError("original changed class differs between the two exact-pin builds")
+                        changes.append({"side": side, "jar": file.name, "setupSha256": prior["sha256"],
+                                        "executedSha256": row["sha256"], "changedClasses": classes})
             if digest(file.read_bytes()) != registration["sha256"][row["path"]] or row["sha256"] != registration["sha256"][row["path"]]:
                 raise ValueError(f"changed {side} deployment input {file.name}")
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(file, dest)
-    return cache, registration
+    return cache, registration, changes
 
 
 def trace(directory, cache, runtime, jdk, out, work):
@@ -138,7 +160,10 @@ def main():
     try:
         with tempfile.TemporaryDirectory(prefix="fast-follow-job-") as tmp:
             work = Path(tmp)
-            cache, runtime = prepare(directory, work, handoff, task)
+            cache, runtime, changes = prepare(directory, work, handoff, task)
+            if changes:
+                write(out / "fresh-builds.json", changes)
+                result["freshBuilds"] = "fresh-builds.json"
             jdk = Path(handoff["jdk"]["path"]).expanduser()
             os.environ.update(PUBLIC_COMPARISON_CACHE=str(cache), PUBLIC_COMPARISON_JDK=str(jdk), JAVA_HOME=str(jdk),
                               PATH=str(jdk / "bin") + os.pathsep + os.environ["PATH"])

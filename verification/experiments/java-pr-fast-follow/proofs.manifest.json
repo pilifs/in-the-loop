@@ -1340,6 +1340,251 @@
       }
     },
     {
+      "row": "junit-framework-5852",
+      "override": {
+        "title": "Review https://github.com/junit-team/junit-framework/pull/5852 on the pinned landed change",
+        "description": "Each CsvSource value-array element should supply an independent CSV input, even when a quote would continue across the join between elements.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-junit-framework-5852-0bf6c0f5a5e0",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-junit-framework-5852-b7a7a959"
+          },
+          {
+            "job": "20261201-081310-resolve-bca94f21da3a-junit-framework-585"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/junit-team/junit-framework/5852/4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f-9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441 fb3b3dc5087d285408a62d37584bb5fbf34ef472c86ce365c07263fc1af3471a"
+          }
+        ],
+        "outputs": [
+          "verification/projects/junit-team/junit-framework/5852/4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f-9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    },
+    {
+      "row": "junit-framework-6046",
+      "override": {
+        "title": "Review https://github.com/junit-team/junit-framework/pull/6046 on the pinned landed change",
+        "description": "Single-pass placeholder expansion should preserve the contents and left-to-right order of the output directory selected for a launcher request.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-junit-framework-6046-5a045a6aa2ab",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-junit-framework-6046-efe25728"
+          },
+          {
+            "job": "20261201-081310-resolve-1e954b02dc92-junit-framework-604"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94 93fd76338f63f45967b6595f262f7d8ee063f71bf36c10d86e659251c3e83f48"
+          }
+        ],
+        "outputs": [
+          "verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    },
+    {
+      "row": "junit-framework-6111",
+      "override": {
+        "title": "Review https://github.com/junit-team/junit-framework/pull/6111 on the pinned landed change",
+        "description": "The pool-size validation diagnostic should identify the actual rejected dynamic maximum factor.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-junit-framework-6111-9be78bc41c6d",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-junit-framework-6111-2b83d0e1"
+          },
+          {
+            "job": "20261201-081310-resolve-cef6c155fe9c-junit-framework-611"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/junit-team/junit-framework/6111/6c686ef812a7830217bbd8b75e9213aa78880352-eb84c3c12895b8346f6a9f2faa0f703720e199d7 76626833badb94bbb000899622bc629bdf1ce15d0758957650538e9b8e7d0f47"
+          }
+        ],
+        "outputs": [
+          "verification/projects/junit-team/junit-framework/6111/6c686ef812a7830217bbd8b75e9213aa78880352-eb84c3c12895b8346f6a9f2faa0f703720e199d7/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    },
+    {
+      "row": "junit-framework-6180",
+      "override": {
+        "title": "Review https://github.com/junit-team/junit-framework/pull/6180 on the pinned landed change",
+        "description": "A Jupiter locale override should restore the original general, DISPLAY and FORMAT defaults after test execution.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-junit-framework-6180-bdd77a1c4aa8",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-junit-framework-6180-c99044a8"
+          },
+          {
+            "job": "20261201-081310-resolve-39c0aab23aa6-junit-framework-618"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/junit-team/junit-framework/6180/07663f0ccae40bfed632b42470c7a8456d62df30-df9857ddc678e459e9220c19779ed1ac3c76013b 2a0c6c11b8874c65db8efe0ed6359662d9b24a7885aff880cd853714183ef777"
+          }
+        ],
+        "outputs": [
+          "verification/projects/junit-team/junit-framework/6180/07663f0ccae40bfed632b42470c7a8456d62df30-df9857ddc678e459e9220c19779ed1ac3c76013b/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    },
+    {
+      "row": "junit-framework-6281",
+      "override": {
+        "title": "Review https://github.com/junit-team/junit-framework/pull/6281 on the pinned landed change",
+        "description": "Jupiter should honor cancellation between setup callbacks and the test body while still executing cleanup.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-junit-framework-6281-12f9a3a2a496",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-junit-framework-6281-59713803"
+          },
+          {
+            "job": "20261201-081310-resolve-90234648adde-junit-framework-628"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d de529a34c20d1e8edfa858c66041338d1a9213505a70c88ca687f45d8cd273eb"
+          }
+        ],
+        "outputs": [
+          "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    },
+    {
       "row": "logback-1051",
       "override": {
         "title": "Review https://github.com/qos-ch/logback/pull/1051 on the pinned landed change",

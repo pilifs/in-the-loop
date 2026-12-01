@@ -1,0 +1,110 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/vavr-io/vavr/pull/3387",
+  "revisions": {
+    "parent": "8a8e055575e649bb53b7978a0ac565e3fccee20b",
+    "fix": "e57be79979c946de8bb66eace3b0d6e416ee36b8"
+  },
+  "job": "20261201-074000-java-pr-fast-follow-vavr-3387-3b9122dc",
+  "planSha256": "c24e4368ff8a0e7971abcb01138525119583ae27c38a1946b6a82f2e083f6d86",
+  "handoffSha256": "ce7eb56cb7e998bf880814ea3d3061033844bbbe866356fcf6532659f98710e9",
+  "rows": [
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[1, 2],false"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[3, 4, 1, 2],false"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[1, 2, 3, 4],false"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[2],false"
+      }
+    },
+    {
+      "claim": "q5",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[],false"
+      }
+    },
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[1, 2, 3, 4],false"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[3, 4, 1, 2],false"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[1, 2, 3, 4],false"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[2, 3, 4],false"
+      }
+    },
+    {
+      "claim": "q5",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[],false"
+      }
+    }
+  ],
+  "classpath": {
+    "pins": {
+      "parent": [
+        {
+          "file": "parent/vavr-2.0.0-SNAPSHOT.jar",
+          "sha256": "1464a02cfef27eb9f59df742a4a5180c3bb375cabab04a17e3b0d88693afcfb0"
+        }
+      ],
+      "fix": [
+        {
+          "file": "fix/vavr-2.0.0-SNAPSHOT.jar",
+          "sha256": "76b3097db102bf3b5fd8885aeb24b16a193d04cbeefa2b9e7881f87dd1a35221"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json"
+}

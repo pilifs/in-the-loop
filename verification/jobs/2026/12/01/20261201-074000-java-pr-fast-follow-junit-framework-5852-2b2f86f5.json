@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-074000-java-pr-fast-follow-junit-framework-5852-2b2f86f5",
+  "title": "Review https://github.com/junit-team/junit-framework/pull/5852 on the pinned landed change",
+  "description": "Each CsvSource value-array element should supply an independent CSV input, even when a quote would continue across the join between elements.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-junit-framework-5852-0bf6c0f5a5e0",
+  "batch": {
+    "id": "java-pr-fast-follow-proofs",
+    "row": "junit-framework-5852",
+    "work": "2b2f86f59241ecc94a12989300929db82135a200848c156ffb851429cba1b6a8"
+  },
+  "submitted": {
+    "at": "2026-12-01T07:40:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-043000-java-pr-fast-follow-junit-framework-5852-b7a7a959"
+    },
+    {
+      "job": "20261201-081310-resolve-bca94f21da3a-junit-framework-585"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/junit-team/junit-framework/5852/4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f-9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441 fb3b3dc5087d285408a62d37584bb5fbf34ef472c86ce365c07263fc1af3471a"
+    }
+  ],
+  "outputs": [
+    "verification/projects/junit-team/junit-framework/5852/4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f-9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441/runs"
+  ]
+}

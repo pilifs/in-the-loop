@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-074000-java-pr-fast-follow-junit-framework-6046-7dbee9f6",
+  "title": "Review https://github.com/junit-team/junit-framework/pull/6046 on the pinned landed change",
+  "description": "Single-pass placeholder expansion should preserve the contents and left-to-right order of the output directory selected for a launcher request.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-junit-framework-6046-5a045a6aa2ab",
+  "batch": {
+    "id": "java-pr-fast-follow-proofs",
+    "row": "junit-framework-6046",
+    "work": "7dbee9f64ea72bb93abd9a2dc0bdcdb7889f5090e0f54ab30f716617e7a728ca"
+  },
+  "submitted": {
+    "at": "2026-12-01T07:40:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-043000-java-pr-fast-follow-junit-framework-6046-efe25728"
+    },
+    {
+      "job": "20261201-081310-resolve-1e954b02dc92-junit-framework-604"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94 93fd76338f63f45967b6595f262f7d8ee063f71bf36c10d86e659251c3e83f48"
+    }
+  ],
+  "outputs": [
+    "verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/runs"
+  ]
+}

@@ -22,10 +22,10 @@ Falsifier — Either answer differs from its predicted value.
 
 Independent control — q3
 
-The change plan reports **open** for this enumerated pair of caller histories. First unresolved operation — the JVM did not load the declared caller from the bound entry provider. [Qualification receipt](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80/change-plan/receipts/47fb928e7197aac8adf5fa41b6db5231f0f17fb6eebb3298d1c78d7465c35bd5.json) · [Change plan](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80/change-plan/result.json)
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-a7b22777/change-plan/receipts/22e6ed68dd6cc857ff9eb78837f6788f063c3d9a7e852c3a17ff31d8ecfc3048.json) · [Change plan](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-a7b22777/change-plan/result.json)
 
-- **parent** · finite original JVM · matched. {"return": "-1"} [Evidence](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80/observations.json)
-- **fix** · finite original JVM · matched. {"return": "255"} [Evidence](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80/observations.json)
+- **parent** · finite original JVM · matched. {"return": "-1"} [Evidence](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-a7b22777/observations.json)
+- **fix** · finite original JVM · matched. {"return": "255"} [Evidence](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-a7b22777/observations.json)
 
 ### Variation · q2
 
@@ -39,10 +39,10 @@ Falsifier — Either returns a negative result or any value other than 127.
 
 Independent control — q3
 
-The change plan reports **open** for this enumerated pair of caller histories. First unresolved operation — the JVM did not load the declared caller from the bound entry provider. [Qualification receipt](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80/change-plan/receipts/1c666327d57de11fd7acb266328201e75f4d2ee2b6bc366cb3a76e7958420826.json) · [Change plan](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80/change-plan/result.json)
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/change-plan/receipts/3d6ae1955371de542f28254927ab2a88b729d4aea80797a06e4ee92cee3551ad.json) · [Change plan](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/change-plan/result.json)
 
-- **parent** · finite original JVM · matched. {"return": "127"} [Evidence](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80/observations.json)
-- **fix** · finite original JVM · matched. {"return": "127"} [Evidence](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80/observations.json)
+- **parent** · finite original JVM · matched. {"return": "127"} [Evidence](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-a7b22777/observations.json)
+- **fix** · finite original JVM · matched. {"return": "127"} [Evidence](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-a7b22777/observations.json)
 
 ### Control · q3
 
@@ -56,10 +56,10 @@ Falsifier — The long overload disagrees with the unsigned octet value.
 
 Independent control — Independent expected readback: The int-mask constructor zero-extends the mask to `long`. The selected field is below bit 63.
 
-The change plan reports **open** for this enumerated pair of caller histories. First unresolved operation — the JVM did not load the declared caller from the bound entry provider. [Qualification receipt](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80/change-plan/receipts/1e0a4e19d1a2024507099441b3d85f3a729d7ba96d670153af74a3e728026aa0.json) · [Change plan](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80/change-plan/result.json)
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/change-plan/receipts/f895dc5356da139ef6120fd5e62a51a694c65e6bba435d25cadbb296bfc561fd.json) · [Change plan](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/change-plan/result.json)
 
-- **parent** · finite original JVM · matched. {"return": "255"} [Evidence](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80/observations.json)
-- **fix** · finite original JVM · matched. {"return": "255"} [Evidence](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80/observations.json)
+- **parent** · finite original JVM · matched. {"return": "255"} [Evidence](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-a7b22777/observations.json)
+- **fix** · finite original JVM · matched. {"return": "255"} [Evidence](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-a7b22777/observations.json)
 
 ### Challenge · q4
 
@@ -73,10 +73,10 @@ Falsifier — A changed low suffix, a different packed holder, or an incorrect s
 
 Independent control — q3
 
-The change plan reports **open** for this enumerated pair of caller histories. First unresolved operation — the JVM did not load the declared caller from the bound entry provider. [Qualification receipt](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80/change-plan/receipts/bb8a25d1ea19fd7da566f7b84adbd1d3d6789726b6e61ac00787c6d3d4904d71.json) · [Change plan](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80/change-plan/result.json)
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/change-plan/receipts/6ae010d966ff91e0bba72ae3e14a6f464d146e40564da6d9be83ace71889c2a5.json) · [Change plan](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/change-plan/result.json)
 
-- **parent** · finite original JVM · matched. {"return": "f000000000001234,-1"} [Evidence](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80/observations.json)
-- **fix** · finite original JVM · matched. {"return": "f000000000001234,15"} [Evidence](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80/observations.json)
+- **parent** · finite original JVM · matched. {"return": "f000000000001234,-1"} [Evidence](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-a7b22777/observations.json)
+- **fix** · finite original JVM · matched. {"return": "f000000000001234,15"} [Evidence](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-a7b22777/observations.json)
 
 ### Formal obligation · general
 
@@ -103,7 +103,7 @@ The changed-method denominator is unknown.
 
 ## Execution
 
-1 job attempt(s). 0 maintainer question(s).
+3 job attempt(s). 0 maintainer question(s).
 
 [Setup-bound original artifacts in launch order, JDK and task receipt](original-deployment.json)
 The first useful job result arrived 17.2 minutes after submission.
@@ -112,6 +112,14 @@ The change-plan attempt `20261201-074000-java-pr-fast-follow-commons-lang-1749-b
 
 [`20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80` job specification](../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80.json)
 
-[Execution record and original classpath](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80/execution.json)
+The change-plan attempt `20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad` first stopped at the JVM did not load the declared caller from the bound entry provider: PublicCaller, expected /tmp/fast-follow-job-5h05bza5/client.jar, observed [], load records ['[0.114s][info   ][class,load ] PublicCaller source: file:/tmp/fast-follow-job-5h05bza5/client.jar']. [Original receipt](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/change-plan/receipts/4f8edbeeb8afd4ab3a53a7ea31e2e92f8515582e17b03c10d884c95fb424dee2.json)
+
+[`20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad` job specification](../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad.json)
+
+[Change-plan attempt 20261201-074000-java-pr-fast-follow-commons-lang-1749-a7b22777](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-a7b22777/change-plan/result.json)
+
+[`20261201-074000-java-pr-fast-follow-commons-lang-1749-a7b22777` job specification](../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-commons-lang-1749-a7b22777.json)
+
+[Execution record and original classpath](runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-a7b22777/execution.json)
 
 [Job states, qualified conclusions and reproduction details](review.json)

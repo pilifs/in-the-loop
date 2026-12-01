@@ -1,0 +1,294 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/vavr-io/vavr/pull/3358",
+  "kind": "landed",
+  "summary": "Deduplicating a priority queue by a supplied equivalence comparator should preserve the receiver’s ordering among the retained representatives.",
+  "revisions": {
+    "parent": "5c05d6b53a805d3c52c2832c78475b22b00b8cba",
+    "fix": "b4a639f209547a80834125a67274649392fcdb32"
+  },
+  "compare": "https://github.com/vavr-io/vavr/compare/5c05d6b53a805d3c52c2832c78475b22b00b8cba...b4a639f209547a80834125a67274649392fcdb32",
+  "submittedHead": "902e3162a81e8c75eb2ffea774dbe96d64a1254e",
+  "targetTip": "5c05d6b53a805d3c52c2832c78475b22b00b8cba",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "vavr-io/vavr#3358.1",
+      "role": "Intent",
+      "statement": "Parent yields `[2,1]`. Merge yields `[1,2]`.",
+      "domain": "Deduplicate the natural-order queue by parity.",
+      "basis": "Natural iteration first encounters odd `1` and even `2`. Sorting representatives by parity puts even first, while the original queue gives priority to the smaller integer.",
+      "falsifier": "Either the representatives or their dequeue order disagree.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[2, 1]"
+        },
+        "fix": {
+          "return": "[1, 2]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[2, 1]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3358-176e532a/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[1, 2]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3358-176e532a/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-vavr-3358-176e532a",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3358-176e532a/change-plan/receipts/0c4a2a35e0993e2b4ee9a16eece4e27940f34e7c5a0c1c01b88714830755de6d.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-vavr-3358-176e532a/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "vavr-io/vavr#3358.2",
+      "role": "Variation",
+      "statement": "Both yield `[4,3]`.",
+      "domain": "Reverse only the original queue’s priority comparator. Insert the same four values in the same order and use the same parity comparator.",
+      "basis": "Descending iteration chooses `4` and `3` as the first representatives. Both even-before-odd and descending priority order these representatives as 4,3.",
+      "falsifier": "Either returns a smaller duplicate or a different order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[4, 3]"
+        },
+        "fix": {
+          "return": "[4, 3]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[4, 3]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3358-176e532a/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[4, 3]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3358-176e532a/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-vavr-3358-176e532a",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3358-176e532a/change-plan/receipts/8a29a54f35853a435ca84558798a57f22393d0b3346fd1715d6961b70259956e.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-vavr-3358-176e532a/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "vavr-io/vavr#3358.3",
+      "role": "Control",
+      "statement": "Both `toList()` results are `[1,2,3,4]`.",
+      "domain": "Use natural order for both queue priority and the deduplication comparator.",
+      "basis": "All four values belong to different equivalence classes in natural order.",
+      "falsifier": "Either loses an element or changes the priority sequence.",
+      "control": "Independent expected readback: All four values belong to different equivalence classes in natural order.",
+      "expected": {
+        "parent": {
+          "return": "[1, 2, 3, 4]"
+        },
+        "fix": {
+          "return": "[1, 2, 3, 4]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[1, 2, 3, 4]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3358-176e532a/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[1, 2, 3, 4]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3358-176e532a/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-vavr-3358-176e532a",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3358-176e532a/change-plan/receipts/ae306868d2660079f3990c21673ca16fa84972d75b73268a054db7f62f59b854.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-vavr-3358-176e532a/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "vavr-io/vavr#3358.4",
+      "role": "Challenge",
+      "statement": "Before, the new queue drains `[2,1]`. After, it drains `[1,2]`. The original singleton still drains `[1]`.",
+      "domain": "Use a natural queue holding just `1`, apply `distinctBy(Comparator.reverseOrder())`, then `enqueue(2)` on the resulting queue.",
+      "basis": "The singleton has no ordering ambiguity until a later insertion. The queue is persistent and its original priority governs future elements.",
+      "falsifier": "Either later order disagrees or enqueue mutates the original.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[2, 1]|[1]"
+        },
+        "fix": {
+          "return": "[1, 2]|[1]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[2, 1]|[1]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3358-176e532a/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[1, 2]|[1]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3358-176e532a/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-vavr-3358-176e532a",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3358-176e532a/change-plan/receipts/d11998a9f5843d17f9ce988d5b67030396af672733c0219e473e580c53eaa3bb.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-vavr-3358-176e532a/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Deduplicating a priority queue by a supplied equivalence comparator should preserve the receiver’s ordering among the retained representatives.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "`PriorityQueueTest` checks the natural-order parity example and a singleton followed by insertion. The PR reports both regressions failing before the change. Looking only at cardinality or set membership cannot reveal comparator replacement.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-074000-java-pr-fast-follow-vavr-3358-176e532a",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "5a952827d0e84abd7b9210e11cd5ff56fd2e08d9",
+      "finishedAt": "2026-12-01T08:32:59+00:00",
+      "receiptSha256": "7162bf8a106c88ceb0a2bc1a1a4478f70c8a09b2d1411464393d0031e46d6529",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-vavr-3358-176e532a.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-vavr-3358-176e532a/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-vavr-3358-176e532a/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/f5b4e1b83e6d2fe2e34d46c19da007390bf453bc46bbc46f7454592a38db7401.json",
+        "job": "20261201-043000-java-pr-fast-follow-vavr-3358-landed-tes-9dc4abd9",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2830.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}
