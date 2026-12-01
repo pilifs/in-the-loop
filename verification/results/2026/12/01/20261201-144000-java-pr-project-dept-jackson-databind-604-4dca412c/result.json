@@ -1,0 +1,459 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-144000-java-pr-project-dept-jackson-databind-604-4dca412c",
+  "title": "jackson-databind-6048: source-runtime on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 31.2s, peak 369.3 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-144000-java-pr-project-dept-jackson-databind-604-4dca412c.json",
+    "sha256": "54860ab38b7cde35fbbbb7f95a6a804994e7f94b0d04f89f1877e3cbf0b9db57",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-144000-java-pr-project-dept-jackson-databind-604-4dca412c",
+      "title": "jackson-databind-6048: source-runtime on the prepared inputs",
+      "description": "A task of the setup java-pr-project-depth-sources (request verification/setups/java-pr-project-depth-sources/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/b25d63d41586af2cc698b09e4ea009dbc073cf904d18a318c731c54df51163c6.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "java-pr-project-depth-sources"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "jackson-databind-6048",
+      "batch": {
+        "id": "java-pr-project-depth-sources",
+        "row": "jackson-databind-6048-source-runtime",
+        "work": "4dca412cab75b7fc8a66595d6721f150788a2e8eb2fbad5d771114cdfd85118b"
+      },
+      "submitted": {
+        "by": "Project depth Proof Workflow",
+        "at": "2026-12-01T14:40:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "b25d63d41586af2cc698b09e4ea009dbc073cf904d18a318c731c54df51163c6"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "3G",
+        "duration": "4m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "parent",
+          "phase": "build",
+          "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py jackson-databind-6048 parent 93a315d523ce8e065595984bad86e9547658245a f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625"
+        },
+        {
+          "name": "fix",
+          "phase": "build",
+          "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py jackson-databind-6048 fix 93a315d523ce8e065595984bad86e9547658245a f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625"
+        }
+      ],
+      "outputs": [
+        "verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime/artifacts-parent.json",
+        "verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime/artifacts-fix.json"
+      ],
+      "supersedes": "20261201-144000-java-pr-project-dept-jackson-databind-604-9efae7e4"
+    }
+  },
+  "sourceCommit": "e1278481b8b54553db425ee3a2a6a9e1b004062f",
+  "startedAt": "2026-12-01T15:16:48+00:00",
+  "finishedAt": "2026-12-01T15:17:44+00:00",
+  "wallSeconds": 56.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2199221,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 960.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 387260416,
+    "wallSeconds": 31.2,
+    "cpuSeconds": 42.8,
+    "memoryOfEstimate": 0.12,
+    "durationOfEstimate": 0.13
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "parent",
+      "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py jackson-databind-6048 parent 93a315d523ce8e065595984bad86e9547658245a f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 960.0,
+      "cancelled": false,
+      "wallSeconds": 16.297,
+      "cpuSeconds": 23.352,
+      "cpuThrottledSeconds": 2.357,
+      "peakMemoryBytes": 387260416,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-parent.log",
+        "lines": 27,
+        "bytes": 2566,
+        "sha256": "86fbee89adfc5f7faf02d52f0fb0ff9702d96a13c72bc146adaeb1e64239424c",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Scanning for projects...",
+        "[INFO] ",
+        "[INFO] ---------------------< local.verification:runtime >---------------------",
+        "[INFO] Building runtime 1",
+        "[INFO]   from pom.xml",
+        "[INFO] --------------------------------[ jar ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- dependency:3.9.0:build-classpath (default-cli) @ runtime ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-jackson-databind-604-4dca412c/001-a9ef5d/work/verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime/tmp5owmugw9/classpath'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  6.078 s",
+        "[INFO] Finished at: 2026-12-01T15:17:17Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-jackson-databind-604-4dca412c/001-a9ef5d/work/verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime/tmp5owmugw9/src/main/java/tools/jackson/databind/cfg/MapperBuilder.j",
+        "        final SecurityManager sm = System.getSecurityManager();",
+        "              ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-jackson-databind-604-4dca412c/001-a9ef5d/work/verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime/tmp5owmugw9/src/main/java/tools/jackson/databind/cfg/MapperBuilder.j",
+        "        final SecurityManager sm = System.getSecurityManager();",
+        "                                         ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-jackson-databind-604-4dca412c/001-a9ef5d/work/verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime/tmp5owmugw9/src/main/java/tools/jackson/databind/cfg/MapperBuilder.j",
+        "        return AccessController.doPrivileged(new PrivilegedAction<ServiceLoader<T>>() {",
+        "               ^",
+        "Note: Some input files use unchecked or unsafe operations.",
+        "Note: Recompile with -Xlint:unchecked for details.",
+        "3 warnings"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "fix",
+      "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py jackson-databind-6048 fix 93a315d523ce8e065595984bad86e9547658245a f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 960.0,
+      "cancelled": false,
+      "wallSeconds": 14.868,
+      "cpuSeconds": 19.42,
+      "cpuThrottledSeconds": 2.595,
+      "peakMemoryBytes": 380174336,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-fix.log",
+        "lines": 27,
+        "bytes": 2566,
+        "sha256": "ba7db59c0400e4353b1d178187aa24dd6c9461f7e7bf720cdafc56ef1ef5e477",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Scanning for projects...",
+        "[INFO] ",
+        "[INFO] ---------------------< local.verification:runtime >---------------------",
+        "[INFO] Building runtime 1",
+        "[INFO]   from pom.xml",
+        "[INFO] --------------------------------[ jar ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- dependency:3.9.0:build-classpath (default-cli) @ runtime ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-jackson-databind-604-4dca412c/001-a9ef5d/work/verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime/tmpcm4ppuc2/classpath'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  6.691 s",
+        "[INFO] Finished at: 2026-12-01T15:17:35Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-jackson-databind-604-4dca412c/001-a9ef5d/work/verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime/tmpcm4ppuc2/src/main/java/tools/jackson/databind/cfg/MapperBuilder.j",
+        "        final SecurityManager sm = System.getSecurityManager();",
+        "              ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-jackson-databind-604-4dca412c/001-a9ef5d/work/verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime/tmpcm4ppuc2/src/main/java/tools/jackson/databind/cfg/MapperBuilder.j",
+        "        final SecurityManager sm = System.getSecurityManager();",
+        "                                         ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-jackson-databind-604-4dca412c/001-a9ef5d/work/verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime/tmpcm4ppuc2/src/main/java/tools/jackson/databind/cfg/MapperBuilder.j",
+        "        return AccessController.doPrivileged(new PrivilegedAction<ServiceLoader<T>>() {",
+        "               ^",
+        "Note: Some input files use unchecked or unsafe operations.",
+        "Note: Recompile with -Xlint:unchecked for details.",
+        "3 warnings"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime/artifacts-parent.json",
+      "change": "added",
+      "bytes": 256474,
+      "sha256": "b5b5d5f1e86f0df79e5fe81abd97420a133dbc33132084beb72664352e827e93",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime/artifacts-fix.json",
+      "change": "added",
+      "bytes": 256471,
+      "sha256": "c7a95c1eee9e7c1f0c1113aba62128ddba3fce0ea533032eaf31f27ca0b29f08",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T15:23:30+00:00",
+    "applied": [
+      "verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime/artifacts-parent.json",
+      "verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime/artifacts-fix.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "8b1e32e3ca5e08b4769e4116f866309fa99c5425f842cf6feda5eff3bd60bed5"
+  },
+  "attempt": {
+    "id": "20261201-144000-java-pr-project-dept-jackson-databind-604-4dca412c.001.a9ef5d",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-jackson-databind-604-4dca412c/001-a9ef5d",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "b25d63d41586af2cc698b09e4ea009dbc073cf904d18a318c731c54df51163c6",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-jackson-databind-604-4dca412c/001-a9ef5d/readiness/b25d63d41586af2c",
+      "env": "JPPD_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-jackson-databind-604-4dca412c/001-a9ef5d/readiness/b25d63d41586af2c/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-jackson-databind-604-4dca412c/001-a9ef5d/readiness/b25d63d41586af2c/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-jackson-databind-604-4dca412c/001-a9ef5d/readiness/b25d63d41586af2c/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "adc15d7d8aa07edfff4a9b8095cc2a51fed40e317ab89e847f9d76eaf92d7828",
+      "receiptAt": "2026-12-01T15:10:55+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jackson-databind.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261201-150619-resolve-b25d63d41586-jackson-databind-60",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 18.7,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-144000-java-pr-project-dept-jackson-databind-604-4dca412c.001.a9ef5d"
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-144000-java-pr-project-dept-jackson-databind-604-4dca412c.001.a9ef5d"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2208.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 56.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 18.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 31.2,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 42.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 31.2
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T151744Z-1295211d6103345d",
+      "outputs": "20261201T151744Z-3027521bc747e864",
+      "diff": "20261201T151744Z-433725f203e3986e"
+    }
+  }
+}

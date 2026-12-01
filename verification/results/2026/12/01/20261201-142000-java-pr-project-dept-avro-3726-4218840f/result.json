@@ -1,0 +1,367 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-142000-java-pr-project-dept-avro-3726-4218840f",
+  "title": "Review https://github.com/apache/avro/pull/3726 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 38.8s, peak 209.7 MiB (estimated 4m00s, 4.0 GiB); 10 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-142000-java-pr-project-dept-avro-3726-4218840f.json",
+    "sha256": "cf94969d98215c62685c77aeda9a46277b6696dd691e207bbab9ceff4a0c639b",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-142000-java-pr-project-dept-avro-3726-4218840f",
+      "title": "Review https://github.com/apache/avro/pull/3726 on the pinned landed change",
+      "description": "Distinguish invalid schema metadata from an I/O failure while reading a valid container",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "target:change-plan",
+          "public:jvm"
+        ]
+      },
+      "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+      "case": "pr-avro-3726-be8ae66793b5",
+      "batch": {
+        "id": "java-pr-project-depth-proofs",
+        "row": "avro-3726",
+        "work": "4218840f344564a7ad9364fe8d483340093d7dbe214bd553c7e417d3dc40b7ea"
+      },
+      "submitted": {
+        "at": "2026-12-01T14:20:00Z"
+      },
+      "needs": [
+        {
+          "job": "20261201-100000-java-pr-project-dept-avro-3726-landed-tes-206cfa92"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "4m",
+        "timeout": "14m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Compare the frozen public histories on the original runtimes",
+          "phase": "proof",
+          "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/avro/3726/e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c-bb72c294b1c9a6290b6b190edef75fb51340bc2e 5d75690f61d8f1cd1382e39c00b16cac4b620b8945c132b852ea4f5a95efbdd9"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/avro/3726/e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c-bb72c294b1c9a6290b6b190edef75fb51340bc2e/runs"
+      ],
+      "supersedes": "20261201-142000-java-pr-project-dept-avro-3726-64de4f9d"
+    }
+  },
+  "sourceCommit": "e1278481b8b54553db425ee3a2a6a9e1b004062f",
+  "startedAt": "2026-12-01T15:15:56+00:00",
+  "finishedAt": "2026-12-01T15:17:22+00:00",
+  "wallSeconds": 86.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2199221,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 840.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 219918336,
+    "wallSeconds": 38.8,
+    "cpuSeconds": 56.3,
+    "memoryOfEstimate": 0.05,
+    "durationOfEstimate": 0.16
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Compare the frozen public histories on the original runtimes",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/avro/3726/e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c-bb72c294b1c9a6290b6b190edef75fb51340bc2e 5d75690f61d8f1cd1382e39c00b16cac4b620b8945c132b852ea4f5a95efbdd9",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 840.0,
+      "cancelled": false,
+      "wallSeconds": 38.794,
+      "cpuSeconds": 56.294,
+      "cpuThrottledSeconds": 5.286,
+      "peakMemoryBytes": 219918336,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-compare-the-frozen-public-hist.log",
+        "lines": 11,
+        "bytes": 697,
+        "sha256": "04d8a84a000d7036d4c0b2bd0572922218bdece50b73e0f315dd9a6b8360e7d2",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pins parent q1 {'return': 'SchemaParseException'}",
+        "pins parent q2 {'return': 'INT|[4, 9]|false'}",
+        "pins parent q3 {'return': 'INT|[4, 9]|false'}",
+        "pins parent q4 {'return': 'SchemaParseException'}",
+        "pins parent q5 {'return': 'unchecked'}",
+        "pins fix q1 {'return': 'IOException|Invalid schema in metadata: avro.schema|SchemaParseException'}",
+        "pins fix q2 {'return': 'INT|[4, 9]|false'}",
+        "pins fix q3 {'return': 'INT|[4, 9]|false'}",
+        "pins fix q4 {'return': 'IOException|Missing required metadata: avro.schema|null'}",
+        "pins fix q5 {'return': 'checked|Missing required metadata: avro.schema|true'}",
+        "change-plan [('q1', 'established'), ('q2', 'established'), ('q3', 'established'), ('q4', 'open'), ('q5', 'established')]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/avro/3726/e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c-bb72c294b1c9a6290b6b190edef75fb51340bc2e/runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/change-plan/receipts/3423c25cf8e3eebd30eca28710956e196f12c55795360ec708bb4e19b50b8af0.json",
+      "change": "added",
+      "bytes": 22462,
+      "sha256": "3c211f258976c9d347c3fc457982ac8f8ec103608e2d2becc2c7046fea63aa13",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/avro/3726/e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c-bb72c294b1c9a6290b6b190edef75fb51340bc2e/runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/change-plan/receipts/660c5c71d826c7155c1994a9caa8f47687e21f370c8cad31e4077deab4785704.json",
+      "change": "added",
+      "bytes": 20630,
+      "sha256": "122dfa5b621bcad5a2802070605dc3cbc475bcd78e7902e624252f20d8e130bb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/avro/3726/e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c-bb72c294b1c9a6290b6b190edef75fb51340bc2e/runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/change-plan/receipts/6a1f73c877faee200984332740cb4c0f29c2e85490c6e452b14af904426134d8.json",
+      "change": "added",
+      "bytes": 20606,
+      "sha256": "d7f7559cd190e8b0ba34ff55cc85a1899fbc5b2619e3e48dcd439cd8e16611e9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/avro/3726/e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c-bb72c294b1c9a6290b6b190edef75fb51340bc2e/runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/change-plan/receipts/a892c81f5d676530efb431348764d6083319af2ae6817d61b8a0e3a1cb3029ba.json",
+      "change": "added",
+      "bytes": 21238,
+      "sha256": "f674645c7ec2b531a2f735fb6c57c5a79db728d7af37747c883e4c79280e72da",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/avro/3726/e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c-bb72c294b1c9a6290b6b190edef75fb51340bc2e/runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/change-plan/receipts/d4050320238046a09bcd0a4ec2c14f8acfa0b0b153c9ef466808ce3e1b4bf3b2.json",
+      "change": "added",
+      "bytes": 22521,
+      "sha256": "2b51dca0f79af873771d0e7188ec47e352bb13597b9eab2a70e78d5217e9d203",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/avro/3726/e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c-bb72c294b1c9a6290b6b190edef75fb51340bc2e/runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/change-plan/result.json",
+      "change": "added",
+      "bytes": 79754,
+      "sha256": "66a11c08e8cf90fdce009b0c0c12d703343907713ff4bd989bf522ae3aa05f9f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/avro/3726/e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c-bb72c294b1c9a6290b6b190edef75fb51340bc2e/runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/change-plan/result.preservation.md",
+      "change": "added",
+      "bytes": 6157,
+      "sha256": "3b89c46308646eb59f2e555be3fc54fb42c3baf993260fd8e1a7d28528484211",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/avro/3726/e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c-bb72c294b1c9a6290b6b190edef75fb51340bc2e/runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/execution.json",
+      "change": "added",
+      "bytes": 5378,
+      "sha256": "5d8c4271ef35072b5e34b4e6428d3fe76fae8983201cccd341a19299c919fcda",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/avro/3726/e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c-bb72c294b1c9a6290b6b190edef75fb51340bc2e/runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/observations.json",
+      "change": "added",
+      "bytes": 2773,
+      "sha256": "4291d2e862e1718385340b3c5b293907a6a7de2b29f9464116120fdd88d62622",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/avro/3726/e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c-bb72c294b1c9a6290b6b190edef75fb51340bc2e/runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/runtime.json",
+      "change": "added",
+      "bytes": 3360,
+      "sha256": "bfb48fbd3ede7580bf9a96f98ac604613238fbdb2ccfeca4f5e3ed1edcc934d2",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T15:23:30+00:00",
+    "applied": [
+      "verification/projects/apache/avro/3726/e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c-bb72c294b1c9a6290b6b190edef75fb51340bc2e/runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/change-plan/receipts/3423c25cf8e3eebd30eca28710956e196f12c55795360ec708bb4e19b50b8af0.json",
+      "verification/projects/apache/avro/3726/e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c-bb72c294b1c9a6290b6b190edef75fb51340bc2e/runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/change-plan/receipts/660c5c71d826c7155c1994a9caa8f47687e21f370c8cad31e4077deab4785704.json",
+      "verification/projects/apache/avro/3726/e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c-bb72c294b1c9a6290b6b190edef75fb51340bc2e/runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/change-plan/receipts/6a1f73c877faee200984332740cb4c0f29c2e85490c6e452b14af904426134d8.json",
+      "verification/projects/apache/avro/3726/e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c-bb72c294b1c9a6290b6b190edef75fb51340bc2e/runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/change-plan/receipts/a892c81f5d676530efb431348764d6083319af2ae6817d61b8a0e3a1cb3029ba.json",
+      "verification/projects/apache/avro/3726/e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c-bb72c294b1c9a6290b6b190edef75fb51340bc2e/runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/change-plan/receipts/d4050320238046a09bcd0a4ec2c14f8acfa0b0b153c9ef466808ce3e1b4bf3b2.json",
+      "verification/projects/apache/avro/3726/e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c-bb72c294b1c9a6290b6b190edef75fb51340bc2e/runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/change-plan/result.json",
+      "verification/projects/apache/avro/3726/e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c-bb72c294b1c9a6290b6b190edef75fb51340bc2e/runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/change-plan/result.preservation.md",
+      "verification/projects/apache/avro/3726/e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c-bb72c294b1c9a6290b6b190edef75fb51340bc2e/runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/execution.json",
+      "verification/projects/apache/avro/3726/e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c-bb72c294b1c9a6290b6b190edef75fb51340bc2e/runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/observations.json",
+      "verification/projects/apache/avro/3726/e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c-bb72c294b1c9a6290b6b190edef75fb51340bc2e/runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "0c874731b3fd84394ab8ba571f23099f4f6b4c04608df0c15961b0280123d145"
+  },
+  "attempt": {
+    "id": "20261201-142000-java-pr-project-dept-avro-3726-4218840f.001.427f19",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-142000-java-pr-project-dept-avro-3726-4218840f/001-427f19",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "881651250c39ce4d012459eb423010508c9ab130",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/881651250c39ce4d012459eb423010508c9ab130/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 47.2,
+  "declared": [
+    {
+      "path": "verification/projects/apache/avro/3726/e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c-bb72c294b1c9a6290b6b190edef75fb51340bc2e/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 10,
+        "unchanged": 9
+      },
+      "producer": "20261201-142000-java-pr-project-dept-avro-3726-4218840f.001.427f19"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 3356.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 86.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 47.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 38.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 56.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 38.8
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T151722Z-5537980a0ae7f609",
+      "outputs": "20261201T151722Z-6887255ee2540e3a",
+      "diff": "20261201T151722Z-759330af69f8e57c"
+    }
+  }
+}
