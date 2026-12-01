@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-01T19:30:40.595Z",
-  "duration_seconds": 652790,
+  "ended": "2026-12-01T19:41:26.984Z",
+  "duration_seconds": 653436,
   "stats": {
     "turns": 60,
-    "api_calls": 9713,
-    "tool_calls": 23579,
-    "tool_errors": 486,
-    "compactions": 40,
+    "api_calls": 9745,
+    "tool_calls": 23649,
+    "tool_errors": 487,
+    "compactions": 41,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 13107674,
-      "output_tokens": 5784065,
-      "cache_read_input_tokens": 2706126464,
+      "input_tokens": 13185687,
+      "output_tokens": 5805795,
+      "cache_read_input_tokens": 2712194432,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 12768,
-    "exec": 9269,
-    "apply_patch": 1247,
+    "Bash": 12803,
+    "exec": 9300,
+    "apply_patch": 1251,
     "wait": 129,
     "sleep": 119,
     "send_message": 35,
@@ -467,6 +467,7 @@
     "verification/experiments/java-pr-fast-follow/audit.py",
     "verification/experiments/java-pr-intake-2026-11-30/audit.py",
     "verification/experiments/java-pr-intake-2026-11-30/qualify_chains.py",
+    "verification/experiments/java-pr-intake-2026-11-30/recover.py",
     "verification/experiments/java-pr-project-depth/audit.py",
     "verification/experiments/java-pr-project-depth/source_runtime.py",
     "verification/experiments/proof-assembly-line/replay.py",
@@ -1432,24 +1433,38 @@
     {
       "index": 40,
       "started": "2026-12-01T15:57:27.718Z",
-      "ended": "2026-12-01T19:30:40.595Z",
+      "ended": "2026-12-01T19:37:26.719Z",
       "turns": 3,
-      "api_calls": 291,
+      "api_calls": 299,
       "usage": {
-        "input_tokens": 382861,
-        "output_tokens": 189139,
-        "cache_read_input_tokens": 93094656,
+        "input_tokens": 386958,
+        "output_tokens": 203268,
+        "cache_read_input_tokens": 97450112,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 538832
+      "peak_context_tokens": 549840
+    },
+    {
+      "index": 41,
+      "started": "2026-12-01T19:37:26.760Z",
+      "ended": "2026-12-01T19:41:26.984Z",
+      "turns": 0,
+      "api_calls": 24,
+      "usage": {
+        "input_tokens": 73916,
+        "output_tokens": 7601,
+        "cache_read_input_tokens": 1712512,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 93140
     }
   ],
   "log": {
-    "sha256": "9574468c2fc399a9ee639d2a90454abdd96060c219acdc8950eb0f52b49323df",
-    "bytes": 158120141,
-    "lines": 76548,
-    "gzip_bytes": 28793601,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/9574468c2fc399a9ee639d2a90454abdd96060c219acdc8950eb0f52b49323df.jsonl.gz"
+    "sha256": "f037fe2a1c0d5d882058722d5d17132cf6a1cd0a67791c2da165d363ce685ee9",
+    "bytes": 159062288,
+    "lines": 76773,
+    "gzip_bytes": 28994442,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/f037fe2a1c0d5d882058722d5d17132cf6a1cd0a67791c2da165d363ce685ee9.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6041,20 +6056,28 @@
       "log_sha256": "69f631a71056c8b8c084fb8f87f6023a1e533b660868f9daefce24460c631379"
     },
     {
-      "change_id": "ltvvvkvzuqpmpztnqsqotmpnnnuyxsuq",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "9574468c2fc399a9ee639d2a90454abdd96060c219acdc8950eb0f52b49323df"
-    },
-    {
       "change_id": "rowmtnztovmswvsynknzspywowxspwuv",
       "commit_id": null,
       "immutable": false,
       "summary": "Bind Guava's recorded candidate to a target (verification pending)",
       "body": "Job 0aba2d51 checks the already registered bounded root-cause predicate through the standard target route. It uses the same two original JARs, OpenJDK 17.0.10+7, caller class hashes, strict engine, unwind 32 and array bound 96. Its independent driver checks the original single-node control and every chain length in a fresh JVM.\n\nBoth target plans validated, both callers compiled to the exact previously measured classes, and all 35 affected Python suites passed. The earlier native attempts and finite comparisons remain in their job history.",
       "log_sha256": "9574468c2fc399a9ee639d2a90454abdd96060c219acdc8950eb0f52b49323df"
+    },
+    {
+      "change_id": "qluktkqlyxnsuvnrslpzkmkrxztkqxns",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "f037fe2a1c0d5d882058722d5d17132cf6a1cd0a67791c2da165d363ce685ee9"
+    },
+    {
+      "change_id": "zkxqopuzouquwurykltmpsqoplqlszqx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Load the registered Guava preparation by source path (verification pending)",
+      "body": "The first target job 0aba2d51 stopped during its import of the project preparation helper, before either checker ran. Its original collector receipt remains in the batch history. The replacement identifies the worker by SHA-256, loads the exact comparison preparation module, and retains the target journal if the route stops during preparation.\n\nBoth frozen task plans resolve with the registered bounds. A clean import selected the intended prepare function, and the new manifest command matches both the registration and worker digest. Queued job 20261201-180000-java-pr-intake-2026-guava-8921-b4136479.",
+      "log_sha256": "f037fe2a1c0d5d882058722d5d17132cf6a1cd0a67791c2da165d363ce685ee9"
     }
   ],
   "logs": {
@@ -7509,6 +7532,12 @@
       "lines": 4340,
       "gzip_bytes": 1592342,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/f02a9f4cd9336044ed39ce730be5610c1ac5fbcac7787369ab404fa7dd4d6518.jsonl.gz"
+    },
+    "f037fe2a1c0d5d882058722d5d17132cf6a1cd0a67791c2da165d363ce685ee9": {
+      "bytes": 159062288,
+      "lines": 76773,
+      "gzip_bytes": 28994442,
+      "url": null
     },
     "f0cf2952c0704bccf052e05f634f31666f8f2833f190db77e2941bbcf284f7a6": {
       "bytes": 26776406,

@@ -1,4 +1,5 @@
 """Qualify the registered Guava chain predicate using the standard target route on its original JARs."""
+import importlib.util
 import os
 from pathlib import Path
 import shutil
@@ -7,9 +8,7 @@ import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path[:0] = [str(ROOT / "llm-dlc/tools"), str(ROOT / "examples/tools"),
-                str(ROOT / "verification/experiments/java-pr-fast-follow")]
-from measure import prepare
+sys.path[:0] = [str(ROOT / "llm-dlc/tools"), str(ROOT / "examples/tools")]
 from project_evidence import digest, load, write
 from project_pr import folder
 from targets import interfaces, route, runtime_maven
@@ -21,6 +20,7 @@ def main(directory, request_sha):
     registration = directory / "caller-target.json"
     request = load(registration)
     if (directory != ROOT / folder(pair) or digest(registration.read_bytes()) != request_sha
+            or request["workerSha256"] != digest(Path(__file__).read_bytes())
             or request["url"] != pair["url"] or request["revisions"] != handoff["revisions"]
             or request["planSha256"] != digest((directory / "plan.json").read_bytes())
             or request["handoffSha256"] != digest((directory / "handoff.json").read_bytes())):
@@ -41,7 +41,11 @@ def main(directory, request_sha):
         with tempfile.TemporaryDirectory(prefix="guava-chain-") as temp:
             work = Path(temp)
             task = next(t for t in handoff["tasks"] if t["task"] == plan["route"]["setupTask"])
-            material, runtime, _ = prepare(directory, work, handoff, task)
+            source = ROOT / "verification/experiments/java-pr-fast-follow/measure.py"
+            spec = importlib.util.spec_from_file_location("fast_follow_measure", source)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            material, runtime, _ = module.prepare(directory, work, handoff, task)
             if digest((jdk / "release").read_bytes()) != runtime["jdkReleaseSha256"]:
                 raise ValueError("the observation JDK differs from the original")
             # Only the retained digest-checked upstream JARs can enter this private target cache.
@@ -63,6 +67,9 @@ def main(directory, request_sha):
                 receipt = route.run(asset, {"id": pair["entry"]}, target, name, work / "target",
                                     checker_seconds=request["seconds"])
                 if isinstance(receipt, interfaces.Unsupported):
+                    events = asset / "receipts" / name / "executions"
+                    if events.is_dir():
+                        shutil.copytree(events, out / "receipts" / name / "executions")
                     raise ValueError(receipt.describe())
                 execution = receipt.attempt
                 save = out / "receipts" / name
