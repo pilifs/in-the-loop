@@ -174,3 +174,109 @@ Observe what a caller can read from each landed change and its immediate predece
 **Technical notes.** Use log4j-core KeyValuePair and ConfigurationBuilderFactory in process. Both public construction routes expose validation without XML, logger startup or a filesystem.
 
 **Sources.** [ConfigurationBuilderTest.java](https://github.com/apache/logging-log4j2/blob/140ff0af9c1b56268bf42af2e48503fe1a6ae99a/log4j-core-test/src/test/java/org/apache/logging/log4j/core/config/builder/ConfigurationBuilderTest.java) · [KeyValuePairTest.java](https://github.com/apache/logging-log4j2/blob/140ff0af9c1b56268bf42af2e48503fe1a6ae99a/log4j-core-test/src/test/java/org/apache/logging/log4j/core/util/KeyValuePairTest.java) · [ConfigurationBuilder.java](https://github.com/apache/logging-log4j2/blob/140ff0af9c1b56268bf42af2e48503fe1a6ae99a/log4j-core/src/main/java/org/apache/logging/log4j/core/config/builder/api/ConfigurationBuilder.java) · [DefaultConfigurationBuilder.java](https://github.com/apache/logging-log4j2/blob/140ff0af9c1b56268bf42af2e48503fe1a6ae99a/log4j-core/src/main/java/org/apache/logging/log4j/core/config/builder/impl/DefaultConfigurationBuilder.java) · [KeyValuePair.java](https://github.com/apache/logging-log4j2/blob/140ff0af9c1b56268bf42af2e48503fe1a6ae99a/log4j-core/src/main/java/org/apache/logging/log4j/core/util/KeyValuePair.java) · [Issue #3472](https://github.com/apache/logging-log4j2/issues/3472)
+
+## apache/commons-io#905 · commons-io #905 — Count delegate reads once during BOM detection and single-byte reads
+
+**Change and revisions.** [Merged PR](https://github.com/apache/commons-io/pull/905). The afterRead consumer now receives a count for each probed byte, and receives count or EOF for subsequent single-byte delegate reads. Landed comparison [b35bb9a9a4079fde3eafd9f87965c759e9de6bc8 → c2114db0c6abc7a6454787653291d3576317a265](https://github.com/apache/commons-io/compare/b35bb9a9a4079fde3eafd9f87965c759e9de6bc8...c2114db0c6abc7a6454787653291d3576317a265). Submitted head `762bd9fc2322d763e5726403b79e3caae3ab2f07`; target tip `b35bb9a9a4079fde3eafd9f87965c759e9de6bc8`.
+
+**Public scenario.** Use BOMInputStream.builder().setInputStream(new ByteArrayInputStream(data)).setAfterRead(calls::add).get(), with the default UTF-8 BOM detection. Record calls starting at construction. Read one byte at a time through the first EOF.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| apache/commons-io#905.1 · Intent | Use the four bytes A,B,C,D. | Both return [65,66,67,68,−1]. Parent callback trace [65,66,67] → landed [1,1,1,1,−1]. The first three events occur during get(). | BOM detection consumes three actual bytes. Replaying that prefix does not consume the delegate again. | Correct payload with byte values, duplicates, a missing fourth count, or a missing EOF in the landed trace. |
+| apache/commons-io#905.2 · Variation | Reverse only the four input bytes to D,C,B,A. | Both return [68,67,66,65,−1]. Parent callbacks [68,67,66] → landed [1,1,1,1,−1]. | Byte identity changes the payload order while the number and order of delegate operations stay fixed. | A count follows the payload value or the replay returns the old byte order. |
+| apache/commons-io#905.3 · Control | After construction clear calls, then read(dst,0,0). | Both return 0 and issue no callback. The next read still returns A. | A zero-length request need not consume any input. | A callback, nonzero length, or an advanced cursor. |
+| apache/commons-io#905.4 · Challenge | On the same four-byte input use a four-byte bulk destination, then a second bulk read at EOF. | Both return 4 with ABCD and then −1. Including construction, parent callbacks [65,66,67,1,−1] → landed [1,1,1,1,−1]. | Only D came from the delegate during the first bulk call. | A count of four at bulk delivery double-counts the buffered prefix, or payload differs between the public read APIs. |
+
+**Evidence and limits.** BOMInputStreamTest pins the probe count, buffered replay, bulk crossing and EOF. The earlier readBom passed byte values and read() omitted its delegate callback. Payload-only assertions cannot distinguish the two revisions.
+
+**Technical notes.** The root Maven module’s Commons IO builder and a byte-array delegate suffice. Choose four non-BOM bytes so the three-byte probe is replayed.
+
+**Sources.** [BOMInputStream.java](https://github.com/apache/commons-io/blob/c2114db0c6abc7a6454787653291d3576317a265/src/main/java/org/apache/commons/io/input/BOMInputStream.java) · [BOMInputStream.java (parent)](https://github.com/apache/commons-io/blob/b35bb9a9a4079fde3eafd9f87965c759e9de6bc8/src/main/java/org/apache/commons/io/input/BOMInputStream.java) · [BOMInputStreamTest.java](https://github.com/apache/commons-io/blob/c2114db0c6abc7a6454787653291d3576317a265/src/test/java/org/apache/commons/io/input/BOMInputStreamTest.java).
+
+## apache/lucene#17045 · lucene #17045 — Preserve the complete unsigned ordering of clustered document IDs
+
+**Change and revisions.** Merged. Sort clustered values with fewer passes in LSBRadixSorter. Compare parent `1a59f96fc6de143c32ac0a8c610f3d470f62d407` with landed `b5a4546a59645cf1d4280f84d58d4845e668c458`. Submitted head `10e8a4742a35db17473769c304f854ab8ef35e13`. Target tip `f2b061406c4b493a0645cde992acd763a8e94046`. [PR](https://github.com/apache/lucene/pull/17045) · [Immutable comparison](https://github.com/apache/lucene/compare/1a59f96fc6de143c32ac0a8c610f3d470f62d407...b5a4546a59645cf1d4280f84d58d4845e668c458)
+
+**Public scenario.** Give a fresh public `LSBRadixSorter` an array of 65 clustered, distinct document IDs followed by a sentinel. Write the IDs in descending order from 1,000,064 through 1,000,000 and put 17 in the last slot. Call `sort(20, a, 65)` and read every slot. Reverse only those 65 inputs for the second observation.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| apache/lucene#17045.1 · Intent | Sort the descending prefix, leaving the sentinel outside the requested length. | Both return an array whose first 65 entries are exactly 1,000,000 through 1,000,064 ascending, with 17 still last. | Each ID needs up to 20 bits, but the inclusive cluster spans 64. Subtracting and restoring its minimum must preserve every value. | An inversion, a shifted or missing ID, or a changed sentinel. |
+| apache/lucene#17045.2 · Variation | Reverse only the order of the same 65 inputs. | Both retain the complete ascending prefix and trailing 17. | The two arrays are permutations of the identical cluster. | A different slot on either revision after the two sorts. |
+| apache/lucene#17045.3 · Control | Give the sorter 32 values alternating between 0 and −1 and pass 32 bits. | Both produce sixteen zeros followed by sixteen −1 values. | In unsigned order the all-ones pattern follows zero. The prefix is long enough for the full-width radix path. | A different ordered sequence or multiplicity. |
+| apache/lucene#17045.4 · Challenge | On fresh identical arrays, change only the allowed bit count from the known 20 to the documented unknown value 32. | Both calls on both pins yield identical full arrays, including the sentinel. | Supplying a conservative bit count can change which pass is taken while preserving the integer permutation. | Either result differs from the other or from the exact ascending prefix. |
+| apache/lucene#17045.5 · Remaining defect | Give `sort(32, new int[]{0, -1}, 2)` a named array and inspect it afterwards. | Both are predicted to produce [−1, 0], contrary to the advertised unsigned ordering [0, −1]. | The short-prefix branch compares with signed `>`; −1 represents the largest unsigned int. | Either pin yields [0, −1]. |
+
+**Evidence and limits.** The added tests compare clustered data against reference sorts and exercise the sparse document-ID builder. The PR reports timings on its own JMH fixture. Checking that the prefix is merely nondecreasing would miss uniformly displaced values and writes past the requested length. The short full-width prediction comes from reading the two insertion-sort implementations.
+
+**Technical notes.** Lucene core, Gradle module `lucene/core`. A single in-memory public sort reaches the changed calculation. At length 65 the 30-element insertion-sort threshold is exceeded. No index, clock, or benchmark is needed to judge the output.
+
+**Sources.** [LSBRadixSorter.java](https://github.com/apache/lucene/blob/b5a4546a59645cf1d4280f84d58d4845e668c458/lucene/core/src/java/org/apache/lucene/util/LSBRadixSorter.java) · [TestDocIdSetBuilder.java](https://github.com/apache/lucene/blob/b5a4546a59645cf1d4280f84d58d4845e668c458/lucene/core/src/test/org/apache/lucene/util/TestDocIdSetBuilder.java) · [TestLSBRadixSorter.java](https://github.com/apache/lucene/blob/b5a4546a59645cf1d4280f84d58d4845e668c458/lucene/core/src/test/org/apache/lucene/util/TestLSBRadixSorter.java)
+
+## apache/parquet-java#3886 · parquet-java #3886 — Propagate non-strict merging into nested Parquet groups
+
+**Change and revisions.** Merged. GH-1901: Honor the strict flag when merging nested group types. Compare parent `89e01ee32ade7add1a7202e84772b3a831a9904b` with landed `0902b0105b62fdc43d80abe3d3a059b0e8369010`. Submitted head `b33dd0ac5f9e77df6bb81f5ab7ef04e6869e8424`. Target tip `a449253a458a25a0ad122b250e9964072798527e`. [PR](https://github.com/apache/parquet-java/pull/3886) · [Immutable comparison](https://github.com/apache/parquet-java/compare/89e01ee32ade7add1a7202e84772b3a831a9904b...0902b0105b62fdc43d80abe3d3a059b0e8369010)
+
+**Public scenario.** Construct the two MessageType schemas in TestMessageType. Left root L has required g containing required g1 with optional binary a. Right root R has the same structure with optional int32 a, followed by optional binary b in g. Call left.union(right,false). Read root name, g field names in order and the primitive at g.g1.a.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| apache/parquet-java#3886.1 · Intent | L.union(R,false) | Parent throws IncompatibleSchemaModificationException. Landed gives root L, g children [g1,b], leaf a=BINARY and b=BINARY. | Receiver fields retain position, a matching primitive adopts the receiver physical type, and right-only b appends. | Landed throws, adopts INT32, or changes a field's position. |
+| apache/parquet-java#3886.2 · Variation | Reverse only the ordered pair of input schemas. | Parent throws the same exception class. Landed gives root R, children [g1,b], leaf a=INT32 and b=BINARY. | The receiver changes and supplies the conflicting physical type. | A left-biased hard-coded result, missing b, or reordered children. |
+| apache/parquet-java#3886.3 · Control | Set strict=true for L.union(R,true). | Both throw IncompatibleSchemaModificationException. | Strict merging requires matching primitive types. | A schema is returned on either pin. |
+| apache/parquet-java#3886.4 · Challenge | For the original call re-read both input schemas after completion or failure. On the merge also look up b by its name and by its position in g. | Both inputs retain their names, field order and types. The merged schema's two b lookups yield the same optional binary field. | Union constructs a result. Consumers can navigate it through name and position independently. | Mutation of L/R or disagreement between named and indexed access. |
+
+**Evidence and limits.** The PR reports its two-level regression failed before and passed after. The changed GroupType passes strict through recursive merges. Checking only a top-level conflict never enters that recursion.
+
+**Technical notes.** All data are org.apache.parquet.schema values in parquet-column. Use their public union and group/primitive accessors. Neither file metadata nor a writer is required.
+
+**Sources.** [GroupType.java](https://github.com/apache/parquet-java/blob/0902b0105b62fdc43d80abe3d3a059b0e8369010/parquet-column/src/main/java/org/apache/parquet/schema/GroupType.java) · [TestMessageType.java](https://github.com/apache/parquet-java/blob/0902b0105b62fdc43d80abe3d3a059b0e8369010/parquet-column/src/test/java/org/apache/parquet/schema/TestMessageType.java) · [Issue #1901](https://github.com/apache/parquet-java/issues/1901)
+
+## FasterXML/jackson-databind#6197 · jackson-databind #6197 — Serialize AutoCloseable beans before closing them on caller-owned generators
+
+**Change and revisions.** [Merged PR](https://github.com/FasterXML/jackson-databind/pull/6197). Mapper, writer and sequence cleanup now handle AutoCloseable values, including checked failures from close. Landed comparison [226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf → fb784dfaebd3db62cdff8623313e36afd74a7ad4](https://github.com/FasterXML/jackson-databind/compare/226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf...fb784dfaebd3db62cdff8623313e36afd74a7ad4). Submitted head `169e9a66c1c297bc5bd611a87f11eafba70e15a7`; target tip `226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf`.
+
+**Public scenario.** Build JsonMapper with SerializationFeature.CLOSE_CLOSEABLE. Use mapper.createGenerator(new StringWriter()). Make fresh beans implementing AutoCloseable only, each exposing one public String id and a close() which appends that ID to a separate log. For each bean call mapper.writeValue(g,bean), record the outcome even if it throws, then close g and parse the ordered root values.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| FasterXML/jackson-databind#6197.1 · Intent | Write beans A then B. | Parent throws ClassCastException for each, emits no root values and closes neither. Landed writes objects with ids [A,B] and logs closes [A,B]. | A caller opting into close-on-write expects one close for each completed serialization. The parent casts before writing. | An omitted or repeated close, changed order, or a successful write without the corresponding JSON. |
+| FasterXML/jackson-databind#6197.2 · Variation | Reverse only the bean order to B then A. | Parent repeats the two cast failures with no output or closes. Landed root ids and close log are both [B,A]. | Distinct public values distinguish processing order. | A trace or root sequence retains the first order. |
+| FasterXML/jackson-databind#6197.3 · Control | Use mapper.writer().writeValue(g,bean) with A. | Both emit one object with id A, close A once, and leave g open. | The PR reports that the ObjectWriter entry already accepted AutoCloseable. | Cast failure, missing JSON, missed close, or generator closure. |
+| FasterXML/jackson-databind#6197.4 · Challenge | Use a bean with id A whose close throws a checked Exception. After catching the mapper failure, write the string sentinel S to the same g. | Parent fails the early cast and emits only S. Landed raises DatabindException after emitting A, retains the close failure as its cause, and emits S after the object. | Ownership of the generator remains with its caller. Parsing the sink distinguishes completion from premature failure. | An unusable generator, loss of the first landed root, wrong exception/cause, or reversed root order. |
+
+**Evidence and limits.** The PR reports the mapper/writer discrepancy. CloseAutoCloseableTest also exercises independent writer and sequence paths. Checking that an exception occurred without reading the generator or the sink misses failures at different stages.
+
+**Technical notes.** Jackson 3 uses tools.jackson packages. Keep the sink in memory and the close log outside the bean’s serializable properties.
+
+**Sources.** [ObjectMapper.java](https://github.com/FasterXML/jackson-databind/blob/fb784dfaebd3db62cdff8623313e36afd74a7ad4/src/main/java/tools/jackson/databind/ObjectMapper.java) · [ObjectMapper.java (parent)](https://github.com/FasterXML/jackson-databind/blob/226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf/src/main/java/tools/jackson/databind/ObjectMapper.java) · [ObjectWriter.java](https://github.com/FasterXML/jackson-databind/blob/fb784dfaebd3db62cdff8623313e36afd74a7ad4/src/main/java/tools/jackson/databind/ObjectWriter.java) · [SequenceWriter.java](https://github.com/FasterXML/jackson-databind/blob/fb784dfaebd3db62cdff8623313e36afd74a7ad4/src/main/java/tools/jackson/databind/SequenceWriter.java) · [CloseAutoCloseableTest.java](https://github.com/FasterXML/jackson-databind/blob/fb784dfaebd3db62cdff8623313e36afd74a7ad4/src/test/java/tools/jackson/databind/ser/CloseAutoCloseableTest.java).
+
+## spring-projects/spring-framework#37401 · spring-framework #37401 — Make equality symmetric for a composite map's visible entries
+
+**Change and revisions.** Merged. Honor `Map.equals()` and `Map.hashCode()` contracts in `CompositeMap`. Compare parent `9bcdf1ad352a3700eb2718dd71f6f56d8dac8de5` with landed `e47c6c4ddc9f88c901a93497dd225b21d20e8d80`. Submitted head `6929d7980fc6edd28897026ba34ccc5437832f9c`. Target tip `3a91d153165490b0736c9907fda1d8669c6ef3f4`. [PR](https://github.com/spring-projects/spring-framework/pull/37401) · [Immutable comparison](https://github.com/spring-projects/spring-framework/compare/9bcdf1ad352a3700eb2718dd71f6f56d8dac8de5...e47c6c4ddc9f88c901a93497dd225b21d20e8d80)
+
+**Public scenario.** Create c with CollectionUtils.compositeMap over {a=1} and {b=2}, and an independent ordinary map e with those two entries. Test equality in each direction. For the hash-table observation use an ordinary HashSet and insert e first.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| spring-projects/spring-framework#37401.1 · Intent | c.equals(e) | Parent false → landed true. | Maps are equal exactly when they have the same key/value mappings. The objects were allocated independently. | Landed rejects the equal ordinary map or parent already accepts it. |
+| spring-projects/spring-framework#37401.2 · Variation | Reverse only the receiver and argument to e.equals(c) | True on both. | The regular map checks the composite's visible key/value lookups. | Direction still changes the landed answer. |
+| spring-projects/spring-framework#37401.3 · Control | Change e's value at b from 2 to 3 | Both return false for c.equals(e). | Equal keys and sizes do not compensate for differing values. | Landed ignores the changed value. |
+| spring-projects/spring-framework#37401.4 · Challenge | Add e, then c, to an initially empty HashSet. Record both add results and size. Also read c.hashCode() | Parent [true,true], size 2. Landed [true,false], size 1, with hash 192. | A map's hash is the sum of key/value XOR hashes: (97 XOR 1)+(98 XOR 2)=192. Parent identity equality ensures distinct entries even in the event of a hash collision. | Equal maps occupy two slots on landed, or its hash differs from 192. |
+
+**Evidence and limits.** The PR reports the asymmetric parent result. Landed tests include null values and a colliding hidden key. Comparing only the ordinary map to the composite would pass the parent. Readback through HashSet tests the joint equality and hash contract.
+
+**Technical notes.** spring-core Gradle module. Equality and hashing are independent of enumeration order by the java.util.Map contract. All fixtures are local collections.
+
+**Sources.** [CompositeMap.java](https://github.com/spring-projects/spring-framework/blob/e47c6c4ddc9f88c901a93497dd225b21d20e8d80/spring-core/src/main/java/org/springframework/util/CompositeMap.java) · [CompositeMapTests.java](https://github.com/spring-projects/spring-framework/blob/e47c6c4ddc9f88c901a93497dd225b21d20e8d80/spring-core/src/test/java/org/springframework/util/CompositeMapTests.java)

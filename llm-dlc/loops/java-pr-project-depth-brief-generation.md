@@ -12,11 +12,11 @@ The list contains 50 bare URLs. Searches of the case directories in the availabl
 | spring-projects/spring-framework#37394 | written | Compared the two CompositeSet removal paths with CompositeMapTests and the PR’s reported shadow mapping. Factory histories and differently valued entry removal remain open. |
 | FasterXML/jackson-core#1674 | written | Read exact-length arithmetic, full and partial chunk writes, constructor and old StringBuilder path. Derived the sextets and the empty-input null difference; runtime and performance remain open. |
 | apache/logging-log4j2#4474 | written | Read KeyValuePair and DefaultConfigurationBuilder on both pins and the landed test assertions. Constructor and component-factory rejection remain runtime predictions. |
-| apache/commons-io#905 | not yet | Await the two-revision source review. |
-| apache/lucene#17045 | not yet | Await the two-revision source review. |
-| apache/parquet-java#3886 | not yet | Await the two-revision source review. |
-| FasterXML/jackson-databind#6197 | not yet | Await the two-revision source review. |
-| spring-projects/spring-framework#37401 | not yet | Await the two-revision source review. |
+| apache/commons-io#905 | written | Compared the constructor probe and both read overloads with testAfterReadBulkAcrossPrefix. Calculated both ordered callback traces. Public replay remains open. |
+| apache/lucene#17045 | written | Compared both LSBRadixSorter bodies with the clustered regressions. The range 1,000,000–1,000,064 fits 20 bits and its spread fits seven. Exact output and preservation of unsigned order on two-element full-width inputs remain open. |
+| apache/parquet-java#3886 | written | Compared GroupType and TestMessageType at the pair. Its two-level schema supplies directional types and positions. Independent input persistence and positional lookup remain open. |
+| FasterXML/jackson-databind#6197 | written | Compared the early mapper cast, cleanup handlers and public CloseAutoCloseableTest. The ordered double-write and continuation after checked close failure remain predictions. |
+| spring-projects/spring-framework#37401 | written | Read CompositeMap equality, visible entries and hash implementation alongside the null/collision and hash-set tests. Calculated 192 from the two mappings. Public two-way lookup remains open. |
 | FasterXML/jackson-core#1636 | not yet | Await the two-revision source review. |
 | apache/logging-log4j2#4245 | not yet | Await the two-revision source review. |
 | apache/avro#3908 | not yet | Await the two-revision source review. |
