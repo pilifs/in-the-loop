@@ -1,0 +1,83 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "01f9084ece68b5cfb53b756ae62f1cc70d650cfc88969d822b50606ef88a0d9b",
+  "runtimeSha256": "e595c94d6adb064482b07a672eb1d2e2a6d7340f2a00756b1a994b9c183a8d42",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "a69af9e5b91ff368c30a79802602bbe7bb06e894926ccd7de1d89b204655d352"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "4e4dd827026d45815dfc4eae5619a4ef5c2206585689434f1bef54a49940b5b7",
+        "UpgradeObservation.class": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "[PREFERRED:all]|[success:T, error:U]|[1]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "[PREFERRED:all]|[success:T, error:U]|[1]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "[PREFERRED:[preferred-topic-0]]|[success:T]|[0]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "[PREFERRED:all]|[success:T, noop:U]|[0]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "[PREFERRED:[preferred-topic-0]]|[success:T]|[0]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "[PREFERRED:[preferred-topic-0]]|[success:T]|[0]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "[PREFERRED:[preferred-topic-0]]|[success:T]|[0]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "[PREFERRED:[preferred-topic-0]]|[success:T]|[0]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

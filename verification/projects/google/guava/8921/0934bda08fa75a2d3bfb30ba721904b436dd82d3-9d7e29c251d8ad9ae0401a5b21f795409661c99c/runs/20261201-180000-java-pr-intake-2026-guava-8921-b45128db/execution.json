@@ -1,0 +1,108 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/google/guava/pull/8921",
+  "revisions": {
+    "parent": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+    "fix": "9d7e29c251d8ad9ae0401a5b21f795409661c99c"
+  },
+  "job": "20261201-180000-java-pr-intake-2026-guava-8921-b45128db",
+  "planSha256": "3226c4fe3047cf089ac3fe181475747620eeec93a14a475c20db8512c8d54754",
+  "handoffSha256": "f2057d5c57cf5b34f9a4ef269232fb6adc61d28b358505aacc4cb1e001794942",
+  "rows": [
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "root=true@1|lazy=false@0"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "lazy=false@1|root=true@0"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "same=true"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "A,B|B,A|A,B|UnsupportedOperationException"
+      }
+    },
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "root=true@0|lazy=false@1"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "lazy=false@1|root=true@0"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "same=true"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "A,B|B,A|A,B|UnsupportedOperationException"
+      }
+    },
+    {
+      "claim": "bounded-chains",
+      "side": "parent",
+      "kind": "open",
+      "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at com.google.common.base.Throwables.getJla:489). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+      "receipt": "runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/native-parent.json"
+    },
+    {
+      "claim": "bounded-chains",
+      "side": "fix",
+      "kind": "open",
+      "blocker": "qualify the checker candidate verified independently",
+      "receipt": "runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/native-fix.json"
+    }
+  ],
+  "classpath": {
+    "pins": {
+      "parent": [
+        {
+          "file": "parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+          "sha256": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
+        }
+      ],
+      "fix": [
+        {
+          "file": "fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+          "sha256": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json"
+}

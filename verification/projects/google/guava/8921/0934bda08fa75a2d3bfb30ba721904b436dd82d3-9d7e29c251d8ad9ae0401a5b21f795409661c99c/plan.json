@@ -90,6 +90,23 @@
       "falsifier": "A different object returned at any admitted chain length."
     },
     {
+      "id": "q5",
+      "role": "Narrower obligation",
+      "domain": "One fresh OpenJDK 17.0.10+7 JVM. In order, construct fresh acyclic Exception chains with 0 through 8 links and compare the root by object identity.",
+      "statement": "The original terminal object is returned at all nine lengths, on both revisions.",
+      "basis": "The previously registered bounded predicate retains the terminal independently of the traversal. This history exhausts the nine declared lengths in a single JVM. The strict attempt has a separate fresh JVM per length.",
+      "control": "q3",
+      "falsifier": "A false identity result, an omitted length or a different traversal result after startup.",
+      "expected": {
+        "parent": {
+          "return": "0=true,1=true,2=true,3=true,4=true,5=true,6=true,7=true,8=true"
+        },
+        "fix": {
+          "return": "0=true,1=true,2=true,3=true,4=true,5=true,6=true,7=true,8=true"
+        }
+      }
+    },
+    {
       "id": "general",
       "role": "Formal obligation",
       "statement": "Defer the legacy stack-trace lookup until its public API is used",
@@ -158,5 +175,6 @@
     "request": "verification/setups/java-pr-intake-2026-11-30-observation-jdk/request.json",
     "record": "verification/setups/java-pr-intake-2026-11-30-observation-jdk/setup-record.json",
     "created": false
-  }
+  },
+  "priorWork": "The first native attempt checked the previously registered bounded chain predicate. The parent stopped at the bootstrap class lookup. The landed checker returned a verified candidate. Question q5 separately registers an ordered, exhaustive JVM history for the bounded predicate. The strict raw receipts and the broader API obligation are retained."
 }

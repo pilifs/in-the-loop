@@ -4,6 +4,12 @@ import org.apache.kafka.clients.consumer.ConsumerPartitionAssignor;
 import org.apache.kafka.clients.consumer.internals.ConsumerProtocol;
 import org.apache.kafka.common.*;
 import org.apache.kafka.common.message.JoinGroupRequestData.*;
+import org.apache.kafka.common.metadata.PartitionRecord;
+import org.apache.kafka.common.metadata.RegisterBrokerRecord;
+import org.apache.kafka.common.metadata.TopicRecord;
+import org.apache.kafka.image.MetadataDelta;
+import org.apache.kafka.image.MetadataImage;
+import org.apache.kafka.image.MetadataProvenance;
 import org.apache.kafka.common.utils.Time;
 import org.apache.kafka.common.utils.Utils;
 import org.apache.kafka.common.utils.internals.LogContext;
@@ -18,7 +24,19 @@ import org.apache.kafka.timeline.SnapshotRegistry;
 public class PublicCaller {
     private static final Uuid TOPIC = new Uuid(9,17);
     private static final String MEMBER = new Uuid(1,2).toString();
-    private static final class Image implements CoordinatorMetadataImage {
+    private static CoordinatorMetadataImage image() {
+        MetadataDelta delta = new MetadataDelta.Builder().setImage(MetadataImage.EMPTY).build();
+        delta.replay(new TopicRecord().setTopicId(TOPIC).setName("T"));
+        for (int p = 0; p < 2; ++p) {
+            delta.replay(new PartitionRecord().setTopicId(TOPIC).setPartitionId(p).setReplicas(List.of(p, p + 1)));
+        }
+        for (int broker = 0; broker < 4; ++broker)
+            delta.replay(new RegisterBrokerRecord().setBrokerId(broker).setRack("rack" + broker));
+        return new KRaftCoordinatorMetadataImage(delta.apply(new MetadataProvenance(0L, 0, 0L, true)));
+    }
+
+    // Keep the first adapter as a separate observation of immutable rack-list inputs.
+    private static final class ImmutableRacksImage implements CoordinatorMetadataImage {
         private final TopicMetadata topic = new TopicMetadata() {
             public String name() { return "T"; }
             public Uuid id() { return TOPIC; }
@@ -47,9 +65,8 @@ public class PublicCaller {
         return new ClassicGroupMember(id, Optional.empty(), "client", "host", 5000, 500, ConsumerProtocol.PROTOCOL_TYPE,
             new JoinGroupRequestProtocolCollection(protocols.iterator()), assignment);
     }
-    private static ConsumerGroup convert(ClassicGroup classic, LogContext log) throws Exception {
+    private static ConsumerGroup convert(ClassicGroup classic, LogContext log, CoordinatorMetadataImage image) throws Exception {
         SnapshotRegistry registry = new SnapshotRegistry(log);
-        CoordinatorMetadataImage image = new Image();
         Map<String,Long> hashes = new HashMap<>();
         try {
             Class<?> type;
@@ -100,7 +117,14 @@ public class PublicCaller {
         classic.add(original);
         if (q.equals("5")) classic.add(member(new Uuid(3,4).toString(), protocols, 0));
         ConsumerGroup group;
-        try { group = convert(classic, log); }
+        try { group = convert(classic, log, q.equals("7") ? new ImmutableRacksImage() : image()); }
+        catch (UnsupportedOperationException error) {
+            if (!q.equals("7")) throw error;
+            List<StackTraceElement> frames = Arrays.asList(error.getStackTrace());
+            boolean sort = frames.stream().anyMatch(f -> f.getClassName().equals("java.util.Collections") && f.getMethodName().equals("sort"));
+            boolean hashing = frames.stream().anyMatch(f -> f.getClassName().equals("org.apache.kafka.coordinator.group.Utils") && f.getMethodName().equals("computeTopicHash"));
+            return error.getClass().getSimpleName() + "|sort=" + sort + "|topicHash=" + hashing;
+        }
         catch (IllegalStateException error) {
             if (!q.equals("5")) throw error;
             return error.getClass().getSimpleName() + "|" + error.getMessage().replace(TOPIC.toString(), "T");

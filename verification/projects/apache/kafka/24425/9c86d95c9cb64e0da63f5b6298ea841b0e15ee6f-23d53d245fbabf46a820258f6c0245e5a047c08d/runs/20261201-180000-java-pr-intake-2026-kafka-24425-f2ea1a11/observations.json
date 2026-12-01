@@ -1,0 +1,83 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "c26b142e9a6676d7317399d449ad1e49115321f6dca534a1c169eeafe8c1ebcb",
+  "runtimeSha256": "4b6cb72158033020a7f27d1436bc35f9942827b9026e8f833b19fb28995ae2e7",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "d63549e3b9155347e861228ebed51e34569e78aee6b4de0866e54a6d1509ba04"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "fe4292d9eea0677f3aca6051475ccb9a3ae1980a2d5833bdfe54ef0779497657",
+        "UpgradeObservation.class": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "[leave, empty]|new|1|1|5"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "[]|old|1|1|1|same=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q7",
+          "outcome": {
+            "return": "[leave, empty, leave, empty]|absent|0|null|0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q8",
+          "outcome": {
+            "return": "onMemberLeave[class java.lang.String, class java.lang.String]|[leave, empty]|0|0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "[leave, empty]|new|1|1|5"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "[]|old|1|1|1|same=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q7",
+          "outcome": {
+            "return": "[leave, empty, leave, empty]|absent|0|null|0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q8",
+          "outcome": {
+            "return": "onMemberLeave[class java.lang.String, class java.lang.String, class java.lang.String]|[leave, empty]|0|0"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

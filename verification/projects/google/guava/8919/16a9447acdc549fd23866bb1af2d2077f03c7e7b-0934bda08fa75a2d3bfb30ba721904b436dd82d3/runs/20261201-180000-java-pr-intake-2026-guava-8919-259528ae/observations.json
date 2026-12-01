@@ -1,0 +1,101 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "f9804c8c312da423085742bee157970245a57ddce3509481ab80b5d3547f64a7",
+  "runtimeSha256": "51587ee1ad6444ea282c73a16175ca534866cdb45bd01b18ebd2916598a22d7c",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "5683b042c7431961cb2c1db68b86d51f357527958067688a97466f5b31476160"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$Generator$1.class": "8abc497f06c25e4c7f8c53c4f4e6effb60572c97e4a3890c59582458bd4ac783",
+        "PublicCaller$Generator.class": "d1e1d33369762708fe59928a91408a0acedb0ba42c4f58c55f3e895299347056",
+        "PublicCaller.class": "ab9ee795656808cfb8cf6c755bf6915fe2d496de3f17b8668518380ee86e6ab7",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "pass,absent,absent,absent|c=[B, A]/b=[A, C]/a=[C, B]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "pass,absent,absent,absent|a=[B, C]/b=[A, C]/c=[A, B]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "pass,absent,absent,absent|c=[B, A]/b=[C, A]/a=[C, B]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "pass,absent,absent,absent|a=[B, C]/b=[A, C]/c=[A, B]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q5",
+          "outcome": {
+            "return": "b|[C=c, A=a]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "pass,pass,assertion,pass|c=[B, A]/b=[A, C]/a=[C, B]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "pass,pass,pass,pass|a=[B, C]/b=[A, C]/c=[A, B]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "pass,pass,pass,pass|c=[B, A]/b=[C, A]/a=[C, B]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "pass,pass,pass,pass|a=[B, C]/b=[A, C]/c=[A, B]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q5",
+          "outcome": {
+            "return": "b|[C=c, A=a]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

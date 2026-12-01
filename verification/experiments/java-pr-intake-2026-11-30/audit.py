@@ -134,6 +134,18 @@ def main():
             if options.collector:
                 source = evidence.JobOutput(ROOT, a["job"], jobs[a["job"]].get("result"))
                 require(evidence.digest(source.raw) == a["receiptSha256"], a["job"])
+                run = d / "runs" / a["job"]
+                execution = evidence.load(run / "execution.json")
+                revision = source.receipt["sourceCommit"]
+                for file, seal_name in (("plan.json", "planSha256"), ("handoff.json", "handoffSha256")):
+                    frozen = evidence.job_setup.shown(revision, (d.relative_to(ROOT) / file).as_posix())
+                    require(frozen is not None and evidence.digest(frozen) == execution[seal_name], "registration was not frozen at the job revision")
+                if execution.get("observations"):
+                    seen = evidence.load(run / execution["observations"])
+                    for file, checksum in {"comparison.json": seen["comparisonSha256"], **seen["inputs"]}.items():
+                        frozen = evidence.job_setup.shown(revision, (d.relative_to(ROOT) / "public" / file).as_posix())
+                        require(frozen is not None and evidence.digest(frozen) == checksum, "original caller or question changed")
+                totals["registrationsAtJobRevision"] += 1
                 if name == "guava-8919" and a["job"] == history[0]:
                     partial = evidence.load(d / "first-jvm-readbacks.json")
                     step = source.receipt["steps"][0]

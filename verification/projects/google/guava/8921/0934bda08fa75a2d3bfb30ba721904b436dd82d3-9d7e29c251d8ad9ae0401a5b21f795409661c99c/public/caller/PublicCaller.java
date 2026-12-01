@@ -22,6 +22,11 @@ public class PublicCaller {
     }
 
     public static String observe(String[] args) throws Exception {
+        if (args[0].equals("5")) {
+            List<String> matches = new ArrayList<>();
+            for (int links = 0; links <= 8; ++links) matches.add(links + "=" + terminalIsRoot(links));
+            return String.join(",", matches);
+        }
         String type = "com.google.common.base.Throwables";
         URL jar = Class.forName(type, false, PublicCaller.class.getClassLoader()).getProtectionDomain().getCodeSource().getLocation();
         try (URLClassLoader loader = new URLClassLoader(new URL[]{jar}, ClassLoader.getPlatformClassLoader())) {

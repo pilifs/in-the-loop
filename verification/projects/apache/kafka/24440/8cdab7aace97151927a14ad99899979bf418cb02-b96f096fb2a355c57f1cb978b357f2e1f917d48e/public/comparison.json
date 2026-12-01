@@ -126,6 +126,26 @@
           "return": "500|777|500"
         }
       }
+    },
+    {
+      "id": "q7",
+      "role": "Narrower obligation",
+      "args": [
+        "7"
+      ],
+      "history": "Convert the otherwise ordinary one-member group using the first adapter, whose valid partitions return immutable empty rack lists.",
+      "prediction": "Both conversions throw UnsupportedOperationException during the metadata hash computation when sorting the rack list.",
+      "basis": "Kafka sorts the list supplied by TopicMetadata.partitionRacks. The earlier adapter returned List.of() and the KRaft implementation returns a mutable list for an existing partition.",
+      "refutation": "A returned group, a different exception, or a failure outside the topic-hash sort.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "UnsupportedOperationException|sort=true|topicHash=true"
+        },
+        "fix": {
+          "return": "UnsupportedOperationException|sort=true|topicHash=true"
+        }
+      }
     }
   ]
 }

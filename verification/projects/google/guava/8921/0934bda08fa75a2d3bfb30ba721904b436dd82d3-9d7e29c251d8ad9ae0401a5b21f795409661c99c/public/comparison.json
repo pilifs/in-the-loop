@@ -86,6 +86,26 @@
           "return": "A,B|B,A|A,B|UnsupportedOperationException"
         }
       }
+    },
+    {
+      "id": "q5",
+      "role": "Narrower obligation",
+      "args": [
+        "5"
+      ],
+      "history": "One fresh OpenJDK 17.0.10+7 JVM. In order, construct fresh acyclic Exception chains with 0 through 8 links and compare the root by object identity.",
+      "prediction": "The original terminal object is returned at all nine lengths, on both revisions.",
+      "basis": "The previously registered bounded predicate retains the terminal independently of the traversal. This history exhausts the nine declared lengths in a single JVM. The strict attempt has a separate fresh JVM per length.",
+      "refutation": "A false identity result, an omitted length or a different traversal result after startup.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "0=true,1=true,2=true,3=true,4=true,5=true,6=true,7=true,8=true"
+        },
+        "fix": {
+          "return": "0=true,1=true,2=true,3=true,4=true,5=true,6=true,7=true,8=true"
+        }
+      }
     }
   ]
 }

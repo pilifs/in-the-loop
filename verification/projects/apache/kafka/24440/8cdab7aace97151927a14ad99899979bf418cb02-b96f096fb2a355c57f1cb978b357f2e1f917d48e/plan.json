@@ -117,6 +117,23 @@
       }
     },
     {
+      "id": "q7",
+      "role": "Narrower obligation",
+      "domain": "Convert the otherwise ordinary one-member group using the first adapter, whose valid partitions return immutable empty rack lists.",
+      "statement": "Both conversions throw UnsupportedOperationException during the metadata hash computation when sorting the rack list.",
+      "basis": "Kafka sorts the list supplied by TopicMetadata.partitionRacks. The earlier adapter returned List.of() and the KRaft implementation returns a mutable list for an existing partition.",
+      "falsifier": "A returned group, a different exception, or a failure outside the topic-hash sort.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "UnsupportedOperationException|sort=true|topicHash=true"
+        },
+        "fix": {
+          "return": "UnsupportedOperationException|sort=true|topicHash=true"
+        }
+      }
+    },
+    {
       "id": "general",
       "role": "Formal obligation",
       "statement": "Preserve epochs, assignments and protocol preference during classic-group conversion",
@@ -142,7 +159,7 @@
     "name": "java-pr-intake-2026-11-30-proofs",
     "row": "kafka-24440"
   },
-  "priorWork": "The first caller compilation found two Kafka enums named ClassicGroupState. The explicit coordinator import compiled on the same runtime. [First compiler diagnostic and classpath receipt](scaffolding.json)",
+  "priorWork": "The first caller compilation found two Kafka enums named ClassicGroupState. The explicit coordinator import compiled on the same runtime. [First compiler diagnostic and classpath receipt](scaffolding.json) The first measured image supplied immutable empty rack lists. The six original histories now read real KRaft metadata built by applying the pinned topic, partition and broker record types. The immutable-list history has its own registration in q7.",
   "setupLimitation": {
     "operation": "Bind the offline Gradle runtime by whole-JAR digest to the independently rebuilt consumer inventory. The two archives differ. The retained-runtime task verifies and reuses the exact offline bytes.",
     "receipts": [
