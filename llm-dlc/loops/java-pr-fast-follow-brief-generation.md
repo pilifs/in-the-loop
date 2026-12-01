@@ -24,11 +24,11 @@ The submission contains 50 distinct URLs in the order below. No comparison recor
 | vavr-io/vavr#3358 | written | Checked PriorityQueue.distinctBy construction and both merged comparator tests. Descending representatives and post-enqueue persistence remain runtime predictions. |
 | qos-ch/logback#1072 | written | Checked OutputStreamAppender lifecycle tests, call order, early return on stopped state and exception handling. Callback timelines, write-error cleanup and unchecked-footer cleanup remain open. |
 | apache/commons-lang#1749 | written | Read both shifts and constructor masks in BitField.java and both overload expectations in BitFieldTest. The sign boundary and nibble round trip remain unexecuted. |
-| junit-team/junit-framework#6046 | not yet | Await the case review and two-revision observations. |
-| qos-ch/logback#1077 | not yet | Await the case review and two-revision observations. |
-| junit-team/junit-framework#5852 | not yet | Await the case review and two-revision observations. |
-| FasterXML/jackson-databind#6427 | not yet | Await the case review and two-revision observations. |
-| ben-manes/caffeine#1990 | not yet | Await the case review and two-revision observations. |
+| junit-team/junit-framework#6046 | written | Checked OutputDir’s replacement loop and OutputDirTests against LauncherConstants’ uniqueness wording and the default builder’s cached root supplier. Draw assignment, root reuse and possible collision remain unexecuted. |
+| qos-ch/logback#1077 | written | Compared changed FileNamePattern branches and index fixtures. The pinned DateTokenConverter and CharSequenceToRegexMapper pass a single plus in a generic date pattern through unquoted. Full basename readbacks and generic date-format punctuation remain open. |
+| junit-team/junit-framework#5852 | written | Read CsvArgumentsProvider’s old LF join, new per-element readers, CsvSource’s document rule and the exact provider regression. Ordered values delivered to an ArgumentsAccessor on both pins remain open. |
+| FasterXML/jackson-databind#6427 | written | Checked the fixed-arity adaptation and the delegating/factory and property fixtures against the PR. Typed failure, array depth and mixed-element order still need public readback. |
+| ben-manes/caffeine#1990 | written | Checked public print(List), the concrete TableReporter test, and the explicit follow-up adding println() before flush(). Console survival, report order and the extra separator remain open. |
 | assertj/assertj#4423 | not yet | Await the case review and two-revision observations. |
 | jhy/jsoup#2567 | not yet | Await the case review and two-revision observations. |
 | apache/commons-lang#1729 | not yet | Await the case review and two-revision observations. |
