@@ -1,0 +1,264 @@
+{
+  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "observer": "Use `dir(x/foo+[%d{yyyy.MM.dd,UTC}].(%i).txt` and instant `2003-05-20T12:00:00Z`. Render index 7 with `convertMultipleArguments(instant,7)`, then compile both `toRegex()` and the fixed-date regex and match the rendered filename.",
+  "domainBasis": "The renderer supplies a real producible path. Matching it tests the separate generic, fixed-date and formatting APIs together.",
+  "cases": [
+    {
+      "args": [
+        "4"
+      ],
+      "expected": {
+        "return": "PatternSyntaxException"
+      }
+    }
+  ],
+  "operandScope": "runtime",
+  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
+  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
+  "jdk": {
+    "JAVA_VERSION": "21.0.13",
+    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+    "OS_ARCH": "x86_64"
+  },
+  "sides": {
+    "old": {
+      "commit": "c74b5f592959c2df6740b3a3cf1c951f561d02b3",
+      "sourceSha256": "9713554456e62bed65e3ec6a24302bec1a2d29d4ca56c2d4e0c46d6cd1a1651d",
+      "callerClassSha256": "f68812655efeb4ad7192e0adaad82691ca1996a9a7718030f3b869990c19c38d",
+      "classpath": [
+        "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
+        "73ab923e7473d143e280dac5aca2d44dbe32ddc52ef642c1363745010f2bdb16"
+      ],
+      "dependency": "73ab923e7473d143e280dac5aca2d44dbe32ddc52ef642c1363745010f2bdb16",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
+      "clientArtifactSha256": "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "1205927e2f2ffc5072a8849694fb5c4bfe886e59592e7c5c5b242ca10d1ecc4d",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "PatternSyntaxException"
+            },
+            {
+              "return": "PatternSyntaxException"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "ch.qos.logback.core.BasicStatusManager",
+        "ch.qos.logback.core.Context",
+        "ch.qos.logback.core.ContextBase",
+        "ch.qos.logback.core.helpers.CyclicBuffer",
+        "ch.qos.logback.core.pattern.CompositeConverter",
+        "ch.qos.logback.core.pattern.Converter",
+        "ch.qos.logback.core.pattern.ConverterUtil",
+        "ch.qos.logback.core.pattern.DynamicConverter",
+        "ch.qos.logback.core.pattern.FormattingConverter",
+        "ch.qos.logback.core.pattern.IdentityCompositeConverter",
+        "ch.qos.logback.core.pattern.LiteralConverter",
+        "ch.qos.logback.core.pattern.ReplacingCompositeConverter",
+        "ch.qos.logback.core.pattern.parser.Compiler",
+        "ch.qos.logback.core.pattern.parser.CompositeNode",
+        "ch.qos.logback.core.pattern.parser.FormattingNode",
+        "ch.qos.logback.core.pattern.parser.Node",
+        "ch.qos.logback.core.pattern.parser.OptionTokenizer",
+        "ch.qos.logback.core.pattern.parser.Parser",
+        "ch.qos.logback.core.pattern.parser.SimpleKeywordNode",
+        "ch.qos.logback.core.pattern.parser.Token",
+        "ch.qos.logback.core.pattern.parser.TokenStream",
+        "ch.qos.logback.core.pattern.parser.TokenStream$TokenizerState",
+        "ch.qos.logback.core.pattern.util.AlmostAsIsEscapeUtil",
+        "ch.qos.logback.core.pattern.util.AsIsEscapeUtil",
+        "ch.qos.logback.core.pattern.util.IEscapeUtil",
+        "ch.qos.logback.core.pattern.util.RestrictedEscapeUtil",
+        "ch.qos.logback.core.rolling.helper.DateTokenConverter",
+        "ch.qos.logback.core.rolling.helper.FileFilterUtil",
+        "ch.qos.logback.core.rolling.helper.FileNamePattern",
+        "ch.qos.logback.core.rolling.helper.IntegerTokenConverter",
+        "ch.qos.logback.core.rolling.helper.MonoTypedConverter",
+        "ch.qos.logback.core.spi.ContextAware",
+        "ch.qos.logback.core.spi.ContextAwareBase",
+        "ch.qos.logback.core.spi.LifeCycle",
+        "ch.qos.logback.core.spi.LogbackLock",
+        "ch.qos.logback.core.spi.PropertyContainer",
+        "ch.qos.logback.core.spi.ScanException",
+        "ch.qos.logback.core.status.Status",
+        "ch.qos.logback.core.status.StatusManager",
+        "ch.qos.logback.core.util.CachingDateFormatter",
+        "ch.qos.logback.core.util.CachingDateFormatter$CacheTuple"
+      ]
+    },
+    "new": {
+      "commit": "a82d3fa6e3a928a81bf01e0639c45feb362a203a",
+      "sourceSha256": "9713554456e62bed65e3ec6a24302bec1a2d29d4ca56c2d4e0c46d6cd1a1651d",
+      "callerClassSha256": "f68812655efeb4ad7192e0adaad82691ca1996a9a7718030f3b869990c19c38d",
+      "classpath": [
+        "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
+        "0e183ab166a96ba4bd33eb5ee6e752d3f82fcc3ff53012b5efa9722815380589"
+      ],
+      "dependency": "0e183ab166a96ba4bd33eb5ee6e752d3f82fcc3ff53012b5efa9722815380589",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
+      "clientArtifactSha256": "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "fa2e600ea49212e1f12b3eae9d19f4b82e2b4046ca34e2311f9021ac9f9aa4a0",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "dir(x/foo+[2003.05.20].(7).txt|true|1,7"
+            },
+            {
+              "return": "dir(x/foo+[2003.05.20].(7).txt|true|1,7"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "ch.qos.logback.core.BasicStatusManager",
+        "ch.qos.logback.core.Context",
+        "ch.qos.logback.core.ContextBase",
+        "ch.qos.logback.core.helpers.CyclicBuffer",
+        "ch.qos.logback.core.pattern.CompositeConverter",
+        "ch.qos.logback.core.pattern.Converter",
+        "ch.qos.logback.core.pattern.ConverterUtil",
+        "ch.qos.logback.core.pattern.DynamicConverter",
+        "ch.qos.logback.core.pattern.FormattingConverter",
+        "ch.qos.logback.core.pattern.IdentityCompositeConverter",
+        "ch.qos.logback.core.pattern.LiteralConverter",
+        "ch.qos.logback.core.pattern.ReplacingCompositeConverter",
+        "ch.qos.logback.core.pattern.parser.Compiler",
+        "ch.qos.logback.core.pattern.parser.CompositeNode",
+        "ch.qos.logback.core.pattern.parser.FormattingNode",
+        "ch.qos.logback.core.pattern.parser.Node",
+        "ch.qos.logback.core.pattern.parser.OptionTokenizer",
+        "ch.qos.logback.core.pattern.parser.Parser",
+        "ch.qos.logback.core.pattern.parser.SimpleKeywordNode",
+        "ch.qos.logback.core.pattern.parser.Token",
+        "ch.qos.logback.core.pattern.parser.TokenStream",
+        "ch.qos.logback.core.pattern.parser.TokenStream$TokenizerState",
+        "ch.qos.logback.core.pattern.util.AlmostAsIsEscapeUtil",
+        "ch.qos.logback.core.pattern.util.AsIsEscapeUtil",
+        "ch.qos.logback.core.pattern.util.IEscapeUtil",
+        "ch.qos.logback.core.pattern.util.RestrictedEscapeUtil",
+        "ch.qos.logback.core.rolling.helper.DateTokenConverter",
+        "ch.qos.logback.core.rolling.helper.FileFilterUtil",
+        "ch.qos.logback.core.rolling.helper.FileNamePattern",
+        "ch.qos.logback.core.rolling.helper.IntegerTokenConverter",
+        "ch.qos.logback.core.rolling.helper.MonoTypedConverter",
+        "ch.qos.logback.core.spi.ContextAware",
+        "ch.qos.logback.core.spi.ContextAwareBase",
+        "ch.qos.logback.core.spi.LifeCycle",
+        "ch.qos.logback.core.spi.LogbackLock",
+        "ch.qos.logback.core.spi.PropertyContainer",
+        "ch.qos.logback.core.spi.ScanException",
+        "ch.qos.logback.core.status.Status",
+        "ch.qos.logback.core.status.StatusManager",
+        "ch.qos.logback.core.util.CachingDateFormatter",
+        "ch.qos.logback.core.util.CachingDateFormatter$CacheTuple",
+        "ch.qos.logback.core.util.CharSequenceState",
+        "ch.qos.logback.core.util.CharSequenceToRegexMapper",
+        "ch.qos.logback.core.util.DatePatternToRegexUtil"
+      ]
+    }
+  },
+  "status": "changed",
+  "originalFixtures": [],
+  "runtimeCompanions": [],
+  "observerInvocation": {
+    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+    "codeIndices": [
+      1
+    ]
+  },
+  "workingDirectory": ".",
+  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "invocationVia": null,
+  "probeClasses": {
+    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
+    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
+    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
+    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
+    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
+    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
+    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
+  },
+  "differences": [
+    0
+  ],
+  "oldOracleDisagreements": [],
+  "elapsedSeconds": 4.295
+}

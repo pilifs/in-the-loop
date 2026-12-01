@@ -1,0 +1,3201 @@
+--- /dev/null
++++ b/verification/projects/qos-ch/logback/1077/c74b5f592959c2df6740b3a3cf1c951f561d02b3-a82d3fa6e3a928a81bf01e0639c45feb362a203a/runs/20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7/change-plan/receipts/3c14032421fde18e824f3a5fd1c54b2c5d7285a9adb9355e6f1e5c7921c8f646.json
+@@ -0,0 +1,251 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Use `app-%i-log` and candidate `app-7-log`.",
++  "domainBasis": "The literal hyphens have no regex meaning outside a character class.",
++  "cases": [
++    {
++      "args": [
++        "3"
++      ],
++      "expected": {
++        "return": "1,7"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "21.0.13",
++    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "c74b5f592959c2df6740b3a3cf1c951f561d02b3",
++      "sourceSha256": "9713554456e62bed65e3ec6a24302bec1a2d29d4ca56c2d4e0c46d6cd1a1651d",
++      "callerClassSha256": "f68812655efeb4ad7192e0adaad82691ca1996a9a7718030f3b869990c19c38d",
++      "classpath": [
++        "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++        "73ab923e7473d143e280dac5aca2d44dbe32ddc52ef642c1363745010f2bdb16"
++      ],
++      "dependency": "73ab923e7473d143e280dac5aca2d44dbe32ddc52ef642c1363745010f2bdb16",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++      "clientArtifactSha256": "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "1205927e2f2ffc5072a8849694fb5c4bfe886e59592e7c5c5b242ca10d1ecc4d",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "1,7"
++            },
++            {
++              "return": "1,7"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "ch.qos.logback.core.BasicStatusManager",
++        "ch.qos.logback.core.Context",
++        "ch.qos.logback.core.ContextBase",
++        "ch.qos.logback.core.helpers.CyclicBuffer",
++        "ch.qos.logback.core.pattern.CompositeConverter",
++        "ch.qos.logback.core.pattern.Converter",
++        "ch.qos.logback.core.pattern.ConverterUtil",
++        "ch.qos.logback.core.pattern.DynamicConverter",
++        "ch.qos.logback.core.pattern.FormattingConverter",
++        "ch.qos.logback.core.pattern.IdentityCompositeConverter",
++        "ch.qos.logback.core.pattern.LiteralConverter",
++        "ch.qos.logback.core.pattern.ReplacingCompositeConverter",
++        "ch.qos.logback.core.pattern.parser.Compiler",
++        "ch.qos.logback.core.pattern.parser.CompositeNode",
++        "ch.qos.logback.core.pattern.parser.FormattingNode",
++        "ch.qos.logback.core.pattern.parser.Node",
++        "ch.qos.logback.core.pattern.parser.Parser",
++        "ch.qos.logback.core.pattern.parser.SimpleKeywordNode",
++        "ch.qos.logback.core.pattern.parser.Token",
++        "ch.qos.logback.core.pattern.parser.TokenStream",
++        "ch.qos.logback.core.pattern.parser.TokenStream$TokenizerState",
++        "ch.qos.logback.core.pattern.util.AlmostAsIsEscapeUtil",
++        "ch.qos.logback.core.pattern.util.IEscapeUtil",
++        "ch.qos.logback.core.pattern.util.RestrictedEscapeUtil",
++        "ch.qos.logback.core.rolling.helper.DateTokenConverter",
++        "ch.qos.logback.core.rolling.helper.FileFilterUtil",
++        "ch.qos.logback.core.rolling.helper.FileNamePattern",
++        "ch.qos.logback.core.rolling.helper.IntegerTokenConverter",
++        "ch.qos.logback.core.rolling.helper.MonoTypedConverter",
++        "ch.qos.logback.core.spi.ContextAware",
++        "ch.qos.logback.core.spi.ContextAwareBase",
++        "ch.qos.logback.core.spi.LifeCycle",
++        "ch.qos.logback.core.spi.LogbackLock",
++        "ch.qos.logback.core.spi.PropertyContainer",
++        "ch.qos.logback.core.spi.ScanException",
++        "ch.qos.logback.core.status.Status",
++        "ch.qos.logback.core.status.StatusManager"
++      ]
++    },
++    "new": {
++      "commit": "a82d3fa6e3a928a81bf01e0639c45feb362a203a",
++      "sourceSha256": "9713554456e62bed65e3ec6a24302bec1a2d29d4ca56c2d4e0c46d6cd1a1651d",
++      "callerClassSha256": "f68812655efeb4ad7192e0adaad82691ca1996a9a7718030f3b869990c19c38d",
++      "classpath": [
++        "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++        "0e183ab166a96ba4bd33eb5ee6e752d3f82fcc3ff53012b5efa9722815380589"
++      ],
++      "dependency": "0e183ab166a96ba4bd33eb5ee6e752d3f82fcc3ff53012b5efa9722815380589",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++      "clientArtifactSha256": "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "fa2e600ea49212e1f12b3eae9d19f4b82e2b4046ca34e2311f9021ac9f9aa4a0",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "1,7"
++            },
++            {
++              "return": "1,7"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "ch.qos.logback.core.BasicStatusManager",
++        "ch.qos.logback.core.Context",
++        "ch.qos.logback.core.ContextBase",
++        "ch.qos.logback.core.helpers.CyclicBuffer",
++        "ch.qos.logback.core.pattern.CompositeConverter",
++        "ch.qos.logback.core.pattern.Converter",
++        "ch.qos.logback.core.pattern.ConverterUtil",
++        "ch.qos.logback.core.pattern.DynamicConverter",
++        "ch.qos.logback.core.pattern.FormattingConverter",
++        "ch.qos.logback.core.pattern.IdentityCompositeConverter",
++        "ch.qos.logback.core.pattern.LiteralConverter",
++        "ch.qos.logback.core.pattern.ReplacingCompositeConverter",
++        "ch.qos.logback.core.pattern.parser.Compiler",
++        "ch.qos.logback.core.pattern.parser.CompositeNode",
++        "ch.qos.logback.core.pattern.parser.FormattingNode",
++        "ch.qos.logback.core.pattern.parser.Node",
++        "ch.qos.logback.core.pattern.parser.Parser",
++        "ch.qos.logback.core.pattern.parser.SimpleKeywordNode",
++        "ch.qos.logback.core.pattern.parser.Token",
++        "ch.qos.logback.core.pattern.parser.TokenStream",
++        "ch.qos.logback.core.pattern.parser.TokenStream$TokenizerState",
++        "ch.qos.logback.core.pattern.util.AlmostAsIsEscapeUtil",
++        "ch.qos.logback.core.pattern.util.IEscapeUtil",
++        "ch.qos.logback.core.pattern.util.RestrictedEscapeUtil",
++        "ch.qos.logback.core.rolling.helper.DateTokenConverter",
++        "ch.qos.logback.core.rolling.helper.FileFilterUtil",
++        "ch.qos.logback.core.rolling.helper.FileNamePattern",
++        "ch.qos.logback.core.rolling.helper.IntegerTokenConverter",
++        "ch.qos.logback.core.rolling.helper.MonoTypedConverter",
++        "ch.qos.logback.core.spi.ContextAware",
++        "ch.qos.logback.core.spi.ContextAwareBase",
++        "ch.qos.logback.core.spi.LifeCycle",
++        "ch.qos.logback.core.spi.LogbackLock",
++        "ch.qos.logback.core.spi.PropertyContainer",
++        "ch.qos.logback.core.spi.ScanException",
++        "ch.qos.logback.core.status.Status",
++        "ch.qos.logback.core.status.StatusManager"
++      ]
++    }
++  },
++  "status": "preserved",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
++    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
++    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
++    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
++    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
++    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
++    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
++  },
++  "differences": [],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 4.022
++}
+--- /dev/null
++++ b/verification/projects/qos-ch/logback/1077/c74b5f592959c2df6740b3a3cf1c951f561d02b3-a82d3fa6e3a928a81bf01e0639c45feb362a203a/runs/20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7/change-plan/receipts/cc75a1c7344dcc3431aafe0184a75ffe8357241ddc8ba4fd5a9bb08636dde63f.json
+@@ -0,0 +1,267 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Put the plus inside the date format instead: pattern `r-%d{yyyy+MM,UTC}-%i`, same instant and index 7. Compare generic and fixed-date regexes against the rendered `r-2003+05-7`.",
++  "domainBasis": "Generic `toRegex()` delegates the whole date to its own formatter. The new fixed-date branch escapes the already formatted string. A plus used as a date separator must survive literally.",
++  "cases": [
++    {
++      "args": [
++        "5"
++      ],
++      "expected": {
++        "return": "r-2003+05-7|false|miss"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "21.0.13",
++    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "c74b5f592959c2df6740b3a3cf1c951f561d02b3",
++      "sourceSha256": "9713554456e62bed65e3ec6a24302bec1a2d29d4ca56c2d4e0c46d6cd1a1651d",
++      "callerClassSha256": "f68812655efeb4ad7192e0adaad82691ca1996a9a7718030f3b869990c19c38d",
++      "classpath": [
++        "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++        "73ab923e7473d143e280dac5aca2d44dbe32ddc52ef642c1363745010f2bdb16"
++      ],
++      "dependency": "73ab923e7473d143e280dac5aca2d44dbe32ddc52ef642c1363745010f2bdb16",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++      "clientArtifactSha256": "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "1205927e2f2ffc5072a8849694fb5c4bfe886e59592e7c5c5b242ca10d1ecc4d",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "r-2003+05-7|false|miss"
++            },
++            {
++              "return": "r-2003+05-7|false|miss"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "ch.qos.logback.core.BasicStatusManager",
++        "ch.qos.logback.core.Context",
++        "ch.qos.logback.core.ContextBase",
++        "ch.qos.logback.core.helpers.CyclicBuffer",
++        "ch.qos.logback.core.pattern.CompositeConverter",
++        "ch.qos.logback.core.pattern.Converter",
++        "ch.qos.logback.core.pattern.ConverterUtil",
++        "ch.qos.logback.core.pattern.DynamicConverter",
++        "ch.qos.logback.core.pattern.FormattingConverter",
++        "ch.qos.logback.core.pattern.IdentityCompositeConverter",
++        "ch.qos.logback.core.pattern.LiteralConverter",
++        "ch.qos.logback.core.pattern.ReplacingCompositeConverter",
++        "ch.qos.logback.core.pattern.parser.Compiler",
++        "ch.qos.logback.core.pattern.parser.CompositeNode",
++        "ch.qos.logback.core.pattern.parser.FormattingNode",
++        "ch.qos.logback.core.pattern.parser.Node",
++        "ch.qos.logback.core.pattern.parser.OptionTokenizer",
++        "ch.qos.logback.core.pattern.parser.Parser",
++        "ch.qos.logback.core.pattern.parser.SimpleKeywordNode",
++        "ch.qos.logback.core.pattern.parser.Token",
++        "ch.qos.logback.core.pattern.parser.TokenStream",
++        "ch.qos.logback.core.pattern.parser.TokenStream$TokenizerState",
++        "ch.qos.logback.core.pattern.util.AlmostAsIsEscapeUtil",
++        "ch.qos.logback.core.pattern.util.AsIsEscapeUtil",
++        "ch.qos.logback.core.pattern.util.IEscapeUtil",
++        "ch.qos.logback.core.pattern.util.RestrictedEscapeUtil",
++        "ch.qos.logback.core.rolling.helper.DateTokenConverter",
++        "ch.qos.logback.core.rolling.helper.FileFilterUtil",
++        "ch.qos.logback.core.rolling.helper.FileNamePattern",
++        "ch.qos.logback.core.rolling.helper.IntegerTokenConverter",
++        "ch.qos.logback.core.rolling.helper.MonoTypedConverter",
++        "ch.qos.logback.core.spi.ContextAware",
++        "ch.qos.logback.core.spi.ContextAwareBase",
++        "ch.qos.logback.core.spi.LifeCycle",
++        "ch.qos.logback.core.spi.LogbackLock",
++        "ch.qos.logback.core.spi.PropertyContainer",
++        "ch.qos.logback.core.spi.ScanException",
++        "ch.qos.logback.core.status.Status",
++        "ch.qos.logback.core.status.StatusManager",
++        "ch.qos.logback.core.util.CachingDateFormatter",
++        "ch.qos.logback.core.util.CachingDateFormatter$CacheTuple",
++        "ch.qos.logback.core.util.CharSequenceState",
++        "ch.qos.logback.core.util.CharSequenceToRegexMapper",
++        "ch.qos.logback.core.util.DatePatternToRegexUtil"
++      ]
++    },
++    "new": {
++      "commit": "a82d3fa6e3a928a81bf01e0639c45feb362a203a",
++      "sourceSha256": "9713554456e62bed65e3ec6a24302bec1a2d29d4ca56c2d4e0c46d6cd1a1651d",
++      "callerClassSha256": "f68812655efeb4ad7192e0adaad82691ca1996a9a7718030f3b869990c19c38d",
++      "classpath": [
++        "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++        "0e183ab166a96ba4bd33eb5ee6e752d3f82fcc3ff53012b5efa9722815380589"
++      ],
++      "dependency": "0e183ab166a96ba4bd33eb5ee6e752d3f82fcc3ff53012b5efa9722815380589",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++      "clientArtifactSha256": "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "fa2e600ea49212e1f12b3eae9d19f4b82e2b4046ca34e2311f9021ac9f9aa4a0",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "r-2003+05-7|false|1,7"
++            },
++            {
++              "return": "r-2003+05-7|false|1,7"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "ch.qos.logback.core.BasicStatusManager",
++        "ch.qos.logback.core.Context",
++        "ch.qos.logback.core.ContextBase",
++        "ch.qos.logback.core.helpers.CyclicBuffer",
++        "ch.qos.logback.core.pattern.CompositeConverter",
++        "ch.qos.logback.core.pattern.Converter",
++        "ch.qos.logback.core.pattern.ConverterUtil",
++        "ch.qos.logback.core.pattern.DynamicConverter",
++        "ch.qos.logback.core.pattern.FormattingConverter",
++        "ch.qos.logback.core.pattern.IdentityCompositeConverter",
++        "ch.qos.logback.core.pattern.LiteralConverter",
++        "ch.qos.logback.core.pattern.ReplacingCompositeConverter",
++        "ch.qos.logback.core.pattern.parser.Compiler",
++        "ch.qos.logback.core.pattern.parser.CompositeNode",
++        "ch.qos.logback.core.pattern.parser.FormattingNode",
++        "ch.qos.logback.core.pattern.parser.Node",
++        "ch.qos.logback.core.pattern.parser.OptionTokenizer",
++        "ch.qos.logback.core.pattern.parser.Parser",
++        "ch.qos.logback.core.pattern.parser.SimpleKeywordNode",
++        "ch.qos.logback.core.pattern.parser.Token",
++        "ch.qos.logback.core.pattern.parser.TokenStream",
++        "ch.qos.logback.core.pattern.parser.TokenStream$TokenizerState",
++        "ch.qos.logback.core.pattern.util.AlmostAsIsEscapeUtil",
++        "ch.qos.logback.core.pattern.util.AsIsEscapeUtil",
++        "ch.qos.logback.core.pattern.util.IEscapeUtil",
++        "ch.qos.logback.core.pattern.util.RestrictedEscapeUtil",
++        "ch.qos.logback.core.rolling.helper.DateTokenConverter",
++        "ch.qos.logback.core.rolling.helper.FileFilterUtil",
++        "ch.qos.logback.core.rolling.helper.FileNamePattern",
++        "ch.qos.logback.core.rolling.helper.IntegerTokenConverter",
++        "ch.qos.logback.core.rolling.helper.MonoTypedConverter",
++        "ch.qos.logback.core.spi.ContextAware",
++        "ch.qos.logback.core.spi.ContextAwareBase",
++        "ch.qos.logback.core.spi.LifeCycle",
++        "ch.qos.logback.core.spi.LogbackLock",
++        "ch.qos.logback.core.spi.PropertyContainer",
++        "ch.qos.logback.core.spi.ScanException",
++        "ch.qos.logback.core.status.Status",
++        "ch.qos.logback.core.status.StatusManager",
++        "ch.qos.logback.core.util.CachingDateFormatter",
++        "ch.qos.logback.core.util.CachingDateFormatter$CacheTuple",
++        "ch.qos.logback.core.util.CharSequenceState",
++        "ch.qos.logback.core.util.CharSequenceToRegexMapper",
++        "ch.qos.logback.core.util.DatePatternToRegexUtil"
++      ]
++    }
++  },
++  "status": "changed",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
++    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
++    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
++    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
++    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
++    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
++    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
++  },
++  "differences": [
++    0
++  ],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 4.374
++}
+--- /dev/null
++++ b/verification/projects/qos-ch/logback/1077/c74b5f592959c2df6740b3a3cf1c951f561d02b3-a82d3fa6e3a928a81bf01e0639c45feb362a203a/runs/20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7/change-plan/receipts/d57c288071c8304b8eb2ca142d326c658f35d70f34bc775e254c1991042ff4b6.json
+@@ -0,0 +1,264 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Use `dir(x/foo+[%d{yyyy.MM.dd,UTC}].(%i).txt` and instant `2003-05-20T12:00:00Z`. Render index 7 with `convertMultipleArguments(instant,7)`, then compile both `toRegex()` and the fixed-date regex and match the rendered filename.",
++  "domainBasis": "The renderer supplies a real producible path. Matching it tests the separate generic, fixed-date and formatting APIs together.",
++  "cases": [
++    {
++      "args": [
++        "4"
++      ],
++      "expected": {
++        "return": "PatternSyntaxException"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "21.0.13",
++    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "c74b5f592959c2df6740b3a3cf1c951f561d02b3",
++      "sourceSha256": "9713554456e62bed65e3ec6a24302bec1a2d29d4ca56c2d4e0c46d6cd1a1651d",
++      "callerClassSha256": "f68812655efeb4ad7192e0adaad82691ca1996a9a7718030f3b869990c19c38d",
++      "classpath": [
++        "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++        "73ab923e7473d143e280dac5aca2d44dbe32ddc52ef642c1363745010f2bdb16"
++      ],
++      "dependency": "73ab923e7473d143e280dac5aca2d44dbe32ddc52ef642c1363745010f2bdb16",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++      "clientArtifactSha256": "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "1205927e2f2ffc5072a8849694fb5c4bfe886e59592e7c5c5b242ca10d1ecc4d",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "PatternSyntaxException"
++            },
++            {
++              "return": "PatternSyntaxException"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "ch.qos.logback.core.BasicStatusManager",
++        "ch.qos.logback.core.Context",
++        "ch.qos.logback.core.ContextBase",
++        "ch.qos.logback.core.helpers.CyclicBuffer",
++        "ch.qos.logback.core.pattern.CompositeConverter",
++        "ch.qos.logback.core.pattern.Converter",
++        "ch.qos.logback.core.pattern.ConverterUtil",
++        "ch.qos.logback.core.pattern.DynamicConverter",
++        "ch.qos.logback.core.pattern.FormattingConverter",
++        "ch.qos.logback.core.pattern.IdentityCompositeConverter",
++        "ch.qos.logback.core.pattern.LiteralConverter",
++        "ch.qos.logback.core.pattern.ReplacingCompositeConverter",
++        "ch.qos.logback.core.pattern.parser.Compiler",
++        "ch.qos.logback.core.pattern.parser.CompositeNode",
++        "ch.qos.logback.core.pattern.parser.FormattingNode",
++        "ch.qos.logback.core.pattern.parser.Node",
++        "ch.qos.logback.core.pattern.parser.OptionTokenizer",
++        "ch.qos.logback.core.pattern.parser.Parser",
++        "ch.qos.logback.core.pattern.parser.SimpleKeywordNode",
++        "ch.qos.logback.core.pattern.parser.Token",
++        "ch.qos.logback.core.pattern.parser.TokenStream",
++        "ch.qos.logback.core.pattern.parser.TokenStream$TokenizerState",
++        "ch.qos.logback.core.pattern.util.AlmostAsIsEscapeUtil",
++        "ch.qos.logback.core.pattern.util.AsIsEscapeUtil",
++        "ch.qos.logback.core.pattern.util.IEscapeUtil",
++        "ch.qos.logback.core.pattern.util.RestrictedEscapeUtil",
++        "ch.qos.logback.core.rolling.helper.DateTokenConverter",
++        "ch.qos.logback.core.rolling.helper.FileFilterUtil",
++        "ch.qos.logback.core.rolling.helper.FileNamePattern",
++        "ch.qos.logback.core.rolling.helper.IntegerTokenConverter",
++        "ch.qos.logback.core.rolling.helper.MonoTypedConverter",
++        "ch.qos.logback.core.spi.ContextAware",
++        "ch.qos.logback.core.spi.ContextAwareBase",
++        "ch.qos.logback.core.spi.LifeCycle",
++        "ch.qos.logback.core.spi.LogbackLock",
++        "ch.qos.logback.core.spi.PropertyContainer",
++        "ch.qos.logback.core.spi.ScanException",
++        "ch.qos.logback.core.status.Status",
++        "ch.qos.logback.core.status.StatusManager",
++        "ch.qos.logback.core.util.CachingDateFormatter",
++        "ch.qos.logback.core.util.CachingDateFormatter$CacheTuple"
++      ]
++    },
++    "new": {
++      "commit": "a82d3fa6e3a928a81bf01e0639c45feb362a203a",
++      "sourceSha256": "9713554456e62bed65e3ec6a24302bec1a2d29d4ca56c2d4e0c46d6cd1a1651d",
++      "callerClassSha256": "f68812655efeb4ad7192e0adaad82691ca1996a9a7718030f3b869990c19c38d",
++      "classpath": [
++        "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++        "0e183ab166a96ba4bd33eb5ee6e752d3f82fcc3ff53012b5efa9722815380589"
++      ],
++      "dependency": "0e183ab166a96ba4bd33eb5ee6e752d3f82fcc3ff53012b5efa9722815380589",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++      "clientArtifactSha256": "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "fa2e600ea49212e1f12b3eae9d19f4b82e2b4046ca34e2311f9021ac9f9aa4a0",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "dir(x/foo+[2003.05.20].(7).txt|true|1,7"
++            },
++            {
++              "return": "dir(x/foo+[2003.05.20].(7).txt|true|1,7"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "ch.qos.logback.core.BasicStatusManager",
++        "ch.qos.logback.core.Context",
++        "ch.qos.logback.core.ContextBase",
++        "ch.qos.logback.core.helpers.CyclicBuffer",
++        "ch.qos.logback.core.pattern.CompositeConverter",
++        "ch.qos.logback.core.pattern.Converter",
++        "ch.qos.logback.core.pattern.ConverterUtil",
++        "ch.qos.logback.core.pattern.DynamicConverter",
++        "ch.qos.logback.core.pattern.FormattingConverter",
++        "ch.qos.logback.core.pattern.IdentityCompositeConverter",
++        "ch.qos.logback.core.pattern.LiteralConverter",
++        "ch.qos.logback.core.pattern.ReplacingCompositeConverter",
++        "ch.qos.logback.core.pattern.parser.Compiler",
++        "ch.qos.logback.core.pattern.parser.CompositeNode",
++        "ch.qos.logback.core.pattern.parser.FormattingNode",
++        "ch.qos.logback.core.pattern.parser.Node",
++        "ch.qos.logback.core.pattern.parser.OptionTokenizer",
++        "ch.qos.logback.core.pattern.parser.Parser",
++        "ch.qos.logback.core.pattern.parser.SimpleKeywordNode",
++        "ch.qos.logback.core.pattern.parser.Token",
++        "ch.qos.logback.core.pattern.parser.TokenStream",
++        "ch.qos.logback.core.pattern.parser.TokenStream$TokenizerState",
++        "ch.qos.logback.core.pattern.util.AlmostAsIsEscapeUtil",
++        "ch.qos.logback.core.pattern.util.AsIsEscapeUtil",
++        "ch.qos.logback.core.pattern.util.IEscapeUtil",
++        "ch.qos.logback.core.pattern.util.RestrictedEscapeUtil",
++        "ch.qos.logback.core.rolling.helper.DateTokenConverter",
++        "ch.qos.logback.core.rolling.helper.FileFilterUtil",
++        "ch.qos.logback.core.rolling.helper.FileNamePattern",
++        "ch.qos.logback.core.rolling.helper.IntegerTokenConverter",
++        "ch.qos.logback.core.rolling.helper.MonoTypedConverter",
++        "ch.qos.logback.core.spi.ContextAware",
++        "ch.qos.logback.core.spi.ContextAwareBase",
++        "ch.qos.logback.core.spi.LifeCycle",
++        "ch.qos.logback.core.spi.LogbackLock",
++        "ch.qos.logback.core.spi.PropertyContainer",
++        "ch.qos.logback.core.spi.ScanException",
++        "ch.qos.logback.core.status.Status",
++        "ch.qos.logback.core.status.StatusManager",
++        "ch.qos.logback.core.util.CachingDateFormatter",
++        "ch.qos.logback.core.util.CachingDateFormatter$CacheTuple",
++        "ch.qos.logback.core.util.CharSequenceState",
++        "ch.qos.logback.core.util.CharSequenceToRegexMapper",
++        "ch.qos.logback.core.util.DatePatternToRegexUtil"
++      ]
++    }
++  },
++  "status": "changed",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
++    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
++    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
++    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
++    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
++    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
++    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
++  },
++  "differences": [
++    0
++  ],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 4.295
++}
+--- /dev/null
++++ b/verification/projects/qos-ch/logback/1077/c74b5f592959c2df6740b3a3cf1c951f561d02b3-a82d3fa6e3a928a81bf01e0639c45feb362a203a/runs/20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7/change-plan/receipts/db6d82b71999ac0c89ad4a7d97b1012ce640491fe1c18451dbe9c47edfd86896.json
+@@ -0,0 +1,253 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Match `app.(7).log`.",
++  "domainBasis": "The two parentheses are literal filename characters. Only `%i` contributes a numeric capture.",
++  "cases": [
++    {
++      "args": [
++        "1"
++      ],
++      "expected": {
++        "return": "miss"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "21.0.13",
++    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "c74b5f592959c2df6740b3a3cf1c951f561d02b3",
++      "sourceSha256": "9713554456e62bed65e3ec6a24302bec1a2d29d4ca56c2d4e0c46d6cd1a1651d",
++      "callerClassSha256": "f68812655efeb4ad7192e0adaad82691ca1996a9a7718030f3b869990c19c38d",
++      "classpath": [
++        "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++        "73ab923e7473d143e280dac5aca2d44dbe32ddc52ef642c1363745010f2bdb16"
++      ],
++      "dependency": "73ab923e7473d143e280dac5aca2d44dbe32ddc52ef642c1363745010f2bdb16",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++      "clientArtifactSha256": "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "1205927e2f2ffc5072a8849694fb5c4bfe886e59592e7c5c5b242ca10d1ecc4d",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "miss"
++            },
++            {
++              "return": "miss"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "ch.qos.logback.core.BasicStatusManager",
++        "ch.qos.logback.core.Context",
++        "ch.qos.logback.core.ContextBase",
++        "ch.qos.logback.core.helpers.CyclicBuffer",
++        "ch.qos.logback.core.pattern.CompositeConverter",
++        "ch.qos.logback.core.pattern.Converter",
++        "ch.qos.logback.core.pattern.ConverterUtil",
++        "ch.qos.logback.core.pattern.DynamicConverter",
++        "ch.qos.logback.core.pattern.FormattingConverter",
++        "ch.qos.logback.core.pattern.IdentityCompositeConverter",
++        "ch.qos.logback.core.pattern.LiteralConverter",
++        "ch.qos.logback.core.pattern.ReplacingCompositeConverter",
++        "ch.qos.logback.core.pattern.parser.Compiler",
++        "ch.qos.logback.core.pattern.parser.CompositeNode",
++        "ch.qos.logback.core.pattern.parser.FormattingNode",
++        "ch.qos.logback.core.pattern.parser.Node",
++        "ch.qos.logback.core.pattern.parser.Parser",
++        "ch.qos.logback.core.pattern.parser.SimpleKeywordNode",
++        "ch.qos.logback.core.pattern.parser.Token",
++        "ch.qos.logback.core.pattern.parser.TokenStream",
++        "ch.qos.logback.core.pattern.parser.TokenStream$TokenizerState",
++        "ch.qos.logback.core.pattern.util.AlmostAsIsEscapeUtil",
++        "ch.qos.logback.core.pattern.util.IEscapeUtil",
++        "ch.qos.logback.core.pattern.util.RestrictedEscapeUtil",
++        "ch.qos.logback.core.rolling.helper.DateTokenConverter",
++        "ch.qos.logback.core.rolling.helper.FileFilterUtil",
++        "ch.qos.logback.core.rolling.helper.FileNamePattern",
++        "ch.qos.logback.core.rolling.helper.IntegerTokenConverter",
++        "ch.qos.logback.core.rolling.helper.MonoTypedConverter",
++        "ch.qos.logback.core.spi.ContextAware",
++        "ch.qos.logback.core.spi.ContextAwareBase",
++        "ch.qos.logback.core.spi.LifeCycle",
++        "ch.qos.logback.core.spi.LogbackLock",
++        "ch.qos.logback.core.spi.PropertyContainer",
++        "ch.qos.logback.core.spi.ScanException",
++        "ch.qos.logback.core.status.Status",
++        "ch.qos.logback.core.status.StatusManager"
++      ]
++    },
++    "new": {
++      "commit": "a82d3fa6e3a928a81bf01e0639c45feb362a203a",
++      "sourceSha256": "9713554456e62bed65e3ec6a24302bec1a2d29d4ca56c2d4e0c46d6cd1a1651d",
++      "callerClassSha256": "f68812655efeb4ad7192e0adaad82691ca1996a9a7718030f3b869990c19c38d",
++      "classpath": [
++        "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++        "0e183ab166a96ba4bd33eb5ee6e752d3f82fcc3ff53012b5efa9722815380589"
++      ],
++      "dependency": "0e183ab166a96ba4bd33eb5ee6e752d3f82fcc3ff53012b5efa9722815380589",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++      "clientArtifactSha256": "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "fa2e600ea49212e1f12b3eae9d19f4b82e2b4046ca34e2311f9021ac9f9aa4a0",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "1,7"
++            },
++            {
++              "return": "1,7"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "ch.qos.logback.core.BasicStatusManager",
++        "ch.qos.logback.core.Context",
++        "ch.qos.logback.core.ContextBase",
++        "ch.qos.logback.core.helpers.CyclicBuffer",
++        "ch.qos.logback.core.pattern.CompositeConverter",
++        "ch.qos.logback.core.pattern.Converter",
++        "ch.qos.logback.core.pattern.ConverterUtil",
++        "ch.qos.logback.core.pattern.DynamicConverter",
++        "ch.qos.logback.core.pattern.FormattingConverter",
++        "ch.qos.logback.core.pattern.IdentityCompositeConverter",
++        "ch.qos.logback.core.pattern.LiteralConverter",
++        "ch.qos.logback.core.pattern.ReplacingCompositeConverter",
++        "ch.qos.logback.core.pattern.parser.Compiler",
++        "ch.qos.logback.core.pattern.parser.CompositeNode",
++        "ch.qos.logback.core.pattern.parser.FormattingNode",
++        "ch.qos.logback.core.pattern.parser.Node",
++        "ch.qos.logback.core.pattern.parser.Parser",
++        "ch.qos.logback.core.pattern.parser.SimpleKeywordNode",
++        "ch.qos.logback.core.pattern.parser.Token",
++        "ch.qos.logback.core.pattern.parser.TokenStream",
++        "ch.qos.logback.core.pattern.parser.TokenStream$TokenizerState",
++        "ch.qos.logback.core.pattern.util.AlmostAsIsEscapeUtil",
++        "ch.qos.logback.core.pattern.util.IEscapeUtil",
++        "ch.qos.logback.core.pattern.util.RestrictedEscapeUtil",
++        "ch.qos.logback.core.rolling.helper.DateTokenConverter",
++        "ch.qos.logback.core.rolling.helper.FileFilterUtil",
++        "ch.qos.logback.core.rolling.helper.FileNamePattern",
++        "ch.qos.logback.core.rolling.helper.IntegerTokenConverter",
++        "ch.qos.logback.core.rolling.helper.MonoTypedConverter",
++        "ch.qos.logback.core.spi.ContextAware",
++        "ch.qos.logback.core.spi.ContextAwareBase",
++        "ch.qos.logback.core.spi.LifeCycle",
++        "ch.qos.logback.core.spi.LogbackLock",
++        "ch.qos.logback.core.spi.PropertyContainer",
++        "ch.qos.logback.core.spi.ScanException",
++        "ch.qos.logback.core.status.Status",
++        "ch.qos.logback.core.status.StatusManager"
++      ]
++    }
++  },
++  "status": "changed",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
++    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
++    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
++    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
++    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
++    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
++    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
++  },
++  "differences": [
++    0
++  ],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 4.285
++}
+--- /dev/null
++++ b/verification/projects/qos-ch/logback/1077/c74b5f592959c2df6740b3a3cf1c951f561d02b3-a82d3fa6e3a928a81bf01e0639c45feb362a203a/runs/20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7/change-plan/receipts/dc5e92b4995a4fb5619bb5e52413be914ad292e107cbc95c33847e1830734d06.json
+@@ -0,0 +1,253 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Change only the candidate basename to `app.7.log`.",
++  "domainBasis": "Unescaped parentheses become regex grouping, consuming no characters in the old pattern. Literal parentheses must consume both.",
++  "cases": [
++    {
++      "args": [
++        "2"
++      ],
++      "expected": {
++        "return": "2,7"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "21.0.13",
++    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "c74b5f592959c2df6740b3a3cf1c951f561d02b3",
++      "sourceSha256": "9713554456e62bed65e3ec6a24302bec1a2d29d4ca56c2d4e0c46d6cd1a1651d",
++      "callerClassSha256": "f68812655efeb4ad7192e0adaad82691ca1996a9a7718030f3b869990c19c38d",
++      "classpath": [
++        "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++        "73ab923e7473d143e280dac5aca2d44dbe32ddc52ef642c1363745010f2bdb16"
++      ],
++      "dependency": "73ab923e7473d143e280dac5aca2d44dbe32ddc52ef642c1363745010f2bdb16",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++      "clientArtifactSha256": "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "1205927e2f2ffc5072a8849694fb5c4bfe886e59592e7c5c5b242ca10d1ecc4d",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "2,7"
++            },
++            {
++              "return": "2,7"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "ch.qos.logback.core.BasicStatusManager",
++        "ch.qos.logback.core.Context",
++        "ch.qos.logback.core.ContextBase",
++        "ch.qos.logback.core.helpers.CyclicBuffer",
++        "ch.qos.logback.core.pattern.CompositeConverter",
++        "ch.qos.logback.core.pattern.Converter",
++        "ch.qos.logback.core.pattern.ConverterUtil",
++        "ch.qos.logback.core.pattern.DynamicConverter",
++        "ch.qos.logback.core.pattern.FormattingConverter",
++        "ch.qos.logback.core.pattern.IdentityCompositeConverter",
++        "ch.qos.logback.core.pattern.LiteralConverter",
++        "ch.qos.logback.core.pattern.ReplacingCompositeConverter",
++        "ch.qos.logback.core.pattern.parser.Compiler",
++        "ch.qos.logback.core.pattern.parser.CompositeNode",
++        "ch.qos.logback.core.pattern.parser.FormattingNode",
++        "ch.qos.logback.core.pattern.parser.Node",
++        "ch.qos.logback.core.pattern.parser.Parser",
++        "ch.qos.logback.core.pattern.parser.SimpleKeywordNode",
++        "ch.qos.logback.core.pattern.parser.Token",
++        "ch.qos.logback.core.pattern.parser.TokenStream",
++        "ch.qos.logback.core.pattern.parser.TokenStream$TokenizerState",
++        "ch.qos.logback.core.pattern.util.AlmostAsIsEscapeUtil",
++        "ch.qos.logback.core.pattern.util.IEscapeUtil",
++        "ch.qos.logback.core.pattern.util.RestrictedEscapeUtil",
++        "ch.qos.logback.core.rolling.helper.DateTokenConverter",
++        "ch.qos.logback.core.rolling.helper.FileFilterUtil",
++        "ch.qos.logback.core.rolling.helper.FileNamePattern",
++        "ch.qos.logback.core.rolling.helper.IntegerTokenConverter",
++        "ch.qos.logback.core.rolling.helper.MonoTypedConverter",
++        "ch.qos.logback.core.spi.ContextAware",
++        "ch.qos.logback.core.spi.ContextAwareBase",
++        "ch.qos.logback.core.spi.LifeCycle",
++        "ch.qos.logback.core.spi.LogbackLock",
++        "ch.qos.logback.core.spi.PropertyContainer",
++        "ch.qos.logback.core.spi.ScanException",
++        "ch.qos.logback.core.status.Status",
++        "ch.qos.logback.core.status.StatusManager"
++      ]
++    },
++    "new": {
++      "commit": "a82d3fa6e3a928a81bf01e0639c45feb362a203a",
++      "sourceSha256": "9713554456e62bed65e3ec6a24302bec1a2d29d4ca56c2d4e0c46d6cd1a1651d",
++      "callerClassSha256": "f68812655efeb4ad7192e0adaad82691ca1996a9a7718030f3b869990c19c38d",
++      "classpath": [
++        "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++        "0e183ab166a96ba4bd33eb5ee6e752d3f82fcc3ff53012b5efa9722815380589"
++      ],
++      "dependency": "0e183ab166a96ba4bd33eb5ee6e752d3f82fcc3ff53012b5efa9722815380589",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++      "clientArtifactSha256": "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "fa2e600ea49212e1f12b3eae9d19f4b82e2b4046ca34e2311f9021ac9f9aa4a0",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "miss"
++            },
++            {
++              "return": "miss"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "ch.qos.logback.core.BasicStatusManager",
++        "ch.qos.logback.core.Context",
++        "ch.qos.logback.core.ContextBase",
++        "ch.qos.logback.core.helpers.CyclicBuffer",
++        "ch.qos.logback.core.pattern.CompositeConverter",
++        "ch.qos.logback.core.pattern.Converter",
++        "ch.qos.logback.core.pattern.ConverterUtil",
++        "ch.qos.logback.core.pattern.DynamicConverter",
++        "ch.qos.logback.core.pattern.FormattingConverter",
++        "ch.qos.logback.core.pattern.IdentityCompositeConverter",
++        "ch.qos.logback.core.pattern.LiteralConverter",
++        "ch.qos.logback.core.pattern.ReplacingCompositeConverter",
++        "ch.qos.logback.core.pattern.parser.Compiler",
++        "ch.qos.logback.core.pattern.parser.CompositeNode",
++        "ch.qos.logback.core.pattern.parser.FormattingNode",
++        "ch.qos.logback.core.pattern.parser.Node",
++        "ch.qos.logback.core.pattern.parser.Parser",
++        "ch.qos.logback.core.pattern.parser.SimpleKeywordNode",
++        "ch.qos.logback.core.pattern.parser.Token",
++        "ch.qos.logback.core.pattern.parser.TokenStream",
++        "ch.qos.logback.core.pattern.parser.TokenStream$TokenizerState",
++        "ch.qos.logback.core.pattern.util.AlmostAsIsEscapeUtil",
++        "ch.qos.logback.core.pattern.util.IEscapeUtil",
++        "ch.qos.logback.core.pattern.util.RestrictedEscapeUtil",
++        "ch.qos.logback.core.rolling.helper.DateTokenConverter",
++        "ch.qos.logback.core.rolling.helper.FileFilterUtil",
++        "ch.qos.logback.core.rolling.helper.FileNamePattern",
++        "ch.qos.logback.core.rolling.helper.IntegerTokenConverter",
++        "ch.qos.logback.core.rolling.helper.MonoTypedConverter",
++        "ch.qos.logback.core.spi.ContextAware",
++        "ch.qos.logback.core.spi.ContextAwareBase",
++        "ch.qos.logback.core.spi.LifeCycle",
++        "ch.qos.logback.core.spi.LogbackLock",
++        "ch.qos.logback.core.spi.PropertyContainer",
++        "ch.qos.logback.core.spi.ScanException",
++        "ch.qos.logback.core.status.Status",
++        "ch.qos.logback.core.status.StatusManager"
++      ]
++    }
++  },
++  "status": "changed",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
++    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
++    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
++    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
++    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
++    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
++    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
++  },
++  "differences": [
++    0
++  ],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 4.022
++}
+--- /dev/null
++++ b/verification/projects/qos-ch/logback/1077/c74b5f592959c2df6740b3a3cf1c951f561d02b3-a82d3fa6e3a928a81bf01e0639c45feb362a203a/runs/20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7/change-plan/result.json
+@@ -0,0 +1,1570 @@
++{
++  "schema": "java-change-plan/v1",
++  "change": "https://github.com/qos-ch/logback/pull/1077",
++  "launches": {
++    "old": {
++      "production": {
++        "kind": "production",
++        "jdk": {
++          "release": {
++            "JAVA_VERSION": "21.0.13",
++            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++            "IMPLEMENTOR": "Eclipse Adoptium",
++            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++            "OS_ARCH": "x86_64"
++          },
++          "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
++        },
++        "classpath": [
++          {
++            "name": "client.jar",
++            "file": "/tmp/fast-follow-job-pwe8vv_5/client.jar",
++            "originalFile": "/tmp/fast-follow-job-pwe8vv_5/client.jar",
++            "deploymentPath": "/tmp/fast-follow-job-pwe8vv_5/client.jar",
++            "sha256": "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++            "introducedBy": {
++              "root": 0
++            }
++          },
++          {
++            "name": "logback-core-1.7.0-rc0-SNAPSHOT.jar",
++            "file": "/tmp/fast-follow-job-pwe8vv_5/runtime/parent/logback-core-1.7.0-rc0-SNAPSHOT.jar",
++            "originalFile": "/tmp/fast-follow-job-pwe8vv_5/runtime/parent/logback-core-1.7.0-rc0-SNAPSHOT.jar",
++            "deploymentPath": "/tmp/fast-follow-job-pwe8vv_5/runtime/parent/logback-core-1.7.0-rc0-SNAPSHOT.jar",
++            "sha256": "73ab923e7473d143e280dac5aca2d44dbe32ddc52ef642c1363745010f2bdb16",
++            "introducedBy": {
++              "root": 1
++            }
++          }
++        ],
++        "environment": {
++          "locale": "C.UTF-8",
++          "timezone": "UTC",
++          "home": "fresh trial",
++          "inputs": []
++        },
++        "orderedRoots": [
++          "/tmp/fast-follow-job-pwe8vv_5/client.jar",
++          "/tmp/fast-follow-job-pwe8vv_5/runtime/parent/logback-core-1.7.0-rc0-SNAPSHOT.jar"
++        ],
++        "loader": {
++          "scope": "application",
++          "delegation": "parent-first"
++        },
++        "clientIndex": 0,
++        "manifestClassPath": {
++          "declarations": [],
++          "bound": [],
++          "absent": [],
++          "unresolved": [],
++          "edges": []
++        },
++        "key": "13a3e12447091f4728308de871454984800790efc8c60109e6b1f43cb72b7d5d",
++        "commit": "c74b5f592959c2df6740b3a3cf1c951f561d02b3",
++        "sourceSha256": "9713554456e62bed65e3ec6a24302bec1a2d29d4ca56c2d4e0c46d6cd1a1651d",
++        "preparation": "Same compiled project caller and the registered original runtime for this revision."
++      },
++      "classes": [
++        {
++          "bound_release": 21,
++          "candidates": [
++            {
++              "entry": "PublicCaller.class",
++              "provider": "/tmp/fast-follow-job-pwe8vv_5/client.jar",
++              "sha256": "f68812655efeb4ad7192e0adaad82691ca1996a9a7718030f3b869990c19c38d"
++            }
++          ],
++          "class": "PublicCaller",
++          "entry": "PublicCaller.class",
++          "index": 0,
++          "manifest": "disabled",
++          "method": {
++            "access": 9,
++            "declared": true,
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "name": "observe",
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "static": true
++          },
++          "provider": "/tmp/fast-follow-job-pwe8vv_5/client.jar",
++          "selected_by": "rule",
++          "sha256": "f68812655efeb4ad7192e0adaad82691ca1996a9a7718030f3b869990c19c38d",
++          "shadowed": []
++        }
++      ]
++    },
++    "new": {
++      "production": {
++        "kind": "production",
++        "jdk": {
++          "release": {
++            "JAVA_VERSION": "21.0.13",
++            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++            "IMPLEMENTOR": "Eclipse Adoptium",
++            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++            "OS_ARCH": "x86_64"
++          },
++          "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
++        },
++        "classpath": [
++          {
++            "name": "client.jar",
++            "file": "/tmp/fast-follow-job-pwe8vv_5/client.jar",
++            "originalFile": "/tmp/fast-follow-job-pwe8vv_5/client.jar",
++            "deploymentPath": "/tmp/fast-follow-job-pwe8vv_5/client.jar",
++            "sha256": "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++            "introducedBy": {
++              "root": 0
++            }
++          },
++          {
++            "name": "logback-core-1.7.0-rc0-SNAPSHOT.jar",
++            "file": "/tmp/fast-follow-job-pwe8vv_5/runtime/fix/logback-core-1.7.0-rc0-SNAPSHOT.jar",
++            "originalFile": "/tmp/fast-follow-job-pwe8vv_5/runtime/fix/logback-core-1.7.0-rc0-SNAPSHOT.jar",
++            "deploymentPath": "/tmp/fast-follow-job-pwe8vv_5/runtime/fix/logback-core-1.7.0-rc0-SNAPSHOT.jar",
++            "sha256": "0e183ab166a96ba4bd33eb5ee6e752d3f82fcc3ff53012b5efa9722815380589",
++            "introducedBy": {
++              "root": 1
++            }
++          }
++        ],
++        "environment": {
++          "locale": "C.UTF-8",
++          "timezone": "UTC",
++          "home": "fresh trial",
++          "inputs": []
++        },
++        "orderedRoots": [
++          "/tmp/fast-follow-job-pwe8vv_5/client.jar",
++          "/tmp/fast-follow-job-pwe8vv_5/runtime/fix/logback-core-1.7.0-rc0-SNAPSHOT.jar"
++        ],
++        "loader": {
++          "scope": "application",
++          "delegation": "parent-first"
++        },
++        "clientIndex": 0,
++        "manifestClassPath": {
++          "declarations": [],
++          "bound": [],
++          "absent": [],
++          "unresolved": [],
++          "edges": []
++        },
++        "key": "a2e3fb1b8058d883e7e212550b0443cbd4e41f360a4747df07d93d7cb1c07bd1",
++        "commit": "a82d3fa6e3a928a81bf01e0639c45feb362a203a",
++        "sourceSha256": "9713554456e62bed65e3ec6a24302bec1a2d29d4ca56c2d4e0c46d6cd1a1651d",
++        "preparation": "Same compiled project caller and the registered original runtime for this revision."
++      },
++      "classes": [
++        {
++          "bound_release": 21,
++          "candidates": [
++            {
++              "entry": "PublicCaller.class",
++              "provider": "/tmp/fast-follow-job-pwe8vv_5/client.jar",
++              "sha256": "f68812655efeb4ad7192e0adaad82691ca1996a9a7718030f3b869990c19c38d"
++            }
++          ],
++          "class": "PublicCaller",
++          "entry": "PublicCaller.class",
++          "index": 0,
++          "manifest": "disabled",
++          "method": {
++            "access": 9,
++            "declared": true,
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "name": "observe",
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "static": true
++          },
++          "provider": "/tmp/fast-follow-job-pwe8vv_5/client.jar",
++          "selected_by": "rule",
++          "sha256": "f68812655efeb4ad7192e0adaad82691ca1996a9a7718030f3b869990c19c38d",
++          "shadowed": []
++        }
++      ]
++    }
++  },
++  "inventory": {
++    "inputMode": "supplied only",
++    "candidateCount": 1,
++    "candidates": [
++      {
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "independentlyDiscovered": false
++      }
++    ],
++    "coverage": {
++      "archiveScans": 3,
++      "artifacts": {
++        "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d": {
++          "classes": 1,
++          "physicalDefinitions": 1,
++          "skipped": []
++        },
++        "73ab923e7473d143e280dac5aca2d44dbe32ddc52ef642c1363745010f2bdb16": {
++          "classes": 490,
++          "physicalDefinitions": 490,
++          "skipped": [
++            [
++              "module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "0e183ab166a96ba4bd33eb5ee6e752d3f82fcc3ff53012b5efa9722815380589": {
++          "classes": 490,
++          "physicalDefinitions": 490,
++          "skipped": [
++            [
++              "module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        }
++      }
++    }
++  },
++  "entryBindings": {
++    "1205927e2f2ffc5072a8849694fb5c4bfe886e59592e7c5c5b242ca10d1ecc4d": {
++      "schema": "java-entry-binding/v1",
++      "revision": "c74b5f592959c2df6740b3a3cf1c951f561d02b3",
++      "side": "old",
++      "profile": "production",
++      "graph": "13a3e12447091f4728308de871454984800790efc8c60109e6b1f43cb72b7d5d",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "status": "bound",
++      "jvm": {
++        "owner": "PublicCaller",
++        "method": "observe",
++        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++        "status": "bound",
++        "codeSource": "file:/tmp/fast-follow-job-pwe8vv_5/client.jar",
++        "physicalEntry": "PublicCaller.class",
++        "sha256": "f68812655efeb4ad7192e0adaad82691ca1996a9a7718030f3b869990c19c38d",
++        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
++        "declaringClass": "PublicCaller",
++        "invocation": "invokestatic",
++        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
++      },
++      "checker": {
++        "bound_release": 21,
++        "candidates": [
++          {
++            "entry": "PublicCaller.class",
++            "provider": "/tmp/fast-follow-job-pwe8vv_5/client.jar",
++            "sha256": "f68812655efeb4ad7192e0adaad82691ca1996a9a7718030f3b869990c19c38d"
++          }
++        ],
++        "class": "PublicCaller",
++        "entry": "PublicCaller.class",
++        "index": 0,
++        "manifest": "disabled",
++        "method": {
++          "access": 9,
++          "declared": true,
++          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++          "name": "observe",
++          "overloads": [
++            "([Ljava/lang/String;)Ljava/lang/String;"
++          ],
++          "static": true
++        },
++        "provider": "/tmp/fast-follow-job-pwe8vv_5/client.jar",
++        "selected_by": "rule",
++        "sha256": "f68812655efeb4ad7192e0adaad82691ca1996a9a7718030f3b869990c19c38d",
++        "shadowed": []
++      },
++      "stockClassPath": {
++        "status": "ordinary class members"
++      },
++      "declarationFlags": {
++        "access": 9,
++        "public": true,
++        "static": true,
++        "synthetic": false,
++        "bridge": false
++      },
++      "providerIndex": 0,
++      "provider": "/tmp/fast-follow-job-pwe8vv_5/client.jar",
++      "artifactSha256": "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++      "physicalEntry": "PublicCaller.class",
++      "classSha256": "f68812655efeb4ad7192e0adaad82691ca1996a9a7718030f3b869990c19c38d",
++      "candidateOrigins": [
++        {
++          "index": 0,
++          "provider": "/tmp/fast-follow-job-pwe8vv_5/client.jar",
++          "artifactSha256": "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++          "entry": "PublicCaller.class",
++          "classSha256": "f68812655efeb4ad7192e0adaad82691ca1996a9a7718030f3b869990c19c38d",
++          "release": null,
++          "selected": true,
++          "reason": "effective class in the first provider",
++          "member": {
++            "name": "observe",
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "declared": true,
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "access": 9,
++            "public": true,
++            "static": true,
++            "synthetic": false,
++            "bridge": false
++          }
++        }
++      ]
++    },
++    "fa2e600ea49212e1f12b3eae9d19f4b82e2b4046ca34e2311f9021ac9f9aa4a0": {
++      "schema": "java-entry-binding/v1",
++      "revision": "a82d3fa6e3a928a81bf01e0639c45feb362a203a",
++      "side": "new",
++      "profile": "production",
++      "graph": "a2e3fb1b8058d883e7e212550b0443cbd4e41f360a4747df07d93d7cb1c07bd1",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "status": "bound",
++      "jvm": {
++        "owner": "PublicCaller",
++        "method": "observe",
++        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++        "status": "bound",
++        "codeSource": "file:/tmp/fast-follow-job-pwe8vv_5/client.jar",
++        "physicalEntry": "PublicCaller.class",
++        "sha256": "f68812655efeb4ad7192e0adaad82691ca1996a9a7718030f3b869990c19c38d",
++        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
++        "declaringClass": "PublicCaller",
++        "invocation": "invokestatic",
++        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
++      },
++      "checker": {
++        "bound_release": 21,
++        "candidates": [
++          {
++            "entry": "PublicCaller.class",
++            "provider": "/tmp/fast-follow-job-pwe8vv_5/client.jar",
++            "sha256": "f68812655efeb4ad7192e0adaad82691ca1996a9a7718030f3b869990c19c38d"
++          }
++        ],
++        "class": "PublicCaller",
++        "entry": "PublicCaller.class",
++        "index": 0,
++        "manifest": "disabled",
++        "method": {
++          "access": 9,
++          "declared": true,
++          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++          "name": "observe",
++          "overloads": [
++            "([Ljava/lang/String;)Ljava/lang/String;"
++          ],
++          "static": true
++        },
++        "provider": "/tmp/fast-follow-job-pwe8vv_5/client.jar",
++        "selected_by": "rule",
++        "sha256": "f68812655efeb4ad7192e0adaad82691ca1996a9a7718030f3b869990c19c38d",
++        "shadowed": []
++      },
++      "stockClassPath": {
++        "status": "ordinary class members"
++      },
++      "declarationFlags": {
++        "access": 9,
++        "public": true,
++        "static": true,
++        "synthetic": false,
++        "bridge": false
++      },
++      "providerIndex": 0,
++      "provider": "/tmp/fast-follow-job-pwe8vv_5/client.jar",
++      "artifactSha256": "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++      "physicalEntry": "PublicCaller.class",
++      "classSha256": "f68812655efeb4ad7192e0adaad82691ca1996a9a7718030f3b869990c19c38d",
++      "candidateOrigins": [
++        {
++          "index": 0,
++          "provider": "/tmp/fast-follow-job-pwe8vv_5/client.jar",
++          "artifactSha256": "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++          "entry": "PublicCaller.class",
++          "classSha256": "f68812655efeb4ad7192e0adaad82691ca1996a9a7718030f3b869990c19c38d",
++          "release": null,
++          "selected": true,
++          "reason": "effective class in the first provider",
++          "member": {
++            "name": "observe",
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "declared": true,
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "access": 9,
++            "public": true,
++            "static": true,
++            "synthetic": false,
++            "bridge": false
++          }
++        }
++      ]
++    }
++  },
++  "bindingWitnesses": {
++    "1205927e2f2ffc5072a8849694fb5c4bfe886e59592e7c5c5b242ca10d1ecc4d": [
++      {
++        "claim": "q1",
++        "receipt": {
++          "path": "receipts/db6d82b71999ac0c89ad4a7d97b1012ce640491fe1c18451dbe9c47edfd86896.json",
++          "sha256": "0d2eb6c0005b42a97efda511551100b2d2587d2fed30a897ff6c4a8e7020d350"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q2",
++        "receipt": {
++          "path": "receipts/dc5e92b4995a4fb5619bb5e52413be914ad292e107cbc95c33847e1830734d06.json",
++          "sha256": "df277e9c383c2fccfb9a5857aabb6dfe9824736583bce10698329244f2b5a46a"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q3",
++        "receipt": {
++          "path": "receipts/3c14032421fde18e824f3a5fd1c54b2c5d7285a9adb9355e6f1e5c7921c8f646.json",
++          "sha256": "bb3c6b9e2a30179ca6dbb73125dff3a7a9089b07b7e7061d1c3c6746a3561054"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q4",
++        "receipt": {
++          "path": "receipts/d57c288071c8304b8eb2ca142d326c658f35d70f34bc775e254c1991042ff4b6.json",
++          "sha256": "3cfa98dde4dab061f41ee6d53c964e226207a3eb460c4750698667a05b7d3b3d"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q5",
++        "receipt": {
++          "path": "receipts/cc75a1c7344dcc3431aafe0184a75ffe8357241ddc8ba4fd5a9bb08636dde63f.json",
++          "sha256": "1da52cc9f43bc253433432434bcba4f826eeb441b01500c2f30921207abbd453"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      }
++    ],
++    "fa2e600ea49212e1f12b3eae9d19f4b82e2b4046ca34e2311f9021ac9f9aa4a0": [
++      {
++        "claim": "q1",
++        "receipt": {
++          "path": "receipts/db6d82b71999ac0c89ad4a7d97b1012ce640491fe1c18451dbe9c47edfd86896.json",
++          "sha256": "0d2eb6c0005b42a97efda511551100b2d2587d2fed30a897ff6c4a8e7020d350"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q2",
++        "receipt": {
++          "path": "receipts/dc5e92b4995a4fb5619bb5e52413be914ad292e107cbc95c33847e1830734d06.json",
++          "sha256": "df277e9c383c2fccfb9a5857aabb6dfe9824736583bce10698329244f2b5a46a"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q3",
++        "receipt": {
++          "path": "receipts/3c14032421fde18e824f3a5fd1c54b2c5d7285a9adb9355e6f1e5c7921c8f646.json",
++          "sha256": "bb3c6b9e2a30179ca6dbb73125dff3a7a9089b07b7e7061d1c3c6746a3561054"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q4",
++        "receipt": {
++          "path": "receipts/d57c288071c8304b8eb2ca142d326c658f35d70f34bc775e254c1991042ff4b6.json",
++          "sha256": "3cfa98dde4dab061f41ee6d53c964e226207a3eb460c4750698667a05b7d3b3d"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q5",
++        "receipt": {
++          "path": "receipts/cc75a1c7344dcc3431aafe0184a75ffe8357241ddc8ba4fd5a9bb08636dde63f.json",
++          "sha256": "1da52cc9f43bc253433432434bcba4f826eeb441b01500c2f30921207abbd453"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      }
++    ]
++  },
++  "graphs": {
++    "13a3e12447091f4728308de871454984800790efc8c60109e6b1f43cb72b7d5d": {
++      "kind": "production",
++      "jdk": {
++        "release": {
++          "JAVA_VERSION": "21.0.13",
++          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++          "OS_ARCH": "x86_64"
++        },
++        "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
++      },
++      "classpath": [
++        {
++          "name": "client.jar",
++          "file": "/tmp/fast-follow-job-pwe8vv_5/client.jar",
++          "originalFile": "/tmp/fast-follow-job-pwe8vv_5/client.jar",
++          "deploymentPath": "/tmp/fast-follow-job-pwe8vv_5/client.jar",
++          "sha256": "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++          "introducedBy": {
++            "root": 0
++          }
++        },
++        {
++          "name": "logback-core-1.7.0-rc0-SNAPSHOT.jar",
++          "file": "/tmp/fast-follow-job-pwe8vv_5/runtime/parent/logback-core-1.7.0-rc0-SNAPSHOT.jar",
++          "originalFile": "/tmp/fast-follow-job-pwe8vv_5/runtime/parent/logback-core-1.7.0-rc0-SNAPSHOT.jar",
++          "deploymentPath": "/tmp/fast-follow-job-pwe8vv_5/runtime/parent/logback-core-1.7.0-rc0-SNAPSHOT.jar",
++          "sha256": "73ab923e7473d143e280dac5aca2d44dbe32ddc52ef642c1363745010f2bdb16",
++          "introducedBy": {
++            "root": 1
++          }
++        }
++      ],
++      "environment": {
++        "locale": "C.UTF-8",
++        "timezone": "UTC",
++        "home": "fresh trial",
++        "inputs": []
++      },
++      "orderedRoots": [
++        "/tmp/fast-follow-job-pwe8vv_5/client.jar",
++        "/tmp/fast-follow-job-pwe8vv_5/runtime/parent/logback-core-1.7.0-rc0-SNAPSHOT.jar"
++      ],
++      "loader": {
++        "scope": "application",
++        "delegation": "parent-first"
++      },
++      "clientIndex": 0,
++      "manifestClassPath": {
++        "declarations": [],
++        "bound": [],
++        "absent": [],
++        "unresolved": [],
++        "edges": []
++      },
++      "key": "13a3e12447091f4728308de871454984800790efc8c60109e6b1f43cb72b7d5d",
++      "commit": "c74b5f592959c2df6740b3a3cf1c951f561d02b3",
++      "sourceSha256": "9713554456e62bed65e3ec6a24302bec1a2d29d4ca56c2d4e0c46d6cd1a1651d",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision."
++    },
++    "a2e3fb1b8058d883e7e212550b0443cbd4e41f360a4747df07d93d7cb1c07bd1": {
++      "kind": "production",
++      "jdk": {
++        "release": {
++          "JAVA_VERSION": "21.0.13",
++          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++          "OS_ARCH": "x86_64"
++        },
++        "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
++      },
++      "classpath": [
++        {
++          "name": "client.jar",
++          "file": "/tmp/fast-follow-job-pwe8vv_5/client.jar",
++          "originalFile": "/tmp/fast-follow-job-pwe8vv_5/client.jar",
++          "deploymentPath": "/tmp/fast-follow-job-pwe8vv_5/client.jar",
++          "sha256": "263fa07688a36cc3e43ad51118ff000a7a18f124966d36e8a11f69e89bfe027d",
++          "introducedBy": {
++            "root": 0
++          }
++        },
++        {
++          "name": "logback-core-1.7.0-rc0-SNAPSHOT.jar",
++          "file": "/tmp/fast-follow-job-pwe8vv_5/runtime/fix/logback-core-1.7.0-rc0-SNAPSHOT.jar",
++          "originalFile": "/tmp/fast-follow-job-pwe8vv_5/runtime/fix/logback-core-1.7.0-rc0-SNAPSHOT.jar",
++          "deploymentPath": "/tmp/fast-follow-job-pwe8vv_5/runtime/fix/logback-core-1.7.0-rc0-SNAPSHOT.jar",
++          "sha256": "0e183ab166a96ba4bd33eb5ee6e752d3f82fcc3ff53012b5efa9722815380589",
++          "introducedBy": {
++            "root": 1
++          }
++        }
++      ],
++      "environment": {
++        "locale": "C.UTF-8",
++        "timezone": "UTC",
++        "home": "fresh trial",
++        "inputs": []
++      },
++      "orderedRoots": [
++        "/tmp/fast-follow-job-pwe8vv_5/client.jar",
++        "/tmp/fast-follow-job-pwe8vv_5/runtime/fix/logback-core-1.7.0-rc0-SNAPSHOT.jar"
++      ],
++      "loader": {
++        "scope": "application",
++        "delegation": "parent-first"
++      },
++      "clientIndex": 0,
++      "manifestClassPath": {
++        "declarations": [],
++        "bound": [],
++        "absent": [],
++        "unresolved": [],
++        "edges": []
++      },
++      "key": "a2e3fb1b8058d883e7e212550b0443cbd4e41f360a4747df07d93d7cb1c07bd1",
++      "commit": "a82d3fa6e3a928a81bf01e0639c45feb362a203a",
++      "sourceSha256": "9713554456e62bed65e3ec6a24302bec1a2d29d4ca56c2d4e0c46d6cd1a1651d",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision."
++    }
++  },
++  "tools": {
++    "comparator": "935d4dbb817f2900637f9066676dd4abd8f34edac86b0be1fb1baa8980fc37b0",
++    "jvmRunner": "1724f3ac67c633ad76a767ed13d8d430d588f53dfe625d58acc8fbb9670d2bae"
++  },
++  "deploymentQuestions": {
++    "originalBinary": "same client JAR on both deployments",
++    "unchangedSourceBuild": "both supplied preparations record matching source digests",
++    "adaptedApplication": "compare the supplied client and runtime on each side"
++  },
++  "claims": [
++    {
++      "id": "q1",
++      "claimKey": "67000153ebc7a61aaaa31adb1b03a96768dfc8403f3416d186409e82ff44fb03",
++      "executionKey": "9d132a8b5586a44a98e8959e1c265ff1f0c73687726194722d7eefcfb8f50c29",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Match `app.(7).log`.",
++      "domain": [
++        {
++          "args": [
++            "1"
++          ],
++          "expected": {
++            "return": "miss"
++          }
++        }
++      ],
++      "scope": "The two parentheses are literal filename characters. Only `%i` contributes a numeric capture.",
++      "cohort": "registered",
++      "intent": {
++        "allowedChanges": [
++          {
++            "input": 0,
++            "expectedNew": {
++              "return": "1,7"
++            }
++          }
++        ]
++      },
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Match `app.(7).log`."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "1205927e2f2ffc5072a8849694fb5c4bfe886e59592e7c5c5b242ca10d1ecc4d",
++        "new": "fa2e600ea49212e1f12b3eae9d19f4b82e2b4046ca34e2311f9021ac9f9aa4a0"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "1"
++          ],
++          "expected": {
++            "return": "miss"
++          },
++          "old": {
++            "return": "miss"
++          },
++          "new": {
++            "return": "1,7"
++          },
++          "intendedChange": {
++            "return": "1,7"
++          },
++          "status": "established",
++          "id": "985375ed971c14e3b4485b2aa8de3b311c4416b37fcb8d9fb35e152e536558fa"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "985375ed971c14e3b4485b2aa8de3b311c4416b37fcb8d9fb35e152e536558fa",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/db6d82b71999ac0c89ad4a7d97b1012ce640491fe1c18451dbe9c47edfd86896.json",
++        "sha256": "0d2eb6c0005b42a97efda511551100b2d2587d2fed30a897ff6c4a8e7020d350"
++      },
++      "observerAndReplaySeconds": 4.285
++    },
++    {
++      "id": "q2",
++      "claimKey": "95be7a72ee9d56c0726c5c08c4e9fbd6cf1b91171a21a541cb43f29d815ea099",
++      "executionKey": "32166998566f7c9adbc3d5428aade994dff8aa017abf1e5d393e478c302cd598",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Change only the candidate basename to `app.7.log`.",
++      "domain": [
++        {
++          "args": [
++            "2"
++          ],
++          "expected": {
++            "return": "2,7"
++          }
++        }
++      ],
++      "scope": "Unescaped parentheses become regex grouping, consuming no characters in the old pattern. Literal parentheses must consume both.",
++      "cohort": "registered",
++      "intent": {
++        "allowedChanges": [
++          {
++            "input": 0,
++            "expectedNew": {
++              "return": "miss"
++            }
++          }
++        ]
++      },
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Change only the candidate basename to `app.7.log`."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "1205927e2f2ffc5072a8849694fb5c4bfe886e59592e7c5c5b242ca10d1ecc4d",
++        "new": "fa2e600ea49212e1f12b3eae9d19f4b82e2b4046ca34e2311f9021ac9f9aa4a0"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "2"
++          ],
++          "expected": {
++            "return": "2,7"
++          },
++          "old": {
++            "return": "2,7"
++          },
++          "new": {
++            "return": "miss"
++          },
++          "intendedChange": {
++            "return": "miss"
++          },
++          "status": "established",
++          "id": "79c5481ef7676e901068ecb9a1796e52801ebb826d3efcba5920733b9ec64952"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "79c5481ef7676e901068ecb9a1796e52801ebb826d3efcba5920733b9ec64952",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/dc5e92b4995a4fb5619bb5e52413be914ad292e107cbc95c33847e1830734d06.json",
++        "sha256": "df277e9c383c2fccfb9a5857aabb6dfe9824736583bce10698329244f2b5a46a"
++      },
++      "observerAndReplaySeconds": 4.022
++    },
++    {
++      "id": "q3",
++      "claimKey": "fbcfdfdb19df391078e1061ec539392525e658a512d531fe413213ade9dc6995",
++      "executionKey": "3869fdb4b5f0dd257969d808d5525510c1965018eed864c96c954dba35c4cb6c",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Use `app-%i-log` and candidate `app-7-log`.",
++      "domain": [
++        {
++          "args": [
++            "3"
++          ],
++          "expected": {
++            "return": "1,7"
++          }
++        }
++      ],
++      "scope": "The literal hyphens have no regex meaning outside a character class.",
++      "cohort": "control",
++      "intent": "preserve",
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Use `app-%i-log` and candidate `app-7-log`."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "1205927e2f2ffc5072a8849694fb5c4bfe886e59592e7c5c5b242ca10d1ecc4d",
++        "new": "fa2e600ea49212e1f12b3eae9d19f4b82e2b4046ca34e2311f9021ac9f9aa4a0"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "3"
++          ],
++          "expected": {
++            "return": "1,7"
++          },
++          "old": {
++            "return": "1,7"
++          },
++          "new": {
++            "return": "1,7"
++          },
++          "status": "established",
++          "id": "cf2c4ff57f7844d2f798038760b14e249e9be1854141b2687d316a6f7626802f"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "cf2c4ff57f7844d2f798038760b14e249e9be1854141b2687d316a6f7626802f",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/3c14032421fde18e824f3a5fd1c54b2c5d7285a9adb9355e6f1e5c7921c8f646.json",
++        "sha256": "bb3c6b9e2a30179ca6dbb73125dff3a7a9089b07b7e7061d1c3c6746a3561054"
++      },
++      "observerAndReplaySeconds": 4.022
++    },
++    {
++      "id": "q4",
++      "claimKey": "27e06753342527656e89fca031542b7842136aa3b6c5b2ce3e8610b63a123658",
++      "executionKey": "f9ccd5d38952f6e8ec7e996897af3cd288c097675ad46b46020175dc500448f0",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Use `dir(x/foo+[%d{yyyy.MM.dd,UTC}].(%i).txt` and instant `2003-05-20T12:00:00Z`. Render index 7 with `convertMultipleArguments(instant,7)`, then compile both `toRegex()` and the fixed-date regex and match the rendered filename.",
++      "domain": [
++        {
++          "args": [
++            "4"
++          ],
++          "expected": {
++            "return": "PatternSyntaxException"
++          }
++        }
++      ],
++      "scope": "The renderer supplies a real producible path. Matching it tests the separate generic, fixed-date and formatting APIs together.",
++      "cohort": "registered",
++      "intent": {
++        "allowedChanges": [
++          {
++            "input": 0,
++            "expectedNew": {
++              "return": "dir(x/foo+[2003.05.20].(7).txt|true|1,7"
++            }
++          }
++        ]
++      },
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Use `dir(x/foo+[%d{yyyy.MM.dd,UTC}].(%i).txt` and instant `2003-05-20T12:00:00Z`. Render index 7 with `convertMultipleArguments(instant,7)`, then compile both `toRegex()` and the fixed-date regex and match the rendered filename."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "1205927e2f2ffc5072a8849694fb5c4bfe886e59592e7c5c5b242ca10d1ecc4d",
++        "new": "fa2e600ea49212e1f12b3eae9d19f4b82e2b4046ca34e2311f9021ac9f9aa4a0"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "4"
++          ],
++          "expected": {
++            "return": "PatternSyntaxException"
++          },
++          "old": {
++            "return": "PatternSyntaxException"
++          },
++          "new": {
++            "return": "dir(x/foo+[2003.05.20].(7).txt|true|1,7"
++          },
++          "intendedChange": {
++            "return": "dir(x/foo+[2003.05.20].(7).txt|true|1,7"
++          },
++          "status": "established",
++          "id": "d2cb5bffb490d3412b0f70022962689a664fb513ae9b1cafec113471f9fea7b1"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "d2cb5bffb490d3412b0f70022962689a664fb513ae9b1cafec113471f9fea7b1",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/d57c288071c8304b8eb2ca142d326c658f35d70f34bc775e254c1991042ff4b6.json",
++        "sha256": "3cfa98dde4dab061f41ee6d53c964e226207a3eb460c4750698667a05b7d3b3d"
++      },
++      "observerAndReplaySeconds": 4.295
++    },
++    {
++      "id": "q5",
++      "claimKey": "ffe3083669f26dfde7f96921dabb799381e66f472eb7b3585285209ff0d50992",
++      "executionKey": "9e879ef940935a44565a8bac51eb05e4e2fa673443629c5e7a8a9b937819cc37",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Put the plus inside the date format instead: pattern `r-%d{yyyy+MM,UTC}-%i`, same instant and index 7. Compare generic and fixed-date regexes against the rendered `r-2003+05-7`.",
++      "domain": [
++        {
++          "args": [
++            "5"
++          ],
++          "expected": {
++            "return": "r-2003+05-7|false|miss"
++          }
++        }
++      ],
++      "scope": "Generic `toRegex()` delegates the whole date to its own formatter. The new fixed-date branch escapes the already formatted string. A plus used as a date separator must survive literally.",
++      "cohort": "registered",
++      "intent": {
++        "allowedChanges": [
++          {
++            "input": 0,
++            "expectedNew": {
++              "return": "r-2003+05-7|false|1,7"
++            }
++          }
++        ]
++      },
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Put the plus inside the date format instead: pattern `r-%d{yyyy+MM,UTC}-%i`, same instant and index 7. Compare generic and fixed-date regexes against the rendered `r-2003+05-7`."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "1205927e2f2ffc5072a8849694fb5c4bfe886e59592e7c5c5b242ca10d1ecc4d",
++        "new": "fa2e600ea49212e1f12b3eae9d19f4b82e2b4046ca34e2311f9021ac9f9aa4a0"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "5"
++          ],
++          "expected": {
++            "return": "r-2003+05-7|false|miss"
++          },
++          "old": {
++            "return": "r-2003+05-7|false|miss"
++          },
++          "new": {
++            "return": "r-2003+05-7|false|1,7"
++          },
++          "intendedChange": {
++            "return": "r-2003+05-7|false|1,7"
++          },
++          "status": "established",
++          "id": "4ad8bad37711aae5a6127848d34daeb25e310b83e3f18115afd81fef7b04cec7"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "4ad8bad37711aae5a6127848d34daeb25e310b83e3f18115afd81fef7b04cec7",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/cc75a1c7344dcc3431aafe0184a75ffe8357241ddc8ba4fd5a9bb08636dde63f.json",
++        "sha256": "1da52cc9f43bc253433432434bcba4f826eeb441b01500c2f30921207abbd453"
++      },
++      "observerAndReplaySeconds": 4.374
++    }
++  ],
++  "preparationSeconds": 1.2058,
++  "discovery": {
++    "mode": "supplied entry",
++    "probed": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ],
++    "totalCandidates": 1,
++    "manualProviderIndices": 0,
++    "jvmProbes": 2,
++    "checkerBatches": 1,
++    "boundOnBothRevisions": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ],
++    "selectedEntries": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ]
++  },
++  "executionState": "complete",
++  "counts": {
++    "registered": {
++      "established": 4
++    },
++    "additional": {},
++    "control": {
++      "established": 1
++    }
++  },
++  "wallSeconds": 22.2631,
++  "preservation": {
++    "schema": "preservation-review/v1",
++    "change": "https://github.com/qos-ch/logback/pull/1077",
++    "pair": "pair-13b29c81ed084d93154d9bd6",
++    "phase": "complete",
++    "claims": [
++      {
++        "id": "claim-8219c1c5de9cbcf0422654f6",
++        "name": "q1",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "67000153ebc7a61aaaa31adb1b03a96768dfc8403f3416d186409e82ff44fb03"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-13b29c81ed084d93154d9bd6",
++        "claimKey": "67000153ebc7a61aaaa31adb1b03a96768dfc8403f3416d186409e82ff44fb03",
++        "executionKey": "9d132a8b5586a44a98e8959e1c265ff1f0c73687726194722d7eefcfb8f50c29",
++        "domain": [
++          {
++            "args": [
++              "1"
++            ],
++            "expected": {
++              "return": "miss"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Match `app.(7).log`."
++        ],
++        "observation": "Match `app.(7).log`.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": {
++          "allowedChanges": [
++            {
++              "input": 0,
++              "expectedNew": {
++                "return": "1,7"
++              }
++            }
++          ]
++        },
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/db6d82b71999ac0c89ad4a7d97b1012ce640491fe1c18451dbe9c47edfd86896.json",
++          "sha256": "0d2eb6c0005b42a97efda511551100b2d2587d2fed30a897ff6c4a8e7020d350"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "1"
++            ],
++            "expected": {
++              "return": "miss"
++            },
++            "old": {
++              "return": "miss"
++            },
++            "new": {
++              "return": "1,7"
++            },
++            "intendedChange": {
++              "return": "1,7"
++            },
++            "status": "established",
++            "id": "985375ed971c14e3b4485b2aa8de3b311c4416b37fcb8d9fb35e152e536558fa"
++          }
++        ]
++      },
++      {
++        "id": "claim-489f9356e1c06b1e19888f4d",
++        "name": "q2",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "95be7a72ee9d56c0726c5c08c4e9fbd6cf1b91171a21a541cb43f29d815ea099"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-13b29c81ed084d93154d9bd6",
++        "claimKey": "95be7a72ee9d56c0726c5c08c4e9fbd6cf1b91171a21a541cb43f29d815ea099",
++        "executionKey": "32166998566f7c9adbc3d5428aade994dff8aa017abf1e5d393e478c302cd598",
++        "domain": [
++          {
++            "args": [
++              "2"
++            ],
++            "expected": {
++              "return": "2,7"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Change only the candidate basename to `app.7.log`."
++        ],
++        "observation": "Change only the candidate basename to `app.7.log`.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": {
++          "allowedChanges": [
++            {
++              "input": 0,
++              "expectedNew": {
++                "return": "miss"
++              }
++            }
++          ]
++        },
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/dc5e92b4995a4fb5619bb5e52413be914ad292e107cbc95c33847e1830734d06.json",
++          "sha256": "df277e9c383c2fccfb9a5857aabb6dfe9824736583bce10698329244f2b5a46a"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "2"
++            ],
++            "expected": {
++              "return": "2,7"
++            },
++            "old": {
++              "return": "2,7"
++            },
++            "new": {
++              "return": "miss"
++            },
++            "intendedChange": {
++              "return": "miss"
++            },
++            "status": "established",
++            "id": "79c5481ef7676e901068ecb9a1796e52801ebb826d3efcba5920733b9ec64952"
++          }
++        ]
++      },
++      {
++        "id": "claim-513192566a577a7922e41fc9",
++        "name": "q3",
++        "cohort": "control",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "control",
++          "record": "fbcfdfdb19df391078e1061ec539392525e658a512d531fe413213ade9dc6995"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-13b29c81ed084d93154d9bd6",
++        "claimKey": "fbcfdfdb19df391078e1061ec539392525e658a512d531fe413213ade9dc6995",
++        "executionKey": "3869fdb4b5f0dd257969d808d5525510c1965018eed864c96c954dba35c4cb6c",
++        "domain": [
++          {
++            "args": [
++              "3"
++            ],
++            "expected": {
++              "return": "1,7"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Use `app-%i-log` and candidate `app-7-log`."
++        ],
++        "observation": "Use `app-%i-log` and candidate `app-7-log`.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": "preserve",
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/3c14032421fde18e824f3a5fd1c54b2c5d7285a9adb9355e6f1e5c7921c8f646.json",
++          "sha256": "bb3c6b9e2a30179ca6dbb73125dff3a7a9089b07b7e7061d1c3c6746a3561054"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "3"
++            ],
++            "expected": {
++              "return": "1,7"
++            },
++            "old": {
++              "return": "1,7"
++            },
++            "new": {
++              "return": "1,7"
++            },
++            "status": "established",
++            "id": "cf2c4ff57f7844d2f798038760b14e249e9be1854141b2687d316a6f7626802f"
++          }
++        ]
++      },
++      {
++        "id": "claim-e3d7099c5d734320f08ec780",
++        "name": "q4",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "27e06753342527656e89fca031542b7842136aa3b6c5b2ce3e8610b63a123658"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-13b29c81ed084d93154d9bd6",
++        "claimKey": "27e06753342527656e89fca031542b7842136aa3b6c5b2ce3e8610b63a123658",
++        "executionKey": "f9ccd5d38952f6e8ec7e996897af3cd288c097675ad46b46020175dc500448f0",
++        "domain": [
++          {
++            "args": [
++              "4"
++            ],
++            "expected": {
++              "return": "PatternSyntaxException"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Use `dir(x/foo+[%d{yyyy.MM.dd,UTC}].(%i).txt` and instant `2003-05-20T12:00:00Z`. Render index 7 with `convertMultipleArguments(instant,7)`, then compile both `toRegex()` and the fixed-date regex and match the rendered filename."
++        ],
++        "observation": "Use `dir(x/foo+[%d{yyyy.MM.dd,UTC}].(%i).txt` and instant `2003-05-20T12:00:00Z`. Render index 7 with `convertMultipleArguments(instant,7)`, then compile both `toRegex()` and the fixed-date regex and match the rendered filename.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": {
++          "allowedChanges": [
++            {
++              "input": 0,
++              "expectedNew": {
++                "return": "dir(x/foo+[2003.05.20].(7).txt|true|1,7"
++              }
++            }
++          ]
++        },
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/d57c288071c8304b8eb2ca142d326c658f35d70f34bc775e254c1991042ff4b6.json",
++          "sha256": "3cfa98dde4dab061f41ee6d53c964e226207a3eb460c4750698667a05b7d3b3d"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "4"
++            ],
++            "expected": {
++              "return": "PatternSyntaxException"
++            },
++            "old": {
++              "return": "PatternSyntaxException"
++            },
++            "new": {
++              "return": "dir(x/foo+[2003.05.20].(7).txt|true|1,7"
++            },
++            "intendedChange": {
++              "return": "dir(x/foo+[2003.05.20].(7).txt|true|1,7"
++            },
++            "status": "established",
++            "id": "d2cb5bffb490d3412b0f70022962689a664fb513ae9b1cafec113471f9fea7b1"
++          }
++        ]
++      },
++      {
++        "id": "claim-419f9c3df8af118559144c31",
++        "name": "q5",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "ffe3083669f26dfde7f96921dabb799381e66f472eb7b3585285209ff0d50992"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-13b29c81ed084d93154d9bd6",
++        "claimKey": "ffe3083669f26dfde7f96921dabb799381e66f472eb7b3585285209ff0d50992",
++        "executionKey": "9e879ef940935a44565a8bac51eb05e4e2fa673443629c5e7a8a9b937819cc37",
++        "domain": [
++          {
++            "args": [
++              "5"
++            ],
++            "expected": {
++              "return": "r-2003+05-7|false|miss"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Put the plus inside the date format instead: pattern `r-%d{yyyy+MM,UTC}-%i`, same instant and index 7. Compare generic and fixed-date regexes against the rendered `r-2003+05-7`."
++        ],
++        "observation": "Put the plus inside the date format instead: pattern `r-%d{yyyy+MM,UTC}-%i`, same instant and index 7. Compare generic and fixed-date regexes against the rendered `r-2003+05-7`.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": {
++          "allowedChanges": [
++            {
++              "input": 0,
++              "expectedNew": {
++                "return": "r-2003+05-7|false|1,7"
++              }
++            }
++          ]
++        },
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/cc75a1c7344dcc3431aafe0184a75ffe8357241ddc8ba4fd5a9bb08636dde63f.json",
++          "sha256": "1da52cc9f43bc253433432434bcba4f826eeb441b01500c2f30921207abbd453"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "5"
++            ],
++            "expected": {
++              "return": "r-2003+05-7|false|miss"
++            },
++            "old": {
++              "return": "r-2003+05-7|false|miss"
++            },
++            "new": {
++              "return": "r-2003+05-7|false|1,7"
++            },
++            "intendedChange": {
++              "return": "r-2003+05-7|false|1,7"
++            },
++            "status": "established",
++            "id": "4ad8bad37711aae5a6127848d34daeb25e310b83e3f18115afd81fef7b04cec7"
++          }
++        ]
++      }
++    ],
++    "frameworkObligations": [],
++    "entries": [
++      {
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "workflows": [
++          "claim-8219c1c5de9cbcf0422654f6",
++          "claim-489f9356e1c06b1e19888f4d",
++          "claim-513192566a577a7922e41fc9",
++          "claim-e3d7099c5d734320f08ec780",
++          "claim-419f9c3df8af118559144c31"
++        ],
++        "selected": true,
++        "reason": "public workflow",
++        "openFrameworkObligations": [],
++        "status": "in scope",
++        "id": "entry-85993001534a11f813acc517"
++      }
++    ],
++    "rankedEntries": 1,
++    "candidates": null,
++    "disputes": [],
++    "bytecode": {
++      "status": "unavailable",
++      "scope": "pair-13b29c81ed084d93154d9bd6",
++      "methods": [],
++      "byRole": null,
++      "localized": null,
++      "unexamined": null,
++      "onlyStaticOrExecuted": null,
++      "noEvidence": null,
++      "changedClasses": null,
++      "uncertainClasses": null,
++      "changedResources": null,
++      "providerMoves": null,
++      "otherPhysicalChanges": null,
++      "unknown": {},
++      "limitations": []
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/qos-ch/logback/1077/c74b5f592959c2df6740b3a3cf1c951f561d02b3-a82d3fa6e3a928a81bf01e0639c45feb362a203a/runs/20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7/change-plan/result.preservation.md
+@@ -0,0 +1,80 @@
++## Preservation review
++
++- Registered checks [4 established](#claim-8219c1c5de9cbcf0422654f6).
++- Control checks [1 established](#claim-513192566a577a7922e41fc9).
++- Allowed differences [q1](#claim-8219c1c5de9cbcf0422654f6), [q2](#claim-489f9356e1c06b1e19888f4d), [q4](#claim-e3d7099c5d734320f08ec780), [q5](#claim-419f9c3df8af118559144c31).
++  [q1](#claim-8219c1c5de9cbcf0422654f6) applies {"allowedChanges": [{"expectedNew": {"return": "1,7"}, "input": 0}]}. Source {"kind": "selected claim", "record": "67000153ebc7a61aaaa31adb1b03a96768dfc8403f3416d186409e82ff44fb03"}.
++  [q2](#claim-489f9356e1c06b1e19888f4d) applies {"allowedChanges": [{"expectedNew": {"return": "miss"}, "input": 0}]}. Source {"kind": "selected claim", "record": "95be7a72ee9d56c0726c5c08c4e9fbd6cf1b91171a21a541cb43f29d815ea099"}.
++  [q4](#claim-e3d7099c5d734320f08ec780) applies {"allowedChanges": [{"expectedNew": {"return": "dir(x/foo+[2003.05.20].(7).txt|true|1,7"}, "input": 0}]}. Source {"kind": "selected claim", "record": "27e06753342527656e89fca031542b7842136aa3b6c5b2ce3e8610b63a123658"}.
++  [q5](#claim-419f9c3df8af118559144c31) applies {"allowedChanges": [{"expectedNew": {"return": "r-2003+05-7|false|1,7"}, "input": 0}]}. Source {"kind": "selected claim", "record": "ffe3083669f26dfde7f96921dabb799381e66f472eb7b3585285209ff0d50992"}.
++- Established [q1](#claim-8219c1c5de9cbcf0422654f6). Match `app.(7).log`.
++- Public entries [1 of 1 in scope](#entries), [0 outside](#entries).
++- Changed-method denominator **unavailable from this run**.
++
++<a id="claims"></a>
++### Claims and observations
++
++<a id="claim-8219c1c5de9cbcf0422654f6"></a>
++**q1** · supplied deployments · established
++
++The observation is Match `app.(7).log`..
++The recorded intent is {"allowedChanges": [{"expectedNew": {"return": "1,7"}, "input": 0}]}, supplied by {"kind": "selected claim", "record": "67000153ebc7a61aaaa31adb1b03a96768dfc8403f3416d186409e82ff44fb03"}.
++The domain is [{"args": ["1"], "expected": {"return": "miss"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Match `app.(7).log`."].
++
++[Original evidence](<receipts/db6d82b71999ac0c89ad4a7d97b1012ce640491fe1c18451dbe9c47edfd86896.json>).
++
++<a id="claim-489f9356e1c06b1e19888f4d"></a>
++**q2** · supplied deployments · established
++
++The observation is Change only the candidate basename to `app.7.log`..
++The recorded intent is {"allowedChanges": [{"expectedNew": {"return": "miss"}, "input": 0}]}, supplied by {"kind": "selected claim", "record": "95be7a72ee9d56c0726c5c08c4e9fbd6cf1b91171a21a541cb43f29d815ea099"}.
++The domain is [{"args": ["2"], "expected": {"return": "2,7"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Change only the candidate basename to `app.7.log`."].
++
++[Original evidence](<receipts/dc5e92b4995a4fb5619bb5e52413be914ad292e107cbc95c33847e1830734d06.json>).
++
++<a id="claim-513192566a577a7922e41fc9"></a>
++**q3** · supplied deployments · established
++
++The observation is Use `app-%i-log` and candidate `app-7-log`..
++The recorded intent is preserve, supplied by {"kind": "control", "record": "fbcfdfdb19df391078e1061ec539392525e658a512d531fe413213ade9dc6995"}.
++The domain is [{"args": ["3"], "expected": {"return": "1,7"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Use `app-%i-log` and candidate `app-7-log`."].
++
++[Original evidence](<receipts/3c14032421fde18e824f3a5fd1c54b2c5d7285a9adb9355e6f1e5c7921c8f646.json>).
++
++<a id="claim-e3d7099c5d734320f08ec780"></a>
++**q4** · supplied deployments · established
++
++The observation is Use `dir(x/foo+[%d{yyyy.MM.dd,UTC}].(%i).txt` and instant `2003-05-20T12:00:00Z`. Render index 7 with `convertMultipleArguments(instant,7)`, then compile both `toRegex()` and the fixed-date regex and match the rendered filename..
++The recorded intent is {"allowedChanges": [{"expectedNew": {"return": "dir(x/foo+[2003.05.20].(7).txt|true|1,7"}, "input": 0}]}, supplied by {"kind": "selected claim", "record": "27e06753342527656e89fca031542b7842136aa3b6c5b2ce3e8610b63a123658"}.
++The domain is [{"args": ["4"], "expected": {"return": "PatternSyntaxException"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Use `dir(x/foo+[%d{yyyy.MM.dd,UTC}].(%i).txt` and instant `2003-05-20T12:00:00Z`. Render index 7 with `convertMultipleArguments(instant,7)`, then compile both `toRegex()` and the fixed-date regex and match the rendered filename."].
++
++[Original evidence](<receipts/d57c288071c8304b8eb2ca142d326c658f35d70f34bc775e254c1991042ff4b6.json>).
++
++<a id="claim-419f9c3df8af118559144c31"></a>
++**q5** · supplied deployments · established
++
++The observation is Put the plus inside the date format instead: pattern `r-%d{yyyy+MM,UTC}-%i`, same instant and index 7. Compare generic and fixed-date regexes against the rendered `r-2003+05-7`..
++The recorded intent is {"allowedChanges": [{"expectedNew": {"return": "r-2003+05-7|false|1,7"}, "input": 0}]}, supplied by {"kind": "selected claim", "record": "ffe3083669f26dfde7f96921dabb799381e66f472eb7b3585285209ff0d50992"}.
++The domain is [{"args": ["5"], "expected": {"return": "r-2003+05-7|false|miss"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Put the plus inside the date format instead: pattern `r-%d{yyyy+MM,UTC}-%i`, same instant and index 7. Compare generic and fixed-date regexes against the rendered `r-2003+05-7`."].
++
++[Original evidence](<receipts/cc75a1c7344dcc3431aafe0184a75ffe8357241ddc8ba4fd5a9bb08636dde63f.json>).
++
++
++<a id="entries"></a>
++### Public entries
++
++<a id="entry-85993001534a11f813acc517"></a>
++- `PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;` · in scope. public workflow.
++
++
++<a id="framework"></a>
++### Framework obligations
++
++
++<a id="bytecode"></a>
++### Changed bytecode
++
++
++<a id="candidates"></a>
++### Additional candidates
++
+--- /dev/null
++++ b/verification/projects/qos-ch/logback/1077/c74b5f592959c2df6740b3a3cf1c951f561d02b3-a82d3fa6e3a928a81bf01e0639c45feb362a203a/runs/20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7/execution.json
+@@ -0,0 +1,110 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/qos-ch/logback/pull/1077",
++  "revisions": {
++    "parent": "c74b5f592959c2df6740b3a3cf1c951f561d02b3",
++    "fix": "a82d3fa6e3a928a81bf01e0639c45feb362a203a"
++  },
++  "job": "20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7",
++  "planSha256": "7c03c835a18281c376707e21f2adb9a2bc4d76efdf0f41024bd5d8fc7abdc524",
++  "handoffSha256": "529833871f10984d358026353537a9a3d42b504e0b3f963da5c1abe7592ac956",
++  "rows": [
++    {
++      "claim": "q1",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "miss"
++      }
++    },
++    {
++      "claim": "q2",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "2,7"
++      }
++    },
++    {
++      "claim": "q3",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "1,7"
++      }
++    },
++    {
++      "claim": "q4",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "PatternSyntaxException"
++      }
++    },
++    {
++      "claim": "q5",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "r-2003+05-7|false|miss"
++      }
++    },
++    {
++      "claim": "q1",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "1,7"
++      }
++    },
++    {
++      "claim": "q2",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "miss"
++      }
++    },
++    {
++      "claim": "q3",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "1,7"
++      }
++    },
++    {
++      "claim": "q4",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "dir(x/foo+[2003.05.20].(7).txt|true|1,7"
++      }
++    },
++    {
++      "claim": "q5",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "r-2003+05-7|false|1,7"
++      }
++    }
++  ],
++  "classpath": {
++    "pins": {
++      "parent": [
++        {
++          "file": "parent/logback-core-1.7.0-rc0-SNAPSHOT.jar",
++          "sha256": "73ab923e7473d143e280dac5aca2d44dbe32ddc52ef642c1363745010f2bdb16"
++        }
++      ],
++      "fix": [
++        {
++          "file": "fix/logback-core-1.7.0-rc0-SNAPSHOT.jar",
++          "sha256": "0e183ab166a96ba4bd33eb5ee6e752d3f82fcc3ff53012b5efa9722815380589"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json"
++}
+--- /dev/null
++++ b/verification/projects/qos-ch/logback/1077/c74b5f592959c2df6740b3a3cf1c951f561d02b3-a82d3fa6e3a928a81bf01e0639c45feb362a203a/runs/20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7/observations.json
+@@ -0,0 +1,99 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "5e7c8fe53249aa32ebffb920262fceab05a8c6cac35649c78a34b79dd6f2a513",
++  "runtimeSha256": "803fe57b2a74067ab7a3376446956e2e858cfda975054e64b33136bd90f9df0d",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "9713554456e62bed65e3ec6a24302bec1a2d29d4ca56c2d4e0c46d6cd1a1651d"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "PublicCaller.class": "57bffa8ce7a24d9d56ff98a7e736ab21d197c093444934fdb48c061dbbaf9596",
++        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "q1",
++          "outcome": {
++            "return": "miss"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q2",
++          "outcome": {
++            "return": "2,7"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q3",
++          "outcome": {
++            "return": "1,7"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q4",
++          "outcome": {
++            "return": "PatternSyntaxException"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q5",
++          "outcome": {
++            "return": "r-2003+05-7|false|miss"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q1",
++          "outcome": {
++            "return": "1,7"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q2",
++          "outcome": {
++            "return": "miss"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q3",
++          "outcome": {
++            "return": "1,7"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q4",
++          "outcome": {
++            "return": "dir(x/foo+[2003.05.20].(7).txt|true|1,7"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q5",
++          "outcome": {
++            "return": "r-2003+05-7|false|1,7"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/qos-ch/logback/1077/c74b5f592959c2df6740b3a3cf1c951f561d02b3-a82d3fa6e3a928a81bf01e0639c45feb362a203a/runs/20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7/runtime.json
+@@ -0,0 +1,24 @@
++{
++  "cache": "receipt-inputs",
++  "jdk": "21.0.13.0+9-tem",
++  "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
++  "sha256": {
++    "parent/logback-core-1.7.0-rc0-SNAPSHOT.jar": "73ab923e7473d143e280dac5aca2d44dbe32ddc52ef642c1363745010f2bdb16",
++    "fix/logback-core-1.7.0-rc0-SNAPSHOT.jar": "0e183ab166a96ba4bd33eb5ee6e752d3f82fcc3ff53012b5efa9722815380589"
++  },
++  "deployments": {
++    "pins": {
++      "classpath": {
++        "parent": [
++          "parent/logback-core-1.7.0-rc0-SNAPSHOT.jar"
++        ],
++        "fix": [
++          "fix/logback-core-1.7.0-rc0-SNAPSHOT.jar"
++        ]
++      },
++      "providers": {
++        "ch.qos.logback.core.rolling.helper.FileNamePattern": 0
++      }
++    }
++  }
++}

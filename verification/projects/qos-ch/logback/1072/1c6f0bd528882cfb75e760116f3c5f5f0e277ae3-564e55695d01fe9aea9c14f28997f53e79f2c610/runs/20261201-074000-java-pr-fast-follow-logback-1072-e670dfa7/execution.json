@@ -1,0 +1,142 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/qos-ch/logback/pull/1072",
+  "revisions": {
+    "parent": "1c6f0bd528882cfb75e760116f3c5f5f0e277ae3",
+    "fix": "564e55695d01fe9aea9c14f28997f53e79f2c610"
+  },
+  "job": "20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7",
+  "planSha256": "a5058847d3ad218570e9eb43d4b4d211aa726b79c113a71292a1a2d89e8916f2",
+  "handoffSha256": "8304c54f6601f883a3e2d074d7d8352e9a24733b899112fdb3a88bba80fedd12",
+  "rows": [
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "HXF,false,true,[footer, close]|HXF,false,false,[footer, close, stop:true]"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "HXF,false,false,[stop:true, footer, close]"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "HX,true,true,[]"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "HXF,false,true,[footer, close]"
+      }
+    },
+    {
+      "claim": "q5",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "H,false,true,[]"
+      }
+    },
+    {
+      "claim": "q6",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "IllegalStateException|HX,true,true,[footer]"
+      }
+    },
+    {
+      "claim": "q7",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "HXF,false,true,[footer, close]|true,true"
+      }
+    },
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "HXF,false,false,[footer, close, stop:true]|HXF,false,false,[footer, close, stop:true, stop:false]"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "HXF,false,false,[stop:true, footer, close]"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "HX,true,true,[]"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "HXF,false,false,[footer, close, stop:true]"
+      }
+    },
+    {
+      "claim": "q5",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "H,false,true,[]"
+      }
+    },
+    {
+      "claim": "q6",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "IllegalStateException|HX,true,true,[footer]"
+      }
+    },
+    {
+      "claim": "q7",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "HXF,false,false,[footer, close, stop:true]|true,true"
+      }
+    }
+  ],
+  "classpath": {
+    "pins": {
+      "parent": [
+        {
+          "file": "parent/logback-core-1.7.0-rc0-SNAPSHOT.jar",
+          "sha256": "a38f582426f2b21d6d343682596f18a907ccc98b7010b11e1238ba9e4902a838"
+        }
+      ],
+      "fix": [
+        {
+          "file": "fix/logback-core-1.7.0-rc0-SNAPSHOT.jar",
+          "sha256": "5a33b3ad2f706ee98fb7efdca7909272149ee7b7ccf82c6ae41976a5b11f0d9b"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json"
+}
