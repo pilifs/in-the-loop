@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-182918-resolve-95f045433dab-kafka-24425-re-open",
+  "title": "Resolve readiness 95f045433dab: kafka-24425 re-open the exact archives sealed by the successful offline build",
+  "description": "Makes the operation in verification/readiness/95f045433dabaa49122e848bbaecd36d190f794ecf77efb195b313a82807a4d7.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261201-170000-java-pr-intake-2026-kafka-24425-retained-6b77278d.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "95f045433dabaa49122e848bbaecd36d190f794ecf77efb195b313a82807a4d7"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261201-170000-java-pr-intake-2026-kafka-24425-retained-6b77278d"
+    ],
+    "paths": [
+      "verification/readiness/95f045433dabaa49122e848bbaecd36d190f794ecf77efb195b313a82807a4d7.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "kafka-24425",
+  "submitted": {
+    "at": "2026-12-01T18:29:18+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the java-pr-intake-2026-11-30-brief run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "f0e4d142f4a37baa717f134411b93d7b5ee64e1e"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "1m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/95f045433dabaa49122e848bbaecd36d190f794ecf77efb195b313a82807a4d7.json --receipt verification/readiness/receipts/95f045433dabaa49122e848bbaecd36d190f794ecf77efb195b313a82807a4d7.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/95f045433dabaa49122e848bbaecd36d190f794ecf77efb195b313a82807a4d7.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
