@@ -1,0 +1,66 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-commons-lang-1635-6840590087fe-proof",
+  "created": "2026-12-01T01:55:31+00:00",
+  "title": "Review https://github.com/apache/commons-lang/pull/1635 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/apache/commons-lang/pull/1635 on the pinned landed change",
+        "description": "NumberUtils.createNumber(String): Float shortcut can bypass exact decimal parsing",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-commons-lang-1635-6840590087fe",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "target:replay"
+          ],
+          "proof-line": [
+            "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1"
+          ],
+          "proof-generation": [
+            "50a539dc4c4941f4cd95a917603a9d4c2d364a6ad4246657da366da6534d1145"
+          ],
+          "proof-producer": [
+            "pr-commons-lang-1635-6840590087fe-brief"
+          ],
+          "proof-setup": [
+            "verification/setups/assembly-commons-lang-1635"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "readiness": "4323475354e29bc1f813431af9474bf38c2f0f8b1b9d567a8bc7a2ec5b55676b"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "10m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1 e7eb6b4c6397b1a3100669b9e0cfb6a25fdd3f9018eff857bdbd783110309bb6",
+            "phase": "proof"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    }
+  ]
+}

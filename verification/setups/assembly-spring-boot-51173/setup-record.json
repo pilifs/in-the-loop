@@ -1,0 +1,37 @@
+{
+  "schema": "itl-setup-record/v1",
+  "batch": "assembly-spring-boot-51173",
+  "request": "verification/setups/assembly-spring-boot-51173/request.json",
+  "folder": "verification/setups/assembly-spring-boot-51173",
+  "askedBy": "Proof assembly line mixed acceptance",
+  "lock": {
+    "path": "verification/setups/assembly-spring-boot-51173/input-lock.json",
+    "state": "pinned",
+    "entries": 3
+  },
+  "resolveFrom": [],
+  "asked": [],
+  "ready": [],
+  "withheld": [],
+  "judgments": [
+    {
+      "by": "Proof assembly line",
+      "what": "Carry the original S19 withheld offline smoke-test operation into this mixed run.",
+      "why": "The pinned pair is unchanged. Receipt be0939a316ce stopped during the external provider discovery in both deployments. A comparable offline provider fixture is missing.",
+      "case": "pr-spring-boot-51173-7cb917652171",
+      "rely": "may-not",
+      "at": "2026-12-01T02:31:49+00:00",
+      "n": 1
+    }
+  ],
+  "rely": {
+    "may": [],
+    "mayNot": [
+      "revision `a07c43466b7231a6bd8c84b638ce89fe6b78fcff` of spring-boot is pinned by its id alone: its signature is missing.",
+      "revision `a07c43466b7231a6bd8c84b638ce89fe6b78fcff` of spring-boot: its Gradle wrapper names `https://services.gradle.org/distributions/gradle-9.7.0-bin.zip`, which neither the build nor the lock pins: a task that lets the wrapper run takes whatever it is given (name the distribution as a tool with `wrapperOf`).",
+      "revision `d265e67685580d0b417b5bb192af1069eb12c5cf` of spring-boot is pinned by its id alone: its signature is missing.",
+      "revision `d265e67685580d0b417b5bb192af1069eb12c5cf` of spring-boot: its Gradle wrapper names `https://services.gradle.org/distributions/gradle-9.7.0-bin.zip`, which neither the build nor the lock pins: a task that lets the wrapper run takes whatever it is given (name the distribution as a tool with `wrapperOf`).",
+      "pr-spring-boot-51173-7cb917652171: Carry the original S19 withheld offline smoke-test operation into this mixed run. (Proof assembly line: The pinned pair is unchanged. Receipt be0939a316ce stopped during the external provider discovery in both deployments. A comparable offline provider fixture is missing.)"
+    ]
+  }
+}

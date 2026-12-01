@@ -1,18 +1,18 @@
 {
   "schema": "itl-input-lock/v1",
   "batch": "assembly-eclipse-collections-1434",
-  "state": "blocked",
+  "state": "pinned",
   "request": {
     "path": "verification/setups/assembly-eclipse-collections-1434/request.json",
     "inputs": "9955c6cc9f5bf4cb728b56b09cdf52c234fdfb98e763167095b7b38807fb1aec"
   },
-  "pinnedAt": "2026-12-01T02:02:02+00:00",
+  "pinnedAt": "2026-12-01T02:28:23+00:00",
   "from": [
     {
       "row": "pin",
-      "job": "20261201-015531-assembly-eclipse-col-pin-9d52d115",
-      "status": "failed",
-      "sha256": "c5566f020d38ac3058c25325290c555223e86149e204101b68a0e36619cdc1aa"
+      "job": "20261201-015531-assembly-eclipse-col-pin-f62696a9",
+      "status": "passed",
+      "sha256": "878801f591df70b2231016b83621ff7337d039ec87ca8a22ca96cea5ab100f36"
     }
   ],
   "keys": null,
@@ -23,7 +23,7 @@
       "name": "eclipse-collections",
       "mirror": "~/.cache/in-the-loop/git-mirrors/eclipse-collections.git",
       "url": "https://github.com/eclipse-collections/eclipse-collections.git",
-      "how": "held"
+      "how": "fetched"
     },
     {
       "id": "revision:eclipse-collections@8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6",
@@ -36,7 +36,14 @@
           "as": "parent"
         }
       ],
-      "inMirror": false
+      "inMirror": true,
+      "tree": "729065d0f1c69c700f11e71b8301e34e19cfc75f",
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "4AEE18F83AFDEB23",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
+      }
     },
     {
       "id": "revision:eclipse-collections@88982ba82c3195039ace015ef8ba88ddc979cfe4",
@@ -49,7 +56,14 @@
           "as": "fix"
         }
       ],
-      "inMirror": false
+      "inMirror": true,
+      "tree": "dd497184abe2e3908c72369d373ca52e251b8e0e",
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "4AEE18F83AFDEB23",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
+      }
     },
     {
       "id": "tool:jdk-21",
@@ -67,8 +81,5 @@
       }
     }
   ],
-  "problems": [
-    "revision 8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6 of eclipse-collections (pr-eclipse-collect-1434-d3be70b705ed parent) is not in the mirror ~/.cache/in-the-loop/git-mirrors/eclipse-collections.git",
-    "revision 88982ba82c3195039ace015ef8ba88ddc979cfe4 of eclipse-collections (pr-eclipse-collect-1434-d3be70b705ed fix) is not in the mirror ~/.cache/in-the-loop/git-mirrors/eclipse-collections.git"
-  ]
+  "problems": []
 }

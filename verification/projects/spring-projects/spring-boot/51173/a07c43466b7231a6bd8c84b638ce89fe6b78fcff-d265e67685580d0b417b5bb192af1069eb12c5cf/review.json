@@ -1,0 +1,59 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-boot/pull/51173",
+  "kind": "landed",
+  "summary": "Align the default for server.tomcat.use-relative-redirects with Tomcat's default",
+  "revisions": {
+    "parent": "a07c43466b7231a6bd8c84b638ce89fe6b78fcff",
+    "fix": "d265e67685580d0b417b5bb192af1069eb12c5cf"
+  },
+  "compare": "https://github.com/spring-projects/spring-boot/compare/a07c43466b7231a6bd8c84b638ce89fe6b78fcff...d265e67685580d0b417b5bb192af1069eb12c5cf",
+  "submittedHead": "8924f1691c53e3e5aaf7e33b014ca81de7f3c616",
+  "targetTip": "a07c43466b7231a6bd8c84b638ce89fe6b78fcff",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "offline-smoke",
+      "role": "intent",
+      "statement": "Read the original embedded servlet smoke-test redirect under its registered provider setup.",
+      "domain": "Both original revisions of Spring Boot #51173.",
+      "basis": "The original S batch recorded this exact smoke test and its failed offline prerequisite.",
+      "blocker": "The pinned S19 smoke test starts OAuth discovery at api.login.yahoo.com. Its recorded closed-network setup withheld the task on both revisions. A local provider fixture is needed to measure the same public operation offline.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The pinned S19 smoke test starts OAuth discovery at api.login.yahoo.com. Its recorded closed-network setup withheld the task on both revisions. A local provider fixture is needed to measure the same public operation offline."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The pinned S19 smoke test starts OAuth discovery at api.login.yahoo.com. Its recorded closed-network setup withheld the task on both revisions. A local provider fixture is needed to measure the same public operation offline."
+        }
+      }
+    }
+  ],
+  "attempts": [],
+  "freshBuilds": [],
+  "setup": null,
+  "preservation": {
+    "controls": [],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": null,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": null
+}
