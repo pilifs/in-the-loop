@@ -25,7 +25,11 @@ public class PublicCaller {
             if (!election.find()) throw new AssertionError("upstream election call missing");
             String call = election.group(1);
             if (election.find()) throw new AssertionError("ambiguous upstream election");
-            if (call.contains("\"--all-topic-partitions\"")) return List.of("--all-topic-partitions");
+            if (!call.contains("\"--election-type\", \"preferred\"")) throw new AssertionError("election type");
+            if (call.contains("\"--all-topic-partitions\"")) {
+                if (call.contains("\"--topic\"") || call.contains("\"--partition\"")) throw new AssertionError("conflicting selectors");
+                return List.of("--all-topic-partitions");
+            }
             if (!call.contains("\"--topic\", topic") || !call.contains("\"--partition\", Integer.toString(partition)")
                 || !body.contains("String topic = \"preferred-topic\"") || !body.contains("int partition = 0"))
                 throw new AssertionError("unexpected upstream selector");

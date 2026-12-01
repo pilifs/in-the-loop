@@ -43,6 +43,9 @@ public class PublicCaller {
         if (test instanceof TestSuite suite) {
             for (int i = 0; i < suite.testCount(); ++i) pick(suite.testAt(i), leaves);
         } else if (test instanceof MapRemoveTester<?,?> leaf) {
+            var actual = leaf.getClass().getProtectionDomain().getCodeSource().getLocation();
+            var testlib = TestStringMapGenerator.class.getProtectionDomain().getCodeSource().getLocation();
+            if (!actual.equals(testlib)) throw new IllegalStateException("a selected test came from another testlib");
             String method = leaf.getTestMethodName();
             if (leaf.getName().equals(method + "[ordered [collection size: several]]") && leaves.put(method, leaf) != null)
                 throw new IllegalStateException("duplicate primary test " + method);

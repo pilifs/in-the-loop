@@ -1,5 +1,6 @@
 """Verify the ten original comparisons, claim histories and collector outputs for the November intake."""
 import argparse
+import ast
 from collections import Counter
 import hashlib
 import json
@@ -81,7 +82,7 @@ def check_gradle_registration(directory, handoff, task, inputs, totals):
                 require(len(entries) == record["matchingMembers"] and
                         evidence.digest(json.dumps(entries, separators=(",", ":")).encode()) == record["memberListSha256"],
                         "production class or resource differs across original module builds")
-        totals["upstreamModulePairsCompared"] += len(facts["upstreamModuleComparison"])
+        totals["upstreamArchiveComparisons"] += len(facts["upstreamModuleComparison"])
         totals["matchingUpstreamJarMembers"] += sum(r["matchingMembers"] for r in facts["upstreamModuleComparison"])
 
 
@@ -133,6 +134,18 @@ def main():
             if options.collector:
                 source = evidence.JobOutput(ROOT, a["job"], jobs[a["job"]].get("result"))
                 require(evidence.digest(source.raw) == a["receiptSha256"], a["job"])
+                if name == "guava-8919" and a["job"] == history[0]:
+                    partial = evidence.load(d / "first-jvm-readbacks.json")
+                    step = source.receipt["steps"][0]
+                    require(partial["jobReceiptSha256"] == a["receiptSha256"] and
+                            partial["log"]["sha256"] == step["log"]["sha256"], "partial trace belongs to another job")
+                    saved = []
+                    for line in step["tail"]:
+                        match = re.fullmatch(r"pins (parent|fix) (q[0-9]+) (\{.+\})", line)
+                        if match:
+                            saved.append({"side": match[1], "question": match[2], "outcome": ast.literal_eval(match[3])})
+                    require(saved == partial["observations"] and len(saved) == 4, "first JVM readbacks differ")
+                    totals["partialFirstReadbacks"] = len(saved)
                 prefix = (d.relative_to(ROOT) / "runs" / a["job"]).as_posix() + "/"
                 for path, seal in source.outputs.items():
                     if path.startswith(prefix):
@@ -143,8 +156,17 @@ def main():
         if options.collector:
             task = next(t for t in hand["tasks"] if t["task"] == plan["route"]["setupTask"])
             inputs = evidence.load(d / "public/inputs.json")
+            supporting = set()
+            for prepared in hand["tasks"]:
+                receipt = evidence.load(ROOT / prepared["receipt"])
+                require(not evidence.job_setup.shows_ready(receipt, prepared["receiptKey"], prepared["level"]), name)
+                supporting.update((Path(r["path"]).name, r["sha256"]) for r in receipt["bundle"]["files"])
             for side, order in inputs["files"].items():
+                inv = next(o["contents"] for o in task["outputs"] if o["contents"]["step"] == side)
+                side_evidence = supporting | {(r["name"], r["sha256"]) for r in inv["jars"] + inv.get("dependencies", [])}
                 for entry in order:
+                    require((Path(entry["path"]).name, entry["sha256"]) in side_evidence,
+                            "archive has no matching setup or dependency receipt: " + entry["path"])
                     with Path(entry["source"]).expanduser().open("rb") as stream:
                         require(hashlib.file_digest(stream, "sha256").hexdigest() == entry["sha256"], name + "/" + entry["path"])
                     totals["verifiedClasspathEntries"] += 1

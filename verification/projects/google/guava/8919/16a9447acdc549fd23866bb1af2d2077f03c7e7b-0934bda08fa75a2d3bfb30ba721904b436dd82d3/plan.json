@@ -115,12 +115,21 @@
     "kind": "public-comparison",
     "asset": "verification/projects/google/guava/8919/16a9447acdc549fd23866bb1af2d2077f03c7e7b-0934bda08fa75a2d3bfb30ba721904b436dd82d3/public",
     "setupTask": "caller-runtime",
-    "provider": "com.google.common.collect.testing.testers.MapRemoveTester",
+    "provider": "com.google.common.collect.testing.TestStringMapGenerator",
     "sourceOnly": true,
     "qualification": "Finite application change plan with independent original-JVM readbacks."
   },
   "verificationBatch": {
     "name": "java-pr-intake-2026-11-30-proofs",
     "row": "guava-8919"
+  },
+  "setupLimitation": {
+    "operation": "Verify the MapRemoveTester class origin during q5 on the parent. The public comparison requires its deployment provider to load in every history. The direct map control uses the generator alone. The successor binds the common public generator and checks the origin of each actual tester leaf where one runs.",
+    "receipts": [
+      {
+        "title": "First failed provider check on the original parent JVM",
+        "path": "verification/projects/google/guava/8919/16a9447acdc549fd23866bb1af2d2077f03c7e7b-0934bda08fa75a2d3bfb30ba721904b436dd82d3/runs/20261201-180000-java-pr-intake-2026-guava-8919-73f7bbd8/first-stop.json"
+      }
+    ]
   }
 }

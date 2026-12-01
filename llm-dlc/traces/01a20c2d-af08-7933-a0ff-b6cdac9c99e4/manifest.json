@@ -12,28 +12,28 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-01T18:28:24.506Z",
-  "duration_seconds": 649054,
+  "ended": "2026-12-01T18:36:49.389Z",
+  "duration_seconds": 649559,
   "stats": {
     "turns": 59,
-    "api_calls": 9555,
-    "tool_calls": 23249,
+    "api_calls": 9594,
+    "tool_calls": 23320,
     "tool_errors": 485,
     "compactions": 40,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 12963268,
-      "output_tokens": 5679767,
-      "cache_read_input_tokens": 2643208192,
+      "input_tokens": 12976377,
+      "output_tokens": 5705147,
+      "cache_read_input_tokens": 2656169984,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 12604,
-    "exec": 9120,
-    "apply_patch": 1238,
-    "wait": 128,
-    "sleep": 112,
+    "Bash": 12634,
+    "exec": 9157,
+    "apply_patch": 1240,
+    "wait": 129,
+    "sleep": 113,
     "send_message": 35,
     "send_message_to_user_async": 8,
     "request_user_input_async": 2,
@@ -689,6 +689,7 @@
     "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/intake-work/guava-8921.java",
     "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/intake-work/guava-8922.java",
     "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/intake-work/handoff.py",
+    "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/intake-work/index.py",
     "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/intake-work/inventory.py",
     "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/intake-work/kafka-24425.java",
     "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/intake-work/kafka-24438.java",
@@ -697,6 +698,7 @@
     "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/intake-work/lucene-16982.java",
     "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/intake-work/plan.py",
     "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/intake-work/predictions.json",
+    "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/intake-work/queue_rest.py",
     "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/l20-domain/cache_followup.py",
     "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/l20-domain/describe.py",
     "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/l20-domain/diagnose.py",
@@ -1424,24 +1426,24 @@
     {
       "index": 40,
       "started": "2026-12-01T15:57:27.718Z",
-      "ended": "2026-12-01T18:28:24.506Z",
+      "ended": "2026-12-01T18:36:49.389Z",
       "turns": 2,
-      "api_calls": 133,
+      "api_calls": 172,
       "usage": {
-        "input_tokens": 238455,
-        "output_tokens": 84841,
-        "cache_read_input_tokens": 30176384,
+        "input_tokens": 251564,
+        "output_tokens": 110221,
+        "cache_read_input_tokens": 43138176,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 315821
+      "peak_context_tokens": 347897
     }
   ],
   "log": {
-    "sha256": "d7d6a944d2b9c416ae79043392b00d5874fe59eb36824ce13f5c7cada9080456",
-    "bytes": 155833519,
-    "lines": 75269,
-    "gzip_bytes": 28400510,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/d7d6a944d2b9c416ae79043392b00d5874fe59eb36824ce13f5c7cada9080456.jsonl.gz"
+    "sha256": "66ea5e6f58e8873dc13405eea9336ec55b133163aea71358a900773e04f3bcff",
+    "bytes": 156134928,
+    "lines": 75563,
+    "gzip_bytes": 28439581,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/66ea5e6f58e8873dc13405eea9336ec55b133163aea71358a900773e04f3bcff.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6007,6 +6009,14 @@
       "summary": "Keep original runtime bytes and first intake reviews (verification pending)",
       "body": "Publish the first five paired reviews. They established 23 caller questions. The Guava map-suite job 73f7bbd8 tests real generated leaves and an unchanged ordered-map control. Register the bounded root-cause predicate alongside the fresh-loader caller, sharing the strict checker path with the original-JVM worker. All 76 affected suites passed. The caller compiles on the separately pinned 17.0.10+7 JDK.\n\nThe Kafka runtime handoffs stopped when independently built Gradle archives had different digests. Retain each first mismatch and verify every member of each primary offline module. Jobs b0de2580, 6b77278d and 46586a59 bind the original runtime inventories and bytes without rebuilding. Job ba093fcd binds both original Guava JARs to the named observation JDK.",
       "log_sha256": "d7d6a944d2b9c416ae79043392b00d5874fe59eb36824ce13f5c7cada9080456"
+    },
+    {
+      "change_id": "xzmqlwwnqxzyvpkvyrpxrtoplrztmqzu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the remaining Java intake histories (verification pending)",
+      "body": "The ten cases have compiled public callers. Queue f2ea1a11, cad6bb89 and fdb40e95 on the three original Kafka runtime pairs, and b45128db on the separately pinned JDK 17.0.10+7. The retained Kafka archives matched all 1,765 entries of their six primary module comparisons. All 38 affected suites passed.\n\nThe first Guava map-suite job stopped at its class-origin check on the independent direct-map control. Retain its four original parent readbacks and first-stop receipt. Job 259528ae binds the public generator shared by every history and separately checks each actual test leaf's archive.",
+      "log_sha256": "66ea5e6f58e8873dc13405eea9336ec55b133163aea71358a900773e04f3bcff"
     }
   ],
   "logs": {
@@ -6615,6 +6625,12 @@
       "lines": 52051,
       "gzip_bytes": 19300373,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/65ed480567338f06126f62d37ae74c6f733d938229f72cabf01db299421406ae.jsonl.gz"
+    },
+    "66ea5e6f58e8873dc13405eea9336ec55b133163aea71358a900773e04f3bcff": {
+      "bytes": 156134928,
+      "lines": 75563,
+      "gzip_bytes": 28439581,
+      "url": null
     },
     "68ff61f4ff7966d6f91506761ff8870245fbd6ba7eee84e6d89b926edf6389a0": {
       "bytes": 49998203,

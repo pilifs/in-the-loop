@@ -131,5 +131,11 @@
     "why": "The preparation receipt identifies the exact release and javac. The original upstream tests still attest 17.0.21+9. The additional JDK comes from the publisher's official release using the matching Eclipse checksum.",
     "case": "guava-8921",
     "at": "2026-12-01T18:10:59+00:00"
+  },
+  {
+    "by": "Java intake Proof Workflow",
+    "what": "For the three Kafka Java callers, bind the runtime by retaining the exact archives from the original successful offline export.",
+    "why": "Independent Gradle packaging changed the whole-archive digests. Each case retains the first differing inventories. The retained-runtime task authenticates the ordered classpath and every JAR, and the campaign compares all entries of the primary offline modules against the upstream offline test builds.",
+    "at": "2026-12-01T18:32:28+00:00"
   }
 ]

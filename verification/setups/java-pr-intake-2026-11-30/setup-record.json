@@ -40,6 +40,19 @@
       "askedBy": "Java intake Proof Workflow"
     },
     {
+      "case": "kafka-24444",
+      "source": "kafka",
+      "pullRequest": "https://github.com/apache/kafka/pull/24444",
+      "revisions": {
+        "fix": "fdad93e630bf00062b36bbee5c6f94d87eac15e4",
+        "parent": "a6615d4a795f1e5c4525bce20c871e9e86a17c88"
+      },
+      "task": "retained-runtime",
+      "level": "builds",
+      "missing": "The two independent Gradle builds gave different whole-archive digests. Re-open the original bytes already sealed in the offline runtime receipt, so the collector and the caller identify identical archives.",
+      "askedBy": "Java intake Proof Workflow"
+    },
+    {
       "case": "lucene-16982",
       "source": "lucene",
       "pullRequest": "https://github.com/apache/lucene/pull/16982",
@@ -83,6 +96,19 @@
       "task": "caller-runtime",
       "level": "builds",
       "missing": "The original tests ran, but their retained modules do not contain the other same-revision reactor classes needed by the public caller.",
+      "askedBy": "Java intake Proof Workflow"
+    },
+    {
+      "case": "kafka-24425",
+      "source": "kafka",
+      "pullRequest": "https://github.com/apache/kafka/pull/24425",
+      "revisions": {
+        "fix": "23d53d245fbabf46a820258f6c0245e5a047c08d",
+        "parent": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f"
+      },
+      "task": "retained-runtime",
+      "level": "builds",
+      "missing": "The two independent Gradle builds gave different whole-archive digests. Re-open the original bytes already sealed in the offline runtime receipt, so the collector and the caller identify identical archives.",
       "askedBy": "Java intake Proof Workflow"
     },
     {
@@ -190,6 +216,19 @@
       "task": "caller-runtime",
       "level": "builds",
       "missing": "The original tests ran, but their retained modules do not contain the other same-revision reactor classes needed by the public caller.",
+      "askedBy": "Java intake Proof Workflow"
+    },
+    {
+      "case": "kafka-24440",
+      "source": "kafka",
+      "pullRequest": "https://github.com/apache/kafka/pull/24440",
+      "revisions": {
+        "fix": "b96f096fb2a355c57f1cb978b357f2e1f917d48e",
+        "parent": "8cdab7aace97151927a14ad99899979bf418cb02"
+      },
+      "task": "retained-runtime",
+      "level": "builds",
+      "missing": "The two independent Gradle builds gave different whole-archive digests. Re-open the original bytes already sealed in the offline runtime receipt, so the collector and the caller identify identical archives.",
       "askedBy": "Java intake Proof Workflow"
     }
   ],
@@ -378,7 +417,7 @@
       "operation": "verification/readiness/e21c1cd5cbe771132472fd9d423c4cc4a7027866f8aa5b56d55884e515df94bf.json",
       "job": {
         "id": "20261201-170000-java-pr-intake-2026-kafka-24444-caller-r-9d2f6e57",
-        "state": "unschedulable",
+        "state": "recorded-elsewhere",
         "status": null
       },
       "receipt": "verification/readiness/receipts/e21c1cd5cbe771132472fd9d423c4cc4a7027866f8aa5b56d55884e515df94bf.json",
@@ -413,6 +452,50 @@
         "tool:jdk-25"
       ],
       "bundle": "70186a10a9121891ab9c35e10db604d617004a543f1df939f89c534956d8f7ac"
+    },
+    {
+      "case": "kafka-24444",
+      "task": "retained-runtime",
+      "level": "builds",
+      "key": "4e5d337b839e603e8fa644dc1452292a4c9e032cd785b98ac009003cda620385",
+      "operation": "verification/readiness/4e5d337b839e603e8fa644dc1452292a4c9e032cd785b98ac009003cda620385.json",
+      "job": {
+        "id": "20261201-170000-java-pr-intake-2026-kafka-24444-retained-b0de2580",
+        "state": "unschedulable",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/4e5d337b839e603e8fa644dc1452292a4c9e032cd785b98ac009003cda620385.json",
+      "starts": {
+        "fetchRun": 0,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1,
+        "bytes": 227989293,
+        "seconds": 0.474,
+        "reused": 1,
+        "reusedBytes": 227989293,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 0,
+          "outside": 0
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": []
+      },
+      "lock": [
+        "revision:kafka@a6615d4a795f1e5c4525bce20c871e9e86a17c88",
+        "revision:kafka@fdad93e630bf00062b36bbee5c6f94d87eac15e4",
+        "tool:gradle-8.10.2",
+        "tool:jdk-17",
+        "tool:jdk-21",
+        "tool:jdk-25"
+      ],
+      "bundle": "d0fd4d535e742a3600f98c042f62030b2209d0c029f4269210cf88c503a8b53d"
     },
     {
       "case": "lucene-16982",
@@ -709,6 +792,50 @@
         "tool:jdk-25"
       ],
       "bundle": "edc711d9c1b7644de238dd30dd2168199d26efb0043e7137672c4045fa22dadb"
+    },
+    {
+      "case": "kafka-24425",
+      "task": "retained-runtime",
+      "level": "builds",
+      "key": "95f045433dabaa49122e848bbaecd36d190f794ecf77efb195b313a82807a4d7",
+      "operation": "verification/readiness/95f045433dabaa49122e848bbaecd36d190f794ecf77efb195b313a82807a4d7.json",
+      "job": {
+        "id": "20261201-170000-java-pr-intake-2026-kafka-24425-retained-6b77278d",
+        "state": "unschedulable",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/95f045433dabaa49122e848bbaecd36d190f794ecf77efb195b313a82807a4d7.json",
+      "starts": {
+        "fetchRun": 0,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1,
+        "bytes": 134970743,
+        "seconds": 0.263,
+        "reused": 1,
+        "reusedBytes": 134970743,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 0,
+          "outside": 0
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": []
+      },
+      "lock": [
+        "revision:kafka@23d53d245fbabf46a820258f6c0245e5a047c08d",
+        "revision:kafka@9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+        "tool:gradle-9.9.3",
+        "tool:jdk-17",
+        "tool:jdk-21",
+        "tool:jdk-25"
+      ],
+      "bundle": "357d730a80c96dd6e48c66673dfccc81c866e1cc3133282b85bc2ac9c551ca6e"
     },
     {
       "case": "guava-8882",
@@ -1128,6 +1255,50 @@
         "tool:jdk-25"
       ],
       "bundle": "254087ef2380571041c214784472ff7d21187245e3ccf4872231d776524ca6b1"
+    },
+    {
+      "case": "kafka-24440",
+      "task": "retained-runtime",
+      "level": "builds",
+      "key": "c1dae5bd39b2952dfc4e48931fe8c350f46836bb380e6e88011fb14a3bdc338d",
+      "operation": "verification/readiness/c1dae5bd39b2952dfc4e48931fe8c350f46836bb380e6e88011fb14a3bdc338d.json",
+      "job": {
+        "id": "20261201-170000-java-pr-intake-2026-kafka-24440-retained-46586a59",
+        "state": "unschedulable",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/c1dae5bd39b2952dfc4e48931fe8c350f46836bb380e6e88011fb14a3bdc338d.json",
+      "starts": {
+        "fetchRun": 0,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1,
+        "bytes": 134970743,
+        "seconds": 0.254,
+        "reused": 1,
+        "reusedBytes": 134970743,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 0,
+          "outside": 0
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": []
+      },
+      "lock": [
+        "revision:kafka@8cdab7aace97151927a14ad99899979bf418cb02",
+        "revision:kafka@b96f096fb2a355c57f1cb978b357f2e1f917d48e",
+        "tool:gradle-9.9.3",
+        "tool:jdk-17",
+        "tool:jdk-21",
+        "tool:jdk-25"
+      ],
+      "bundle": "357d730a80c96dd6e48c66673dfccc81c866e1cc3133282b85bc2ac9c551ca6e"
     }
   ],
   "withheld": [],
@@ -1282,16 +1453,25 @@
       "case": "guava-8921",
       "at": "2026-12-01T18:10:59+00:00",
       "n": 18
+    },
+    {
+      "by": "Java intake Proof Workflow",
+      "what": "For the three Kafka Java callers, bind the runtime by retaining the exact archives from the original successful offline export.",
+      "why": "Independent Gradle packaging changed the whole-archive digests. Each case retains the first differing inventories. The retained-runtime task authenticates the ordered classpath and every JAR, and the campaign compares all entries of the primary offline modules against the upstream offline test builds.",
+      "at": "2026-12-01T18:32:28+00:00",
+      "n": 19
     }
   ],
   "rely": {
     "may": [
       "kafka-24444 landed-tests: ready at `tests-run` by receipt `5d279b19f783`: the task ran through with no network on the base and the bundle the receipt names, and 42 test(s) executed.",
       "kafka-24444 caller-runtime: ready at `builds` by receipt `e21c1cd5cbe7`: the task ran through with no network on the base and the bundle the receipt names.",
+      "kafka-24444 retained-runtime: ready at `builds` by receipt `4e5d337b839e`: the task ran through with no network on the base and the bundle the receipt names.",
       "lucene-16982 landed-tests: ready at `tests-run` by receipt `875c3276b78f`: the task ran through with no network on the base and the bundle the receipt names, and 22 test(s) executed.",
       "guava-8922 landed-tests: ready at `tests-run` by receipt `b6ffa2002dca`: the task ran through with no network on the base and the bundle the receipt names, and 24 test(s) executed.",
       "kafka-24425 landed-tests: ready at `tests-run` by receipt `4e95a9163cd5`: the task ran through with no network on the base and the bundle the receipt names, and 143 test(s) executed.",
       "kafka-24425 caller-runtime: ready at `builds` by receipt `763046d809b5`: the task ran through with no network on the base and the bundle the receipt names.",
+      "kafka-24425 retained-runtime: ready at `builds` by receipt `95f045433dab`: the task ran through with no network on the base and the bundle the receipt names.",
       "guava-8882 landed-tests: ready at `tests-run` by receipt `a8875ecbfcce`: the task ran through with no network on the base and the bundle the receipt names, and 18537 test(s) executed.",
       "guava-8921 landed-tests: ready at `tests-run` by receipt `f5bd55253722`: the task ran through with no network on the base and the bundle the receipt names, and 80 test(s) executed.",
       "guava-8921 observation-jdk: ready at `builds` by receipt `e8f19222180e`: the task ran through with no network on the base and the bundle the receipt names.",
@@ -1301,6 +1481,7 @@
       "kafka-24438 workflow-documents: ready at `builds` by receipt `8bb7049457df`: the task ran through with no network on the base and the bundle the receipt names.",
       "kafka-24440 landed-tests: ready at `tests-run` by receipt `c55f0ef138df`: the task ran through with no network on the base and the bundle the receipt names, and 270 test(s) executed.",
       "kafka-24440 caller-runtime: ready at `builds` by receipt `c0d0a1193c97`: the task ran through with no network on the base and the bundle the receipt names.",
+      "kafka-24440 retained-runtime: ready at `builds` by receipt `c1dae5bd39b2`: the task ran through with no network on the base and the bundle the receipt names.",
       "revision `fdad93e630bf00062b36bbee5c6f94d87eac15e4` of kafka: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
       "revision `23d53d245fbabf46a820258f6c0245e5a047c08d` of kafka: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
       "revision `9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f` of kafka: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",

@@ -18,6 +18,7 @@ public class PublicCaller {
     public static String observe(String[] args) {
         ShareSessionCache cache = new ShareSessionCache(3);
         ShareSessionKey key = cache.maybeCreateSession(GROUP, MEMBER, partitions(1), "old");
+        ShareSession first = cache.get(key);
         List<String> events = new ArrayList<>();
         // The two published interfaces differ in the leave method's arity.
         ShareGroupListener listener = (ShareGroupListener) Proxy.newProxyInstance(
@@ -45,6 +46,7 @@ public class PublicCaller {
         }
         ShareSession session = cache.get(key);
         return events + "|" + (session == null ? "absent" : session.connectionId()) + "|" + cache.size()
-            + "|" + cache.numMembers(GROUP) + "|" + cache.totalPartitions();
+            + "|" + cache.numMembers(GROUP) + "|" + cache.totalPartitions()
+            + (args[0].equals("3") ? "|same=" + (session == first) : "");
     }
 }

@@ -1,0 +1,55 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-guava-8921-fd76eebe95e8-proof",
+  "created": "2026-12-01T17:54:35+00:00",
+  "title": "Review https://github.com/google/guava/pull/8921 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/google/guava/pull/8921 on the pinned landed change",
+        "description": "Defer the legacy stack-trace lookup until its public API is used",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-guava-8921-fd76eebe95e8",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-181000-java-pr-intake-2026-guava-8921-observati-ba093fcd"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "16m"
+        },
+        "steps": [
+          {
+            "name": "Measure original caller histories and qualify the application change plan",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c 23eb71313cea0884ef72ebf8e03b39da2a7c3c5289996161c9cc49a5dcfb445b"
+          }
+        ],
+        "outputs": [
+          "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/runs"
+        ],
+        "expected": "Retain independent observations, the application change-plan receipts and the first unqualified operation on any open history."
+      }
+    }
+  ]
+}
