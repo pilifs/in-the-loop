@@ -1,8 +1,10 @@
 """A PR keeps its comparison and project scope through generation, setup and lookup."""
 import json
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
+import zipfile
 from unittest.mock import patch
 
 import brief_queue as queue
@@ -179,6 +181,42 @@ class ProjectComparison(unittest.TestCase):
             self.assertEqual(answer["kind"], "finite original JVM")
             self.assertIn(stop["blocker"], project_review.render(review))
 
+    def test_rebuilt_jars_report_member_content_and_missing_baselines(self):
+        import project_worker
+
+        with tempfile.TemporaryDirectory() as tmp:
+            jar = Path(tmp) / "example.jar"
+            contents = {"Main.class": b"old class", "META-INF/services/S": b"original provider"}
+
+            def pack(year, members):
+                with zipfile.ZipFile(jar, "w") as out:
+                    for name, data in members.items():
+                        out.writestr(zipfile.ZipInfo(name, (year, 1, 1, 0, 0, 0)), data)
+                return {"name": jar.name, "sha256": project_evidence.digest(jar.read_bytes()), "changedClasses": {},
+                        "members": {n: project_evidence.digest(v) for n, v in members.items()}}
+
+            baseline = pack(2025, contents)
+
+            def explain(before, current):
+                record = project_worker.rebuilt_jar(jar, before, current["sha256"], current)
+                self.assertEqual((record["setupSha256"], record["executedSha256"]), (before["sha256"], current["sha256"]))
+                return project_evidence.describe_members(record["memberChanges"])
+
+            fresh = pack(2026, contents)
+            self.assertNotEqual(fresh["sha256"], baseline["sha256"])
+            self.assertIn("Identical member names and contents", explain(baseline, fresh))
+            for member in contents:
+                fresh = pack(2026, {**contents, member: b"changed"})
+                self.assertEqual(explain(baseline, fresh), "changed " + member)
+            fresh = pack(2026, {"Other.class": b"new"})
+            difference = explain(baseline, fresh)
+            self.assertIn("added Other.class", difference)
+            self.assertIn("removed Main.class", difference)
+            self.assertIn("unavailable", explain({k: v for k, v in baseline.items() if k != "members"}, fresh))
+            fresh["members"]["Other.class"] = baseline["members"]["Main.class"]
+            with self.assertRaisesRegex(project_pr.Problem, "fresh build receipt"):
+                explain(baseline, fresh)
+
     def test_formal_qualification_rejects_a_receipt_from_another_job_or_original_jar(self):
         pair = project_pr.lookup(project_evidence.ROOT, "https://github.com/apache/commons-io/pull/879")
         directory = project_evidence.ROOT / project_pr.folder(pair)
@@ -220,6 +258,39 @@ class ProjectComparison(unittest.TestCase):
         observations["deployments"]["pins"]["observations"][0]["outcome"] = {"return": "unrelated"}
         with self.assertRaisesRegex(project_pr.Problem, "independent public caller"):
             read()
+
+    def test_review_keeps_paired_evidence_with_and_without_rebuilt_jars(self):
+        source = project_evidence.ROOT
+        cases = [
+            ("junit-team/junit-framework", 6281, "7d2f611ee153", "refuted", True),
+            ("apache/commons-codec", 448, "38087c0fc523", "established", False),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "verification").mkdir()
+            for name in ("batches", "results"):
+                (root / "verification" / name).symlink_to(source / "verification" / name, target_is_directory=True)
+            for repo, pr, revision, expected, has_rebuild in cases:
+                with self.subTest(repo=repo, pr=pr):
+                    pair = project_pr.lookup(source, f"https://github.com/{repo}/pull/{pr}", revision)
+                    folder = project_pr.folder(pair)
+                    shutil.copytree(source / folder, root / folder)
+                    batch = project_evidence.load(root / folder / "plan.json")["verificationBatch"]
+                    rows = project_evidence.load(root / "verification/batches" / (batch["name"] + ".json"))["rows"]
+                    job = rows[batch["row"]]["history"][-1]["job"]
+                    view = {"jobs": [{"id": job, "state": "collected", "result": {"where": "here"}}]}
+                    review = project_review.collect(root, pair, view)
+                    claim = next(c for c in review["claims"] if c["id"] == "q1")
+                    self.assertEqual(claim["paired"]["status"], expected)
+                    page = project_review.render(review)
+                    self.assertIn(f"[Qualification receipt]({claim['paired']['receipt']})", page)
+                    self.assertEqual(set(review["freshBuilds"]), set(review["jarComparisons"]))
+                    self.assertEqual(bool(review["freshBuilds"]), has_rebuild)
+                    if has_rebuild:
+                        path, = review["freshBuilds"]
+                        self.assertIn(f"[Build differences]({path})", page)
+                        for jar in project_evidence.load(root / folder / path):
+                            self.assertIn(f"{jar['side']} {jar['jar']}: Setup member inventory unavailable", page)
 
     def test_a_corrected_caller_keeps_only_attributable_earlier_observations(self):
         with tempfile.TemporaryDirectory() as tmp:

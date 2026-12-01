@@ -31,6 +31,7 @@ The module is given sync.py's own module object (`s`), since sync.py runs as __m
 """
 from __future__ import annotations
 
+import gzip
 import hashlib
 import json
 import os
@@ -39,6 +40,7 @@ import shutil
 import subprocess
 import sys
 import time
+import zlib
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -137,7 +139,7 @@ def frozen(s, base: str, head: str) -> list[dict]:
     return out
 
 
-def trace_plan(s, commits: list[dict], manifests: dict[str, dict], stored) -> dict:
+def trace_plan(s, commits: list[dict], manifests: dict[str, dict], stored, locate=None) -> dict:
     """Where each log a frozen commit points at stands: public, withdrawn, to upload (stored in a workspace), or
     missing: no manifest lists it, or no workspace stores it. `stored(sid, sha)` says whether its bytes are at hand."""
     plan = {"public": [], "withdrawn": [], "upload": [], "missing": []}
@@ -152,7 +154,7 @@ def trace_plan(s, commits: list[dict], manifests: dict[str, dict], stored) -> di
             if info is None:
                 plan["missing"].append(f"{name}: commit {c['commit'][:12]} points at it, and " + (
                     "its session's manifest in this tree does not list it" if sid in manifests else "this tree has no manifest of its session")
-                    + " (the workspace that ran the session holds a newer one: land it, checkpoint, and promote that commit)")
+                    + (locate(sid, sha, True) if locate else "; land a manifest listing this digest, then checkpoint that revision"))
             elif info.get("withdrawn"):
                 plan["withdrawn"].append(name)
             elif info.get("url"):
@@ -160,8 +162,8 @@ def trace_plan(s, commits: list[dict], manifests: dict[str, dict], stored) -> di
             elif stored(sid, sha):
                 plan["upload"].append(name)
             else:
-                plan["missing"].append(f"{name}: commit {c['commit'][:12]} points at it, it is not uploaded, and no workspace of "
-                                       "this machine stores it")
+                reason = locate(sid, sha, False) if locate else "; no workspace of this machine stores it in the candidate"
+                plan["missing"].append(f"{name}: commit {c['commit'][:12]} points at it, it is not uploaded{reason}")
     return plan
 
 
@@ -174,9 +176,62 @@ def manifests_at(s, rev: str, sessions) -> dict[str, dict]:
     return out
 
 
-def stored_anywhere(s):
-    roots = [s.REPO, *s.workspace_roots()]
-    return lambda sid, sha: any((root / s.log_path(sid, sha).relative_to(s.REPO)).exists() for root in roots)
+class WorkspaceLogs:
+    """Read-only locations for a frozen promotion, including matching copies outside the manifest's workspace."""
+
+    def __init__(self, s):
+        self.roots = list(dict.fromkeys([s.REPO, *s.workspace_roots()]))
+        self.trace_dir = s.TRACES.relative_to(s.REPO)
+        self.checks = s.CheckCache(s.Redactor())
+        self.states = {}
+
+    def state(self, root, sid, sha):
+        path = root / self.trace_dir / sid / "logs" / (sha + ".jsonl.gz")
+        if path in self.states:
+            return self.states[path]
+        try:
+            with path.open("rb") as source:
+                # The existing check cache binds gzip bytes to a verified uncompressed digest.
+                key = "gz:" + hashlib.file_digest(source, "sha256").hexdigest()
+                known = self.checks.get(key)
+                if known is None:
+                    source.seek(0)
+                    with gzip.GzipFile(fileobj=source) as log:
+                        actual = hashlib.file_digest(log, "sha256").hexdigest()
+                else:
+                    actual = known["sha256"]
+            state = "verified" if actual == sha else "damaged"
+        except FileNotFoundError:
+            state = "absent"
+        except (OSError, EOFError, zlib.error):
+            state = "unreadable"
+        self.states[path] = state
+        return state
+
+    def stored(self, sid, sha):
+        return any(self.state(root, sid, sha) == "verified" for root in self.roots)
+
+    def locate(self, sid, sha, missing_manifest):
+        manifests, copies, rejected = [], [], []
+        for root in self.roots:
+            path = root / self.trace_dir / sid / "manifest.json"
+            manifest = _read(path)
+            if isinstance(manifest, dict) and manifest.get("session_id") == sid and sha in (manifest.get("logs") or {}):
+                manifests.append(str(root))
+            state = self.state(root, sid, sha)
+            if state == "verified":
+                copies.append(str(root))
+            elif state != "absent":
+                rejected.append(f"{root} ({state})")
+        detail = "; workspace manifests listing the digest: " + (", ".join(manifests) or "none")
+        detail += "; hash-verified workspace copies: " + (", ".join(copies) or "none")
+        if rejected:
+            detail += "; rejected copies: " + ", ".join(rejected)
+        if missing_manifest:
+            detail += "; land a session manifest listing this digest and checkpoint the resulting revision"
+        if not copies:
+            detail += "; locate or recover a verified copy before upload"
+        return detail
 
 
 def originals(s, commits: list[dict], rev: str, settle: bool = False) -> dict:
@@ -376,7 +431,9 @@ def _promote(s, args: list[str], skipped: str | None) -> int:
                                 "frozen": head, "stage": "frozen", "started": utc()}
     try:
         commits = frozen(s, state["base"], head)
-        plan = trace_plan(s, commits, manifests_at(s, head, {sid for c in commits for sid, _ in c["trailers"]}), stored_anywhere(s))
+        locations = WorkspaceLogs(s)
+        plan = trace_plan(s, commits, manifests_at(s, head, {sid for c in commits for sid, _ in c["trailers"]}),
+                          locations.stored, locations.locate)
         orig = originals(s, commits, head)
         view = review(s, state, commits, plan, orig, develop)
     except RuntimeError as e:

@@ -1,4 +1,5 @@
 """Execute a registered project plan inside a verification job, keeping new receipts and the first stop."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -8,11 +9,32 @@ import sys
 import tempfile
 import zipfile
 
-from project_evidence import ROOT, digest, load, original_jars, target_side, work_key, write
+from project_evidence import ROOT, compare_members, describe_members, digest, load, original_jars, target_side, work_key, write
 from project_pr import Problem, folder
 
 sys.path.insert(0, str(ROOT / "examples/tools"))
 from targets import interfaces, public_comparison, route, runtime_maven
+
+
+def rebuilt_jar(path, setup, actual, fresh):
+    with zipfile.ZipFile(path) as jar:
+        members = {}
+        for member in jar.infolist():
+            if member.filename in members:
+                raise Problem(f"duplicate member in {path.name}: {member.filename}")
+            with jar.open(member) as contents:
+                members[member.filename] = hashlib.file_digest(contents, "sha256").hexdigest()
+    delta = compare_members(setup.get("members"), members)
+    if fresh is None:
+        raise Problem(f"the rebuilt {path.name} differs from setup; {describe_members(delta)}")
+    if fresh["sha256"] != actual or ("members" in fresh and fresh["members"] != members):
+        raise Problem(f"{path.name} differs from its fresh build receipt")
+    for name in sorted(set(setup["changedClasses"]) | set(fresh["changedClasses"])):
+        expected = setup["changedClasses"].get(name)
+        if not expected or expected != fresh["changedClasses"].get(name) or expected != members.get(name):
+            raise Problem(f"{path.name} differs from the pinned changed class {name}")
+    return {"jar": path.name, "setupSha256": setup["sha256"], "executedSha256": actual,
+            "changedClasses": setup["changedClasses"], "memberChanges": delta}
 
 
 def rebuilt(handoff, task, work, fresh=False):
@@ -43,16 +65,8 @@ def rebuilt(handoff, task, work, fresh=False):
             actual = digest(path.read_bytes())
             if actual == row["sha256"]:
                 continue
-            if not fresh:
-                raise Problem(f"the rebuilt {side} {row['name']} differs from setup; compare the two builds")
-            new = next((j for j in manifest["jars"] if j["name"] == row["name"]), None)
-            if not new or new["sha256"] != actual or new["changedClasses"] != row["changedClasses"]:
-                raise Problem(f"{side} {row['name']} differs from its fresh build receipt or the pinned changed classes")
-            with zipfile.ZipFile(path) as jar:
-                if any(digest(jar.read(n)) != sha for n, sha in new["changedClasses"].items()):
-                    raise Problem(f"{side} {row['name']} did not contain the attested changed classes")
-            changes.append({"side": side, "jar": row["name"], "setupSha256": row["sha256"], "executedSha256": actual,
-                            "changedClasses": new["changedClasses"]})
+            new = next((j for j in manifest["jars"] if j["name"] == row["name"]), None) if manifest else None
+            changes.append({"side": side, **rebuilt_jar(path, row, actual, new)})
             row["sha256"] = actual
     return kept, jars, changes
 

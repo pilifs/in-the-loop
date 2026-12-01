@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-01T13:32:06.394Z",
-  "duration_seconds": 1368280,
+  "ended": "2026-12-01T13:37:17.440Z",
+  "duration_seconds": 1368591,
   "stats": {
-    "turns": 2298,
-    "api_calls": 9649,
-    "tool_calls": 8418,
+    "turns": 2300,
+    "api_calls": 9657,
+    "tool_calls": 8427,
     "tool_errors": 95,
     "compactions": 21,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 24114,
-      "output_tokens": 3839676,
-      "cache_read_input_tokens": 3178230377,
-      "cache_creation_input_tokens": 13404214
+      "input_tokens": 24134,
+      "output_tokens": 3842930,
+      "cache_read_input_tokens": 3181953478,
+      "cache_creation_input_tokens": 13408448
     }
   },
   "tools": {
-    "Bash": 8042,
+    "Bash": 8051,
     "SendMessage": 173,
     "Edit": 59,
     "ToolSearch": 31,
@@ -385,24 +385,24 @@
     {
       "index": 21,
       "started": "2026-12-01T04:00:00.690Z",
-      "ended": "2026-12-01T13:32:06.394Z",
-      "turns": 124,
-      "api_calls": 439,
+      "ended": "2026-12-01T13:37:17.440Z",
+      "turns": 126,
+      "api_calls": 447,
       "usage": {
-        "input_tokens": 1144,
-        "output_tokens": 147032,
-        "cache_read_input_tokens": 139074738,
-        "cache_creation_input_tokens": 434731
+        "input_tokens": 1164,
+        "output_tokens": 150286,
+        "cache_read_input_tokens": 142797839,
+        "cache_creation_input_tokens": 438965
       },
-      "peak_context_tokens": 463495
+      "peak_context_tokens": 467729
     }
   ],
   "log": {
-    "sha256": "4384b186cdf5990e2bfd81819be1ff2b89a3f582805cf0e8c5c9b6dd2484453a",
-    "bytes": 145202478,
-    "lines": 86107,
-    "gzip_bytes": 22253906,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/4384b186cdf5990e2bfd81819be1ff2b89a3f582805cf0e8c5c9b6dd2484453a.jsonl.gz"
+    "sha256": "05b0e6f0ad81fbbae9b55aa19d36deb87d269944b02039f80cb07aaa75767940",
+    "bytes": 145351756,
+    "lines": 86182,
+    "gzip_bytes": 22280859,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/05b0e6f0ad81fbbae9b55aa19d36deb87d269944b02039f80cb07aaa75767940.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -22741,6 +22741,54 @@
       "summary": "Record verification results for 6 job(s)",
       "body": "Outputs applied for 0 of the 6 job(s); 5 kept under outputs/, not applied (the job didn't pass); 1 with outputs not applied because they changed since the job's commit. 20261201-100000-java-pr-project-dept-released-parquet-jav-7937f45f: failed: 1 failed step(s) in 7.0s, peak 69.7 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed 20261201-100000-java-pr-project-dept-released-parquet-jav-882020c6: passed: 1 passed step(s) in 9.9s, peak 59.7 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed 1 output(s) not applied: changed since the job's commit. 20261201-100000-java-pr-project-dept-released-parquet-jav-b9c0b4e0: failed: 1 failed step(s) in 14.8s, peak 68.9 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed 20261201-100000-java-pr-project-dept-released-parquet-jav-dc19b940: failed: 1 failed step(s) in 10.6s, peak 52.0 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed 20261201-100000-java-pr-project-dept-released-parquet-jav-df95159e: failed: 1 failed step(s) in 7.9s, peak 59.9 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed 20261201-100000-java-pr-project-dept-released-parquet-jav-fc06d523: failed: 1 failed step(s) in 8.3s, peak 44.0 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed Collected by the watcher of the java-pr-project-depth-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "4384b186cdf5990e2bfd81819be1ff2b89a3f582805cf0e8c5c9b6dd2484453a"
+    },
+    {
+      "change_id": "wznknxkolyuoplmnorqlsmnswkktsokr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Explain differences between setup JARs and executed builds",
+      "body": "Setup records each ZIP member's digest. The project worker checks the rebuilt contents and the review distinguishes packaging-only changes, changed classes or resources, and missing historical inventories. Checked the setup producer through the worker with synthetic JARs and passed all 10 selected test files.",
+      "log_sha256": "05b0e6f0ad81fbbae9b55aa19d36deb87d269944b02039f80cb07aaa75767940"
+    },
+    {
+      "change_id": "yvqvyrrvmoznmrqloszsvrxlpqvxxnvz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Locate missing promotion manifests and hash-verified log copies",
+      "body": "Identify matching workspace manifests independently of snapshot files. Verify gzip content before counting a workspace copy, name damaged or missing copies, and keep a missing frozen manifest blocked. The historical three-reference control and a split-workspace regression passed, along with all 21 selected test files.",
+      "log_sha256": "05b0e6f0ad81fbbae9b55aa19d36deb87d269944b02039f80cb07aaa75767940"
+    },
+    {
+      "change_id": "ntuvlyxzvnmtmqqvzmlyzznxuknkuskv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Capture stdout and file effects of a throwing public call (verification pending)",
+      "body": "A registered comparison can now observe exact stdout, the cause chain and named file contents or absence in the same JVM call. Negative controls on JDK 8 and 21 independently changed the diagnostic and created a file while preserving the exception. All 70 selected suites passed. Job 20261201-023714-replay-the-t05-4-stdout-exception-and-fi rebuilds both pinned T05.4 deployments against the prepared offline inputs and checks them with the shared observer.",
+      "log_sha256": "05b0e6f0ad81fbbae9b55aa19d36deb87d269944b02039f80cb07aaa75767940"
+    },
+    {
+      "change_id": "xvtowruurzrqznpsxvkpznpzuqxxlkky",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Close VF-095 after replaying both original Spring Boot builds",
+      "body": "The watcher collected a fulfilled replay of T05.4 on the registered parent and fix. Its independently verified receipt records the 31-byte diagnostic, exception chain and absent destination on the parent and an empty stdout and matching output file on the fix. The finding links the JAR comparison, promotion and JVM evidence, and all seven suites selected for the register edit passed.",
+      "log_sha256": "05b0e6f0ad81fbbae9b55aa19d36deb87d269944b02039f80cb07aaa75767940"
+    },
+    {
+      "change_id": "tznzptpxytxzwwqlkuwzuxvwonlskort",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge VF-095 evidence with the paired project reviews",
+      "body": "Keep JAR member comparisons alongside paired claims, pinned-JDK checks and setup limitations. Preserve the Spring Boot T05.4 job source and regenerate the two inventories from the integrated tree. Republishing all 50 fast-follow reviews preserved 221 paired claims and 442 JVM observations. The collector audit verified 621 outputs, all 97 selected suites passed, and the queue refresh changed no product code.",
+      "log_sha256": "05b0e6f0ad81fbbae9b55aa19d36deb87d269944b02039f80cb07aaa75767940"
+    },
+    {
+      "change_id": "tnvoyplqnxswppktvpumuozorqtslnsn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge VF-095's evidence work into the line",
+      "body": "Lands tznzptpx from workspace vf095-evidence, at the user's word, before entry 38's domain run: the setup JARs' differences from the executed builds explained in each review, the missing promotion manifests and hash-verified log copies located, a throwing public call's stdout and file effects captured, and VF-095 closed after both original Spring Boot builds were replayed. The agent rebuilt its line on the default line's paired project reviews (the earlier 6-file conflict), and its merge preview against 9562cd442183 found no conflict; the line has since gained only job results. Its 97 merge-selected and 16 queue-refresh suites passed, and republishing all 50 entry-37 reviews kept 221 paired claims and 442 JVM observations. This merge had no conflict; only the generated trace files were regenerated.",
+      "log_sha256": "05b0e6f0ad81fbbae9b55aa19d36deb87d269944b02039f80cb07aaa75767940"
     }
   ],
   "logs": {
@@ -23019,6 +23067,12 @@
       "lines": 42707,
       "gzip_bytes": 12378240,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/05a4afccefacb7abf5722d4aa7622c283d67b9de13de98362abed40997f34279.jsonl.gz"
+    },
+    "05b0e6f0ad81fbbae9b55aa19d36deb87d269944b02039f80cb07aaa75767940": {
+      "bytes": 145351756,
+      "lines": 86182,
+      "gzip_bytes": 22280859,
+      "url": null
     },
     "05e4b78e3b2bc49c2c23a621a19d410b63ab6fed17fc1abd9d69934b05feae3b": {
       "bytes": 47868130,
