@@ -1,0 +1,144 @@
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/released-parquet-java-3870.json
+@@ -0,0 +1,141 @@
++{
++  "schema": "itl-released-input/v1",
++  "batch": "java-pr-project-depth",
++  "case": "parquet-java-3870",
++  "revision": {
++    "as": "fix",
++    "commit": "eb6bfcfe314b7ca786b04cebbd2ed3b0eb48082e"
++  },
++  "inputs": "c7c44f0c5ebccae7c7bff0616f03676aeff62075fa3e982a5830b416d4f74a70",
++  "state": "no-match",
++  "matchedAt": "2026-12-01T13:28:28+00:00",
++  "job": "20261201-100000-java-pr-project-dept-released-parquet-jav-fc06d523",
++  "chosen": {
++    "by": "the revision's own diff against parent (567c0ec92533ef34f87b8bd9005f10e3c9fdc83d)"
++  },
++  "files": [
++    {
++      "path": "parquet-common/src/main/java/org/apache/parquet/bytes/ByteBufferInputStream.java",
++      "blob": "8868433ad15119478e0edcd618a04583dda22b23"
++    },
++    {
++      "path": "parquet-common/src/main/java/org/apache/parquet/bytes/SingleBufferInputStream.java",
++      "blob": "ce66be2a67deaedf669856789202ede282c05e12"
++    }
++  ],
++  "candidates": [
++    {
++      "coordinates": "org.apache.parquet:parquet-common:1.19.0",
++      "files": [],
++      "matched": 0,
++      "of": 2,
++      "sources": [],
++      "jars": [],
++      "state": "unreadable",
++      "why": "its sources artifact could not be had: absent: https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-common/1.19.0/parquet-common-1.19.0-sources.jar: HTTP 404"
++    },
++    {
++      "coordinates": "org.apache.parquet:parquet-common:1.18.3",
++      "files": [],
++      "matched": 0,
++      "of": 2,
++      "sources": [],
++      "jars": [],
++      "state": "unreadable",
++      "why": "its sources artifact could not be had: absent: https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-common/1.18.3/parquet-common-1.18.3-sources.jar: HTTP 404"
++    },
++    {
++      "coordinates": "org.apache.parquet:parquet-common:1.18.2",
++      "files": [
++        {
++          "path": "parquet-common/src/main/java/org/apache/parquet/bytes/ByteBufferInputStream.java",
++          "blob": "8868433ad15119478e0edcd618a04583dda22b23",
++          "matches": false,
++          "entry": "org/apache/parquet/bytes/ByteBufferInputStream.java",
++          "entryBlob": "786d5059ff4e0cfbf1fcaa8620a87e9bcc4018b8",
++          "artifact": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-common/1.18.2/parquet-common-1.18.2-sources.jar"
++        },
++        {
++          "path": "parquet-common/src/main/java/org/apache/parquet/bytes/SingleBufferInputStream.java",
++          "blob": "ce66be2a67deaedf669856789202ede282c05e12",
++          "matches": false,
++          "entry": "org/apache/parquet/bytes/SingleBufferInputStream.java",
++          "entryBlob": "82b804bec4855211657fb14eb207b28cd25c6e36",
++          "artifact": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-common/1.18.2/parquet-common-1.18.2-sources.jar"
++        }
++      ],
++      "matched": 0,
++      "of": 2,
++      "sources": [
++        {
++          "path": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-common/1.18.2/parquet-common-1.18.2-sources.jar",
++          "sha256": "414467bc61ab14b15b60238542818bd029f041bb572693beecec19be9e37d4e0",
++          "bytes": 94702,
++          "verifiedBy": "the repository's sha1"
++        }
++      ],
++      "jars": [
++        {
++          "path": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-common/1.18.2/parquet-common-1.18.2.jar",
++          "sha256": "b49a34765ffbaf8d8b66f8b6bdf9a008f3f057b691f74041d26d40fc8759d44f",
++          "bytes": 131242,
++          "verifiedBy": "the repository's sha1",
++          "signature": {
++            "state": "not-checked",
++            "kind": "openpgp",
++            "key": "A528E51BCE01BCFE",
++            "why": "its key is not among the batch's keys, and no key is looked up outside"
++          }
++        }
++      ],
++      "state": "no-match"
++    },
++    {
++      "coordinates": "org.apache.parquet:parquet-common:1.18.1",
++      "files": [
++        {
++          "path": "parquet-common/src/main/java/org/apache/parquet/bytes/ByteBufferInputStream.java",
++          "blob": "8868433ad15119478e0edcd618a04583dda22b23",
++          "matches": false,
++          "entry": "org/apache/parquet/bytes/ByteBufferInputStream.java",
++          "entryBlob": "786d5059ff4e0cfbf1fcaa8620a87e9bcc4018b8",
++          "artifact": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-common/1.18.1/parquet-common-1.18.1-sources.jar"
++        },
++        {
++          "path": "parquet-common/src/main/java/org/apache/parquet/bytes/SingleBufferInputStream.java",
++          "blob": "ce66be2a67deaedf669856789202ede282c05e12",
++          "matches": false,
++          "entry": "org/apache/parquet/bytes/SingleBufferInputStream.java",
++          "entryBlob": "82b804bec4855211657fb14eb207b28cd25c6e36",
++          "artifact": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-common/1.18.1/parquet-common-1.18.1-sources.jar"
++        }
++      ],
++      "matched": 0,
++      "of": 2,
++      "sources": [
++        {
++          "path": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-common/1.18.1/parquet-common-1.18.1-sources.jar",
++          "sha256": "25fc79cbb1414f81537cdfae1353623f9a972ca4dffa3c3837ac5ff9c5a69f35",
++          "bytes": 94700,
++          "verifiedBy": "the repository's sha1"
++        }
++      ],
++      "jars": [
++        {
++          "path": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-common/1.18.1/parquet-common-1.18.1.jar",
++          "sha256": "a8c710f2d0ddb4b1332e596cd91f74305b66ae1d7235c798a8b48ddbfb9d31d6",
++          "bytes": 131243,
++          "verifiedBy": "the repository's sha1",
++          "signature": {
++            "state": "not-checked",
++            "kind": "openpgp",
++            "key": "B13C69816C5E13EF",
++            "why": "its key is not among the batch's keys, and no key is looked up outside"
++          }
++        }
++      ],
++      "state": "no-match"
++    }
++  ],
++  "entries": []
++}
