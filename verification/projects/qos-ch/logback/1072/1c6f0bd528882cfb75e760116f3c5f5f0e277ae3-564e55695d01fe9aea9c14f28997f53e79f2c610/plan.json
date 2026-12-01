@@ -1,0 +1,100 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/qos-ch/logback/pull/1072",
+  "revisions": {
+    "parent": "1c6f0bd528882cfb75e760116f3c5f5f0e277ae3",
+    "fix": "564e55695d01fe9aea9c14f28997f53e79f2c610"
+  },
+  "summary": "Stopping an output-stream appender should finish the encoded stream and stop the encoder.",
+  "entry": "Use `OutputStreamAppender<String>`, `ContextBase`, a recording byte-array stream and a started `EncoderBase<String>`. Its `headerBytes()`, `encode(\"x\")` and `footerBytes()` return ASCII `H`, `X`, `F`. The footer is constant even after stop. Record footer generation, stream closes, every invocation of encoder.stop() on entry, and whether each invocation changes isStarted(). Start the appender, append `x`, then perform the two stops below, sampling both `isStarted()` flags after each.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "qos-ch/logback#1072.1",
+      "role": "Intent",
+      "statement": "The appender stop emits `F` then closes on both. Before, its return leaves appender stopped and encoder started. The explicit stop releases it. After, appender stop itself releases the encoder following close, leaving both stopped at return. Final bytes are `HXF`.",
+      "domain": "Stop the appender first, then explicitly stop the encoder.",
+      "basis": "A footer must still be writable before closing. An independent lifecycle read between the calls identifies the owner of cleanup.",
+      "falsifier": "Merged appender stop returns with an active encoder, stops it before close, or changes byte order.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "qos-ch/logback#1072.2",
+      "role": "Variation",
+      "statement": "Both record effective encoder stop, footer, then stream close. The merged appender adds zero encoder-stop calls to an already stopped encoder. Both flags end false and bytes are `HXF`.",
+      "domain": "Reverse only the two stop calls: explicitly stop encoder first, then appender.",
+      "basis": "The encoder supplies its fixed footer even when inactive. Its prior public state makes the guard observable.",
+      "falsifier": "Either merged order differs or the appender calls the inactive encoder’s stop again.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "qos-ch/logback#1072.3",
+      "role": "Control",
+      "statement": "Both expose emitted bytes `HX`, both flags true, and zero closes and encoder-stop calls.",
+      "domain": "After start and one append, inspect state before either stop.",
+      "basis": "Stopping semantics should not change ordinary event encoding or ownership while open.",
+      "falsifier": "A missing header/event or a premature stop or close.",
+      "control": "Independent expected readback: Stopping semantics should not change ordinary event encoding or ownership while open."
+    },
+    {
+      "id": "q4",
+      "briefId": "qos-ch/logback#1072.4",
+      "role": "Challenge",
+      "statement": "Before, no encoder stop and one close in total. After, one encoder stop and one close in total. Both retain `HXF`.",
+      "domain": "After appender stop call appender stop again, without explicitly stopping the encoder.",
+      "basis": "Repeated stop on the stopped appender should not append a second footer or repeat cleanup.",
+      "falsifier": "The second stop changes the output or callback counts.",
+      "control": "q3"
+    },
+    {
+      "id": "q5",
+      "briefId": "qos-ch/logback#1072.5",
+      "role": "Remaining defect",
+      "statement": "Both are predicted to mark the appender stopped on the write error and return from stop with the stream still unclosed and encoder still started.",
+      "domain": "Make the stream throw `IOException` only when writing event byte `X`. Leave header/footer/close operational. Append once, then call `appender.stop()`.",
+      "basis": "`subAppend` clears the started flag on I/O failure. The subsequent public stop checks that flag before performing either cleanup.",
+      "falsifier": "The merge releases both resources after this write failure.",
+      "control": "q3"
+    },
+    {
+      "id": "q6",
+      "briefId": "qos-ch/logback#1072.6",
+      "role": "Remaining defect",
+      "statement": "On both pins the exception is predicted to escape, with the stream open and encoder and appender still started.",
+      "domain": "Instead have `footerBytes()` throw an unchecked `IllegalStateException` while the encoder and appender are running. Invoke appender stop once.",
+      "basis": "Footer generation precedes close and lifecycle transitions. The exception handling there covers `IOException` only.",
+      "falsifier": "The exception is handled or resource readbacks show successful cleanup.",
+      "control": "q3"
+    },
+    {
+      "id": "q7",
+      "briefId": "qos-ch/logback#1072.7",
+      "role": "Remaining defect",
+      "statement": "Predict one close attempt and a reported failure on both, with the stream still retained and open. The parent leaves the encoder running. The merge stops the encoder despite the unclosed stream.",
+      "domain": "Have the first close() throw IOException without closing the recording stream. A second close would succeed. Call appender.stop() twice, then inspect getOutputStream(), status events and close count.",
+      "basis": "The stream field is cleared only after successful close. Once the appender is stopped its guard suppresses another cleanup attempt.",
+      "falsifier": "A successful retry through stop(), a released stream, or a different final lifecycle state.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Stopping an output-stream appender should finish the encoded stream and stop the encoder.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "`OutputStreamAppenderEncoderLifeCycleTest` checks the two encoder states. The PR associates the old behavior with accumulated encoder resources on reconfiguration. The observation measures lifecycle ownership without a heap-growth benchmark. The two exceptional paths remain predictions.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[OutputStreamAppender.java](https://github.com/qos-ch/logback/blob/564e55695d01fe9aea9c14f28997f53e79f2c610/logback-core/src/main/java/ch/qos/logback/core/OutputStreamAppender.java) · [OutputStreamAppenderEncoderLifeCycleTest.java](https://github.com/qos-ch/logback/blob/564e55695d01fe9aea9c14f28997f53e79f2c610/logback-core/src/test/java/ch/qos/logback/core/OutputStreamAppenderEncoderLifeCycleTest.java) · [pom.xml](https://github.com/qos-ch/logback/blob/564e55695d01fe9aea9c14f28997f53e79f2c610/logback-core/pom.xml) · [Issue #1073](https://github.com/qos-ch/logback/issues/1073) · [Parent OutputStreamAppender.java](https://github.com/qos-ch/logback/blob/1c6f0bd528882cfb75e760116f3c5f5f0e277ae3/logback-core/src/main/java/ch/qos/logback/core/OutputStreamAppender.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/qos-ch/logback/1072/1c6f0bd528882cfb75e760116f3c5f5f0e277ae3-564e55695d01fe9aea9c14f28997f53e79f2c610/public",
+    "setupTask": "landed-tests"
+  }
+}

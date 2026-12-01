@@ -1,0 +1,70 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1846",
+  "revisions": {
+    "parent": "2c6141a9916040d9013e0490d0d7859b63c11f76",
+    "fix": "7083c4c1f292bd285a083f493739ee3f4e42a006"
+  },
+  "summary": "A filtering parser retaining non-null path elements should expose each included scalar under its correct property name.",
+  "entry": "Use `JsonFactory` to read a JSON string and wrap the parser in `FilteringParserDelegate` with `Inclusion.INCLUDE_NON_NULL` and multiple matches allowed. Supply a `TokenFilter` whose `includeProperty(name)` returns `INCLUDE_ALL` for `b` and `null` otherwise. Read successive `nextToken()` results with their `currentName()` or `getIntValue()` payloads through end of input.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "FasterXML/jackson-core#1846.1",
+      "role": "Intent",
+      "statement": "Parent yields `[START_OBJECT, VALUE_NUMBER_INT(2), END_OBJECT]` then EOF. Merge yields `[START_OBJECT, PROPERTY_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT]` then EOF.",
+      "domain": "Read `{\"a\":1,\"b\":2}`.",
+      "basis": "JSON requires a name for each object value. Filtering out `a` leaves exactly the `b` member.",
+      "falsifier": "The parent already emits `b`, or the merge loses or reorders any surviving token.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "FasterXML/jackson-core#1846.2",
+      "role": "Variation",
+      "statement": "Both emit `[START_OBJECT, PROPERTY_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT]` then EOF.",
+      "domain": "Reverse only input member order to `{\"b\":2,\"a\":1}`.",
+      "basis": "A first matching property uses the main token path on both pins. The projected object is the same.",
+      "falsifier": "Either stream contains `a`, omits `b`, or changes its position relative to `2`.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "FasterXML/jackson-core#1846.3",
+      "role": "Control",
+      "statement": "Both produce the same four-token, named `b` projection and EOF.",
+      "domain": "For the original object use `INCLUDE_ALL_AND_PATH`.",
+      "basis": "This inclusion policy already preserves the path to a fully included value.",
+      "falsifier": "The parent or merge yields a bare integer.",
+      "control": "Independent expected readback: This inclusion policy already preserves the path to a fully included value."
+    },
+    {
+      "id": "q4",
+      "briefId": "FasterXML/jackson-core#1846.4",
+      "role": "Challenge",
+      "statement": "Parent fails when asked to write `2` into the open object before a name. Merge closes successfully and reparses as one `b` property with integer `2`.",
+      "domain": "Copy the original-order filtered events in order to a real in-memory JSON generator and parse the output again.",
+      "basis": "An independent JSON writer enforces object structure, and the reader checks the retained property’s value.",
+      "falsifier": "A valid parent result or an unwritable or differently populated merged object.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "A filtering parser retaining non-null path elements should expose each included scalar under its correct property name.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The PR attributes the missing property name to the secondary token loop after an excluded sibling. `BasicParserFilteringTest` checks the exact merge tokens and a parser-to-writer copy. Comparing returned scalar values alone would accept the malformed parent stream.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[FilteringParserDelegate.java](https://github.com/FasterXML/jackson-core/blob/7083c4c1f292bd285a083f493739ee3f4e42a006/src/main/java/tools/jackson/core/filter/FilteringParserDelegate.java) · [BasicParserFilteringTest.java](https://github.com/FasterXML/jackson-core/blob/7083c4c1f292bd285a083f493739ee3f4e42a006/src/test/java/tools/jackson/core/unittest/filter/BasicParserFilteringTest.java) · [pom.xml](https://github.com/FasterXML/jackson-core/blob/7083c4c1f292bd285a083f493739ee3f4e42a006/pom.xml) · [Parent FilteringParserDelegate.java](https://github.com/FasterXML/jackson-core/blob/2c6141a9916040d9013e0490d0d7859b63c11f76/src/main/java/tools/jackson/core/filter/FilteringParserDelegate.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/fasterxml/jackson-core/1846/2c6141a9916040d9013e0490d0d7859b63c11f76-7083c4c1f292bd285a083f493739ee3f4e42a006/public",
+    "setupTask": "landed-tests"
+  }
+}

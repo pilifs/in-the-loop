@@ -1,0 +1,80 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/commons-collections/pull/702",
+  "revisions": {
+    "parent": "4db4327796f9679b9e57f6788d1d7bb2e8459360",
+    "fix": "751a9868cb995423355ffe2d76c90109df20a7bf"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-fast-follow/request.json",
+    "case": "commons-collections-702",
+    "record": "verification/setups/java-pr-fast-follow/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+  "lockSha256": "59fe643619c5a1da0f085f55db40942d07dd9322bcfa1fdcd7ab370275514b2f",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/a663ece1ff52dbe0bca84b0f34e7279cc981e64ab39fa155450d9289bd959cc3.json",
+      "receipt": "verification/readiness/receipts/a663ece1ff52dbe0bca84b0f34e7279cc981e64ab39fa155450d9289bd959cc3.json",
+      "receiptKey": "a663ece1ff52dbe0bca84b0f34e7279cc981e64ab39fa155450d9289bd959cc3",
+      "job": "20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "87fb071752b9665c4c91bc9c216446f34766408fbc166303191de00f169104f8",
+      "testsExecuted": 32,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/artifacts-fix.json",
+          "sha256": "0eab7d140c681d565276dc69d2968f616d085a923ce31ac86944d9df854a4c3f",
+          "contents": {
+            "case": "commons-collections-702",
+            "changedSources": [
+              "org/apache/commons/collections4/properties/OrderedProperties"
+            ],
+            "jars": [
+              {
+                "bytes": 905215,
+                "changedClasses": {
+                  "org/apache/commons/collections4/properties/OrderedProperties.class": "80cdc533b6eff20aa47fdf92b688b8deb5068b7f54b1eb51980a41549948952a"
+                },
+                "name": "commons-collections4-4.6.0-SNAPSHOT.jar",
+                "sha256": "59e92a00f65e82dbe3940c698122d04c8dd663de7441803045a8ba19da022845"
+              }
+            ],
+            "revision": "751a9868cb995423355ffe2d76c90109df20a7bf",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/artifacts-parent.json",
+          "sha256": "c455ce8cad4869ac5ca90e9cf0ee607558273f993f57082f8cfc58788335aa59",
+          "contents": {
+            "case": "commons-collections-702",
+            "changedSources": [
+              "org/apache/commons/collections4/properties/OrderedProperties"
+            ],
+            "jars": [
+              {
+                "bytes": 905154,
+                "changedClasses": {
+                  "org/apache/commons/collections4/properties/OrderedProperties.class": "2822b61576aceda0a9c0d2c8fc76b38bf28ae38f12592377de0b3aebcfdeb0eb"
+                },
+                "name": "commons-collections4-4.6.0-SNAPSHOT.jar",
+                "sha256": "0ed4780e68e658ce6931362bfa1f5a0f47b149c789db217ecdba522624b354e8"
+              }
+            ],
+            "revision": "4db4327796f9679b9e57f6788d1d7bb2e8459360",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

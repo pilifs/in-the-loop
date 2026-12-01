@@ -1,0 +1,70 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/jhy/jsoup/pull/2610",
+  "revisions": {
+    "parent": "922ee0113abc7c450819b07c3330b865d7961b84",
+    "fix": "da752cdcf8df5e960c8d51335263424147efdddd"
+  },
+  "summary": "A relative :has() selector should find a descendant of a following sibling and preserve document order in the selection.",
+  "entry": "Parse `<article id=a></article><div><span></span></div>` with `Jsoup.parse`. Call `doc.select(\"article:has(+ div span)\")` and read the selected element IDs in document order. The `span` belongs to the adjacent `div`, outside `a`.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "jhy/jsoup#2610.1",
+      "role": "Intent",
+      "statement": "Parent returns `[]`. Merge returns `[a]`.",
+      "domain": "Use the fixture in the stated sibling order.",
+      "basis": "`+ div` chooses the next element sibling of `a`. Its descendant `span` satisfies the rest of the relative selector.",
+      "falsifier": "The parent selects `a`, or the merge misses or duplicates it.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "jhy/jsoup#2610.2",
+      "role": "Variation",
+      "statement": "Both return `[]`.",
+      "domain": "Reverse only the two top-level elements.",
+      "basis": "The only `div` is now a preceding sibling.",
+      "falsifier": "Either revision selects `a`.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "jhy/jsoup#2610.3",
+      "role": "Control",
+      "statement": "Both return `[a]`.",
+      "domain": "On the original DOM remove only the descendant term from the query and select `article:has(+ div)`.",
+      "basis": "The adjacent sibling itself satisfies the existing simple relative selector.",
+      "falsifier": "The simple selector misses `a` on either revision.",
+      "control": "Independent expected readback: The adjacent sibling itself satisfies the existing simple relative selector."
+    },
+    {
+      "id": "q4",
+      "briefId": "jhy/jsoup#2610.4",
+      "role": "Challenge",
+      "statement": "Parent is predicted to return `[]` for both queries. Merge must return `[a,b]` for both in document order.",
+      "domain": "Append another identical pair with anchor ID `b`. Select using `article:has(> missing, + div span)`, then reuse the query with its two alternatives exchanged.",
+      "basis": "A disjunction gains no witness from `> missing`. The matching article precedes its own neighbor in each pair. Reversing selector alternatives cannot reorder results.",
+      "falsifier": "Either merged result loses a branch match, orders IDs differently, or emits a duplicate.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "A relative :has() selector should find a descendant of a following sibling and preserve document order in the selection.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "`SelectorTest` includes an adjacent-sibling descendant, reversed selector alternatives, and false witnesses in preceding siblings. The old `StructuralEvaluator.Has` visits siblings and the target’s descendants without traversing each sibling subtree. A descendant entirely inside the article would miss the change. The brief makes no timing prediction.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[HasEvaluator.java](https://github.com/jhy/jsoup/blob/da752cdcf8df5e960c8d51335263424147efdddd/src/main/java/org/jsoup/select/HasEvaluator.java) · [QueryParser.java](https://github.com/jhy/jsoup/blob/da752cdcf8df5e960c8d51335263424147efdddd/src/main/java/org/jsoup/select/QueryParser.java) · [StructuralEvaluator.java](https://github.com/jhy/jsoup/blob/da752cdcf8df5e960c8d51335263424147efdddd/src/main/java/org/jsoup/select/StructuralEvaluator.java) · [SelectorTest.java](https://github.com/jhy/jsoup/blob/da752cdcf8df5e960c8d51335263424147efdddd/src/test/java/org/jsoup/select/SelectorTest.java) · [pom.xml](https://github.com/jhy/jsoup/blob/da752cdcf8df5e960c8d51335263424147efdddd/pom.xml) · [Parent QueryParser.java](https://github.com/jhy/jsoup/blob/922ee0113abc7c450819b07c3330b865d7961b84/src/main/java/org/jsoup/select/QueryParser.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/jhy/jsoup/2610/922ee0113abc7c450819b07c3330b865d7961b84-da752cdcf8df5e960c8d51335263424147efdddd/public",
+    "setupTask": "landed-tests"
+  }
+}

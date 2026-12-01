@@ -1,0 +1,110 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/commons-collections/pull/702",
+  "revisions": {
+    "parent": "4db4327796f9679b9e57f6788d1d7bb2e8459360",
+    "fix": "751a9868cb995423355ffe2d76c90109df20a7bf"
+  },
+  "summary": "An ordered properties object should keep its key enumeration consistent with its mappings when a computation removes a key.",
+  "entry": "Create OrderedProperties, insert a first, b second, and compute a with a remapper returning null. Inspect the operation's return, get(\"a\"), size(), and Collections.list(keys()). Reinsert a and observe its position again.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/commons-collections#702.1",
+      "role": "Intent",
+      "statement": "Both remove the mapping and return null. Before, predict enumeration [a,b] immediately after removal and [a,b] after reinsertion. After, expect [b], then [b,a].",
+      "domain": "Start with [a,b]. Remove a by null computation, then put(\"a\",\"new\").",
+      "basis": "A removed and reinserted key is a new insertion after all surviving entries.",
+      "falsifier": "The landed enumeration ever contains a missing mapping or places the new a first.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/commons-collections#702.2",
+      "role": "Variation",
+      "statement": "Before, predict stale [b,a] after removal and [b,a] after reinsertion. After, [b] then [b,a].",
+      "domain": "Reverse only the original insertion order to [b,a].",
+      "basis": "Even when final ordering coincides, intermediate enumeration must match live mappings.",
+      "falsifier": "The landed intermediate enumeration contains a or a survivor disappears.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/commons-collections#702.3",
+      "role": "Control",
+      "statement": "Both return the replacement and retain [a,b], with a mapped to the returned value.",
+      "domain": "Start with [a,b] and compute a non-null replacement on a.",
+      "basis": "Replacing a present value does not create a new key position.",
+      "falsifier": "A key moves, disappears or retains its old value.",
+      "control": "Independent expected readback: Replacing a present value does not create a new key position."
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/commons-collections#702.4",
+      "role": "Challenge",
+      "statement": "Both remove the backing mapping. Before, the PR reports NullPointerException in toString() and predicts [a,b] from keys(). After, expect a printable single mapping b and [b].",
+      "domain": "Start with [a,b], remove a using merge(\"a\",\"x\",(old,x) -> null) and call toString() and list(keys()).",
+      "basis": "A map with a single live non-null property must be printable without consulting a removed key.",
+      "falsifier": "The merged string mentions a or throws, or enumeration differs from [b].",
+      "control": "q3"
+    },
+    {
+      "id": "q5",
+      "briefId": "apache/commons-collections#702.5",
+      "role": "Remaining defect",
+      "statement": "Predict both revisions return null and size one yet enumerate [a,b], leaving the same stale key through a different Map operation.",
+      "domain": "From [a,b], instead remove a with computeIfPresent(\"a\",(k,v) -> null). Read get, size and enumeration immediately.",
+      "basis": "The inherited computeIfPresent removes a mapping; the ordered enumeration should contain [b].",
+      "falsifier": "Enumeration is [b] on the merge and agrees with the live mapping throughout.",
+      "control": "q3"
+    },
+    {
+      "id": "q6",
+      "briefId": "apache/commons-collections#702.6",
+      "role": "Remaining defect",
+      "statement": "Predict both revisions report removal from the key set and enumerate [b], but get(\"a\") still returns its original value and size stays two.",
+      "domain": "Start from [a,b] and call keySet().remove(\"a\"). Read get(\"a\"), size() and enumeration.",
+      "basis": "A backed Map key view must remove the corresponding mapping. This class returns its orderedKeys set directly.",
+      "falsifier": "The landed map actually loses a and every view agrees with size one.",
+      "control": "q3"
+    },
+    {
+      "id": "q7",
+      "briefId": "apache/commons-collections#702.7",
+      "role": "Remaining defect",
+      "statement": "Predict both return a fresh view that still contains a followed by b, with get(\"a\") still present.",
+      "domain": "From [a,b], take entrySet(), remove its entry for a via the iterator, then obtain a fresh entrySet().",
+      "basis": "Map.entrySet() is backed by the map; this implementation materializes a separate LinkedHashSet of entries.",
+      "falsifier": "The landed iterator removal deletes the live mapping and the fresh view shows [b].",
+      "control": "q3"
+    },
+    {
+      "id": "q8",
+      "briefId": "apache/commons-collections#702.8",
+      "role": "Remaining defect",
+      "statement": "On both, predict NullPointerException, no mapping for c, yet enumeration [a,b,c].",
+      "domain": "From [a,b], call putAll with a LinkedHashMap whose only entry is c mapped to null. Catch the null-value rejection and read keys() and get(\"c\").",
+      "basis": "No Properties mapping can hold null. A failed single-entry insertion must not expose a key whose mapping never existed.",
+      "falsifier": "On the merge c is absent from both enumeration and backing map after the exception.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "An ordered properties object should keep its key enumeration consistent with its mappings when a computation removes a key.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The PR reports the compute/merge inconsistency and names toString as a consumer. OrderedPropertiesTest exercises their null results. An assertion on size() alone cannot detect a stale ordered key. The neighboring computeIfPresent prediction requires separate observation.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[OrderedProperties.java](https://github.com/apache/commons-collections/blob/751a9868cb995423355ffe2d76c90109df20a7bf/src/main/java/org/apache/commons/collections4/properties/OrderedProperties.java) · [OrderedPropertiesTest.java](https://github.com/apache/commons-collections/blob/751a9868cb995423355ffe2d76c90109df20a7bf/src/test/java/org/apache/commons/collections4/properties/OrderedPropertiesTest.java) · [pom.xml](https://github.com/apache/commons-collections/blob/751a9868cb995423355ffe2d76c90109df20a7bf/pom.xml) · [Parent OrderedProperties.java](https://github.com/apache/commons-collections/blob/4db4327796f9679b9e57f6788d1d7bb2e8459360/src/main/java/org/apache/commons/collections4/properties/OrderedProperties.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/commons-collections/702/4db4327796f9679b9e57f6788d1d7bb2e8459360-751a9868cb995423355ffe2d76c90109df20a7bf/public",
+    "setupTask": "landed-tests"
+  }
+}

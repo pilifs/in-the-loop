@@ -1,0 +1,70 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/junit-team/junit-framework/pull/5852",
+  "revisions": {
+    "parent": "4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f",
+    "fix": "9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441"
+  },
+  "summary": "Each CsvSource value-array element should supply an independent CSV input, even when a quote would continue across the join between elements.",
+  "entry": "Use a Jupiter `@ParameterizedTest` whose sole parameter is `ArgumentsAccessor`. Record `size()` and every `getString(i)` in order for each invocation. Execute just this method with an in-process public Platform `Launcher` request and Jupiter’s engine, with parallel execution disabled. `@CsvSource` uses its default comma delimiter and single-quote quoting. In the expectations, `\\n` denotes one LF.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "junit-team/junit-framework#5852.1",
+      "role": "Intent",
+      "statement": "Parent invokes once with `[a, b\\nc, d]` (three fields). Merge invokes twice with `[a,b]`, then `[c',d]`.",
+      "domain": "Supply `@CsvSource({\"a, 'b\", \"c', d\"})`.",
+      "basis": "The parent joins the source strings with LF. A parser reset between documents ends the unterminated quote after `b`. The quote after unquoted `c` is literal.",
+      "falsifier": "The merge combines invocations, drops a field, changes its text, or reports a different order.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "junit-team/junit-framework#5852.2",
+      "role": "Variation",
+      "statement": "Both invoke twice, first `[c',d]`, then `[a,b]`.",
+      "domain": "Reverse only the two `value[]` elements.",
+      "basis": "The trailing unmatched opening quote is now at the end of the aggregate input as well as at the end of its own document.",
+      "falsifier": "Either revision produces a cross-record newline or changes row order.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "junit-team/junit-framework#5852.3",
+      "role": "Control",
+      "statement": "Both invoke twice with `[a,b]`, then `[c,d]`.",
+      "domain": "Use two balanced values `\"a, 'b'\"` and `\"c, d\"`.",
+      "basis": "A closed quote ends before the boundary under either scope rule.",
+      "falsifier": "Rows combine, reorder or retain quote delimiters.",
+      "control": "Independent expected readback: A closed quote ends before the boundary under either scope rule."
+    },
+    {
+      "id": "q4",
+      "briefId": "junit-team/junit-framework#5852.4",
+      "role": "Challenge",
+      "statement": "Both invoke once with `[a, b\\nc, d]`.",
+      "domain": "Place the original character sequence in a single `value[]` element `\"a, 'b\\nc', d\"`.",
+      "basis": "Here the newline is inside one quoted field in one document. No annotation-element boundary interrupts it.",
+      "falsifier": "The merge splits at LF inside a single quoted value, rejects it, or loses a column.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Each CsvSource value-array element should supply an independent CSV input, even when a quote would continue across the join between elements.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The PR attributes cross-element quoting to JUnit 6’s switch to FastCSV and the LF that joined annotation elements into one input. `CsvArgumentsProviderTests` asserts two exact rows on the merge and multiple records in one element. Merely counting successful tests, or binding two arguments while ignoring a third, would conceal the parent’s field shape.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[CsvArgumentsProvider.java](https://github.com/junit-team/junit-framework/blob/9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441/junit-jupiter-params/src/main/java/org/junit/jupiter/params/provider/CsvArgumentsProvider.java) · [CsvSource.java](https://github.com/junit-team/junit-framework/blob/9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441/junit-jupiter-params/src/main/java/org/junit/jupiter/params/provider/CsvSource.java) · [CsvArgumentsProviderTests.java](https://github.com/junit-team/junit-framework/blob/9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441/jupiter-tests/src/test/java/org/junit/jupiter/params/provider/CsvArgumentsProviderTests.java) · [junit-jupiter-params.gradle.kts](https://github.com/junit-team/junit-framework/blob/9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441/junit-jupiter-params/junit-jupiter-params.gradle.kts) · [Parent CsvArgumentsProvider.java](https://github.com/junit-team/junit-framework/blob/4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f/junit-jupiter-params/src/main/java/org/junit/jupiter/params/provider/CsvArgumentsProvider.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/junit-team/junit-framework/5852/4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f-9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441/public",
+    "setupTask": "landed-tests"
+  }
+}

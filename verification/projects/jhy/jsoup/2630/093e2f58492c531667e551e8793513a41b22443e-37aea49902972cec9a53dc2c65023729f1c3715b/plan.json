@@ -1,0 +1,70 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/jhy/jsoup/pull/2630",
+  "revisions": {
+    "parent": "093e2f58492c531667e551e8793513a41b22443e",
+    "fix": "37aea49902972cec9a53dc2c65023729f1c3715b"
+  },
+  "summary": "HTML parsing should apply the foreign-name casing rules inside SVG and MathML while preserving the surrounding HTML behavior.",
+  "entry": "Parse an HTML string containing `<svg><lineargradient viewbox='1'></lineargradient><radialgradient></radialgradient></svg>`. Get the two element children by DOM index. Read their exact tagName() spellings and iterate the first child's actual attribute keys, avoiding case-insensitive lookup.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "jhy/jsoup#2630.1",
+      "role": "Intent",
+      "statement": "Before, expect [lineargradient,radialgradient] and key viewbox. After, expect [linearGradient,radialGradient] and key viewBox on the first child.",
+      "domain": "Parse the two SVG child elements in the stated order.",
+      "basis": "The HTML parser’s SVG tag-name and attribute adjustment tables specify these spellings. DOM child order follows source order.",
+      "falsifier": "Names are merely found by a case-insensitive selector, remain lowercase or occupy the wrong positions.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "jhy/jsoup#2630.2",
+      "role": "Variation",
+      "statement": "Before, [radialgradient,lineargradient], key viewbox on the second child. After, [radialGradient,linearGradient], key viewBox on the second.",
+      "domain": "Reverse only the two complete sibling elements, leaving the attribute on lineargradient.",
+      "basis": "Sibling reordering must not change which element owns the attribute or which foreign table applies.",
+      "falsifier": "The slot changes but the key remains on the first node, or casing changes with position.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "jhy/jsoup#2630.3",
+      "role": "Control",
+      "statement": "Both preserve lower-case HTML names and key viewbox.",
+      "domain": "Use an HTML div instead of the SVG containing element, keeping the child source spelling and attributes.",
+      "basis": "The adjustment rules are namespace-specific.",
+      "falsifier": "Foreign-name casing leaks into HTML.",
+      "control": "Independent expected readback: The adjustment rules are namespace-specific."
+    },
+    {
+      "id": "q4",
+      "briefId": "jhy/jsoup#2630.4",
+      "role": "Challenge",
+      "statement": "Before, expect definitionurl on both reads. After, expect definitionURL on both, with identical value.",
+      "domain": "Parse a MathML math element with an mi child bearing the lower-case definitionurl attribute. Read the stored key, serialize, then reparse with the HTML parser.",
+      "basis": "The MathML attribute adjustment table has this explicit spelling and serialized output must preserve the DOM meaning across a second parse.",
+      "falsifier": "The key is lowercase on the merge or the serialized form reparses differently.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "HTML parsing should apply the foreign-name casing rules inside SVG and MathML while preserving the surrounding HTML behavior.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "HtmlParserTest and PositionTest cover foreign content. A non-null attribute read alone may succeed under case-insensitive lookup. Inspect exact stored names and child positions. The WHATWG tables cited by the PR are the independent spelling oracle.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[ForeignNames.java](https://github.com/jhy/jsoup/blob/37aea49902972cec9a53dc2c65023729f1c3715b/src/main/java/org/jsoup/parser/ForeignNames.java) · [HtmlParserTest.java](https://github.com/jhy/jsoup/blob/37aea49902972cec9a53dc2c65023729f1c3715b/src/test/java/org/jsoup/parser/HtmlParserTest.java) · [PositionTest.java](https://github.com/jhy/jsoup/blob/37aea49902972cec9a53dc2c65023729f1c3715b/src/test/java/org/jsoup/parser/PositionTest.java) · [pom.xml](https://github.com/jhy/jsoup/blob/37aea49902972cec9a53dc2c65023729f1c3715b/pom.xml) · [Parent HtmlTreeBuilder.java](https://github.com/jhy/jsoup/blob/093e2f58492c531667e551e8793513a41b22443e/src/main/java/org/jsoup/parser/HtmlTreeBuilder.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/jhy/jsoup/2630/093e2f58492c531667e551e8793513a41b22443e-37aea49902972cec9a53dc2c65023729f1c3715b/public",
+    "setupTask": "landed-tests"
+  }
+}

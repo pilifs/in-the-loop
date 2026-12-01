@@ -1,0 +1,80 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/vavr-io/vavr/pull/3353",
+  "revisions": {
+    "parent": "607177756008736c272fc42bd371c0761eb3ab07",
+    "fix": "6d4ac13c448599ebfe36512a4cae7c00c6f861fe"
+  },
+  "summary": "Searching for the last occurrence of a slice should acquire the slice only once, including for a one-shot Iterable.",
+  "entry": "Use Vavr Vector.of(1,2,3,1,2). Pass an Iterable<Integer> backed by a fresh Java stream's iterator method; have a wrapper count calls to iterator(). Invoke lastIndexOfSlice once and retain the count or thrown exception. Recreate the one-shot input for each observation.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "vavr-io/vavr#3353.1",
+      "role": "Intent",
+      "statement": "Before, expect IllegalStateException on acquiring a second iterator. After, one acquisition and index 3.",
+      "domain": "Search for [1,2] in the vector.",
+      "basis": "Candidate starts for [1,2] are 0 and 3; a last-index search must return 3.",
+      "falsifier": "The merge traverses twice, throws or returns the earlier index.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "vavr-io/vavr#3353.2",
+      "role": "Variation",
+      "statement": "Before, expect the same second-acquisition failure. After, one acquisition and −1.",
+      "domain": "Reverse only the slice element order to [2,1].",
+      "basis": "The fixed vector contains no adjacent pair [2,1].",
+      "falsifier": "A reordered match is invented or only the no-match path still acquires twice.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "vavr-io/vavr#3353.3",
+      "role": "Control",
+      "statement": "Both return 3.",
+      "domain": "Use the ordinary repeatable Vavr List.of(1,2) as slice.",
+      "basis": "Repeatability changes the acquisition constraint but preserves the slice contents.",
+      "falsifier": "A different index on either revision.",
+      "control": "Independent expected readback: Repeatability changes the acquisition constraint but preserves the slice contents."
+    },
+    {
+      "id": "q4",
+      "briefId": "vavr-io/vavr#3353.4",
+      "role": "Challenge",
+      "statement": "Before, expect the same acquisition failure. After, expect Some(3) and exactly one acquisition.",
+      "domain": "Use a linear Vavr List receiver with the same five elements and call lastIndexOfSliceOption with a fresh one-shot [1,2].",
+      "basis": "A linear representation and an Option return type do not change the ordered last match.",
+      "falsifier": "The alternate receiver returns None, changes position or reacquires the slice.",
+      "control": "q3"
+    },
+    {
+      "id": "q5",
+      "briefId": "vavr-io/vavr#3353.5",
+      "role": "Remaining defect",
+      "statement": "Predict −1 on both. The parent may probe hasNext but consumes zero items. The merge materializes [7,8] and consumes both in that order.",
+      "domain": "Use Vector.empty() as receiver, end 0, and a finite, non-Collection Iterable [7,8] with a fresh recording iterator. Inspect how many next() calls lastIndexOfSlice makes.",
+      "basis": "A nonempty slice cannot occur in an empty receiver. The landed IndexedSeq and LinearSeq branches materialize the slice before asking whether the receiver is empty.",
+      "falsifier": "The merged Vector returns without consuming the elements, or the parent consumes them too.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Searching for the last occurrence of a slice should acquire the slice only once, including for a one-shot Iterable.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The PR gives the failing stream-supplier call and reports the new AbstractSeqTest on several sequence types. An ordinary List input hides the defect because it tolerates repeated acquisition.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[IndexedSeq.java](https://github.com/vavr-io/vavr/blob/6d4ac13c448599ebfe36512a4cae7c00c6f861fe/vavr/src/main/java/io/vavr/collection/IndexedSeq.java) · [LinearSeq.java](https://github.com/vavr-io/vavr/blob/6d4ac13c448599ebfe36512a4cae7c00c6f861fe/vavr/src/main/java/io/vavr/collection/LinearSeq.java) · [AbstractSeqTest.java](https://github.com/vavr-io/vavr/blob/6d4ac13c448599ebfe36512a4cae7c00c6f861fe/vavr/src/test/java/io/vavr/collection/AbstractSeqTest.java) · [pom.xml](https://github.com/vavr-io/vavr/blob/6d4ac13c448599ebfe36512a4cae7c00c6f861fe/vavr/pom.xml) · [Collections.java](https://github.com/vavr-io/vavr/blob/6d4ac13c448599ebfe36512a4cae7c00c6f861fe/vavr/src/main/java/io/vavr/collection/Collections.java) · [Parent IndexedSeq.java](https://github.com/vavr-io/vavr/blob/607177756008736c272fc42bd371c0761eb3ab07/vavr/src/main/java/io/vavr/collection/IndexedSeq.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/vavr-io/vavr/3353/607177756008736c272fc42bd371c0761eb3ab07-6d4ac13c448599ebfe36512a4cae7c00c6f861fe/public",
+    "setupTask": "landed-tests"
+  }
+}

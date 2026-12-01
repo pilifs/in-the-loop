@@ -1,0 +1,90 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/ben-manes/caffeine/pull/2028",
+  "revisions": {
+    "parent": "6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5",
+    "fix": "b9e876532a618690936c933f593911d0e3a9ce63"
+  },
+  "summary": "Configuring a JCache listener should allow either boolean flag to be omitted while honoring each supplied value.",
+  "entry": "Parse HOCON in memory with the jcache module’s reference defaults as fallback. Configure `orders.listeners` under `caffeine.jcache` to reference a single `audit` entry with a public no-argument cache listener class. Use `TypesafeConfigurator.from(config, \"orders\")`, unwrap the configuration and read the sole listener configuration’s `isOldValueRequired()` and `isSynchronous()`, in that order.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "ben-manes/caffeine#2028.1",
+      "role": "Intent",
+      "statement": "Parent throws CacheException caused by ConfigException.Missing on the old-value setting. Merge returns one listener with flags `(false,false)`.",
+      "domain": "Omit both booleans from the listener definition.",
+      "basis": "Reference defaults demonstrate an asynchronous listener without old values. A missing setting contributes no opt-in.",
+      "falsifier": "The merge rejects the definition, loses the listener, or enables either flag.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "ben-manes/caffeine#2028.2",
+      "role": "Variation",
+      "statement": "Parent still throws for missing `old-value-required`. Merge yields `(false,true)`.",
+      "domain": "Change only `synchronous` from absent to true.",
+      "basis": "Each boolean controls its own JCache property.",
+      "falsifier": "The supplied true is ignored, or the other flag is enabled.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "ben-manes/caffeine#2028.3",
+      "role": "Control",
+      "statement": "Both yield `(true,true)` for the one listener.",
+      "domain": "Set both booleans explicitly to true.",
+      "basis": "The configured values determine the listener contract on both revisions.",
+      "falsifier": "Either getter is false or configuration construction fails.",
+      "control": "Independent expected readback: The configured values determine the listener contract on both revisions."
+    },
+    {
+      "id": "q4",
+      "briefId": "ben-manes/caffeine#2028.4",
+      "role": "Challenge",
+      "statement": "Both throw CacheException caused by ConfigException.WrongType for the present list.",
+      "domain": "Set `old-value-required=true` and `synchronous=[1]`; call the same public factory.",
+      "basis": "Defaulting an absent setting must preserve HOCON validation of a present one.",
+      "falsifier": "Either factory returns a listener for the malformed configuration.",
+      "control": "q3"
+    },
+    {
+      "id": "q5",
+      "briefId": "ben-manes/caffeine#2028.5",
+      "role": "Remaining defect",
+      "statement": "Parent predicts a CacheException wrapping ConfigException.Null. The merge treats the explicit null like an omission and returns (false,true).",
+      "domain": "Supply an explicit HOCON null for old-value-required, with synchronous=true. First confirm the parsed config has the path via hasPathOrNull and reports its value as null.",
+      "basis": "Config.hasPath excludes null. This changes acceptance of an explicitly present, non-boolean value. It is a validation regression if only absence was intended to select the default.",
+      "falsifier": "The merge rejects this configuration, or the project specifies null as a supported spelling of the default.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Configuring a JCache listener should allow either boolean flag to be omitted while honoring each supplied value.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The PR reports a wrapping CacheException through CacheManager.getCache and a CREATED event after the fix. The public configurator itself catches ConfigException and wraps it in CacheException. Counting configured caches alone cannot detect wrong flags.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[TypesafeConfigurator.java](https://github.com/ben-manes/caffeine/blob/b9e876532a618690936c933f593911d0e3a9ce63/jcache/src/main/java/com/github/benmanes/caffeine/jcache/configuration/TypesafeConfigurator.java) · [TypesafeConfigurationTest.java](https://github.com/ben-manes/caffeine/blob/b9e876532a618690936c933f593911d0e3a9ce63/jcache/src/test/java/com/github/benmanes/caffeine/jcache/configuration/TypesafeConfigurationTest.java) · [build.gradle.kts](https://github.com/ben-manes/caffeine/blob/b9e876532a618690936c933f593911d0e3a9ce63/jcache/build.gradle.kts) · [reference.conf](https://github.com/ben-manes/caffeine/blob/b9e876532a618690936c933f593911d0e3a9ce63/jcache/src/main/resources/reference.conf) · [libs.versions.toml](https://github.com/ben-manes/caffeine/blob/b9e876532a618690936c933f593911d0e3a9ce63/gradle/libs.versions.toml) · [Parent TypesafeConfigurator.java](https://github.com/ben-manes/caffeine/blob/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5/jcache/src/main/java/com/github/benmanes/caffeine/jcache/configuration/TypesafeConfigurator.java) · [Config 1.4.9 path and null contract](https://github.com/lightbend/config/blob/92fc7df0296191db982cd80b9139db2d280882af/config/src/main/java/com/typesafe/config/Config.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/public",
+    "setupTask": "landed-tests"
+  },
+  "blocker": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain. Matching the landed TypesafeConfigurator to released JCache also stopped at no-match (3.3.2 and 3.3.3 unavailable).",
+  "setupLimitation": {
+    "operation": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain. Matching the landed TypesafeConfigurator to released JCache also stopped at no-match (3.3.2 and 3.3.3 unavailable).",
+    "evidence": "verification/setups/java-pr-fast-follow/setup-record.json",
+    "judgments": [
+      "J11",
+      "J13",
+      "J20"
+    ]
+  }
+}

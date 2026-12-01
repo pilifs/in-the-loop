@@ -1,0 +1,96 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/jhy/jsoup/pull/2567",
+  "revisions": {
+    "parent": "3c6e73f0fdede3679a05e41b4cb55a35b3c3ae94",
+    "fix": "25abf40684f598f93b1fdbb7ca80a99bf8107c94"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-fast-follow/request.json",
+    "case": "jsoup-2567",
+    "record": "verification/setups/java-pr-fast-follow/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+  "lockSha256": "59fe643619c5a1da0f085f55db40942d07dd9322bcfa1fdcd7ab370275514b2f",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/b76e6ec486b2ef80a681df23422fd6eb3edd52e89a2abe99586cb92795c5e677.json",
+      "receipt": "verification/readiness/receipts/b76e6ec486b2ef80a681df23422fd6eb3edd52e89a2abe99586cb92795c5e677.json",
+      "receiptKey": "b76e6ec486b2ef80a681df23422fd6eb3edd52e89a2abe99586cb92795c5e677",
+      "job": "20261201-043000-java-pr-fast-follow-jsoup-2567-landed-te-44ef271c",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "0fbad46b2052387b22cc248b5f83c811197b6338175fa037788f6929c0287e55",
+      "testsExecuted": 111,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/jsoup-2567/landed-tests/artifacts-fix.json",
+          "sha256": "9bb10194f5ab9e4dbb7c00450dd55ef935e63eb159b761642f2ac8534a547cfb",
+          "contents": {
+            "case": "jsoup-2567",
+            "changedSources": [
+              "org/jsoup/select/Elements"
+            ],
+            "jars": [
+              {
+                "bytes": 531936,
+                "changedClasses": {
+                  "org/jsoup/select/Elements.class": "bf1a7997d682b61ee1de429235cccb41d5faf0f4f86d73d7be024aac8e1bac11"
+                },
+                "name": "jsoup-1.23.2-SNAPSHOT-examples.jar",
+                "sha256": "7873b0bb5918453f18d0f0b9e391755c4432d92691f03bb19ef1ef1b473c9ebc"
+              },
+              {
+                "bytes": 538766,
+                "changedClasses": {
+                  "org/jsoup/select/Elements.class": "bf1a7997d682b61ee1de429235cccb41d5faf0f4f86d73d7be024aac8e1bac11"
+                },
+                "name": "jsoup-1.23.2-SNAPSHOT.jar",
+                "sha256": "66ee3590bfdbe972f5913cfe7a6b9b46cb67d9f8a0bb4f7dc3fdd2c0985ff060"
+              }
+            ],
+            "revision": "25abf40684f598f93b1fdbb7ca80a99bf8107c94",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/jsoup-2567/landed-tests/artifacts-parent.json",
+          "sha256": "274d09b9182f59acf123fd6928feac2e155e01e4543e5c8b1840f60d0b3b4c7b",
+          "contents": {
+            "case": "jsoup-2567",
+            "changedSources": [
+              "org/jsoup/select/Elements"
+            ],
+            "jars": [
+              {
+                "bytes": 531568,
+                "changedClasses": {
+                  "org/jsoup/select/Elements.class": "ccc6903810e9eb828168d812fb59450ddfe7a0ee149528b33e08e98f5198ee67"
+                },
+                "name": "jsoup-1.23.2-SNAPSHOT-examples.jar",
+                "sha256": "9deace4042b425662a2d740df920140b65e4156c7d8e4f8bbe8659ac21c01e9a"
+              },
+              {
+                "bytes": 538398,
+                "changedClasses": {
+                  "org/jsoup/select/Elements.class": "ccc6903810e9eb828168d812fb59450ddfe7a0ee149528b33e08e98f5198ee67"
+                },
+                "name": "jsoup-1.23.2-SNAPSHOT.jar",
+                "sha256": "60de0894e9245d95a59740e486a5152acf28b1e88a600ec4024119ea8ab705a0"
+              }
+            ],
+            "revision": "3c6e73f0fdede3679a05e41b4cb55a35b3c3ae94",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

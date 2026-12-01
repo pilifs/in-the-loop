@@ -1,0 +1,80 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/commons-lang/pull/1758",
+  "revisions": {
+    "parent": "e0394dccff43d878051c7cbcbf3255b47858a439",
+    "fix": "4c83821cf01bfd13314ffb6a026b9c2e96fd2b63"
+  },
+  "summary": "Middle abbreviation should avoid splitting UTF-16 surrogate pairs at either retained boundary.",
+  "entry": "Call `StringUtils.abbreviateMiddle(s, \".\", 4)` and inspect the returned UTF-16 code units. Here 😀 denotes U+1F600, encoded as D83D DE00. Compare the actual string before displaying it; a terminal can render a lone surrogate as a replacement glyph.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/commons-lang#1758.1",
+      "role": "Intent",
+      "statement": "Parent: `a`, D83D, `.`, `c`. Merge: `a.c`.",
+      "domain": "Use `a😀bc`.",
+      "basis": "A budget of four leaves two prefix units and one suffix unit. The cut after the first surrogate would divide one code point.",
+      "falsifier": "A retained half-pair on the merge, or different surviving characters.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/commons-lang#1758.2",
+      "role": "Variation",
+      "statement": "Both return `cb.a`.",
+      "domain": "Reverse only the input’s code-point order to `cb😀a`.",
+      "basis": "The same cuts now fall after `b` and before `a`, both complete code points.",
+      "falsifier": "Either revision loses or rearranges a visible character.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/commons-lang#1758.3",
+      "role": "Control",
+      "statement": "Both return `ab.e`.",
+      "domain": "Pass `abcde` with the same marker and budget.",
+      "basis": "With only one-unit code points the prefix and suffix each fit exactly.",
+      "falsifier": "Either result differs.",
+      "control": "Independent expected readback: With only one-unit code points the prefix and suffix each fit exactly."
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/commons-lang#1758.4",
+      "role": "Challenge",
+      "statement": "Parent emits U+1F600, two dots, then U+DE00. Merge emits U+1F600 followed by two dots.",
+      "domain": "Keep a whole supplementary prefix but split the suffix: abbreviate `😀abc😀` with marker `..` and length 5. Read the result by `String.codePoints()`.",
+      "basis": "The three retained units allot two to the head and one to the tail. Dropping the partial tail leaves a four-unit result.",
+      "falsifier": "The merged tail contains a surrogate code point, the retained face is lost, or its length exceeds five.",
+      "control": "q3"
+    },
+    {
+      "id": "q5",
+      "briefId": "apache/commons-lang#1758.5",
+      "role": "Remaining defect",
+      "statement": "Parent produces `ab.` followed by a lone low surrogate. Merge should produce `ab.`, dropping the last character entirely even though `a.😀` fits in four units.",
+      "domain": "Abbreviate `abc😀` with marker `.` and length 4. Inspect both endpoint code points.",
+      "basis": "The method’s Javadoc describes room for the marker and the first and last characters. This fixture has room for both intact endpoints. The merged cut correction never reallocates a prefix unit to the suffix.",
+      "falsifier": "The merge retains a, the dot and the full final face within four units.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Middle abbreviation should avoid splitting UTF-16 surrogate pairs at either retained boundary.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The PR reports cuts at both ends. The exact smaller fixtures above follow from the head and tail budgets. A maximum-length assertion alone accepts malformed text.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[StringUtils.java](https://github.com/apache/commons-lang/blob/4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/src/main/java/org/apache/commons/lang3/StringUtils.java) · [StringUtilsAbbreviateTest.java](https://github.com/apache/commons-lang/blob/4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/src/test/java/org/apache/commons/lang3/StringUtilsAbbreviateTest.java) · [pom.xml](https://github.com/apache/commons-lang/blob/4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/pom.xml) · [Parent StringUtils.java](https://github.com/apache/commons-lang/blob/e0394dccff43d878051c7cbcbf3255b47858a439/src/main/java/org/apache/commons/lang3/StringUtils.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/public",
+    "setupTask": "landed-tests"
+  }
+}

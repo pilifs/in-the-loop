@@ -1,0 +1,27 @@
+// Export the production JAR and the ordered runtime configuration of each requested project.
+gradle.projectsEvaluated {
+    def projects = System.getenv('JPFF_PROJECTS').split(',').collect { gradle.rootProject.project(it) }
+    def inputs = projects.collect { it.configurations.runtimeClasspath }
+    gradle.rootProject.tasks.register('itlCallerRuntime') {
+        dependsOn projects.collect { it.tasks.named('jar') }
+        dependsOn inputs
+        doLast {
+            def ordered = new LinkedHashSet<File>()
+            projects.each { ordered.add(it.tasks.named('jar').get().archiveFile.get().asFile) }
+            inputs.each { ordered.addAll(it.files) }
+            def output = new File(System.getenv('JPFF_RUNTIME_OUT'))
+            def kept = new File(output, 'jars')
+            kept.mkdirs()
+            def rows = ordered.collect { jar ->
+                if (!jar.isFile() || !jar.name.endsWith('.jar')) throw new GradleException("Not a runtime JAR: ${jar}")
+                def data = jar.bytes
+                def digest = java.security.MessageDigest.getInstance('SHA-256').digest(data).encodeHex().toString()
+                def dest = new File(kept, jar.name)
+                if (dest.exists() && !java.util.Arrays.equals(dest.bytes, data)) throw new GradleException("Ambiguous JAR: ${jar.name}")
+                dest.bytes = data
+                [name: jar.name, sha256: digest, bytes: data.length]
+            }
+            new File(output, 'order.json').text = groovy.json.JsonOutput.toJson(rows) + '\n'
+        }
+    }
+}

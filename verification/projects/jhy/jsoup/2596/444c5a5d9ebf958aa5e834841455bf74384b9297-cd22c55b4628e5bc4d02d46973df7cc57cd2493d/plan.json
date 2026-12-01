@@ -1,0 +1,70 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/jhy/jsoup/pull/2596",
+  "revisions": {
+    "parent": "444c5a5d9ebf958aa5e834841455bf74384b9297",
+    "fix": "cd22c55b4628e5bc4d02d46973df7cc57cd2493d"
+  },
+  "summary": "In an HTML attribute, a hyphen or underscore after a legacy named reference should remain literal punctuation following the decoded character.",
+  "entry": "Call Parser.unescapeEntities(input, true) on an in-memory HTML attribute value. Observe the entire returned UTF-16 string, including the character immediately following the reference.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "jhy/jsoup#2596.1",
+      "role": "Intent",
+      "statement": "Parent returns the literal `&copy-`. Landed returns `©-`.",
+      "domain": "Pass `\"&copy-\"`.",
+      "basis": "HTML’s historical attribute exception for a missing semicolon applies before an ASCII alphanumeric or equals sign. A hyphen satisfies neither condition.",
+      "falsifier": "The reference remains spelled out on the merge or the hyphen disappears.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "jhy/jsoup#2596.2",
+      "role": "Variation",
+      "statement": "Parent returns `&copy_`. Landed returns `©_`.",
+      "domain": "Replace only the following hyphen with underscore.",
+      "basis": "Underscore is likewise outside the attribute exception.",
+      "falsifier": "The two punctuation cases disagree about decoding.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "jhy/jsoup#2596.3",
+      "role": "Control",
+      "statement": "Both preserve the literal `&copy=`.",
+      "domain": "Use `\"&copy=\"` as the full attribute value.",
+      "basis": "Equals triggers the semicolonless attribute exception.",
+      "falsifier": "Either call yields a copyright sign.",
+      "control": "Independent expected readback: Equals triggers the semicolonless attribute exception."
+    },
+    {
+      "id": "q4",
+      "briefId": "jhy/jsoup#2596.4",
+      "role": "Challenge",
+      "statement": "Parent gives [`&copy-`, `©-`]. Landed gives [`©-`, `©-`].",
+      "domain": "Parse `<a title=\"&copy-\">&copy-</a>` with Jsoup.parse, then read attr(\"title\") and text() in that order.",
+      "basis": "Text context has no attribute exception. Reading the parsed DOM checks tokenizer state and both consumers.",
+      "falsifier": "Decoding only works through the standalone unescaper or damages the text node.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "In an HTML attribute, a hyphen or underscore after a legacy named reference should remain literal punctuation following the decoded character.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "Issue #2588 and the pinned ParserTest and HtmlParserTest cover punctuation and equals in the two contexts. A semicolon-terminated entity is accepted by both revisions and would miss this change.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[Tokeniser.java](https://github.com/jhy/jsoup/blob/cd22c55b4628e5bc4d02d46973df7cc57cd2493d/src/main/java/org/jsoup/parser/Tokeniser.java) · [HtmlParserTest.java](https://github.com/jhy/jsoup/blob/cd22c55b4628e5bc4d02d46973df7cc57cd2493d/src/test/java/org/jsoup/parser/HtmlParserTest.java) · [ParserTest.java](https://github.com/jhy/jsoup/blob/cd22c55b4628e5bc4d02d46973df7cc57cd2493d/src/test/java/org/jsoup/parser/ParserTest.java) · [pom.xml](https://github.com/jhy/jsoup/blob/cd22c55b4628e5bc4d02d46973df7cc57cd2493d/pom.xml) · [Parser.java](https://github.com/jhy/jsoup/blob/cd22c55b4628e5bc4d02d46973df7cc57cd2493d/src/main/java/org/jsoup/parser/Parser.java) · [TokeniserState.java](https://github.com/jhy/jsoup/blob/cd22c55b4628e5bc4d02d46973df7cc57cd2493d/src/main/java/org/jsoup/parser/TokeniserState.java) · [Issue #2588](https://github.com/jhy/jsoup/issues/2588) · [Parent Tokeniser.java](https://github.com/jhy/jsoup/blob/444c5a5d9ebf958aa5e834841455bf74384b9297/src/main/java/org/jsoup/parser/Tokeniser.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/jhy/jsoup/2596/444c5a5d9ebf958aa5e834841455bf74384b9297-cd22c55b4628e5bc4d02d46973df7cc57cd2493d/public",
+    "setupTask": "landed-tests"
+  }
+}

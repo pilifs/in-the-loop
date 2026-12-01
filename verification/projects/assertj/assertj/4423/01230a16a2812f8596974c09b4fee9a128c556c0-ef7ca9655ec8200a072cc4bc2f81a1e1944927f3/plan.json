@@ -1,0 +1,80 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/assertj/assertj/pull/4423",
+  "revisions": {
+    "parent": "01230a16a2812f8596974c09b4fee9a128c556c0",
+    "fix": "ef7ca9655ec8200a072cc4bc2f81a1e1944927f3"
+  },
+  "summary": "Moving URI assertions to the shared base class should preserve fragment matching, assertion failures and the returned chaining receiver.",
+  "entry": "Obtain an assertion with `Assertions.assertThat(URI.create(\"https://example.org/p#part\"))`. Exercise the public fluent fragment methods, record whether the receiver itself is returned, and catch the first AssertionError. Identify the failing assertion by which call threw.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "assertj/assertj#4423.1",
+      "role": "Intent",
+      "statement": "Both pins return the same receiver from the first call, then throw AssertionError on the second.",
+      "domain": "Call hasFragment(\"part\") followed by hasNoFragment() on the returned receiver.",
+      "basis": "The JDK URI reports fragment \"part\"; successful fluent assertions continue with the same object.",
+      "falsifier": "The positive check throws, the fluent chain loses its receiver or the absence check passes.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "assertj/assertj#4423.2",
+      "role": "Variation",
+      "statement": "Both throw on hasNoFragment() first. The positive assertion is never reached.",
+      "domain": "Reverse only the order of those two assertions on a fresh equivalent receiver.",
+      "basis": "Sequential assertion chains stop on their first failure.",
+      "falsifier": "The second call executes, the first succeeds or either revision throws a different exception type.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "assertj/assertj#4423.3",
+      "role": "Control",
+      "statement": "Both return the same assertion object.",
+      "domain": "Use the same URI without the #part suffix and call hasNoFragment().",
+      "basis": "URI.getFragment() is null for an omitted fragment.",
+      "falsifier": "The assertion fails or returns a different receiver.",
+      "control": "Independent expected readback: URI.getFragment() is null for an omitted fragment."
+    },
+    {
+      "id": "q4",
+      "briefId": "assertj/assertj#4423.4",
+      "role": "Challenge",
+      "statement": "Both accept \"part\" and reject \"%70art\" with AssertionError.",
+      "domain": "Hold the decoded fragment fixed and encode its p as %70. Call hasFragment(\"part\") and hasFragment(\"%70art\") independently.",
+      "basis": "URI.getFragment() decodes escaped octets, while getRawFragment() exposes the spelling.",
+      "falsifier": "The raw spelling is accepted, or only one pin accepts the decoded spelling.",
+      "control": "q3"
+    },
+    {
+      "id": "q5",
+      "briefId": "assertj/assertj#4423.5",
+      "role": "Remaining defect",
+      "statement": "Parent exposes a protected field of type org.assertj.core.internal.Uris. Predict NoSuchFieldException on the merge. Subclasses referring to that inherited member lose that access.",
+      "domain": "Read AbstractUriAssert.class.getDeclaredField(\"uris\") and inspect its modifiers and declared type when it exists.",
+      "basis": "The move removes the field and its internal support class. The parent marked the field VisibleForTesting. This is a subclass compatibility risk outside the supported fluent-method claim.",
+      "falsifier": "The protected member still resolves on the merge with the same declaring class, name and descriptor.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Moving URI assertions to the shared base class should preserve fragment matching, assertion failures and the returned chaining receiver.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The PR relocates URI checks and their tests. UriAssert_hasFragment_Test and UriAssert_hasNoFragment_Test illustrate the public contract. Calling an internal helper would miss a broken fluent bridge. Percent encoding and call order are independent extensions.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[AbstractUriAssert.java](https://github.com/assertj/assertj/blob/ef7ca9655ec8200a072cc4bc2f81a1e1944927f3/assertj-core/src/main/java/org/assertj/core/api/AbstractUriAssert.java) · [UriAssert_hasFragment_Test.java](https://github.com/assertj/assertj/blob/ef7ca9655ec8200a072cc4bc2f81a1e1944927f3/assertj-tests/assertj-integration-tests/assertj-core-tests/src/test/java/org/assertj/tests/core/api/uri/UriAssert_hasFragment_Test.java) · [UriAssert_hasNoFragment_Test.java](https://github.com/assertj/assertj/blob/ef7ca9655ec8200a072cc4bc2f81a1e1944927f3/assertj-tests/assertj-integration-tests/assertj-core-tests/src/test/java/org/assertj/tests/core/api/uri/UriAssert_hasNoFragment_Test.java) · [pom.xml](https://github.com/assertj/assertj/blob/ef7ca9655ec8200a072cc4bc2f81a1e1944927f3/assertj-core/pom.xml) · [Parent AbstractUriAssert.java](https://github.com/assertj/assertj/blob/01230a16a2812f8596974c09b4fee9a128c556c0/assertj-core/src/main/java/org/assertj/core/api/AbstractUriAssert.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/assertj/assertj/4423/01230a16a2812f8596974c09b4fee9a128c556c0-ef7ca9655ec8200a072cc4bc2f81a1e1944927f3/public",
+    "setupTask": "landed-tests"
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/vavr-io/vavr/pull/3355",
+  "revisions": {
+    "parent": "d8c77137bf2aea80fe918ef2861584725e84bf5d",
+    "fix": "37a9398bec81f288ae789b65d974a851d25c3704"
+  },
+  "summary": "Difference and intersection results should remain usable as persistent ordered sets through subsequent removals and unions.",
+  "entry": "Use Vavr TreeSet with Comparator.naturalOrder(). Build A by inserting [56,31,20,10,6,42,11,28,23], B by inserting [32,19]. Iterate `A.diff(B)` in comparator order, then remove those values in that order from a persistent copy. Observe the full iteration and whether the final set is empty.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "vavr-io/vavr#3355.1",
+      "role": "Intent",
+      "statement": "Both initially enumerate [6,10,11,20,23,28,31,42,56]. The PR reports IllegalStateException during removal before the fix. The merge completes with zero elements.",
+      "domain": "Take A minus B, then remove each value encountered in the difference.",
+      "basis": "A and B are disjoint. Removing each member once must exhaust the result without damaging the original.",
+      "falsifier": "Different traversal, an exception on the merge, or any remaining element.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "vavr-io/vavr#3355.2",
+      "role": "Variation",
+      "statement": "Expect both revisions to enumerate [19,32] and reach empty. The smaller result avoids the malformed nine-element tree in the reported direction.",
+      "domain": "Reverse only the difference operands to B minus A, preserving insertion histories, comparator and removal procedure.",
+      "basis": "The same disjoint-set identity now retains precisely B, whose comparator orders 19 before 32.",
+      "falsifier": "Losing a member, returning them out of order, or failing while removing them.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "vavr-io/vavr#3355.3",
+      "role": "Control",
+      "statement": "Both enumerate [6,10,11,20,23,28,31,42,56], end empty and leave the original A intact.",
+      "domain": "Run the same removal history on A directly.",
+      "basis": "The immutable set’s ordinary insertion/removal operations do not construct a difference.",
+      "falsifier": "Any change to A or a failure deleting its values.",
+      "control": "Independent expected readback: The immutable set’s ordinary insertion/removal operations do not construct a difference."
+    },
+    {
+      "id": "q4",
+      "briefId": "vavr-io/vavr#3355.4",
+      "role": "Challenge",
+      "statement": "The PR reports ClassCastException before. The merge gives [0,6,10,11,20,23,28,31,42,56] and the receiver still has the original nine in order. The PR also reports a parent ClassCastException on intersection with that singleton. The merge should produce an empty set.",
+      "domain": "From a fresh A.diff(B) call `union(TreeSet.of(c,0))`, then enumerate both the union and its receiver. Independently call intersect(TreeSet.of(c,0)) on another freshly constructed difference.",
+      "basis": "Zero is absent, so the intersection is empty. The union adds exactly one first member under this comparator; persistent union leaves its operand unchanged.",
+      "falsifier": "The merge throws, mutates its receiver or gives a different sequence.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Difference and intersection results should remain usable as persistent ordered sets through subsequent removals and unions.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The PR gives the insertion order, removal exception and subsequent union failure. RedBlackTreeTest also checks internal invariants. Iteration of the initial difference alone already yields the right elements on the broken revision.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[RedBlackTree.java](https://github.com/vavr-io/vavr/blob/37a9398bec81f288ae789b65d974a851d25c3704/vavr/src/main/java/io/vavr/collection/RedBlackTree.java) · [RedBlackTreeTest.java](https://github.com/vavr-io/vavr/blob/37a9398bec81f288ae789b65d974a851d25c3704/vavr/src/test/java/io/vavr/collection/RedBlackTreeTest.java) · [pom.xml](https://github.com/vavr-io/vavr/blob/37a9398bec81f288ae789b65d974a851d25c3704/vavr/pom.xml) · [Parent RedBlackTree.java](https://github.com/vavr-io/vavr/blob/d8c77137bf2aea80fe918ef2861584725e84bf5d/vavr/src/main/java/io/vavr/collection/RedBlackTree.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/vavr-io/vavr/3355/d8c77137bf2aea80fe918ef2861584725e84bf5d-37a9398bec81f288ae789b65d974a851d25c3704/public",
+    "setupTask": "landed-tests"
+  }
+}

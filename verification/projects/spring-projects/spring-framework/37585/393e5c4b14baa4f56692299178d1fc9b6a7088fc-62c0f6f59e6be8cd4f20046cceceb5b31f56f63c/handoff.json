@@ -1,0 +1,104 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37585",
+  "revisions": {
+    "parent": "393e5c4b14baa4f56692299178d1fc9b6a7088fc",
+    "fix": "62c0f6f59e6be8cd4f20046cceceb5b31f56f63c"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-fast-follow/request.json",
+    "case": "spring-framework-37585",
+    "record": "verification/setups/java-pr-fast-follow/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+  "lockSha256": "59fe643619c5a1da0f085f55db40942d07dd9322bcfa1fdcd7ab370275514b2f",
+  "jdk": {
+    "id": "tool:jdk-25",
+    "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+    "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/893c46fc3c9e57b3f298b7d8d5b039b6dd29e50a5a5c72dfbdf1730570cde732.json",
+      "receipt": "verification/readiness/receipts/893c46fc3c9e57b3f298b7d8d5b039b6dd29e50a5a5c72dfbdf1730570cde732.json",
+      "receiptKey": "893c46fc3c9e57b3f298b7d8d5b039b6dd29e50a5a5c72dfbdf1730570cde732",
+      "job": "20261201-043000-java-pr-fast-follow-spring-framework-375-cb4d7ff5",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "ab6e6cd35c2b60cfb1ab7733d18042642b4dd7f996449d7ba0673f4d60145d27",
+      "testsExecuted": 45,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/artifacts-fix.json",
+          "sha256": "f765238423b54e96022cad4170e106ed6a59e47b79436b7eb357dbdd519bf191",
+          "contents": {
+            "case": "spring-framework-37585",
+            "changedSources": [
+              "org/springframework/core/SimpleAliasRegistry"
+            ],
+            "jars": [
+              {
+                "bytes": 2075699,
+                "changedClasses": {
+                  "org/springframework/core/SimpleAliasRegistry.class": "9822c41e7bf3c8f4ba11ced152af7e872e92cb7869deb2d0ac4cae0135184c5c"
+                },
+                "name": "spring-core-7.1.0-SNAPSHOT.jar",
+                "sha256": "fac633f3c673a243becd0940a66a80919bdec4e70c96e9f6b6a6dd9e58d3372a"
+              },
+              {
+                "bytes": 108473,
+                "changedClasses": {},
+                "name": "spring-javapoet-repack-0.10.0.jar",
+                "sha256": "44f626eed79def0bc72ef00c3844d05f80755a83f29afdefd68665f6f69a13fd"
+              },
+              {
+                "bytes": 52009,
+                "changedClasses": {},
+                "name": "spring-objenesis-repack-3.5.jar",
+                "sha256": "066f61072767a9f18192c16fc7a6981508daafc04c1c52ee16ba9d9e49b2c4b3"
+              }
+            ],
+            "revision": "62c0f6f59e6be8cd4f20046cceceb5b31f56f63c",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/artifacts-parent.json",
+          "sha256": "629bc56807285669f60e50b43b3e396c4fa9718d475a9733c065fe3bd26cb355",
+          "contents": {
+            "case": "spring-framework-37585",
+            "changedSources": [
+              "org/springframework/core/SimpleAliasRegistry"
+            ],
+            "jars": [
+              {
+                "bytes": 2075694,
+                "changedClasses": {
+                  "org/springframework/core/SimpleAliasRegistry.class": "a1731ec44247d7344d74386fd3ce3ce09df34854a40a4436f388a8d2b7c7d214"
+                },
+                "name": "spring-core-7.1.0-SNAPSHOT.jar",
+                "sha256": "bb2234aae90ccef740496ef982f2e89b3f978ac6e8cc57d3401f08b2b9c1382d"
+              },
+              {
+                "bytes": 108473,
+                "changedClasses": {},
+                "name": "spring-javapoet-repack-0.10.0.jar",
+                "sha256": "44f626eed79def0bc72ef00c3844d05f80755a83f29afdefd68665f6f69a13fd"
+              },
+              {
+                "bytes": 52009,
+                "changedClasses": {},
+                "name": "spring-objenesis-repack-3.5.jar",
+                "sha256": "066f61072767a9f18192c16fc7a6981508daafc04c1c52ee16ba9d9e49b2c4b3"
+              }
+            ],
+            "revision": "393e5c4b14baa4f56692299178d1fc9b6a7088fc",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

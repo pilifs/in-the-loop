@@ -1,0 +1,80 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37593",
+  "revisions": {
+    "parent": "4b0880ef1b639c24cee7e27663d6a62af73df031",
+    "fix": "02ae0d4790499ae81c66020f1fbaa1a5855234c4"
+  },
+  "summary": "Profile expressions missing an operand or an operator should fail during construction, before they can select a component.",
+  "entry": "Pass an expression to `Profiles.of` and record whether construction throws IllegalArgumentException. If it succeeds, call `matches` first with only dev active, then with no profiles active.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "spring-projects/spring-framework#37593.1",
+      "role": "Intent",
+      "statement": "Parent constructs a predicate with results [true,false]. Landed rejects the expression during construction.",
+      "domain": "Use `\"dev &\"`.",
+      "basis": "A binary conjunction requires a right operand. The parent merges a single parsed predicate unchanged.",
+      "falsifier": "A landed predicate, or a parent predicate with a different truth table.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "spring-projects/spring-framework#37593.2",
+      "role": "Variation",
+      "statement": "Parent again yields [true,false]. Landed rejects the missing left operand at construction.",
+      "domain": "Reverse only the token order to `\"& dev\"`.",
+      "basis": "Moving the same operator exchanges the missing operand’s side.",
+      "falsifier": "Either revision treats the reversed case differently from this prediction.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "spring-projects/spring-framework#37593.3",
+      "role": "Control",
+      "statement": "Both construct a predicate and yield [true,false]. With dev and prod both active it returns false.",
+      "domain": "Use `\"dev & !prod\"`.",
+      "basis": "The truth table follows conjunction and negation.",
+      "falsifier": "Rejection or any different truth value.",
+      "control": "Independent expected readback: The truth table follows conjunction and negation."
+    },
+    {
+      "id": "q4",
+      "briefId": "spring-projects/spring-framework#37593.4",
+      "role": "Challenge",
+      "statement": "Parent returns true because it implicitly combines alternatives. Landed rejects before the supplied predicate can be called.",
+      "domain": "Use `\"dev !prod\"`, then, if constructed, pass a predicate that never reports an active profile.",
+      "basis": "With both names false, dev OR NOT prod is true. An explicit operator is required between operands.",
+      "falsifier": "The merged expression participates in selection or the parent yields false.",
+      "control": "q3"
+    },
+    {
+      "id": "q5",
+      "briefId": "spring-projects/spring-framework#37593.5",
+      "role": "Remaining defect",
+      "statement": "Predict both accept and match. The landed parser deliberately accepts the doubled operator, but the same branch also admits a third adjacent operator.",
+      "domain": "Use `\"dev &&& prod\"`, with both names active.",
+      "basis": "Three ampersands exceed both the documented single operator and the doubled spelling covered by the test.",
+      "falsifier": "A construction-time rejection on the merge refutes this residual grammar prediction.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Profile expressions missing an operand or an operator should fail during construction, before they can select a component.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "ProfilesTests records malformed leading, trailing and adjacent terms, and covers doubled operators. The triple-operator outcome is inferred from the repeated AND branch. A valid profile fixture alone cannot distinguish the parsers.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[ProfilesParser.java](https://github.com/spring-projects/spring-framework/blob/02ae0d4790499ae81c66020f1fbaa1a5855234c4/spring-core/src/main/java/org/springframework/core/env/ProfilesParser.java) · [ProfilesTests.java](https://github.com/spring-projects/spring-framework/blob/02ae0d4790499ae81c66020f1fbaa1a5855234c4/spring-core/src/test/java/org/springframework/core/env/ProfilesTests.java) · [spring-core.gradle](https://github.com/spring-projects/spring-framework/blob/02ae0d4790499ae81c66020f1fbaa1a5855234c4/spring-core/spring-core.gradle) · [Profiles.java](https://github.com/spring-projects/spring-framework/blob/02ae0d4790499ae81c66020f1fbaa1a5855234c4/spring-core/src/main/java/org/springframework/core/env/Profiles.java) · [Parent ProfilesParser.java](https://github.com/spring-projects/spring-framework/blob/4b0880ef1b639c24cee7e27663d6a62af73df031/spring-core/src/main/java/org/springframework/core/env/ProfilesParser.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-framework/37593/4b0880ef1b639c24cee7e27663d6a62af73df031-02ae0d4790499ae81c66020f1fbaa1a5855234c4/public",
+    "setupTask": "landed-tests"
+  }
+}

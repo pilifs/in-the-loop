@@ -1,0 +1,105 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/junit-team/junit-framework/pull/5852",
+  "revisions": {
+    "parent": "4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f",
+    "fix": "9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-fast-follow/request.json",
+    "case": "junit-framework-5852",
+    "record": "verification/setups/java-pr-fast-follow/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+  "lockSha256": "59fe643619c5a1da0f085f55db40942d07dd9322bcfa1fdcd7ab370275514b2f",
+  "jdk": {
+    "id": "tool:jdk-25",
+    "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+    "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/5ef3f37799459b333aeb8f35206146230798afb596220cb44fe3910d32eb4a6e.json",
+      "receipt": "verification/readiness/receipts/5ef3f37799459b333aeb8f35206146230798afb596220cb44fe3910d32eb4a6e.json",
+      "receiptKey": "5ef3f37799459b333aeb8f35206146230798afb596220cb44fe3910d32eb4a6e",
+      "job": "20261201-043000-java-pr-fast-follow-junit-framework-5852-b7a7a959",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "e37fa62516eac3b9a0afb3b3ec34c98b2fc5c85208f5e41b1c2174d41c7a378b",
+      "testsExecuted": 104,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/junit-framework-5852/landed-tests/artifacts-fix.json",
+          "sha256": "2c606d014b586e993d49ca488f0ecc78c6c0c008f40dcfc2bfe62ab4eca3d98d",
+          "contents": {
+            "case": "junit-framework-5852",
+            "changedSources": [
+              "org/junit/jupiter/params/provider/CsvArgumentsProvider",
+              "org/junit/jupiter/params/provider/CsvFileArgumentsProvider",
+              "org/junit/jupiter/params/provider/CsvReaderConfiguration",
+              "org/junit/jupiter/params/provider/CsvReaderFactory",
+              "org/junit/jupiter/params/provider/CsvSource"
+            ],
+            "jars": [
+              {
+                "bytes": 307669,
+                "changedClasses": {
+                  "org/junit/jupiter/params/provider/CsvArgumentsProvider.class": "c6ef61adf2b4708a8e3f08a05462869e4e03ef3267fa1589c6ef72b31062343e",
+                  "org/junit/jupiter/params/provider/CsvFileArgumentsProvider$CsvExceptionHandlingSpliterator.class": "69983a502e2cc94d9ed6f9ed828e32e25812acb50905350a126a901e91dc9d89",
+                  "org/junit/jupiter/params/provider/CsvFileArgumentsProvider$DefaultInputStreamProvider.class": "19aebf2b8b6ba322bd7550ec301d158980fdc27ea829a50cff44d95ff8134bab",
+                  "org/junit/jupiter/params/provider/CsvFileArgumentsProvider$InputStreamProvider.class": "6099cd13be2017ba39376beae16565121e6434ef5856866be9985c001ff5eb2e",
+                  "org/junit/jupiter/params/provider/CsvFileArgumentsProvider$Source.class": "a3dce668916a82e5e30300cfe286350b18e068fc08f5fa460cd7454ab32d60bc",
+                  "org/junit/jupiter/params/provider/CsvFileArgumentsProvider.class": "cdf112264d82196f894638036424fbf70b9259d2a70957d34a4ded7cba4f845f",
+                  "org/junit/jupiter/params/provider/CsvReaderConfiguration.class": "817a08df63dfb20df6816280ffcb7385586caaee8b7f545fca4127c49a154b3e",
+                  "org/junit/jupiter/params/provider/CsvReaderFactory$DefaultFieldModifier.class": "4d5dfe7b3c23368eafcdd4805e977d0bd1395c71c8d2a073a420d095494088e1",
+                  "org/junit/jupiter/params/provider/CsvReaderFactory.class": "c8245dcfd6140f93899d55ac9018cf17a90354a18946d988687661b8929d9f78",
+                  "org/junit/jupiter/params/provider/CsvSource.class": "4dfb082a1c7cf0ac638997504adbef3e5ca2c4a84de70f33a219d1cd7bb68a4d"
+                },
+                "name": "junit-jupiter-params-6.2.0-SNAPSHOT.jar",
+                "sha256": "70ecb4576031ea94fa0ee4017df6476b7097abf1554eebb48543ee57772f0b59"
+              }
+            ],
+            "revision": "9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/junit-framework-5852/landed-tests/artifacts-parent.json",
+          "sha256": "aa84a22238bfd36f2fff301a9a2999dbe5c0b08c5af68fbcb32a97ff81828489",
+          "contents": {
+            "case": "junit-framework-5852",
+            "changedSources": [
+              "org/junit/jupiter/params/provider/CsvArgumentsProvider",
+              "org/junit/jupiter/params/provider/CsvFileArgumentsProvider",
+              "org/junit/jupiter/params/provider/CsvReaderConfiguration",
+              "org/junit/jupiter/params/provider/CsvReaderFactory",
+              "org/junit/jupiter/params/provider/CsvSource"
+            ],
+            "jars": [
+              {
+                "bytes": 305257,
+                "changedClasses": {
+                  "org/junit/jupiter/params/provider/CsvArgumentsProvider.class": "633b04a84bf658405b53013924d4a92ac0ca8be3d48baac9bff3a196f195b7d5",
+                  "org/junit/jupiter/params/provider/CsvFileArgumentsProvider$CsvExceptionHandlingSpliterator.class": "8cdf692a0a6406cd44ed34c0b37ff8f515418f6a2415c9c2384f3b1093c5fe7b",
+                  "org/junit/jupiter/params/provider/CsvFileArgumentsProvider$DefaultInputStreamProvider.class": "fb4596c375edbfcf11994dbc2fb499997ba13094e9fa43946842594c70fd5029",
+                  "org/junit/jupiter/params/provider/CsvFileArgumentsProvider$InputStreamProvider.class": "85875d11c460a7f05ef19b4a12f41a9ebdba75a8ff55abeb1e05c5f48bd0d2f4",
+                  "org/junit/jupiter/params/provider/CsvFileArgumentsProvider$Source.class": "a3dce668916a82e5e30300cfe286350b18e068fc08f5fa460cd7454ab32d60bc",
+                  "org/junit/jupiter/params/provider/CsvFileArgumentsProvider.class": "0f86b30140cf6ee047b0909855525c7d565d87777c9f01afa09b510740241664",
+                  "org/junit/jupiter/params/provider/CsvReaderFactory$DefaultFieldModifier.class": "560bfa1de5986bd92a633476ca5f38a9c46c0789e4ad06252c078dc45f4a1cbe",
+                  "org/junit/jupiter/params/provider/CsvReaderFactory.class": "ff5647a6773e97126e4bcaae463a00ba018fffb4ee8154ddcb1437e2f3fda100",
+                  "org/junit/jupiter/params/provider/CsvSource.class": "4dfb082a1c7cf0ac638997504adbef3e5ca2c4a84de70f33a219d1cd7bb68a4d"
+                },
+                "name": "junit-jupiter-params-6.2.0-SNAPSHOT.jar",
+                "sha256": "b63e9d78598468bc07bf73b6e02c223c66ef1a7a4b0e03af2cd0cb3a913459f9"
+              }
+            ],
+            "revision": "4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

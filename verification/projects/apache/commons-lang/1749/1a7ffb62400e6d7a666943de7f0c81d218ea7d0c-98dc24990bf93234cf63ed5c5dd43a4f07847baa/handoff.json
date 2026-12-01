@@ -1,0 +1,80 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/commons-lang/pull/1749",
+  "revisions": {
+    "parent": "1a7ffb62400e6d7a666943de7f0c81d218ea7d0c",
+    "fix": "98dc24990bf93234cf63ed5c5dd43a4f07847baa"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-fast-follow/request.json",
+    "case": "commons-lang-1749",
+    "record": "verification/setups/java-pr-fast-follow/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+  "lockSha256": "59fe643619c5a1da0f085f55db40942d07dd9322bcfa1fdcd7ab370275514b2f",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/299cf11ec0c3f675fe4519aff391b6862be1a73bb4d9cae12dc171e9142a69f4.json",
+      "receipt": "verification/readiness/receipts/299cf11ec0c3f675fe4519aff391b6862be1a73bb4d9cae12dc171e9142a69f4.json",
+      "receiptKey": "299cf11ec0c3f675fe4519aff391b6862be1a73bb4d9cae12dc171e9142a69f4",
+      "job": "20261201-043000-java-pr-fast-follow-commons-lang-1749-la-1fbd3d43",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "195fe47c140b21dae15949f655a5fe7fb674216913792622b3f5699c69cb1b07",
+      "testsExecuted": 35,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/commons-lang-1749/landed-tests/artifacts-fix.json",
+          "sha256": "9840db61db676f9e488971299c2624cccbac66457ad5c4cae1330a5f2512b7d0",
+          "contents": {
+            "case": "commons-lang-1749",
+            "changedSources": [
+              "org/apache/commons/lang3/BitField"
+            ],
+            "jars": [
+              {
+                "bytes": 738753,
+                "changedClasses": {
+                  "org/apache/commons/lang3/BitField.class": "6d6562c481f50d9b8f9f40133c2f5dc045c27a2ecd348d989b8007804acd4033"
+                },
+                "name": "commons-lang3-3.21.0-SNAPSHOT.jar",
+                "sha256": "651890c005be2b3218da6d39c00f2da1ac55dd0419a84d8bc637618237c13a4b"
+              }
+            ],
+            "revision": "98dc24990bf93234cf63ed5c5dd43a4f07847baa",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/commons-lang-1749/landed-tests/artifacts-parent.json",
+          "sha256": "f7abb94d1342e5fc17754e18ace7684d4f0312ee3f4eebf90d36fa9845d0fdf2",
+          "contents": {
+            "case": "commons-lang-1749",
+            "changedSources": [
+              "org/apache/commons/lang3/BitField"
+            ],
+            "jars": [
+              {
+                "bytes": 738753,
+                "changedClasses": {
+                  "org/apache/commons/lang3/BitField.class": "9c73cf678811df0c9498eaacba65ad225f9f8c9b3d6949875f85e3939fbd462b"
+                },
+                "name": "commons-lang3-3.21.0-SNAPSHOT.jar",
+                "sha256": "5a9b44214f735d365e01a116d61f3f9afd49948b004d4c674b7b9a1ff11f306d"
+              }
+            ],
+            "revision": "1a7ffb62400e6d7a666943de7f0c81d218ea7d0c",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

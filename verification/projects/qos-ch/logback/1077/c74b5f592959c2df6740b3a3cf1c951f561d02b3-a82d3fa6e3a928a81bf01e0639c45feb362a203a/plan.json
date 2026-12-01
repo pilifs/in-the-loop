@@ -1,0 +1,80 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/qos-ch/logback/pull/1077",
+  "revisions": {
+    "parent": "c74b5f592959c2df6740b3a3cf1c951f561d02b3",
+    "fix": "a82d3fa6e3a928a81bf01e0639c45feb362a203a"
+  },
+  "summary": "Punctuation in literal filename components should match itself in the regular expression that recognizes an archive and extracts its index.",
+  "entry": "Construct `new FileNamePattern(\"app.(%i).log\", new ContextBase())`, call `toRegexForFixedDate(Instant.EPOCH)`, compile with `Pattern.compile`, then use `Matcher.matches()` against the entire basename. Read group 1 only after a match.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "qos-ch/logback#1077.1",
+      "role": "Intent",
+      "statement": "Before, no match. After, a match with exactly one capture whose value is `7`.",
+      "domain": "Match `app.(7).log`.",
+      "basis": "The two parentheses are literal filename characters. Only `%i` contributes a numeric capture.",
+      "falsifier": "The parent matches it or the merge rejects it, changes the capture number, or returns punctuation in the captured index.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "qos-ch/logback#1077.2",
+      "role": "Variation",
+      "statement": "Before, a match with group 1 equal to `7`. After, no match.",
+      "domain": "Change only the candidate basename to `app.7.log`.",
+      "basis": "Unescaped parentheses become regex grouping, consuming no characters in the old pattern. Literal parentheses must consume both.",
+      "falsifier": "The merged regex accepts the filename missing both parentheses.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "qos-ch/logback#1077.3",
+      "role": "Control",
+      "statement": "Both match with one capture containing `7`.",
+      "domain": "Use `app-%i-log` and candidate `app-7-log`.",
+      "basis": "The literal hyphens have no regex meaning outside a character class.",
+      "falsifier": "Either rejects the filename or shifts the numeric capture.",
+      "control": "Independent expected readback: The literal hyphens have no regex meaning outside a character class."
+    },
+    {
+      "id": "q4",
+      "briefId": "qos-ch/logback#1077.4",
+      "role": "Challenge",
+      "statement": "Before, compiling the unbalanced directory parenthesis fails with `PatternSyntaxException`. After, both full patterns match `dir(x/foo+[2003.05.20].(7).txt`, and the fixed-date capture is `7`.",
+      "domain": "Use `dir(x/foo+[%d{yyyy.MM.dd,UTC}].(%i).txt` and instant `2003-05-20T12:00:00Z`. Render index 7 with `convertMultipleArguments(instant,7)`, then compile both `toRegex()` and the fixed-date regex and match the rendered filename.",
+      "basis": "The renderer supplies a real producible path. Matching it tests the separate generic, fixed-date and formatting APIs together.",
+      "falsifier": "A merged regex cannot compile, fails to match that rendering, or gives a wrong fixed-date counter.",
+      "control": "q3"
+    },
+    {
+      "id": "q5",
+      "briefId": "qos-ch/logback#1077.5",
+      "role": "Remaining defect",
+      "statement": "The generic regex is predicted to miss the real name on both pins. The fixed-date regex should miss it on the parent but match and capture `7` on the merge.",
+      "domain": "Put the plus inside the date format instead: pattern `r-%d{yyyy+MM,UTC}-%i`, same instant and index 7. Compare generic and fixed-date regexes against the rendered `r-2003+05-7`.",
+      "basis": "Generic `toRegex()` delegates the whole date to its own formatter. The new fixed-date branch escapes the already formatted string. A plus used as a date separator must survive literally.",
+      "falsifier": "The generic merged regex also matches the rendered plus-separated name, or the fixed-date readback differs.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Punctuation in literal filename components should match itself in the regular expression that recognizes an archive and extracts its index.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "`FileNamePatternTest` checks metacharacters and the capture. The linked issues report failures during appender startup, archive cleanup and restart. The public regex and formatter reveal the naming error without rolling or overwriting files. The date-format-plus case extends beyond the merged regression.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[FileNamePattern.java](https://github.com/qos-ch/logback/blob/a82d3fa6e3a928a81bf01e0639c45feb362a203a/logback-core/src/main/java/ch/qos/logback/core/rolling/helper/FileNamePattern.java) · [FileNamePatternTest.java](https://github.com/qos-ch/logback/blob/a82d3fa6e3a928a81bf01e0639c45feb362a203a/logback-core/src/test/java/ch/qos/logback/core/rolling/helper/FileNamePatternTest.java) · [pom.xml](https://github.com/qos-ch/logback/blob/a82d3fa6e3a928a81bf01e0639c45feb362a203a/logback-core/pom.xml) · [CharSequenceToRegexMapper.java](https://github.com/qos-ch/logback/blob/a82d3fa6e3a928a81bf01e0639c45feb362a203a/logback-core/src/main/java/ch/qos/logback/core/util/CharSequenceToRegexMapper.java) · [DateTokenConverter.java](https://github.com/qos-ch/logback/blob/a82d3fa6e3a928a81bf01e0639c45feb362a203a/logback-core/src/main/java/ch/qos/logback/core/rolling/helper/DateTokenConverter.java) · [Issue #914](https://github.com/qos-ch/logback/issues/914) · [Issue #933](https://github.com/qos-ch/logback/issues/933) · [Parent FileNamePattern.java](https://github.com/qos-ch/logback/blob/c74b5f592959c2df6740b3a3cf1c951f561d02b3/logback-core/src/main/java/ch/qos/logback/core/rolling/helper/FileNamePattern.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/qos-ch/logback/1077/c74b5f592959c2df6740b3a3cf1c951f561d02b3-a82d3fa6e3a928a81bf01e0639c45feb362a203a/public",
+    "setupTask": "landed-tests"
+  }
+}

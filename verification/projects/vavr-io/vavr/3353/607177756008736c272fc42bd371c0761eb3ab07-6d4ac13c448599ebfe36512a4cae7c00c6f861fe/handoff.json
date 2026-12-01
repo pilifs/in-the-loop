@@ -1,0 +1,90 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/vavr-io/vavr/pull/3353",
+  "revisions": {
+    "parent": "607177756008736c272fc42bd371c0761eb3ab07",
+    "fix": "6d4ac13c448599ebfe36512a4cae7c00c6f861fe"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-fast-follow/request.json",
+    "case": "vavr-3353",
+    "record": "verification/setups/java-pr-fast-follow/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+  "lockSha256": "59fe643619c5a1da0f085f55db40942d07dd9322bcfa1fdcd7ab370275514b2f",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/fe036e08c224718628f21870bb395e04e438bdd92af246dfed6a7ecbb600e309.json",
+      "receipt": "verification/readiness/receipts/fe036e08c224718628f21870bb395e04e438bdd92af246dfed6a7ecbb600e309.json",
+      "receiptKey": "fe036e08c224718628f21870bb395e04e438bdd92af246dfed6a7ecbb600e309",
+      "job": "20261201-043000-java-pr-fast-follow-vavr-3353-landed-tes-418b553c",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "67d7944312e6e7f478c563b665a61461f3d85e3c4d7065fcd23935a4370cbcca",
+      "testsExecuted": 9283,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/vavr-3353/landed-tests/artifacts-fix.json",
+          "sha256": "bc82ca0c72aa78597bfd9b9de95490cea34807f55955eba54203c390808f39a6",
+          "contents": {
+            "case": "vavr-3353",
+            "changedSources": [
+              "io/vavr/collection/IndexedSeq",
+              "io/vavr/collection/LinearSeq"
+            ],
+            "jars": [
+              {
+                "bytes": 1081023,
+                "changedClasses": {
+                  "io/vavr/collection/IndexedSeq$1.class": "f907576ba8182df1920c937538ce6c5785ed24d747ae70a10ba7a01ac7c34165",
+                  "io/vavr/collection/IndexedSeq$2.class": "e4f0d675827a76fdd3927327d1539a0cc6b1d17817164381a0b4fad93109ac6b",
+                  "io/vavr/collection/IndexedSeq.class": "a5ef0fff273eb710b2bc6efc6c413393b6840af97ba91582969cd98d7530c666",
+                  "io/vavr/collection/LinearSeq$1.class": "eff6e7c27c68a11ee9ca99662480b299bf6786db77d6d00b9b21b4a1112861a2",
+                  "io/vavr/collection/LinearSeq.class": "d645d6d9f55905b307abcb754ee5914288b581a7d75d1311cec14ef5f451cc7a"
+                },
+                "name": "vavr-2.0.0-SNAPSHOT.jar",
+                "sha256": "709a4adbac74717fab25365d4a7efaf7c67ddbf717bb23fc2a8f6f0f5acfcd14"
+              }
+            ],
+            "revision": "6d4ac13c448599ebfe36512a4cae7c00c6f861fe",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/vavr-3353/landed-tests/artifacts-parent.json",
+          "sha256": "95f909e8992c3ac4b7a6e2a498b5ca55d84a990a94a3fe2e987361c15aac4475",
+          "contents": {
+            "case": "vavr-3353",
+            "changedSources": [
+              "io/vavr/collection/IndexedSeq",
+              "io/vavr/collection/LinearSeq"
+            ],
+            "jars": [
+              {
+                "bytes": 1081030,
+                "changedClasses": {
+                  "io/vavr/collection/IndexedSeq$1.class": "f907576ba8182df1920c937538ce6c5785ed24d747ae70a10ba7a01ac7c34165",
+                  "io/vavr/collection/IndexedSeq$2.class": "e4f0d675827a76fdd3927327d1539a0cc6b1d17817164381a0b4fad93109ac6b",
+                  "io/vavr/collection/IndexedSeq.class": "a5ef0fff273eb710b2bc6efc6c413393b6840af97ba91582969cd98d7530c666",
+                  "io/vavr/collection/LinearSeq$1.class": "eff6e7c27c68a11ee9ca99662480b299bf6786db77d6d00b9b21b4a1112861a2",
+                  "io/vavr/collection/LinearSeq.class": "d645d6d9f55905b307abcb754ee5914288b581a7d75d1311cec14ef5f451cc7a"
+                },
+                "name": "vavr-2.0.0-SNAPSHOT.jar",
+                "sha256": "0d89d285597fecf79b21df2104aacf500bbb797f3701c5396e201dad7801e97f"
+              }
+            ],
+            "revision": "607177756008736c272fc42bd371c0761eb3ab07",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1838",
+  "revisions": {
+    "parent": "d5111cba1d2869cd1add583da3ddee1c83617d0c",
+    "fix": "2d37cb842e1dd2d02c76b8ed2f2266874891d1fb"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-fast-follow/request.json",
+    "case": "jackson-core-1838",
+    "record": "verification/setups/java-pr-fast-follow/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+  "lockSha256": "59fe643619c5a1da0f085f55db40942d07dd9322bcfa1fdcd7ab370275514b2f",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/106692fc5d46ae450b15375b872a0b434c22c2f2ff040be52102a8b91ad74559.json",
+      "receipt": "verification/readiness/receipts/106692fc5d46ae450b15375b872a0b434c22c2f2ff040be52102a8b91ad74559.json",
+      "receiptKey": "106692fc5d46ae450b15375b872a0b434c22c2f2ff040be52102a8b91ad74559",
+      "job": "20261201-043000-java-pr-fast-follow-jackson-core-1838-la-ce7eebc3",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "b0cbe3cf6c9a69de21ddd48f293ec8fbd5e9063b42958f4f9f2e7d317246d618",
+      "testsExecuted": 12,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/artifacts-fix.json",
+          "sha256": "a5eab45336da3573549823c281ef8d26b5a1bd7de6024df986aeb295c46fcce3",
+          "contents": {
+            "case": "jackson-core-1838",
+            "changedSources": [
+              "tools/jackson/core/json/UTF8JsonGenerator",
+              "tools/jackson/core/json/WriterBasedJsonGenerator"
+            ],
+            "jars": [
+              {
+                "bytes": 610245,
+                "changedClasses": {
+                  "tools/jackson/core/json/UTF8JsonGenerator.class": "e5ed4e97aedb216248cf4e3af474231d5f7e64cb2139214f3a4e6ffadd40ed58",
+                  "tools/jackson/core/json/WriterBasedJsonGenerator.class": "1fc3bcd6bbe9a71d4b6e99aebb0b642fb339a56dc52bc60ee98393c200616d89"
+                },
+                "name": "jackson-core-3.1.9-SNAPSHOT.jar",
+                "sha256": "c51482cfa93b29aa801278535a0486673871392ea35777ff8eb3943ad30103c1"
+              }
+            ],
+            "revision": "2d37cb842e1dd2d02c76b8ed2f2266874891d1fb",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/artifacts-parent.json",
+          "sha256": "d70df939794884cc9e61698003d5749bb6c6dd4dbe4b2a2d202c8c269e3fbedf",
+          "contents": {
+            "case": "jackson-core-1838",
+            "changedSources": [
+              "tools/jackson/core/json/UTF8JsonGenerator",
+              "tools/jackson/core/json/WriterBasedJsonGenerator"
+            ],
+            "jars": [
+              {
+                "bytes": 610156,
+                "changedClasses": {
+                  "tools/jackson/core/json/UTF8JsonGenerator.class": "ce323263367b0a4ed0f650192d544d5eac083562fa93e869d40178f89fd0a752",
+                  "tools/jackson/core/json/WriterBasedJsonGenerator.class": "db21be726de3023733624b68182ea58342c62cf7d57ddf298e6a2c75f89266ed"
+                },
+                "name": "jackson-core-3.1.9-SNAPSHOT.jar",
+                "sha256": "9e27bf6e1d59c2c5b405e78dafe23c74ed0a0ce8ca44cd37705a00e60acb6694"
+              }
+            ],
+            "revision": "d5111cba1d2869cd1add583da3ddee1c83617d0c",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

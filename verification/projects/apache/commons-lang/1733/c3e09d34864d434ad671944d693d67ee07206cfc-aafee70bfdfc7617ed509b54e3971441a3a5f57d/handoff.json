@@ -1,0 +1,80 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/commons-lang/pull/1733",
+  "revisions": {
+    "parent": "c3e09d34864d434ad671944d693d67ee07206cfc",
+    "fix": "aafee70bfdfc7617ed509b54e3971441a3a5f57d"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-fast-follow/request.json",
+    "case": "commons-lang-1733",
+    "record": "verification/setups/java-pr-fast-follow/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+  "lockSha256": "59fe643619c5a1da0f085f55db40942d07dd9322bcfa1fdcd7ab370275514b2f",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/eb4def096bbd6219875a800a5ba45baf417b369b1066ffbe2026b860031f3874.json",
+      "receipt": "verification/readiness/receipts/eb4def096bbd6219875a800a5ba45baf417b369b1066ffbe2026b860031f3874.json",
+      "receiptKey": "eb4def096bbd6219875a800a5ba45baf417b369b1066ffbe2026b860031f3874",
+      "job": "20261201-043000-java-pr-fast-follow-commons-lang-1733-la-74537cee",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "c5173048e67c57ccebcb099d55ad6189f5656af31ff2813bfa73ce8eadb44bf1",
+      "testsExecuted": 539,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/artifacts-fix.json",
+          "sha256": "a38e97c2d5edc0341ebd04bafdb01a2a72438b201a1708afdc282ca8b319a68c",
+          "contents": {
+            "case": "commons-lang-1733",
+            "changedSources": [
+              "org/apache/commons/lang3/math/NumberUtils"
+            ],
+            "jars": [
+              {
+                "bytes": 738130,
+                "changedClasses": {
+                  "org/apache/commons/lang3/math/NumberUtils.class": "4a925835aef6ae035501b32c2ea3cb623383dcded6c4b9222435fdabcfbad3f1"
+                },
+                "name": "commons-lang3-3.21.0-SNAPSHOT.jar",
+                "sha256": "bf6184db7ed811953491ab0d20d4888cb107b85c74c41cf74fe721f1187b1ccb"
+              }
+            ],
+            "revision": "aafee70bfdfc7617ed509b54e3971441a3a5f57d",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/artifacts-parent.json",
+          "sha256": "3b00a382256f618a92d30d2604d29161c073846739fb17f7308b9738e06d183f",
+          "contents": {
+            "case": "commons-lang-1733",
+            "changedSources": [
+              "org/apache/commons/lang3/math/NumberUtils"
+            ],
+            "jars": [
+              {
+                "bytes": 738258,
+                "changedClasses": {
+                  "org/apache/commons/lang3/math/NumberUtils.class": "f417c0eb4b9723ad355ada35fc09f80e4e901b1aed8de48c57961e120dde1b20"
+                },
+                "name": "commons-lang3-3.21.0-SNAPSHOT.jar",
+                "sha256": "43b6160b81006e71c68f80aa3d63e425dd5398625382168ce94f4787eb4ad4ed"
+              }
+            ],
+            "revision": "c3e09d34864d434ad671944d693d67ee07206cfc",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

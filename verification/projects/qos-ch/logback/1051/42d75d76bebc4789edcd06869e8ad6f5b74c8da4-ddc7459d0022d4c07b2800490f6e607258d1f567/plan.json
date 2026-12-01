@@ -1,0 +1,100 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/qos-ch/logback/pull/1051",
+  "revisions": {
+    "parent": "42d75d76bebc4789edcd06869e8ad6f5b74c8da4",
+    "fix": "ddc7459d0022d4c07b2800490f6e607258d1f567"
+  },
+  "summary": "An AM/PM date pattern should advance the next rollover to its half-day boundary.",
+  "entry": "Construct RollingCalendar(\"yyyy-MM-dd-a\", UTC, Locale.US). Inspect getPeriodicityType() and getNextTriggeringDate(instant). Use Instants with explicit UTC offsets; compare the next boundary as an exact instant.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "qos-ch/logback#1051.1",
+      "role": "Intent",
+      "statement": "Before, expect TOP_OF_DAY and January 3 00:00Z. After, expect HALF_DAY and January 2 12:00Z.",
+      "domain": "Start at 2026-01-02T11:59:59Z.",
+      "basis": "The formatted AM/PM token changes at noon before the date changes.",
+      "falsifier": "A landed trigger skips noon, fires early or has the wrong periodicity.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "qos-ch/logback#1051.2",
+      "role": "Variation",
+      "statement": "Before, expect TOP_OF_DAY and January 3 00:00Z. After, HALF_DAY and January 3 00:00Z.",
+      "domain": "Change only the start instant to 2026-01-02T12:00:00Z, exactly on the boundary.",
+      "basis": "The next change after noon is midnight, not noon again.",
+      "falsifier": "The returned boundary is at or before the input, or after midnight.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "qos-ch/logback#1051.3",
+      "role": "Control",
+      "statement": "Both select TOP_OF_DAY and January 3 00:00Z.",
+      "domain": "Use pattern yyyy-MM-dd with the original morning instant.",
+      "basis": "A date-only pattern has no noon distinction.",
+      "falsifier": "Either pin promotes a date-only pattern to half-day.",
+      "control": "Independent expected readback: A date-only pattern has no noon distinction."
+    },
+    {
+      "id": "q4",
+      "briefId": "qos-ch/logback#1051.4",
+      "role": "Challenge",
+      "statement": "Before, expect one daily barrier. After, expect three in order: January 2 noon, January 3 midnight, January 3 noon. The public count must be three.",
+      "domain": "Use the AM/PM pattern. Call periodBarriersCrossed on January 2 00:00Z to January 3 12:00Z and independently enumerate the successive triggers.",
+      "basis": "The interval spans 36 hours in UTC and includes exactly these format changes.",
+      "falsifier": "The count differs from the three enumerated boundaries or any trigger moves.",
+      "control": "q3"
+    },
+    {
+      "id": "q5",
+      "briefId": "qos-ch/logback#1051.5",
+      "role": "Remaining defect",
+      "statement": "Before, expect next local midnight. After, predict 13:00 EDT (17:00Z), one hour late for local noon (16:00Z).",
+      "domain": "Use America/New_York, the same AM/PM pattern, and 2026-03-08T05:00Z, local midnight on the spring-forward day. Read the next trigger in local time.",
+      "basis": "Civil noon is when the AM/PM marker changes. Adding twelve elapsed hours to this local midnight crosses a one-hour clock advance.",
+      "falsifier": "The merge returns the actual local noon, 16:00Z.",
+      "control": "q3"
+    },
+    {
+      "id": "q6",
+      "briefId": "qos-ch/logback#1051.6",
+      "role": "Remaining defect",
+      "statement": "Before, expect a future date under daily periodicity. After, predict the exact input midnight again.",
+      "domain": "At 2026-01-02T00:00Z, call getEndOfNextNthPeriod(start, 1_073_741_824) with the AM/PM pattern.",
+      "basis": "HALF_DAY multiplies the int period count by 12 before adding hours. For this count that product is three times 2^32, which wraps to zero. A positive future period cannot end at the input.",
+      "falsifier": "The merge returns a strictly later instant consistent with the requested half-days.",
+      "control": "q3"
+    },
+    {
+      "id": "q7",
+      "briefId": "qos-ch/logback#1051.7",
+      "role": "Remaining defect",
+      "statement": "Both format the same filename component twice. Parent predicts false for the collision-free flag. The merge predicts true.",
+      "domain": "Construct RollingCalendar(\"EEE-a\", UTC, Locale.US). Read isCollisionFree() and independently format two consecutive Mondays at 09:00 UTC with the same Java date pattern.",
+      "basis": "The parent’s daily branch checks a seven-day displacement. The merged half-day branch checks one day, which toggles the weekday but cannot detect a weekly repeat.",
+      "falsifier": "The merge reports the collision, or the two Monday names differ under the stated pattern.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "An AM/PM date pattern should advance the next rollover to its half-day boundary.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "Issue #976 reports daily rollover with the AM/PM pattern. RollingCalendarTest covers detection, boundaries and collisions. Matching only the enum leaves the computed time untested. The daylight-saving prediction goes beyond the reported UTC examples.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[PeriodicityType.java](https://github.com/qos-ch/logback/blob/ddc7459d0022d4c07b2800490f6e607258d1f567/logback-core/src/main/java/ch/qos/logback/core/rolling/helper/PeriodicityType.java) · [RollingCalendar.java](https://github.com/qos-ch/logback/blob/ddc7459d0022d4c07b2800490f6e607258d1f567/logback-core/src/main/java/ch/qos/logback/core/rolling/helper/RollingCalendar.java) · [RollingCalendarTest.java](https://github.com/qos-ch/logback/blob/ddc7459d0022d4c07b2800490f6e607258d1f567/logback-core/src/test/java/ch/qos/logback/core/rolling/helper/RollingCalendarTest.java) · [pom.xml](https://github.com/qos-ch/logback/blob/ddc7459d0022d4c07b2800490f6e607258d1f567/logback-core/pom.xml) · [Issue #976](https://github.com/qos-ch/logback/issues/976) · [Parent PeriodicityType.java](https://github.com/qos-ch/logback/blob/42d75d76bebc4789edcd06869e8ad6f5b74c8da4/logback-core/src/main/java/ch/qos/logback/core/rolling/helper/PeriodicityType.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/qos-ch/logback/1051/42d75d76bebc4789edcd06869e8ad6f5b74c8da4-ddc7459d0022d4c07b2800490f6e607258d1f567/public",
+    "setupTask": "landed-tests"
+  }
+}

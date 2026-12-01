@@ -1,0 +1,80 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/commons-codec/pull/448",
+  "revisions": {
+    "parent": "98eead1dcb3c469210f04832cfd309be46f680be",
+    "fix": "38087c0fc5233120a60c23de5318a4fb12ba648a"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-fast-follow/request.json",
+    "case": "commons-codec-448",
+    "record": "verification/setups/java-pr-fast-follow/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+  "lockSha256": "59fe643619c5a1da0f085f55db40942d07dd9322bcfa1fdcd7ab370275514b2f",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/00d4d55792444fa96ced211b88b3b12283068fe09d92abe19ce99f62a6596793.json",
+      "receipt": "verification/readiness/receipts/00d4d55792444fa96ced211b88b3b12283068fe09d92abe19ce99f62a6596793.json",
+      "receiptKey": "00d4d55792444fa96ced211b88b3b12283068fe09d92abe19ce99f62a6596793",
+      "job": "20261201-043000-java-pr-fast-follow-commons-codec-448-la-5dd2b7ab",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "a21de99bb8eb9d65e9ce1f91b9d04cf02b9aa9cd9070138ea9435e7216051c58",
+      "testsExecuted": 197,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/commons-codec-448/landed-tests/artifacts-fix.json",
+          "sha256": "71a81f5e9723987e37a56e361a8ad3f04c66010ca99fe5462e7f8ffe0e42df69",
+          "contents": {
+            "case": "commons-codec-448",
+            "changedSources": [
+              "org/apache/commons/codec/language/MatchRatingApproachEncoder"
+            ],
+            "jars": [
+              {
+                "bytes": 440839,
+                "changedClasses": {
+                  "org/apache/commons/codec/language/MatchRatingApproachEncoder.class": "465e9f3d665be1b69b581630b13a919519399d8829bde943cb8cbeab4336d599"
+                },
+                "name": "commons-codec-1.23.1-SNAPSHOT.jar",
+                "sha256": "b3f82984acfeaab63e22d83c90e7845ca75ecfa9f98553431d52c22eb8a23789"
+              }
+            ],
+            "revision": "38087c0fc5233120a60c23de5318a4fb12ba648a",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/commons-codec-448/landed-tests/artifacts-parent.json",
+          "sha256": "396fecd9922404112260846a08ca098dee4096b6d7cd46e0c9d5c043acd76168",
+          "contents": {
+            "case": "commons-codec-448",
+            "changedSources": [
+              "org/apache/commons/codec/language/MatchRatingApproachEncoder"
+            ],
+            "jars": [
+              {
+                "bytes": 440822,
+                "changedClasses": {
+                  "org/apache/commons/codec/language/MatchRatingApproachEncoder.class": "01d5bb9b6d85a5bb7a453124e8a2883c02ec379f56b04850038fad036776d866"
+                },
+                "name": "commons-codec-1.23.1-SNAPSHOT.jar",
+                "sha256": "bf4f255b803e6eafa9d33407a0aac2c8435b12d3025b562596952b67eab036cb"
+              }
+            ],
+            "revision": "98eead1dcb3c469210f04832cfd309be46f680be",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

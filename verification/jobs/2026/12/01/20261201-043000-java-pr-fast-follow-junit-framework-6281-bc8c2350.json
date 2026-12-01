@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-043000-java-pr-fast-follow-junit-framework-6281-bc8c2350",
+  "title": "junit-framework-6281: caller-runtime on the prepared inputs",
+  "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/988d542fe514818490ef45f2dca03013f50d25835bcb248b44cc57c105480bde.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "java-pr-fast-follow"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "junit-framework-6281",
+  "batch": {
+    "id": "java-pr-fast-follow",
+    "row": "junit-framework-6281-caller-runtime",
+    "work": "bc8c23504e09861be14935c3f4b629334cff8336baa317be9427f6a45ad76f8c"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-fast-follow-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T04:30:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "988d542fe514818490ef45f2dca03013f50d25835bcb248b44cc57c105480bde"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "12m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "mkdir -p verification/setups/java-pr-fast-follow/out/junit-framework-6281/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-fast-follow/out/junit-framework-6281/caller-runtime\" && bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh junit-framework-6281 fix 7d2f611ee153f8cf031ef03093c393c26520ad6d junit-jupiter-engine,junit-platform-launcher,junit-jupiter-params",
+      "phase": "build"
+    },
+    {
+      "name": "parent",
+      "run": "mkdir -p verification/setups/java-pr-fast-follow/out/junit-framework-6281/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-fast-follow/out/junit-framework-6281/caller-runtime\" && bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh junit-framework-6281 parent d5bb51782c9c66addfdecb22b9cd7cdd1609f57b junit-jupiter-engine,junit-platform-launcher,junit-jupiter-params",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/java-pr-fast-follow/out/junit-framework-6281/caller-runtime/artifacts-fix.json",
+    "verification/setups/java-pr-fast-follow/out/junit-framework-6281/caller-runtime/artifacts-parent.json"
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37586",
+  "revisions": {
+    "parent": "e52815a5cbb01bc9f3a585f1425644091f38d820",
+    "fix": "a13ae0678b35b4d676f47ce3b05c0acae8b38163"
+  },
+  "summary": "Converting a floating-point number to an integral target should reject a value that falls outside the target’s range.",
+  "entry": "Call `NumberUtils.convertNumberToTargetClass(x, Long.class)` with a boxed Double. Read the returned long exactly or record the thrown type. Construct the boundary with hexadecimal binary floating-point literals, avoiding decimal parsing differences.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "spring-projects/spring-framework#37586.1",
+      "role": "Intent",
+      "statement": "Before, expect Long.MAX_VALUE. After, expect IllegalArgumentException.",
+      "domain": "Use x = 0x1.0p63, exactly +2^63.",
+      "basis": "The largest signed long is 2^63 − 1. Narrowing via Double.longValue() saturates at that limit.",
+      "falsifier": "The positive boundary returns a Long on the merge or raises no overflow signal.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "spring-projects/spring-framework#37586.2",
+      "role": "Variation",
+      "statement": "Both return Long.MIN_VALUE exactly.",
+      "domain": "Change only the sign, x = -0x1.0p63.",
+      "basis": "The signed range includes its negative endpoint. Rejection at both endpoints would lose one legal value.",
+      "falsifier": "The merge rejects or rounds the negative endpoint.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "spring-projects/spring-framework#37586.3",
+      "role": "Control",
+      "statement": "Both return Long(-1).",
+      "domain": "Use -1.75 with the same target.",
+      "basis": "In-range conversion truncates towards zero.",
+      "falsifier": "Either returns -2, a different type or an exception.",
+      "control": "Independent expected readback: In-range conversion truncates towards zero."
+    },
+    {
+      "id": "q4",
+      "briefId": "spring-projects/spring-framework#37586.4",
+      "role": "Challenge",
+      "statement": "Before, expect BigInteger.valueOf(Long.MAX_VALUE). After, expect the integer 100000000000000000000.",
+      "domain": "At public DefaultConversionService.convert, hold the source 1.0e20 fixed and target BigInteger.class.",
+      "basis": "10^20 lies beyond signed long yet is exactly representable as this double and has an integral BigInteger representation.",
+      "falsifier": "The service clips the result on the merge, throws for this finite input or drops decimal places.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Converting a floating-point number to an integral target should reject a value that falls outside the target’s range.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The PR reports both saturation and the conversion-service case. NumberUtilsTests covers range handling. Asserting that a conversion merely succeeds would lose the large integer silently.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[NumberUtils.java](https://github.com/spring-projects/spring-framework/blob/a13ae0678b35b4d676f47ce3b05c0acae8b38163/spring-core/src/main/java/org/springframework/util/NumberUtils.java) · [NumberUtilsTests.java](https://github.com/spring-projects/spring-framework/blob/a13ae0678b35b4d676f47ce3b05c0acae8b38163/spring-core/src/test/java/org/springframework/util/NumberUtilsTests.java) · [spring-core.gradle](https://github.com/spring-projects/spring-framework/blob/a13ae0678b35b4d676f47ce3b05c0acae8b38163/spring-core/spring-core.gradle) · [NumberToNumberConverterFactory.java](https://github.com/spring-projects/spring-framework/blob/a13ae0678b35b4d676f47ce3b05c0acae8b38163/spring-core/src/main/java/org/springframework/core/convert/support/NumberToNumberConverterFactory.java) · [Parent NumberUtils.java](https://github.com/spring-projects/spring-framework/blob/e52815a5cbb01bc9f3a585f1425644091f38d820/spring-core/src/main/java/org/springframework/util/NumberUtils.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-framework/37586/e52815a5cbb01bc9f3a585f1425644091f38d820-a13ae0678b35b4d676f47ce3b05c0acae8b38163/public",
+    "setupTask": "landed-tests"
+  }
+}

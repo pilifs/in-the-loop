@@ -1,0 +1,156 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/google/gson/pull/3144",
+  "revisions": {
+    "parent": "b8bc58254c4bc1c3ef93372c547ccc42b948dd56",
+    "fix": "6c06cbc679fc088fbc36117c9e45244b6b1fe9c4"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-fast-follow/request.json",
+    "case": "gson-3144",
+    "record": "verification/setups/java-pr-fast-follow/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+  "lockSha256": "59fe643619c5a1da0f085f55db40942d07dd9322bcfa1fdcd7ab370275514b2f",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/72a0b4874d07e26d717de36be30a08fe6ebe67e6b2293f7f591b351335c14f81.json",
+      "receipt": "verification/readiness/receipts/72a0b4874d07e26d717de36be30a08fe6ebe67e6b2293f7f591b351335c14f81.json",
+      "receiptKey": "72a0b4874d07e26d717de36be30a08fe6ebe67e6b2293f7f591b351335c14f81",
+      "job": "20261201-043000-java-pr-fast-follow-gson-3144-landed-tes-3cdc7b41",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "8917369ec3dbfc77b15db4f38da554b843cd60cef63b6f4ce49b2f08f6c54e09",
+      "testsExecuted": 174,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/artifacts-fix.json",
+          "sha256": "a71cc2a3a43f40539e92588147b244dba2b2476642f1c00ed49d5cf1344c931c",
+          "contents": {
+            "case": "gson-3144",
+            "changedSources": [
+              "com/google/gson/internal/bind/TypeAdapters"
+            ],
+            "jars": [
+              {
+                "bytes": 326448,
+                "changedClasses": {
+                  "com/google/gson/internal/bind/TypeAdapters$1.class": "05d158bb0100a187aaabce9ec66ae60a5c96591140a99b1e8d9faef50a5c5758",
+                  "com/google/gson/internal/bind/TypeAdapters$10.class": "1f444b9a889c78a177cfb4b7a8bb66d21b13ef7419f0e7295ece29cf3dac554c",
+                  "com/google/gson/internal/bind/TypeAdapters$11.class": "b11b29da2f63af4ab8d568eebcdc83256876b219b77e5d197f43d4be4d7e00f2",
+                  "com/google/gson/internal/bind/TypeAdapters$12.class": "93848b4dc892f93304a6c045c11bb14ca0421edf423f73ff3d0b3b103abc0e08",
+                  "com/google/gson/internal/bind/TypeAdapters$13.class": "529f5428519190fae41a82fc48540f3c9d048eaa45586ca2ade8b1adb79d0fc7",
+                  "com/google/gson/internal/bind/TypeAdapters$14.class": "9dbe9ba81fc9d0716e0bf6cfff4c18b6a74442f2d33533b1af26843cbc6e5b81",
+                  "com/google/gson/internal/bind/TypeAdapters$15.class": "9c03f375a59d2131f8f36d8c93940679560515d048d2fb1a18a2ed015c996f06",
+                  "com/google/gson/internal/bind/TypeAdapters$16.class": "bcd6ee9bc3770855839411683213339ba0bbe3bc5363241c0606b7dab5458caf",
+                  "com/google/gson/internal/bind/TypeAdapters$17.class": "a7ce3177dbf482e9dd5f72b2a7f1ca9de9399fdec7a3b33309c43a9f8ddd5f14",
+                  "com/google/gson/internal/bind/TypeAdapters$18.class": "5814fa3194d6afe8b52a92c5ffe645556514d30d20a9f583bcbb52be3c452020",
+                  "com/google/gson/internal/bind/TypeAdapters$19.class": "6b2cd15573cc681dabd071a2317fb869dd55b1a7038b56b0727d256f510b2fde",
+                  "com/google/gson/internal/bind/TypeAdapters$2.class": "6ae2aff7088d3f2b3573bf5b940f7de609178c37d128eb5cc8466c253b468094",
+                  "com/google/gson/internal/bind/TypeAdapters$20.class": "556e7b7b2f66fbca555fa33c4a45cc8df72cbb78a90b5a780636e4c86e8cc136",
+                  "com/google/gson/internal/bind/TypeAdapters$21.class": "5b9873fb2318fb4db80d23e98787b09dc3cd3f771fecee35b83536a8ccd4c152",
+                  "com/google/gson/internal/bind/TypeAdapters$22.class": "57bab719989102db548a14b2473395f3225bc5192ac225a2049032348657839d",
+                  "com/google/gson/internal/bind/TypeAdapters$23.class": "91553ba5af69bad682af0188cf462821aa26d8cefc41724cc79b8da04cfaaaf4",
+                  "com/google/gson/internal/bind/TypeAdapters$24.class": "cc3930c491b2db4c68c42e90763d643826ddda7cfd65fff874ab433bfe4e193d",
+                  "com/google/gson/internal/bind/TypeAdapters$25.class": "8a515a13f4c2e2034749c51a2092bf1d64b8cf60b5dc681e0fc5c48e3d82f9fd",
+                  "com/google/gson/internal/bind/TypeAdapters$26.class": "378e6b364a5e0edfbcbd237da96943e64c60b34b2aff5ca050e0ada6a009be46",
+                  "com/google/gson/internal/bind/TypeAdapters$27.class": "b1bc86896ec4cc791674fda393c1410ab6442d6d2de9234ab30f4e2d119adc87",
+                  "com/google/gson/internal/bind/TypeAdapters$28.class": "fa442a204042d0572e2de13cc6d255f0631a75f7b501a7627f58780abad3bca8",
+                  "com/google/gson/internal/bind/TypeAdapters$29.class": "48b04580508018244cb04e71a5d7ab52fbf414ea5f1cce25a3c0a18835f4d867",
+                  "com/google/gson/internal/bind/TypeAdapters$3.class": "6e765430249f51c960575d3f3d4d9a87a1a3f8d5b6228e0c202eb8d68ff21945",
+                  "com/google/gson/internal/bind/TypeAdapters$30.class": "bd06aeb151a3186a110b82d9f1fde30f3c2ec6d6031f829d89eadde15af98a04",
+                  "com/google/gson/internal/bind/TypeAdapters$31.class": "9dd9fad5584763499567485b625e61be34807490b82a917fa141e91e353331f0",
+                  "com/google/gson/internal/bind/TypeAdapters$32.class": "912b9bb59686204c23f6dc56d38bf7e7e1dea94478cb5a8a08de726c89883ea3",
+                  "com/google/gson/internal/bind/TypeAdapters$33$1.class": "81bf54f067c0ff1a935e84036c8389029ed258e972db1bdb18dd6660d4301092",
+                  "com/google/gson/internal/bind/TypeAdapters$33.class": "ea8c14b95e03ca787915484e12b99d6d3118f6f93e10741e79afb8cdf0bdfafb",
+                  "com/google/gson/internal/bind/TypeAdapters$34.class": "2ab5428411e976d5345d49c5bd576e8df37f022652fae0cb0975291674ee452e",
+                  "com/google/gson/internal/bind/TypeAdapters$4.class": "c0f1a2b5e47f318d3788564ce3248f143929dc2c406ec3362bf76dec91f13cbe",
+                  "com/google/gson/internal/bind/TypeAdapters$5.class": "9db2272dc2c9b38feabc754c2498cd676194c260d1794b975e15ab0657aa3f6f",
+                  "com/google/gson/internal/bind/TypeAdapters$6.class": "e49ddde5be41354d5541803abcbf666df6f17fd3726367417cb4544edf9d38f0",
+                  "com/google/gson/internal/bind/TypeAdapters$7.class": "e17ec0b07027a1e7bb70caaa57e8658983a251bd474b2a0d7e1fc77ba32ff69d",
+                  "com/google/gson/internal/bind/TypeAdapters$8.class": "36c2d4a33e7123197372a5faacab17d38562d6541c38477866248530faf4a077",
+                  "com/google/gson/internal/bind/TypeAdapters$9.class": "8c2f1faa52a0bcc3418040084c5a0de36933a0ced080aac346cec76a28ec1b46",
+                  "com/google/gson/internal/bind/TypeAdapters$DoubleAdapter.class": "7694297ca0612db3cb786d8daaa6dad952f3bc11e52047dd0cd2ef86991e8086",
+                  "com/google/gson/internal/bind/TypeAdapters$FloatAdapter.class": "89d8d0912667c9f99b457fa5e8e446aa9480cf57924f8791c3e8e174cb176730",
+                  "com/google/gson/internal/bind/TypeAdapters$IntegerFieldsTypeAdapter.class": "58163cf5e855305e7d6d3fbdfe7512548c6e90aa1bc6a0737af78751a93d0885",
+                  "com/google/gson/internal/bind/TypeAdapters.class": "9f1ae499020777ea671f1811970cbd109dcdd988d3f8ec5bceebdaa60e07f22e"
+                },
+                "name": "gson-2.15.1-SNAPSHOT.jar",
+                "sha256": "70b8152442f05d878475e7130d987cfd437405f8c4b15a028b58d36321da73fb"
+              }
+            ],
+            "revision": "6c06cbc679fc088fbc36117c9e45244b6b1fe9c4",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/artifacts-parent.json",
+          "sha256": "c4c11d21e4a49b19915f0ff759f5791961e65a7e19c65e6aac4337237140dd1b",
+          "contents": {
+            "case": "gson-3144",
+            "changedSources": [
+              "com/google/gson/internal/bind/TypeAdapters"
+            ],
+            "jars": [
+              {
+                "bytes": 326537,
+                "changedClasses": {
+                  "com/google/gson/internal/bind/TypeAdapters$1.class": "05d158bb0100a187aaabce9ec66ae60a5c96591140a99b1e8d9faef50a5c5758",
+                  "com/google/gson/internal/bind/TypeAdapters$10.class": "1f444b9a889c78a177cfb4b7a8bb66d21b13ef7419f0e7295ece29cf3dac554c",
+                  "com/google/gson/internal/bind/TypeAdapters$11.class": "b11b29da2f63af4ab8d568eebcdc83256876b219b77e5d197f43d4be4d7e00f2",
+                  "com/google/gson/internal/bind/TypeAdapters$12.class": "93848b4dc892f93304a6c045c11bb14ca0421edf423f73ff3d0b3b103abc0e08",
+                  "com/google/gson/internal/bind/TypeAdapters$13.class": "529f5428519190fae41a82fc48540f3c9d048eaa45586ca2ade8b1adb79d0fc7",
+                  "com/google/gson/internal/bind/TypeAdapters$14.class": "9dbe9ba81fc9d0716e0bf6cfff4c18b6a74442f2d33533b1af26843cbc6e5b81",
+                  "com/google/gson/internal/bind/TypeAdapters$15.class": "9c03f375a59d2131f8f36d8c93940679560515d048d2fb1a18a2ed015c996f06",
+                  "com/google/gson/internal/bind/TypeAdapters$16.class": "bcd6ee9bc3770855839411683213339ba0bbe3bc5363241c0606b7dab5458caf",
+                  "com/google/gson/internal/bind/TypeAdapters$17.class": "a7ce3177dbf482e9dd5f72b2a7f1ca9de9399fdec7a3b33309c43a9f8ddd5f14",
+                  "com/google/gson/internal/bind/TypeAdapters$18.class": "5814fa3194d6afe8b52a92c5ffe645556514d30d20a9f583bcbb52be3c452020",
+                  "com/google/gson/internal/bind/TypeAdapters$19.class": "6b2cd15573cc681dabd071a2317fb869dd55b1a7038b56b0727d256f510b2fde",
+                  "com/google/gson/internal/bind/TypeAdapters$2.class": "6ae2aff7088d3f2b3573bf5b940f7de609178c37d128eb5cc8466c253b468094",
+                  "com/google/gson/internal/bind/TypeAdapters$20.class": "556e7b7b2f66fbca555fa33c4a45cc8df72cbb78a90b5a780636e4c86e8cc136",
+                  "com/google/gson/internal/bind/TypeAdapters$21.class": "5b9873fb2318fb4db80d23e98787b09dc3cd3f771fecee35b83536a8ccd4c152",
+                  "com/google/gson/internal/bind/TypeAdapters$22.class": "b9a55a82e6e55ffedc985d451275d66b57fe964c047139d1e10cdf0ff8735086",
+                  "com/google/gson/internal/bind/TypeAdapters$23.class": "1a037c38048f5139c558a0f3aabd489166de35d06cc84e7bc59873504de61801",
+                  "com/google/gson/internal/bind/TypeAdapters$24.class": "59cafec3abc223fca9e8acb169da98f6b92f7ce9d58a9ff1edf76b8e88bde50d",
+                  "com/google/gson/internal/bind/TypeAdapters$25.class": "16870aa00bc556a7727d07f78084a6242fb46e57a0529b4bd630899e6d84fcfe",
+                  "com/google/gson/internal/bind/TypeAdapters$26.class": "66ec24e03cf5b86c4ad28b194468ce3cd181e27cd43c6dfd058956b02d77ca5d",
+                  "com/google/gson/internal/bind/TypeAdapters$27.class": "f0eced5d094f839fec7b4eb000373fd5303d3acf8fdc0bfb181bfbcc84445bdb",
+                  "com/google/gson/internal/bind/TypeAdapters$28.class": "ee4a965758680e7671b6f3cfd07dedd1cd7aa0a74148b9da05eb0e9051894525",
+                  "com/google/gson/internal/bind/TypeAdapters$29.class": "d3332a7c71a5007a46e183e9cdc02827503a4cbe5821667454eb2bfae74bcc64",
+                  "com/google/gson/internal/bind/TypeAdapters$3.class": "6e765430249f51c960575d3f3d4d9a87a1a3f8d5b6228e0c202eb8d68ff21945",
+                  "com/google/gson/internal/bind/TypeAdapters$30.class": "009f02f4160f083e06832a04b16c86dca3e0a692c8faafdef0aba4f3da0f8743",
+                  "com/google/gson/internal/bind/TypeAdapters$31.class": "8f7a56e9047562e59416110481c9f86c4406ccace25a5cea6e236e4f67f166c1",
+                  "com/google/gson/internal/bind/TypeAdapters$32.class": "7196e9feb615be1536f2c8c15ff3f369807cab0fdb821b864f312fdeb98e15e6",
+                  "com/google/gson/internal/bind/TypeAdapters$33$1.class": "224be4c26fb212569ed53fbb7020e34b1ae7fa85c3beedea76103eef343e7914",
+                  "com/google/gson/internal/bind/TypeAdapters$33.class": "918f7154b5f8a7383b22366a784bdf54e6f296e0f38f0eaa6226401ccd2b2a96",
+                  "com/google/gson/internal/bind/TypeAdapters$34.class": "2ab5428411e976d5345d49c5bd576e8df37f022652fae0cb0975291674ee452e",
+                  "com/google/gson/internal/bind/TypeAdapters$4.class": "c0f1a2b5e47f318d3788564ce3248f143929dc2c406ec3362bf76dec91f13cbe",
+                  "com/google/gson/internal/bind/TypeAdapters$5.class": "9db2272dc2c9b38feabc754c2498cd676194c260d1794b975e15ab0657aa3f6f",
+                  "com/google/gson/internal/bind/TypeAdapters$6.class": "e49ddde5be41354d5541803abcbf666df6f17fd3726367417cb4544edf9d38f0",
+                  "com/google/gson/internal/bind/TypeAdapters$7.class": "e17ec0b07027a1e7bb70caaa57e8658983a251bd474b2a0d7e1fc77ba32ff69d",
+                  "com/google/gson/internal/bind/TypeAdapters$8.class": "36c2d4a33e7123197372a5faacab17d38562d6541c38477866248530faf4a077",
+                  "com/google/gson/internal/bind/TypeAdapters$9.class": "8c2f1faa52a0bcc3418040084c5a0de36933a0ced080aac346cec76a28ec1b46",
+                  "com/google/gson/internal/bind/TypeAdapters$DoubleAdapter.class": "7694297ca0612db3cb786d8daaa6dad952f3bc11e52047dd0cd2ef86991e8086",
+                  "com/google/gson/internal/bind/TypeAdapters$FloatAdapter.class": "89d8d0912667c9f99b457fa5e8e446aa9480cf57924f8791c3e8e174cb176730",
+                  "com/google/gson/internal/bind/TypeAdapters$IntegerFieldsTypeAdapter.class": "1cab92547bad4cb9f90ef79fbc7475fb7cbccba52cf096525ef3d9d931d61302",
+                  "com/google/gson/internal/bind/TypeAdapters.class": "8f4dd8ce32faeaad0aecdeb610571f13b2112453ad58669c06eb929d9d4df207"
+                },
+                "name": "gson-2.15.1-SNAPSHOT.jar",
+                "sha256": "4702d2e3159e20d0e8e286088f0e82a41141bdf97229a1debbc85aa2868d8038"
+              }
+            ],
+            "revision": "b8bc58254c4bc1c3ef93372c547ccc42b948dd56",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

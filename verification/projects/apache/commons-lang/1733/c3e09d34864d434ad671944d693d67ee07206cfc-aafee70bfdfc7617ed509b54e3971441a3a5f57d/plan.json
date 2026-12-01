@@ -1,0 +1,70 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/commons-lang/pull/1733",
+  "revisions": {
+    "parent": "c3e09d34864d434ad671944d693d67ee07206cfc",
+    "fix": "aafee70bfdfc7617ed509b54e3971441a3a5f57d"
+  },
+  "summary": "The floating-point varargs extrema should select the same signed zero as the JDK extrema in either argument order.",
+  "entry": "Pass a fresh double array to the public NumberUtils.max and min varargs overloads. Read each result with Double.doubleToRawLongBits. Below, +0 and −0 denote raw encodings 0x0000000000000000 and 0x8000000000000000.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/commons-lang#1733.1",
+      "role": "Intent",
+      "statement": "Parent (max,min) = (−0,−0). Landed = (+0,−0).",
+      "domain": "Use the ordered pair [−0,+0] for both calls.",
+      "basis": "The parent’s strict comparisons keep the first equal value. JDK Math.max selects positive zero and Math.min selects negative zero.",
+      "falsifier": "The merged maximum has the sign bit set or its minimum loses that bit.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/commons-lang#1733.2",
+      "role": "Variation",
+      "statement": "Parent gives (+0,+0). Landed gives (+0,−0).",
+      "domain": "Reverse only the array order to [+0,−0].",
+      "basis": "Reversing a tie changes which value the parent retains. The mathematical extrema are invariant under permutation.",
+      "falsifier": "A different merged sign after reversing the pair.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/commons-lang#1733.3",
+      "role": "Control",
+      "statement": "Both yield (+1,−1), in (max,min) order.",
+      "domain": "Supply the two finite values [−1,+1].",
+      "basis": "Ordinary strict comparisons distinguish these inputs.",
+      "falsifier": "Any different returned pair.",
+      "control": "Independent expected readback: Ordinary strict comparisons distinguish these inputs."
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/commons-lang#1733.4",
+      "role": "Challenge",
+      "statement": "Parent yields (negative infinity,negative infinity). Landed yields (positive infinity,negative infinity).",
+      "domain": "Use float[] [−0f,+0f]. Chain each result into 1.0f/result and observe its signed infinity.",
+      "basis": "IEEE floating division exposes the selected sign through downstream arithmetic independently of a raw-bits assertion.",
+      "falsifier": "The max or min reciprocal has the wrong sign.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "The floating-point varargs extrema should select the same signed zero as the JDK extrema in either argument order.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "NumberUtilsTest asserts raw signed-zero bits for float and double in both orders. Ordinary == regards the two zeros as equal and can hide the regression.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[NumberUtils.java](https://github.com/apache/commons-lang/blob/aafee70bfdfc7617ed509b54e3971441a3a5f57d/src/main/java/org/apache/commons/lang3/math/NumberUtils.java) · [NumberUtilsTest.java](https://github.com/apache/commons-lang/blob/aafee70bfdfc7617ed509b54e3971441a3a5f57d/src/test/java/org/apache/commons/lang3/math/NumberUtilsTest.java) · [pom.xml](https://github.com/apache/commons-lang/blob/aafee70bfdfc7617ed509b54e3971441a3a5f57d/pom.xml) · [Parent NumberUtils.java](https://github.com/apache/commons-lang/blob/c3e09d34864d434ad671944d693d67ee07206cfc/src/main/java/org/apache/commons/lang3/math/NumberUtils.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/commons-lang/1733/c3e09d34864d434ad671944d693d67ee07206cfc-aafee70bfdfc7617ed509b54e3971441a3a5f57d/public",
+    "setupTask": "landed-tests"
+  }
+}
