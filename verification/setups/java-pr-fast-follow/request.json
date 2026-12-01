@@ -1,0 +1,625 @@
+{
+ "schema": "itl-setup-request/v1",
+ "batch": "java-pr-fast-follow",
+ "created": "2026-12-01T04:30:00+00:00",
+ "title": "Setup for the Java fast-follow brief: 50 merged pull requests across 14 repositories, both pins of each, built with their landed tests run at the fix and at the parent",
+ "askedBy": "the setup agent of llm-dlc/loops/java-pr-fast-follow-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+ "sources": [
+  {
+   "name": "commons-io",
+   "mirror": "~/.cache/in-the-loop/git-mirrors/commons-io.git",
+   "url": "https://github.com/apache/commons-io.git"
+  },
+  {
+   "name": "gson",
+   "mirror": "~/.cache/in-the-loop/git-mirrors/gson.git",
+   "url": "https://github.com/google/gson.git"
+  },
+  {
+   "name": "spring-framework",
+   "mirror": "~/.cache/in-the-loop/git-mirrors/spring-framework.git",
+   "url": "https://github.com/spring-projects/spring-framework.git"
+  },
+  {
+   "name": "jsoup",
+   "mirror": "~/.cache/in-the-loop/git-mirrors/jsoup.git",
+   "url": "https://github.com/jhy/jsoup.git"
+  },
+  {
+   "name": "commons-collections",
+   "mirror": "~/.cache/in-the-loop/git-mirrors/commons-collections.git",
+   "url": "https://github.com/apache/commons-collections.git"
+  },
+  {
+   "name": "jackson-core",
+   "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+   "url": "https://github.com/FasterXML/jackson-core.git"
+  },
+  {
+   "name": "vavr",
+   "mirror": "~/.cache/in-the-loop/git-mirrors/vavr.git",
+   "url": "https://github.com/vavr-io/vavr.git"
+  },
+  {
+   "name": "commons-lang",
+   "mirror": "~/.cache/in-the-loop/git-mirrors/commons-lang.git",
+   "url": "https://github.com/apache/commons-lang.git"
+  },
+  {
+   "name": "jackson-databind",
+   "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-databind.git",
+   "url": "https://github.com/FasterXML/jackson-databind.git"
+  },
+  {
+   "name": "assertj",
+   "mirror": "~/.cache/in-the-loop/git-mirrors/assertj.git",
+   "url": "https://github.com/assertj/assertj.git"
+  },
+  {
+   "name": "commons-codec",
+   "mirror": "~/.cache/in-the-loop/git-mirrors/commons-codec.git",
+   "url": "https://github.com/apache/commons-codec.git"
+  },
+  {
+   "name": "caffeine",
+   "mirror": "~/.cache/in-the-loop/git-mirrors/caffeine.git",
+   "url": "https://github.com/ben-manes/caffeine.git"
+  },
+  {
+   "name": "logback",
+   "mirror": "~/.cache/in-the-loop/git-mirrors/logback.git",
+   "url": "https://github.com/qos-ch/logback.git"
+  },
+  {
+   "name": "junit-framework",
+   "mirror": "~/.cache/in-the-loop/git-mirrors/junit-framework.git",
+   "url": "https://github.com/junit-team/junit-framework.git"
+  }
+ ],
+ "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
+ "resolveFrom": [
+  "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+  "https://repo.maven.apache.org/maven2/",
+  "https://plugins.gradle.org/m2/"
+ ],
+ "pinNetwork": "fetch",
+ "pinResources": {
+  "cpus": 2,
+  "memory": "4G",
+  "duration": "90m"
+ },
+ "tools": [
+  {
+   "id": "jdk-8",
+   "kind": "jdk",
+   "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem"
+  },
+  {
+   "id": "jdk-11",
+   "kind": "jdk",
+   "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem"
+  },
+  {
+   "id": "jdk-17",
+   "kind": "jdk",
+   "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem"
+  },
+  {
+   "id": "jdk-21",
+   "kind": "jdk",
+   "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+  },
+  {
+   "id": "jdk-25",
+   "kind": "jdk",
+   "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem"
+  },
+  {
+   "id": "maven-3.10.0",
+   "kind": "tree",
+   "path": "~/.sdkman/candidates/maven/3.10.0"
+  }
+ ],
+ "cases": [
+  {
+   "case": "commons-io-932",
+   "source": "commons-io",
+   "pullRequest": "https://github.com/apache/commons-io/pull/932",
+   "revisions": {
+    "fix": "8b35938f980905e35a0f5274d0afaf5f2d5e2bd9",
+    "parent": "841736875c179084964a688753c3857003e709a1"
+   },
+   "tasks": []
+  },
+  {
+   "case": "gson-3035",
+   "source": "gson",
+   "pullRequest": "https://github.com/google/gson/pull/3035",
+   "revisions": {
+    "fix": "fdb93ae603b2f0fe47a3e510e2e3ede6e159a2ab",
+    "parent": "c22b2dcf2a287da45d1d341dc3144cbdfa26fafc"
+   },
+   "tasks": []
+  },
+  {
+   "case": "spring-framework-37593",
+   "source": "spring-framework",
+   "pullRequest": "https://github.com/spring-projects/spring-framework/pull/37593",
+   "revisions": {
+    "fix": "02ae0d4790499ae81c66020f1fbaa1a5855234c4",
+    "parent": "4b0880ef1b639c24cee7e27663d6a62af73df031"
+   },
+   "tasks": []
+  },
+  {
+   "case": "jsoup-2596",
+   "source": "jsoup",
+   "pullRequest": "https://github.com/jhy/jsoup/pull/2596",
+   "revisions": {
+    "fix": "cd22c55b4628e5bc4d02d46973df7cc57cd2493d",
+    "parent": "444c5a5d9ebf958aa5e834841455bf74384b9297"
+   },
+   "tasks": []
+  },
+  {
+   "case": "commons-collections-696",
+   "source": "commons-collections",
+   "pullRequest": "https://github.com/apache/commons-collections/pull/696",
+   "revisions": {
+    "fix": "95283b08ea1ec83b09b4bb8ae0c8004da5476b8d",
+    "parent": "970c4da2ad02562d82a6047088e1828e13413ca0"
+   },
+   "tasks": []
+  },
+  {
+   "case": "gson-3130",
+   "source": "gson",
+   "pullRequest": "https://github.com/google/gson/pull/3130",
+   "revisions": {
+    "fix": "c616243d1d78c0466b53be39f893094ebb7c6918",
+    "parent": "6c06cbc679fc088fbc36117c9e45244b6b1fe9c4"
+   },
+   "tasks": []
+  },
+  {
+   "case": "jackson-core-1818",
+   "source": "jackson-core",
+   "pullRequest": "https://github.com/FasterXML/jackson-core/pull/1818",
+   "revisions": {
+    "fix": "dfd3a5f6f09810759836313530d3fcf2d36e0789",
+    "parent": "fe1625a9d56849b459501488c484343e767ac2ab"
+   },
+   "tasks": []
+  },
+  {
+   "case": "vavr-3387",
+   "source": "vavr",
+   "pullRequest": "https://github.com/vavr-io/vavr/pull/3387",
+   "revisions": {
+    "fix": "e57be79979c946de8bb66eace3b0d6e416ee36b8",
+    "parent": "8a8e055575e649bb53b7978a0ac565e3fccee20b"
+   },
+   "tasks": []
+  },
+  {
+   "case": "commons-collections-692",
+   "source": "commons-collections",
+   "pullRequest": "https://github.com/apache/commons-collections/pull/692",
+   "revisions": {
+    "fix": "eca074f6e218df3a1da6da24e302f6d50914870b",
+    "parent": "e776a1cc9ac10a968c34fac26417fe95435c3ed0"
+   },
+   "tasks": []
+  },
+  {
+   "case": "commons-lang-1733",
+   "source": "commons-lang",
+   "pullRequest": "https://github.com/apache/commons-lang/pull/1733",
+   "revisions": {
+    "fix": "aafee70bfdfc7617ed509b54e3971441a3a5f57d",
+    "parent": "c3e09d34864d434ad671944d693d67ee07206cfc"
+   },
+   "tasks": []
+  },
+  {
+   "case": "spring-framework-37718",
+   "source": "spring-framework",
+   "pullRequest": "https://github.com/spring-projects/spring-framework/pull/37718",
+   "revisions": {
+    "fix": "797dd5bcd6d38e77cfdba3fbfcc884dd03b5efe1",
+    "parent": "ef3426f033060917e38d519c43dc47f30c036774"
+   },
+   "tasks": []
+  },
+  {
+   "case": "jackson-databind-6479",
+   "source": "jackson-databind",
+   "pullRequest": "https://github.com/FasterXML/jackson-databind/pull/6479",
+   "revisions": {
+    "fix": "66ade176743438d3b8247348465aa31eb95e24f7",
+    "parent": "b2ab08ea9d8021c2bee036951bbaae2b44402f59"
+   },
+   "tasks": []
+  },
+  {
+   "case": "assertj-4280",
+   "source": "assertj",
+   "pullRequest": "https://github.com/assertj/assertj/pull/4280",
+   "revisions": {
+    "fix": "c7c7e93047ce934f3daf575f53a4ecb47d02946d",
+    "parent": "74383c3c521fca354d3f2913d9e47b6b717f7a94"
+   },
+   "tasks": []
+  },
+  {
+   "case": "commons-codec-448",
+   "source": "commons-codec",
+   "pullRequest": "https://github.com/apache/commons-codec/pull/448",
+   "revisions": {
+    "fix": "38087c0fc5233120a60c23de5318a4fb12ba648a",
+    "parent": "98eead1dcb3c469210f04832cfd309be46f680be"
+   },
+   "tasks": []
+  },
+  {
+   "case": "jsoup-2610",
+   "source": "jsoup",
+   "pullRequest": "https://github.com/jhy/jsoup/pull/2610",
+   "revisions": {
+    "fix": "da752cdcf8df5e960c8d51335263424147efdddd",
+    "parent": "922ee0113abc7c450819b07c3330b865d7961b84"
+   },
+   "tasks": []
+  },
+  {
+   "case": "jackson-core-1846",
+   "source": "jackson-core",
+   "pullRequest": "https://github.com/FasterXML/jackson-core/pull/1846",
+   "revisions": {
+    "fix": "7083c4c1f292bd285a083f493739ee3f4e42a006",
+    "parent": "2c6141a9916040d9013e0490d0d7859b63c11f76"
+   },
+   "tasks": []
+  },
+  {
+   "case": "caffeine-1982",
+   "source": "caffeine",
+   "pullRequest": "https://github.com/ben-manes/caffeine/pull/1982",
+   "revisions": {
+    "fix": "a9454a0486cbd6e4949ff42eb2801e3b759b56fc",
+    "parent": "ca8d5a554f31312008fb69e6f2448dc5787ec575"
+   },
+   "tasks": []
+  },
+  {
+   "case": "vavr-3358",
+   "source": "vavr",
+   "pullRequest": "https://github.com/vavr-io/vavr/pull/3358",
+   "revisions": {
+    "fix": "b4a639f209547a80834125a67274649392fcdb32",
+    "parent": "5c05d6b53a805d3c52c2832c78475b22b00b8cba"
+   },
+   "tasks": []
+  },
+  {
+   "case": "logback-1072",
+   "source": "logback",
+   "pullRequest": "https://github.com/qos-ch/logback/pull/1072",
+   "revisions": {
+    "fix": "564e55695d01fe9aea9c14f28997f53e79f2c610",
+    "parent": "1c6f0bd528882cfb75e760116f3c5f5f0e277ae3"
+   },
+   "tasks": []
+  },
+  {
+   "case": "commons-lang-1749",
+   "source": "commons-lang",
+   "pullRequest": "https://github.com/apache/commons-lang/pull/1749",
+   "revisions": {
+    "fix": "98dc24990bf93234cf63ed5c5dd43a4f07847baa",
+    "parent": "1a7ffb62400e6d7a666943de7f0c81d218ea7d0c"
+   },
+   "tasks": []
+  },
+  {
+   "case": "junit-framework-6046",
+   "source": "junit-framework",
+   "pullRequest": "https://github.com/junit-team/junit-framework/pull/6046",
+   "revisions": {
+    "fix": "17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94",
+    "parent": "2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08"
+   },
+   "tasks": []
+  },
+  {
+   "case": "logback-1077",
+   "source": "logback",
+   "pullRequest": "https://github.com/qos-ch/logback/pull/1077",
+   "revisions": {
+    "fix": "a82d3fa6e3a928a81bf01e0639c45feb362a203a",
+    "parent": "c74b5f592959c2df6740b3a3cf1c951f561d02b3"
+   },
+   "tasks": []
+  },
+  {
+   "case": "junit-framework-5852",
+   "source": "junit-framework",
+   "pullRequest": "https://github.com/junit-team/junit-framework/pull/5852",
+   "revisions": {
+    "fix": "9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441",
+    "parent": "4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f"
+   },
+   "tasks": []
+  },
+  {
+   "case": "jackson-databind-6427",
+   "source": "jackson-databind",
+   "pullRequest": "https://github.com/FasterXML/jackson-databind/pull/6427",
+   "revisions": {
+    "fix": "d26cb644d4d9f914106462f77952e7d3e0af041c",
+    "parent": "7a28c809d8ba6472b08a18e65c7a2fb5c2ca13bb"
+   },
+   "tasks": []
+  },
+  {
+   "case": "caffeine-1990",
+   "source": "caffeine",
+   "pullRequest": "https://github.com/ben-manes/caffeine/pull/1990",
+   "revisions": {
+    "fix": "b1a39030476a7667bc1b78de687d901686d93618",
+    "parent": "37b9bd971a122eb36f0dcd13c80deb263df1f935"
+   },
+   "tasks": []
+  },
+  {
+   "case": "assertj-4423",
+   "source": "assertj",
+   "pullRequest": "https://github.com/assertj/assertj/pull/4423",
+   "revisions": {
+    "fix": "ef7ca9655ec8200a072cc4bc2f81a1e1944927f3",
+    "parent": "01230a16a2812f8596974c09b4fee9a128c556c0"
+   },
+   "tasks": []
+  },
+  {
+   "case": "jsoup-2567",
+   "source": "jsoup",
+   "pullRequest": "https://github.com/jhy/jsoup/pull/2567",
+   "revisions": {
+    "fix": "25abf40684f598f93b1fdbb7ca80a99bf8107c94",
+    "parent": "3c6e73f0fdede3679a05e41b4cb55a35b3c3ae94"
+   },
+   "tasks": []
+  },
+  {
+   "case": "commons-lang-1729",
+   "source": "commons-lang",
+   "pullRequest": "https://github.com/apache/commons-lang/pull/1729",
+   "revisions": {
+    "fix": "7e29cde71c6c1673c2dd1d7f88f58416582d7158",
+    "parent": "ae9c787a68a7a97aead7d2d7e02e78aed56922c9"
+   },
+   "tasks": []
+  },
+  {
+   "case": "spring-framework-37586",
+   "source": "spring-framework",
+   "pullRequest": "https://github.com/spring-projects/spring-framework/pull/37586",
+   "revisions": {
+    "fix": "a13ae0678b35b4d676f47ce3b05c0acae8b38163",
+    "parent": "e52815a5cbb01bc9f3a585f1425644091f38d820"
+   },
+   "tasks": []
+  },
+  {
+   "case": "junit-framework-6180",
+   "source": "junit-framework",
+   "pullRequest": "https://github.com/junit-team/junit-framework/pull/6180",
+   "revisions": {
+    "fix": "df9857ddc678e459e9220c19779ed1ac3c76013b",
+    "parent": "07663f0ccae40bfed632b42470c7a8456d62df30"
+   },
+   "tasks": []
+  },
+  {
+   "case": "jackson-core-1838",
+   "source": "jackson-core",
+   "pullRequest": "https://github.com/FasterXML/jackson-core/pull/1838",
+   "revisions": {
+    "fix": "2d37cb842e1dd2d02c76b8ed2f2266874891d1fb",
+    "parent": "d5111cba1d2869cd1add583da3ddee1c83617d0c"
+   },
+   "tasks": []
+  },
+  {
+   "case": "gson-3144",
+   "source": "gson",
+   "pullRequest": "https://github.com/google/gson/pull/3144",
+   "revisions": {
+    "fix": "6c06cbc679fc088fbc36117c9e45244b6b1fe9c4",
+    "parent": "b8bc58254c4bc1c3ef93372c547ccc42b948dd56"
+   },
+   "tasks": []
+  },
+  {
+   "case": "commons-collections-702",
+   "source": "commons-collections",
+   "pullRequest": "https://github.com/apache/commons-collections/pull/702",
+   "revisions": {
+    "fix": "751a9868cb995423355ffe2d76c90109df20a7bf",
+    "parent": "4db4327796f9679b9e57f6788d1d7bb2e8459360"
+   },
+   "tasks": []
+  },
+  {
+   "case": "vavr-3353",
+   "source": "vavr",
+   "pullRequest": "https://github.com/vavr-io/vavr/pull/3353",
+   "revisions": {
+    "fix": "6d4ac13c448599ebfe36512a4cae7c00c6f861fe",
+    "parent": "607177756008736c272fc42bd371c0761eb3ab07"
+   },
+   "tasks": []
+  },
+  {
+   "case": "logback-1051",
+   "source": "logback",
+   "pullRequest": "https://github.com/qos-ch/logback/pull/1051",
+   "revisions": {
+    "fix": "ddc7459d0022d4c07b2800490f6e607258d1f567",
+    "parent": "42d75d76bebc4789edcd06869e8ad6f5b74c8da4"
+   },
+   "tasks": []
+  },
+  {
+   "case": "jsoup-2630",
+   "source": "jsoup",
+   "pullRequest": "https://github.com/jhy/jsoup/pull/2630",
+   "revisions": {
+    "fix": "37aea49902972cec9a53dc2c65023729f1c3715b",
+    "parent": "093e2f58492c531667e551e8793513a41b22443e"
+   },
+   "tasks": []
+  },
+  {
+   "case": "jackson-databind-6454",
+   "source": "jackson-databind",
+   "pullRequest": "https://github.com/FasterXML/jackson-databind/pull/6454",
+   "revisions": {
+    "fix": "b63b8749041d31159c24d46018559bdcc23dc3a9",
+    "parent": "e47547ce754ca3f2bb2d588e72f93ead778038e6"
+   },
+   "tasks": []
+  },
+  {
+   "case": "commons-lang-1758",
+   "source": "commons-lang",
+   "pullRequest": "https://github.com/apache/commons-lang/pull/1758",
+   "revisions": {
+    "fix": "4c83821cf01bfd13314ffb6a026b9c2e96fd2b63",
+    "parent": "e0394dccff43d878051c7cbcbf3255b47858a439"
+   },
+   "tasks": []
+  },
+  {
+   "case": "caffeine-2028",
+   "source": "caffeine",
+   "pullRequest": "https://github.com/ben-manes/caffeine/pull/2028",
+   "revisions": {
+    "fix": "b9e876532a618690936c933f593911d0e3a9ce63",
+    "parent": "6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5"
+   },
+   "tasks": []
+  },
+  {
+   "case": "spring-framework-37776",
+   "source": "spring-framework",
+   "pullRequest": "https://github.com/spring-projects/spring-framework/pull/37776",
+   "revisions": {
+    "fix": "ee247528d86f68ec5bbd1c3321275e212e82731d",
+    "parent": "fe4f1859749febef72762b4b86e1ffff5d2d989c"
+   },
+   "tasks": []
+  },
+  {
+   "case": "jackson-core-1839",
+   "source": "jackson-core",
+   "pullRequest": "https://github.com/FasterXML/jackson-core/pull/1839",
+   "revisions": {
+    "fix": "2c6141a9916040d9013e0490d0d7859b63c11f76",
+    "parent": "3665a997cb889329f6c263013b24344ce4f8f902"
+   },
+   "tasks": []
+  },
+  {
+   "case": "junit-framework-6111",
+   "source": "junit-framework",
+   "pullRequest": "https://github.com/junit-team/junit-framework/pull/6111",
+   "revisions": {
+    "fix": "eb84c3c12895b8346f6a9f2faa0f703720e199d7",
+    "parent": "6c686ef812a7830217bbd8b75e9213aa78880352"
+   },
+   "tasks": []
+  },
+  {
+   "case": "vavr-3355",
+   "source": "vavr",
+   "pullRequest": "https://github.com/vavr-io/vavr/pull/3355",
+   "revisions": {
+    "fix": "37a9398bec81f288ae789b65d974a851d25c3704",
+    "parent": "d8c77137bf2aea80fe918ef2861584725e84bf5d"
+   },
+   "tasks": []
+  },
+  {
+   "case": "commons-collections-704",
+   "source": "commons-collections",
+   "pullRequest": "https://github.com/apache/commons-collections/pull/704",
+   "revisions": {
+    "fix": "6171ecbb1dc89f3e2d3bae659b6364995fbc6027",
+    "parent": "b219ccbe7b95250abd3ba3143edf340b7fad1943"
+   },
+   "tasks": []
+  },
+  {
+   "case": "gson-3112",
+   "source": "gson",
+   "pullRequest": "https://github.com/google/gson/pull/3112",
+   "revisions": {
+    "fix": "698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f",
+    "parent": "115bcc7e1136f50eb89c9f7ae579e340fd27d117"
+   },
+   "tasks": []
+  },
+  {
+   "case": "logback-1052",
+   "source": "logback",
+   "pullRequest": "https://github.com/qos-ch/logback/pull/1052",
+   "revisions": {
+    "fix": "92a42fede1379244af6a6cf4a5c5a2924dba0537",
+    "parent": "f4491a53f05db4298d4e53751597837933305daa"
+   },
+   "tasks": []
+  },
+  {
+   "case": "spring-framework-37585",
+   "source": "spring-framework",
+   "pullRequest": "https://github.com/spring-projects/spring-framework/pull/37585",
+   "revisions": {
+    "fix": "62c0f6f59e6be8cd4f20046cceceb5b31f56f63c",
+    "parent": "393e5c4b14baa4f56692299178d1fc9b6a7088fc"
+   },
+   "tasks": []
+  },
+  {
+   "case": "jsoup-2616",
+   "source": "jsoup",
+   "pullRequest": "https://github.com/jhy/jsoup/pull/2616",
+   "revisions": {
+    "fix": "fcdb20f8f059b86a3ce1fc39bd93c8eed5e8893e",
+    "parent": "1eb02ea3948ea7bc2aaac4019f615736f266828f"
+   },
+   "tasks": []
+  },
+  {
+   "case": "junit-framework-6281",
+   "source": "junit-framework",
+   "pullRequest": "https://github.com/junit-team/junit-framework/pull/6281",
+   "revisions": {
+    "fix": "7d2f611ee153f8cf031ef03093c393c26520ad6d",
+    "parent": "d5bb51782c9c66addfdecb22b9cd7cdd1609f57b"
+   },
+   "tasks": []
+  },
+  {
+   "case": "commons-lang-1718",
+   "source": "commons-lang",
+   "pullRequest": "https://github.com/apache/commons-lang/pull/1718",
+   "revisions": {
+    "fix": "3e50a7f9cf103357d781483d41ec9c9386e69e9d",
+    "parent": "034fea0a8d8b87cd3bacdf52334186d3ec74aa97"
+   },
+   "tasks": []
+  }
+ ]
+}

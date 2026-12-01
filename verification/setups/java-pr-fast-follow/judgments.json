@@ -1,0 +1,23 @@
+[
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Both sides of every pair are pinned (parent and fix, as the brief compares them); the submitted head and the target tip the brief also names are not pinned",
+    "why": "Every claim of the brief compares the first parent with the landed commit; the head and tip are context the brief records, and pinning them would fetch fork commits no claim reads",
+    "rely": "may",
+    "at": "2026-12-01T04:27:25+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "The pins are fetched from each project's own GitHub repository into this machine's mirror: jhy/jsoup, vavr-io/vavr, assertj/assertj, ben-manes/caffeine and qos-ch/logback are not on the machine's list of sources, so their fetches are warned and proposed",
+    "why": "The 14 mirrors here predate these pull requests (only 7 of 100 revisions are held); each project's own repository is the one source of its commits, and the commit ids are what the lock holds them to",
+    "rely": "may",
+    "at": "2026-12-01T04:27:25+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Setup runs in two stages: the pin job first fetches the 100 revisions, then the tasks and the Gradle distributions each revision's wrapper names are added from the trees the mirrors then hold, and pinned again",
+    "why": "The build files a task depends on (the Gradle wrapper of 13 Gradle cases, the Java level and the SNAPSHOT parents of the Jackson poms) can only be read once the revisions are in the mirrors, and a session does not fetch them itself",
+    "rely": "may",
+    "at": "2026-12-01T04:27:25+00:00"
+  }
+]
