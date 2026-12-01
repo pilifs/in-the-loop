@@ -1,0 +1,117 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "JPPD_VIEW"
+  },
+  "rounds": 16,
+  "door": {
+    "tools": [
+      "gradle"
+    ]
+  },
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/"
+  ],
+  "schema": "itl-readiness-operation/v1",
+  "title": "spring-framework-37401 (spring-projects/spring-framework#37401): build the jars and run the landed test classes, at the fix and at the parent",
+  "consumer": "spring-framework-37401",
+  "describes": {
+    "batch": "java-pr-project-depth",
+    "case": "spring-framework-37401",
+    "project": "https://github.com/spring-projects/spring-framework.git",
+    "pullRequest": "https://github.com/spring-projects/spring-framework/pull/37401",
+    "revisions": {
+      "fix": "e47c6c4ddc9f88c901a93497dd225b21d20e8d80",
+      "parent": "9bcdf1ad352a3700eb2718dd71f6f56d8dac8de5"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-25",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "build": "gradle on jdk-25, gradle-9.8.0",
+    "landedTests": "every changed test file under a src/test (Lucene) or src/test/java whose name Surefire's default includes take (Test*, *Test, *Tests, *TestCase); an abstract one through its concrete subclasses",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "parentHasLandedTests": true,
+    "gradleHome": "a Gradle user home of the step's own, emptied at the start of each run"
+  },
+  "level": "tests-run",
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/spring-framework.git",
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "downloads/gradle-9.8.0-bin.zip",
+      "url": "https://services.gradle.org/distributions/gradle-9.8.0-bin.zip",
+      "sha256": "bafd5ce9cfaea0fbccfdc8439a1ac42fbd4cd9c89dc9a988228d8a2639a58e6c"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/java-pr-project-depth/input-lock.json",
+    "entries": [
+      "revision:spring-framework@9bcdf1ad352a3700eb2718dd71f6f56d8dac8de5",
+      "revision:spring-framework@e47c6c4ddc9f88c901a93497dd225b21d20e8d80",
+      "tool:gradle-9.8.0",
+      "tool:jdk-17",
+      "tool:jdk-21",
+      "tool:jdk-25"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=e47c6c4ddc9f88c901a93497dd225b21d20e8d80 CASE_PARENT=9bcdf1ad352a3700eb2718dd71f6f56d8dac8de5 bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37401 fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=e47c6c4ddc9f88c901a93497dd225b21d20e8d80 CASE_PARENT=9bcdf1ad352a3700eb2718dd71f6f56d8dac8de5 bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37401 parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 5400,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+    },
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json"
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json"
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  }
+}

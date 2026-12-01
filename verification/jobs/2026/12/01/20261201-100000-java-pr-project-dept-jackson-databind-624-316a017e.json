@@ -1,0 +1,79 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-100000-java-pr-project-dept-jackson-databind-624-316a017e",
+  "title": "jackson-databind-6241: landed-tests on the prepared inputs",
+  "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/ba184d42c65c845cb43bc1c8139bd1436d1006e1d26d69d3ac8a58ea85caebcc.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "java-pr-project-depth"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "jackson-databind-6241",
+  "batch": {
+    "id": "java-pr-project-depth",
+    "row": "jackson-databind-6241-landed-tests",
+    "work": "316a017ecb215540344f9ee41c25558b5bad4986069ad5d74b2a935d81fd07c7"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T10:00:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "ba184d42c65c845cb43bc1c8139bd1436d1006e1d26d69d3ac8a58ea85caebcc"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=a95ad4fc2e30708bfae411e4b313129852d47c51 CASE_PARENT=b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6241 fix verification/setups/java-pr-project-depth/out/jackson-databind-6241/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-project-depth/out/jackson-databind-6241/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=a95ad4fc2e30708bfae411e4b313129852d47c51 CASE_PARENT=b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6241 parent verification/setups/java-pr-project-depth/out/jackson-databind-6241/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-project-depth/out/jackson-databind-6241/landed-tests/reports/parent/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=a95ad4fc2e30708bfae411e4b313129852d47c51 CASE_PARENT=b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6241 transplant verification/setups/java-pr-project-depth/out/jackson-databind-6241/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/java-pr-project-depth/out/jackson-databind-6241/landed-tests/tests-fix.json",
+    "verification/setups/java-pr-project-depth/out/jackson-databind-6241/landed-tests/artifacts-fix.json",
+    "verification/setups/java-pr-project-depth/out/jackson-databind-6241/landed-tests/tests-parent.json",
+    "verification/setups/java-pr-project-depth/out/jackson-databind-6241/landed-tests/artifacts-parent.json",
+    "verification/setups/java-pr-project-depth/out/jackson-databind-6241/landed-tests/tests-transplant.json"
+  ]
+}

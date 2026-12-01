@@ -4,15 +4,471 @@
   "state": "pinned",
   "request": {
     "path": "verification/setups/java-pr-project-depth/request.json",
-    "inputs": "ea014759fa0d4bd0e19df1acdbb270b5ba68f8ce8e9c854c9bf6fff26213fc1e"
+    "inputs": "5bfb7f20583311b2f354d2216c3ddfa7b890763458cf1c4567bccd465d352e75"
   },
-  "pinnedAt": "2026-12-01T10:03:06+00:00",
+  "pinnedAt": "2026-12-01T10:10:46+00:00",
   "from": [
     {
       "row": "pin",
-      "job": "20261201-100000-java-pr-project-dept-pin-af55a312",
+      "job": "20261201-100000-java-pr-project-dept-pin-996e85d8",
       "status": "passed",
-      "sha256": "a3def5098940969e56d85b686208d169ba1defbbdc4d436bf48d5617126c98a9"
+      "sha256": "4e5bedf317a64ec4ca42738285c9470f9e6806f693218dc71429a15238f9c4c3"
+    },
+    {
+      "row": "released-parquet-java-3805",
+      "job": "20261201-100000-java-pr-project-dept-released-parquet-jav-9a6c2b0f",
+      "status": "failed",
+      "sha256": "6a95e25b3d24f845c4983037d3a791c8c2fa0d68110c997f2699a56aab4647f2",
+      "matched": "no-match",
+      "chosen": {
+        "by": "the revision's own diff against parent (f045e39bcf7c5f36ee63b20c367b4b101f8734d4)"
+      },
+      "candidates": [
+        {
+          "coordinates": "org.apache.parquet:parquet-hadoop:1.19.0",
+          "state": "unreadable",
+          "matched": 0,
+          "of": 3,
+          "why": "its sources artifact could not be had: absent: https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-hadoop/1.19.0/parquet-hadoop-1.19.0-sources.jar: HTTP 404"
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-hadoop:1.18.3",
+          "state": "unreadable",
+          "matched": 0,
+          "of": 3,
+          "why": "its sources artifact could not be had: absent: https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-hadoop/1.18.3/parquet-hadoop-1.18.3-sources.jar: HTTP 404"
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-hadoop:1.18.2",
+          "state": "no-match",
+          "matched": 0,
+          "of": 3
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-hadoop:1.18.1",
+          "state": "no-match",
+          "matched": 0,
+          "of": 3
+        }
+      ]
+    },
+    {
+      "row": "released-parquet-java-3805-parent-release",
+      "job": "20261201-100000-java-pr-project-dept-released-parquet-jav-2d33cec7",
+      "status": "failed",
+      "sha256": "3233f49de586fe945965a9e7b5a083c474342ab0c7479d4e5dd2421b3e7acf8d",
+      "matched": "no-match",
+      "chosen": {
+        "by": "the revision's own diff against fix (b8cd05b7a83200b9412ca87bf94463a47e57b6bb)"
+      },
+      "candidates": [
+        {
+          "coordinates": "org.apache.parquet:parquet-hadoop:1.19.0",
+          "state": "unreadable",
+          "matched": 0,
+          "of": 3,
+          "why": "its sources artifact could not be had: absent: https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-hadoop/1.19.0/parquet-hadoop-1.19.0-sources.jar: HTTP 404"
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-hadoop:1.18.3",
+          "state": "unreadable",
+          "matched": 0,
+          "of": 3,
+          "why": "its sources artifact could not be had: absent: https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-hadoop/1.18.3/parquet-hadoop-1.18.3-sources.jar: HTTP 404"
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-hadoop:1.18.2",
+          "state": "partial",
+          "matched": 2,
+          "of": 3
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-hadoop:1.18.1",
+          "state": "partial",
+          "matched": 1,
+          "of": 3
+        }
+      ]
+    },
+    {
+      "row": "released-parquet-java-3867",
+      "job": "20261201-100000-java-pr-project-dept-released-parquet-jav-336e493b",
+      "status": "failed",
+      "sha256": "86163b2c6ec8798c06e8311357cd5a5ebd181870e8f7d57dd0b3b2fe3543dec0",
+      "matched": "no-match",
+      "chosen": {
+        "by": "the revision's own diff against parent (a415da956ff6c2ff072338dd1c683c95dc20d040)"
+      },
+      "candidates": [
+        {
+          "coordinates": "org.apache.parquet:parquet-column:1.19.0",
+          "state": "unreadable",
+          "matched": 0,
+          "of": 1,
+          "why": "its sources artifact could not be had: absent: https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.19.0/parquet-column-1.19.0-sources.jar: HTTP 404"
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-column:1.18.3",
+          "state": "unreadable",
+          "matched": 0,
+          "of": 1,
+          "why": "its sources artifact could not be had: absent: https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.18.3/parquet-column-1.18.3-sources.jar: HTTP 404"
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-column:1.18.2",
+          "state": "no-match",
+          "matched": 0,
+          "of": 1
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-column:1.18.1",
+          "state": "no-match",
+          "matched": 0,
+          "of": 1
+        }
+      ]
+    },
+    {
+      "row": "released-parquet-java-3867-parent-release",
+      "job": "20261201-100000-java-pr-project-dept-released-parquet-jav-320e155d",
+      "status": "passed",
+      "sha256": "51d202dee3407bb51cf1cca61c3f334f5c9f8163d118cb1d7d22ee712ac0afab",
+      "matched": "matched",
+      "chosen": {
+        "by": "the revision's own diff against fix (1193f42ac4391705f142e4879f80c04c08f786c8)"
+      },
+      "candidates": [
+        {
+          "coordinates": "org.apache.parquet:parquet-column:1.19.0",
+          "state": "unreadable",
+          "matched": 0,
+          "of": 1,
+          "why": "its sources artifact could not be had: absent: https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.19.0/parquet-column-1.19.0-sources.jar: HTTP 404"
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-column:1.18.3",
+          "state": "unreadable",
+          "matched": 0,
+          "of": 1,
+          "why": "its sources artifact could not be had: absent: https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.18.3/parquet-column-1.18.3-sources.jar: HTTP 404"
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-column:1.18.2",
+          "state": "matched",
+          "matched": 1,
+          "of": 1
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-column:1.18.1",
+          "state": "matched",
+          "matched": 1,
+          "of": 1
+        }
+      ]
+    },
+    {
+      "row": "released-parquet-java-3870",
+      "job": "20261201-100000-java-pr-project-dept-released-parquet-jav-6a86fc3d",
+      "status": "failed",
+      "sha256": "0e908e8c383a3c32fa629fa65dc472ed1299fd7b3e1b6d0ace7ca244f248e674",
+      "matched": "no-match",
+      "chosen": {
+        "by": "the revision's own diff against parent (567c0ec92533ef34f87b8bd9005f10e3c9fdc83d)"
+      },
+      "candidates": [
+        {
+          "coordinates": "org.apache.parquet:parquet-common:1.19.0",
+          "state": "unreadable",
+          "matched": 0,
+          "of": 2,
+          "why": "its sources artifact could not be had: absent: https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-common/1.19.0/parquet-common-1.19.0-sources.jar: HTTP 404"
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-common:1.18.3",
+          "state": "unreadable",
+          "matched": 0,
+          "of": 2,
+          "why": "its sources artifact could not be had: absent: https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-common/1.18.3/parquet-common-1.18.3-sources.jar: HTTP 404"
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-common:1.18.2",
+          "state": "no-match",
+          "matched": 0,
+          "of": 2
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-common:1.18.1",
+          "state": "no-match",
+          "matched": 0,
+          "of": 2
+        }
+      ]
+    },
+    {
+      "row": "released-parquet-java-3870-parent-release",
+      "job": "20261201-100000-java-pr-project-dept-released-parquet-jav-4745f60f",
+      "status": "passed",
+      "sha256": "c9c854832a1e73bfb64eeb2a168e570a584285bc4bc6a1e53e5b9a30cd262026",
+      "matched": "matched",
+      "chosen": {
+        "by": "the revision's own diff against fix (eb6bfcfe314b7ca786b04cebbd2ed3b0eb48082e)"
+      },
+      "candidates": [
+        {
+          "coordinates": "org.apache.parquet:parquet-common:1.19.0",
+          "state": "unreadable",
+          "matched": 0,
+          "of": 2,
+          "why": "its sources artifact could not be had: absent: https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-common/1.19.0/parquet-common-1.19.0-sources.jar: HTTP 404"
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-common:1.18.3",
+          "state": "unreadable",
+          "matched": 0,
+          "of": 2,
+          "why": "its sources artifact could not be had: absent: https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-common/1.18.3/parquet-common-1.18.3-sources.jar: HTTP 404"
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-common:1.18.2",
+          "state": "matched",
+          "matched": 2,
+          "of": 2
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-common:1.18.1",
+          "state": "matched",
+          "matched": 2,
+          "of": 2
+        }
+      ]
+    },
+    {
+      "row": "released-parquet-java-3886",
+      "job": "20261201-100000-java-pr-project-dept-released-parquet-jav-2ccca057",
+      "status": "failed",
+      "sha256": "1359c6f504b36aaf81f58ec4fb644485fbfc7b751aed7e7bc84be8a5027e5ef1",
+      "matched": "no-match",
+      "chosen": {
+        "by": "the revision's own diff against parent (89e01ee32ade7add1a7202e84772b3a831a9904b)"
+      },
+      "candidates": [
+        {
+          "coordinates": "org.apache.parquet:parquet-column:1.19.0",
+          "state": "unreadable",
+          "matched": 0,
+          "of": 1,
+          "why": "its sources artifact could not be had: absent: https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.19.0/parquet-column-1.19.0-sources.jar: HTTP 404"
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-column:1.18.3",
+          "state": "unreadable",
+          "matched": 0,
+          "of": 1,
+          "why": "its sources artifact could not be had: absent: https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.18.3/parquet-column-1.18.3-sources.jar: HTTP 404"
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-column:1.18.2",
+          "state": "no-match",
+          "matched": 0,
+          "of": 1
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-column:1.18.1",
+          "state": "no-match",
+          "matched": 0,
+          "of": 1
+        }
+      ]
+    },
+    {
+      "row": "released-parquet-java-3886-parent-release",
+      "job": "20261201-100000-java-pr-project-dept-released-parquet-jav-d247692b",
+      "status": "failed",
+      "sha256": "5f6c3fbf5d7cec7c3e7be91270b847d5015c2eb457c2ee5b557ff1d8a9f669e3",
+      "matched": "no-match",
+      "chosen": {
+        "by": "the revision's own diff against fix (0902b0105b62fdc43d80abe3d3a059b0e8369010)"
+      },
+      "candidates": [
+        {
+          "coordinates": "org.apache.parquet:parquet-column:1.19.0",
+          "state": "unreadable",
+          "matched": 0,
+          "of": 1,
+          "why": "its sources artifact could not be had: absent: https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.19.0/parquet-column-1.19.0-sources.jar: HTTP 404"
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-column:1.18.3",
+          "state": "unreadable",
+          "matched": 0,
+          "of": 1,
+          "why": "its sources artifact could not be had: absent: https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.18.3/parquet-column-1.18.3-sources.jar: HTTP 404"
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-column:1.18.2",
+          "state": "no-match",
+          "matched": 0,
+          "of": 1
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-column:1.18.1",
+          "state": "no-match",
+          "matched": 0,
+          "of": 1
+        }
+      ]
+    },
+    {
+      "row": "released-parquet-java-3915",
+      "job": "20261201-100000-java-pr-project-dept-released-parquet-jav-493338b7",
+      "status": "failed",
+      "sha256": "2ceead345beca5a2e215a43afc470243aa3e4704842cf28bcc54bb08c5bf8437",
+      "matched": "no-match",
+      "chosen": {
+        "by": "the revision's own diff against parent (e6079db9ab9cded591550b9d5953043b41872061)"
+      },
+      "candidates": [
+        {
+          "coordinates": "org.apache.parquet:parquet-column:1.19.0",
+          "state": "unreadable",
+          "matched": 0,
+          "of": 1,
+          "why": "its sources artifact could not be had: absent: https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.19.0/parquet-column-1.19.0-sources.jar: HTTP 404"
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-column:1.18.3",
+          "state": "unreadable",
+          "matched": 0,
+          "of": 1,
+          "why": "its sources artifact could not be had: absent: https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.18.3/parquet-column-1.18.3-sources.jar: HTTP 404"
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-column:1.18.2",
+          "state": "no-match",
+          "matched": 0,
+          "of": 1
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-column:1.18.1",
+          "state": "no-match",
+          "matched": 0,
+          "of": 1
+        }
+      ]
+    },
+    {
+      "row": "released-parquet-java-3915-parent-release",
+      "job": "20261201-100000-java-pr-project-dept-released-parquet-jav-6c14c542",
+      "status": "passed",
+      "sha256": "b9199938cb2a13ea6a9036fb597699f9f0ddbd831542fa0fa43eb9c39ad980d6",
+      "matched": "matched",
+      "chosen": {
+        "by": "the revision's own diff against fix (7b7840097ea5d26332d4290a07479d2c23c1ce54)"
+      },
+      "candidates": [
+        {
+          "coordinates": "org.apache.parquet:parquet-column:1.19.0",
+          "state": "unreadable",
+          "matched": 0,
+          "of": 1,
+          "why": "its sources artifact could not be had: absent: https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.19.0/parquet-column-1.19.0-sources.jar: HTTP 404"
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-column:1.18.3",
+          "state": "unreadable",
+          "matched": 0,
+          "of": 1,
+          "why": "its sources artifact could not be had: absent: https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.18.3/parquet-column-1.18.3-sources.jar: HTTP 404"
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-column:1.18.2",
+          "state": "matched",
+          "matched": 1,
+          "of": 1
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-column:1.18.1",
+          "state": "matched",
+          "matched": 1,
+          "of": 1
+        }
+      ]
+    },
+    {
+      "row": "released-parquet-java-3950",
+      "job": "20261201-100000-java-pr-project-dept-released-parquet-jav-e947dc5b",
+      "status": "failed",
+      "sha256": "010de32c4760e7ab55294b5a6629391c29da97c49f31b827c4a592f91ff4e1d7",
+      "matched": "no-match",
+      "chosen": {
+        "by": "the revision's own diff against parent (0902b0105b62fdc43d80abe3d3a059b0e8369010)"
+      },
+      "candidates": [
+        {
+          "coordinates": "org.apache.parquet:parquet-column:1.19.0, org.apache.parquet:parquet-hadoop:1.19.0",
+          "state": "unreadable",
+          "matched": 0,
+          "of": 6,
+          "why": "its sources artifact could not be had: absent: https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.19.0/parquet-column-1.19.0-sources.jar: HTTP 404"
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-column:1.18.3, org.apache.parquet:parquet-hadoop:1.18.3",
+          "state": "unreadable",
+          "matched": 0,
+          "of": 6,
+          "why": "its sources artifact could not be had: absent: https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.18.3/parquet-column-1.18.3-sources.jar: HTTP 404"
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-column:1.18.2, org.apache.parquet:parquet-hadoop:1.18.2",
+          "state": "no-match",
+          "matched": 0,
+          "of": 6
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-column:1.18.1, org.apache.parquet:parquet-hadoop:1.18.1",
+          "state": "no-match",
+          "matched": 0,
+          "of": 6
+        }
+      ]
+    },
+    {
+      "row": "released-parquet-java-3950-parent-release",
+      "job": "20261201-100000-java-pr-project-dept-released-parquet-jav-f99cb1a5",
+      "status": "failed",
+      "sha256": "02c6560e220606bd3a28fc65a03b2c4876dc022b5ddedd2785908fd667dea7dd",
+      "matched": "no-match",
+      "chosen": {
+        "by": "the revision's own diff against fix (14475eb186aff42b9f2154d86e74587c82d2f0f3)"
+      },
+      "candidates": [
+        {
+          "coordinates": "org.apache.parquet:parquet-column:1.19.0, org.apache.parquet:parquet-hadoop:1.19.0",
+          "state": "unreadable",
+          "matched": 0,
+          "of": 6,
+          "why": "its sources artifact could not be had: absent: https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.19.0/parquet-column-1.19.0-sources.jar: HTTP 404"
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-column:1.18.3, org.apache.parquet:parquet-hadoop:1.18.3",
+          "state": "unreadable",
+          "matched": 0,
+          "of": 6,
+          "why": "its sources artifact could not be had: absent: https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.18.3/parquet-column-1.18.3-sources.jar: HTTP 404"
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-column:1.18.2, org.apache.parquet:parquet-hadoop:1.18.2",
+          "state": "partial",
+          "matched": 2,
+          "of": 6
+        },
+        {
+          "coordinates": "org.apache.parquet:parquet-column:1.18.1, org.apache.parquet:parquet-hadoop:1.18.1",
+          "state": "partial",
+          "matched": 2,
+          "of": 6
+        }
+      ]
     }
   ],
   "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
@@ -23,7 +479,7 @@
       "name": "commons-io",
       "mirror": "~/.cache/in-the-loop/git-mirrors/commons-io.git",
       "url": "https://github.com/apache/commons-io.git",
-      "how": "fetched"
+      "how": "held"
     },
     {
       "id": "revision:commons-io@a49c6036ee0eff901238c117712d860ede36df60",
@@ -283,7 +739,7 @@
       "name": "lucene",
       "mirror": "~/.cache/in-the-loop/git-mirrors/lucene.git",
       "url": "https://github.com/apache/lucene.git",
-      "how": "fetched"
+      "how": "held"
     },
     {
       "id": "revision:lucene@0c64c02c63d70b6addbf14bdf201dc49d85cf200",
@@ -301,7 +757,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.6.1-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.6.1"
       },
       "signature": {
         "state": "verified",
@@ -328,7 +784,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.6.1-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.6.1"
       },
       "signature": {
         "state": "verified",
@@ -355,7 +811,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.9.1-bin.zip",
         "buildPins": true,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.9.1"
       },
       "signature": {
         "state": "verified",
@@ -382,7 +838,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.9.1-bin.zip",
         "buildPins": true,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.9.1"
       },
       "signature": {
         "state": "verified",
@@ -409,7 +865,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.7.1-bin.zip",
         "buildPins": true,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.7.1"
       },
       "signature": {
         "state": "verified",
@@ -436,7 +892,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.7.1-bin.zip",
         "buildPins": true,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.7.1"
       },
       "signature": {
         "state": "verified",
@@ -463,7 +919,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.7.1-bin.zip",
         "buildPins": true,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.7.1"
       },
       "signature": {
         "state": "verified",
@@ -490,7 +946,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.7.1-bin.zip",
         "buildPins": true,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.7.1"
       },
       "signature": {
         "state": "verified",
@@ -517,7 +973,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.9.1-bin.zip",
         "buildPins": true,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.9.1"
       },
       "signature": {
         "state": "verified",
@@ -544,7 +1000,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.9.1-bin.zip",
         "buildPins": true,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.9.1"
       },
       "signature": {
         "state": "verified",
@@ -571,7 +1027,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.7.0-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.7.0"
       },
       "signature": {
         "state": "verified",
@@ -598,7 +1054,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.7.0-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.7.0"
       },
       "signature": {
         "state": "verified",
@@ -625,7 +1081,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.7.1-bin.zip",
         "buildPins": true,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.7.1"
       },
       "signature": {
         "state": "verified",
@@ -652,7 +1108,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.7.1-bin.zip",
         "buildPins": true,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.7.1"
       },
       "signature": {
         "state": "verified",
@@ -679,7 +1135,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.6.1-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.6.1"
       },
       "signature": {
         "state": "verified",
@@ -706,7 +1162,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.6.1-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.6.1"
       },
       "signature": {
         "state": "verified",
@@ -733,7 +1189,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.9.1-bin.zip",
         "buildPins": true,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.9.1"
       },
       "signature": {
         "state": "verified",
@@ -760,7 +1216,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.9.1-bin.zip",
         "buildPins": true,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.9.1"
       },
       "signature": {
         "state": "verified",
@@ -831,7 +1287,7 @@
       "name": "avro",
       "mirror": "~/.cache/in-the-loop/git-mirrors/avro.git",
       "url": "https://github.com/apache/avro.git",
-      "how": "fetched"
+      "how": "held"
     },
     {
       "id": "revision:avro@912ab25169ab829d5c523fd231b5abb286c4dbe1",
@@ -1049,7 +1505,7 @@
       "name": "parquet-java",
       "mirror": "~/.cache/in-the-loop/git-mirrors/parquet-java.git",
       "url": "https://github.com/apache/parquet-java.git",
-      "how": "fetched"
+      "how": "held"
     },
     {
       "id": "revision:parquet-java@eb6bfcfe314b7ca786b04cebbd2ed3b0eb48082e",
@@ -1059,6 +1515,10 @@
       "cases": [
         {
           "case": "parquet-java-3870",
+          "as": "fix"
+        },
+        {
+          "case": "parquet-java-3870-parent-release",
           "as": "fix"
         }
       ],
@@ -1081,6 +1541,10 @@
       "cases": [
         {
           "case": "parquet-java-3870",
+          "as": "parent"
+        },
+        {
+          "case": "parquet-java-3870-parent-release",
           "as": "parent"
         }
       ],
@@ -1106,7 +1570,15 @@
           "as": "fix"
         },
         {
+          "case": "parquet-java-3886-parent-release",
+          "as": "fix"
+        },
+        {
           "case": "parquet-java-3950",
+          "as": "parent"
+        },
+        {
+          "case": "parquet-java-3950-parent-release",
           "as": "parent"
         }
       ],
@@ -1130,6 +1602,10 @@
         {
           "case": "parquet-java-3886",
           "as": "parent"
+        },
+        {
+          "case": "parquet-java-3886-parent-release",
+          "as": "parent"
         }
       ],
       "inMirror": true,
@@ -1151,6 +1627,10 @@
       "cases": [
         {
           "case": "parquet-java-3915",
+          "as": "fix"
+        },
+        {
+          "case": "parquet-java-3915-parent-release",
           "as": "fix"
         }
       ],
@@ -1174,6 +1654,10 @@
         {
           "case": "parquet-java-3915",
           "as": "parent"
+        },
+        {
+          "case": "parquet-java-3915-parent-release",
+          "as": "parent"
         }
       ],
       "inMirror": true,
@@ -1195,6 +1679,10 @@
       "cases": [
         {
           "case": "parquet-java-3950",
+          "as": "fix"
+        },
+        {
+          "case": "parquet-java-3950-parent-release",
           "as": "fix"
         }
       ],
@@ -1218,6 +1706,10 @@
         {
           "case": "parquet-java-3867",
           "as": "fix"
+        },
+        {
+          "case": "parquet-java-3867-parent-release",
+          "as": "fix"
         }
       ],
       "inMirror": true,
@@ -1239,6 +1731,10 @@
       "cases": [
         {
           "case": "parquet-java-3867",
+          "as": "parent"
+        },
+        {
+          "case": "parquet-java-3867-parent-release",
           "as": "parent"
         }
       ],
@@ -1262,6 +1758,10 @@
         {
           "case": "parquet-java-3805",
           "as": "fix"
+        },
+        {
+          "case": "parquet-java-3805-parent-release",
+          "as": "fix"
         }
       ],
       "inMirror": true,
@@ -1283,6 +1783,10 @@
       "cases": [
         {
           "case": "parquet-java-3805",
+          "as": "parent"
+        },
+        {
+          "case": "parquet-java-3805-parent-release",
           "as": "parent"
         }
       ],
@@ -1565,7 +2069,7 @@
       "name": "spring-framework",
       "mirror": "~/.cache/in-the-loop/git-mirrors/spring-framework.git",
       "url": "https://github.com/spring-projects/spring-framework.git",
-      "how": "fetched"
+      "how": "held"
     },
     {
       "id": "revision:spring-framework@891f9f94dbd6dd4edcc8c6a86fd5907f0262b206",
@@ -1583,7 +2087,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.0-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.8.0"
       },
       "signature": {
         "state": "verified",
@@ -1610,7 +2114,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.0-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.8.0"
       },
       "signature": {
         "state": "not-checked",
@@ -1635,7 +2139,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.0-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.8.0"
       },
       "signature": {
         "state": "verified",
@@ -1662,7 +2166,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.0-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.8.0"
       },
       "signature": {
         "state": "not-checked",
@@ -1687,7 +2191,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.9.2-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.9.2"
       },
       "signature": {
         "state": "verified",
@@ -1714,7 +2218,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.9.2-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.9.2"
       },
       "signature": {
         "state": "verified",
@@ -1790,7 +2294,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.0-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.8.0"
       },
       "signature": {
         "state": "verified",
@@ -1817,7 +2321,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.0-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.8.0"
       },
       "signature": {
         "state": "not-checked",
@@ -1842,7 +2346,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.1-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.8.1"
       },
       "signature": {
         "state": "verified",
@@ -1869,7 +2373,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.1-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.8.1"
       },
       "signature": {
         "state": "not-checked",
@@ -1931,7 +2435,7 @@
       "name": "jackson-core",
       "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
       "url": "https://github.com/FasterXML/jackson-core.git",
-      "how": "fetched"
+      "how": "held"
     },
     {
       "id": "revision:jackson-core@b3dcdf6352b5955b46f9df743d76182a9cf1b407",
@@ -2144,7 +2648,7 @@
       "name": "logging-log4j2",
       "mirror": "~/.cache/in-the-loop/git-mirrors/logging-log4j2.git",
       "url": "https://github.com/apache/logging-log4j2.git",
-      "how": "fetched"
+      "how": "held"
     },
     {
       "id": "revision:logging-log4j2@140ff0af9c1b56268bf42af2e48503fe1a6ae99a",
@@ -2365,6 +2869,519 @@
         "signer": "GitHub <noreply@github.com>",
         "by": "gpgv with the batch's keys"
       }
+    },
+    {
+      "id": "tool:jdk-11",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+      "tree": {
+        "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
+        "files": 488,
+        "bytes": 325799546
+      },
+      "release": {
+        "JAVA_VERSION": "11.0.33",
+        "IMPLEMENTOR": "Eclipse Adoptium",
+        "JAVA_RUNTIME_VERSION": "11.0.33+10"
+      }
+    },
+    {
+      "id": "tool:jdk-17",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "tree": {
+        "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+        "files": 454,
+        "bytes": 332654293
+      },
+      "release": {
+        "JAVA_VERSION": "17.0.21",
+        "IMPLEMENTOR": "Eclipse Adoptium",
+        "JAVA_RUNTIME_VERSION": "17.0.21+9"
+      }
+    },
+    {
+      "id": "tool:jdk-21",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "tree": {
+        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+        "files": 454,
+        "bytes": 361757417
+      },
+      "release": {
+        "JAVA_VERSION": "21.0.13",
+        "IMPLEMENTOR": "Eclipse Adoptium",
+        "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS"
+      }
+    },
+    {
+      "id": "tool:jdk-25",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "tree": {
+        "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+        "files": 399,
+        "bytes": 316636509
+      },
+      "release": {
+        "JAVA_VERSION": "25.0.5",
+        "IMPLEMENTOR": "Eclipse Adoptium",
+        "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS"
+      }
+    },
+    {
+      "id": "tool:maven-3.10.0",
+      "kind": "tree",
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "tree": {
+        "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+        "files": 113,
+        "bytes": 11784219
+      }
+    },
+    {
+      "id": "tool:gradle-9.6.1",
+      "kind": "gradle-distribution",
+      "version": "9.6.1",
+      "wrapperOf": {
+        "source": "lucene",
+        "revision": "0c64c02c63d70b6addbf14bdf201dc49d85cf200",
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.6.1-bin.zip",
+        "buildPins": false
+      },
+      "url": "https://services.gradle.org/distributions/gradle-9.6.1-bin.zip",
+      "held": {
+        "path": "~/.cache/in-the-loop/merged-pr-links-m01-m10/dl/gradle/gradle-9.6.1-bin.zip",
+        "sha256": "9c0f7faeeb306cb14e4279a3e084ca6b596894089a0638e68a07c945a32c9e14",
+        "bytes": 140682664
+      },
+      "sha256": "9c0f7faeeb306cb14e4279a3e084ca6b596894089a0638e68a07c945a32c9e14",
+      "pinnedBy": [
+        "the publisher's checksum, kept at ~/.cache/in-the-loop/merged-pr-links-m01-m10/dl/gradle/gradle-9.6.1-bin.zip.sha256"
+      ],
+      "as": "downloads/gradle-9.6.1-bin.zip"
+    },
+    {
+      "id": "tool:gradle-9.7.0",
+      "kind": "gradle-distribution",
+      "version": "9.7.0",
+      "wrapperOf": {
+        "source": "lucene",
+        "revision": "7fbd268187fbac24853291acb098f03e65233ba1",
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.7.0-bin.zip",
+        "buildPins": false
+      },
+      "url": "https://services.gradle.org/distributions/gradle-9.7.0-bin.zip",
+      "sha256": "84fbba45c7f4c64abc77460e1c00f541e9f960e3c7ed2538f1ede19eacd873ae",
+      "pinnedBy": [
+        "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.7.0-bin.zip.sha256"
+      ],
+      "as": "downloads/gradle-9.7.0-bin.zip"
+    },
+    {
+      "id": "tool:gradle-9.7.1",
+      "kind": "gradle-distribution",
+      "version": "9.7.1",
+      "wrapperOf": {
+        "source": "lucene",
+        "revision": "a4d32c044e06430dd9ad452cc41ff4f6550073ef",
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.7.1-bin.zip",
+        "buildPins": true
+      },
+      "url": "https://services.gradle.org/distributions/gradle-9.7.1-bin.zip",
+      "sha256": "acd53f1edaf02f1a8ff99879f8a34b302661a057d9b063ae9e35b552f804d20a",
+      "pinnedBy": [
+        "the build's own wrapper properties (distributionSha256Sum)",
+        "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-pr-links-o01-o20/dl/gradle/gradle-9.7.1-bin.zip.sha256"
+      ],
+      "as": "downloads/gradle-9.7.1-bin.zip"
+    },
+    {
+      "id": "tool:gradle-9.8.0",
+      "kind": "gradle-distribution",
+      "version": "9.8.0",
+      "wrapperOf": {
+        "source": "spring-framework",
+        "revision": "891f9f94dbd6dd4edcc8c6a86fd5907f0262b206",
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.0-bin.zip",
+        "buildPins": false
+      },
+      "url": "https://services.gradle.org/distributions/gradle-9.8.0-bin.zip",
+      "held": {
+        "path": "~/.cache/in-the-loop/merged-pr-links-n01-n05/dl/gradle/gradle-9.8.0-bin.zip",
+        "sha256": "bafd5ce9cfaea0fbccfdc8439a1ac42fbd4cd9c89dc9a988228d8a2639a58e6c",
+        "bytes": 151611662
+      },
+      "sha256": "bafd5ce9cfaea0fbccfdc8439a1ac42fbd4cd9c89dc9a988228d8a2639a58e6c",
+      "pinnedBy": [
+        "the publisher's checksum, kept at ~/.cache/in-the-loop/merged-pr-links-n01-n05/dl/gradle/gradle-9.8.0-bin.zip.sha256"
+      ],
+      "as": "downloads/gradle-9.8.0-bin.zip"
+    },
+    {
+      "id": "tool:gradle-9.8.1",
+      "kind": "gradle-distribution",
+      "version": "9.8.1",
+      "wrapperOf": {
+        "source": "spring-framework",
+        "revision": "ab937eebd11aca7d9561b643e81900d233bd49ca",
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.1-bin.zip",
+        "buildPins": false
+      },
+      "url": "https://services.gradle.org/distributions/gradle-9.8.1-bin.zip",
+      "sha256": "dce76f55f8e251a3a1f130eb120f30b3d271de2b76c9b0729d316b5a1b6dc01f",
+      "pinnedBy": [
+        "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.8.1-bin.zip.sha256"
+      ],
+      "as": "downloads/gradle-9.8.1-bin.zip"
+    },
+    {
+      "id": "tool:gradle-9.9.1",
+      "kind": "gradle-distribution",
+      "version": "9.9.1",
+      "wrapperOf": {
+        "source": "lucene",
+        "revision": "b5a4546a59645cf1d4280f84d58d4845e668c458",
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.9.1-bin.zip",
+        "buildPins": true
+      },
+      "url": "https://services.gradle.org/distributions/gradle-9.9.1-bin.zip",
+      "sha256": "d8a18a7a841dd5df825d35a685fad6f2d7f12ac0c280e57b67c27b4a520ba228",
+      "pinnedBy": [
+        "the build's own wrapper properties (distributionSha256Sum)",
+        "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.9.1-bin.zip.sha256"
+      ],
+      "as": "downloads/gradle-9.9.1-bin.zip"
+    },
+    {
+      "id": "tool:gradle-9.9.2",
+      "kind": "gradle-distribution",
+      "version": "9.9.2",
+      "wrapperOf": {
+        "source": "spring-framework",
+        "revision": "a5e9021c0c1b0814f6e56f36a79d7169895cc29c",
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.9.2-bin.zip",
+        "buildPins": false
+      },
+      "url": "https://services.gradle.org/distributions/gradle-9.9.2-bin.zip",
+      "sha256": "971fcd7150ca4ba04852c0b2ca0d2d0ab9468e14b03473eab19528809914c76b",
+      "pinnedBy": [
+        "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.9.2-bin.zip.sha256"
+      ],
+      "as": "downloads/gradle-9.9.2-bin.zip"
+    },
+    {
+      "id": "released:parquet-java-3867-parent-release:org.apache.parquet:parquet-column:1.18.2",
+      "kind": "released-input",
+      "case": "parquet-java-3867-parent-release",
+      "coordinates": "org.apache.parquet:parquet-column:1.18.2",
+      "jars": [
+        {
+          "path": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.18.2/parquet-column-1.18.2.jar",
+          "sha256": "e453c9725e323ca3a1165b842cae325c35fc3eed0ec37856ba15fe61290569a6",
+          "bytes": 3265116,
+          "verifiedBy": "the repository's sha1",
+          "signature": {
+            "state": "not-checked",
+            "kind": "openpgp",
+            "key": "A528E51BCE01BCFE",
+            "why": "its key is not among the batch's keys, and no key is looked up outside"
+          }
+        }
+      ],
+      "sources": [
+        {
+          "path": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.18.2/parquet-column-1.18.2-sources.jar",
+          "sha256": "79180a420d0a1bd15d886d7b3a2edfdc0ddbdc03f2df0b49a111434552b8a2af",
+          "bytes": 388650,
+          "verifiedBy": "the repository's sha1"
+        }
+      ],
+      "evidence": {
+        "revision": {
+          "as": "parent",
+          "commit": "a415da956ff6c2ff072338dd1c683c95dc20d040"
+        },
+        "matched": 1,
+        "of": 1,
+        "chosen": {
+          "by": "the revision's own diff against fix (1193f42ac4391705f142e4879f80c04c08f786c8)"
+        },
+        "files": [
+          {
+            "path": "parquet-column/src/main/java/org/apache/parquet/column/impl/ColumnReaderBase.java",
+            "blob": "2b3e47116c8035965cdbb9c335a657186c7f97e2",
+            "entry": "org/apache/parquet/column/impl/ColumnReaderBase.java",
+            "artifact": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.18.2/parquet-column-1.18.2-sources.jar"
+          }
+        ],
+        "how": "the git blob id of each changed main source file at the revision equals that of the same file in a sources artifact of the release, and a file the revision deleted is in none of them"
+      },
+      "supports": "claims about the behaviour of the released classes whose sources are the revision's changed files, byte for byte",
+      "doesNotSupport": "a build of the revision: its other modules, its build and its tests were not built or run from this input"
+    },
+    {
+      "id": "released:parquet-java-3867-parent-release:org.apache.parquet:parquet-column:1.18.1",
+      "kind": "released-input",
+      "case": "parquet-java-3867-parent-release",
+      "coordinates": "org.apache.parquet:parquet-column:1.18.1",
+      "jars": [
+        {
+          "path": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.18.1/parquet-column-1.18.1.jar",
+          "sha256": "2bfc18fbf3fe8e971780a080e46f6d6cb3e69695ad3a746bd11d46ea8fd90171",
+          "bytes": 3265116,
+          "verifiedBy": "the repository's sha1",
+          "signature": {
+            "state": "not-checked",
+            "kind": "openpgp",
+            "key": "B13C69816C5E13EF",
+            "why": "its key is not among the batch's keys, and no key is looked up outside"
+          }
+        }
+      ],
+      "sources": [
+        {
+          "path": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.18.1/parquet-column-1.18.1-sources.jar",
+          "sha256": "e1e2910d2033af0844c1241a0dfcd062ece77591902e1a163793d9fd069a541e",
+          "bytes": 388649,
+          "verifiedBy": "the repository's sha1"
+        }
+      ],
+      "evidence": {
+        "revision": {
+          "as": "parent",
+          "commit": "a415da956ff6c2ff072338dd1c683c95dc20d040"
+        },
+        "matched": 1,
+        "of": 1,
+        "chosen": {
+          "by": "the revision's own diff against fix (1193f42ac4391705f142e4879f80c04c08f786c8)"
+        },
+        "files": [
+          {
+            "path": "parquet-column/src/main/java/org/apache/parquet/column/impl/ColumnReaderBase.java",
+            "blob": "2b3e47116c8035965cdbb9c335a657186c7f97e2",
+            "entry": "org/apache/parquet/column/impl/ColumnReaderBase.java",
+            "artifact": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.18.1/parquet-column-1.18.1-sources.jar"
+          }
+        ],
+        "how": "the git blob id of each changed main source file at the revision equals that of the same file in a sources artifact of the release, and a file the revision deleted is in none of them"
+      },
+      "supports": "claims about the behaviour of the released classes whose sources are the revision's changed files, byte for byte",
+      "doesNotSupport": "a build of the revision: its other modules, its build and its tests were not built or run from this input"
+    },
+    {
+      "id": "released:parquet-java-3870-parent-release:org.apache.parquet:parquet-common:1.18.2",
+      "kind": "released-input",
+      "case": "parquet-java-3870-parent-release",
+      "coordinates": "org.apache.parquet:parquet-common:1.18.2",
+      "jars": [
+        {
+          "path": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-common/1.18.2/parquet-common-1.18.2.jar",
+          "sha256": "b49a34765ffbaf8d8b66f8b6bdf9a008f3f057b691f74041d26d40fc8759d44f",
+          "bytes": 131242,
+          "verifiedBy": "the repository's sha1",
+          "signature": {
+            "state": "not-checked",
+            "kind": "openpgp",
+            "key": "A528E51BCE01BCFE",
+            "why": "its key is not among the batch's keys, and no key is looked up outside"
+          }
+        }
+      ],
+      "sources": [
+        {
+          "path": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-common/1.18.2/parquet-common-1.18.2-sources.jar",
+          "sha256": "414467bc61ab14b15b60238542818bd029f041bb572693beecec19be9e37d4e0",
+          "bytes": 94702,
+          "verifiedBy": "the repository's sha1"
+        }
+      ],
+      "evidence": {
+        "revision": {
+          "as": "parent",
+          "commit": "567c0ec92533ef34f87b8bd9005f10e3c9fdc83d"
+        },
+        "matched": 2,
+        "of": 2,
+        "chosen": {
+          "by": "the revision's own diff against fix (eb6bfcfe314b7ca786b04cebbd2ed3b0eb48082e)"
+        },
+        "files": [
+          {
+            "path": "parquet-common/src/main/java/org/apache/parquet/bytes/ByteBufferInputStream.java",
+            "blob": "786d5059ff4e0cfbf1fcaa8620a87e9bcc4018b8",
+            "entry": "org/apache/parquet/bytes/ByteBufferInputStream.java",
+            "artifact": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-common/1.18.2/parquet-common-1.18.2-sources.jar"
+          },
+          {
+            "path": "parquet-common/src/main/java/org/apache/parquet/bytes/SingleBufferInputStream.java",
+            "blob": "82b804bec4855211657fb14eb207b28cd25c6e36",
+            "entry": "org/apache/parquet/bytes/SingleBufferInputStream.java",
+            "artifact": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-common/1.18.2/parquet-common-1.18.2-sources.jar"
+          }
+        ],
+        "how": "the git blob id of each changed main source file at the revision equals that of the same file in a sources artifact of the release, and a file the revision deleted is in none of them"
+      },
+      "supports": "claims about the behaviour of the released classes whose sources are the revision's changed files, byte for byte",
+      "doesNotSupport": "a build of the revision: its other modules, its build and its tests were not built or run from this input"
+    },
+    {
+      "id": "released:parquet-java-3870-parent-release:org.apache.parquet:parquet-common:1.18.1",
+      "kind": "released-input",
+      "case": "parquet-java-3870-parent-release",
+      "coordinates": "org.apache.parquet:parquet-common:1.18.1",
+      "jars": [
+        {
+          "path": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-common/1.18.1/parquet-common-1.18.1.jar",
+          "sha256": "a8c710f2d0ddb4b1332e596cd91f74305b66ae1d7235c798a8b48ddbfb9d31d6",
+          "bytes": 131243,
+          "verifiedBy": "the repository's sha1",
+          "signature": {
+            "state": "not-checked",
+            "kind": "openpgp",
+            "key": "B13C69816C5E13EF",
+            "why": "its key is not among the batch's keys, and no key is looked up outside"
+          }
+        }
+      ],
+      "sources": [
+        {
+          "path": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-common/1.18.1/parquet-common-1.18.1-sources.jar",
+          "sha256": "25fc79cbb1414f81537cdfae1353623f9a972ca4dffa3c3837ac5ff9c5a69f35",
+          "bytes": 94700,
+          "verifiedBy": "the repository's sha1"
+        }
+      ],
+      "evidence": {
+        "revision": {
+          "as": "parent",
+          "commit": "567c0ec92533ef34f87b8bd9005f10e3c9fdc83d"
+        },
+        "matched": 2,
+        "of": 2,
+        "chosen": {
+          "by": "the revision's own diff against fix (eb6bfcfe314b7ca786b04cebbd2ed3b0eb48082e)"
+        },
+        "files": [
+          {
+            "path": "parquet-common/src/main/java/org/apache/parquet/bytes/ByteBufferInputStream.java",
+            "blob": "786d5059ff4e0cfbf1fcaa8620a87e9bcc4018b8",
+            "entry": "org/apache/parquet/bytes/ByteBufferInputStream.java",
+            "artifact": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-common/1.18.1/parquet-common-1.18.1-sources.jar"
+          },
+          {
+            "path": "parquet-common/src/main/java/org/apache/parquet/bytes/SingleBufferInputStream.java",
+            "blob": "82b804bec4855211657fb14eb207b28cd25c6e36",
+            "entry": "org/apache/parquet/bytes/SingleBufferInputStream.java",
+            "artifact": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-common/1.18.1/parquet-common-1.18.1-sources.jar"
+          }
+        ],
+        "how": "the git blob id of each changed main source file at the revision equals that of the same file in a sources artifact of the release, and a file the revision deleted is in none of them"
+      },
+      "supports": "claims about the behaviour of the released classes whose sources are the revision's changed files, byte for byte",
+      "doesNotSupport": "a build of the revision: its other modules, its build and its tests were not built or run from this input"
+    },
+    {
+      "id": "released:parquet-java-3915-parent-release:org.apache.parquet:parquet-column:1.18.2",
+      "kind": "released-input",
+      "case": "parquet-java-3915-parent-release",
+      "coordinates": "org.apache.parquet:parquet-column:1.18.2",
+      "jars": [
+        {
+          "path": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.18.2/parquet-column-1.18.2.jar",
+          "sha256": "e453c9725e323ca3a1165b842cae325c35fc3eed0ec37856ba15fe61290569a6",
+          "bytes": 3265116,
+          "verifiedBy": "the repository's sha1",
+          "signature": {
+            "state": "not-checked",
+            "kind": "openpgp",
+            "key": "A528E51BCE01BCFE",
+            "why": "its key is not among the batch's keys, and no key is looked up outside"
+          }
+        }
+      ],
+      "sources": [
+        {
+          "path": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.18.2/parquet-column-1.18.2-sources.jar",
+          "sha256": "79180a420d0a1bd15d886d7b3a2edfdc0ddbdc03f2df0b49a111434552b8a2af",
+          "bytes": 388650,
+          "verifiedBy": "the repository's sha1"
+        }
+      ],
+      "evidence": {
+        "revision": {
+          "as": "parent",
+          "commit": "e6079db9ab9cded591550b9d5953043b41872061"
+        },
+        "matched": 1,
+        "of": 1,
+        "chosen": {
+          "by": "the revision's own diff against fix (7b7840097ea5d26332d4290a07479d2c23c1ce54)"
+        },
+        "files": [
+          {
+            "path": "parquet-column/src/main/java/org/apache/parquet/column/statistics/BinaryStatistics.java",
+            "blob": "b1711068040857438e9dab68d4ac50308a4da45f",
+            "entry": "org/apache/parquet/column/statistics/BinaryStatistics.java",
+            "artifact": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.18.2/parquet-column-1.18.2-sources.jar"
+          }
+        ],
+        "how": "the git blob id of each changed main source file at the revision equals that of the same file in a sources artifact of the release, and a file the revision deleted is in none of them"
+      },
+      "supports": "claims about the behaviour of the released classes whose sources are the revision's changed files, byte for byte",
+      "doesNotSupport": "a build of the revision: its other modules, its build and its tests were not built or run from this input"
+    },
+    {
+      "id": "released:parquet-java-3915-parent-release:org.apache.parquet:parquet-column:1.18.1",
+      "kind": "released-input",
+      "case": "parquet-java-3915-parent-release",
+      "coordinates": "org.apache.parquet:parquet-column:1.18.1",
+      "jars": [
+        {
+          "path": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.18.1/parquet-column-1.18.1.jar",
+          "sha256": "2bfc18fbf3fe8e971780a080e46f6d6cb3e69695ad3a746bd11d46ea8fd90171",
+          "bytes": 3265116,
+          "verifiedBy": "the repository's sha1",
+          "signature": {
+            "state": "not-checked",
+            "kind": "openpgp",
+            "key": "B13C69816C5E13EF",
+            "why": "its key is not among the batch's keys, and no key is looked up outside"
+          }
+        }
+      ],
+      "sources": [
+        {
+          "path": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.18.1/parquet-column-1.18.1-sources.jar",
+          "sha256": "e1e2910d2033af0844c1241a0dfcd062ece77591902e1a163793d9fd069a541e",
+          "bytes": 388649,
+          "verifiedBy": "the repository's sha1"
+        }
+      ],
+      "evidence": {
+        "revision": {
+          "as": "parent",
+          "commit": "e6079db9ab9cded591550b9d5953043b41872061"
+        },
+        "matched": 1,
+        "of": 1,
+        "chosen": {
+          "by": "the revision's own diff against fix (7b7840097ea5d26332d4290a07479d2c23c1ce54)"
+        },
+        "files": [
+          {
+            "path": "parquet-column/src/main/java/org/apache/parquet/column/statistics/BinaryStatistics.java",
+            "blob": "b1711068040857438e9dab68d4ac50308a4da45f",
+            "entry": "org/apache/parquet/column/statistics/BinaryStatistics.java",
+            "artifact": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.18.1/parquet-column-1.18.1-sources.jar"
+          }
+        ],
+        "how": "the git blob id of each changed main source file at the revision equals that of the same file in a sources artifact of the release, and a file the revision deleted is in none of them"
+      },
+      "supports": "claims about the behaviour of the released classes whose sources are the revision's changed files, byte for byte",
+      "doesNotSupport": "a build of the revision: its other modules, its build and its tests were not built or run from this input"
     }
   ],
   "problems": []

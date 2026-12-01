@@ -1,0 +1,2854 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "java-pr-project-depth",
+  "title": "Setup for the Java project-depth brief: 50 merged pull requests across 8 repositories, both pins of each, built with their landed tests run at the fix and at the parent",
+  "created": "2026-12-01T10:00:00+00:00",
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5), following the /run-setup skill's steps"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "java-pr-project-depth"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "commons-io-874-landed-tests",
+      "override": {
+        "title": "commons-io-874: landed-tests on the prepared inputs",
+        "case": "commons-io-874",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/1e196a4429f7228f1d3c5f260ab428be01edaddf004eefadf8ccf97ce37f21ec.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "1e196a4429f7228f1d3c5f260ab428be01edaddf004eefadf8ccf97ce37f21ec"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=a49c6036ee0eff901238c117712d860ede36df60 CASE_PARENT=1902a0836dd358e95aab9c043c58b42572e65153 bash verification/setups/java-pr-project-depth/case_task.sh commons-io-874 fix verification/setups/java-pr-project-depth/out/commons-io-874/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/commons-io-874/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=a49c6036ee0eff901238c117712d860ede36df60 CASE_PARENT=1902a0836dd358e95aab9c043c58b42572e65153 bash verification/setups/java-pr-project-depth/case_task.sh commons-io-874 parent verification/setups/java-pr-project-depth/out/commons-io-874/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/commons-io-874/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=a49c6036ee0eff901238c117712d860ede36df60 CASE_PARENT=1902a0836dd358e95aab9c043c58b42572e65153 bash verification/setups/java-pr-project-depth/case_task.sh commons-io-874 transplant verification/setups/java-pr-project-depth/out/commons-io-874/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/commons-io-874/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/commons-io-874/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/commons-io-874/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/commons-io-874/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/commons-io-874/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "lucene-16382-landed-tests",
+      "override": {
+        "title": "lucene-16382: landed-tests on the prepared inputs",
+        "case": "lucene-16382",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/7553f89aa1c97496cd68afbfd6b02da97eb6324221f3d1965e630b0b30986245.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "7553f89aa1c97496cd68afbfd6b02da97eb6324221f3d1965e630b0b30986245"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=0c64c02c63d70b6addbf14bdf201dc49d85cf200 CASE_PARENT=263c3a4765f031c41eab7395473b7cf677eb4d67 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16382 fix verification/setups/java-pr-project-depth/out/lucene-16382/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/lucene-16382/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=0c64c02c63d70b6addbf14bdf201dc49d85cf200 CASE_PARENT=263c3a4765f031c41eab7395473b7cf677eb4d67 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16382 parent verification/setups/java-pr-project-depth/out/lucene-16382/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/lucene-16382/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=0c64c02c63d70b6addbf14bdf201dc49d85cf200 CASE_PARENT=263c3a4765f031c41eab7395473b7cf677eb4d67 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16382 transplant verification/setups/java-pr-project-depth/out/lucene-16382/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/lucene-16382/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/lucene-16382/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/lucene-16382/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/lucene-16382/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/lucene-16382/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "avro-3813-landed-tests",
+      "override": {
+        "title": "avro-3813: landed-tests on the prepared inputs",
+        "case": "avro-3813",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/11a2013e9a34fba4b171ae44426778f83045b632054dcf926618809cb4b1d86d.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "11a2013e9a34fba4b171ae44426778f83045b632054dcf926618809cb4b1d86d"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=912ab25169ab829d5c523fd231b5abb286c4dbe1 CASE_PARENT=4bec628b057d2c55447e8e228ceb20158b1c91a4 bash verification/setups/java-pr-project-depth/case_task.sh avro-3813 fix verification/setups/java-pr-project-depth/out/avro-3813/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/avro-3813/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=912ab25169ab829d5c523fd231b5abb286c4dbe1 CASE_PARENT=4bec628b057d2c55447e8e228ceb20158b1c91a4 bash verification/setups/java-pr-project-depth/case_task.sh avro-3813 parent verification/setups/java-pr-project-depth/out/avro-3813/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/avro-3813/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=912ab25169ab829d5c523fd231b5abb286c4dbe1 CASE_PARENT=4bec628b057d2c55447e8e228ceb20158b1c91a4 bash verification/setups/java-pr-project-depth/case_task.sh avro-3813 transplant verification/setups/java-pr-project-depth/out/avro-3813/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/avro-3813/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/avro-3813/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/avro-3813/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/avro-3813/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/avro-3813/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "jackson-databind-6048-landed-tests",
+      "override": {
+        "title": "jackson-databind-6048: landed-tests on the prepared inputs",
+        "case": "jackson-databind-6048",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/8ea4418a636270ba3f936453476d3fdc09e32adb5863be61c89cd085c593ca8e.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "8ea4418a636270ba3f936453476d3fdc09e32adb5863be61c89cd085c593ca8e"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625 CASE_PARENT=93a315d523ce8e065595984bad86e9547658245a bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6048 fix verification/setups/java-pr-project-depth/out/jackson-databind-6048/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/jackson-databind-6048/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625 CASE_PARENT=93a315d523ce8e065595984bad86e9547658245a bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6048 parent verification/setups/java-pr-project-depth/out/jackson-databind-6048/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/jackson-databind-6048/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625 CASE_PARENT=93a315d523ce8e065595984bad86e9547658245a bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6048 transplant verification/setups/java-pr-project-depth/out/jackson-databind-6048/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/jackson-databind-6048/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/jackson-databind-6048/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/jackson-databind-6048/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/jackson-databind-6048/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/jackson-databind-6048/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "spring-framework-37394-landed-tests",
+      "override": {
+        "title": "spring-framework-37394: landed-tests on the prepared inputs",
+        "case": "spring-framework-37394",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/38596700d7351f2175aa2d2d6b422b0ce06c71c50ae3cb6128f91584136f0b06.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "38596700d7351f2175aa2d2d6b422b0ce06c71c50ae3cb6128f91584136f0b06"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=891f9f94dbd6dd4edcc8c6a86fd5907f0262b206 CASE_PARENT=055766eb50bb8aef0f92f8a274840134047ffb58 bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37394 fix verification/setups/java-pr-project-depth/out/spring-framework-37394/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/spring-framework-37394/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=891f9f94dbd6dd4edcc8c6a86fd5907f0262b206 CASE_PARENT=055766eb50bb8aef0f92f8a274840134047ffb58 bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37394 parent verification/setups/java-pr-project-depth/out/spring-framework-37394/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/spring-framework-37394/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=891f9f94dbd6dd4edcc8c6a86fd5907f0262b206 CASE_PARENT=055766eb50bb8aef0f92f8a274840134047ffb58 bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37394 transplant verification/setups/java-pr-project-depth/out/spring-framework-37394/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/spring-framework-37394/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/spring-framework-37394/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/spring-framework-37394/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/spring-framework-37394/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/spring-framework-37394/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "jackson-core-1674-landed-tests",
+      "override": {
+        "title": "jackson-core-1674: landed-tests on the prepared inputs",
+        "case": "jackson-core-1674",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/35246afe00a4ff49201983ca3be413b909a99959792f8e21fad0016af38649cc.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "35246afe00a4ff49201983ca3be413b909a99959792f8e21fad0016af38649cc"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=b3dcdf6352b5955b46f9df743d76182a9cf1b407 CASE_PARENT=1c360ab05ec5bd851961419e7b69cd87a47ec660 bash verification/setups/java-pr-project-depth/case_task.sh jackson-core-1674 fix verification/setups/java-pr-project-depth/out/jackson-core-1674/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/jackson-core-1674/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=b3dcdf6352b5955b46f9df743d76182a9cf1b407 CASE_PARENT=1c360ab05ec5bd851961419e7b69cd87a47ec660 bash verification/setups/java-pr-project-depth/case_task.sh jackson-core-1674 parent verification/setups/java-pr-project-depth/out/jackson-core-1674/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/jackson-core-1674/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=b3dcdf6352b5955b46f9df743d76182a9cf1b407 CASE_PARENT=1c360ab05ec5bd851961419e7b69cd87a47ec660 bash verification/setups/java-pr-project-depth/case_task.sh jackson-core-1674 transplant verification/setups/java-pr-project-depth/out/jackson-core-1674/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/jackson-core-1674/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/jackson-core-1674/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/jackson-core-1674/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/jackson-core-1674/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/jackson-core-1674/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "logging-log4j2-4474-landed-tests",
+      "override": {
+        "title": "logging-log4j2-4474: landed-tests on the prepared inputs",
+        "case": "logging-log4j2-4474",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/a69db36fc36a1e2b72ca9d666178e7c1400409631299e8fc0360f0fab13baaee.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "a69db36fc36a1e2b72ca9d666178e7c1400409631299e8fc0360f0fab13baaee"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=140ff0af9c1b56268bf42af2e48503fe1a6ae99a CASE_PARENT=a2ff4fa45e29be1df3fd25b8bb4bd866825fec4c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4474 fix verification/setups/java-pr-project-depth/out/logging-log4j2-4474/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/logging-log4j2-4474/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=140ff0af9c1b56268bf42af2e48503fe1a6ae99a CASE_PARENT=a2ff4fa45e29be1df3fd25b8bb4bd866825fec4c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4474 parent verification/setups/java-pr-project-depth/out/logging-log4j2-4474/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/logging-log4j2-4474/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=140ff0af9c1b56268bf42af2e48503fe1a6ae99a CASE_PARENT=a2ff4fa45e29be1df3fd25b8bb4bd866825fec4c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4474 transplant verification/setups/java-pr-project-depth/out/logging-log4j2-4474/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4474/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4474/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4474/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4474/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4474/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "6G",
+          "duration": "45m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "commons-io-905-landed-tests",
+      "override": {
+        "title": "commons-io-905: landed-tests on the prepared inputs",
+        "case": "commons-io-905",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/a7d33fd980e35d687580f7fe11c4c84b789e29690a6c32add01ed1ca32d6ba45.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "a7d33fd980e35d687580f7fe11c4c84b789e29690a6c32add01ed1ca32d6ba45"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=c2114db0c6abc7a6454787653291d3576317a265 CASE_PARENT=b35bb9a9a4079fde3eafd9f87965c759e9de6bc8 bash verification/setups/java-pr-project-depth/case_task.sh commons-io-905 fix verification/setups/java-pr-project-depth/out/commons-io-905/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/commons-io-905/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=c2114db0c6abc7a6454787653291d3576317a265 CASE_PARENT=b35bb9a9a4079fde3eafd9f87965c759e9de6bc8 bash verification/setups/java-pr-project-depth/case_task.sh commons-io-905 parent verification/setups/java-pr-project-depth/out/commons-io-905/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/commons-io-905/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=c2114db0c6abc7a6454787653291d3576317a265 CASE_PARENT=b35bb9a9a4079fde3eafd9f87965c759e9de6bc8 bash verification/setups/java-pr-project-depth/case_task.sh commons-io-905 transplant verification/setups/java-pr-project-depth/out/commons-io-905/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/commons-io-905/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/commons-io-905/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/commons-io-905/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/commons-io-905/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/commons-io-905/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "lucene-17045-landed-tests",
+      "override": {
+        "title": "lucene-17045: landed-tests on the prepared inputs",
+        "case": "lucene-17045",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/c63434dee14dcc3d1c60c7c92224d7df4a8fcd574567a07b7918319485b1ff66.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "c63434dee14dcc3d1c60c7c92224d7df4a8fcd574567a07b7918319485b1ff66"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=b5a4546a59645cf1d4280f84d58d4845e668c458 CASE_PARENT=1a59f96fc6de143c32ac0a8c610f3d470f62d407 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17045 fix verification/setups/java-pr-project-depth/out/lucene-17045/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/lucene-17045/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=b5a4546a59645cf1d4280f84d58d4845e668c458 CASE_PARENT=1a59f96fc6de143c32ac0a8c610f3d470f62d407 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17045 parent verification/setups/java-pr-project-depth/out/lucene-17045/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/lucene-17045/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=b5a4546a59645cf1d4280f84d58d4845e668c458 CASE_PARENT=1a59f96fc6de143c32ac0a8c610f3d470f62d407 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17045 transplant verification/setups/java-pr-project-depth/out/lucene-17045/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/lucene-17045/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/lucene-17045/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/lucene-17045/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/lucene-17045/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/lucene-17045/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "jackson-databind-6197-landed-tests",
+      "override": {
+        "title": "jackson-databind-6197: landed-tests on the prepared inputs",
+        "case": "jackson-databind-6197",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/3a72b199de459c7846155204560f95ffc769df63cc352242e7146b2a960b4ec1.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "3a72b199de459c7846155204560f95ffc769df63cc352242e7146b2a960b4ec1"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=fb784dfaebd3db62cdff8623313e36afd74a7ad4 CASE_PARENT=226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6197 fix verification/setups/java-pr-project-depth/out/jackson-databind-6197/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/jackson-databind-6197/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=fb784dfaebd3db62cdff8623313e36afd74a7ad4 CASE_PARENT=226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6197 parent verification/setups/java-pr-project-depth/out/jackson-databind-6197/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=fb784dfaebd3db62cdff8623313e36afd74a7ad4 CASE_PARENT=226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6197 transplant verification/setups/java-pr-project-depth/out/jackson-databind-6197/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/jackson-databind-6197/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/jackson-databind-6197/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/jackson-databind-6197/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/jackson-databind-6197/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/jackson-databind-6197/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "spring-framework-37401-landed-tests",
+      "override": {
+        "title": "spring-framework-37401: landed-tests on the prepared inputs",
+        "case": "spring-framework-37401",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/0e9852a8cdfbcdecec0cdbf3f7554d5f70837ac1730e06b8f99863f294e6fc0f.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "0e9852a8cdfbcdecec0cdbf3f7554d5f70837ac1730e06b8f99863f294e6fc0f"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=e47c6c4ddc9f88c901a93497dd225b21d20e8d80 CASE_PARENT=9bcdf1ad352a3700eb2718dd71f6f56d8dac8de5 bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37401 fix verification/setups/java-pr-project-depth/out/spring-framework-37401/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/spring-framework-37401/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=e47c6c4ddc9f88c901a93497dd225b21d20e8d80 CASE_PARENT=9bcdf1ad352a3700eb2718dd71f6f56d8dac8de5 bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37401 parent verification/setups/java-pr-project-depth/out/spring-framework-37401/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/spring-framework-37401/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=e47c6c4ddc9f88c901a93497dd225b21d20e8d80 CASE_PARENT=9bcdf1ad352a3700eb2718dd71f6f56d8dac8de5 bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37401 transplant verification/setups/java-pr-project-depth/out/spring-framework-37401/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/spring-framework-37401/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/spring-framework-37401/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/spring-framework-37401/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/spring-framework-37401/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/spring-framework-37401/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "jackson-core-1636-landed-tests",
+      "override": {
+        "title": "jackson-core-1636: landed-tests on the prepared inputs",
+        "case": "jackson-core-1636",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/28c2aab2ffa5f8bc18bdfbdb07145e7d83b3daa71eef65b2ac9d959f4da237c8.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "28c2aab2ffa5f8bc18bdfbdb07145e7d83b3daa71eef65b2ac9d959f4da237c8"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=a983197a26f9279f64bbafcc6d26799ff5a008b3 CASE_PARENT=a599dc31b38fb1d7764661df2b36459244e96c64 bash verification/setups/java-pr-project-depth/case_task.sh jackson-core-1636 fix verification/setups/java-pr-project-depth/out/jackson-core-1636/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/jackson-core-1636/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=a983197a26f9279f64bbafcc6d26799ff5a008b3 CASE_PARENT=a599dc31b38fb1d7764661df2b36459244e96c64 bash verification/setups/java-pr-project-depth/case_task.sh jackson-core-1636 parent verification/setups/java-pr-project-depth/out/jackson-core-1636/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/jackson-core-1636/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=a983197a26f9279f64bbafcc6d26799ff5a008b3 CASE_PARENT=a599dc31b38fb1d7764661df2b36459244e96c64 bash verification/setups/java-pr-project-depth/case_task.sh jackson-core-1636 transplant verification/setups/java-pr-project-depth/out/jackson-core-1636/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/jackson-core-1636/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/jackson-core-1636/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/jackson-core-1636/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/jackson-core-1636/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/jackson-core-1636/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "logging-log4j2-4245-landed-tests",
+      "override": {
+        "title": "logging-log4j2-4245: landed-tests on the prepared inputs",
+        "case": "logging-log4j2-4245",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/073b0471db179abd0e9391a0b03cc08a918b5c353c12caa92be90c986ee36094.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "073b0471db179abd0e9391a0b03cc08a918b5c353c12caa92be90c986ee36094"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=abcb38f9ccbe52542b660f939cef4066b6012c66 CASE_PARENT=668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4245 fix verification/setups/java-pr-project-depth/out/logging-log4j2-4245/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/logging-log4j2-4245/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=abcb38f9ccbe52542b660f939cef4066b6012c66 CASE_PARENT=668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4245 parent verification/setups/java-pr-project-depth/out/logging-log4j2-4245/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/logging-log4j2-4245/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=abcb38f9ccbe52542b660f939cef4066b6012c66 CASE_PARENT=668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4245 transplant verification/setups/java-pr-project-depth/out/logging-log4j2-4245/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4245/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4245/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4245/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4245/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4245/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "6G",
+          "duration": "45m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "avro-3908-landed-tests",
+      "override": {
+        "title": "avro-3908: landed-tests on the prepared inputs",
+        "case": "avro-3908",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/e41704c3a9d15248daaf4d7aed2118e10938a62077a6fbbfde9b3887a550d16f.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "e41704c3a9d15248daaf4d7aed2118e10938a62077a6fbbfde9b3887a550d16f"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=cb1ebc20506c30eb652b565847bf77dd97b75893 CASE_PARENT=a7e0078d22191f48f752950f3647cb3e5b292ce1 bash verification/setups/java-pr-project-depth/case_task.sh avro-3908 fix verification/setups/java-pr-project-depth/out/avro-3908/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/avro-3908/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=cb1ebc20506c30eb652b565847bf77dd97b75893 CASE_PARENT=a7e0078d22191f48f752950f3647cb3e5b292ce1 bash verification/setups/java-pr-project-depth/case_task.sh avro-3908 parent verification/setups/java-pr-project-depth/out/avro-3908/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/avro-3908/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=cb1ebc20506c30eb652b565847bf77dd97b75893 CASE_PARENT=a7e0078d22191f48f752950f3647cb3e5b292ce1 bash verification/setups/java-pr-project-depth/case_task.sh avro-3908 transplant verification/setups/java-pr-project-depth/out/avro-3908/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/avro-3908/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/avro-3908/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/avro-3908/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/avro-3908/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/avro-3908/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "lucene-16582-landed-tests",
+      "override": {
+        "title": "lucene-16582: landed-tests on the prepared inputs",
+        "case": "lucene-16582",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/f27e891720b4ac9e08efa631afadac6915d86e64d0b5677c9d91115d788aa992.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "f27e891720b4ac9e08efa631afadac6915d86e64d0b5677c9d91115d788aa992"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a4d32c044e06430dd9ad452cc41ff4f6550073ef CASE_PARENT=bc9adc96cc58d1e20761d961a2ab865eaede3962 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16582 fix verification/setups/java-pr-project-depth/out/lucene-16582/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/lucene-16582/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a4d32c044e06430dd9ad452cc41ff4f6550073ef CASE_PARENT=bc9adc96cc58d1e20761d961a2ab865eaede3962 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16582 parent verification/setups/java-pr-project-depth/out/lucene-16582/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/lucene-16582/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a4d32c044e06430dd9ad452cc41ff4f6550073ef CASE_PARENT=bc9adc96cc58d1e20761d961a2ab865eaede3962 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16582 transplant verification/setups/java-pr-project-depth/out/lucene-16582/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/lucene-16582/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/lucene-16582/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/lucene-16582/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/lucene-16582/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/lucene-16582/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "commons-io-887-landed-tests",
+      "override": {
+        "title": "commons-io-887: landed-tests on the prepared inputs",
+        "case": "commons-io-887",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/0f1589080b37e225d97eec02c3d23cf84b0b0640938625a71820848d6f6e6ea3.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "0f1589080b37e225d97eec02c3d23cf84b0b0640938625a71820848d6f6e6ea3"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=a3fa2e73455b38b678fbba4ffe8a1702e3438a14 CASE_PARENT=e92868f9f146e15a42133ad7c84b17e69a5dc758 bash verification/setups/java-pr-project-depth/case_task.sh commons-io-887 fix verification/setups/java-pr-project-depth/out/commons-io-887/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/commons-io-887/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=a3fa2e73455b38b678fbba4ffe8a1702e3438a14 CASE_PARENT=e92868f9f146e15a42133ad7c84b17e69a5dc758 bash verification/setups/java-pr-project-depth/case_task.sh commons-io-887 parent verification/setups/java-pr-project-depth/out/commons-io-887/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/commons-io-887/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=a3fa2e73455b38b678fbba4ffe8a1702e3438a14 CASE_PARENT=e92868f9f146e15a42133ad7c84b17e69a5dc758 bash verification/setups/java-pr-project-depth/case_task.sh commons-io-887 transplant verification/setups/java-pr-project-depth/out/commons-io-887/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/commons-io-887/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/commons-io-887/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/commons-io-887/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/commons-io-887/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/commons-io-887/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "jackson-databind-6462-landed-tests",
+      "override": {
+        "title": "jackson-databind-6462: landed-tests on the prepared inputs",
+        "case": "jackson-databind-6462",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/658d081a31e9eeab341a5b4743c29e6eddbd9fea175de619949b080e5c5a5d9c.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "658d081a31e9eeab341a5b4743c29e6eddbd9fea175de619949b080e5c5a5d9c"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=1019408ac599fe3a283791a64fad6f2f5cb58b3c CASE_PARENT=03bfcb7481207dc53e6d09be6389bad77576f0e4 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6462 fix verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=1019408ac599fe3a283791a64fad6f2f5cb58b3c CASE_PARENT=03bfcb7481207dc53e6d09be6389bad77576f0e4 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6462 parent verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=1019408ac599fe3a283791a64fad6f2f5cb58b3c CASE_PARENT=03bfcb7481207dc53e6d09be6389bad77576f0e4 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6462 transplant verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "spring-framework-37599-landed-tests",
+      "override": {
+        "title": "spring-framework-37599: landed-tests on the prepared inputs",
+        "case": "spring-framework-37599",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/45e1f74ed3b39497db253a3fa0ddeca9ec4fa25e00e3205aa8540709c11d0a20.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "45e1f74ed3b39497db253a3fa0ddeca9ec4fa25e00e3205aa8540709c11d0a20"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=a5e9021c0c1b0814f6e56f36a79d7169895cc29c CASE_PARENT=b34ac80089f828a65a86a8453eb95d2e206fee5e bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37599 fix verification/setups/java-pr-project-depth/out/spring-framework-37599/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/spring-framework-37599/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=a5e9021c0c1b0814f6e56f36a79d7169895cc29c CASE_PARENT=b34ac80089f828a65a86a8453eb95d2e206fee5e bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37599 parent verification/setups/java-pr-project-depth/out/spring-framework-37599/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/spring-framework-37599/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=a5e9021c0c1b0814f6e56f36a79d7169895cc29c CASE_PARENT=b34ac80089f828a65a86a8453eb95d2e206fee5e bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37599 transplant verification/setups/java-pr-project-depth/out/spring-framework-37599/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/spring-framework-37599/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/spring-framework-37599/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/spring-framework-37599/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/spring-framework-37599/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/spring-framework-37599/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "lucene-16593-landed-tests",
+      "override": {
+        "title": "lucene-16593: landed-tests on the prepared inputs",
+        "case": "lucene-16593",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/145ae530d46743d6e0700498b1cef8d559095442020bed1411ac66f7d15832e1.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "145ae530d46743d6e0700498b1cef8d559095442020bed1411ac66f7d15832e1"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=25c489a9babe1e08b76dd2a10b6d3609b0d34f39 CASE_PARENT=8e3801b7655a01b4b47653e0e9c264a0f67cfeca bash verification/setups/java-pr-project-depth/case_task.sh lucene-16593 fix verification/setups/java-pr-project-depth/out/lucene-16593/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/lucene-16593/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=25c489a9babe1e08b76dd2a10b6d3609b0d34f39 CASE_PARENT=8e3801b7655a01b4b47653e0e9c264a0f67cfeca bash verification/setups/java-pr-project-depth/case_task.sh lucene-16593 parent verification/setups/java-pr-project-depth/out/lucene-16593/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/lucene-16593/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=25c489a9babe1e08b76dd2a10b6d3609b0d34f39 CASE_PARENT=8e3801b7655a01b4b47653e0e9c264a0f67cfeca bash verification/setups/java-pr-project-depth/case_task.sh lucene-16593 transplant verification/setups/java-pr-project-depth/out/lucene-16593/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/lucene-16593/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/lucene-16593/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/lucene-16593/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/lucene-16593/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/lucene-16593/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "logging-log4j2-4420-landed-tests",
+      "override": {
+        "title": "logging-log4j2-4420: landed-tests on the prepared inputs",
+        "case": "logging-log4j2-4420",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/bc7d40b585fa0eafa89970f0ac89b992af168517177fc8b461e65cef659c88f6.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "bc7d40b585fa0eafa89970f0ac89b992af168517177fc8b461e65cef659c88f6"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=0abfa7ded449895129656ad80b946b3bb2869606 CASE_PARENT=5077b39cefdd83aaddff50d01a4d737ccb318e07 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4420 fix verification/setups/java-pr-project-depth/out/logging-log4j2-4420/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/logging-log4j2-4420/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=0abfa7ded449895129656ad80b946b3bb2869606 CASE_PARENT=5077b39cefdd83aaddff50d01a4d737ccb318e07 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4420 parent verification/setups/java-pr-project-depth/out/logging-log4j2-4420/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/logging-log4j2-4420/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=0abfa7ded449895129656ad80b946b3bb2869606 CASE_PARENT=5077b39cefdd83aaddff50d01a4d737ccb318e07 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4420 transplant verification/setups/java-pr-project-depth/out/logging-log4j2-4420/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4420/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4420/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4420/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4420/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4420/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "6G",
+          "duration": "45m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "avro-3822-landed-tests",
+      "override": {
+        "title": "avro-3822: landed-tests on the prepared inputs",
+        "case": "avro-3822",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/52d81845e8efec75d57b15369a2b69b283d3e6fe7ce8fd24e84ff804562742a1.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "52d81845e8efec75d57b15369a2b69b283d3e6fe7ce8fd24e84ff804562742a1"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=326950f40c1172f7564c757b0e51c39883721083 CASE_PARENT=87212a6d47247a30dff247d16386d722c56d4390 bash verification/setups/java-pr-project-depth/case_task.sh avro-3822 fix verification/setups/java-pr-project-depth/out/avro-3822/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/avro-3822/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=326950f40c1172f7564c757b0e51c39883721083 CASE_PARENT=87212a6d47247a30dff247d16386d722c56d4390 bash verification/setups/java-pr-project-depth/case_task.sh avro-3822 parent verification/setups/java-pr-project-depth/out/avro-3822/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/avro-3822/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=326950f40c1172f7564c757b0e51c39883721083 CASE_PARENT=87212a6d47247a30dff247d16386d722c56d4390 bash verification/setups/java-pr-project-depth/case_task.sh avro-3822 transplant verification/setups/java-pr-project-depth/out/avro-3822/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/avro-3822/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/avro-3822/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/avro-3822/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/avro-3822/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/avro-3822/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "jackson-core-1695-landed-tests",
+      "override": {
+        "title": "jackson-core-1695: landed-tests on the prepared inputs",
+        "case": "jackson-core-1695",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/7eb2de810b590f97bc5ecb669d31c2a5283026669aa9a095925be56534706d38.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "7eb2de810b590f97bc5ecb669d31c2a5283026669aa9a095925be56534706d38"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=05ad83b681e60f5724c1a72094065d28a2069f74 CASE_PARENT=bed91e176ec56a132c08bf55e8377954fdd79670 bash verification/setups/java-pr-project-depth/case_task.sh jackson-core-1695 fix verification/setups/java-pr-project-depth/out/jackson-core-1695/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/jackson-core-1695/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=05ad83b681e60f5724c1a72094065d28a2069f74 CASE_PARENT=bed91e176ec56a132c08bf55e8377954fdd79670 bash verification/setups/java-pr-project-depth/case_task.sh jackson-core-1695 parent verification/setups/java-pr-project-depth/out/jackson-core-1695/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/jackson-core-1695/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=05ad83b681e60f5724c1a72094065d28a2069f74 CASE_PARENT=bed91e176ec56a132c08bf55e8377954fdd79670 bash verification/setups/java-pr-project-depth/case_task.sh jackson-core-1695 transplant verification/setups/java-pr-project-depth/out/jackson-core-1695/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/jackson-core-1695/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/jackson-core-1695/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/jackson-core-1695/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/jackson-core-1695/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/jackson-core-1695/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "commons-io-868-landed-tests",
+      "override": {
+        "title": "commons-io-868: landed-tests on the prepared inputs",
+        "case": "commons-io-868",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/a321d664470fdea9cfac0b4ef4f6aceac9bad0c8a0b94030bb47264367badde7.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "a321d664470fdea9cfac0b4ef4f6aceac9bad0c8a0b94030bb47264367badde7"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=774079888218e1c4e433699a9391a6abaa74bb2d CASE_PARENT=274cd956de35dc664a2caca200c2d73b2b37efdc bash verification/setups/java-pr-project-depth/case_task.sh commons-io-868 fix verification/setups/java-pr-project-depth/out/commons-io-868/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/commons-io-868/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=774079888218e1c4e433699a9391a6abaa74bb2d CASE_PARENT=274cd956de35dc664a2caca200c2d73b2b37efdc bash verification/setups/java-pr-project-depth/case_task.sh commons-io-868 parent verification/setups/java-pr-project-depth/out/commons-io-868/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/commons-io-868/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=774079888218e1c4e433699a9391a6abaa74bb2d CASE_PARENT=274cd956de35dc664a2caca200c2d73b2b37efdc bash verification/setups/java-pr-project-depth/case_task.sh commons-io-868 transplant verification/setups/java-pr-project-depth/out/commons-io-868/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/commons-io-868/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/commons-io-868/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/commons-io-868/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/commons-io-868/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/commons-io-868/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "jackson-databind-6235-landed-tests",
+      "override": {
+        "title": "jackson-databind-6235: landed-tests on the prepared inputs",
+        "case": "jackson-databind-6235",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/123138f2be2e1a02c3671b33a1a70300d0100f4de2d9f6078ff815a29983a46a.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "123138f2be2e1a02c3671b33a1a70300d0100f4de2d9f6078ff815a29983a46a"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=3bd91d4aa031b4e610156aee9d116fea0a3b3023 CASE_PARENT=c59ce26302bb9cfdc8084ffee1e1318ad1db3d99 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6235 fix verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=3bd91d4aa031b4e610156aee9d116fea0a3b3023 CASE_PARENT=c59ce26302bb9cfdc8084ffee1e1318ad1db3d99 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6235 parent verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=3bd91d4aa031b4e610156aee9d116fea0a3b3023 CASE_PARENT=c59ce26302bb9cfdc8084ffee1e1318ad1db3d99 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6235 transplant verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "lucene-17001-landed-tests",
+      "override": {
+        "title": "lucene-17001: landed-tests on the prepared inputs",
+        "case": "lucene-17001",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/997eee26b1e0ee357444023ff8dbf2e34fbf1ef178b67aaf9eed5c5328735189.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "997eee26b1e0ee357444023ff8dbf2e34fbf1ef178b67aaf9eed5c5328735189"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a20960887bdb3fd760e04e7d60da5ce18251ae9a CASE_PARENT=cebd99d6c9455d186023f1b6824028b69a355a51 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17001 fix verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a20960887bdb3fd760e04e7d60da5ce18251ae9a CASE_PARENT=cebd99d6c9455d186023f1b6824028b69a355a51 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17001 parent verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a20960887bdb3fd760e04e7d60da5ce18251ae9a CASE_PARENT=cebd99d6c9455d186023f1b6824028b69a355a51 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17001 transplant verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "8G",
+          "duration": "90m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "spring-framework-37081-landed-tests",
+      "override": {
+        "title": "spring-framework-37081: landed-tests on the prepared inputs",
+        "case": "spring-framework-37081",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/6a01c1a5c304ebbf97ad363a78fb73548fe81360f62c36399100f88778b30436.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "6a01c1a5c304ebbf97ad363a78fb73548fe81360f62c36399100f88778b30436"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=badddeb0dcda388b661886134f5ceb56c89e7e6b CASE_PARENT=50f923ace4f49ad31dac77016fad83d3d60e6351 bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37081 fix verification/setups/java-pr-project-depth/out/spring-framework-37081/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/spring-framework-37081/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=badddeb0dcda388b661886134f5ceb56c89e7e6b CASE_PARENT=50f923ace4f49ad31dac77016fad83d3d60e6351 bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37081 parent verification/setups/java-pr-project-depth/out/spring-framework-37081/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/spring-framework-37081/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=badddeb0dcda388b661886134f5ceb56c89e7e6b CASE_PARENT=50f923ace4f49ad31dac77016fad83d3d60e6351 bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37081 transplant verification/setups/java-pr-project-depth/out/spring-framework-37081/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/spring-framework-37081/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/spring-framework-37081/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/spring-framework-37081/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/spring-framework-37081/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/spring-framework-37081/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "logging-log4j2-4469-landed-tests",
+      "override": {
+        "title": "logging-log4j2-4469: landed-tests on the prepared inputs",
+        "case": "logging-log4j2-4469",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/d761490b8373d55b448a193ad32ea6c15042397164c5ef41c0922aea69071a82.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "d761490b8373d55b448a193ad32ea6c15042397164c5ef41c0922aea69071a82"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=ea28f5a78b22c342fa11087adec1d34f356f7f8d CASE_PARENT=df88b41665bdd92287dbf203eb40fb5139992fb2 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4469 fix verification/setups/java-pr-project-depth/out/logging-log4j2-4469/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/logging-log4j2-4469/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=ea28f5a78b22c342fa11087adec1d34f356f7f8d CASE_PARENT=df88b41665bdd92287dbf203eb40fb5139992fb2 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4469 parent verification/setups/java-pr-project-depth/out/logging-log4j2-4469/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/logging-log4j2-4469/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=ea28f5a78b22c342fa11087adec1d34f356f7f8d CASE_PARENT=df88b41665bdd92287dbf203eb40fb5139992fb2 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4469 transplant verification/setups/java-pr-project-depth/out/logging-log4j2-4469/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4469/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4469/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4469/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4469/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4469/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "6G",
+          "duration": "45m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "avro-3726-landed-tests",
+      "override": {
+        "title": "avro-3726: landed-tests on the prepared inputs",
+        "case": "avro-3726",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/9581b2d9e711c722546d42536dfae047ee34bdacc80226f6e8f90f8eb70bea1d.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "9581b2d9e711c722546d42536dfae047ee34bdacc80226f6e8f90f8eb70bea1d"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=bb72c294b1c9a6290b6b190edef75fb51340bc2e CASE_PARENT=e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c bash verification/setups/java-pr-project-depth/case_task.sh avro-3726 fix verification/setups/java-pr-project-depth/out/avro-3726/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=bb72c294b1c9a6290b6b190edef75fb51340bc2e CASE_PARENT=e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c bash verification/setups/java-pr-project-depth/case_task.sh avro-3726 parent verification/setups/java-pr-project-depth/out/avro-3726/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=bb72c294b1c9a6290b6b190edef75fb51340bc2e CASE_PARENT=e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c bash verification/setups/java-pr-project-depth/case_task.sh avro-3726 transplant verification/setups/java-pr-project-depth/out/avro-3726/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "jackson-databind-6453-landed-tests",
+      "override": {
+        "title": "jackson-databind-6453: landed-tests on the prepared inputs",
+        "case": "jackson-databind-6453",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/5b5a3b7ad2accbceae971b8b3e6d6bedb8b29bfbcbef89af70ce1dc371a2b5ad.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "5b5a3b7ad2accbceae971b8b3e6d6bedb8b29bfbcbef89af70ce1dc371a2b5ad"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=e47547ce754ca3f2bb2d588e72f93ead778038e6 CASE_PARENT=688115ba39635c3d57e59500b3c76b2d01c6b653 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6453 fix verification/setups/java-pr-project-depth/out/jackson-databind-6453/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/jackson-databind-6453/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=e47547ce754ca3f2bb2d588e72f93ead778038e6 CASE_PARENT=688115ba39635c3d57e59500b3c76b2d01c6b653 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6453 parent verification/setups/java-pr-project-depth/out/jackson-databind-6453/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=e47547ce754ca3f2bb2d588e72f93ead778038e6 CASE_PARENT=688115ba39635c3d57e59500b3c76b2d01c6b653 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6453 transplant verification/setups/java-pr-project-depth/out/jackson-databind-6453/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/jackson-databind-6453/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/jackson-databind-6453/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/jackson-databind-6453/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/jackson-databind-6453/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/jackson-databind-6453/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "lucene-16530-landed-tests",
+      "override": {
+        "title": "lucene-16530: landed-tests on the prepared inputs",
+        "case": "lucene-16530",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/a13cdeea7fde2572e915337b0f664665d238c31971a6d47d41453c7a7d256e02.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "a13cdeea7fde2572e915337b0f664665d238c31971a6d47d41453c7a7d256e02"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=7fbd268187fbac24853291acb098f03e65233ba1 CASE_PARENT=e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16530 fix verification/setups/java-pr-project-depth/out/lucene-16530/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/lucene-16530/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=7fbd268187fbac24853291acb098f03e65233ba1 CASE_PARENT=e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16530 parent verification/setups/java-pr-project-depth/out/lucene-16530/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/lucene-16530/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=7fbd268187fbac24853291acb098f03e65233ba1 CASE_PARENT=e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16530 transplant verification/setups/java-pr-project-depth/out/lucene-16530/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/lucene-16530/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/lucene-16530/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/lucene-16530/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/lucene-16530/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/lucene-16530/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "jackson-core-1619-landed-tests",
+      "override": {
+        "title": "jackson-core-1619: landed-tests on the prepared inputs",
+        "case": "jackson-core-1619",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/b4f90595d171a9e6983eac31de1e7b2bc16f7782c7310be311b912b32aba3b52.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "b4f90595d171a9e6983eac31de1e7b2bc16f7782c7310be311b912b32aba3b52"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=479765ba7abd52c283e81ed7a47aee0f09ba3032 CASE_PARENT=0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca bash verification/setups/java-pr-project-depth/case_task.sh jackson-core-1619 fix verification/setups/java-pr-project-depth/out/jackson-core-1619/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/jackson-core-1619/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=479765ba7abd52c283e81ed7a47aee0f09ba3032 CASE_PARENT=0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca bash verification/setups/java-pr-project-depth/case_task.sh jackson-core-1619 parent verification/setups/java-pr-project-depth/out/jackson-core-1619/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/jackson-core-1619/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=479765ba7abd52c283e81ed7a47aee0f09ba3032 CASE_PARENT=0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca bash verification/setups/java-pr-project-depth/case_task.sh jackson-core-1619 transplant verification/setups/java-pr-project-depth/out/jackson-core-1619/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/jackson-core-1619/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/jackson-core-1619/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/jackson-core-1619/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/jackson-core-1619/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/jackson-core-1619/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "commons-io-877-landed-tests",
+      "override": {
+        "title": "commons-io-877: landed-tests on the prepared inputs",
+        "case": "commons-io-877",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/44601a14e2fd0c1fa2c5ab54bd1d97426807bcda4d0dfa12c113ead695c19331.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "44601a14e2fd0c1fa2c5ab54bd1d97426807bcda4d0dfa12c113ead695c19331"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=065ae5a56fc30d92caeae2d938f7cd34cc598a99 CASE_PARENT=ef5024aea7b37c8ee5044d6e74b0cf3b623c5d89 bash verification/setups/java-pr-project-depth/case_task.sh commons-io-877 fix verification/setups/java-pr-project-depth/out/commons-io-877/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/commons-io-877/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=065ae5a56fc30d92caeae2d938f7cd34cc598a99 CASE_PARENT=ef5024aea7b37c8ee5044d6e74b0cf3b623c5d89 bash verification/setups/java-pr-project-depth/case_task.sh commons-io-877 parent verification/setups/java-pr-project-depth/out/commons-io-877/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/commons-io-877/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=065ae5a56fc30d92caeae2d938f7cd34cc598a99 CASE_PARENT=ef5024aea7b37c8ee5044d6e74b0cf3b623c5d89 bash verification/setups/java-pr-project-depth/case_task.sh commons-io-877 transplant verification/setups/java-pr-project-depth/out/commons-io-877/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/commons-io-877/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/commons-io-877/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/commons-io-877/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/commons-io-877/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/commons-io-877/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "spring-framework-37319-landed-tests",
+      "override": {
+        "title": "spring-framework-37319: landed-tests on the prepared inputs",
+        "case": "spring-framework-37319",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/bbdf9ce172a8c5a3e45cbeb80cdb3aa656d163cfaa97f75b68bcb155e826b4e1.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "bbdf9ce172a8c5a3e45cbeb80cdb3aa656d163cfaa97f75b68bcb155e826b4e1"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=46da05492d831a8b8353e0f311de85d8987ce34b CASE_PARENT=cc8f1d348de70df2acd0c5a3c769742d81f30ee4 bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37319 fix verification/setups/java-pr-project-depth/out/spring-framework-37319/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/spring-framework-37319/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=46da05492d831a8b8353e0f311de85d8987ce34b CASE_PARENT=cc8f1d348de70df2acd0c5a3c769742d81f30ee4 bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37319 parent verification/setups/java-pr-project-depth/out/spring-framework-37319/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/spring-framework-37319/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=46da05492d831a8b8353e0f311de85d8987ce34b CASE_PARENT=cc8f1d348de70df2acd0c5a3c769742d81f30ee4 bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37319 transplant verification/setups/java-pr-project-depth/out/spring-framework-37319/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/spring-framework-37319/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/spring-framework-37319/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/spring-framework-37319/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/spring-framework-37319/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/spring-framework-37319/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "lucene-16139-landed-tests",
+      "override": {
+        "title": "lucene-16139: landed-tests on the prepared inputs",
+        "case": "lucene-16139",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/4db9e0f84fa88c63f1e36cad5f333c2a3164b997cc6440103aef2e3fba991418.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "4db9e0f84fa88c63f1e36cad5f333c2a3164b997cc6440103aef2e3fba991418"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=81b810d73f33367e466c8d2810ee19d6fb736d53 CASE_PARENT=372b1db88a5614ba3f0a927ab05e858e5087782e bash verification/setups/java-pr-project-depth/case_task.sh lucene-16139 fix verification/setups/java-pr-project-depth/out/lucene-16139/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/lucene-16139/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=81b810d73f33367e466c8d2810ee19d6fb736d53 CASE_PARENT=372b1db88a5614ba3f0a927ab05e858e5087782e bash verification/setups/java-pr-project-depth/case_task.sh lucene-16139 parent verification/setups/java-pr-project-depth/out/lucene-16139/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/lucene-16139/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=81b810d73f33367e466c8d2810ee19d6fb736d53 CASE_PARENT=372b1db88a5614ba3f0a927ab05e858e5087782e bash verification/setups/java-pr-project-depth/case_task.sh lucene-16139 transplant verification/setups/java-pr-project-depth/out/lucene-16139/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/lucene-16139/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/lucene-16139/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/lucene-16139/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/lucene-16139/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/lucene-16139/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "jackson-databind-6241-landed-tests",
+      "override": {
+        "title": "jackson-databind-6241: landed-tests on the prepared inputs",
+        "case": "jackson-databind-6241",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/ba184d42c65c845cb43bc1c8139bd1436d1006e1d26d69d3ac8a58ea85caebcc.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "ba184d42c65c845cb43bc1c8139bd1436d1006e1d26d69d3ac8a58ea85caebcc"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=a95ad4fc2e30708bfae411e4b313129852d47c51 CASE_PARENT=b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6241 fix verification/setups/java-pr-project-depth/out/jackson-databind-6241/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/jackson-databind-6241/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=a95ad4fc2e30708bfae411e4b313129852d47c51 CASE_PARENT=b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6241 parent verification/setups/java-pr-project-depth/out/jackson-databind-6241/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/jackson-databind-6241/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=a95ad4fc2e30708bfae411e4b313129852d47c51 CASE_PARENT=b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6241 transplant verification/setups/java-pr-project-depth/out/jackson-databind-6241/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/jackson-databind-6241/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/jackson-databind-6241/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/jackson-databind-6241/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/jackson-databind-6241/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/jackson-databind-6241/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "avro-3765-landed-tests",
+      "override": {
+        "title": "avro-3765: landed-tests on the prepared inputs",
+        "case": "avro-3765",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/e5b83a4af65098e68ed1fa34eebb6d52cf23c03990f27c67a509d0e78784188b.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "e5b83a4af65098e68ed1fa34eebb6d52cf23c03990f27c67a509d0e78784188b"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=4502c1ba1c453702fd26966a5e5c10441e0d1384 CASE_PARENT=e1894b397b1d86c398165a8d31e1a58114498e28 bash verification/setups/java-pr-project-depth/case_task.sh avro-3765 fix verification/setups/java-pr-project-depth/out/avro-3765/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/avro-3765/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=4502c1ba1c453702fd26966a5e5c10441e0d1384 CASE_PARENT=e1894b397b1d86c398165a8d31e1a58114498e28 bash verification/setups/java-pr-project-depth/case_task.sh avro-3765 parent verification/setups/java-pr-project-depth/out/avro-3765/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/avro-3765/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=4502c1ba1c453702fd26966a5e5c10441e0d1384 CASE_PARENT=e1894b397b1d86c398165a8d31e1a58114498e28 bash verification/setups/java-pr-project-depth/case_task.sh avro-3765 transplant verification/setups/java-pr-project-depth/out/avro-3765/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/avro-3765/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/avro-3765/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/avro-3765/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/avro-3765/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/avro-3765/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "commons-io-875-landed-tests",
+      "override": {
+        "title": "commons-io-875: landed-tests on the prepared inputs",
+        "case": "commons-io-875",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/2421dd0e18b88d4b638f5fbbae2b4e64fb6a5a02b8dd78411c909b1ca389da61.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "2421dd0e18b88d4b638f5fbbae2b4e64fb6a5a02b8dd78411c909b1ca389da61"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=b86c46b9df7f86032f8e01344e4a4e4038c2f366 CASE_PARENT=f9d4c7567f91ac43d50b86116f74ded39efe1165 bash verification/setups/java-pr-project-depth/case_task.sh commons-io-875 fix verification/setups/java-pr-project-depth/out/commons-io-875/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/commons-io-875/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=b86c46b9df7f86032f8e01344e4a4e4038c2f366 CASE_PARENT=f9d4c7567f91ac43d50b86116f74ded39efe1165 bash verification/setups/java-pr-project-depth/case_task.sh commons-io-875 parent verification/setups/java-pr-project-depth/out/commons-io-875/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/commons-io-875/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=b86c46b9df7f86032f8e01344e4a4e4038c2f366 CASE_PARENT=f9d4c7567f91ac43d50b86116f74ded39efe1165 bash verification/setups/java-pr-project-depth/case_task.sh commons-io-875 transplant verification/setups/java-pr-project-depth/out/commons-io-875/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/commons-io-875/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/commons-io-875/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/commons-io-875/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/commons-io-875/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/commons-io-875/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "lucene-16271-landed-tests",
+      "override": {
+        "title": "lucene-16271: landed-tests on the prepared inputs",
+        "case": "lucene-16271",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/ef85860ff533e32eb9e5ae685dec5660fe4e96b7104615f6b3b362bdeca73c73.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "ef85860ff533e32eb9e5ae685dec5660fe4e96b7104615f6b3b362bdeca73c73"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=4b982fffe24f06aed4228645e705afdb1a7b2c80 CASE_PARENT=8f47440d629058ae1ed85a033eeee702f2e83475 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16271 fix verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=4b982fffe24f06aed4228645e705afdb1a7b2c80 CASE_PARENT=8f47440d629058ae1ed85a033eeee702f2e83475 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16271 parent verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=4b982fffe24f06aed4228645e705afdb1a7b2c80 CASE_PARENT=8f47440d629058ae1ed85a033eeee702f2e83475 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16271 transplant verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "spring-framework-37445-landed-tests",
+      "override": {
+        "title": "spring-framework-37445: landed-tests on the prepared inputs",
+        "case": "spring-framework-37445",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/5ddf4c3b225eeaeab10dd396306af8960752bc94ece7f16b7e48c45b34c2c530.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "5ddf4c3b225eeaeab10dd396306af8960752bc94ece7f16b7e48c45b34c2c530"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=ab937eebd11aca7d9561b643e81900d233bd49ca CASE_PARENT=b29f36d1da6b6d52874396547593b35aa34526f0 bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37445 fix verification/setups/java-pr-project-depth/out/spring-framework-37445/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/spring-framework-37445/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=ab937eebd11aca7d9561b643e81900d233bd49ca CASE_PARENT=b29f36d1da6b6d52874396547593b35aa34526f0 bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37445 parent verification/setups/java-pr-project-depth/out/spring-framework-37445/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/spring-framework-37445/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=ab937eebd11aca7d9561b643e81900d233bd49ca CASE_PARENT=b29f36d1da6b6d52874396547593b35aa34526f0 bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37445 transplant verification/setups/java-pr-project-depth/out/spring-framework-37445/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/spring-framework-37445/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/spring-framework-37445/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/spring-framework-37445/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/spring-framework-37445/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/spring-framework-37445/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "jackson-core-1821-landed-tests",
+      "override": {
+        "title": "jackson-core-1821: landed-tests on the prepared inputs",
+        "case": "jackson-core-1821",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/c75dbdb967d1273ff21183a10a58e53d77ef1bccedd085e92e3fdbddd4d9c3e9.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "c75dbdb967d1273ff21183a10a58e53d77ef1bccedd085e92e3fdbddd4d9c3e9"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=895a149e0da49568e367ac221ed3f078ddc0acbf CASE_PARENT=9b1561f7d1eae3c85cce0f39d1b2903e0d510323 bash verification/setups/java-pr-project-depth/case_task.sh jackson-core-1821 fix verification/setups/java-pr-project-depth/out/jackson-core-1821/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/jackson-core-1821/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=895a149e0da49568e367ac221ed3f078ddc0acbf CASE_PARENT=9b1561f7d1eae3c85cce0f39d1b2903e0d510323 bash verification/setups/java-pr-project-depth/case_task.sh jackson-core-1821 parent verification/setups/java-pr-project-depth/out/jackson-core-1821/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/jackson-core-1821/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=895a149e0da49568e367ac221ed3f078ddc0acbf CASE_PARENT=9b1561f7d1eae3c85cce0f39d1b2903e0d510323 bash verification/setups/java-pr-project-depth/case_task.sh jackson-core-1821 transplant verification/setups/java-pr-project-depth/out/jackson-core-1821/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/jackson-core-1821/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/jackson-core-1821/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/jackson-core-1821/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/jackson-core-1821/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/jackson-core-1821/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "logging-log4j2-4419-landed-tests",
+      "override": {
+        "title": "logging-log4j2-4419: landed-tests on the prepared inputs",
+        "case": "logging-log4j2-4419",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/ee41ebea6777e4f76d9864221962fcdbab5ddf86d0f49c6588a5572c3038d50d.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "ee41ebea6777e4f76d9864221962fcdbab5ddf86d0f49c6588a5572c3038d50d"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=37374d9facd9460a7c3eb0954fa9dbee3942572b CASE_PARENT=3b80d405578ac732cbc28aca3cc21491acc07fe7 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4419 fix verification/setups/java-pr-project-depth/out/logging-log4j2-4419/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/logging-log4j2-4419/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=37374d9facd9460a7c3eb0954fa9dbee3942572b CASE_PARENT=3b80d405578ac732cbc28aca3cc21491acc07fe7 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4419 parent verification/setups/java-pr-project-depth/out/logging-log4j2-4419/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/logging-log4j2-4419/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=37374d9facd9460a7c3eb0954fa9dbee3942572b CASE_PARENT=3b80d405578ac732cbc28aca3cc21491acc07fe7 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4419 transplant verification/setups/java-pr-project-depth/out/logging-log4j2-4419/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4419/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4419/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4419/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4419/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4419/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "6G",
+          "duration": "45m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "lucene-17067-landed-tests",
+      "override": {
+        "title": "lucene-17067: landed-tests on the prepared inputs",
+        "case": "lucene-17067",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/22739364850f58149307237601cd648f0da24220a205e9e5e9b23f7f9ced84d5.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "22739364850f58149307237601cd648f0da24220a205e9e5e9b23f7f9ced84d5"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=85db434b000b1a938f475e8eda353d532796688f CASE_PARENT=b1099362566b3c68bc7acb0d71f70ca75811566a bash verification/setups/java-pr-project-depth/case_task.sh lucene-17067 fix verification/setups/java-pr-project-depth/out/lucene-17067/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/lucene-17067/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=85db434b000b1a938f475e8eda353d532796688f CASE_PARENT=b1099362566b3c68bc7acb0d71f70ca75811566a bash verification/setups/java-pr-project-depth/case_task.sh lucene-17067 parent verification/setups/java-pr-project-depth/out/lucene-17067/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/lucene-17067/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=85db434b000b1a938f475e8eda353d532796688f CASE_PARENT=b1099362566b3c68bc7acb0d71f70ca75811566a bash verification/setups/java-pr-project-depth/case_task.sh lucene-17067 transplant verification/setups/java-pr-project-depth/out/lucene-17067/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/lucene-17067/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/lucene-17067/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/lucene-17067/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/lucene-17067/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/lucene-17067/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "spring-framework-37192-landed-tests",
+      "override": {
+        "title": "spring-framework-37192: landed-tests on the prepared inputs",
+        "case": "spring-framework-37192",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/0b9e6b69659997cebf5d810afedccd732217e9ff307d2fe0746f22472475d992.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "0b9e6b69659997cebf5d810afedccd732217e9ff307d2fe0746f22472475d992"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=2028eb3694babca20cbcb95a966b50b3e6fe71ca CASE_PARENT=ee19b96ee9a6ba9264194268e28ebaf9705ff59d bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37192 fix verification/setups/java-pr-project-depth/out/spring-framework-37192/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/spring-framework-37192/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=2028eb3694babca20cbcb95a966b50b3e6fe71ca CASE_PARENT=ee19b96ee9a6ba9264194268e28ebaf9705ff59d bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37192 parent verification/setups/java-pr-project-depth/out/spring-framework-37192/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/spring-framework-37192/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=2028eb3694babca20cbcb95a966b50b3e6fe71ca CASE_PARENT=ee19b96ee9a6ba9264194268e28ebaf9705ff59d bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37192 transplant verification/setups/java-pr-project-depth/out/spring-framework-37192/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/spring-framework-37192/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/spring-framework-37192/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/spring-framework-37192/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/spring-framework-37192/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/spring-framework-37192/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "lucene-16989-landed-tests",
+      "override": {
+        "title": "lucene-16989: landed-tests on the prepared inputs",
+        "case": "lucene-16989",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/4b0a215c673a4079f522317af11d5b941ff5edc6d7def127312507c3d941034c.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "4b0a215c673a4079f522317af11d5b941ff5edc6d7def127312507c3d941034c"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=fa859ba65f605856c39991bbb37016cf37110448 CASE_PARENT=fb76d84770a876284d8b722764e18620a1f01d6d bash verification/setups/java-pr-project-depth/case_task.sh lucene-16989 fix verification/setups/java-pr-project-depth/out/lucene-16989/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-project-depth/out/lucene-16989/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=fa859ba65f605856c39991bbb37016cf37110448 CASE_PARENT=fb76d84770a876284d8b722764e18620a1f01d6d bash verification/setups/java-pr-project-depth/case_task.sh lucene-16989 parent verification/setups/java-pr-project-depth/out/lucene-16989/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=fa859ba65f605856c39991bbb37016cf37110448 CASE_PARENT=fb76d84770a876284d8b722764e18620a1f01d6d bash verification/setups/java-pr-project-depth/case_task.sh lucene-16989 transplant verification/setups/java-pr-project-depth/out/lucene-16989/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/lucene-16989/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-project-depth/out/lucene-16989/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-project-depth/out/lucene-16989/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-project-depth/out/lucene-16989/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/lucene-16989/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    }
+  ]
+}

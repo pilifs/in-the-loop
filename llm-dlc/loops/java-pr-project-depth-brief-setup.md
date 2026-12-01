@@ -50,4 +50,8 @@ The judgment calls are numbered in the record below; in short:
   79 verified against the batch's keys, 9 missing, 11 not checked (a key not among the batch's), none failed,
   over 99 distinct revisions (parquet #3886's fix is #3950's parent).
 - Stage 2: the request gained the 44 tasks, the JDKs, Maven, the seven Gradle distributions and the parquet
-  fallback, and is pinned again (batch `java-pr-project-depth-pin`: the pin job and 12 released-input jobs).
+  fallback, and is pinned again (batch `java-pr-project-depth-pin`: the pin job and 12 released-input jobs). The
+  pin job passed and the lock composed again with no problems (125 entries). Of the parquet sides, only the
+  parents of #3867, #3870 and #3915 match a release (1.18.1 and 1.18.2); no landed side matches one, and the
+  sources of 1.19.0 and 1.18.3 are not on Maven Central (J11).
+- Stage 3: the 44 `landed-tests` tasks submitted as batch `java-pr-project-depth`.
