@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-023653-resolve-edbabc899e1f-compile-one-public",
+  "title": "Resolve readiness edbabc899e1f: Compile one public caller against each captured original classpath",
+  "description": "Makes the operation in verification/readiness/edbabc899e1f14ac40453fc822d34abcb064ed6095c6a569e1aaf3ee6c3a1f9d.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261201-015531-assembly-eclipse-col-pr-eclipse-collect-1-08b3a988.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "edbabc899e1f14ac40453fc822d34abcb064ed6095c6a569e1aaf3ee6c3a1f9d"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261201-015531-assembly-eclipse-col-pr-eclipse-collect-1-08b3a988"
+    ],
+    "paths": [
+      "verification/readiness/edbabc899e1f14ac40453fc822d34abcb064ed6095c6a569e1aaf3ee6c3a1f9d.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "pr-eclipse-collect-1434-d3be70b705ed",
+  "submitted": {
+    "at": "2026-12-01T02:36:53+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the in-the-loop-proof-assembly-line run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "05533a5fa9a4c9ff5985d097b2763fc32d6cd1a3"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "2m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/edbabc899e1f14ac40453fc822d34abcb064ed6095c6a569e1aaf3ee6c3a1f9d.json --receipt verification/readiness/receipts/edbabc899e1f14ac40453fc822d34abcb064ed6095c6a569e1aaf3ee6c3a1f9d.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/edbabc899e1f14ac40453fc822d34abcb064ed6095c6a569e1aaf3ee6c3a1f9d.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
