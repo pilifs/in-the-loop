@@ -1,0 +1,711 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7",
+  "title": "jackson-databind-6235: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 2m38s, peak 1.4 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7.json",
+    "sha256": "9273e199d42f2ede3dc2ee7c7cfd51568b7b59d90bd128617c5e7ae7ad6491c9",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7",
+      "title": "jackson-databind-6235: landed-tests on the prepared inputs",
+      "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/123138f2be2e1a02c3671b33a1a70300d0100f4de2d9f6078ff815a29983a46a.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "java-pr-project-depth"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "jackson-databind-6235",
+      "batch": {
+        "id": "java-pr-project-depth",
+        "row": "jackson-databind-6235-landed-tests",
+        "work": "a8781ba790b93a71e5d7d1d389cfc3fe020618e8227b1c221d52ca4b642e5189"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-01T10:00:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "123138f2be2e1a02c3671b33a1a70300d0100f4de2d9f6078ff815a29983a46a"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=3bd91d4aa031b4e610156aee9d116fea0a3b3023 CASE_PARENT=c59ce26302bb9cfdc8084ffee1e1318ad1db3d99 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6235 fix verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=3bd91d4aa031b4e610156aee9d116fea0a3b3023 CASE_PARENT=c59ce26302bb9cfdc8084ffee1e1318ad1db3d99 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6235 parent verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/reports/parent/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=3bd91d4aa031b4e610156aee9d116fea0a3b3023 CASE_PARENT=c59ce26302bb9cfdc8084ffee1e1318ad1db3d99 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6235 transplant verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/tests-fix.json",
+        "verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/artifacts-fix.json",
+        "verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/tests-parent.json",
+        "verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/artifacts-parent.json",
+        "verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "5ebcb8202ba6f2977629258efca13795b99183f9",
+  "startedAt": "2026-12-01T11:02:19+00:00",
+  "finishedAt": "2026-12-01T11:05:30+00:00",
+  "wallSeconds": 191.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3962229,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1510404096,
+    "wallSeconds": 158.9,
+    "cpuSeconds": 200.0,
+    "memoryOfEstimate": 0.35,
+    "durationOfEstimate": 0.09
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=3bd91d4aa031b4e610156aee9d116fea0a3b3023 CASE_PARENT=c59ce26302bb9cfdc8084ffee1e1318ad1db3d99 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6235 fix verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 54.795,
+      "cpuSeconds": 68.499,
+      "cpuThrottledSeconds": 8.787,
+      "peakMemoryBytes": 1385402368,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 128,
+        "bytes": 21552,
+        "sha256": "d870edbb925a259f8eb4c8df1ee86c3879ba0fa9a815567ced949de46a45205b",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] --- surefire:3.6.1:test (default-test) @ jackson-databind ---",
+        "[INFO] Surefire report directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-fix-3tfdRq/tree",
+        "[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider",
+        "[INFO] parallel='none', perCoreThreadCount=true, threadCount=0, useUnlimitedThreads=false, threadCountSuites=0, threadCountClasses=0, threadCountMethods=0, parallelOptimized=true, enableOutErrElements=true, enablePropertiesElement=true",
+        "[INFO] ",
+        "[INFO] -------------------------------------------------------",
+        "[INFO]  T E S T S",
+        "[INFO] -------------------------------------------------------",
+        "[INFO] Running tools.jackson.databind.ext.javatime.ser.MonthSerializerTest",
+        "[INFO] Tests run: 59, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.486 s -- in tools.jackson.databind.ext.javatime.ser.MonthSerializerTest",
+        "[INFO] Running tools.jackson.databind.ext.javatime.misc.DateTimeSchemasTest",
+        "[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.052 s -- in tools.jackson.databind.ext.javatime.misc.DateTimeSchemasTest",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 63, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ jackson-databind ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-fix-3tfdRq/tree/target/jacks",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.3:makeBom (default) @ jackson-databind ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-databind ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- gradle-module-metadata:1.2:gmm (default) @ jackson-databind ---",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ jackson-databind ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-fix-3tfdRq/tree/targ",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  52.333 s",
+        "[INFO] Finished at: 2026-12-01T11:03:39Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"jackson-databind-6235\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"tools.jackson.databind.ext.javatime.misc.DateTimeSchemasTest\", \"tools.jackson.databind.ext.javatime.ser.MonthSerializerTest\"], \"reports\": 2, \"revision\": \"3bd91d4aa031b4e610156aee9d116fea0a",
+        "1 jar(s) kept; changed classes found: 2"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 2,
+          "suites": [
+            "tools.jackson.databind.ext.javatime.misc.DateTimeSchemasTest",
+            "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest"
+          ],
+          "executed": 63,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=3bd91d4aa031b4e610156aee9d116fea0a3b3023 CASE_PARENT=c59ce26302bb9cfdc8084ffee1e1318ad1db3d99 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6235 parent verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 52.98,
+      "cpuSeconds": 66.719,
+      "cpuThrottledSeconds": 7.007,
+      "peakMemoryBytes": 1462288384,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 128,
+        "bytes": 21669,
+        "sha256": "28b2ad42ee095464198718cf58f2a097998be8ed0829ee58b7476ef5dffe4107",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] --- surefire:3.6.1:test (default-test) @ jackson-databind ---",
+        "[INFO] Surefire report directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-parent-A0pYev/t",
+        "[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider",
+        "[INFO] parallel='none', perCoreThreadCount=true, threadCount=0, useUnlimitedThreads=false, threadCountSuites=0, threadCountClasses=0, threadCountMethods=0, parallelOptimized=true, enableOutErrElements=true, enablePropertiesElement=true",
+        "[INFO] ",
+        "[INFO] -------------------------------------------------------",
+        "[INFO]  T E S T S",
+        "[INFO] -------------------------------------------------------",
+        "[INFO] Running tools.jackson.databind.ext.javatime.ser.MonthSerializerTest",
+        "[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.343 s -- in tools.jackson.databind.ext.javatime.ser.MonthSerializerTest",
+        "[INFO] Running tools.jackson.databind.ext.javatime.misc.DateTimeSchemasTest",
+        "[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in tools.jackson.databind.ext.javatime.misc.DateTimeSchemasTest",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ jackson-databind ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-parent-A0pYev/tree/target/ja",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.3:makeBom (default) @ jackson-databind ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-databind ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- gradle-module-metadata:1.2:gmm (default) @ jackson-databind ---",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ jackson-databind ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-parent-A0pYev/tree/t",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  50.929 s",
+        "[INFO] Finished at: 2026-12-01T11:04:32Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"jackson-databind-6235\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"tools.jackson.databind.ext.javatime.misc.DateTimeSchemasTest\", \"tools.jackson.databind.ext.javatime.ser.MonthSerializerTest\"], \"reports\": 2, \"revision\": \"c59ce26302bb9cfdc8084ffee1e1318ad1",
+        "1 jar(s) kept; changed classes found: 2"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 2,
+          "suites": [
+            "tools.jackson.databind.ext.javatime.misc.DateTimeSchemasTest",
+            "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest"
+          ],
+          "executed": 14,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=3bd91d4aa031b4e610156aee9d116fea0a3b3023 CASE_PARENT=c59ce26302bb9cfdc8084ffee1e1318ad1db3d99 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6235 transplant verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 51.091,
+      "cpuSeconds": 64.755,
+      "cpuThrottledSeconds": 8.048,
+      "peakMemoryBytes": 1510404096,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 671,
+        "bytes": 84026,
+        "sha256": "7a5634f14f71d5939cf88e1d4b5239b0a0f9decb2b51c4e02b6ee530b8ef99b8",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{\"value\":\"JANUARY\"}> but was: <{\"value\":0}>",
+        "[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{\"value\":\"OCTOBER\"}> but was: <{\"value\":10}>",
+        "[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{\"value\":\"NOVEMBER\"}> but was: <{\"value\":10}>",
+        "[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{\"value\":\"NOVEMBER\"}> but was: <{\"value\":11}>",
+        "[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{\"value\":\"DECEMBER\"}> but was: <{\"value\":11}>",
+        "[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{\"value\":\"DECEMBER\"}> but was: <{\"value\":12}>",
+        "[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{\"value\":\"JANUARY\"}> but was: <{\"value\":1}>",
+        "[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{\"value\":\"FEBRUARY\"}> but was: <{\"value\":1}>",
+        "[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{\"value\":\"FEBRUARY\"}> but was: <{\"value\":2}>",
+        "[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{\"value\":\"MARCH\"}> but was: <{\"value\":2}>",
+        "[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{\"value\":\"MARCH\"}> but was: <{\"value\":3}>",
+        "[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{\"value\":\"APRIL\"}> but was: <{\"value\":3}>",
+        "[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{\"value\":\"APRIL\"}> but was: <{\"value\":4}>",
+        "[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{\"value\":\"MAY\"}> but was: <{\"value\":4}>",
+        "[INFO] ",
+        "[ERROR] Tests run: 63, Failures: 49, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[ERROR] There are test failures.",
+        "",
+        "See /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/target/surefire-report",
+        "See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ jackson-databind ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/targe",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.3:makeBom (default) @ jackson-databind ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-databind ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- gradle-module-metadata:1.2:gmm (default) @ jackson-databind ---",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  48.961 s",
+        "[INFO] Finished at: 2026-12-01T11:05:25Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"jackson-databind-6235\", \"errors\": 0, \"failing\": [\"tools.jackson.databind.ext.javatime.misc.DateTimeSchemasTest.monthSchema\", \"tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[10]\", \"tools.jackson.databind.ext"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 351,
+      "sha256": "7daf29e94ec84e972f322a101b09707e7403a7f0b7bc8117a9d2e6bc8647c9c7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 706,
+      "sha256": "ae98d8741241230cd14f3e4f17fce564664f2564f4210cfc97f00dd841f5763a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 354,
+      "sha256": "673c6e8144b0aec67f39823bcb34ccae283d02b88282cbbea4ea05ba0df9357b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 709,
+      "sha256": "280739c3a5788f69457e5f0a5d8b847562447612fa53d9535bec958904430835",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 5955,
+      "sha256": "9e1f5f2edddec7d10e5847d8005bfe5a9130e3d33e58bb96a460c9248676dfa2",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T11:09:07+00:00",
+    "applied": [
+      "verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/tests-fix.json",
+      "verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/artifacts-fix.json",
+      "verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/tests-parent.json",
+      "verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/artifacts-parent.json",
+      "verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "c3f35643f7f775874457aa5012320fb93d7698e7abcd014ac82ca3297c7d0887"
+  },
+  "attempt": {
+    "id": "20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7.001.a4b3d5",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "123138f2be2e1a02c3671b33a1a70300d0100f4de2d9f6078ff815a29983a46a",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/readiness/123138f2be2e1a02",
+      "env": "JPPD_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/readiness/123138f2be2e1a02/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/readiness/123138f2be2e1a02/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/readiness/123138f2be2e1a02/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "fd8a55e69fea98cc0723e3937fc3909d76781eae9386ee33f0856b33d07a4d15",
+      "receiptAt": "2026-12-01T10:29:55+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jackson-databind.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261201-102337-resolve-123138f2be2e-jackson-databind-62",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 25.8,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7.001.a4b3d5"
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7.001.a4b3d5"
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7.001.a4b3d5"
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7.001.a4b3d5"
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7.001.a4b3d5"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 3739.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 191.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 25.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 158.9,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 200.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 158.9
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T110530Z-125576b600e3c0e6",
+      "outputs": "20261201T110530Z-1863095f4712bbcc",
+      "diff": "20261201T110530Z-22981567922f2994"
+    }
+  }
+}

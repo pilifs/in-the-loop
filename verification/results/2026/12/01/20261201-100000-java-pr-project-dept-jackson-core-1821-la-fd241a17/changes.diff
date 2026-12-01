@@ -1,0 +1,62 @@
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/jackson-core-1821/landed-tests/tests-fix.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "jackson-core-1821", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["tools.jackson.core.unittest.json.async.AsyncHexNumbers707Test", "tools.jackson.core.unittest.json.async.AsyncNaNHandlingTest", "tools.jackson.core.unittest.read.NumberStateReset1817Test"], "reports": 3, "revision": "895a149e0da49568e367ac221ed3f078ddc0acbf", "skipped": 0, "step": "fix", "tests": 29}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/jackson-core-1821/landed-tests/artifacts-fix.json
+@@ -0,0 +1,22 @@
++{
++ "case": "jackson-core-1821",
++ "changedSources": [
++  "tools/jackson/core/json/JsonParserBase",
++  "tools/jackson/core/json/async/NonBlockingJsonParserBase",
++  "tools/jackson/core/json/async/NonBlockingUtf8JsonParserBase"
++ ],
++ "jars": [
++  {
++   "bytes": 635908,
++   "changedClasses": {
++    "tools/jackson/core/json/JsonParserBase.class": "fe720c6d20a1e0064d403e430d7157cf8f40722e7c193020c15d3f3f977d6e00",
++    "tools/jackson/core/json/async/NonBlockingJsonParserBase.class": "6b2ee6326b854eb0762e66d713863d8803029d9f90e47c433ef09ae53e08050d",
++    "tools/jackson/core/json/async/NonBlockingUtf8JsonParserBase.class": "b7a6bdd0231815f903d69c7b5f6d3e3f363b03679adab13cab98ee5e74321b14"
++   },
++   "name": "jackson-core-3.4.0-SNAPSHOT.jar",
++   "sha256": "614a9ee170f06035ac8b8bfdaf976dee53006a2e70a6b90bd93d084a1445896f"
++  }
++ ],
++ "revision": "895a149e0da49568e367ac221ed3f078ddc0acbf",
++ "step": "fix"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/jackson-core-1821/landed-tests/tests-parent.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "jackson-core-1821", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["tools.jackson.core.unittest.json.async.AsyncHexNumbers707Test", "tools.jackson.core.unittest.json.async.AsyncNaNHandlingTest"], "reports": 2, "revision": "9b1561f7d1eae3c85cce0f39d1b2903e0d510323", "skipped": 0, "step": "parent", "tests": 21}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/jackson-core-1821/landed-tests/artifacts-parent.json
+@@ -0,0 +1,22 @@
++{
++ "case": "jackson-core-1821",
++ "changedSources": [
++  "tools/jackson/core/json/JsonParserBase",
++  "tools/jackson/core/json/async/NonBlockingJsonParserBase",
++  "tools/jackson/core/json/async/NonBlockingUtf8JsonParserBase"
++ ],
++ "jars": [
++  {
++   "bytes": 635860,
++   "changedClasses": {
++    "tools/jackson/core/json/JsonParserBase.class": "85c19ac987d8aa84d709c624501063d0f4d0483956300f06c64bec2cf958eccb",
++    "tools/jackson/core/json/async/NonBlockingJsonParserBase.class": "e716b04f9cc404e12b760ad0dd65d9932423332f3854d6e4ef7d44abacaac52c",
++    "tools/jackson/core/json/async/NonBlockingUtf8JsonParserBase.class": "a044955e68319c0607fc7b9a342c7d6d4b20eff671a804be47c814249fe47a46"
++   },
++   "name": "jackson-core-3.4.0-SNAPSHOT.jar",
++   "sha256": "0437089ca7f7c58d2d868ec53382c79236245ef0019d101c51e617c3d15919a0"
++  }
++ ],
++ "revision": "9b1561f7d1eae3c85cce0f39d1b2903e0d510323",
++ "step": "parent"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/jackson-core-1821/landed-tests/tests-transplant.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "jackson-core-1821", "errors": 2, "failing": ["tools.jackson.core.unittest.json.async.AsyncNaNHandlingTest.allowInf", "tools.jackson.core.unittest.json.async.AsyncNaNHandlingTest.allowNaN", "tools.jackson.core.unittest.json.async.AsyncNaNHandlingTest.nonStdNumbersReportIsNaN", "tools.jackson.core.unittest.read.NumberStateReset1817Test.deferredFloatThenHexAsync", "tools.jackson.core.unittest.read.NumberStateReset1817Test.deferredFloatThenHexBlocking", "tools.jackson.core.unittest.read.NumberStateReset1817Test.mixedNumbersAsync", "tools.jackson.core.unittest.read.NumberStateReset1817Test.rootLevelHexThenIntAsync"], "failures": 5, "landedClasses": ["tools.jackson.core.unittest.json.async.AsyncHexNumbers707Test", "tools.jackson.core.unittest.json.async.AsyncNaNHandlingTest", "tools.jackson.core.unittest.read.NumberStateReset1817Test"], "reports": 3, "revision": "9b1561f7d1eae3c85cce0f39d1b2903e0d510323", "skipped": 0, "step": "transplant", "tests": 29, "verdict": "fails"}

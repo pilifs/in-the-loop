@@ -1,0 +1,671 @@
+transplanted src/test/java/tools/jackson/databind/ext/javatime/misc/DateTimeSchemasTest.java
+transplanted src/test/java/tools/jackson/databind/ext/javatime/ser/MonthSerializerTest.java
+case=jackson-databind-6235 step=transplant revision=c59ce26302bb9cfdc8084ffee1e1318ad1db3d99 tool=maven door=http://127.0.0.1:18480/ phase=offline
+main modules: .
+landed test classes at this pin: tools.jackson.databind.ext.javatime.misc.DateTimeSchemasTest tools.jackson.databind.ext.javatime.ser.MonthSerializerTest 
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[WARNING] Ignoring checksum policy 'ignore' contributed by repository apache-snapshots (http://people.apache.org/repo/m2-snapshot-repository) declared by a remote artifact descriptor: it would downgrade the checksum policy 'warn' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[INFO] Inspecting build with total of 1 modules
+[INFO] Installing Central Publishing features
+[INFO] 
+[INFO] ----------------< tools.jackson.core:jackson-databind >-----------------
+[INFO] Building jackson-databind 3.3.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- build-helper:3.6.2:regex-property (regex-property) @ jackson-databind ---
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-java) @ jackson-databind ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-properties) @ jackson-databind ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (default) @ jackson-databind ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] --- build-helper:3.6.2:add-source (add-generated-sources) @ jackson-databind ---
+[INFO] Source directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/target/generated-sources added.
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (process-packageVersion) @ jackson-databind ---
+[INFO] Replacement run on 1 file.
+[INFO] 
+[INFO] --- build-helper:3.6.2:add-resource (add-resource) @ jackson-databind ---
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ jackson-databind ---
+[INFO] Copying 2 resources from src/main/resources to target/classes
+[INFO] Copying 1 resource from . to target/classes/META-INF
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ jackson-databind ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 576 source files with javac [debug:lines,source,vars deprecation release 21 module-path] to target/classes
+[INFO] JDK-8318913 workaround: patched module-info.class requires version from [21.0.13] to [21] on 5 JDK modules [java.base, java.desktop, java.sql, java.sql.rowset, java.xml]
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/src/main/java/tools/jackson/databind/util/internal/PrivateMaxEntriesMap.java:[324,45] getId() in java.lang.Thread has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/src/main/java/tools/jackson/databind/util/internal/PrivateMaxEntriesMap.java:[400,55] getId() in java.lang.Thread has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/src/main/java/tools/jackson/databind/cfg/MapperBuilder.java:[1192,15] java.lang.SecurityManager in java.lang has been deprecated and marked for removal
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/src/main/java/tools/jackson/databind/cfg/MapperBuilder.java:[1192,42] getSecurityManager() in java.lang.System has been deprecated and marked for removal
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/src/main/java/tools/jackson/databind/cfg/MapperBuilder.java:[1197,16] java.security.AccessController in java.security has been deprecated and marked for removal
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/src/main/java/tools/jackson/databind/deser/jdk/JDKFromStringDeserializer.java:[166,20] URL(java.lang.String) in java.net.URL has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/src/main/java/tools/jackson/databind/deser/jdk/JDKKeyDeserializer.java:[241,24] URL(java.lang.String) in java.net.URL has been deprecated
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/src/main/java/tools/jackson/databind/DeserializationContext.java: Some input files use unchecked or unsafe operations.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/src/main/java/tools/jackson/databind/DeserializationContext.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- bundle:5.1.9:manifest (bundle-manifest) @ jackson-databind ---
+[INFO] No MANIFEST.MF file found, generating manifest.
+[INFO] Writing manifest: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/target/classes/META-INF/MANIFEST.MF
+[INFO] 
+[INFO] --- build-helper:3.6.2:add-test-source (add-test-source) @ jackson-databind ---
+[INFO] Test Source directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/src/test-jdk21/java added.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ jackson-databind ---
+[INFO] Copying 5 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ jackson-databind ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 811 source files with javac [debug:lines,source,vars deprecation release 21 module-path] to target/test-classes
+[INFO] JDK-8318913 workaround: patched module-info.class requires version from [21.0.13] to [21] on 5 JDK modules [java.base, java.desktop, java.sql, java.sql.rowset, java.xml]
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/src/main/java/tools/jackson/databind/cfg/MapperBuilder.java:[1192,15] java.lang.SecurityManager in java.lang has been deprecated and marked for removal
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/src/main/java/tools/jackson/databind/cfg/MapperBuilder.java:[1192,42] getSecurityManager() in java.lang.System has been deprecated and marked for removal
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/src/main/java/tools/jackson/databind/cfg/MapperBuilder.java:[1197,16] java.security.AccessController in java.security has been deprecated and marked for removal
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/src/main/java/tools/jackson/databind/util/internal/PrivateMaxEntriesMap.java:[324,45] getId() in java.lang.Thread has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/src/main/java/tools/jackson/databind/util/internal/PrivateMaxEntriesMap.java:[400,55] getId() in java.lang.Thread has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/src/main/java/tools/jackson/databind/deser/jdk/JDKFromStringDeserializer.java:[166,20] URL(java.lang.String) in java.net.URL has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/src/test/java/tools/jackson/databind/deser/jdk/JDKStringLikeTypeDeserTest.java:[288,19] URL(java.lang.String) in java.net.URL has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/src/test/java/tools/jackson/databind/jsontype/TypeResolverProviderDeprecated5844Test.java:[35,57] construct(com.fasterxml.jackson.annotation.JsonTypeInfo.Id,com.fasterxml.jackson.annotation.JsonTypeInfo.As,java.lang.String,java.lang.Class<?>,boolean,java.lang.Boolean) in com.fasterxml.jackson.annotation.JsonTypeInfo.Value has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/src/test/java/tools/jackson/databind/jsontype/vld/BasicPTVTest.java:[272,29] URL(java.lang.String) in java.net.URL has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/src/test/java/tools/jackson/databind/misc/AccessFixTest.java:[21,17] java.lang.SecurityManager in java.lang has been deprecated and marked for removal
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/src/test/java/tools/jackson/databind/misc/AccessFixTest.java:[36,15] java.lang.SecurityManager in java.lang has been deprecated and marked for removal
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/src/test/java/tools/jackson/databind/misc/AccessFixTest.java:[36,50] getSecurityManager() in java.lang.System has been deprecated and marked for removal
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/src/test/java/tools/jackson/databind/misc/AccessFixTest.java:[43,19] setSecurityManager(java.lang.SecurityManager) in java.lang.System has been deprecated and marked for removal
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/src/test/java/tools/jackson/databind/misc/AccessFixTest.java:[55,23] setSecurityManager(java.lang.SecurityManager) in java.lang.System has been deprecated and marked for removal
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/src/test/java/tools/jackson/databind/ser/CustomSerializersTest.java:[462,36] BeanPropertyWriter(tools.jackson.databind.introspect.BeanPropertyDefinition,tools.jackson.databind.introspect.AnnotatedMember,tools.jackson.databind.util.Annotations,tools.jackson.databind.JavaType,tools.jackson.databind.ValueSerializer<?>,tools.jackson.databind.jsontype.TypeSerializer,tools.jackson.databind.JavaType,boolean,java.lang.Object,java.lang.Class<?>[],com.fasterxml.jackson.annotation.JsonInclude.Value) in tools.jackson.databind.ser.BeanPropertyWriter has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/src/test/java/tools/jackson/databind/type/RecursiveTypeTest.java:[187,46] StdTypeResolverBuilder(com.fasterxml.jackson.annotation.JsonTypeInfo.Id,com.fasterxml.jackson.annotation.JsonTypeInfo.As,java.lang.String) in tools.jackson.databind.jsontype.impl.StdTypeResolverBuilder has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/src/test/java/tools/jackson/databind/util/TokenBufferReadConstraintsTest.java:[72,27] TokenBuffer(boolean) in tools.jackson.databind.util.TokenBuffer has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/src/test/java/tools/jackson/databind/util/internal/PrivateMaxEntriesMapStressTest.java:[38,21] attempt to synchronize on an instance of a value-based class
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/src/test/java/tools/jackson/databind/util/internal/PrivateMaxEntriesMapStressTest.java:[48,21] attempt to synchronize on an instance of a value-based class
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/src/main/java/tools/jackson/databind/deser/jdk/JDKKeyDeserializer.java:[241,24] URL(java.lang.String) in java.net.URL has been deprecated
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/src/test/java/tools/jackson/databind/testutil/DatabindTestUtil.java: Some input files use unchecked or unsafe operations.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/src/test/java/tools/jackson/databind/testutil/DatabindTestUtil.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ jackson-databind ---
+[INFO] Surefire report directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/target/surefire-reports
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] parallel='none', perCoreThreadCount=true, threadCount=0, useUnlimitedThreads=false, threadCountSuites=0, threadCountClasses=0, threadCountMethods=0, parallelOptimized=true, enableOutErrElements=true, enablePropertiesElement=true
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running tools.jackson.databind.ext.javatime.ser.MonthSerializerTest
+[ERROR] Tests run: 59, Failures: 48, Errors: 0, Skipped: 0, Time elapsed: 0.520 s <<< FAILURE! -- in tools.jackson.databind.ext.javatime.ser.MonthSerializerTest
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[1] -- Time elapsed: 0.053 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <{"value":"JANUARY"}> but was: <{"value":0}>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(MonthSerializerTest.java:166)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[2] -- Time elapsed: 0.005 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <{"value":"JANUARY"}> but was: <{"value":1}>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(MonthSerializerTest.java:166)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[3] -- Time elapsed: 0.003 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <{"value":"FEBRUARY"}> but was: <{"value":1}>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(MonthSerializerTest.java:166)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[4] -- Time elapsed: 0.003 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <{"value":"FEBRUARY"}> but was: <{"value":2}>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(MonthSerializerTest.java:166)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[5] -- Time elapsed: 0.003 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <{"value":"MARCH"}> but was: <{"value":2}>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(MonthSerializerTest.java:166)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[6] -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <{"value":"MARCH"}> but was: <{"value":3}>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(MonthSerializerTest.java:166)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[7] -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <{"value":"APRIL"}> but was: <{"value":3}>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(MonthSerializerTest.java:166)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[8] -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <{"value":"APRIL"}> but was: <{"value":4}>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(MonthSerializerTest.java:166)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[9] -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <{"value":"MAY"}> but was: <{"value":4}>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(MonthSerializerTest.java:166)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[10] -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <{"value":"MAY"}> but was: <{"value":5}>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(MonthSerializerTest.java:166)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[11] -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <{"value":"JUNE"}> but was: <{"value":5}>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(MonthSerializerTest.java:166)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[12] -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <{"value":"JUNE"}> but was: <{"value":6}>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(MonthSerializerTest.java:166)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[13] -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <{"value":"JULY"}> but was: <{"value":6}>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(MonthSerializerTest.java:166)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[14] -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <{"value":"JULY"}> but was: <{"value":7}>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(MonthSerializerTest.java:166)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[15] -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <{"value":"AUGUST"}> but was: <{"value":7}>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(MonthSerializerTest.java:166)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[16] -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <{"value":"AUGUST"}> but was: <{"value":8}>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(MonthSerializerTest.java:166)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[17] -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <{"value":"SEPTEMBER"}> but was: <{"value":8}>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(MonthSerializerTest.java:166)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[18] -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <{"value":"SEPTEMBER"}> but was: <{"value":9}>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(MonthSerializerTest.java:166)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[19] -- Time elapsed: 0.003 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <{"value":"OCTOBER"}> but was: <{"value":9}>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(MonthSerializerTest.java:166)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[20] -- Time elapsed: 0.034 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <{"value":"OCTOBER"}> but was: <{"value":10}>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(MonthSerializerTest.java:166)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[21] -- Time elapsed: 0.003 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <{"value":"NOVEMBER"}> but was: <{"value":10}>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(MonthSerializerTest.java:166)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[22] -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <{"value":"NOVEMBER"}> but was: <{"value":11}>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(MonthSerializerTest.java:166)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[23] -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <{"value":"DECEMBER"}> but was: <{"value":11}>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(MonthSerializerTest.java:166)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[24] -- Time elapsed: 0.003 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <{"value":"DECEMBER"}> but was: <{"value":12}>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(MonthSerializerTest.java:166)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[1] -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <"JANUARY"> but was: <0>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(MonthSerializerTest.java:182)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[2] -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <"JANUARY"> but was: <1>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(MonthSerializerTest.java:182)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[3] -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <"FEBRUARY"> but was: <1>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(MonthSerializerTest.java:182)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[4] -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <"FEBRUARY"> but was: <2>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(MonthSerializerTest.java:182)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[5] -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <"MARCH"> but was: <2>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(MonthSerializerTest.java:182)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[6] -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <"MARCH"> but was: <3>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(MonthSerializerTest.java:182)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[7] -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <"APRIL"> but was: <3>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(MonthSerializerTest.java:182)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[8] -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <"APRIL"> but was: <4>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(MonthSerializerTest.java:182)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[9] -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <"MAY"> but was: <4>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(MonthSerializerTest.java:182)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[10] -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <"MAY"> but was: <5>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(MonthSerializerTest.java:182)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[11] -- Time elapsed: 0 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <"JUNE"> but was: <5>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(MonthSerializerTest.java:182)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[12] -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <"JUNE"> but was: <6>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(MonthSerializerTest.java:182)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[13] -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <"JULY"> but was: <6>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(MonthSerializerTest.java:182)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[14] -- Time elapsed: 0.036 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <"JULY"> but was: <7>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(MonthSerializerTest.java:182)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[15] -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <"AUGUST"> but was: <7>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(MonthSerializerTest.java:182)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[16] -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <"AUGUST"> but was: <8>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(MonthSerializerTest.java:182)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[17] -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <"SEPTEMBER"> but was: <8>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(MonthSerializerTest.java:182)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[18] -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <"SEPTEMBER"> but was: <9>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(MonthSerializerTest.java:182)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[19] -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <"OCTOBER"> but was: <9>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(MonthSerializerTest.java:182)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[20] -- Time elapsed: 0 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <"OCTOBER"> but was: <10>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(MonthSerializerTest.java:182)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[21] -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <"NOVEMBER"> but was: <10>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(MonthSerializerTest.java:182)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[22] -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <"NOVEMBER"> but was: <11>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(MonthSerializerTest.java:182)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[23] -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <"DECEMBER"> but was: <11>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(MonthSerializerTest.java:182)
+
+[ERROR] tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[24] -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <"DECEMBER"> but was: <12>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(MonthSerializerTest.java:182)
+
+[INFO] Running tools.jackson.databind.ext.javatime.misc.DateTimeSchemasTest
+[ERROR] Tests run: 4, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.006 s <<< FAILURE! -- in tools.jackson.databind.ext.javatime.misc.DateTimeSchemasTest
+[ERROR] tools.jackson.databind.ext.javatime.misc.DateTimeSchemasTest.monthSchema -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <INTEGER/INT> but was: <null>
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api@6.0.3/org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at tools.jackson.databind/tools.jackson.databind.ext.javatime.misc.DateTimeSchemasTest.monthSchema(DateTimeSchemasTest.java:203)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   DateTimeSchemasTest.monthSchema:203 expected: <INTEGER/INT> but was: <null>
+[ERROR]   MonthSerializerTest.roundTripWithConfigOverrideShapeString:182 expected: <"MAY"> but was: <5>
+[ERROR]   MonthSerializerTest.roundTripWithConfigOverrideShapeString:182 expected: <"JUNE"> but was: <5>
+[ERROR]   MonthSerializerTest.roundTripWithConfigOverrideShapeString:182 expected: <"JUNE"> but was: <6>
+[ERROR]   MonthSerializerTest.roundTripWithConfigOverrideShapeString:182 expected: <"JULY"> but was: <6>
+[ERROR]   MonthSerializerTest.roundTripWithConfigOverrideShapeString:182 expected: <"JULY"> but was: <7>
+[ERROR]   MonthSerializerTest.roundTripWithConfigOverrideShapeString:182 expected: <"AUGUST"> but was: <7>
+[ERROR]   MonthSerializerTest.roundTripWithConfigOverrideShapeString:182 expected: <"AUGUST"> but was: <8>
+[ERROR]   MonthSerializerTest.roundTripWithConfigOverrideShapeString:182 expected: <"SEPTEMBER"> but was: <8>
+[ERROR]   MonthSerializerTest.roundTripWithConfigOverrideShapeString:182 expected: <"SEPTEMBER"> but was: <9>
+[ERROR]   MonthSerializerTest.roundTripWithConfigOverrideShapeString:182 expected: <"OCTOBER"> but was: <9>
+[ERROR]   MonthSerializerTest.roundTripWithConfigOverrideShapeString:182 expected: <"JANUARY"> but was: <0>
+[ERROR]   MonthSerializerTest.roundTripWithConfigOverrideShapeString:182 expected: <"OCTOBER"> but was: <10>
+[ERROR]   MonthSerializerTest.roundTripWithConfigOverrideShapeString:182 expected: <"NOVEMBER"> but was: <10>
+[ERROR]   MonthSerializerTest.roundTripWithConfigOverrideShapeString:182 expected: <"NOVEMBER"> but was: <11>
+[ERROR]   MonthSerializerTest.roundTripWithConfigOverrideShapeString:182 expected: <"DECEMBER"> but was: <11>
+[ERROR]   MonthSerializerTest.roundTripWithConfigOverrideShapeString:182 expected: <"DECEMBER"> but was: <12>
+[ERROR]   MonthSerializerTest.roundTripWithConfigOverrideShapeString:182 expected: <"JANUARY"> but was: <1>
+[ERROR]   MonthSerializerTest.roundTripWithConfigOverrideShapeString:182 expected: <"FEBRUARY"> but was: <1>
+[ERROR]   MonthSerializerTest.roundTripWithConfigOverrideShapeString:182 expected: <"FEBRUARY"> but was: <2>
+[ERROR]   MonthSerializerTest.roundTripWithConfigOverrideShapeString:182 expected: <"MARCH"> but was: <2>
+[ERROR]   MonthSerializerTest.roundTripWithConfigOverrideShapeString:182 expected: <"MARCH"> but was: <3>
+[ERROR]   MonthSerializerTest.roundTripWithConfigOverrideShapeString:182 expected: <"APRIL"> but was: <3>
+[ERROR]   MonthSerializerTest.roundTripWithConfigOverrideShapeString:182 expected: <"APRIL"> but was: <4>
+[ERROR]   MonthSerializerTest.roundTripWithConfigOverrideShapeString:182 expected: <"MAY"> but was: <4>
+[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{"value":"MAY"}> but was: <{"value":5}>
+[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{"value":"JUNE"}> but was: <{"value":5}>
+[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{"value":"JUNE"}> but was: <{"value":6}>
+[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{"value":"JULY"}> but was: <{"value":6}>
+[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{"value":"JULY"}> but was: <{"value":7}>
+[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{"value":"AUGUST"}> but was: <{"value":7}>
+[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{"value":"AUGUST"}> but was: <{"value":8}>
+[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{"value":"SEPTEMBER"}> but was: <{"value":8}>
+[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{"value":"SEPTEMBER"}> but was: <{"value":9}>
+[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{"value":"OCTOBER"}> but was: <{"value":9}>
+[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{"value":"JANUARY"}> but was: <{"value":0}>
+[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{"value":"OCTOBER"}> but was: <{"value":10}>
+[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{"value":"NOVEMBER"}> but was: <{"value":10}>
+[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{"value":"NOVEMBER"}> but was: <{"value":11}>
+[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{"value":"DECEMBER"}> but was: <{"value":11}>
+[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{"value":"DECEMBER"}> but was: <{"value":12}>
+[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{"value":"JANUARY"}> but was: <{"value":1}>
+[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{"value":"FEBRUARY"}> but was: <{"value":1}>
+[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{"value":"FEBRUARY"}> but was: <{"value":2}>
+[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{"value":"MARCH"}> but was: <{"value":2}>
+[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{"value":"MARCH"}> but was: <{"value":3}>
+[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{"value":"APRIL"}> but was: <{"value":3}>
+[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{"value":"APRIL"}> but was: <{"value":4}>
+[ERROR]   MonthSerializerTest.roundTripWithShapeString:166 expected: <{"value":"MAY"}> but was: <{"value":4}>
+[INFO] 
+[ERROR] Tests run: 63, Failures: 49, Errors: 0, Skipped: 0
+[INFO] 
+[ERROR] There are test failures.
+
+See /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/target/surefire-reports for the individual test results.
+See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ jackson-databind ---
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7/001-a4b3d5/work/verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/.build-jackson-databind-6235-transplant-b5VTBV/tree/target/jackson-databind-3.3.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- cyclonedx:2.9.3:makeBom (default) @ jackson-databind ---
+[INFO] Skipping CycloneDX goal
+[INFO] 
+[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-databind ---
+[INFO] Skipping because packaging 'jar' is not pom.
+[INFO] 
+[INFO] --- gradle-module-metadata:1.2:gmm (default) @ jackson-databind ---
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  48.961 s
+[INFO] Finished at: 2026-12-01T11:05:25Z
+[INFO] ------------------------------------------------------------------------
+build-exit=0
+{"buildExit": 0, "case": "jackson-databind-6235", "errors": 0, "failing": ["tools.jackson.databind.ext.javatime.misc.DateTimeSchemasTest.monthSchema", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[10]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[11]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[12]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[13]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[14]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[15]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[16]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[17]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[18]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[19]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[1]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[20]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[21]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[22]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[23]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[24]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[2]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[3]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[4]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[5]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[6]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[7]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[8]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithConfigOverrideShapeString(Month, boolean)[9]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[10]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[11]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[12]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[13]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[14]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[15]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[16]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[17]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[18]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[19]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[1]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[20]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[21]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[22]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[23]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[24]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[2]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[3]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[4]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[5]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[6]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[7]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[8]", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest.roundTripWithShapeString(Month, boolean)[9]"], "failures": 49, "landedClasses": ["tools.jackson.databind.ext.javatime.misc.DateTimeSchemasTest", "tools.jackson.databind.ext.javatime.ser.MonthSerializerTest"], "reports": 2, "revision": "c59ce26302bb9cfdc8084ffee1e1318ad1db3d99", "skipped": 0, "step": "transplant", "tests": 63, "verdict": "fails"}

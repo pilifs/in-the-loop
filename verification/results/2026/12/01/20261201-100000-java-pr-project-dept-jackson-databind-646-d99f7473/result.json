@@ -1,0 +1,807 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-100000-java-pr-project-dept-jackson-databind-646-d99f7473",
+  "title": "jackson-databind-6462: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 3m44s, peak 1.8 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-100000-java-pr-project-dept-jackson-databind-646-d99f7473.json",
+    "sha256": "6eae449bd4240943f210d0167bbd4bac7cd540f087451b4b276da677328c2245",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-100000-java-pr-project-dept-jackson-databind-646-d99f7473",
+      "title": "jackson-databind-6462: landed-tests on the prepared inputs",
+      "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/658d081a31e9eeab341a5b4743c29e6eddbd9fea175de619949b080e5c5a5d9c.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "java-pr-project-depth"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "jackson-databind-6462",
+      "batch": {
+        "id": "java-pr-project-depth",
+        "row": "jackson-databind-6462-landed-tests",
+        "work": "d99f7473df1af7805d9e40b4f7389cc72e4a77f368741498eded54f93209e440"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-01T10:00:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "658d081a31e9eeab341a5b4743c29e6eddbd9fea175de619949b080e5c5a5d9c"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=1019408ac599fe3a283791a64fad6f2f5cb58b3c CASE_PARENT=03bfcb7481207dc53e6d09be6389bad77576f0e4 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6462 fix verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=1019408ac599fe3a283791a64fad6f2f5cb58b3c CASE_PARENT=03bfcb7481207dc53e6d09be6389bad77576f0e4 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6462 parent verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/reports/parent/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=1019408ac599fe3a283791a64fad6f2f5cb58b3c CASE_PARENT=03bfcb7481207dc53e6d09be6389bad77576f0e4 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6462 transplant verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/tests-fix.json",
+        "verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/artifacts-fix.json",
+        "verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/tests-parent.json",
+        "verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/artifacts-parent.json",
+        "verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "5ebcb8202ba6f2977629258efca13795b99183f9",
+  "startedAt": "2026-12-01T11:03:08+00:00",
+  "finishedAt": "2026-12-01T11:07:23+00:00",
+  "wallSeconds": 255.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3962229,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1968795648,
+    "wallSeconds": 224.9,
+    "cpuSeconds": 299.4,
+    "memoryOfEstimate": 0.46,
+    "durationOfEstimate": 0.12
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=1019408ac599fe3a283791a64fad6f2f5cb58b3c CASE_PARENT=03bfcb7481207dc53e6d09be6389bad77576f0e4 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6462 fix verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 79.635,
+      "cpuSeconds": 107.274,
+      "cpuThrottledSeconds": 29.876,
+      "peakMemoryBytes": 1712738304,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 1848,
+        "bytes": 228181,
+        "sha256": "4221fdd058f6857d66a72e0d6815067dc681a421806ad4f650ab9fab9226134a",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.fasterxml.jackson.databind.deser.creators.FactoryAndConstructor2962Test",
+        "[INFO] Running com.fasterxml.jackson.databind.interop.TestExternalizable",
+        "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.fasterxml.jackson.databind.interop.TestExternalizable",
+        "[INFO] Running com.fasterxml.jackson.databind.deser.enums.EnumDeserDupName4409Test",
+        "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.fasterxml.jackson.databind.deser.enums.EnumDeserDupName4409Test",
+        "[INFO] Running com.fasterxml.jackson.databind.misc.CaseInsensitiveDeserTest",
+        "[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.029 s -- in com.fasterxml.jackson.databind.misc.CaseInsensitiveDeserTest",
+        "[INFO] Running com.fasterxml.jackson.databind.util.internal.CLHMTestlibTests",
+        "[INFO] Tests run: 925, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.441 s -- in com.fasterxml.jackson.databind.util.internal.CLHMTestlibTests",
+        "[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 20.21 s -- in com.fasterxml.jackson.databind.PrimarySuite",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 4992, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ jackson-databind ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-646-d99f7473/001-a90961/work/verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/.build-jackson-databind-6462-fix-x1KSDf/tree/target/jacks",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.3:makeBom (default) @ jackson-databind ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ jackson-databind ---",
+        "[INFO] ",
+        "[INFO] --- gradle-module-metadata:1.2:gmm (default) @ jackson-databind ---",
+        "[INFO] ",
+        "[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-databind ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ jackson-databind ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-646-d99f7473/001-a90961/work/verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/.build-jackson-databind-6462-fix-x1KSDf/tree/targ",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:11 min",
+        "[INFO] Finished at: 2026-12-01T11:04:37Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"jackson-databind-6462\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"com.fasterxml.jackson.databind.deser.jdk.JDKAtomicTypesDeserTest\"], \"reports\": 785, \"revision\": \"1019408ac599fe3a283791a64fad6f2f5cb58b3c\", \"skipped\": 0, \"step\": \"fix\", \"tests\": 4992}",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 785,
+          "suites": [
+            "com.fasterxml.jackson.databind.BoundsChecksForInputTest",
+            "com.fasterxml.jackson.databind.DeserializationContextTest",
+            "com.fasterxml.jackson.databind.FormatSchemaTest",
+            "com.fasterxml.jackson.databind.HandlerInstantiationTest",
+            "com.fasterxml.jackson.databind.MapperViaParserTest",
+            "com.fasterxml.jackson.databind.ModuleRegistrationTest",
+            "com.fasterxml.jackson.databind.ObjectMapperTest",
+            "com.fasterxml.jackson.databind.ObjectReaderTest",
+            "com.fasterxml.jackson.databind.ObjectWriterTest",
+            "com.fasterxml.jackson.databind.PrimarySuite",
+            "com.fasterxml.jackson.databind.PropertyNameTest",
+            "com.fasterxml.jackson.databind.RootNameTest",
+            "com.fasterxml.jackson.databind.RoundtripTest",
+            "com.fasterxml.jackson.databind.SerializeUsingJDKTest",
+            "com.fasterxml.jackson.databind.VersionInfoTest",
+            "com.fasterxml.jackson.databind.access.AnyGetterAccessTest",
+            "com.fasterxml.jackson.databind.big.BiggerDataTest",
+            "com.fasterxml.jackson.databind.cfg.CacheProviderTest",
+            "com.fasterxml.jackson.databind.cfg.DatabindContextTest",
+            "com.fasterxml.jackson.databind.cfg.DeserializationConfigTest",
+            "com.fasterxml.jackson.databind.cfg.SerializationConfigTest",
+            "com.fasterxml.jackson.databind.contextual.ContextAttributeWithDeserTest",
+            "com.fasterxml.jackson.databind.contextual.ContextAttributeWithSerTest",
+            "com.fasterxml.jackson.databind.contextual.ContextualDeserializationTest",
+            "com.fasterxml.jackson.databind.contextual.ContextualKeyTypesTest",
+            "com.fasterxml.jackson.databind.contextual.ContextualSerializationTest",
+            "com.fasterxml.jackson.databind.contextual.ContextualWithAnnDeserializerTest",
+            "com.fasterxml.jackson.databind.convert.ArrayConversionsTest",
+            "com.fasterxml.jackson.databind.convert.BeanConversionsTest",
+            "com.fasterxml.jackson.databind.convert.CoerceBoolToStringTest",
+            "com.fasterxml.jackson.databind.convert.CoerceContainersTest",
+            "com.fasterxml.jackson.databind.convert.CoerceEmptyArrayTest",
+            "com.fasterxml.jackson.databind.convert.CoerceEmptyToInt3234Test",
+            "com.fasterxml.jackson.databind.convert.CoerceEnumTest",
+            "com.fasterxml.jackson.databind.convert.CoerceFloatToIntTest",
+            "com.fasterxml.jackson.databind.convert.CoerceFloatToStringTest",
+            "com.fasterxml.jackson.databind.convert.CoerceIntToFloatTest",
+            "com.fasterxml.jackson.databind.convert.CoerceIntToStringTest",
+            "com.fasterxml.jackson.databind.convert.CoerceJDKScalarsTest",
+            "com.fasterxml.jackson.databind.convert.CoerceMiscScalarsTest",
+            "com.fasterxml.jackson.databind.convert.CoerceNaNStringToNumberTest",
+            "com.fasterxml.jackson.databind.convert.CoercePojosTest",
+            "com.fasterxml.jackson.databind.convert.CoerceStringToIntsTest",
+            "com.fasterxml.jackson.databind.convert.CoerceToBooleanTest",
+            "com.fasterxml.jackson.databind.convert.ConvertFromTokenBufferTest",
+            "com.fasterxml.jackson.databind.convert.ConvertingAbstractSerializer795Test",
+            "com.fasterxml.jackson.databind.convert.ConvertingDeserializerTest",
+            "com.fasterxml.jackson.databind.convert.ConvertingSerializerTest",
+            "com.fasterxml.jackson.databind.convert.DisableCoercions3690Test",
+            "com.fasterxml.jackson.databind.convert.EmptyStringAsSingleValueTest"
+          ],
+          "executed": 4992,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=1019408ac599fe3a283791a64fad6f2f5cb58b3c CASE_PARENT=03bfcb7481207dc53e6d09be6389bad77576f0e4 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6462 parent verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 73.754,
+      "cpuSeconds": 96.946,
+      "cpuThrottledSeconds": 26.799,
+      "peakMemoryBytes": 1824325632,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 1848,
+        "bytes": 228366,
+        "sha256": "20d6a9bea6087a8ea663b4801f147ef880a4820c888b8e269b58eb43fd9634e6",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.fasterxml.jackson.databind.deser.creators.FactoryAndConstructor2962Test",
+        "[INFO] Running com.fasterxml.jackson.databind.interop.TestExternalizable",
+        "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.fasterxml.jackson.databind.interop.TestExternalizable",
+        "[INFO] Running com.fasterxml.jackson.databind.deser.enums.EnumDeserDupName4409Test",
+        "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.fasterxml.jackson.databind.deser.enums.EnumDeserDupName4409Test",
+        "[INFO] Running com.fasterxml.jackson.databind.misc.CaseInsensitiveDeserTest",
+        "[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.fasterxml.jackson.databind.misc.CaseInsensitiveDeserTest",
+        "[INFO] Running com.fasterxml.jackson.databind.util.internal.CLHMTestlibTests",
+        "[INFO] Tests run: 925, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.455 s -- in com.fasterxml.jackson.databind.util.internal.CLHMTestlibTests",
+        "[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 18.02 s -- in com.fasterxml.jackson.databind.PrimarySuite",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 4991, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ jackson-databind ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-646-d99f7473/001-a90961/work/verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/.build-jackson-databind-6462-parent-eEgfnq/tree/target/ja",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.3:makeBom (default) @ jackson-databind ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ jackson-databind ---",
+        "[INFO] ",
+        "[INFO] --- gradle-module-metadata:1.2:gmm (default) @ jackson-databind ---",
+        "[INFO] ",
+        "[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-databind ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ jackson-databind ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-646-d99f7473/001-a90961/work/verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/.build-jackson-databind-6462-parent-eEgfnq/tree/t",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:06 min",
+        "[INFO] Finished at: 2026-12-01T11:05:55Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"jackson-databind-6462\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"com.fasterxml.jackson.databind.deser.jdk.JDKAtomicTypesDeserTest\"], \"reports\": 785, \"revision\": \"03bfcb7481207dc53e6d09be6389bad77576f0e4\", \"skipped\": 0, \"step\": \"parent\", \"tests\": 4991}",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 785,
+          "suites": [
+            "com.fasterxml.jackson.databind.BoundsChecksForInputTest",
+            "com.fasterxml.jackson.databind.DeserializationContextTest",
+            "com.fasterxml.jackson.databind.FormatSchemaTest",
+            "com.fasterxml.jackson.databind.HandlerInstantiationTest",
+            "com.fasterxml.jackson.databind.MapperViaParserTest",
+            "com.fasterxml.jackson.databind.ModuleRegistrationTest",
+            "com.fasterxml.jackson.databind.ObjectMapperTest",
+            "com.fasterxml.jackson.databind.ObjectReaderTest",
+            "com.fasterxml.jackson.databind.ObjectWriterTest",
+            "com.fasterxml.jackson.databind.PrimarySuite",
+            "com.fasterxml.jackson.databind.PropertyNameTest",
+            "com.fasterxml.jackson.databind.RootNameTest",
+            "com.fasterxml.jackson.databind.RoundtripTest",
+            "com.fasterxml.jackson.databind.SerializeUsingJDKTest",
+            "com.fasterxml.jackson.databind.VersionInfoTest",
+            "com.fasterxml.jackson.databind.access.AnyGetterAccessTest",
+            "com.fasterxml.jackson.databind.big.BiggerDataTest",
+            "com.fasterxml.jackson.databind.cfg.CacheProviderTest",
+            "com.fasterxml.jackson.databind.cfg.DatabindContextTest",
+            "com.fasterxml.jackson.databind.cfg.DeserializationConfigTest",
+            "com.fasterxml.jackson.databind.cfg.SerializationConfigTest",
+            "com.fasterxml.jackson.databind.contextual.ContextAttributeWithDeserTest",
+            "com.fasterxml.jackson.databind.contextual.ContextAttributeWithSerTest",
+            "com.fasterxml.jackson.databind.contextual.ContextualDeserializationTest",
+            "com.fasterxml.jackson.databind.contextual.ContextualKeyTypesTest",
+            "com.fasterxml.jackson.databind.contextual.ContextualSerializationTest",
+            "com.fasterxml.jackson.databind.contextual.ContextualWithAnnDeserializerTest",
+            "com.fasterxml.jackson.databind.convert.ArrayConversionsTest",
+            "com.fasterxml.jackson.databind.convert.BeanConversionsTest",
+            "com.fasterxml.jackson.databind.convert.CoerceBoolToStringTest",
+            "com.fasterxml.jackson.databind.convert.CoerceContainersTest",
+            "com.fasterxml.jackson.databind.convert.CoerceEmptyArrayTest",
+            "com.fasterxml.jackson.databind.convert.CoerceEmptyToInt3234Test",
+            "com.fasterxml.jackson.databind.convert.CoerceEnumTest",
+            "com.fasterxml.jackson.databind.convert.CoerceFloatToIntTest",
+            "com.fasterxml.jackson.databind.convert.CoerceFloatToStringTest",
+            "com.fasterxml.jackson.databind.convert.CoerceIntToFloatTest",
+            "com.fasterxml.jackson.databind.convert.CoerceIntToStringTest",
+            "com.fasterxml.jackson.databind.convert.CoerceJDKScalarsTest",
+            "com.fasterxml.jackson.databind.convert.CoerceMiscScalarsTest",
+            "com.fasterxml.jackson.databind.convert.CoerceNaNStringToNumberTest",
+            "com.fasterxml.jackson.databind.convert.CoercePojosTest",
+            "com.fasterxml.jackson.databind.convert.CoerceStringToIntsTest",
+            "com.fasterxml.jackson.databind.convert.CoerceToBooleanTest",
+            "com.fasterxml.jackson.databind.convert.ConvertFromTokenBufferTest",
+            "com.fasterxml.jackson.databind.convert.ConvertingAbstractSerializer795Test",
+            "com.fasterxml.jackson.databind.convert.ConvertingDeserializerTest",
+            "com.fasterxml.jackson.databind.convert.ConvertingSerializerTest",
+            "com.fasterxml.jackson.databind.convert.DisableCoercions3690Test",
+            "com.fasterxml.jackson.databind.convert.EmptyStringAsSingleValueTest"
+          ],
+          "executed": 4991,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=1019408ac599fe3a283791a64fad6f2f5cb58b3c CASE_PARENT=03bfcb7481207dc53e6d09be6389bad77576f0e4 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6462 transplant verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 71.47,
+      "cpuSeconds": 95.141,
+      "cpuThrottledSeconds": 32.064,
+      "peakMemoryBytes": 1968795648,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 1863,
+        "bytes": 230071,
+        "sha256": "86034256a9054dcf77c58868673bd350a9185dd8ea273412139260222b30f607",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Running com.fasterxml.jackson.databind.deser.enums.EnumDeserDupName4409Test",
+        "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.fasterxml.jackson.databind.deser.enums.EnumDeserDupName4409Test",
+        "[INFO] Running com.fasterxml.jackson.databind.misc.CaseInsensitiveDeserTest",
+        "[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.028 s -- in com.fasterxml.jackson.databind.misc.CaseInsensitiveDeserTest",
+        "[INFO] Running com.fasterxml.jackson.databind.util.internal.CLHMTestlibTests",
+        "[INFO] Tests run: 925, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.422 s -- in com.fasterxml.jackson.databind.util.internal.CLHMTestlibTests",
+        "[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 18.15 s -- in com.fasterxml.jackson.databind.PrimarySuite",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[ERROR] Errors: ",
+        "[ERROR]   JDKAtomicTypesDeserTest.testUpdateWithValueDeserializerWithoutUpdateOpinion:477 » NullPointer Cannot invoke \"java.lang.Boolean.equals(Object)\" because \"B\" is null",
+        "[INFO] ",
+        "[ERROR] Tests run: 4992, Failures: 0, Errors: 1, Skipped: 0",
+        "[INFO] ",
+        "[ERROR] ",
+        "",
+        "See /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-646-d99f7473/001-a90961/work/verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/.build-jackson-databind-6462-transplant-7LCR2j/tree/target/surefire-report",
+        "See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ jackson-databind ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-646-d99f7473/001-a90961/work/verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/.build-jackson-databind-6462-transplant-7LCR2j/tree/targe",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.3:makeBom (default) @ jackson-databind ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ jackson-databind ---",
+        "[INFO] ",
+        "[INFO] --- gradle-module-metadata:1.2:gmm (default) @ jackson-databind ---",
+        "[INFO] ",
+        "[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-databind ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:03 min",
+        "[INFO] Finished at: 2026-12-01T11:07:14Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"jackson-databind-6462\", \"errors\": 1, \"failing\": [\"com.fasterxml.jackson.databind.deser.jdk.JDKAtomicTypesDeserTest.testUpdateWithValueDeserializerWithoutUpdateOpinion\"], \"failures\": 0, \"landedClasses\": [\"com.fasterxml.jackson.databind.deser.jdk.JDKAtomicTypesDeserTest\"], \"r"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 296,
+      "sha256": "a3a7fd2b70395ff7e35bc3fb98f156a7ff92a51f2479fd4f4d3a257b31c9dddb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 557,
+      "sha256": "7277103265dd11de6e2755c88c8c3e6d75268b77c13eaabef31d1fefe25a26c9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 299,
+      "sha256": "9168b74e02764e5b42d04b194b1f5e8051ab74730ccc2851ad78915049695ce7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 560,
+      "sha256": "d80b4855aa404b3117a0fed59623c008a03706a885ef19209a1d4240a8545ea7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 441,
+      "sha256": "282565641c7e92057b990dbf029a3c3e50de946fbd4cfbead6a012c4cf96e4ff",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T11:09:08+00:00",
+    "applied": [
+      "verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/tests-fix.json",
+      "verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/artifacts-fix.json",
+      "verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/tests-parent.json",
+      "verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/artifacts-parent.json",
+      "verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "98453c2c7dccc3784654fcf2ba71af5b53c8ee57291e624674a412240de943b5"
+  },
+  "attempt": {
+    "id": "20261201-100000-java-pr-project-dept-jackson-databind-646-d99f7473.001.a90961",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-646-d99f7473/001-a90961",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "658d081a31e9eeab341a5b4743c29e6eddbd9fea175de619949b080e5c5a5d9c",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-646-d99f7473/001-a90961/readiness/658d081a31e9eeab",
+      "env": "JPPD_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-646-d99f7473/001-a90961/readiness/658d081a31e9eeab/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-646-d99f7473/001-a90961/readiness/658d081a31e9eeab/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-jackson-databind-646-d99f7473/001-a90961/readiness/658d081a31e9eeab/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "ecd917758e416c8d4af4d0d9c9defda26dee1d918427609c92a39356e130702b",
+      "receiptAt": "2026-12-01T10:46:31+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jackson-databind.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261201-102337-resolve-658d081a31e9-jackson-databind-64",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 16.0,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-100000-java-pr-project-dept-jackson-databind-646-d99f7473.001.a90961"
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-100000-java-pr-project-dept-jackson-databind-646-d99f7473.001.a90961"
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-100000-java-pr-project-dept-jackson-databind-646-d99f7473.001.a90961"
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-100000-java-pr-project-dept-jackson-databind-646-d99f7473.001.a90961"
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/jackson-databind-6462/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-100000-java-pr-project-dept-jackson-databind-646-d99f7473.001.a90961"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 3788.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 255.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 16.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 224.9,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 299.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 224.9
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T110723Z-691000bfc5c3f678",
+      "outputs": "20261201T110723Z-773633fdba8a6b64",
+      "diff": "20261201T110723Z-8233304436f1edc1"
+    }
+  }
+}
