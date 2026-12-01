@@ -1,0 +1,71 @@
+--- /dev/null
++++ b/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/runs/20261201-180000-java-pr-intake-2026-guava-8921-4dbca553/execution.json
+@@ -0,0 +1,14 @@
++{
++  "schema": "project-execution/v1",
++  "job": "20261201-180000-java-pr-intake-2026-guava-8921-4dbca553",
++  "url": "https://github.com/google/guava/pull/8921",
++  "revisions": {
++    "parent": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
++    "fix": "9d7e29c251d8ad9ae0401a5b21f795409661c99c"
++  },
++  "planSha256": "4f11c16030c04f87a00b473ec9ec35e912debd8e0dcc92451ca20d922c77e027",
++  "handoffSha256": "f2057d5c57cf5b34f9a4ef269232fb6adc61d28b358505aacc4cb1e001794942",
++  "qualificationSha256": "4b9f36aa8ee55db694af49927aa49a7955ecedd07926b70ae29f9d4fc8a2a194",
++  "rows": [],
++  "blocker": "qualify bounded-chains-parent with its fresh-JVM identity controls and strict checker: a declared ordered class does not have multiple dependency providers"
++}
+--- /dev/null
++++ b/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/runs/20261201-180000-java-pr-intake-2026-guava-8921-4dbca553/first-stop.json
+@@ -0,0 +1,4 @@
++{
++  "operation": "qualify bounded-chains-parent with its fresh-JVM identity controls and strict checker",
++  "reason": "a declared ordered class does not have multiple dependency providers"
++}
+--- /dev/null
++++ b/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/runs/20261201-180000-java-pr-intake-2026-guava-8921-4dbca553/receipts/bounded-chains-parent/executions/20261201T194710Z-36b59dab/attempt.json
+@@ -0,0 +1,44 @@
++{
++  "schema": "target-execution/v1",
++  "id": "20261201T194710Z-36b59dab",
++  "task": "bounded-chains-parent",
++  "claimKey": "c29b2c2380294466",
++  "revisions": [
++    "parent"
++  ],
++  "startedAt": "2026-12-01T19:47:10.224089+00:00",
++  "retryOf": null,
++  "retryBinding": null,
++  "budget": {
++    "checkerSeconds": 60
++  },
++  "strategy": {
++    "engine": "native",
++    "gaps": "strict"
++  },
++  "host": {
++    "machine": "x86_64",
++    "kernel": "7.0.0-43-generic",
++    "node": "claude-vm"
++  },
++  "job": "20261201-180000-java-pr-intake-2026-guava-8921-4dbca553",
++  "sourceCommit": "ea55b2407088c2b35aaea80fe28aa0c2d35c5bed",
++  "cache": "fresh verifier work directory",
++  "stages": [
++    {
++      "stage": "planned",
++      "elapsedSeconds": 0.0
++    }
++  ],
++  "status": "refused",
++  "lastCompletedStage": "planned",
++  "refusal": {
++    "interface": "prepare",
++    "owner": "example-targets-runtime",
++    "reason": "revision parent is failed, not artifacts-ready",
++    "stage": "classpath",
++    "diagnostic": "a declared ordered class does not have multiple dependency providers"
++  },
++  "injected": false,
++  "endedAt": "2026-12-01T19:47:11.941837+00:00"
++}

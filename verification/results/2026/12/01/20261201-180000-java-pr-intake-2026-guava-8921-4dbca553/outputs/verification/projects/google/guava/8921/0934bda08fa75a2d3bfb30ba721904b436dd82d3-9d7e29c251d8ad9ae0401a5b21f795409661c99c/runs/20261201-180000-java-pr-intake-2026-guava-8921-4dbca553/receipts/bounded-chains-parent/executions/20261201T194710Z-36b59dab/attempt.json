@@ -1,0 +1,44 @@
+{
+  "schema": "target-execution/v1",
+  "id": "20261201T194710Z-36b59dab",
+  "task": "bounded-chains-parent",
+  "claimKey": "c29b2c2380294466",
+  "revisions": [
+    "parent"
+  ],
+  "startedAt": "2026-12-01T19:47:10.224089+00:00",
+  "retryOf": null,
+  "retryBinding": null,
+  "budget": {
+    "checkerSeconds": 60
+  },
+  "strategy": {
+    "engine": "native",
+    "gaps": "strict"
+  },
+  "host": {
+    "machine": "x86_64",
+    "kernel": "7.0.0-43-generic",
+    "node": "claude-vm"
+  },
+  "job": "20261201-180000-java-pr-intake-2026-guava-8921-4dbca553",
+  "sourceCommit": "ea55b2407088c2b35aaea80fe28aa0c2d35c5bed",
+  "cache": "fresh verifier work directory",
+  "stages": [
+    {
+      "stage": "planned",
+      "elapsedSeconds": 0.0
+    }
+  ],
+  "status": "refused",
+  "lastCompletedStage": "planned",
+  "refusal": {
+    "interface": "prepare",
+    "owner": "example-targets-runtime",
+    "reason": "revision parent is failed, not artifacts-ready",
+    "stage": "classpath",
+    "diagnostic": "a declared ordered class does not have multiple dependency providers"
+  },
+  "injected": false,
+  "endedAt": "2026-12-01T19:47:11.941837+00:00"
+}
