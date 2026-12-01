@@ -1,0 +1,101 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "JPFF_VIEW"
+  },
+  "rounds": 6,
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "commons-codec-448 (apache/commons-codec#448): build the jars and run the landed test classes, at the fix and at the parent",
+  "consumer": "commons-codec-448",
+  "describes": {
+    "batch": "java-pr-fast-follow",
+    "case": "commons-codec-448",
+    "project": "https://github.com/apache/commons-codec.git",
+    "pullRequest": "https://github.com/apache/commons-codec/pull/448",
+    "revisions": {
+      "fix": "38087c0fc5233120a60c23de5318a4fb12ba648a",
+      "parent": "98eead1dcb3c469210f04832cfd309be46f680be"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-21",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "build": "maven on jdk-21",
+    "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "parentHasLandedTests": true
+  },
+  "level": "tests-run",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/commons-codec.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "entries": [
+      "revision:commons-codec@38087c0fc5233120a60c23de5318a4fb12ba648a",
+      "revision:commons-codec@98eead1dcb3c469210f04832cfd309be46f680be",
+      "tool:jdk-21",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-codec.git\" CASE_FIX=38087c0fc5233120a60c23de5318a4fb12ba648a CASE_PARENT=98eead1dcb3c469210f04832cfd309be46f680be bash verification/setups/java-pr-fast-follow/case_task.sh commons-codec-448 fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-codec.git\" CASE_FIX=38087c0fc5233120a60c23de5318a4fb12ba648a CASE_PARENT=98eead1dcb3c469210f04832cfd309be46f680be bash verification/setups/java-pr-fast-follow/case_task.sh commons-codec-448 parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+    },
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json"
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json"
+    }
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  }
+}

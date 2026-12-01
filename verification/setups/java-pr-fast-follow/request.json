@@ -57,7 +57,7 @@
   },
   {
    "name": "commons-codec",
-   "mirror": "~/.cache/in-the-loop/git-mirrors/commons-codec.git",
+   "mirror": "~/.cache/in-the-loop/git-mirrors/commons-codec-full.git",
    "url": "https://github.com/apache/commons-codec.git"
   },
   {
@@ -255,6 +255,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -368,6 +369,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -481,6 +483,7 @@
      "describes": {
       "build": "gradle on jdk-25, gradle-9.8.2",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -603,6 +606,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -716,6 +720,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": false
      },
      "consumer": {
@@ -821,6 +826,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -934,6 +940,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": false
      },
      "consumer": {
@@ -1045,6 +1052,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -1158,6 +1166,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -1271,6 +1280,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -1384,6 +1394,7 @@
      "describes": {
       "build": "gradle on jdk-25, gradle-9.9.2",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -1506,6 +1517,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -1625,6 +1637,7 @@
      "describes": {
       "build": "maven on jdk-25",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -1703,11 +1716,11 @@
      "steps": [
       {
        "name": "fix",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-codec.git\" CASE_FIX=38087c0fc5233120a60c23de5318a4fb12ba648a CASE_PARENT=98eead1dcb3c469210f04832cfd309be46f680be bash verification/setups/java-pr-fast-follow/case_task.sh commons-codec-448 fix \"$ITL_READINESS_OUT\""
+       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-codec-full.git\" CASE_FIX=38087c0fc5233120a60c23de5318a4fb12ba648a CASE_PARENT=98eead1dcb3c469210f04832cfd309be46f680be bash verification/setups/java-pr-fast-follow/case_task.sh commons-codec-448 fix \"$ITL_READINESS_OUT\""
       },
       {
        "name": "parent",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-codec.git\" CASE_FIX=38087c0fc5233120a60c23de5318a4fb12ba648a CASE_PARENT=98eead1dcb3c469210f04832cfd309be46f680be bash verification/setups/java-pr-fast-follow/case_task.sh commons-codec-448 parent \"$ITL_READINESS_OUT\""
+       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-codec-full.git\" CASE_FIX=38087c0fc5233120a60c23de5318a4fb12ba648a CASE_PARENT=98eead1dcb3c469210f04832cfd309be46f680be bash verification/setups/java-pr-fast-follow/case_task.sh commons-codec-448 parent \"$ITL_READINESS_OUT\""
       }
      ],
      "tests": {
@@ -1738,6 +1751,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -1745,7 +1759,7 @@
       "steps": [
        {
         "name": "fix",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-codec.git\" CASE_FIX=38087c0fc5233120a60c23de5318a4fb12ba648a CASE_PARENT=98eead1dcb3c469210f04832cfd309be46f680be bash verification/setups/java-pr-fast-follow/case_task.sh commons-codec-448 fix verification/setups/java-pr-fast-follow/out/commons-codec-448/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-codec-full.git\" CASE_FIX=38087c0fc5233120a60c23de5318a4fb12ba648a CASE_PARENT=98eead1dcb3c469210f04832cfd309be46f680be bash verification/setups/java-pr-fast-follow/case_task.sh commons-codec-448 fix verification/setups/java-pr-fast-follow/out/commons-codec-448/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -1758,7 +1772,7 @@
        },
        {
         "name": "parent",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-codec.git\" CASE_FIX=38087c0fc5233120a60c23de5318a4fb12ba648a CASE_PARENT=98eead1dcb3c469210f04832cfd309be46f680be bash verification/setups/java-pr-fast-follow/case_task.sh commons-codec-448 parent verification/setups/java-pr-fast-follow/out/commons-codec-448/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-codec-full.git\" CASE_FIX=38087c0fc5233120a60c23de5318a4fb12ba648a CASE_PARENT=98eead1dcb3c469210f04832cfd309be46f680be bash verification/setups/java-pr-fast-follow/case_task.sh commons-codec-448 parent verification/setups/java-pr-fast-follow/out/commons-codec-448/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -1771,7 +1785,7 @@
        },
        {
         "name": "transplant",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-codec.git\" CASE_FIX=38087c0fc5233120a60c23de5318a4fb12ba648a CASE_PARENT=98eead1dcb3c469210f04832cfd309be46f680be bash verification/setups/java-pr-fast-follow/case_task.sh commons-codec-448 transplant verification/setups/java-pr-fast-follow/out/commons-codec-448/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-codec-full.git\" CASE_FIX=38087c0fc5233120a60c23de5318a4fb12ba648a CASE_PARENT=98eead1dcb3c469210f04832cfd309be46f680be bash verification/setups/java-pr-fast-follow/case_task.sh commons-codec-448 transplant verification/setups/java-pr-fast-follow/out/commons-codec-448/landed-tests",
         "phase": "test"
        }
       ],
@@ -1851,6 +1865,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -1964,6 +1979,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -2093,6 +2109,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -2206,6 +2223,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": false
      },
      "consumer": {
@@ -2311,6 +2329,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -2424,6 +2443,7 @@
      "describes": {
       "build": "gradle on jdk-25, gradle-9.8.0-rc-1",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -2540,6 +2560,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -2653,6 +2674,7 @@
      "describes": {
       "build": "gradle on jdk-25, gradle-9.7.0-rc-1",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -2769,6 +2791,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": false
      },
      "consumer": {
@@ -2890,6 +2913,7 @@
      "describes": {
       "build": "maven on jdk-25",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -3003,6 +3027,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -3116,6 +3141,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -3229,6 +3255,7 @@
      "describes": {
       "build": "gradle on jdk-25, gradle-9.8.2",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -3351,6 +3378,7 @@
      "describes": {
       "build": "gradle on jdk-25, gradle-9.9.1",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -3467,6 +3495,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -3586,6 +3615,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -3699,6 +3729,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -3812,6 +3843,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -3925,6 +3957,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -4038,6 +4071,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -4151,6 +4185,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": false
      },
      "consumer": {
@@ -4262,6 +4297,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -4427,6 +4463,7 @@
      "describes": {
       "build": "gradle on jdk-25, gradle-9.9.2",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -4549,6 +4586,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -4668,6 +4706,7 @@
      "describes": {
       "build": "gradle on jdk-25, gradle-9.8.0",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -4784,6 +4823,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -4897,6 +4937,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -5010,6 +5051,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -5123,6 +5165,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": false
      },
      "consumer": {
@@ -5228,6 +5271,7 @@
      "describes": {
       "build": "gradle on jdk-25, gradle-9.8.2",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -5350,6 +5394,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -5463,6 +5508,7 @@
      "describes": {
       "build": "gradle on jdk-25, gradle-9.9.2",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {
@@ -5579,6 +5625,7 @@
      "describes": {
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
       "parentHasLandedTests": true
      },
      "consumer": {

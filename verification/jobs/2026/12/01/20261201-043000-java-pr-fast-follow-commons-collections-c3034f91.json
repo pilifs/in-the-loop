@@ -1,0 +1,72 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-043000-java-pr-fast-follow-commons-collections-c3034f91",
+  "title": "commons-collections-696: landed-tests on the prepared inputs",
+  "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/8184957b945550c3af0b7493b90b57aa9e7d6cec09aa44fe80dcec9a7a051dcf.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "java-pr-fast-follow"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "commons-collections-696",
+  "batch": {
+    "id": "java-pr-fast-follow",
+    "row": "commons-collections-696-landed-tests",
+    "work": "c3034f910f147ba0dea55883143634fe0d795527315bf042b93ec585123ed5bf"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-fast-follow-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T04:30:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "8184957b945550c3af0b7493b90b57aa9e7d6cec09aa44fe80dcec9a7a051dcf"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" CASE_FIX=95283b08ea1ec83b09b4bb8ae0c8004da5476b8d CASE_PARENT=970c4da2ad02562d82a6047088e1828e13413ca0 bash verification/setups/java-pr-fast-follow/case_task.sh commons-collections-696 fix verification/setups/java-pr-fast-follow/out/commons-collections-696/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-fast-follow/out/commons-collections-696/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" CASE_FIX=95283b08ea1ec83b09b4bb8ae0c8004da5476b8d CASE_PARENT=970c4da2ad02562d82a6047088e1828e13413ca0 bash verification/setups/java-pr-fast-follow/case_task.sh commons-collections-696 parent verification/setups/java-pr-fast-follow/out/commons-collections-696/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" CASE_FIX=95283b08ea1ec83b09b4bb8ae0c8004da5476b8d CASE_PARENT=970c4da2ad02562d82a6047088e1828e13413ca0 bash verification/setups/java-pr-fast-follow/case_task.sh commons-collections-696 transplant verification/setups/java-pr-fast-follow/out/commons-collections-696/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/java-pr-fast-follow/out/commons-collections-696/landed-tests/tests-fix.json",
+    "verification/setups/java-pr-fast-follow/out/commons-collections-696/landed-tests/artifacts-fix.json",
+    "verification/setups/java-pr-fast-follow/out/commons-collections-696/landed-tests/tests-parent.json",
+    "verification/setups/java-pr-fast-follow/out/commons-collections-696/landed-tests/artifacts-parent.json",
+    "verification/setups/java-pr-fast-follow/out/commons-collections-696/landed-tests/tests-transplant.json"
+  ],
+  "supersedes": "20261201-043000-java-pr-fast-follow-commons-collections-0c1d0497"
+}

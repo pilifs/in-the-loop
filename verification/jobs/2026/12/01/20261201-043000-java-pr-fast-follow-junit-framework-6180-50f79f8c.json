@@ -1,0 +1,80 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-043000-java-pr-fast-follow-junit-framework-6180-50f79f8c",
+  "title": "junit-framework-6180: landed-tests on the prepared inputs",
+  "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/cc3968f324809bd1332a753fbeb1ff74ba24a1b74240f61fe10aaaf88beb6bfe.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "java-pr-fast-follow"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "junit-framework-6180",
+  "batch": {
+    "id": "java-pr-fast-follow",
+    "row": "junit-framework-6180-landed-tests",
+    "work": "50f79f8ca27df2cb4ee7937a0da4f1d0add6c3405a4072162698ae5550973807"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-fast-follow-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T04:30:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "cc3968f324809bd1332a753fbeb1ff74ba24a1b74240f61fe10aaaf88beb6bfe"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=df9857ddc678e459e9220c19779ed1ac3c76013b CASE_PARENT=07663f0ccae40bfed632b42470c7a8456d62df30 bash verification/setups/java-pr-fast-follow/case_task.sh junit-framework-6180 fix verification/setups/java-pr-fast-follow/out/junit-framework-6180/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-fast-follow/out/junit-framework-6180/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=df9857ddc678e459e9220c19779ed1ac3c76013b CASE_PARENT=07663f0ccae40bfed632b42470c7a8456d62df30 bash verification/setups/java-pr-fast-follow/case_task.sh junit-framework-6180 parent verification/setups/java-pr-fast-follow/out/junit-framework-6180/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-fast-follow/out/junit-framework-6180/landed-tests/reports/parent/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=df9857ddc678e459e9220c19779ed1ac3c76013b CASE_PARENT=07663f0ccae40bfed632b42470c7a8456d62df30 bash verification/setups/java-pr-fast-follow/case_task.sh junit-framework-6180 transplant verification/setups/java-pr-fast-follow/out/junit-framework-6180/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/java-pr-fast-follow/out/junit-framework-6180/landed-tests/tests-fix.json",
+    "verification/setups/java-pr-fast-follow/out/junit-framework-6180/landed-tests/artifacts-fix.json",
+    "verification/setups/java-pr-fast-follow/out/junit-framework-6180/landed-tests/tests-parent.json",
+    "verification/setups/java-pr-fast-follow/out/junit-framework-6180/landed-tests/artifacts-parent.json",
+    "verification/setups/java-pr-fast-follow/out/junit-framework-6180/landed-tests/tests-transplant.json"
+  ],
+  "supersedes": "20261201-043000-java-pr-fast-follow-junit-framework-6180-bdc798a8"
+}

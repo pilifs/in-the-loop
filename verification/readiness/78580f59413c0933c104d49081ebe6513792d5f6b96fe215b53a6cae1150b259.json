@@ -1,0 +1,101 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "JPFF_VIEW"
+  },
+  "rounds": 6,
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "assertj-4423 (assertj/assertj#4423): build the jars and run the landed test classes, at the fix and at the parent",
+  "consumer": "assertj-4423",
+  "describes": {
+    "batch": "java-pr-fast-follow",
+    "case": "assertj-4423",
+    "project": "https://github.com/assertj/assertj.git",
+    "pullRequest": "https://github.com/assertj/assertj/pull/4423",
+    "revisions": {
+      "fix": "ef7ca9655ec8200a072cc4bc2f81a1e1944927f3",
+      "parent": "01230a16a2812f8596974c09b4fee9a128c556c0"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-25",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "build": "maven on jdk-25",
+    "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "parentHasLandedTests": true
+  },
+  "level": "tests-run",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/assertj.git",
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "entries": [
+      "revision:assertj@01230a16a2812f8596974c09b4fee9a128c556c0",
+      "revision:assertj@ef7ca9655ec8200a072cc4bc2f81a1e1944927f3",
+      "tool:jdk-25",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/assertj.git\" CASE_FIX=ef7ca9655ec8200a072cc4bc2f81a1e1944927f3 CASE_PARENT=01230a16a2812f8596974c09b4fee9a128c556c0 bash verification/setups/java-pr-fast-follow/case_task.sh assertj-4423 fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/assertj.git\" CASE_FIX=ef7ca9655ec8200a072cc4bc2f81a1e1944927f3 CASE_PARENT=01230a16a2812f8596974c09b4fee9a128c556c0 bash verification/setups/java-pr-fast-follow/case_task.sh assertj-4423 parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+    },
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json"
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json"
+    }
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  }
+}

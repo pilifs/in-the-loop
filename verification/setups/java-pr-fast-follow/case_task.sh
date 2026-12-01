@@ -19,8 +19,12 @@
 #         runtime class path, with the local repository written as $M2). Jars go to CASE_JARS_TO (default
 #         OUT/artifacts/STEP).
 #
-# The pins come from the step (CASE_MIRROR, CASE_FIX, CASE_PARENT). Each side's tree is a shared clone of the bare
-# mirror checked out at the pin's id (some builds read git metadata); HEAD is checked to be the pin. The landed test
+# The pins come from the step (CASE_MIRROR, CASE_FIX, CASE_PARENT). Each side's tree is a repository of the step's
+# own into which the pin is fetched from the bare mirror by its id, at depth 1, and checked out (some builds read git
+# metadata); HEAD is checked to be the pin. The mirror's upload-pack is told to serve any commit id, since most pins
+# are reachable from no branch or tag there (the pin job fetched them by id). A shared clone (`clone --shared`, the
+# first version) checked out only pins a branch or tag reaches: in the sandbox every other pin failed with "unable to
+# read tree" (45 of the 47 first resolutions, 2026-12-01; the setup record's judgment calls). The landed test
 # classes are the mirror's own diff of the two pins: every changed *Test or *Tests java file under a src/test/java.
 # A landed class that is abstract is run through its concrete subclasses in the same test tree (found by `extends`,
 # transitively), since an abstract class runs nothing by itself.
@@ -53,8 +57,12 @@ git -C "$CASE_MIRROR" cat-file -e "$revision^{commit}" || { echo "revision $revi
 work=$(mktemp -d "${ITL_READINESS_SCRATCH:-$out}/.build-$c-$step-XXXXXX")
 trap 'rm -rf "$work"' EXIT
 tree="$work/tree"
-git clone -q --shared --no-checkout "$CASE_MIRROR" "$tree" \
-  && git -C "$tree" -c advice.detachedHead=false checkout -q --detach "$revision" || { echo "checkout of $revision failed"; exit 2; }
+if ! { git -c init.defaultBranch=pin init -q "$tree" \
+  && git -C "$tree" fetch -q --no-tags --depth=1 --upload-pack="git -c uploadpack.allowAnySHA1InWant=true upload-pack" "$CASE_MIRROR" "$revision" \
+  && git -C "$tree" -c advice.detachedHead=false checkout -q --detach FETCH_HEAD; }; then
+  echo "checkout of $revision failed; in the mirror it is a $(git -C "$CASE_MIRROR" cat-file -t "$revision" 2>&1) with tree $(git -C "$CASE_MIRROR" rev-parse "$revision^{tree}" 2>&1)"
+  exit 2
+fi
 test "$(git -C "$tree" rev-parse HEAD)" = "$revision" || { echo "HEAD is not $revision"; exit 2; }
 changed=$(git -C "$CASE_MIRROR" diff --no-renames --name-only "$CASE_PARENT" "$CASE_FIX")
 if test "$step" = transplant; then

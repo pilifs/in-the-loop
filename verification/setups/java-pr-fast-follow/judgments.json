@@ -92,5 +92,18 @@
     "case": "caffeine-2028",
     "rely": "may-not",
     "at": "2026-12-01T04:50:07+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Each task lays a side's tree by fetching the pin by its id from the bare mirror into a repository of the step's own (depth 1; the mirror's upload-pack told to serve any id) instead of a shared clone (git clone --shared, then checkout). All 47 tasks are asked again with that recorded in their describes (new operations); jackson-core-1818 and 1838, ready by the first version, are among them so that every task is ready by the same script.",
+    "why": "The first resolutions (2026-12-01, jobs 20261201-045120-resolve-*) withheld 45 of 47 at the consumer stage, undiagnosed: 'unable to read tree' on checkout, before any build. The two that passed (jackson-core 1818, 1838) are the only ones whose pins a release tag in the mirror reaches; jackson-core 1846 and 1839, in the same mirror and at the same time, failed, and their pins are reachable from no branch or tag (the pin job fetched them by id). In the mirror itself every failing pin's commit and tree read correctly, and the step's own check of the mirror (git cat-file -e) passed in the sandbox. A fetch by id into a fresh repository, which the pr-proof-workflow setup's case_task.sh used in the same sandbox, does not depend on the shared clone's references.",
+    "at": "2026-12-01T05:25:53+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "commons-codec's source is moved from this machine's commons-codec.git to a full mirror beside it, commons-codec-full.git, which the pin job clones (git clone --mirror) from https://github.com/apache/commons-codec.git, a source the machine allows; the revisions are pinned again by their ids, and the case's task checks out from the new mirror.",
+    "why": "commons-codec.git is a partial clone (remote.origin.partialclonefilter=blob:none): its commits and trees are there, which is all the pin job checks (cat-file -e COMMIT^{tree}), but 144 of the 368 files at each of the two pins have no content on this machine, so no offline step can lay either tree. Fetching the missing contents into the shared mirror would change a mirror other setups read; a separate full mirror leaves it as it is.",
+    "case": "commons-codec-448",
+    "at": "2026-12-01T05:26:44+00:00"
   }
 ]

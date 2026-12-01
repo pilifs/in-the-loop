@@ -53,6 +53,13 @@ JDK_OF = {"assertj": "jdk-25", "spring-framework": "jdk-25", "junit-framework": 
 SONATYPE_SNAPSHOTS = "https://central.sonatype.com/repository/maven-snapshots/"
 SPRING = ["https://repo.spring.io/milestone/", "https://repo.spring.io/snapshot/"]
 CENTRAL = "https://repo.maven.apache.org/maven2/"
+# How case_task.sh lays each side's tree. Part of each task's `describes`, so that an operation of the first version
+# (a shared clone, which in the sandbox checked out only pins a branch or tag reaches) is not taken for this one.
+# The bare mirror a source's pins are pinned in and its tasks check out from, where it is not REPO.git. This machine's
+# commons-codec.git is a partial clone without file contents (remote.origin.partialclonefilter=blob:none: 144 of the
+# 368 files at each pin are absent), which no offline step can check out: the pin job clones a full one beside it.
+MIRROR_OF = {"commons-codec": "commons-codec-full"}
+CHECKOUT = "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out"
 
 
 def git(repo: str, *args: str) -> str:
@@ -82,7 +89,7 @@ def main() -> None:
     owners = {}
     for c in brief_cases:
         owners.setdefault(c["repo"], c["owner"])
-    sources = [{"name": repo, "mirror": f"~/.cache/in-the-loop/git-mirrors/{repo}.git", "url": f"https://github.com/{owner}/{repo}.git"}
+    sources = [{"name": repo, "mirror": f"~/.cache/in-the-loop/git-mirrors/{MIRROR_OF.get(repo, repo)}.git", "url": f"https://github.com/{owner}/{repo}.git"}
                for repo, owner in owners.items()]
     jdks = {"8": "8.0.512.0+9-tem", "11": "11.0.33.0+10-tem", "17": "17.0.21.0+9-tem", "21": "21.0.13.0+9-tem", "25": "25.0.5.0+8-tem"}
     tools = [{"id": f"jdk-{v}", "kind": "jdk", "path": f"~/.sdkman/candidates/java/{name}"} for v, name in jdks.items()]
@@ -134,7 +141,7 @@ def main() -> None:
         if repo == "spring-framework":
             operation["repositories"] = REQUEST_RESOLVE + SPRING
         case["operation"] = operation
-        env = f'CASE_MIRROR="$HOME/.cache/in-the-loop/git-mirrors/{repo}.git" CASE_FIX={c["fix"]} CASE_PARENT={c["parent"]}'
+        env = f'CASE_MIRROR="$HOME/.cache/in-the-loop/git-mirrors/{MIRROR_OF.get(repo, repo)}.git" CASE_FIX={c["fix"]} CASE_PARENT={c["parent"]}'
         out = f"verification/setups/{BATCH}/out/{name}/landed-tests"
         parent_has = bool(landed_at(repo, c["parent"], c["fix"], "parent"))
         consumer_steps = []
@@ -156,6 +163,7 @@ def main() -> None:
             "resources": {"cpus": 4, "memory": "6G", "duration": "60m"} if heavy else {"cpus": 2, "memory": "4G", "duration": "30m"},
             "describes": {"build": f"{tool} on {jdk}" + ("" if tool == "maven" else f", {c['gradle']}"),
                           "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+                          "checkout": CHECKOUT,
                           "parentHasLandedTests": parent_has},
             "consumer": {"stopOnFailure": False, "steps": consumer_steps,
                          "outputs": [f"{out}/{kind}-{step}.json" for step in ("fix", "parent") for kind in ("tests", "artifacts")]

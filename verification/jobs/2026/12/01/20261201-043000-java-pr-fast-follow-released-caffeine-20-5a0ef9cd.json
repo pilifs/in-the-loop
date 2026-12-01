@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-043000-java-pr-fast-follow-released-caffeine-20-5a0ef9cd",
+  "title": "Match released inputs for caffeine-2028-parent-release of the setup java-pr-fast-follow",
+  "description": "A released-input job of the setup request verification/setups/java-pr-fast-follow/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "java-pr-fast-follow"
+    ]
+  },
+  "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin",
+  "case": "caffeine-2028-parent-release",
+  "batch": {
+    "id": "java-pr-fast-follow-pin",
+    "row": "released-caffeine-2028-parent-release",
+    "work": "5a0ef9cd5df313fff347f69bd15b3e5e8614bcdbb2328098ea69623146df322a"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-fast-follow-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T04:30:00+00:00"
+  },
+  "needs": [
+    {
+      "job": "20261201-043000-java-pr-fast-follow-pin-d6c932c6"
+    }
+  ],
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "90m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "match",
+      "phase": "prepare",
+      "run": "python3 jobs/setup.py released verification/setups/java-pr-fast-follow/request.json --case caffeine-2028-parent-release --run --out verification/setups/java-pr-fast-follow/released-caffeine-2028-parent-release.json --inputs 364c9bc66ae59e5171370b9be9c62017b1b728998189ceeb57fa8771a931a1c6"
+    }
+  ],
+  "outputs": [
+    "verification/setups/java-pr-fast-follow/released-caffeine-2028-parent-release.json"
+  ],
+  "supersedes": "20261201-043000-java-pr-fast-follow-released-caffeine-20-bd08702e"
+}

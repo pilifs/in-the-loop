@@ -1,0 +1,72 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-043000-java-pr-fast-follow-jackson-core-1818-la-d9580b0a",
+  "title": "jackson-core-1818: landed-tests on the prepared inputs",
+  "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/dd447998c3559577b06f3398507f5745c6acc4d6a50de7576b7ed357bccf3d29.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "java-pr-fast-follow"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "jackson-core-1818",
+  "batch": {
+    "id": "java-pr-fast-follow",
+    "row": "jackson-core-1818-landed-tests",
+    "work": "d9580b0ae568d426e17eea180eb0479264cd1d77fd62b42acfe1814b5924d05e"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-fast-follow-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T04:30:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "dd447998c3559577b06f3398507f5745c6acc4d6a50de7576b7ed357bccf3d29"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=dfd3a5f6f09810759836313530d3fcf2d36e0789 CASE_PARENT=fe1625a9d56849b459501488c484343e767ac2ab bash verification/setups/java-pr-fast-follow/case_task.sh jackson-core-1818 fix verification/setups/java-pr-fast-follow/out/jackson-core-1818/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-fast-follow/out/jackson-core-1818/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=dfd3a5f6f09810759836313530d3fcf2d36e0789 CASE_PARENT=fe1625a9d56849b459501488c484343e767ac2ab bash verification/setups/java-pr-fast-follow/case_task.sh jackson-core-1818 parent verification/setups/java-pr-fast-follow/out/jackson-core-1818/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=dfd3a5f6f09810759836313530d3fcf2d36e0789 CASE_PARENT=fe1625a9d56849b459501488c484343e767ac2ab bash verification/setups/java-pr-fast-follow/case_task.sh jackson-core-1818 transplant verification/setups/java-pr-fast-follow/out/jackson-core-1818/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/java-pr-fast-follow/out/jackson-core-1818/landed-tests/tests-fix.json",
+    "verification/setups/java-pr-fast-follow/out/jackson-core-1818/landed-tests/artifacts-fix.json",
+    "verification/setups/java-pr-fast-follow/out/jackson-core-1818/landed-tests/tests-parent.json",
+    "verification/setups/java-pr-fast-follow/out/jackson-core-1818/landed-tests/artifacts-parent.json",
+    "verification/setups/java-pr-fast-follow/out/jackson-core-1818/landed-tests/tests-transplant.json"
+  ],
+  "supersedes": "20261201-043000-java-pr-fast-follow-jackson-core-1818-la-f89fdbb6"
+}
