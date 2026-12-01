@@ -1,0 +1,74 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/lucene/pull/16982",
+  "revisions": {
+    "parent": "a20960887bdb3fd760e04e7d60da5ce18251ae9a",
+    "fix": "99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6"
+  },
+  "summary": "Resume bulk scoring at the next document window",
+  "entry": "Give a `ScorerSupplier` a `get(long)` that returns a `ConstantScoreScorer(1f, ScoreMode.COMPLETE, DocIdSetIterator.all(4))` and a `cost()` of 4. Use its inherited `bulkScorer()` once per history. On that same receiver call `score(collector, null, min, max)` for each window. A recording `LeafCollector` appends the doc ID from each `collect(int)`. Record the IDs delivered by each call and its integer return. In the table, END means `DocIdSetIterator.NO_MORE_DOCS`.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/lucene#16982.1",
+      "role": "Intent",
+      "domain": "Starting at 0, score consecutive windows of widths `[1,3]`",
+      "statement": "Both emit `[0]` and return 1, then emit `[1,2,3]` and return END.",
+      "basis": "Every ID in `[0,4)` matches. A half-open window excludes its upper bound. The next match is exactly 1, so the first return is bounded both above and below by 1.",
+      "falsifier": "A duplicate, missing or out-of-order ID, an ID in the wrong window, or a different return.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/lucene#16982.2",
+      "role": "Variation",
+      "domain": "Reverse only the width sequence to `[3,1]`. Windows still advance from 0.",
+      "statement": "Both emit `[0,1,2]` and return 3, then emit `[3]` and return END.",
+      "basis": "Moving the boundary to 3 leaves the same four matching IDs and makes 3 the first possible uncollected match.",
+      "falsifier": "Doc 3 appears in the first batch, doc 2 reappears in the second, or either return differs.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/lucene#16982.3",
+      "role": "Control",
+      "domain": "Score the single window `[0,4)` on a fresh receiver.",
+      "statement": "Both collect `[0,1,2,3]` in order and return END.",
+      "basis": "The complete match list for `all(4)` is known independently of how the request is partitioned.",
+      "falsifier": "A different ordered list or a finite continuation.",
+      "control": "Independent expected readback: The complete match list for `all(4)` is known independently of how the request is partitioned."
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/lucene#16982.4",
+      "role": "Challenge",
+      "domain": "Keep the first window `[0,1)`. Advance the second minimum past the saved continuation and score `[2,4)`.",
+      "statement": "Both emit `[0]` and return 1, then emit `[2,3]` and return END.",
+      "basis": "The next-call precondition admits a gap. Doc 1 is a real match, but belongs to neither requested interval.",
+      "falsifier": "Emitting doc 1 on resumption, dropping doc 2, or restarting collection from 0.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Resume bulk scoring at the next document window",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR links the existing windowed use by `TimeLimitingBulkScorer` and the assertions introduced by #7246. It attributes the separate `DrillSidewaysScorer` fix to #16981. The single submitted change and the landed diff add exactly the same five comment lines. These public expectations apply on both revisions. A count of four hides reordered or misplaced hits. The caller's trace measures collection and continuation, while redundant internal work could remain invisible.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-intake-2026-11-30-brief.md",
+  "sourceEvidence": "[BulkScorer contract](https://github.com/apache/lucene/blob/99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/lucene/core/src/java/org/apache/lucene/search/BulkScorer.java) · [ScorerSupplier](https://github.com/apache/lucene/blob/99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/lucene/core/src/java/org/apache/lucene/search/ScorerSupplier.java) · [ConstantScoreScorer](https://github.com/apache/lucene/blob/99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/lucene/core/src/java/org/apache/lucene/search/ConstantScoreScorer.java) · [Earlier range-scoring change](https://github.com/apache/lucene/issues/7246) · [Separate DrillSideways change](https://github.com/apache/lucene/pull/16981)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/public",
+    "setupTask": "landed-tests"
+  },
+  "verificationBatch": {
+    "name": "java-pr-intake-2026-11-30-proofs",
+    "row": "lucene-16982"
+  }
+}

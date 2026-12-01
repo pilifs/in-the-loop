@@ -1,0 +1,107 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/kafka/pull/24440",
+  "revisions": {
+    "parent": "8cdab7aace97151927a14ad99899979bf418cb02",
+    "fix": "b96f096fb2a355c57f1cb978b357f2e1f917d48e"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-intake-2026-11-30/request.json",
+    "case": "kafka-24440",
+    "record": "verification/setups/java-pr-intake-2026-11-30/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-intake-2026-11-30/input-lock.json",
+  "lockSha256": "a4f354c22f26c4ff5ad9f0792a7fa408044034fd949b139a19c7e286823acd4e",
+  "jdk": {
+    "id": "tool:jdk-17",
+    "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+    "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/c55f0ef138dfeadcaf6c8eeee59c5475c99bc2591598901d2a682b8d087aaa7e.json",
+      "receipt": "verification/readiness/receipts/c55f0ef138dfeadcaf6c8eeee59c5475c99bc2591598901d2a682b8d087aaa7e.json",
+      "receiptKey": "c55f0ef138dfeadcaf6c8eeee59c5475c99bc2591598901d2a682b8d087aaa7e",
+      "job": "20261201-170000-java-pr-intake-2026-kafka-24440-landed-t-601f9836",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "66e631b8e9f87ecd1481970c4a2f9f037df313cfe0b932ce8af274f44d74ed3f",
+      "testsExecuted": 270,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/artifacts-fix.json",
+          "sha256": "29a9dc144f73325c2a72bcddc878ad99839dc2a8576103a6fc6667446b74f414",
+          "contents": {
+            "case": "kafka-24440",
+            "changedSources": [
+              "org/apache/kafka/coordinator/group/GroupMetadataManager",
+              "org/apache/kafka/coordinator/group/Utils",
+              "org/apache/kafka/coordinator/group/modern/consumer/ClassicGroupConverter",
+              "org/apache/kafka/coordinator/group/modern/consumer/ConsumerGroup"
+            ],
+            "jars": [
+              {
+                "bytes": 1174617,
+                "changedClasses": {
+                  "org/apache/kafka/coordinator/group/GroupMetadataManager$1.class": "55f374c9d395fe966b918f8687a6bf15116fb7309594cdd88ac86d7c7095eac4",
+                  "org/apache/kafka/coordinator/group/GroupMetadataManager$AssignmentUpdate.class": "b29f1a4634020ad4864c3f5cf01597f7c2c0a0fe4ac43479e1c1f5f75f35ba9b",
+                  "org/apache/kafka/coordinator/group/GroupMetadataManager$Builder.class": "2c9ad1f225a0e27387f6dba1f9ae43ae1b548835694cf49056e12084bc5f4091",
+                  "org/apache/kafka/coordinator/group/GroupMetadataManager$UpdateRegularExpressionStatus.class": "c425755928c4bbb9311eb47717396ddcb3db92fbefa3ebd532396d165e93efb1",
+                  "org/apache/kafka/coordinator/group/GroupMetadataManager$UpdateSubscriptionMetadataResult.class": "25a0f8c5ca324f8ddfbc56c371f208af6288acf9301a4219d8b2255da2901682",
+                  "org/apache/kafka/coordinator/group/GroupMetadataManager$UpdateTargetAssignmentResult.class": "b326ac8a8e54273d06595239c375a1cc63bcf456f34003bd27073f4211b54d5a",
+                  "org/apache/kafka/coordinator/group/GroupMetadataManager.class": "6cd60438205a286d6809118af261cf2b23d94968e9c922fb0225055291ddf4ce",
+                  "org/apache/kafka/coordinator/group/Utils.class": "1f0c4e0fa6ae2e5ea051195808fd070e2829ac571c3d850a9e288c91ebc1b4d3",
+                  "org/apache/kafka/coordinator/group/modern/consumer/ClassicGroupConverter$1.class": "3e111c297bbd826ebfde9005f17691bc7469d46b4b8ea68748c40cee0de2fca1",
+                  "org/apache/kafka/coordinator/group/modern/consumer/ClassicGroupConverter.class": "12a4f954492089bbd963382ead1eefa24d9a5437a5eada05c491e772d45e7c02",
+                  "org/apache/kafka/coordinator/group/modern/consumer/ConsumerGroup$ConsumerGroupState.class": "69e2564d73bdb27cb379faf36fd9945ec258ea54e9bbf3c364f09398ed5f4d8f",
+                  "org/apache/kafka/coordinator/group/modern/consumer/ConsumerGroup.class": "1ed27f4e9e03d561719a9c9c2b52aac097088b3066f26393c1f26df892a93b5d"
+                },
+                "name": "kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+                "sha256": "af9a8465f6f4d36a0bf025dfe1ceae9d62f3257f088f723d05b22f3c7d5baa37"
+              }
+            ],
+            "revision": "b96f096fb2a355c57f1cb978b357f2e1f917d48e",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/artifacts-parent.json",
+          "sha256": "7eba388272f25629d8007211d7aa6e60188c879a8ed0baf0f9032415fbc261e7",
+          "contents": {
+            "case": "kafka-24440",
+            "changedSources": [
+              "org/apache/kafka/coordinator/group/GroupMetadataManager",
+              "org/apache/kafka/coordinator/group/Utils",
+              "org/apache/kafka/coordinator/group/modern/consumer/ClassicGroupConverter",
+              "org/apache/kafka/coordinator/group/modern/consumer/ConsumerGroup"
+            ],
+            "jars": [
+              {
+                "bytes": 1172393,
+                "changedClasses": {
+                  "org/apache/kafka/coordinator/group/GroupMetadataManager$1.class": "c085e15f07bcefb219384e77f79c772087b3220203e0f586f71a09055d0675c5",
+                  "org/apache/kafka/coordinator/group/GroupMetadataManager$AssignmentUpdate.class": "8242d99efe52f0e9755baa999afaf3bed827e055ff3d1dc0b83e8b30795c9800",
+                  "org/apache/kafka/coordinator/group/GroupMetadataManager$Builder.class": "cd5fd74b6aed7d13148554ea6529aec9ebe41037b865df759d14a6b736ae7fe5",
+                  "org/apache/kafka/coordinator/group/GroupMetadataManager$UpdateRegularExpressionStatus.class": "af3251df7c26b7e024da95dacd375acca9c22f5202e418b99d00fd820f39884a",
+                  "org/apache/kafka/coordinator/group/GroupMetadataManager$UpdateSubscriptionMetadataResult.class": "31faa7963339b0a5bc3e0f0429ebe13c4ac00747c0f897f99ea90d4bff654f7f",
+                  "org/apache/kafka/coordinator/group/GroupMetadataManager$UpdateTargetAssignmentResult.class": "21d1298f45600861f29a2399d4d5ac78b82ffda255feeba8f67c632cabb619ac",
+                  "org/apache/kafka/coordinator/group/GroupMetadataManager.class": "cca639d94b45f795f4193a356b9ae5ad12743676477e900fddf32329a7423640",
+                  "org/apache/kafka/coordinator/group/Utils.class": "aeec16c8b8212e5b9a5d6c368ca5307de066b163aee86e497db2de64a124cff4",
+                  "org/apache/kafka/coordinator/group/modern/consumer/ConsumerGroup$1.class": "c3fd0ea5c745267d2bdc51e628c2f1891d1ede745157e2f91a4c888ef56b31ce",
+                  "org/apache/kafka/coordinator/group/modern/consumer/ConsumerGroup$ConsumerGroupState.class": "6d7db34275b719556772368d46a3bd419ace9d7d4a5284aa5a7e2cd87de703bf",
+                  "org/apache/kafka/coordinator/group/modern/consumer/ConsumerGroup.class": "e0687dc80f097e083caddcec7ccaff4dd9f874540b64a36236d068303d263f8e"
+                },
+                "name": "kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+                "sha256": "fed6e5cee299fb2fa9632af86fea08009024bc193eb337bbdb97dce3c46075f8"
+              }
+            ],
+            "revision": "8cdab7aace97151927a14ad99899979bf418cb02",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

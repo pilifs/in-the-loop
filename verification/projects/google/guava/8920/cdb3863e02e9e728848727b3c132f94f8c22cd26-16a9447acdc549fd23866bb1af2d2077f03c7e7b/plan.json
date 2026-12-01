@@ -1,0 +1,74 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/google/guava/pull/8920",
+  "revisions": {
+    "parent": "cdb3863e02e9e728848727b3c132f94f8c22cd26",
+    "fix": "16a9447acdc549fd23866bb1af2d2077f03c7e7b"
+  },
+  "summary": "Preserve grouped key and value order in the Android sized multimap builder",
+  "entry": "Call `ImmutableListMultimap.<String,Integer>builderWithExpectedKeys(1)`. Put `A=1,B=2,A=3,C=4` in that order and call `build()`. Iterate `keySet()`, then `entries()`, retaining encounter order. The hint underestimates the three distinct keys. Repeated A values exercise a different ordering rule within the first key group. Use a fresh builder per history.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "google/guava#8920.1",
+      "role": "Intent",
+      "domain": "Positive hint 1 and the four specified puts",
+      "statement": "Both yield keys `[A,B,C]` and entries `[A=1,A=3,B=2,C=4]`.",
+      "basis": "Group keys by first encounter. Retain the order of values within each group even when another key intervenes between two puts.",
+      "falsifier": "An exception when the hint is exceeded, an entry in a different position, or a missing value.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "google/guava#8920.2",
+      "role": "Variation",
+      "domain": "Reverse only the put sequence to `C=4,A=3,B=2,A=1`",
+      "statement": "Both yield keys `[C,A,B]` and entries `[C=4,A=3,A=1,B=2]`.",
+      "basis": "Reversal changes both the first encounter of keys and the order of A’s two values.",
+      "falsifier": "Keys appear sorted or in the previous order, or A’s values remain `[1,3]`.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "google/guava#8920.3",
+      "role": "Control",
+      "domain": "Change only the hint to 0 on the original fixture",
+      "statement": "Both yield `[A,B,C]` and `[A=1,A=3,B=2,C=4]`.",
+      "basis": "Zero follows the unchanged lazy unsized factory, which the public builder documents as semantically equivalent.",
+      "falsifier": "A different sequence solely from choosing the zero hint.",
+      "control": "Independent expected readback: Zero follows the unchanged lazy unsized factory, which the public builder documents as semantically equivalent."
+    },
+    {
+      "id": "q4",
+      "briefId": "google/guava#8920.4",
+      "role": "Challenge",
+      "domain": "Retain the original built result. On its builder append `B=5` and a duplicate `A=1`, then build again.",
+      "statement": "On both pins the first result still yields `[A=1,A=3,B=2,C=4]`. The second yields `[A=1,A=3,A=1,B=2,B=5,C=4]`.",
+      "basis": "Each built list multimap is immutable. Builder reuse appends within existing groups, including duplicate mappings, without moving the keys.",
+      "falsifier": "The first snapshot changes, the duplicate disappears, or B shifts position.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Preserve grouped key and value order in the Android sized multimap builder",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The one-line change is confined to the Android `Platform` factory. The existing expected-key tests check a single mapping for zero and positive hints. The PR attributes lower per-entry allocation to the compact representation. These ordered public results check semantic preservation through growth and reuse. Map equality alone could hide a change in first-key encounter order, and these histories do not measure allocation or throughput.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-intake-2026-11-30-brief.md",
+  "sourceEvidence": "[Android Platform factory](https://github.com/google/guava/blob/16a9447acdc549fd23866bb1af2d2077f03c7e7b/android/guava/src/com/google/common/collect/Platform.java) · [Builder, grouping and reuse](https://github.com/google/guava/blob/16a9447acdc549fd23866bb1af2d2077f03c7e7b/android/guava/src/com/google/common/collect/ImmutableMultimap.java) · [Public list builder](https://github.com/google/guava/blob/16a9447acdc549fd23866bb1af2d2077f03c7e7b/android/guava/src/com/google/common/collect/ImmutableListMultimap.java) · [CompactHashMap](https://github.com/google/guava/blob/16a9447acdc549fd23866bb1af2d2077f03c7e7b/android/guava/src/com/google/common/collect/CompactHashMap.java) · [Existing builder regressions](https://github.com/google/guava/blob/16a9447acdc549fd23866bb1af2d2077f03c7e7b/android/guava-tests/test/com/google/common/collect/ImmutableListMultimapTest.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/public",
+    "setupTask": "landed-tests"
+  },
+  "verificationBatch": {
+    "name": "java-pr-intake-2026-11-30-proofs",
+    "row": "guava-8920"
+  }
+}

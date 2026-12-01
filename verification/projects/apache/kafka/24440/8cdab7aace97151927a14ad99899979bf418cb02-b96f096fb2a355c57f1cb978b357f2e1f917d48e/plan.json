@@ -1,0 +1,94 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/kafka/pull/24440",
+  "revisions": {
+    "parent": "8cdab7aace97151927a14ad99899979bf418cb02",
+    "fix": "b96f096fb2a355c57f1cb978b357f2e1f917d48e"
+  },
+  "summary": "Preserve epochs, assignments and protocol preference during classic-group conversion",
+  "entry": "Construct a stable classic consumer group G at generation 10 with member M and the selected protocol `range`. Give M a join protocol collection in preference order [range, roundrobin]. Both entries carry the same serialized subscription to T. Use `ConsumerProtocol.serializeAssignment` for its last assignment [T/0, T/2] with empty user data. The metadata image gives T a fixed UUID and two partitions, numbered 0 and 1. Use a fresh log context, snapshot registry and mutable empty topic-hash cache. Use the corresponding public entry on each revision, parent `ConsumerGroup.fromClassicGroup(log,registry,G,hashes,image)`, landed `new ClassicGroupConverter(log,registry).withClassicGroup(G).withTopicHashCache(hashes).withMetadataImage(image).build()`. Read the resulting group by member ID and topic UUID. Use scalar membership and epoch lookups at partition numbers 0, 1, 2 in that order.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/kafka#24440.1",
+      "role": "Intent",
+      "domain": "Convert the one-member group and read group epoch, target epoch, member epoch, target partition membership, current partition epochs and stored classic protocol names",
+      "statement": "Both give epochs [10,10,10], membership [true,false,false], current epochs [10,−1,−1], names [range,roundrobin]. M's current assignment contains T/0 at epoch 10 and has no T/1 or T/2.",
+      "basis": "A stable group's existing generation carries forward. Only T/0 was assigned and still exists. The two join preferences are retained for the classic member.",
+      "falsifier": "Target and current disagree on partition 0, a stale partition survives, or the returned preference order changes.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/kafka#24440.2",
+      "role": "Variation",
+      "domain": "Reverse only M's join protocol collection to [roundrobin,range], retaining both metadata byte arrays and the selected protocol range",
+      "statement": "Both return names [roundrobin,range]. The three epochs and both partition vectors remain exactly as in the intent.",
+      "basis": "Both subscriptions describe the same topic. Reordering preferences changes stored priority while leaving the previously assigned partitions and generation intact.",
+      "falsifier": "Either result rewrites the names in the original order or changes ownership or epochs.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/kafka#24440.3",
+      "role": "Control",
+      "domain": "Use Kafka's zero-length assignment bytes for an unsynced classic member, retaining the main subscription and protocol order",
+      "statement": "Both return M with epochs [10,10,10], names [range,roundrobin], target membership [false,false,false] and current epochs [−1,−1,−1].",
+      "basis": "A joined member can have no assignment yet. Its membership metadata and subscription still exist.",
+      "falsifier": "A decoding error or any reported ownership.",
+      "control": "Independent expected readback: A joined member can have no assignment yet. Its membership metadata and subscription still exist."
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/kafka#24440.4",
+      "role": "Challenge",
+      "domain": "On the unchanged intent result call createConsumerGroupRecords into a fresh list and inspect the records and their payloads",
+      "statement": "Both append these five records in order — M's subscription, G's epoch, M's target assignment, G's target-assignment metadata, M's current assignment. The first retains [range,roundrobin]. Both assignment records name only T/0. The group and assignment epochs are 10.",
+      "basis": "Recovery needs the subscription and group metadata as well as both assignment views. A correct in-memory member alone cannot establish what will be replayed.",
+      "falsifier": "Missing, reordered or extra records, a different protocol order, or a persisted target/current partition missing from its counterpart.",
+      "control": "q3"
+    },
+    {
+      "id": "q5",
+      "briefId": "apache/kafka#24440.5",
+      "role": "Remaining defect",
+      "domain": "Add member N with the same two protocols and an otherwise valid serialized assignment containing T/0, also claimed by M. Convert the group.",
+      "statement": "Both are predicted to throw IllegalStateException naming T's UUID, partition 0 and the already-held epoch 10. No converted group returns.",
+      "basis": "A single partition can have at most one owner. The converter updates members independently at epoch 10. The second attempt to install that epoch for an already owned partition is rejected. The PR reserves single-owner resolution for later work.",
+      "falsifier": "Either conversion returns a group with one resolved owner or returns a group with two owners, or a different error occurs before the ownership conflict.",
+      "control": "q3"
+    },
+    {
+      "id": "q6",
+      "briefId": "apache/kafka#24440.6",
+      "role": "Remaining defect",
+      "domain": "Give M session timeout 500 ms. After conversion, retain the returned member, read its classicProtocolSessionTimeout(), call classicMemberMetadata().orElseThrow().setSessionTimeoutMs(777) on that member, then read the timeout again through the group's member lookup.",
+      "statement": "Both are predicted to report [500,777] even though the coordinator received no update. The source classic member should still report 500.",
+      "basis": "ConsumerGroupMember documents itself as immutable. Its public metadata accessor returns the stored mutable classic metadata value, and timeout lookup reads that value.",
+      "falsifier": "The setter cannot affect the converted member or its timeout still reads 500 after mutation.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Preserve epochs, assignments and protocol preference during classic-group conversion",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The moved test checks a stable member and a separately recreated topic. In testBuild the expected target contains only foo although the current assignment contains foo and bar, and the assertions omit targetAssignment(). The recreated-topic test checks both maps. These tests motivate reading target, current and emitted records separately. The PR supplies no successful migration of overlapping owners. The duplicate-owner prediction is independent of which member the classic group visits first.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-intake-2026-11-30-brief.md",
+  "sourceEvidence": "[Parent conversion](https://github.com/apache/kafka/blob/8cdab7aace97151927a14ad99899979bf418cb02/group-coordinator/src/main/java/org/apache/kafka/coordinator/group/modern/consumer/ConsumerGroup.java) · [Landed converter](https://github.com/apache/kafka/blob/b96f096fb2a355c57f1cb978b357f2e1f917d48e/group-coordinator/src/main/java/org/apache/kafka/coordinator/group/modern/consumer/ClassicGroupConverter.java) · [Group ownership and record emission](https://github.com/apache/kafka/blob/b96f096fb2a355c57f1cb978b357f2e1f917d48e/group-coordinator/src/main/java/org/apache/kafka/coordinator/group/modern/consumer/ConsumerGroup.java) · [Coordinator upgrade entry](https://github.com/apache/kafka/blob/b96f096fb2a355c57f1cb978b357f2e1f917d48e/group-coordinator/src/main/java/org/apache/kafka/coordinator/group/GroupMetadataManager.java) · [Moved regressions](https://github.com/apache/kafka/blob/b96f096fb2a355c57f1cb978b357f2e1f917d48e/group-coordinator/src/test/java/org/apache/kafka/coordinator/group/modern/consumer/ClassicGroupConverterTest.java) · [Modern member protocol order and immutability contract](https://github.com/apache/kafka/blob/b96f096fb2a355c57f1cb978b357f2e1f917d48e/group-coordinator/src/main/java/org/apache/kafka/coordinator/group/modern/consumer/ConsumerGroupMember.java) · [Classic member protocol accessor](https://github.com/apache/kafka/blob/b96f096fb2a355c57f1cb978b357f2e1f917d48e/group-coordinator/src/main/java/org/apache/kafka/coordinator/group/classic/ClassicGroupMember.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/kafka/24440/8cdab7aace97151927a14ad99899979bf418cb02-b96f096fb2a355c57f1cb978b357f2e1f917d48e/public",
+    "setupTask": "landed-tests"
+  },
+  "verificationBatch": {
+    "name": "java-pr-intake-2026-11-30-proofs",
+    "row": "kafka-24440"
+  }
+}

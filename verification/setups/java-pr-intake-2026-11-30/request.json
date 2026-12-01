@@ -200,6 +200,51 @@
        "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests/artifacts-parent.json"
       ]
      }
+    },
+    {
+     "name": "caller-runtime",
+     "level": "builds",
+     "independent": true,
+     "steps": [
+      {
+       "name": "fix",
+       "run": "CASE_CALLER_RUNTIME=tools CASE_JAR_MODULES=tools CASE_PARENT_FAILURES=allowed CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=fdad93e630bf00062b36bbee5c6f94d87eac15e4 CASE_PARENT=a6615d4a795f1e5c4525bce20c871e9e86a17c88 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24444 fix \"$ITL_READINESS_OUT\""
+      },
+      {
+       "name": "parent",
+       "run": "CASE_CALLER_RUNTIME=tools CASE_JAR_MODULES=tools CASE_PARENT_FAILURES=allowed CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=fdad93e630bf00062b36bbee5c6f94d87eac15e4 CASE_PARENT=a6615d4a795f1e5c4525bce20c871e9e86a17c88 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24444 parent \"$ITL_READINESS_OUT\""
+      }
+     ],
+     "timeout": 3600,
+     "operation": {
+      "repositories": [
+       "file:///home/filip/.cache/in-the-loop/readiness/bundles/5d279b19f783d1296038e709b3d7497752cd7d381b8b2a4231eb595098fc2489/m2/",
+       "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+       "https://repo.maven.apache.org/maven2/",
+       "https://plugins.gradle.org/m2/"
+      ]
+     },
+     "title": "kafka-24444 ordered runtime for its public caller",
+     "outputs": [
+      {
+       "path": "artifacts-parent.json"
+      },
+      {
+       "path": "artifacts-fix.json"
+      }
+     ],
+     "resources": {
+      "cpus": 4,
+      "memory": "7G",
+      "duration": "12m"
+     },
+     "describes": {
+      "module": "tools",
+      "originalSetupReceipt": "5d279b19f783d1296038e709b3d7497752cd7d381b8b2a4231eb595098fc2489",
+      "recipeSha256": "4b31301f65cc230f16344e394152897c4adaf0a5f9c8fdcbe88488123bcd5212"
+     },
+     "missing": "The original tests ran, but their retained modules do not contain the other same-revision reactor classes needed by the public caller.",
+     "askedBy": "Java intake Proof Workflow"
     }
    ],
    "jdk": "jdk-17",
@@ -543,6 +588,51 @@
        "verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/tests-transplant.json"
       ]
      }
+    },
+    {
+     "name": "caller-runtime",
+     "level": "builds",
+     "independent": true,
+     "steps": [
+      {
+       "name": "fix",
+       "run": "CASE_CALLER_RUNTIME=server CASE_SKIP_TESTS=org.apache.kafka.clients.consumer.ShareConsumerTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=23d53d245fbabf46a820258f6c0245e5a047c08d CASE_PARENT=9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24425 fix \"$ITL_READINESS_OUT\""
+      },
+      {
+       "name": "parent",
+       "run": "CASE_CALLER_RUNTIME=server CASE_SKIP_TESTS=org.apache.kafka.clients.consumer.ShareConsumerTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=23d53d245fbabf46a820258f6c0245e5a047c08d CASE_PARENT=9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24425 parent \"$ITL_READINESS_OUT\""
+      }
+     ],
+     "timeout": 3600,
+     "operation": {
+      "repositories": [
+       "file:///home/filip/.cache/in-the-loop/readiness/bundles/4e95a9163cd517557c4e53805ad8615a86d5623145eb2442a6aba712fa7e9559/m2/",
+       "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+       "https://repo.maven.apache.org/maven2/",
+       "https://plugins.gradle.org/m2/"
+      ]
+     },
+     "title": "kafka-24425 ordered runtime for its public caller",
+     "outputs": [
+      {
+       "path": "artifacts-parent.json"
+      },
+      {
+       "path": "artifacts-fix.json"
+      }
+     ],
+     "resources": {
+      "cpus": 4,
+      "memory": "7G",
+      "duration": "12m"
+     },
+     "describes": {
+      "module": "server",
+      "originalSetupReceipt": "4e95a9163cd517557c4e53805ad8615a86d5623145eb2442a6aba712fa7e9559",
+      "recipeSha256": "4b31301f65cc230f16344e394152897c4adaf0a5f9c8fdcbe88488123bcd5212"
+     },
+     "missing": "The original tests ran, but their retained modules do not contain the other same-revision reactor classes needed by the public caller.",
+     "askedBy": "Java intake Proof Workflow"
     }
    ],
    "jdk": "jdk-17",
@@ -771,6 +861,46 @@
        "verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests/artifacts-parent.json"
       ]
      }
+    },
+    {
+     "name": "observation-jdk",
+     "level": "builds",
+     "independent": true,
+     "title": "Prepare published OpenJDK 17.0.10+7 for the two original Guava runtimes",
+     "steps": [
+      {
+       "name": "check-version",
+       "run": "python3 verification/setups/java-pr-intake-2026-11-30/prepare_observation_jdk.py"
+      }
+     ],
+     "outputs": [
+      {
+       "path": "observation-jdk.json"
+      }
+     ],
+     "resources": {
+      "cpus": 1,
+      "memory": "1G",
+      "duration": "2m"
+     },
+     "operation": {
+      "door": null,
+      "pinned": [
+       {
+        "url": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.10%2B7/OpenJDK17U-jdk_x64_linux_hotspot_17.0.10_7.tar.gz",
+        "path": "downloads/temurin-17.0.10+7.tar.gz",
+        "sha256": "a8fd07e1e97352e97e330beb20f1c6b351ba064ca7878e974c7d68b8a5c1b378"
+       }
+      ]
+     },
+     "describes": {
+      "distribution": "Eclipse Temurin Linux x64 OpenJDK 17.0.10+7",
+      "publisher": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.10%2B7/OpenJDK17U-jdk_x64_linux_hotspot_17.0.10_7.tar.gz.sha256.txt",
+      "checksumMirror": "https://ftp.fau.de/eclipse/temurin-compliance/temurin/17/jdk-17.0.10%2B7/OpenJDK17U-jdk_x64_linux_hotspot_17.0.10_7.tar.gz.sha256.txt",
+      "recipeSha256": "46ebd7ca243513d854a28ead617802aa7f240dd191f3aba838ca49f49def89ac"
+     },
+     "missing": "The original build and test receipts cover JDK 25 and 17.0.21+9. The brief names 17.0.10+7 for its public call histories.",
+     "askedBy": "Java intake Proof Workflow"
     }
    ],
    "jdk": "jdk-25",
@@ -882,6 +1012,51 @@
        "verification/setups/java-pr-intake-2026-11-30/out/guava-8919/landed-tests/artifacts-parent.json"
       ]
      }
+    },
+    {
+     "name": "caller-runtime",
+     "level": "builds",
+     "independent": true,
+     "steps": [
+      {
+       "name": "fix",
+       "run": "CASE_CALLER_RUNTIME=guava-testlib CASE_TESTS=guava-testlib:com.google.common.collect.testing.OpenJdk6MapTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=0934bda08fa75a2d3bfb30ba721904b436dd82d3 CASE_PARENT=16a9447acdc549fd23866bb1af2d2077f03c7e7b bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8919 fix \"$ITL_READINESS_OUT\""
+      },
+      {
+       "name": "parent",
+       "run": "CASE_CALLER_RUNTIME=guava-testlib CASE_TESTS=guava-testlib:com.google.common.collect.testing.OpenJdk6MapTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=0934bda08fa75a2d3bfb30ba721904b436dd82d3 CASE_PARENT=16a9447acdc549fd23866bb1af2d2077f03c7e7b bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8919 parent \"$ITL_READINESS_OUT\""
+      }
+     ],
+     "timeout": 3600,
+     "operation": {
+      "repositories": [
+       "file:///home/filip/.cache/in-the-loop/readiness/bundles/51facb0752b0b1281f5ff1db8f67108f05f18a1d8894156ef2efe276ba433734/m2/",
+       "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+       "https://repo.maven.apache.org/maven2/",
+       "https://plugins.gradle.org/m2/"
+      ]
+     },
+     "title": "guava-8919 ordered runtime for its public caller",
+     "outputs": [
+      {
+       "path": "artifacts-parent.json"
+      },
+      {
+       "path": "artifacts-fix.json"
+      }
+     ],
+     "resources": {
+      "cpus": 4,
+      "memory": "7G",
+      "duration": "12m"
+     },
+     "describes": {
+      "module": "guava-testlib",
+      "originalSetupReceipt": "51facb0752b0b1281f5ff1db8f67108f05f18a1d8894156ef2efe276ba433734",
+      "recipeSha256": "4b31301f65cc230f16344e394152897c4adaf0a5f9c8fdcbe88488123bcd5212"
+     },
+     "missing": "The original tests ran, but their retained modules do not contain the other same-revision reactor classes needed by the public caller.",
+     "askedBy": "Java intake Proof Workflow"
     }
    ],
    "jdk": "jdk-25",
@@ -1019,7 +1194,53 @@
     "fix": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
     "parent": "b96f096fb2a355c57f1cb978b357f2e1f917d48e"
    },
-   "tasks": []
+   "tasks": [
+    {
+     "name": "workflow-documents",
+     "level": "builds",
+     "independent": true,
+     "title": "Package the two original Kafka workflow YAML blobs at each revision",
+     "steps": [
+      {
+       "name": "parent",
+       "run": "python3 verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/adapter/package_inputs.py parent /home/filip/.cache/in-the-loop/readiness/bundles/c55f0ef138dfeadcaf6c8eeee59c5475c99bc2591598901d2a682b8d087aaa7e/m2/org/yaml/snakeyaml/2.5/snakeyaml-2.5.jar"
+      },
+      {
+       "name": "fix",
+       "run": "python3 verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/adapter/package_inputs.py fix /home/filip/.cache/in-the-loop/readiness/bundles/c55f0ef138dfeadcaf6c8eeee59c5475c99bc2591598901d2a682b8d087aaa7e/m2/org/yaml/snakeyaml/2.5/snakeyaml-2.5.jar"
+      }
+     ],
+     "outputs": [
+      {
+       "path": "artifacts-parent.json"
+      },
+      {
+       "path": "artifacts-fix.json"
+      }
+     ],
+     "operation": {
+      "reads": [
+       {
+        "path": "/home/filip/.cache/in-the-loop/readiness/bundles/c55f0ef138dfeadcaf6c8eeee59c5475c99bc2591598901d2a682b8d087aaa7e/m2/org/yaml/snakeyaml/2.5/snakeyaml-2.5.jar",
+        "sha256": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
+       }
+      ]
+     },
+     "resources": {
+      "cpus": 1,
+      "memory": "512M",
+      "duration": "30s"
+     },
+     "describes": {
+      "parser": "org.yaml:snakeyaml:2.5",
+      "parserSha256": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd",
+      "recipeSha256": "460cc71b322e3145283b196bf431cc309d5456dc9185ec66d0616e3fe567b9df"
+     },
+     "missing": "The source-only comparison needs the original YAML blobs and a real YAML reader as a receipt-bound deployment.",
+     "askedBy": "Java intake Proof Workflow"
+    }
+   ],
+   "jdk": "jdk-17"
   },
   {
    "case": "kafka-24440",
@@ -1120,6 +1341,51 @@
        "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/tests-transplant.json"
       ]
      }
+    },
+    {
+     "name": "caller-runtime",
+     "level": "builds",
+     "independent": true,
+     "steps": [
+      {
+       "name": "fix",
+       "run": "CASE_CALLER_RUNTIME=group-coordinator CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=b96f096fb2a355c57f1cb978b357f2e1f917d48e CASE_PARENT=8cdab7aace97151927a14ad99899979bf418cb02 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24440 fix \"$ITL_READINESS_OUT\""
+      },
+      {
+       "name": "parent",
+       "run": "CASE_CALLER_RUNTIME=group-coordinator CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=b96f096fb2a355c57f1cb978b357f2e1f917d48e CASE_PARENT=8cdab7aace97151927a14ad99899979bf418cb02 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24440 parent \"$ITL_READINESS_OUT\""
+      }
+     ],
+     "timeout": 3600,
+     "operation": {
+      "repositories": [
+       "file:///home/filip/.cache/in-the-loop/readiness/bundles/c55f0ef138dfeadcaf6c8eeee59c5475c99bc2591598901d2a682b8d087aaa7e/m2/",
+       "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+       "https://repo.maven.apache.org/maven2/",
+       "https://plugins.gradle.org/m2/"
+      ]
+     },
+     "title": "kafka-24440 ordered runtime for its public caller",
+     "outputs": [
+      {
+       "path": "artifacts-parent.json"
+      },
+      {
+       "path": "artifacts-fix.json"
+      }
+     ],
+     "resources": {
+      "cpus": 4,
+      "memory": "7G",
+      "duration": "12m"
+     },
+     "describes": {
+      "module": "group-coordinator",
+      "originalSetupReceipt": "c55f0ef138dfeadcaf6c8eeee59c5475c99bc2591598901d2a682b8d087aaa7e",
+      "recipeSha256": "4b31301f65cc230f16344e394152897c4adaf0a5f9c8fdcbe88488123bcd5212"
+     },
+     "missing": "The original tests ran, but their retained modules do not contain the other same-revision reactor classes needed by the public caller.",
+     "askedBy": "Java intake Proof Workflow"
     }
    ],
    "jdk": "jdk-17",

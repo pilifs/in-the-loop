@@ -1,0 +1,98 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/kafka/pull/24425",
+  "revisions": {
+    "parent": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+    "fix": "23d53d245fbabf46a820258f6c0245e5a047c08d"
+  },
+  "summary": "Keep a replacement share session when the old connection disconnects",
+  "entry": "Observe ownership, member count, partition accounting and callback notifications on the real cache through completed public operations.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/kafka#24425.1",
+      "role": "Intent",
+      "domain": "Ownership of a replacement when disconnect and replacement overlap.",
+      "statement": "A late disconnect must preserve a newer connection.",
+      "basis": "Ownership belongs to the currently registered connection.",
+      "falsifier": "The replacement is lost.",
+      "control": "q3",
+      "blocker": "The public recorder observes completed ownership transitions. Its readbacks do not bind this exceptional or overlapping history."
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/kafka#24425.2",
+      "role": "Variation",
+      "domain": "Reverse only the order of replacement and completion of the old disconnect. Log leave but perform the identical replacement immediately after disconnect returns.",
+      "statement": "Both emit [leave, empty] in that order, then hold the new connection with cache size 1, member count 1 and total partitions 5.",
+      "basis": "The old session has genuinely left before the replacement arrives. Removing an absent key within replacement is a no-op.",
+      "falsifier": "A missing or late empty event, a missing new session or an incorrect count on either pin.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/kafka#24425.3",
+      "role": "Control",
+      "domain": "Start with the same old session, disconnect an unknown ID and make no replacement",
+      "statement": "Both emit no events. Lookup returns the original session, size 1, member count 1 and total partitions 1.",
+      "basis": "An unknown connection has no registration for G/M.",
+      "falsifier": "Any event, changed owner or changed count.",
+      "control": "Independent expected readback: An unknown connection has no registration for G/M."
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/kafka#24425.4",
+      "role": "Challenge",
+      "domain": "Accounting after overlapping ownership transitions.",
+      "statement": "Session and partition totals reflect the surviving ownership.",
+      "basis": "All retained partitions must belong to a live session.",
+      "falsifier": "The counts disagree with the live sessions.",
+      "control": "q3",
+      "blocker": "The public recorder observes completed ownership transitions. Its readbacks do not bind this exceptional or overlapping history."
+    },
+    {
+      "id": "q5",
+      "briefId": "apache/kafka#24425.5",
+      "role": "Remaining defect",
+      "domain": "Availability following a failed observer notification.",
+      "statement": "An exceptional observer may leave earlier ownership registered.",
+      "basis": "Notification delivery and resulting ownership need separate observations.",
+      "falsifier": "The ownership readback differs from the prediction.",
+      "control": "q3",
+      "blocker": "The public recorder observes completed ownership transitions. Its readbacks do not bind this exceptional or overlapping history."
+    },
+    {
+      "id": "q6",
+      "briefId": "apache/kafka#24425.6",
+      "role": "Remaining defect",
+      "domain": "Exclusive record ownership during overlapping updates.",
+      "statement": "An active record lease must retain a unique owner.",
+      "basis": "A cache ownership readback cannot attest partition-level acquisition.",
+      "falsifier": "Two members have current ownership of the same record.",
+      "control": "q3",
+      "blocker": "The public recorder observes completed ownership transitions. Its readbacks do not bind this exceptional or overlapping history."
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Keep a replacement share session when the old connection disconnects",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "Serial ownership and accounting have independent public readbacks. A general claim also needs exceptional and overlapping transitions.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-intake-2026-11-30-brief.md",
+  "sourceEvidence": "[Session cache](https://github.com/apache/kafka/blob/23d53d245fbabf46a820258f6c0245e5a047c08d/server/src/main/java/org/apache/kafka/server/share/session/ShareSessionCache.java) · [Parent eviction](https://github.com/apache/kafka/blob/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/server/src/main/java/org/apache/kafka/server/share/session/ShareSessionCache.java) · [Cache regression](https://github.com/apache/kafka/blob/23d53d245fbabf46a820258f6c0245e5a047c08d/server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java) · [Manager](https://github.com/apache/kafka/blob/23d53d245fbabf46a820258f6c0245e5a047c08d/core/src/main/java/kafka/server/share/SharePartitionManager.java) · [Manager regression](https://github.com/apache/kafka/blob/23d53d245fbabf46a820258f6c0245e5a047c08d/core/src/test/java/kafka/server/share/SharePartitionManagerTest.java) · [Client regression](https://github.com/apache/kafka/blob/23d53d245fbabf46a820258f6c0245e5a047c08d/clients/clients-integration-tests/src/test/java/org/apache/kafka/clients/consumer/ShareConsumerTest.java) · [Partition acquisition and release](https://github.com/apache/kafka/blob/23d53d245fbabf46a820258f6c0245e5a047c08d/core/src/main/java/kafka/server/share/SharePartition.java) · [Partition lookup](https://github.com/apache/kafka/blob/23d53d245fbabf46a820258f6c0245e5a047c08d/core/src/main/java/kafka/server/share/SharePartitionCache.java) · [KAFKA-21184](https://issues.apache.org/jira/browse/KAFKA-21184)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/public",
+    "setupTask": "landed-tests"
+  },
+  "verificationBatch": {
+    "name": "java-pr-intake-2026-11-30-proofs",
+    "row": "kafka-24425"
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/google/guava/pull/8882",
+  "revisions": {
+    "parent": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
+    "fix": "616f95b51edc6814c33d2d9e465049bd605f9327"
+  },
+  "summary": "Report the first duplicate in a fresh Android map builder",
+  "entry": "On a fresh Android-flavor `ImmutableMap.Builder<String,Integer>`, insert the indicated entries in order. Call `buildOrThrow()`, catch the exception, and inspect the conflicting entries it names. The keys and values below distinguish the first and last conflict without relying on diagnostic punctuation.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "google/guava#8882.1",
+      "role": "Intent",
+      "domain": "Insert [a=1, a=2, b=3, b=4]",
+      "statement": "Both throw IllegalArgumentException. Parent identifies b=4 and b=3. Landed identifies a=2 and a=1.",
+      "basis": "The first duplicate in encounter order is a, the last is b. The public duplicate-key exception includes both competing mappings.",
+      "falsifier": "Success, a different exception type, or identification of the opposite pair.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "google/guava#8882.2",
+      "role": "Variation",
+      "domain": "Reverse only the input list to [b=4, b=3, a=2, a=1]",
+      "statement": "Parent identifies a=1 and a=2. Landed identifies b=3 and b=4. Both throw the same exception type as in the intent.",
+      "basis": "The first and last collision swap while the keys and values stay fixed.",
+      "falsifier": "The diagnostic still identifies the same key as in the intent on either revision.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "google/guava#8882.3",
+      "role": "Control",
+      "domain": "Build [b=3, a=1] with unique keys",
+      "statement": "Both return entries [b=3, a=1] in that order. Looking up a yields 1.",
+      "basis": "The public builder preserves first-insertion order without a value comparator.",
+      "falsifier": "An exception, missing mapping, or reversed iteration.",
+      "control": "Independent expected readback: The public builder preserves first-insertion order without a value comparator."
+    },
+    {
+      "id": "q4",
+      "briefId": "google/guava#8882.4",
+      "role": "Challenge",
+      "domain": "Instead of a throwing build on the intent entries, use a fresh builder and call buildKeepingLast. Read entries, then look up b and a.",
+      "statement": "Both return [a=2, b=4] in that order, and lookups [4,2].",
+      "basis": "First occurrence determines key position and last occurrence determines value. Point lookups also exercise the compacted table.",
+      "falsifier": "Right values in the wrong iteration order, or disagreement between iteration and lookup.",
+      "control": "q3"
+    },
+    {
+      "id": "q5",
+      "briefId": "google/guava#8882.5",
+      "role": "Remaining defect",
+      "domain": "Copy an AbstractCollection of entries whose iterator yields [a=1,b=2] but whose reported size is 0, using the public Iterable overload",
+      "statement": "Parent iterates and returns [a=1,b=2]. Landed is predicted to return an empty map without obtaining the iterator.",
+      "basis": "The new test exercises an underreported size of 2. The zero-size fast path returns before iteration. This is a limit of that robustness claim for inconsistent size reports, outside ordinary Collection size semantics.",
+      "falsifier": "Landed reads the two entries, or parent also returns empty.",
+      "control": "q3"
+    },
+    {
+      "id": "q6",
+      "briefId": "google/guava#8882.6",
+      "role": "Remaining defect",
+      "domain": "On a fresh builder holding the intent entries, first buildKeepingLast, then buildOrThrow on the same builder",
+      "statement": "Both are predicted to identify the last collision (b=4 and b=3) in the later exception, even on landed.",
+      "basis": "The nonthrowing build caches the last duplicate. The throwing build consults the cached diagnostic first. The key chosen for a diagnostic is observable but unspecified by the public exception contract.",
+      "falsifier": "The second build on landed identifies the first collision a or succeeds.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Report the first duplicate in a fresh Android map builder",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The landed regression checks ordered keep-last entries, table size tiers, and a throwing build followed by a nonthrowing build. The two reverse histories above distinguish which duplicate was detected. Merely observing an exception cannot do that. No allocation or timing result was measured.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-intake-2026-11-30-brief.md",
+  "sourceEvidence": "[Builder and copyOf contracts](https://github.com/google/guava/blob/616f95b51edc6814c33d2d9e465049bd605f9327/android/guava/src/com/google/common/collect/ImmutableMap.java) · [Duplicate detection and compaction](https://github.com/google/guava/blob/616f95b51edc6814c33d2d9e465049bd605f9327/android/guava/src/com/google/common/collect/RegularImmutableMap.java) · [Landed regressions](https://github.com/google/guava/blob/616f95b51edc6814c33d2d9e465049bd605f9327/android/guava-tests/test/com/google/common/collect/ImmutableMapTest.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/public",
+    "setupTask": "landed-tests"
+  },
+  "verificationBatch": {
+    "name": "java-pr-intake-2026-11-30-proofs",
+    "row": "guava-8882"
+  }
+}

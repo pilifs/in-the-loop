@@ -1,0 +1,74 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/google/guava/pull/8922",
+  "revisions": {
+    "parent": "616f95b51edc6814c33d2d9e465049bd605f9327",
+    "fix": "369c3f82fa110b7bd70470bfc495dab005d05ce8"
+  },
+  "summary": "Preserve eight-byte FarmHash fingerprints at the end of a slice",
+  "entry": "Obtain `Hashing.farmHashFingerprint64()`. Build a nine-byte array with sentinel 99 followed by the eight payload bytes. Call `hashBytes(array, 1, 8).asLong()` and read the 64 result bits in hexadecimal. The scalar oracle, `hashLong(word).asLong()`, accepts the same eight bytes packed least-significant first and computes the result without reading the array.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "google/guava#8922.1",
+      "role": "Intent",
+      "domain": "Payload 01 02 03 04 05 06 07 08 after the sentinel",
+      "statement": "Both return `f3d2cee53d149ec9`, the hash of the scalar word `0807060504030201` (hex).",
+      "basis": "Eight bytes fit exactly. The scalar and slice encode the same value. The independent unsigned arithmetic gives the stated fingerprint.",
+      "falsifier": "Rejection at the last valid start, or a different bit pattern.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "google/guava#8922.2",
+      "role": "Variation",
+      "domain": "Reverse only the eight payload bytes to 08 07 06 05 04 03 02 01",
+      "statement": "Both return `2493b47cc124f01c`, matching the scalar word `0102030405060708`.",
+      "basis": "The byte order reverses the scalar word. The start, length and sentinel stay fixed.",
+      "falsifier": "The old fingerprint survives the reversal or either public entry disagrees.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "google/guava#8922.3",
+      "role": "Control",
+      "domain": "Hash the four UTF-8 bytes of `test`",
+      "statement": "Both return the signed long 8581389452482819506.",
+      "basis": "The pinned simple-vector test supplies this literal. A four-byte input takes the shorter path.",
+      "falsifier": "Either fingerprint differs from the published test vector.",
+      "control": "Independent expected readback: The pinned simple-vector test supplies this literal. A four-byte input takes the shorter path."
+    },
+    {
+      "id": "q4",
+      "briefId": "google/guava#8922.4",
+      "role": "Challenge",
+      "domain": "Wrap the original nine-byte array in a heap ByteBuffer, set position 1 and limit 9, and pass it to `hashBytes(buffer)`",
+      "statement": "Both return the intent fingerprint and leave position and limit at 9. The sentinel is still 99 at absolute index 0.",
+      "basis": "Only the remaining eight bytes are consumed. The returned hash and public cursor jointly check offset handling.",
+      "falsifier": "A correct hash with position 1, consumption of the sentinel, or a different hash.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Preserve eight-byte FarmHash fingerprints at the end of a slice",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR describes tests of invalid offsets. The submitted and landed inventories contain just the two implementation files, with no test delta. The word constants above are authoring-time arithmetic, not runtime results. These public observations establish valid-input compatibility. A matching digest alone cannot establish which private backend ran or safety for callers outside the API contract.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-intake-2026-11-30-brief.md",
+  "sourceEvidence": "[JRE word reader and dispatch](https://github.com/google/guava/blob/369c3f82fa110b7bd70470bfc495dab005d05ce8/guava/src/com/google/common/hash/LittleEndianByteArray.java) · [Android word reader](https://github.com/google/guava/blob/369c3f82fa110b7bd70470bfc495dab005d05ce8/android/guava/src/com/google/common/hash/LittleEndianByteArray.java) · [Scalar, array and ByteBuffer paths](https://github.com/google/guava/blob/369c3f82fa110b7bd70470bfc495dab005d05ce8/guava/src/com/google/common/hash/FarmHashFingerprint64.java) · [Existing simple vectors](https://github.com/google/guava/blob/369c3f82fa110b7bd70470bfc495dab005d05ce8/guava-tests/test/com/google/common/hash/FarmHashFingerprint64Test.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/google/guava/8922/616f95b51edc6814c33d2d9e465049bd605f9327-369c3f82fa110b7bd70470bfc495dab005d05ce8/public",
+    "setupTask": "landed-tests"
+  },
+  "verificationBatch": {
+    "name": "java-pr-intake-2026-11-30-proofs",
+    "row": "guava-8922"
+  }
+}

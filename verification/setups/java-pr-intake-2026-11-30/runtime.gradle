@@ -1,0 +1,23 @@
+// Capture the production module and its effective runtime while the exact checkout exists.
+gradle.projectsEvaluated {
+    if (gradle.rootProject.projectDir.canonicalFile != new File(System.getenv('INTAKE_TREE')).canonicalFile) return
+    def module = gradle.rootProject.project(':' + System.getenv('CASE_CALLER_RUNTIME'))
+    def archive = module.tasks.named('jar')
+    def runtime = module.files(archive.flatMap { it.archiveFile }, module.configurations.runtimeClasspath)
+    if (module.path == ':tools') {
+        // The upstream timeout test uses Mockito's public static Admin factory interception.
+        def mock = module.configurations.testRuntimeClasspath.filter {
+            it.name.startsWith('mockito-core-') || it.name.startsWith('mockito-inline-') ||
+            it.name.startsWith('byte-buddy-') || it.name.startsWith('objenesis-')
+        }
+        runtime = module.files(runtime, mock)
+    }
+    module.tasks.register('itlIntakeRuntime') {
+        dependsOn archive
+        inputs.files(runtime)
+        doLast {
+            new File(System.getenv('INTAKE_ORDER')).text = groovy.json.JsonOutput.toJson(
+                runtime.files.collect { it.canonicalPath })
+        }
+    }
+}

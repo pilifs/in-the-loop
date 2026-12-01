@@ -1,0 +1,112 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/kafka/pull/24425",
+  "revisions": {
+    "parent": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+    "fix": "23d53d245fbabf46a820258f6c0245e5a047c08d"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-intake-2026-11-30/request.json",
+    "case": "kafka-24425",
+    "record": "verification/setups/java-pr-intake-2026-11-30/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-intake-2026-11-30/input-lock.json",
+  "lockSha256": "a4f354c22f26c4ff5ad9f0792a7fa408044034fd949b139a19c7e286823acd4e",
+  "jdk": {
+    "id": "tool:jdk-17",
+    "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+    "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/4e95a9163cd517557c4e53805ad8615a86d5623145eb2442a6aba712fa7e9559.json",
+      "receipt": "verification/readiness/receipts/4e95a9163cd517557c4e53805ad8615a86d5623145eb2442a6aba712fa7e9559.json",
+      "receiptKey": "4e95a9163cd517557c4e53805ad8615a86d5623145eb2442a6aba712fa7e9559",
+      "job": "20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "cbbe68c8669567adba91866d4838e2057104f77b8e41199d647e54e72d6b6d56",
+      "testsExecuted": 143,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/artifacts-fix.json",
+          "sha256": "c0a8b4c248ebe56187f04d289e8c2f00d5e28b76d7f41ca75b4dd2049f2a2e8e",
+          "contents": {
+            "case": "kafka-24425",
+            "changedSources": [
+              "kafka/server/share/SharePartitionManager",
+              "org/apache/kafka/server/share/ShareGroupListener",
+              "org/apache/kafka/server/share/session/ShareSessionCache"
+            ],
+            "jars": [
+              {
+                "bytes": 554795,
+                "changedClasses": {
+                  "org/apache/kafka/server/share/ShareGroupListener.class": "d421a119c5aad5629f797152e6fcb8466028c4af706904e50d135e24b3797019",
+                  "org/apache/kafka/server/share/session/ShareSessionCache$ClientConnectionDisconnectListener.class": "ce0def69468e9c40b75c5ada320cb53afed38f4be1932ba898e8ca2780245857",
+                  "org/apache/kafka/server/share/session/ShareSessionCache$SessionKeyAndState.class": "1fc3cebfa8fc7d5d3546730de61419a564bb3636355fd84959fb07585318f976",
+                  "org/apache/kafka/server/share/session/ShareSessionCache.class": "eb4901bf103b2e21bd183f98c8a79ab67c687598c6a6f798908d6827a25e67a9"
+                },
+                "name": "kafka-server-4.5.0-SNAPSHOT.jar",
+                "sha256": "853b59b31d09a692296897b275dc2d1444299f2582702c3502df6c69ccc5fa15"
+              },
+              {
+                "bytes": 1264851,
+                "changedClasses": {
+                  "kafka/server/share/SharePartitionManager$IdleShareFetchTimerTask.class": "7d0c41007c72526097411e88c40d561a236c35982bebe085745497df98c86485",
+                  "kafka/server/share/SharePartitionManager$ShareGroupListenerImpl.class": "f6328ad52f3c8837ec81f1ef8f58e8721a1fee1412f2549b4f989e9d26caa941",
+                  "kafka/server/share/SharePartitionManager$SharePartitionListener.class": "660cb692b1236ed8588f703572cb3caec1b66e247e27c83d87deb0989215fb14",
+                  "kafka/server/share/SharePartitionManager.class": "9c7aa815676bfe3a6f6f1039ba741470d3e22dad5addda419c337b3fd70ea52f"
+                },
+                "name": "kafka_2.13-4.5.0-SNAPSHOT.jar",
+                "sha256": "5a52eb90ad256d83c5319dbceb05573dd188dd2faf82caf7fd0f665826effa5c"
+              }
+            ],
+            "revision": "23d53d245fbabf46a820258f6c0245e5a047c08d",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/artifacts-parent.json",
+          "sha256": "2b0c3a41ec6afb6e94ffbf60e9dbb7bdc21d934d3baa7d83968d1206c480b386",
+          "contents": {
+            "case": "kafka-24425",
+            "changedSources": [
+              "kafka/server/share/SharePartitionManager",
+              "org/apache/kafka/server/share/ShareGroupListener",
+              "org/apache/kafka/server/share/session/ShareSessionCache"
+            ],
+            "jars": [
+              {
+                "bytes": 554586,
+                "changedClasses": {
+                  "org/apache/kafka/server/share/ShareGroupListener.class": "1e52cde9c848fb6689544778e82d9cab475036054e8361b60cdfb55479b3fc60",
+                  "org/apache/kafka/server/share/session/ShareSessionCache$ClientConnectionDisconnectListener.class": "5ea7736be09b0c6eb4aa85849ce2164f1699ff317f1e1e24ca239d5efc3bfade",
+                  "org/apache/kafka/server/share/session/ShareSessionCache$SessionKeyAndState.class": "5bc374f67f50ed0e6b1bc310ab0285fb1860f11a9ad73338e2e01526cfa58ede",
+                  "org/apache/kafka/server/share/session/ShareSessionCache.class": "14e2ebfa154d47795d4e3513a424de25d8b1d719f5418acfbc3a99300880069b"
+                },
+                "name": "kafka-server-4.5.0-SNAPSHOT.jar",
+                "sha256": "6787698189a6c12788eca33c1b67f4948c0a1829282109d85827550fb0e6e913"
+              },
+              {
+                "bytes": 1264364,
+                "changedClasses": {
+                  "kafka/server/share/SharePartitionManager$IdleShareFetchTimerTask.class": "06345f35773f673029db978c2f796c78930701d6de5b80a9f71b2d07519dc404",
+                  "kafka/server/share/SharePartitionManager$ShareGroupListenerImpl.class": "178da7d59f7948b0db1c614c306311ea2e185aa224d0a956cf3c7340f855a681",
+                  "kafka/server/share/SharePartitionManager$SharePartitionListener.class": "b1340f42b4e1e96be54c00b63f3cf4e59c5037485981465efd8184ef3b470ec1",
+                  "kafka/server/share/SharePartitionManager.class": "9dcbe122f297d4b47d845ad488b67cfcd521fe35675cc69b5498ee3abcd41d8a"
+                },
+                "name": "kafka_2.13-4.5.0-SNAPSHOT.jar",
+                "sha256": "7288489db25d088b55c5fdd9079d094b6d864c9a1c9a9352a30ea4460051f1bd"
+              }
+            ],
+            "revision": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "JPI_VIEW"
+  },
+  "rounds": 6,
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness/bundles/51facb0752b0b1281f5ff1db8f67108f05f18a1d8894156ef2efe276ba433734/m2/",
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/"
+  ],
+  "schema": "itl-readiness-operation/v1",
+  "title": "guava-8919 ordered runtime for its public caller",
+  "consumer": "guava-8919",
+  "describes": {
+    "batch": "java-pr-intake-2026-11-30",
+    "case": "guava-8919",
+    "project": "https://github.com/google/guava.git",
+    "pullRequest": "https://github.com/google/guava/pull/8919",
+    "revisions": {
+      "fix": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+      "parent": "16a9447acdc549fd23866bb1af2d2077f03c7e7b"
+    },
+    "task": "caller-runtime",
+    "jdk": "jdk-25",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "module": "guava-testlib",
+    "originalSetupReceipt": "51facb0752b0b1281f5ff1db8f67108f05f18a1d8894156ef2efe276ba433734",
+    "recipeSha256": "4b31301f65cc230f16344e394152897c4adaf0a5f9c8fdcbe88488123bcd5212"
+  },
+  "level": "builds",
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/guava.git",
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+      "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/java-pr-intake-2026-11-30/input-lock.json",
+    "entries": [
+      "revision:guava@0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+      "revision:guava@16a9447acdc549fd23866bb1af2d2077f03c7e7b",
+      "tool:jdk-11",
+      "tool:jdk-17",
+      "tool:jdk-21",
+      "tool:jdk-25",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "CASE_CALLER_RUNTIME=guava-testlib CASE_TESTS=guava-testlib:com.google.common.collect.testing.OpenJdk6MapTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=0934bda08fa75a2d3bfb30ba721904b436dd82d3 CASE_PARENT=16a9447acdc549fd23866bb1af2d2077f03c7e7b bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8919 fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "CASE_CALLER_RUNTIME=guava-testlib CASE_TESTS=guava-testlib:com.google.common.collect.testing.OpenJdk6MapTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=0934bda08fa75a2d3bfb30ba721904b436dd82d3 CASE_PARENT=16a9447acdc549fd23866bb1af2d2077f03c7e7b bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8919 parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600,
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "artifacts-parent.json"
+    },
+    {
+      "path": "artifacts-fix.json"
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "7G",
+    "duration": "12m"
+  },
+  "requestedBy": {
+    "missing": "The original tests ran, but their retained modules do not contain the other same-revision reactor classes needed by the public caller.",
+    "askedBy": "Java intake Proof Workflow"
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "JPI_VIEW"
+  },
+  "rounds": 16,
+  "door": {
+    "tools": [
+      "gradle"
+    ]
+  },
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness/bundles/4e95a9163cd517557c4e53805ad8615a86d5623145eb2442a6aba712fa7e9559/m2/",
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/"
+  ],
+  "schema": "itl-readiness-operation/v1",
+  "title": "kafka-24425 ordered runtime for its public caller",
+  "consumer": "kafka-24425",
+  "describes": {
+    "batch": "java-pr-intake-2026-11-30",
+    "case": "kafka-24425",
+    "project": "https://github.com/apache/kafka.git",
+    "pullRequest": "https://github.com/apache/kafka/pull/24425",
+    "revisions": {
+      "fix": "23d53d245fbabf46a820258f6c0245e5a047c08d",
+      "parent": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f"
+    },
+    "task": "caller-runtime",
+    "jdk": "jdk-17",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "module": "server",
+    "originalSetupReceipt": "4e95a9163cd517557c4e53805ad8615a86d5623145eb2442a6aba712fa7e9559",
+    "recipeSha256": "4b31301f65cc230f16344e394152897c4adaf0a5f9c8fdcbe88488123bcd5212"
+  },
+  "level": "builds",
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/kafka.git",
+    {
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "downloads/gradle-9.9.3-bin.zip",
+      "url": "https://services.gradle.org/distributions/gradle-9.9.3-bin.zip",
+      "sha256": "4f2135b741f272acc88c168a52202a0a63fceee0cd61ee753da79694cd2b1e4b"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/java-pr-intake-2026-11-30/input-lock.json",
+    "entries": [
+      "revision:kafka@23d53d245fbabf46a820258f6c0245e5a047c08d",
+      "revision:kafka@9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+      "tool:gradle-9.9.3",
+      "tool:jdk-17",
+      "tool:jdk-21",
+      "tool:jdk-25"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "CASE_CALLER_RUNTIME=server CASE_SKIP_TESTS=org.apache.kafka.clients.consumer.ShareConsumerTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=23d53d245fbabf46a820258f6c0245e5a047c08d CASE_PARENT=9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24425 fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "CASE_CALLER_RUNTIME=server CASE_SKIP_TESTS=org.apache.kafka.clients.consumer.ShareConsumerTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=23d53d245fbabf46a820258f6c0245e5a047c08d CASE_PARENT=9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24425 parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600,
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "artifacts-parent.json"
+    },
+    {
+      "path": "artifacts-fix.json"
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "7G",
+    "duration": "12m"
+  },
+  "requestedBy": {
+    "missing": "The original tests ran, but their retained modules do not contain the other same-revision reactor classes needed by the public caller.",
+    "askedBy": "Java intake Proof Workflow"
+  }
+}

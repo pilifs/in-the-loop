@@ -1,0 +1,104 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/google/guava/pull/8922",
+  "revisions": {
+    "parent": "616f95b51edc6814c33d2d9e465049bd605f9327",
+    "fix": "369c3f82fa110b7bd70470bfc495dab005d05ce8"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-intake-2026-11-30/request.json",
+    "case": "guava-8922",
+    "record": "verification/setups/java-pr-intake-2026-11-30/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-intake-2026-11-30/input-lock.json",
+  "lockSha256": "a4f354c22f26c4ff5ad9f0792a7fa408044034fd949b139a19c7e286823acd4e",
+  "jdk": {
+    "id": "tool:jdk-25",
+    "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+    "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/b6ffa2002dca8a96370f578ef59a2d25269d5e45ccbb7073dc64a8f8473e178f.json",
+      "receipt": "verification/readiness/receipts/b6ffa2002dca8a96370f578ef59a2d25269d5e45ccbb7073dc64a8f8473e178f.json",
+      "receiptKey": "b6ffa2002dca8a96370f578ef59a2d25269d5e45ccbb7073dc64a8f8473e178f",
+      "job": "20261201-170000-java-pr-intake-2026-guava-8922-landed-te-f094c5cc",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "178c204f3cadb2112e5ac50deab836b3361cfa88929430b86878a739907c6392",
+      "testsExecuted": 24,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/artifacts-fix.json",
+          "sha256": "9e270a725b9f16ce58033b582a4545fc2ed1e43d9ab0b06a103041cd3fecd8cb",
+          "contents": {
+            "case": "guava-8922",
+            "changedSources": [
+              "com/google/common/hash/LittleEndianByteArray",
+              "com/google/common/hash/LittleEndianByteArray"
+            ],
+            "jars": [
+              {
+                "bytes": 3088035,
+                "changedClasses": {
+                  "com/google/common/hash/LittleEndianByteArray$1.class": "c82d7911cfb992140dcd852bdf6c11ed7bece59d5d40ca710375b7c0f2a2a51d",
+                  "com/google/common/hash/LittleEndianByteArray$JavaLittleEndianBytes$1.class": "2ad3ba38a3ccbca842dc5c216190cdd2dd0ec3c6e39d2ab95f5b1a39b3a68282",
+                  "com/google/common/hash/LittleEndianByteArray$JavaLittleEndianBytes.class": "131c89915cebd4b5b36916adaec199e14ce40c7c8c0ac3c4940d49d32834fe38",
+                  "com/google/common/hash/LittleEndianByteArray$LittleEndianBytes.class": "cd1a16cd841489f1b41f1ddb46d535386c1c9428240955c93193a3886ca1d4b6",
+                  "com/google/common/hash/LittleEndianByteArray$UnsafeByteArray$1.class": "831898b55f3411a5c17a4905fdb72c04a166cccd6b46adf425870b23fde39351",
+                  "com/google/common/hash/LittleEndianByteArray$UnsafeByteArray$2.class": "aa84d9ff0ce65311e491614bb0f6fd3031a453b71ad2ac832b61fe1785b0a82f",
+                  "com/google/common/hash/LittleEndianByteArray$UnsafeByteArray.class": "faef4c6b596762724979a6320073fe9c5dfec583f5e4d6c79813676cf4b1253a",
+                  "com/google/common/hash/LittleEndianByteArray$VarHandleLittleEndianBytes$1.class": "029b2211c577112066db6ee47dbb7d6cff7b7865609bbf4d58728a074a87595b",
+                  "com/google/common/hash/LittleEndianByteArray$VarHandleLittleEndianBytes.class": "0eed09325e8d3e529035c86f2c906976554ddb9cb378867e5c39ad844d78b2f7",
+                  "com/google/common/hash/LittleEndianByteArray$VarHandleLittleEndianBytesMaker$1.class": "69924d83e68f9a983319b5e7b3f53ca915a419407ce04841c6c2176f091f464c",
+                  "com/google/common/hash/LittleEndianByteArray$VarHandleLittleEndianBytesMaker.class": "b96c54b5fc5907b19c9a41590ff61e54847ecf46747c402a619c19189ffdc0d5",
+                  "com/google/common/hash/LittleEndianByteArray.class": "14ac93d1001d1be4b2857453c16a0310426fed1ae87f16e3104a13f24a8e3f1b"
+                },
+                "name": "guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+                "sha256": "f92f13fd936beef1eb2ae480723b517ae84ebbcd74063f8625a4ba7a6d57947a"
+              }
+            ],
+            "revision": "369c3f82fa110b7bd70470bfc495dab005d05ce8",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/artifacts-parent.json",
+          "sha256": "db5c0da0e0a70b73ab079e24e9e1a1dcc54fc2d508291b225964e1737661cb19",
+          "contents": {
+            "case": "guava-8922",
+            "changedSources": [
+              "com/google/common/hash/LittleEndianByteArray",
+              "com/google/common/hash/LittleEndianByteArray"
+            ],
+            "jars": [
+              {
+                "bytes": 3087714,
+                "changedClasses": {
+                  "com/google/common/hash/LittleEndianByteArray$1.class": "c82d7911cfb992140dcd852bdf6c11ed7bece59d5d40ca710375b7c0f2a2a51d",
+                  "com/google/common/hash/LittleEndianByteArray$JavaLittleEndianBytes$1.class": "014009cab740b8786d4336d44b3a91980312acbf455501e93a02bab5fd930d20",
+                  "com/google/common/hash/LittleEndianByteArray$JavaLittleEndianBytes.class": "82b480bd6c47a3e849d41ae39c1f382461e3398cea4b443f361696559a55dd3c",
+                  "com/google/common/hash/LittleEndianByteArray$LittleEndianBytes.class": "cd1a16cd841489f1b41f1ddb46d535386c1c9428240955c93193a3886ca1d4b6",
+                  "com/google/common/hash/LittleEndianByteArray$UnsafeByteArray$1.class": "cfcda7f8c8c1e9ee722bc3be453ed1ce527799438948b67832d406e12cf0273c",
+                  "com/google/common/hash/LittleEndianByteArray$UnsafeByteArray$2.class": "4cf0695e34fc6bc11a99176eb3a761e5724b5039004a9807bc4da053a3793347",
+                  "com/google/common/hash/LittleEndianByteArray$UnsafeByteArray.class": "ba17a461171f4931db4d657318499e7384443164f45295428550fe46305d3069",
+                  "com/google/common/hash/LittleEndianByteArray$VarHandleLittleEndianBytes$1.class": "f2f195c372b3fbfce6d22a818bd0fc731d8eb9e0d8e2c7cc3925141242bc74a3",
+                  "com/google/common/hash/LittleEndianByteArray$VarHandleLittleEndianBytes.class": "ee2d38c82cff56c560d0330eccb565af81fe5faf96a20ebda4184c0833af3990",
+                  "com/google/common/hash/LittleEndianByteArray$VarHandleLittleEndianBytesMaker$1.class": "06bd290c0b4ffd7595178ee9fcb55d72e7acefa832754b7e70132c97f2272a29",
+                  "com/google/common/hash/LittleEndianByteArray$VarHandleLittleEndianBytesMaker.class": "e18885eb2ac9c81c6adce3e4559a75f17a294e478d4e155113c0f623fc542702",
+                  "com/google/common/hash/LittleEndianByteArray.class": "4670de77b8f4f3a032413610cfb43aa5f5f0ea9f0b53d550a461a28b48a93109"
+                },
+                "name": "guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+                "sha256": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
+              }
+            ],
+            "revision": "616f95b51edc6814c33d2d9e465049bd605f9327",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}
