@@ -1,0 +1,430 @@
+{
+  "format": 2,
+  "claim": {
+    "id": "f79a07e82ecf4822",
+    "format": 1,
+    "example": "pr-guava-8921-fd76eebe95e8",
+    "statement": {
+      "approach": "target",
+      "task": "bounded-chains-parent",
+      "kind": "prove",
+      "relation": "calibration",
+      "target": "PublicCaller#terminalIsRoot(I)Z",
+      "revisions": [
+        "parent"
+      ],
+      "expected": "established",
+      "gaps": "strict",
+      "claim": {
+        "task": "bounded-chains-parent",
+        "kind": "prove",
+        "relation": "calibration",
+        "target": "PublicCaller#terminalIsRoot(I)Z",
+        "file": "claims/bounded-chains.json",
+        "sha256": "aee1a96e12d2055f2b1904b13085feb1e297266df7c1f78396ac55398fc9bd88",
+        "property": "bounded-chains",
+        "claimKind": "property",
+        "statement": "The public root-cause API returns the identical terminal throwable for bounded acyclic chains.",
+        "assume": "links >= 0 && links <= 8",
+        "assert": "result",
+        "throws": [],
+        "nullable": [],
+        "mayAlias": [],
+        "observations": [
+          "result",
+          "exception"
+        ],
+        "assumptions": [],
+        "allowedChange": null,
+        "bounds": {
+          "unwind": 32,
+          "maxArrayLength": 96
+        },
+        "explicitBounds": {
+          "unwind": 32,
+          "maxArrayLength": 96
+        },
+        "defaultBounds": [],
+        "models": [],
+        "plan": null,
+        "contracts": null,
+        "gaps": "strict",
+        "parent": null,
+        "controls": [
+          {
+            "id": "chain-driver",
+            "kind": "driver",
+            "path": "controls/ChainControl.java",
+            "sha256": "0e32a665e2b31c9c4a76934b0d8ea22583280cfc959f9c24c4b37b8989e536ea"
+          },
+          {
+            "id": "terminal-identity",
+            "kind": "oracle",
+            "path": "controls/chain_oracle.py",
+            "sha256": "b5b249d8c3bf343343cb34822e2944935ca66752c8e4f67c95f82ac09bd4efc9"
+          }
+        ],
+        "key": "c29b2c2380294466"
+      }
+    },
+    "scope": {
+      "maxArrayLength": 96
+    },
+    "inputs": {
+      "patch": null,
+      "before": null,
+      "after": {
+        "sha256": "d08b56b9b622ef6111f21e0c26b84d24086adc3e727ccf1141c752059983313a",
+        "files": 1
+      },
+      "dependencies": "pinned in target.dependencies"
+    },
+    "target": {
+      "task": "bounded-chains-parent",
+      "sidecar": "77a8275cf19831bac7d33391edab07feb73375cd6f9c7cc10bd6d932848da9e4",
+      "revisions": {
+        "parent": "ab0e6151dcb8c4db659a09e9caf2e39cbbf27dd1"
+      },
+      "dependencies": [
+        {
+          "revision": "parent",
+          "position": 0,
+          "role": "driver",
+          "sha256": "a6de734f5c70502c0946dff5197e7e64b8d8eb10f03324ac8ec85ab66789b33c"
+        },
+        {
+          "revision": "parent",
+          "position": 1,
+          "role": "original",
+          "sha256": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf"
+        },
+        {
+          "revision": "parent",
+          "position": 2,
+          "role": "dependency",
+          "sha256": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
+        }
+      ],
+      "jdks": [
+        "openjdk version \"17.0.10\" 2024-01-16"
+      ],
+      "files": {
+        "claims/bounded-chains.json": "aee1a96e12d2055f2b1904b13085feb1e297266df7c1f78396ac55398fc9bd88",
+        "controls/ChainControl.java": "0e32a665e2b31c9c4a76934b0d8ea22583280cfc959f9c24c4b37b8989e536ea",
+        "controls/chain_oracle.py": "b5b249d8c3bf343343cb34822e2944935ca66752c8e4f67c95f82ac09bd4efc9"
+      },
+      "claimKey": "c29b2c2380294466"
+    }
+  },
+  "attempt": {
+    "id": "20261201T195449Z-2ddfcd83",
+    "claim": "f79a07e82ecf4822",
+    "startedAt": "2026-12-01T19:54:49+00:00",
+    "seconds": 0.9,
+    "engine": "native",
+    "options": [
+      "prove",
+      "PublicCaller#terminalIsRoot(int)",
+      "--classes",
+      "prepare/parent/parent.jar",
+      "--classpath",
+      "prepare/parent/libraries/guava-parent.jar",
+      "--assume",
+      "links >= 0 && links <= 8",
+      "--assert",
+      "result",
+      "--engine",
+      "native",
+      "--gaps",
+      "strict",
+      "--unwind",
+      "32",
+      "--max-array-length",
+      "96",
+      "--timeout",
+      "60",
+      "--work",
+      "verifier/work",
+      "--report",
+      "verifier/report",
+      "--json"
+    ],
+    "tools": {
+      "java": "openjdk version \"17.0.10\" 2024-01-16",
+      "jvmcontract": "935d4dbb817f2900637f9066676dd4abd8f34edac86b0be1fb1baa8980fc37b0"
+    },
+    "bytecode": {
+      "before": null,
+      "after": {
+        "sha256": "24744873ade34c598389aa1653bea6820a066ea787e59d12750d785a98c60d62",
+        "files": 1
+      }
+    },
+    "pipeline": {
+      "jobId": "20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b",
+      "sourceCommit": "e98326ade6ce3a5d2f70dc272b55b412ab771423",
+      "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/001-cb27e1/work"
+    },
+    "execution": {
+      "status": "completed",
+      "exitCode": 1,
+      "reason": null
+    },
+    "stages": [
+      {
+        "name": "jvm-control parent on JDK 17",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.916,
+        "stdout": "records/control-parent-jdk17.stdout",
+        "stderr": "records/control-parent-jdk17.stderr"
+      },
+      {
+        "name": "verifier parent on JDK 17",
+        "status": "exited",
+        "exitCode": 1,
+        "seconds": 0.022,
+        "stdout": "records/verifier.stdout",
+        "stderr": "records/verifier.stderr"
+      }
+    ],
+    "workspace": null,
+    "exploration": {
+      "unwind": 32,
+      "maxArrayLength": 96,
+      "complete": false
+    }
+  },
+  "conclusion": {
+    "claim": "f79a07e82ecf4822",
+    "attempt": "20261201T195449Z-2ddfcd83",
+    "status": "unresolved",
+    "vacuous": false,
+    "expectation": "no",
+    "obligations": [
+      {
+        "kind": "property",
+        "name": "property-1",
+        "statement": "result",
+        "status": "unresolved",
+        "evidence": {
+          "harness": null,
+          "assert": "result",
+          "assume": "links >= 0 && links <= 8",
+          "verdict": "unverifiable",
+          "domain": "links: int",
+          "proof": null,
+          "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at com.google.common.base.Throwables.getJla:489). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+          "vacuous": null,
+          "counterexample": null,
+          "statement": null,
+          "search": {
+            "engine": "native",
+            "checker": "jvmcontract's own checker (CaDiCaL)",
+            "seconds": 0.007,
+            "properties": 1,
+            "unwind": 32,
+            "maxArrayLength": 96,
+            "stage": null,
+            "deadlineSeconds": 60.0,
+            "runs": [
+              {
+                "checker": "native",
+                "purpose": "proof",
+                "stage": null,
+                "budgetSeconds": 60.0,
+                "seconds": 0.005,
+                "ended": "no-verdict",
+                "ending": "no-verdict",
+                "phases": {
+                  "loading": 0.001,
+                  "lowering": 0.0,
+                  "symbolic": 0.004,
+                  "encoding": 0.0,
+                  "solving": 0.0,
+                  "trace": 0.0,
+                  "other": 0.0
+                },
+                "formula": {
+                  "variables": 578,
+                  "clauses": 1899
+                }
+              }
+            ],
+            "native": {
+              "paths": 11,
+              "merges": 0,
+              "solverCalls": 10,
+              "solvingSeconds": 0.000115984,
+              "gatesEvaluated": 304,
+              "evaluatingSeconds": 8.516e-06,
+              "divisions": 0,
+              "divisionsBuilt": 0,
+              "multiplications": 0,
+              "multiplicationsBuilt": 0,
+              "variables": 578,
+              "clauses": 1899,
+              "seconds": 0.0047196,
+              "loadingSeconds": 0.000700137,
+              "decodingSeconds": 4.6538e-05,
+              "encodingSeconds": 0.000268377,
+              "witnessSeconds": 0.0
+            },
+            "gapMode": "strict",
+            "gaps": [
+              {
+                "id": "jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10",
+                "kind": "jdk-static-method",
+                "call": "java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader)",
+                "sites": [
+                  "com.google.common.base.Throwables.getJla:489"
+                ],
+                "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)",
+                "treatment": "refused"
+              }
+            ]
+          },
+          "replay": null,
+          "stated": {
+            "kind": "property",
+            "domain": {
+              "parameters": [
+                {
+                  "name": "links",
+                  "type": "int",
+                  "kind": "primitive",
+                  "null": false
+                }
+              ],
+              "sharedArrays": false,
+              "text": "links: int"
+            },
+            "assumptions": [
+              {
+                "kind": "precondition",
+                "text": "links >= 0 && links <= 8",
+                "basis": "stated"
+              },
+              {
+                "kind": "initialization",
+                "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+                "basis": "engine"
+              }
+            ],
+            "observations": {
+              "result": "the result and the parameters, against result",
+              "exceptions": "none may be thrown"
+            },
+            "bounds": {
+              "unwind": 32,
+              "maxArrayLength": null,
+              "complete": false
+            },
+            "models": {
+              "used": true,
+              "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+              "classes": 40,
+              "jdk": "17.0.10"
+            },
+            "checker": {
+              "engine": "native",
+              "name": "jvmcontract's own checker (CaDiCaL)",
+              "solver": "CaDiCaL 1.9.5 (bundled)",
+              "fallback": null,
+              "sat": {
+                "solver": "CaDiCaL",
+                "version": "1.9.5",
+                "source": "bundled by the Rust crate cadical 0.1.16",
+                "configuration": [
+                  "CaDiCaL's default options",
+                  "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+                  "the run's deadline through CaDiCaL's terminate callback",
+                  "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+                ]
+              }
+            },
+            "gapMode": "strict",
+            "confirmation": null
+          }
+        }
+      }
+    ],
+    "label": "⚠ Unverifiable",
+    "obligationKeys": {
+      "property": "properties"
+    }
+  },
+  "evidence": {
+    "existingTests": null,
+    "before": null,
+    "after": {
+      "file": "target.json",
+      "startLine": 12,
+      "code": "\"parent\": {"
+    },
+    "casesTotal": null,
+    "purityViolations": [],
+    "trustedCalls": [],
+    "sarif": null,
+    "output": "records/verifier-output.txt",
+    "statement": null,
+    "counterexamples": [],
+    "proof": null,
+    "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at com.google.common.base.Throwables.getJla:489). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+    "domain": "links: int",
+    "replay": null,
+    "property": {
+      "assert": "result",
+      "assume": "links >= 0 && links <= 8"
+    }
+  },
+  "bundle": {
+    "artifacts": [
+      {
+        "path": "records/execution.json",
+        "sha256": "12597ceb9e2b349df000850ae869f73b10522ad02af77a843e29d9b3c9ef64c0",
+        "bytes": 21989
+      },
+      {
+        "path": "records/verifier-output.txt",
+        "sha256": "552cc892b50dd888c95e929817dd483c556efcf86281231c7027d6dff0f567c3",
+        "bytes": 541
+      },
+      {
+        "path": "records/streams.json",
+        "sha256": "a5cc0b804abf3b9bdeb3e8e7130cb0166f96d9a2a71e15d446e1089ff80a8767",
+        "bytes": 1967
+      },
+      {
+        "path": "records/control-parent-jdk17.stdout",
+        "sha256": "1a4ff65c60bfeb7fea7e6f6f9c2357e9699ed83908f56c3f367c1352410b0b1b",
+        "bytes": 2268
+      },
+      {
+        "path": "records/control-parent-jdk17.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "records/controls.json",
+        "sha256": "17abe93589c85809e569907e1511678aa29bef464a5515513cce952252082c8a",
+        "bytes": 6331
+      },
+      {
+        "path": "records/verifier.stdout",
+        "sha256": "645e772f81c67be06b8e79e8ed9b826d7339d07eb568e79f1c6bde0cb21a8136",
+        "bytes": 6332
+      },
+      {
+        "path": "records/verifier.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "records/verifier.json",
+        "sha256": "94b314a7c94fc40f8121c04114d03beeff1591dfaca204b633b5f417464827bd",
+        "bytes": 15059
+      }
+    ]
+  }
+}

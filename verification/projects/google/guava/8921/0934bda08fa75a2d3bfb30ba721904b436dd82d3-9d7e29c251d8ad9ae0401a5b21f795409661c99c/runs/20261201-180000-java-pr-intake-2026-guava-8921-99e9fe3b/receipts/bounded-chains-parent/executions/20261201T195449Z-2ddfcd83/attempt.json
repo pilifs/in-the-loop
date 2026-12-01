@@ -1,0 +1,356 @@
+{
+  "schema": "target-execution/v1",
+  "id": "20261201T195449Z-2ddfcd83",
+  "task": "bounded-chains-parent",
+  "claimKey": "c29b2c2380294466",
+  "revisions": [
+    "parent"
+  ],
+  "startedAt": "2026-12-01T19:54:49.187900+00:00",
+  "retryOf": null,
+  "retryBinding": null,
+  "budget": {
+    "checkerSeconds": 60
+  },
+  "strategy": {
+    "engine": "native",
+    "gaps": "strict"
+  },
+  "host": {
+    "machine": "x86_64",
+    "kernel": "7.0.0-43-generic",
+    "node": "claude-vm"
+  },
+  "job": "20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b",
+  "sourceCommit": "e98326ade6ce3a5d2f70dc272b55b412ab771423",
+  "cache": "fresh verifier work directory",
+  "stages": [
+    {
+      "stage": "planned",
+      "elapsedSeconds": 0.0
+    },
+    {
+      "stage": "artifacts-ready",
+      "elapsedSeconds": 1.667
+    },
+    {
+      "stage": "controls-returned",
+      "elapsedSeconds": 2.6248
+    },
+    {
+      "stage": "invocation-bound",
+      "elapsedSeconds": 2.6734
+    },
+    {
+      "stage": "checker-returned",
+      "elapsedSeconds": 2.6959
+    },
+    {
+      "stage": "receipt-published",
+      "elapsedSeconds": 2.8325
+    }
+  ],
+  "status": "completed",
+  "lastCompletedStage": "receipt-published",
+  "bindings": {
+    "parent": {
+      "revision": "fixture:caller",
+      "target": {
+        "class": "PublicCaller",
+        "method": "terminalIsRoot",
+        "descriptor": "(I)Z",
+        "loadedFrom": "parent.jar",
+        "classSha256": "39a88e0f9e1235a57e87d1d1d62b9a41e783266c724ecd60fc8368edd958db70"
+      },
+      "jdk": {
+        "feature": "17",
+        "version": "openjdk version \"17.0.10\" 2024-01-16",
+        "home": "/home/filip/.cache/in-the-loop/readiness/work/e8f19222180ef96f-1968504a/out-1/jdk-17.0.10+7",
+        "release": {
+          "JAVA_VERSION": "17.0.10",
+          "JAVA_RUNTIME_VERSION": "17.0.10+7",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-17.0.10+7",
+          "OS_ARCH": "x86_64"
+        }
+      },
+      "classpath": [
+        {
+          "path": "driver.jar",
+          "sha256": "a6de734f5c70502c0946dff5197e7e64b8d8eb10f03324ac8ec85ab66789b33c",
+          "role": "driver",
+          "coordinates": null,
+          "origin": "built from controls"
+        },
+        {
+          "path": "parent.jar",
+          "sha256": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
+          "role": "original",
+          "coordinates": null,
+          "origin": "built from caller by the fixture recipe"
+        },
+        {
+          "path": "libraries/guava-parent.jar",
+          "sha256": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8",
+          "role": "dependency",
+          "coordinates": null,
+          "origin": "full maven build of https://github.com/google/guava at 0934bda08fa75a2d3bfb30ba721904b436dd82d3"
+        }
+      ],
+      "originalCompiler": {
+        "jdk": {
+          "feature": "17",
+          "version": "openjdk version \"17.0.10\" 2024-01-16",
+          "home": "/home/filip/.cache/in-the-loop/readiness/work/e8f19222180ef96f-1968504a/out-1/jdk-17.0.10+7",
+          "release": {
+            "JAVA_VERSION": "17.0.10",
+            "JAVA_RUNTIME_VERSION": "17.0.10+7",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-17.0.10+7",
+            "OS_ARCH": "x86_64"
+          }
+        },
+        "flags": [
+          "-parameters"
+        ]
+      }
+    }
+  },
+  "bindingId": "2cf58e86093bf2cd2e55fb0d461cdff5c2abe921b613e6db2f95f332940263e1",
+  "argv": [
+    "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/6f02f0a6bb7eb36922a47c9a85620449078b451c/jvmcontract",
+    "prove",
+    "PublicCaller#terminalIsRoot(int)",
+    "--classes",
+    "prepare/parent/parent.jar",
+    "--classpath",
+    "prepare/parent/libraries/guava-parent.jar",
+    "--assume",
+    "links >= 0 && links <= 8",
+    "--assert",
+    "result",
+    "--engine",
+    "native",
+    "--gaps",
+    "strict",
+    "--unwind",
+    "32",
+    "--max-array-length",
+    "96",
+    "--timeout",
+    "60",
+    "--work",
+    "verifier/work",
+    "--report",
+    "verifier/report",
+    "--json"
+  ],
+  "checker": {
+    "jvmcontract": "935d4dbb817f2900637f9066676dd4abd8f34edac86b0be1fb1baa8980fc37b0",
+    "commit": "e98326ade6ce3a5d2f70dc272b55b412ab771423",
+    "libTree": "6f02f0a6bb7eb36922a47c9a85620449078b451c",
+    "command": "prove",
+    "jdk": "openjdk version \"17.0.10\" 2024-01-16",
+    "jdkFeature": "17",
+    "jdkHome": "/home/filip/.cache/in-the-loop/readiness/work/e8f19222180ef96f-1968504a/out-1/jdk-17.0.10+7",
+    "jdkRelease": {
+      "JAVA_VERSION": "17.0.10",
+      "JAVA_RUNTIME_VERSION": "17.0.10+7",
+      "IMPLEMENTOR": "Eclipse Adoptium",
+      "IMPLEMENTOR_VERSION": "Temurin-17.0.10+7",
+      "OS_ARCH": "x86_64"
+    },
+    "engine": "native",
+    "gaps": "strict",
+    "bounds": {
+      "unwind": 32,
+      "maxArrayLength": 96
+    },
+    "timeout": 60,
+    "scope": {
+      "label": "constructed-fixture",
+      "meaning": "a fixture revision: constructed control code built locally, never an upstream result",
+      "method": "PublicCaller#terminalIsRoot(I)Z",
+      "revisions": {
+        "parent": {
+          "commit": "fixture:caller",
+          "loadedFrom": "parent.jar",
+          "classSha256": "39a88e0f9e1235a57e87d1d1d62b9a41e783266c724ecd60fc8368edd958db70",
+          "origin": "built from caller by the fixture recipe",
+          "parameters": {
+            "names": [
+              "links"
+            ],
+            "recordedIn": "MethodParameters"
+          }
+        }
+      },
+      "adapter": "not on the verifier's classpath: the verifier calls the selected original method itself; the adapter serves the concrete controls",
+      "models": [],
+      "assumptions": []
+    },
+    "classpath": {
+      "parent": [
+        {
+          "path": "parent.jar",
+          "sha256": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
+          "role": "original"
+        },
+        {
+          "path": "libraries/guava-parent.jar",
+          "sha256": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8",
+          "role": "dependency"
+        }
+      ]
+    },
+    "checkedEntry": "PublicCaller#terminalIsRoot(I)Z",
+    "entryBindings": {
+      "parent": {
+        "entry": "PublicCaller#terminalIsRoot(I)Z",
+        "classSha256": "39a88e0f9e1235a57e87d1d1d62b9a41e783266c724ecd60fc8368edd958db70",
+        "loadedFrom": "parent.jar",
+        "subject": "PublicCaller#terminalIsRoot(I)Z",
+        "subjectClassSha256": "39a88e0f9e1235a57e87d1d1d62b9a41e783266c724ecd60fc8368edd958db70"
+      }
+    },
+    "recipe": {
+      "kind": "direct-method",
+      "command": "prove",
+      "subject": "PublicCaller#terminalIsRoot(I)Z",
+      "checkedEntry": "PublicCaller#terminalIsRoot(I)Z",
+      "arguments": [
+        {
+          "field": "assume",
+          "flag": "--assume",
+          "value": "links >= 0 && links <= 8"
+        },
+        {
+          "field": "assert",
+          "flag": "--assert",
+          "value": "result"
+        },
+        {
+          "field": "engine",
+          "flag": "--engine",
+          "value": "native"
+        },
+        {
+          "field": "gaps",
+          "flag": "--gaps",
+          "value": "strict"
+        },
+        {
+          "field": "bounds.unwind",
+          "flag": "--unwind",
+          "value": "32"
+        },
+        {
+          "field": "bounds.maxArrayLength",
+          "flag": "--max-array-length",
+          "value": "96"
+        }
+      ],
+      "checkerDefaults": {
+        "observations": {
+          "values": [
+            "result",
+            "exception"
+          ],
+          "evidence": "stated.observations"
+        },
+        "nullable": {
+          "values": [],
+          "evidence": "stated.domain"
+        },
+        "mayAlias": {
+          "values": [],
+          "evidence": "stated.domain"
+        }
+      },
+      "preparation": "Bind each original class and the ordered classpath of its revision by digest."
+    },
+    "commits": {
+      "parent": "fixture:caller"
+    },
+    "environment": {
+      "LANG": "C.UTF-8",
+      "LC_ALL": "C.UTF-8",
+      "TZ": "UTC",
+      "JAVA_HOME": "/home/filip/.cache/in-the-loop/readiness/work/e8f19222180ef96f-1968504a/out-1/jdk-17.0.10+7",
+      "JVMCONTRACT_JBMC_MEMORY_MB": "5632",
+      "JVMCONTRACT_JAVA_OPTS": "-Xmx3686m",
+      "JVMCONTRACT_JAR_RELEASE": "17"
+    },
+    "cwd": "the attempt directory",
+    "probe": {
+      "parent": {
+        "argv": [
+          "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/6f02f0a6bb7eb36922a47c9a85620449078b451c/jvmcontract",
+          "gaps",
+          "--target",
+          "PublicCaller#terminalIsRoot(int)",
+          "--classes",
+          "prepare/parent/parent.jar",
+          "--classpath",
+          "prepare/parent/libraries/guava-parent.jar",
+          "--json"
+        ],
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.016,
+        "stdout": "verifier/probe-parent.stdout",
+        "stderr": "verifier/probe-parent.stderr",
+        "gaps": [
+          {
+            "id": "jdk-reference-method:java.lang.Class.getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;@jdk-17.0.10",
+            "kind": "jdk-reference-method",
+            "call": "java.lang.Class.getMethod(java.lang.String, java.lang.Class[])",
+            "sites": [
+              "com.google.common.base.Throwables.getJla:490",
+              "com.google.common.base.Throwables.getJlaMethod:539"
+            ]
+          },
+          {
+            "id": "jdk-reference-method:java.lang.Throwable.getCause()Ljava/lang/Throwable;@jdk-17.0.10",
+            "kind": "jdk-reference-method",
+            "call": "java.lang.Throwable.getCause()",
+            "sites": [
+              "com.google.common.base.Throwables.getRootCause:255",
+              "com.google.common.base.Throwables.getRootCause:262"
+            ]
+          },
+          {
+            "id": "jdk-reference-method:java.lang.reflect.Method.invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;@jdk-17.0.10",
+            "kind": "jdk-reference-method",
+            "call": "java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[])",
+            "sites": [
+              "com.google.common.base.Throwables.getJla:491",
+              "com.google.common.base.Throwables.getSizeMethod:528"
+            ]
+          }
+        ]
+      }
+    },
+    "usage": {
+      "cpuSeconds": 0.0187,
+      "peakRssBytes": 65122304,
+      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+    }
+  },
+  "budgetExhausted": false,
+  "usage": {
+    "cpuSeconds": 0.0187,
+    "peakRssBytes": 65122304,
+    "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+  },
+  "checkerEvidence": "checker.json",
+  "checkerStatus": "exited",
+  "checkerSeconds": 0.022,
+  "missing": [
+    "eligible conclusion"
+  ],
+  "receipt": "receipts/bounded-chains-parent/20261201T195449Z-2ddfcd83/result.json",
+  "preparedClaim": "f79a07e82ecf4822",
+  "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at com.google.common.base.Throwables.getJla:489). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+  "endedAt": "2026-12-01T19:54:52.020505+00:00"
+}

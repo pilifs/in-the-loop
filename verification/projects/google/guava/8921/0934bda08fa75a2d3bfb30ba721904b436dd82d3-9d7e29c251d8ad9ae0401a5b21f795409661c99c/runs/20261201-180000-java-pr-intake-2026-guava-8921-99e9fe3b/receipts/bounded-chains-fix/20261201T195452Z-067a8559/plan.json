@@ -1,0 +1,234 @@
+{
+  "plan": {
+    "example": "pr-guava-8921-fd76eebe95e8",
+    "task": "bounded-chains-fix",
+    "kind": "prove",
+    "relation": "calibration",
+    "target": "PublicCaller#terminalIsRoot(I)Z",
+    "revisions": [
+      "fix"
+    ],
+    "claim": {
+      "task": "bounded-chains-fix",
+      "kind": "prove",
+      "relation": "calibration",
+      "target": "PublicCaller#terminalIsRoot(I)Z",
+      "file": "claims/bounded-chains.json",
+      "sha256": "aee1a96e12d2055f2b1904b13085feb1e297266df7c1f78396ac55398fc9bd88",
+      "property": "bounded-chains",
+      "claimKind": "property",
+      "statement": "The public root-cause API returns the identical terminal throwable for bounded acyclic chains.",
+      "assume": "links >= 0 && links <= 8",
+      "assert": "result",
+      "throws": [],
+      "nullable": [],
+      "mayAlias": [],
+      "observations": [
+        "result",
+        "exception"
+      ],
+      "assumptions": [],
+      "allowedChange": null,
+      "bounds": {
+        "unwind": 32,
+        "maxArrayLength": 96
+      },
+      "explicitBounds": {
+        "unwind": 32,
+        "maxArrayLength": 96
+      },
+      "defaultBounds": [],
+      "models": [],
+      "plan": null,
+      "contracts": null,
+      "gaps": "strict",
+      "parent": null,
+      "controls": [
+        {
+          "id": "chain-driver",
+          "kind": "driver",
+          "path": "controls/ChainControl.java",
+          "sha256": "0e32a665e2b31c9c4a76934b0d8ea22583280cfc959f9c24c4b37b8989e536ea"
+        },
+        {
+          "id": "terminal-identity",
+          "kind": "oracle",
+          "path": "controls/chain_oracle.py",
+          "sha256": "b5b249d8c3bf343343cb34822e2944935ca66752c8e4f67c95f82ac09bd4efc9"
+        }
+      ],
+      "key": "c29b2c2380294466"
+    },
+    "prerequisites": [],
+    "artifacts": [
+      {
+        "revision": "fix",
+        "route": "fixture",
+        "repository": "https://github.com/pilifs/in-the-loop",
+        "fixture": "caller",
+        "fixtureCompiler": {
+          "jdk": "17",
+          "flags": [
+            "-parameters"
+          ]
+        },
+        "compileLibraries": [
+          "guava-fix"
+        ],
+        "runtimeLibraries": [
+          "guava-fix"
+        ],
+        "libraries": {
+          "guava-fix": {
+            "class": "com.google.common.base.Throwables",
+            "repository": "https://github.com/google/guava",
+            "commit": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
+            "build": {
+              "tool": "maven",
+              "argv": [
+                "mvn",
+                "-pl",
+                "guava",
+                "-am",
+                "-DskipTests",
+                "package"
+              ],
+              "jdk": "25"
+            },
+            "sha256": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
+          }
+        },
+        "adapters": [],
+        "jdks": [
+          "17"
+        ]
+      }
+    ],
+    "tools": {
+      "required": [
+        "java",
+        "javac",
+        "git",
+        "maven",
+        "python3",
+        "jvmcontract"
+      ],
+      "optional": []
+    },
+    "engine": "native",
+    "gaps": "strict",
+    "expected": "established",
+    "outputs": {
+      "receipts": "receipts/bounded-chains-fix"
+    },
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/001-cb27e1/work/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/public",
+    "network": true
+  },
+  "inputs": {
+    "example": "pr-guava-8921-fd76eebe95e8",
+    "task": "bounded-chains-fix",
+    "kind": "prove",
+    "relation": "calibration",
+    "target": "PublicCaller#terminalIsRoot(I)Z",
+    "revisions": [
+      "fix"
+    ],
+    "claim": {
+      "task": "bounded-chains-fix",
+      "kind": "prove",
+      "relation": "calibration",
+      "target": "PublicCaller#terminalIsRoot(I)Z",
+      "file": "claims/bounded-chains.json",
+      "sha256": "aee1a96e12d2055f2b1904b13085feb1e297266df7c1f78396ac55398fc9bd88",
+      "property": "bounded-chains",
+      "claimKind": "property",
+      "statement": "The public root-cause API returns the identical terminal throwable for bounded acyclic chains.",
+      "assume": "links >= 0 && links <= 8",
+      "assert": "result",
+      "throws": [],
+      "nullable": [],
+      "mayAlias": [],
+      "observations": [
+        "result",
+        "exception"
+      ],
+      "assumptions": [],
+      "allowedChange": null,
+      "bounds": {
+        "unwind": 32,
+        "maxArrayLength": 96
+      },
+      "explicitBounds": {
+        "unwind": 32,
+        "maxArrayLength": 96
+      },
+      "defaultBounds": [],
+      "models": [],
+      "plan": null,
+      "contracts": null,
+      "gaps": "strict",
+      "parent": null,
+      "controls": [
+        {
+          "id": "chain-driver",
+          "kind": "driver",
+          "path": "controls/ChainControl.java",
+          "sha256": "0e32a665e2b31c9c4a76934b0d8ea22583280cfc959f9c24c4b37b8989e536ea"
+        },
+        {
+          "id": "terminal-identity",
+          "kind": "oracle",
+          "path": "controls/chain_oracle.py",
+          "sha256": "b5b249d8c3bf343343cb34822e2944935ca66752c8e4f67c95f82ac09bd4efc9"
+        }
+      ],
+      "key": "c29b2c2380294466"
+    },
+    "artifacts": [
+      {
+        "revision": "fix",
+        "route": "fixture",
+        "repository": "https://github.com/pilifs/in-the-loop",
+        "fixture": "caller",
+        "fixtureCompiler": {
+          "jdk": "17",
+          "flags": [
+            "-parameters"
+          ]
+        },
+        "compileLibraries": [
+          "guava-fix"
+        ],
+        "runtimeLibraries": [
+          "guava-fix"
+        ],
+        "libraries": {
+          "guava-fix": {
+            "class": "com.google.common.base.Throwables",
+            "repository": "https://github.com/google/guava",
+            "commit": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
+            "build": {
+              "tool": "maven",
+              "argv": [
+                "mvn",
+                "-pl",
+                "guava",
+                "-am",
+                "-DskipTests",
+                "package"
+              ],
+              "jdk": "25"
+            },
+            "sha256": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
+          }
+        },
+        "adapters": [],
+        "jdks": [
+          "17"
+        ]
+      }
+    ],
+    "adapters": []
+  },
+  "key": "d1d0c3326e7ce7810e2877d882b0528bd21ce64f1c15a0e06adc977b2b708cae"
+}
