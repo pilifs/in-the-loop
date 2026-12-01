@@ -1,0 +1,357 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad",
+  "title": "Review https://github.com/apache/commons-lang/pull/1749 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 19.2s, peak 166.4 MiB (estimated 4m00s, 4.0 GiB); 9 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad.json",
+    "sha256": "3f2ed15421b6899ad9c642f98c5dce1d901512720025abd38e95f984e7f9efe1",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad",
+      "title": "Review https://github.com/apache/commons-lang/pull/1749 on the pinned landed change",
+      "description": "Reading a bit field that includes the sign bit should return its unsigned field value where the return type can represent it.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "target:change-plan",
+          "public:jvm"
+        ]
+      },
+      "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+      "case": "pr-commons-lang-1749-4caa4f713644",
+      "batch": {
+        "id": "java-pr-fast-follow-proofs",
+        "row": "commons-lang-1749",
+        "work": "94749bad6d7b833f218a4b71f6fa0b6cc7b67b388770c28fe50691dcae35ea3d"
+      },
+      "submitted": {
+        "at": "2026-12-01T07:40:00Z"
+      },
+      "needs": [
+        {
+          "job": "20261201-043000-java-pr-fast-follow-commons-lang-1749-la-1fbd3d43"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "4m",
+        "timeout": "14m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Repeat incomplete JVM class-origin observations and retain the exact loader diagnostic",
+          "phase": "proof",
+          "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa 7f96e4cab64164b6074eed7e6f9cd573ac50079587fe59573db3393b6c276839"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/runs"
+      ],
+      "supersedes": "20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80"
+    }
+  },
+  "sourceCommit": "0be626cc568da34e0e2f242a899541a78a785d64",
+  "startedAt": "2026-12-01T08:27:57+00:00",
+  "finishedAt": "2026-12-01T08:28:32+00:00",
+  "wallSeconds": 35.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2819340,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 840.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 174481408,
+    "wallSeconds": 19.2,
+    "cpuSeconds": 26.4,
+    "memoryOfEstimate": 0.04,
+    "durationOfEstimate": 0.08
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Repeat incomplete JVM class-origin observations and retain the exact loader diagnostic",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa 7f96e4cab64164b6074eed7e6f9cd573ac50079587fe59573db3393b6c276839",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 840.0,
+      "cancelled": false,
+      "wallSeconds": 19.177,
+      "cpuSeconds": 26.361,
+      "cpuThrottledSeconds": 3.581,
+      "peakMemoryBytes": 174481408,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-repeat-incomplete-jvm-class-or.log",
+        "lines": 9,
+        "bytes": 381,
+        "sha256": "2b1f9a2ad1a40f18f95e6f9a2ff399f76e212f8a685a9b6c357450ead8093158",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pins parent q1 {'return': '-1'}",
+        "pins parent q2 {'return': '127'}",
+        "pins parent q3 {'return': '255'}",
+        "pins parent q4 {'return': 'f000000000001234,-1'}",
+        "pins fix q1 {'return': '255'}",
+        "pins fix q2 {'return': '127'}",
+        "pins fix q3 {'return': '255'}",
+        "pins fix q4 {'return': 'f000000000001234,15'}",
+        "change-plan [('q1', 'open'), ('q2', 'established'), ('q3', 'established'), ('q4', 'established')]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/change-plan/receipts/3d6ae1955371de542f28254927ab2a88b729d4aea80797a06e4ee92cee3551ad.json",
+      "change": "added",
+      "bytes": 6914,
+      "sha256": "6b1da176be4094c156ad68cc22365caa19f37f9186c41658e4933478a4d518aa",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/change-plan/receipts/4f8edbeeb8afd4ab3a53a7ea31e2e92f8515582e17b03c10d884c95fb424dee2.json",
+      "change": "added",
+      "bytes": 5141,
+      "sha256": "a15652742f3ec57e39573165ffbf520e1aa52485d7bba66bfc164e8e6fc58062",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/change-plan/receipts/6ae010d966ff91e0bba72ae3e14a6f464d146e40564da6d9be83ace71889c2a5.json",
+      "change": "added",
+      "bytes": 7086,
+      "sha256": "fbe1188ec23b5850821c7560f3dc484591db5c17d337ab9bf157b99ee8504571",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/change-plan/receipts/f895dc5356da139ef6120fd5e62a51a694c65e6bba435d25cadbb296bfc561fd.json",
+      "change": "added",
+      "bytes": 6976,
+      "sha256": "27f6b2d5e609560d0b7c1ed4c811269d79827298be5900b17792aa5459db06c2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/change-plan/result.json",
+      "change": "added",
+      "bytes": 46728,
+      "sha256": "9ad2442971cebb9ceb12b3bba15efa4d0fbef044cd4868938d7476b716f38202",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/change-plan/result.preservation.md",
+      "change": "added",
+      "bytes": 4403,
+      "sha256": "ae9387b5e5b8ceca6fb3209ca346371d00b3f4a76615e922b509caa33556de98",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/execution.json",
+      "change": "added",
+      "bytes": 2045,
+      "sha256": "ba3563eddc83f4278739b2713acee969d4a1b085a1b5f254e404ce577d51d347",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/observations.json",
+      "change": "added",
+      "bytes": 2105,
+      "sha256": "143d078b8a7311c0a705608059b2fa674e2067ed1e525c7d626daa40ec29fa54",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/runtime.json",
+      "change": "added",
+      "bytes": 708,
+      "sha256": "1d20670809c4da08d1173648179ae87989db4d0fff491aec37db8f9ddf7b4f96",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T08:31:26+00:00",
+    "applied": [
+      "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/change-plan/receipts/3d6ae1955371de542f28254927ab2a88b729d4aea80797a06e4ee92cee3551ad.json",
+      "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/change-plan/receipts/4f8edbeeb8afd4ab3a53a7ea31e2e92f8515582e17b03c10d884c95fb424dee2.json",
+      "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/change-plan/receipts/6ae010d966ff91e0bba72ae3e14a6f464d146e40564da6d9be83ace71889c2a5.json",
+      "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/change-plan/receipts/f895dc5356da139ef6120fd5e62a51a694c65e6bba435d25cadbb296bfc561fd.json",
+      "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/change-plan/result.json",
+      "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/change-plan/result.preservation.md",
+      "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/execution.json",
+      "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/observations.json",
+      "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "1a9af4dd4526903bad66b7b6d5ccaf61d34c0b69436428294cfe4d74b6930165"
+  },
+  "attempt": {
+    "id": "20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad.001.d47747",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/001-d47747",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "cb0297f70bc5b7e090c02e7f7eb8324f0d2bf8ba",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/cb0297f70bc5b7e090c02e7f7eb8324f0d2bf8ba/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 16.0,
+  "declared": [
+    {
+      "path": "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 9,
+        "unchanged": 9
+      },
+      "producer": "20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad.001.d47747"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2877.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 35.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 16.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 19.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 26.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 19.2
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T082832Z-53336979101cd5fa",
+      "outputs": "20261201T082832Z-5929931ee0155efb",
+      "diff": "20261201T082832Z-632781d9eedf1832"
+    }
+  }
+}
