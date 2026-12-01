@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-01T01:59:06.136Z",
-  "duration_seconds": 209596,
+  "ended": "2026-12-01T02:03:51.528Z",
+  "duration_seconds": 209881,
   "stats": {
     "turns": 22,
-    "api_calls": 344,
-    "tool_calls": 640,
-    "tool_errors": 12,
+    "api_calls": 360,
+    "tool_calls": 662,
+    "tool_errors": 13,
     "compactions": 0,
-    "peak_context_tokens": 445725,
+    "peak_context_tokens": 449761,
     "usage": {
-      "input_tokens": 795172,
-      "output_tokens": 106154,
-      "cache_read_input_tokens": 84402944,
+      "input_tokens": 799727,
+      "output_tokens": 108411,
+      "cache_read_input_tokens": 91561216,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 305,
-    "exec": 289,
-    "wait": 31,
+    "Bash": 312,
+    "exec": 301,
+    "wait": 34,
     "apply_patch": 12,
     "send_message_to_user_async": 3
   },
@@ -50,24 +50,24 @@
     {
       "index": 0,
       "started": "2026-11-28T15:45:50.043Z",
-      "ended": "2026-12-01T01:59:06.136Z",
+      "ended": "2026-12-01T02:03:51.528Z",
       "turns": 22,
-      "api_calls": 344,
+      "api_calls": 360,
       "usage": {
-        "input_tokens": 795172,
-        "output_tokens": 106154,
-        "cache_read_input_tokens": 84402944,
+        "input_tokens": 799727,
+        "output_tokens": 108411,
+        "cache_read_input_tokens": 91561216,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 445725
+      "peak_context_tokens": 449761
     }
   ],
   "log": {
-    "sha256": "9bf5e9dd2d0780ebcd22016a25f733bf601bd61970d54a098d00137b77559ebc",
-    "bytes": 4940484,
-    "lines": 2419,
-    "gzip_bytes": 907365,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/9bf5e9dd2d0780ebcd22016a25f733bf601bd61970d54a098d00137b77559ebc.jsonl.gz"
+    "sha256": "2a593415d49f7889410b02fcef674808e4231a7a45541c3598b0d0f154b9e503",
+    "bytes": 5043977,
+    "lines": 2511,
+    "gzip_bytes": 918752,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/2a593415d49f7889410b02fcef674808e4231a7a45541c3598b0d0f154b9e503.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -518,6 +518,22 @@
       "summary": "Record verification results for 3 job(s)",
       "body": "Outputs applied for 0 of the 3 job(s); 3 declared or produced none. 20261201-015531-assembly-commons-lan-pin-7caceaec: error: ; not fulfilled: required output verification/setups/assembly-commons-lang-1635/pins.json is not there (never-reached) 20261201-015531-assembly-eclipse-col-pin-81a04f38: error: ; not fulfilled: required output verification/setups/assembly-eclipse-collections-1434/pins.json is not there (never-reached) 20261201-015531-assembly-spring-boot-pin-8f20ad3c: error: ; not fulfilled: required output verification/setups/assembly-spring-boot-51173/pins.json is not there (never-reached) Collected by the watcher of the in-the-loop-proof-assembly-line run, which keeps the queue while the run is under way.",
       "log_sha256": "9bf5e9dd2d0780ebcd22016a25f733bf601bd61970d54a098d00137b77559ebc"
+    },
+    {
+      "change_id": "tvwkwxwlyvlmwzqyznyqowmsztokmoxn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Track three evidence improvements from recent runs in VF-095",
+      "body": "Record the JUnit JAR comparison, promotion trace-location diagnostics and observations of command output and file state when a public call throws. Each has a reproducible acceptance check. Confirmed the evidence links, the 16 differing JARs and 14 empty changed-class maps. All seven selected test files passed.",
+      "log_sha256": "e1fa69798c758df391ac4395331019b5ce19a1957a2bb593b65a553d9b564a2e"
+    },
+    {
+      "change_id": "lotyktvnolnwmqqzmzpvkwrmmrszvuvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 3 job(s)",
+      "body": "Outputs applied for 2 of the 3 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261201-015531-assembly-commons-lan-pin-330a8915: passed: 1 passed step(s) in 0.6s, peak 179.1 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-015531-assembly-eclipse-col-pin-9d52d115: failed: 1 failed step(s) in 0.6s, peak 207.8 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed 20261201-015531-assembly-spring-boot-pin-7d149ff1: passed: 1 passed step(s) in 0.4s, peak 72.2 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-proof-assembly-line run, which keeps the queue while the run is under way.",
+      "log_sha256": "2a593415d49f7889410b02fcef674808e4231a7a45541c3598b0d0f154b9e503"
     }
   ],
   "logs": {
@@ -531,6 +547,12 @@
       "bytes": 4502318,
       "lines": 2204,
       "gzip_bytes": 820157,
+      "url": null
+    },
+    "2a593415d49f7889410b02fcef674808e4231a7a45541c3598b0d0f154b9e503": {
+      "bytes": 5043977,
+      "lines": 2511,
+      "gzip_bytes": 918752,
       "url": null
     },
     "5b091e66b0371ddb201d83d19dc50266f566aaec608da83fcd68bfb06b63f3ec": {
@@ -609,6 +631,12 @@
       "bytes": 419843,
       "lines": 69,
       "gzip_bytes": 96062,
+      "url": null
+    },
+    "e1fa69798c758df391ac4395331019b5ce19a1957a2bb593b65a553d9b564a2e": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "f2946384458af41ea647975b8402fd33463e3ac088049f49a2a45f2c046cce55": {
