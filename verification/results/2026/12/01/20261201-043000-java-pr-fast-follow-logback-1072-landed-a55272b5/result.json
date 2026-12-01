@@ -1,0 +1,681 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-043000-java-pr-fast-follow-logback-1072-landed-a55272b5",
+  "title": "logback-1072: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 1m19s, peak 633.7 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-043000-java-pr-fast-follow-logback-1072-landed-a55272b5.json",
+    "sha256": "a2b8df6996ffcaccbbb2c654fb17d676f9478e15a54ce44756220dabe9b44bc2",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-043000-java-pr-fast-follow-logback-1072-landed-a55272b5",
+      "title": "logback-1072: landed-tests on the prepared inputs",
+      "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/123ca57e092ca8fa3b29dc64c3eaf6fed9b29d87d56d819526f18bf2f346ad43.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "java-pr-fast-follow"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "logback-1072",
+      "batch": {
+        "id": "java-pr-fast-follow",
+        "row": "logback-1072-landed-tests",
+        "work": "a55272b5626493d9b461f373ba81f313cbed798606f2a4f58b3b2cece8fccedb"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/java-pr-fast-follow-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-01T04:30:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "123ca57e092ca8fa3b29dc64c3eaf6fed9b29d87d56d819526f18bf2f346ad43"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logback.git\" CASE_FIX=564e55695d01fe9aea9c14f28997f53e79f2c610 CASE_PARENT=1c6f0bd528882cfb75e760116f3c5f5f0e277ae3 bash verification/setups/java-pr-fast-follow/case_task.sh logback-1072 fix verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logback.git\" CASE_FIX=564e55695d01fe9aea9c14f28997f53e79f2c610 CASE_PARENT=1c6f0bd528882cfb75e760116f3c5f5f0e277ae3 bash verification/setups/java-pr-fast-follow/case_task.sh logback-1072 parent verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logback.git\" CASE_FIX=564e55695d01fe9aea9c14f28997f53e79f2c610 CASE_PARENT=1c6f0bd528882cfb75e760116f3c5f5f0e277ae3 bash verification/setups/java-pr-fast-follow/case_task.sh logback-1072 transplant verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/tests-fix.json",
+        "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/artifacts-fix.json",
+        "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/tests-parent.json",
+        "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/artifacts-parent.json",
+        "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/tests-transplant.json"
+      ],
+      "supersedes": "20261201-043000-java-pr-fast-follow-logback-1072-landed-c2493d58"
+    }
+  },
+  "sourceCommit": "c7f19c25505aa254d91b9ad6e4025c9bdabaf60c",
+  "startedAt": "2026-12-01T06:27:44+00:00",
+  "finishedAt": "2026-12-01T06:29:41+00:00",
+  "wallSeconds": 117.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1756108,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 664440832,
+    "wallSeconds": 79.1,
+    "cpuSeconds": 89.5,
+    "memoryOfEstimate": 0.15,
+    "durationOfEstimate": 0.04
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logback.git\" CASE_FIX=564e55695d01fe9aea9c14f28997f53e79f2c610 CASE_PARENT=1c6f0bd528882cfb75e760116f3c5f5f0e277ae3 bash verification/setups/java-pr-fast-follow/case_task.sh logback-1072 fix verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 26.379,
+      "cpuSeconds": 28.003,
+      "cpuThrottledSeconds": 3.2,
+      "peakMemoryBytes": 664440832,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 128,
+        "bytes": 11600,
+        "sha256": "f8467b0fb0ab3289389bd75365066fc157c827bacc7e9c8f587e83b18a586a4b",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.2.2:jar (default-jar) @ logback-core ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-logback-1072-landed-a55272b5/001-25d0a6/work/verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/.build-logback-1072-fix-JLXJ2k/tree/logback-core/target/logback-core-1",
+        "[INFO] ",
+        "[INFO] >>> source:3.2.0:jar (attach-sources) > generate-sources @ logback-core >>>",
+        "[INFO] ",
+        "[INFO] <<< source:3.2.0:jar (attach-sources) < generate-sources @ logback-core <<<",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- source:3.2.0:jar (attach-sources) @ logback-core ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] >>> source:3.2.0:test-jar (attach-sources) > generate-sources @ logback-core >>>",
+        "[INFO] ",
+        "[INFO] <<< source:3.2.0:test-jar (attach-sources) < generate-sources @ logback-core <<<",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- source:3.2.0:test-jar (attach-sources) @ logback-core ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- jar:3.2.2:test-jar (bundle-test-jar) @ logback-core ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-logback-1072-landed-a55272b5/001-25d0a6/work/verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/.build-logback-1072-fix-JLXJ2k/tree/logback-core/target/logback-core-1",
+        "[INFO] ",
+        "[INFO] --- dependency:3.2.0:build-classpath (default-cli) @ logback-core ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-logback-1072-landed-a55272b5/001-25d0a6/work/verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/.build-logback-1072-fix-JLXJ2k/tree/logback-core/target/itl-ru",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Logback-Parent 1.7.0-rc0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Logback-Parent ..................................... SUCCESS [  7.249 s]",
+        "[INFO] Logback Core Module ................................ SUCCESS [ 14.003 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  24.775 s",
+        "[INFO] Finished at: 2026-12-01T06:28:44Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"logback-1072\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"ch.qos.logback.core.OutputStreamAppenderEncoderLifeCycleTest\"], \"reports\": 1, \"revision\": \"564e55695d01fe9aea9c14f28997f53e79f2c610\", \"skipped\": 0, \"step\": \"fix\", \"tests\": 2}",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "ch.qos.logback.core.OutputStreamAppenderEncoderLifeCycleTest"
+          ],
+          "executed": 2,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logback.git\" CASE_FIX=564e55695d01fe9aea9c14f28997f53e79f2c610 CASE_PARENT=1c6f0bd528882cfb75e760116f3c5f5f0e277ae3 bash verification/setups/java-pr-fast-follow/case_task.sh logback-1072 parent verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 27.223,
+      "cpuSeconds": 30.266,
+      "cpuThrottledSeconds": 3.488,
+      "peakMemoryBytes": 633376768,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 112,
+        "bytes": 10200,
+        "sha256": "bcb672174ccb0c6713a979bde92c8535f0bef90e7409285c0fac919e68f242cc",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Tests are skipped.",
+        "[INFO] ",
+        "[INFO] --- jar:3.2.2:jar (default-jar) @ logback-core ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-logback-1072-landed-a55272b5/001-25d0a6/work/verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/.build-logback-1072-parent-o9HLyS/tree/logback-core/target/logback-cor",
+        "[INFO] ",
+        "[INFO] >>> source:3.2.0:jar (attach-sources) > generate-sources @ logback-core >>>",
+        "[INFO] ",
+        "[INFO] <<< source:3.2.0:jar (attach-sources) < generate-sources @ logback-core <<<",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- source:3.2.0:jar (attach-sources) @ logback-core ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] >>> source:3.2.0:test-jar (attach-sources) > generate-sources @ logback-core >>>",
+        "[INFO] ",
+        "[INFO] <<< source:3.2.0:test-jar (attach-sources) < generate-sources @ logback-core <<<",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- source:3.2.0:test-jar (attach-sources) @ logback-core ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- jar:3.2.2:test-jar (bundle-test-jar) @ logback-core ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-logback-1072-landed-a55272b5/001-25d0a6/work/verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/.build-logback-1072-parent-o9HLyS/tree/logback-core/target/logback-cor",
+        "[INFO] ",
+        "[INFO] --- dependency:3.2.0:build-classpath (default-cli) @ logback-core ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-logback-1072-landed-a55272b5/001-25d0a6/work/verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/.build-logback-1072-parent-o9HLyS/tree/logback-core/target/itl",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Logback-Parent 1.7.0-rc0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Logback-Parent ..................................... SUCCESS [  7.612 s]",
+        "[INFO] Logback Core Module ................................ SUCCESS [ 13.955 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  25.209 s",
+        "[INFO] Finished at: 2026-12-01T06:29:12Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"logback-1072\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [], \"reports\": 0, \"revision\": \"1c6f0bd528882cfb75e760116f3c5f5f0e277ae3\", \"skipped\": 0, \"step\": \"parent\", \"tests\": 0}",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logback.git\" CASE_FIX=564e55695d01fe9aea9c14f28997f53e79f2c610 CASE_PARENT=1c6f0bd528882cfb75e760116f3c5f5f0e277ae3 bash verification/setups/java-pr-fast-follow/case_task.sh logback-1072 transplant verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 25.491,
+      "cpuSeconds": 31.26,
+      "cpuThrottledSeconds": 3.539,
+      "peakMemoryBytes": 558317568,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 208,
+        "bytes": 19733,
+        "sha256": "cd9bc4334a505495c3dcbfb55a680babaf9f419a44c8df3c0a4caaf56eb697a2",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[ERROR] There are test failures.",
+        "",
+        "See /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-logback-1072-landed-a55272b5/001-25d0a6/work/verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/.build-logback-1072-transplant-kU3rpG/tree/logback-core/target/surefire-reports for the",
+        "See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.",
+        "[INFO] ",
+        "[INFO] --- jar:3.2.2:jar (default-jar) @ logback-core ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-logback-1072-landed-a55272b5/001-25d0a6/work/verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/.build-logback-1072-transplant-kU3rpG/tree/logback-core/target/logback",
+        "[INFO] ",
+        "[INFO] >>> source:3.2.0:jar (attach-sources) > generate-sources @ logback-core >>>",
+        "[INFO] ",
+        "[INFO] <<< source:3.2.0:jar (attach-sources) < generate-sources @ logback-core <<<",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- source:3.2.0:jar (attach-sources) @ logback-core ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] >>> source:3.2.0:test-jar (attach-sources) > generate-sources @ logback-core >>>",
+        "[INFO] ",
+        "[INFO] <<< source:3.2.0:test-jar (attach-sources) < generate-sources @ logback-core <<<",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- source:3.2.0:test-jar (attach-sources) @ logback-core ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- jar:3.2.2:test-jar (bundle-test-jar) @ logback-core ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-logback-1072-landed-a55272b5/001-25d0a6/work/verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/.build-logback-1072-transplant-kU3rpG/tree/logback-core/target/logback",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Logback-Parent 1.7.0-rc0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Logback-Parent ..................................... SUCCESS [  3.006 s]",
+        "[INFO] Logback Core Module ................................ SUCCESS [ 17.189 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  23.536 s",
+        "[INFO] Finished at: 2026-12-01T06:29:40Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"logback-1072\", \"errors\": 0, \"failing\": [\"ch.qos.logback.core.OutputStreamAppenderEncoderLifeCycleTest.stopStopsEncoder\"], \"failures\": 1, \"landedClasses\": [\"ch.qos.logback.core.OutputStreamAppenderEncoderLifeCycleTest\"], \"reports\": 1, \"revision\": \"1c6f0bd528882cfb75e760116f3"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 278,
+      "sha256": "5214e9bd9b32fe8791beb5a3750dc50e407ebaeb9f99d297c963adb47c3b32e1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 494,
+      "sha256": "1535340f90ce1705ffc2acc5e905737a737e9348c0d0df42c61ef482f67884c4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 219,
+      "sha256": "802b3a4eb4f45138bffdb34e39f44eed190eaf99fa09c732845ed225a1e2f5c8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 497,
+      "sha256": "2a70f9760c5a6a953db3de909a507ec777fb5190a8dd8b32418abbea26a09183",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 384,
+      "sha256": "0b8e7320210c687049877114d9aaf2e83d7b6f13f060db22752778ba2930671b",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T06:31:18+00:00",
+    "applied": [
+      "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/tests-fix.json",
+      "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/artifacts-fix.json",
+      "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/tests-parent.json",
+      "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/artifacts-parent.json",
+      "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "94ac6f2520edc160aaac9eb64c8190163710aee93ee2c4b4f77fd4122e324558"
+  },
+  "attempt": {
+    "id": "20261201-043000-java-pr-fast-follow-logback-1072-landed-a55272b5.001.25d0a6",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-logback-1072-landed-a55272b5/001-25d0a6",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "123ca57e092ca8fa3b29dc64c3eaf6fed9b29d87d56d819526f18bf2f346ad43",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-logback-1072-landed-a55272b5/001-25d0a6/readiness/123ca57e092ca8fa",
+      "env": "JPFF_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-logback-1072-landed-a55272b5/001-25d0a6/readiness/123ca57e092ca8fa/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-logback-1072-landed-a55272b5/001-25d0a6/readiness/123ca57e092ca8fa/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-logback-1072-landed-a55272b5/001-25d0a6/readiness/123ca57e092ca8fa/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "4650b10755f48125ae45d341dacea69d8743ebad757078eb9488a104540b6f4a",
+      "receiptAt": "2026-12-01T05:45:46+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/logback.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261201-052753-resolve-123ca57e092c-logback-1072-qos-ch",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 33.7,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-logback-1072-landed-a55272b5.001.25d0a6"
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-logback-1072-landed-a55272b5.001.25d0a6"
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-logback-1072-landed-a55272b5.001.25d0a6"
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-logback-1072-landed-a55272b5.001.25d0a6"
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-logback-1072-landed-a55272b5.001.25d0a6"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 7064.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 117.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 33.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 79.1,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 89.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 79.1
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T062941Z-9048091616b0393a",
+      "outputs": "20261201T062941Z-9449436fadbd2151",
+      "diff": "20261201T062941Z-97260488bded660e"
+    }
+  }
+}

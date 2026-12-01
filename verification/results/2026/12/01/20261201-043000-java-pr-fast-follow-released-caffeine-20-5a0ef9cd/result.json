@@ -1,0 +1,245 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-043000-java-pr-fast-follow-released-caffeine-20-5a0ef9cd",
+  "title": "Match released inputs for caffeine-2028-parent-release of the setup java-pr-fast-follow",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 3.2s, peak 57.8 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "1 output(s) changed in the working copy since the job's commit and were not applied (kept under outputs/): rerun the job on the newer commit"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-043000-java-pr-fast-follow-released-caffeine-20-5a0ef9cd.json",
+    "sha256": "774dcc63d58f38e456d124955874c147140be8e83018f25119c02bb0993e21e9",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-043000-java-pr-fast-follow-released-caffeine-20-5a0ef9cd",
+      "title": "Match released inputs for caffeine-2028-parent-release of the setup java-pr-fast-follow",
+      "description": "A released-input job of the setup request verification/setups/java-pr-fast-follow/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "java-pr-fast-follow"
+        ]
+      },
+      "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin",
+      "case": "caffeine-2028-parent-release",
+      "batch": {
+        "id": "java-pr-fast-follow-pin",
+        "row": "released-caffeine-2028-parent-release",
+        "work": "5a0ef9cd5df313fff347f69bd15b3e5e8614bcdbb2328098ea69623146df322a"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/java-pr-fast-follow-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-01T04:30:00+00:00"
+      },
+      "needs": [
+        {
+          "job": "20261201-043000-java-pr-fast-follow-pin-d6c932c6"
+        }
+      ],
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "90m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "match",
+          "phase": "prepare",
+          "run": "python3 jobs/setup.py released verification/setups/java-pr-fast-follow/request.json --case caffeine-2028-parent-release --run --out verification/setups/java-pr-fast-follow/released-caffeine-2028-parent-release.json --inputs 364c9bc66ae59e5171370b9be9c62017b1b728998189ceeb57fa8771a931a1c6"
+        }
+      ],
+      "outputs": [
+        "verification/setups/java-pr-fast-follow/released-caffeine-2028-parent-release.json"
+      ],
+      "supersedes": "20261201-043000-java-pr-fast-follow-released-caffeine-20-bd08702e"
+    }
+  },
+  "sourceCommit": "c7f19c25505aa254d91b9ad6e4025c9bdabaf60c",
+  "startedAt": "2026-12-01T06:29:25+00:00",
+  "finishedAt": "2026-12-01T06:29:40+00:00",
+  "wallSeconds": 15.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1756108,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 21600.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 5400.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 60612608,
+    "wallSeconds": 3.2,
+    "cpuSeconds": 0.4,
+    "memoryOfEstimate": 0.01,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "match",
+      "run": "python3 jobs/setup.py released verification/setups/java-pr-fast-follow/request.json --case caffeine-2028-parent-release --run --out verification/setups/java-pr-fast-follow/released-caffeine-2028-parent-release.json --inputs 364c9bc66ae59e5171370b9be9c62017b1b728998189ceeb57fa8771a931a1c6",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 21600.0,
+      "cancelled": false,
+      "wallSeconds": 3.235,
+      "cpuSeconds": 0.391,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 60612608,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-match.log",
+        "lines": 1,
+        "bytes": 130,
+        "sha256": "dc8755877d1fc79c7eee6fb7cde0a757e720653b9ffa8d918478f550dbb8c67f",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "matched: com.github.ben-manes.caffeine:jcache:3.3.1 matched (1 of 1); com.github.ben-manes.caffeine:jcache:3.3.0 matched (1 of 1)"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "prepare",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-fast-follow/released-caffeine-2028-parent-release.json",
+      "change": "added",
+      "bytes": 8770,
+      "sha256": "f74a9e6b217a7f48b1bbfaa63032f953e2ab79539930ce9b878c5474dae13887",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T06:31:18+00:00",
+    "applied": [],
+    "conflicts": [
+      "verification/setups/java-pr-fast-follow/released-caffeine-2028-parent-release.json"
+    ],
+    "kept": [],
+    "why": null,
+    "staged": "0797db5397844aa6c649cbef246add16a80cdfa69a8341152260a620fd0e0c45"
+  },
+  "attempt": {
+    "id": "20261201-043000-java-pr-fast-follow-released-caffeine-20-5a0ef9cd.001.a2e187",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-released-caffeine-20-5a0ef9cd/001-a2e187",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 12.0,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-fast-follow/released-caffeine-2028-parent-release.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-released-caffeine-20-5a0ef9cd.001.a2e187"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 7165.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 15.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 12.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 3.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "prepare": 3.2
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T062940Z-893492c27b1d3f9e",
+      "outputs": "20261201T062940Z-928138efb6f971df",
+      "diff": "20261201T062940Z-96185227147f061e"
+    }
+  }
+}

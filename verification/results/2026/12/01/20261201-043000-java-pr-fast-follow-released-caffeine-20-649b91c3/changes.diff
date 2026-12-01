@@ -1,0 +1,48 @@
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/released-caffeine-2028.json
+@@ -0,0 +1,45 @@
++{
++  "schema": "itl-released-input/v1",
++  "batch": "java-pr-fast-follow",
++  "case": "caffeine-2028",
++  "revision": {
++    "as": "fix",
++    "commit": "b9e876532a618690936c933f593911d0e3a9ce63"
++  },
++  "inputs": "364c9bc66ae59e5171370b9be9c62017b1b728998189ceeb57fa8771a931a1c6",
++  "state": "no-match",
++  "matchedAt": "2026-12-01T06:30:34+00:00",
++  "job": "20261201-043000-java-pr-fast-follow-released-caffeine-20-649b91c3",
++  "chosen": {
++    "by": "the revision's own diff against parent (6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5)"
++  },
++  "files": [
++    {
++      "path": "jcache/src/main/java/com/github/benmanes/caffeine/jcache/configuration/TypesafeConfigurator.java",
++      "blob": "c04e33f9ff25d0f69d9b2227bf1dc63c665015c6"
++    }
++  ],
++  "candidates": [
++    {
++      "coordinates": "com.github.ben-manes.caffeine:jcache:3.3.2",
++      "files": [],
++      "matched": 0,
++      "of": 1,
++      "sources": [],
++      "jars": [],
++      "state": "unreadable",
++      "why": "its sources artifact could not be had: absent: https://repo.maven.apache.org/maven2/com/github/ben-manes/caffeine/jcache/3.3.2/jcache-3.3.2-sources.jar: HTTP 404"
++    },
++    {
++      "coordinates": "com.github.ben-manes.caffeine:jcache:3.3.3",
++      "files": [],
++      "matched": 0,
++      "of": 1,
++      "sources": [],
++      "jars": [],
++      "state": "unreadable",
++      "why": "its sources artifact could not be had: absent: https://repo.maven.apache.org/maven2/com/github/ben-manes/caffeine/jcache/3.3.3/jcache-3.3.3-sources.jar: HTTP 404"
++    }
++  ],
++  "entries": []
++}
