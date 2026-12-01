@@ -1,0 +1,308 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-125338-resolve-757c731196e4-jackson-core-1636-f",
+  "title": "Resolve readiness 757c731196e4: jackson-core-1636 (FasterXML/jackson-core#1636): build the jars and run the landed test classes, at the fix and at the parent",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 2m04s, peak 1.2 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-125338-resolve-757c731196e4-jackson-core-1636-f.json",
+    "sha256": "57f861afd8a56885bbdb6ecb4017011a6946845037574e1436eff3336dc77282",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-125338-resolve-757c731196e4-jackson-core-1636-f",
+      "title": "Resolve readiness 757c731196e4: jackson-core-1636 (FasterXML/jackson-core#1636): build the jars and run the landed test classes, at the fix and at the parent",
+      "description": "Makes the operation in verification/readiness/757c731196e40499552fdcac5763f3cbe6643a14cd69512d6addb9554accd82d.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261201-100000-java-pr-project-dept-jackson-core-1636-la-7b9adc47.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "757c731196e40499552fdcac5763f3cbe6643a14cd69512d6addb9554accd82d"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261201-100000-java-pr-project-dept-jackson-core-1636-la-7b9adc47"
+        ],
+        "paths": [
+          "verification/readiness/757c731196e40499552fdcac5763f3cbe6643a14cd69512d6addb9554accd82d.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "jackson-core-1636",
+      "submitted": {
+        "at": "2026-12-01T12:53:38+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the java-pr-project-depth-brief-setup run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "fc1ec250ccf0532e8402e4915853c8da4d2173c4"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/757c731196e40499552fdcac5763f3cbe6643a14cd69512d6addb9554accd82d.json --receipt verification/readiness/receipts/757c731196e40499552fdcac5763f3cbe6643a14cd69512d6addb9554accd82d.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/757c731196e40499552fdcac5763f3cbe6643a14cd69512d6addb9554accd82d.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "fc1ec250ccf0532e8402e4915853c8da4d2173c4",
+  "startedAt": "2026-12-01T12:56:24+00:00",
+  "finishedAt": "2026-12-01T12:59:18+00:00",
+  "wallSeconds": 174.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 159852,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1325940736,
+    "wallSeconds": 124.8,
+    "cpuSeconds": 144.5,
+    "memoryOfEstimate": 0.31,
+    "durationOfEstimate": 0.07
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/757c731196e40499552fdcac5763f3cbe6643a14cd69512d6addb9554accd82d.json --receipt verification/readiness/receipts/757c731196e40499552fdcac5763f3cbe6643a14cd69512d6addb9554accd82d.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 124.785,
+      "cpuSeconds": 144.494,
+      "cpuThrottledSeconds": 22.575,
+      "peakMemoryBytes": 1325940736,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 84,
+        "sha256": "5ee6587eb64f95ddd3c4ff179fccb94d590d6f6e67711ff571caaba95596790d",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness 757c731196e4: ready after a fetch run and 1 round(s), 991 file(s) fetched"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/757c731196e40499552fdcac5763f3cbe6643a14cd69512d6addb9554accd82d.json",
+      "change": "added",
+      "bytes": 1212397,
+      "sha256": "0e8350f32dba1554cb25f04d32546b69b38b99df3b48b5616e4cbb80493da0c3",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T13:00:17+00:00",
+    "applied": [
+      "verification/readiness/receipts/757c731196e40499552fdcac5763f3cbe6643a14cd69512d6addb9554accd82d.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "1bf396a0278f9c60309beae4a026f4e572a9fb80774f96c26dcd724ed1b08f26"
+  },
+  "attempt": {
+    "id": "20261201-125338-resolve-757c731196e4-jackson-core-1636-f.001.11e650",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-125338-resolve-757c731196e4-jackson-core-1636-f/001-11e650",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 48.4,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/757c731196e40499552fdcac5763f3cbe6643a14cd69512d6addb9554accd82d.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-125338-resolve-757c731196e4-jackson-core-1636-f.001.11e650"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 166.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 174.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 48.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 124.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 144.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 124.8
+    }
+  },
+  "conclusion": {
+    "verdict": "ready",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "757c731196e40499552fdcac5763f3cbe6643a14cd69512d6addb9554accd82d",
+        "verdict": "ready",
+        "stage": null,
+        "outcome": "ready",
+        "why": null,
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 991,
+          "bytes": 116747351,
+          "seconds": 6.381,
+          "reused": 987,
+          "reusedBytes": 116709078,
+          "outside": {
+            "files": 4,
+            "bytes": 38273
+          },
+          "doorAsked": {
+            "questions": 1736,
+            "outside": 745
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [
+            {
+              "from": "https://plugins.gradle.org/m2/tools/jackson/jackson-base/3.3.0-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/tools/jackson/jackson-base/3.3.0-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/tools/jackson/jackson-base/3.3.0-SNAPSHOT/jackson-base-3.3.0-20261108.015624-14.pom",
+              "to": "https://repo.maven.apache.org/maven2/tools/jackson/jackson-base/3.3.0-SNAPSHOT/jackson-base-3.3.0-20261108.015624-14.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/tools/jackson/jackson-bom/3.3.0-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/tools/jackson/jackson-bom/3.3.0-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/tools/jackson/jackson-bom/3.3.0-SNAPSHOT/jackson-bom-3.3.0-20261108.015624-14.pom",
+              "to": "https://repo.maven.apache.org/maven2/tools/jackson/jackson-bom/3.3.0-SNAPSHOT/jackson-bom-3.3.0-20261108.015624-14.pom",
+              "code": 303
+            }
+          ]
+        },
+        "reused": false,
+        "bundleDigest": "b65552cc64b3e30808f055ce97026f33546ab9d3ec08a96db27a991ae356bdda",
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T125918Z-316327268d8de079",
+      "outputs": "20261201T125918Z-359382b53755f51d",
+      "diff": "20261201T125918Z-385715a91262ebf2"
+    }
+  }
+}
