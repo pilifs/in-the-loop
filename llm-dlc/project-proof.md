@@ -18,6 +18,8 @@ The project worker runs `brief_queue.py project-setup URL --revision SHA` after 
 
 Once the plan selects a caller, `original-deployment.json` combines those inventories with its actual launch order. It retains the order on each side, including runtime dependencies. A multi-JAR inventory alone leaves the order open until the worker recovers it.
 
+Setup artifact manifests can include a `members` map of ZIP names to SHA-256s of their uncompressed bytes. On a whole-JAR mismatch the worker compares the executed archive with that inventory. The review names added, removed and changed members, or reports identical contents. Earlier receipts with only selected class hashes retain their limited coverage. The full archive digests still identify both builds.
+
 ## Worker handoff
 
 The watcher writes that handoff when it lands setup. The project agent freezes `plan.json` beside `comparison.json`, with the URL, parent and fix IDs, caller-visible summary, questions, and one row per claim. Each row names its role, statement, domain and independent basis. A numbered-target row names its task on each side. A public-comparison row uses the public caller's question ID and expected results. Its route names the asset directory, setup task and kind, `numbered-target` or `public-comparison`. An explicitly blocked claim records its first operation and the evidence for the stop. The agent can request a missing task with `jobs/setup.py add` and reopen the same pair.

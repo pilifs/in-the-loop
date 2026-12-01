@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-01T02:11:16.541Z",
-  "duration_seconds": 210326,
+  "ended": "2026-12-01T02:20:54.860Z",
+  "duration_seconds": 210905,
   "stats": {
-    "turns": 24,
-    "api_calls": 378,
-    "tool_calls": 693,
-    "tool_errors": 13,
+    "turns": 25,
+    "api_calls": 407,
+    "tool_calls": 749,
+    "tool_errors": 14,
     "compactions": 0,
-    "peak_context_tokens": 461183,
+    "peak_context_tokens": 506982,
     "usage": {
-      "input_tokens": 809928,
-      "output_tokens": 113124,
-      "cache_read_input_tokens": 99781248,
+      "input_tokens": 849467,
+      "output_tokens": 123917,
+      "cache_read_input_tokens": 113776128,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 326,
-    "exec": 317,
-    "wait": 35,
+    "Bash": 354,
+    "exec": 344,
+    "wait": 36,
     "apply_patch": 12,
     "send_message_to_user_async": 3
   },
@@ -50,24 +50,24 @@
     {
       "index": 0,
       "started": "2026-11-28T15:45:50.043Z",
-      "ended": "2026-12-01T02:11:16.541Z",
-      "turns": 24,
-      "api_calls": 378,
+      "ended": "2026-12-01T02:20:54.860Z",
+      "turns": 25,
+      "api_calls": 407,
       "usage": {
-        "input_tokens": 809928,
-        "output_tokens": 113124,
-        "cache_read_input_tokens": 99781248,
+        "input_tokens": 849467,
+        "output_tokens": 123917,
+        "cache_read_input_tokens": 113776128,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 461183
+      "peak_context_tokens": 506982
     }
   ],
   "log": {
-    "sha256": "760ee325683687a31d5601d26c9579c22a9789aefd9f156ba4164cc3ebffd33b",
-    "bytes": 5218338,
-    "lines": 2634,
-    "gzip_bytes": 945818,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/760ee325683687a31d5601d26c9579c22a9789aefd9f156ba4164cc3ebffd33b.jsonl.gz"
+    "sha256": "47c77dddf8f62162f771c308b408bd8f0254da6d7228bcba4ca1ea7918cdf96f",
+    "bytes": 5796762,
+    "lines": 2834,
+    "gzip_bytes": 1064014,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/47c77dddf8f62162f771c308b408bd8f0254da6d7228bcba4ca1ea7918cdf96f.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -513,35 +513,51 @@
     },
     {
       "change_id": "rswskprokmrvluorvptttqrssmnpzymp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "291583b6b16e91ff32b61fec4413e59a160e128d",
+      "immutable": true,
       "summary": "Record verification results for 3 job(s)",
       "body": "Outputs applied for 0 of the 3 job(s); 3 declared or produced none. 20261201-015531-assembly-commons-lan-pin-7caceaec: error: ; not fulfilled: required output verification/setups/assembly-commons-lang-1635/pins.json is not there (never-reached) 20261201-015531-assembly-eclipse-col-pin-81a04f38: error: ; not fulfilled: required output verification/setups/assembly-eclipse-collections-1434/pins.json is not there (never-reached) 20261201-015531-assembly-spring-boot-pin-8f20ad3c: error: ; not fulfilled: required output verification/setups/assembly-spring-boot-51173/pins.json is not there (never-reached) Collected by the watcher of the in-the-loop-proof-assembly-line run, which keeps the queue while the run is under way.",
       "log_sha256": "9bf5e9dd2d0780ebcd22016a25f733bf601bd61970d54a098d00137b77559ebc"
     },
     {
-      "change_id": "tvwkwxwlyvlmwzqyznyqowmsztokmoxn",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Track three evidence improvements from recent runs in VF-095",
-      "body": "Record the JUnit JAR comparison, promotion trace-location diagnostics and observations of command output and file state when a public call throws. Each has a reproducible acceptance check. Confirmed the evidence links, the 16 differing JARs and 14 empty changed-class maps. All seven selected test files passed.",
-      "log_sha256": "e1fa69798c758df391ac4395331019b5ce19a1957a2bb593b65a553d9b564a2e"
-    },
-    {
       "change_id": "lotyktvnolnwmqqzmzpvkwrmmrszvuvn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3d71316d630101a6ac1e10691a6cd319dc8f45f6",
+      "immutable": true,
       "summary": "Record verification results for 3 job(s)",
       "body": "Outputs applied for 2 of the 3 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261201-015531-assembly-commons-lan-pin-330a8915: passed: 1 passed step(s) in 0.6s, peak 179.1 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-015531-assembly-eclipse-col-pin-9d52d115: failed: 1 failed step(s) in 0.6s, peak 207.8 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed 20261201-015531-assembly-spring-boot-pin-7d149ff1: passed: 1 passed step(s) in 0.4s, peak 72.2 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-proof-assembly-line run, which keeps the queue while the run is under way.",
       "log_sha256": "2a593415d49f7889410b02fcef674808e4231a7a45541c3598b0d0f154b9e503"
     },
     {
+      "change_id": "tvwkwxwlyvlmwzqyznyqowmsztokmoxn",
+      "commit_id": "465126bfe8fce69d71bb399a102cf19eebb59480",
+      "immutable": true,
+      "summary": "Track three evidence improvements from recent runs in VF-095",
+      "body": "Record the JUnit JAR comparison, promotion trace-location diagnostics and observations of command output and file state when a public call throws. Each has a reproducible acceptance check. Confirmed the evidence links, the 16 differing JARs and 14 empty changed-class maps. All seven selected test files passed.",
+      "log_sha256": "e1fa69798c758df391ac4395331019b5ce19a1957a2bb593b65a553d9b564a2e"
+    },
+    {
       "change_id": "smyxvntrupkstproxqsmuuxqnywvwsrm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e9d955077b1f754a4248c6cfe4cfbb41f3f87c83",
+      "immutable": true,
       "summary": "Extend VF-091 to conflicted ancestors of a clean landing tip",
       "body": "Document the three successive proof_line.py conflicts and the independent clean source revision used by the replacement pin jobs. Require landing to identify conflicted incoming revisions before changing the integration line. Verified the historical jj ancestry and resolution listings, all three source pins, and the seven affected test files.",
       "log_sha256": "760ee325683687a31d5601d26c9579c22a9789aefd9f156ba4164cc3ebffd33b"
+    },
+    {
+      "change_id": "twqllkxnqovosuqwxrolzwsrzryvvrvn",
+      "commit_id": "9cb181c848edea3fecf5c18a963769da5e637a4c",
+      "immutable": true,
+      "summary": "Merge VF-095 and the VF-091 extension from vf095-evidence into the line",
+      "body": "Lands tvwkwxwl (VF-095: three evidence improvements from recent runs) and smyxvntr (VF-091 extended to conflicted ancestors of a clean landing tip), at the user's word, so the finding text is on develop while that branch goes on with VF-095. The merge conflicted only in session 01a222d3's manifest; the watcher took the vf095-evidence side, the newer one (19 logs to 18, 59 commits to 58), adopted its logs, re-synced the session and regenerated, keeping only that session's trace files and the generated index.",
+      "log_sha256": "49a9a13ae61567c47bea4ece81d617a140f9c3945e5e764a59e67fcb1a32df3f"
+    },
+    {
+      "change_id": "wznknxkolyuoplmnorqlsmnswkktsokr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Explain differences between setup JARs and executed builds",
+      "body": "Setup records each ZIP member's digest. The project worker checks the rebuilt contents and the review distinguishes packaging-only changes, changed classes or resources, and missing historical inventories. Checked the setup producer through the worker with synthetic JARs and passed all 10 selected test files.",
+      "log_sha256": "47c77dddf8f62162f771c308b408bd8f0254da6d7228bcba4ca1ea7918cdf96f"
     }
   ],
   "logs": {
@@ -558,6 +574,18 @@
       "url": null
     },
     "2a593415d49f7889410b02fcef674808e4231a7a45541c3598b0d0f154b9e503": {
+      "bytes": 5043977,
+      "lines": 2511,
+      "gzip_bytes": 918752,
+      "url": null
+    },
+    "47c77dddf8f62162f771c308b408bd8f0254da6d7228bcba4ca1ea7918cdf96f": {
+      "bytes": 5796762,
+      "lines": 2834,
+      "gzip_bytes": 1064014,
+      "url": null
+    },
+    "49a9a13ae61567c47bea4ece81d617a140f9c3945e5e764a59e67fcb1a32df3f": {
       "bytes": null,
       "lines": null,
       "gzip_bytes": null,

@@ -125,10 +125,16 @@ if keep:
         data = open(jar, "rb").read()
         entry = {"name": os.path.basename(jar), "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "changedClasses": {}}
         with zipfile.ZipFile(jar) as z:
-            for name in sorted(z.namelist()):
+            entry["members"] = {}
+            for member in z.infolist():
+                name = member.filename
+                if name in entry["members"]:
+                    sys.exit(f"ambiguous duplicate JAR entry {name!r} in {jar}")
+                with z.open(member) as contents:
+                    entry["members"][name] = hashlib.file_digest(contents, "sha256").hexdigest()
                 stem = name[:-len(".class")] if name.endswith(".class") else None
                 if stem and any(stem == p or stem.startswith(p + "$") for p in prefixes):
-                    entry["changedClasses"][name] = hashlib.sha256(z.read(name)).hexdigest()
+                    entry["changedClasses"][name] = entry["members"][name]
         built["jars"].append(entry)
     built["changedSources"] = prefixes
     with open(os.path.join(out, f"artifacts-{step}.json"), "w") as f:

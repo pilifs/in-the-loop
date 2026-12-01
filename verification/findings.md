@@ -27,6 +27,8 @@ Each entry has an id (`VF-NNN`, never reused), and these fields:
 
 Verify this by rebuilding a fixture with different ZIP timestamps and checking that the report identifies identical member contents. Changing a service descriptor with identical class files identifies the descriptor by path. Changing a class identifies that class. Where the earlier member inventory is unavailable, the review says what can still be compared.
 
+Implemented in the project worker, setup producer and PR review. The JAR regression covers timestamp-only repacks, changed classes and service descriptors, added and removed names, legacy inventories and a disputed executed inventory. [Regression test](../llm-dlc/tools/test_project_pr.py)
+
 **2. Locate the evidence behind a missing promotion reference.** The dry run reported three missing references: `01a20c2d/2859b635287e`, `e7e03e5e/ac561921f7fb`, and `01a20c2d/e5cf5761e486`. All three had hash-valid local copies. For the last, the default checkout had the bytes and another workspace had a manifest listing the digest. Today `promote.trace_plan` stops at the missing candidate manifest entry, and `stored_anywhere` returns only a boolean. [Promotion planner](../llm-dlc/tools/promote.py)
 
 Exercise the dry run with a candidate missing the entry, a workspace holding the correct bytes, and a different workspace holding the matching manifest. It should name both locations and explain what must land. A damaged copy fails the hash check. If no copy is found, the report says so. Discovery alone leaves the candidate blocked and the workspaces untouched.

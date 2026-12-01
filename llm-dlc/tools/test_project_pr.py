@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+import zipfile
 from unittest.mock import patch
 
 import brief_queue as queue
@@ -165,6 +166,42 @@ class ProjectComparison(unittest.TestCase):
                                             retry, observations)
             self.assertEqual(answer["kind"], "finite original JVM")
             self.assertIn(stop["blocker"], project_review.render(review))
+
+    def test_rebuilt_jars_report_member_content_and_missing_baselines(self):
+        import project_worker
+
+        with tempfile.TemporaryDirectory() as tmp:
+            jar = Path(tmp) / "example.jar"
+            contents = {"Main.class": b"old class", "META-INF/services/S": b"original provider"}
+
+            def pack(year, members):
+                with zipfile.ZipFile(jar, "w") as out:
+                    for name, data in members.items():
+                        out.writestr(zipfile.ZipInfo(name, (year, 1, 1, 0, 0, 0)), data)
+                return {"name": jar.name, "sha256": project_evidence.digest(jar.read_bytes()), "changedClasses": {},
+                        "members": {n: project_evidence.digest(v) for n, v in members.items()}}
+
+            baseline = pack(2025, contents)
+
+            def explain(before, current):
+                record = project_worker.rebuilt_jar(jar, before, current["sha256"], current)
+                self.assertEqual((record["setupSha256"], record["executedSha256"]), (before["sha256"], current["sha256"]))
+                return project_evidence.describe_members(record["memberChanges"])
+
+            fresh = pack(2026, contents)
+            self.assertNotEqual(fresh["sha256"], baseline["sha256"])
+            self.assertIn("Identical member names and contents", explain(baseline, fresh))
+            for member in contents:
+                fresh = pack(2026, {**contents, member: b"changed"})
+                self.assertEqual(explain(baseline, fresh), "changed " + member)
+            fresh = pack(2026, {"Other.class": b"new"})
+            difference = explain(baseline, fresh)
+            self.assertIn("added Other.class", difference)
+            self.assertIn("removed Main.class", difference)
+            self.assertIn("unavailable", explain({k: v for k, v in baseline.items() if k != "members"}, fresh))
+            fresh["members"]["Other.class"] = baseline["members"]["Main.class"]
+            with self.assertRaisesRegex(project_pr.Problem, "fresh build receipt"):
+                explain(baseline, fresh)
 
     def test_formal_qualification_rejects_a_receipt_from_another_job_or_original_jar(self):
         pair = project_pr.lookup(project_evidence.ROOT, "https://github.com/apache/commons-io/pull/879")

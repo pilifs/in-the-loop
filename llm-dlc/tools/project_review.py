@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 import sys
 
-from project_evidence import JobOutput, ROOT, digest, job_setup, load, ordered_inputs, original_jars, registered_plan, within, write
+from project_evidence import JobOutput, ROOT, describe_members, digest, job_setup, load, ordered_inputs, original_jars, registered_plan, within, write
 from project_pr import Problem, atomic_text, folder, public_reason
 
 sys.path.insert(0, str(ROOT / "examples/tools"))
@@ -112,6 +112,7 @@ def collect(root, pair, view):
     first_useful = None
     inventory = None
     fresh_builds = []
+    member_summaries = {}
     for item in history:
         job = item["job"]
         state = current.get(job, {})
@@ -191,7 +192,10 @@ def collect(root, pair, view):
                         if jar not in previous or provider["sha256"] != executed.get(jar, previous[jar]["sha256"]):
                             raise Problem("the observed public provider is not the setup-bound original")
             if changes:
-                fresh_builds.append(relative(out / "fresh-builds.json", directory))
+                evidence_path = relative(out / "fresh-builds.json", directory)
+                fresh_builds.append(evidence_path)
+                member_summaries[evidence_path] = [f"{c['side']} {c['jar']}: {describe_members(c.get('memberChanges'))}"
+                                                   for c in changes]
         if raw.get("inventory"):
             inventory = {**load(out / "inventory.json"), "receipt": relative(out / "inventory.json", directory)}
         for row in raw["rows"]:
@@ -240,7 +244,7 @@ def collect(root, pair, view):
     return {"schema": "project-pr-review/v1", "workflow": "Proof Workflow", "url": pair["url"], "kind": pair["kind"],
             "summary": plan["summary"], "revisions": plan["revisions"], "compare": pair["compare"],
             "submittedHead": pair["submittedHead"], "targetTip": pair["targetTip"], "previousReport": pair.get("previousReport"),
-            "state": state, "claims": claims, "attempts": attempts, "freshBuilds": fresh_builds,
+            "state": state, "claims": claims, "attempts": attempts, "freshBuilds": fresh_builds, "jarComparisons": member_summaries,
             "setup": handoff and {"lock": handoff["lock"], "jdk": handoff["jdk"], "tasks": [
                 {k: t[k] for k in ("task", "level", "receipt", "job", "jobStatus")} for t in handoff["tasks"]]},
             "preservation": {"controls": [c["id"] for c in claims if c["role"].lower() == "control"],
@@ -330,6 +334,8 @@ def render(review):
             lines += ["", f"[`{attempt['job']}` job specification]({attempt['specification']})"]
     for path in review.get("freshBuilds", []):
         lines += ["", f"The rerun recorded the exact rebuilt archives used by the caller and checked their changed classes. [Build differences]({path})"]
+        summaries = review.get("jarComparisons", {}).get(path)
+        lines.extend(f"- {detail}" for detail in summaries or [describe_members(None)])
     for attempt in reversed(review["attempts"]):
         if attempt.get("status") == "passed" and attempt.get("evidence"):
             lines += ["", f"[Execution record and original classpath]({attempt['evidence']})"]
