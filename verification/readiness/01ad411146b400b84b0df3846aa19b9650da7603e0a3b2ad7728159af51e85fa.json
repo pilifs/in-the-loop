@@ -1,0 +1,115 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "JPFF_VIEW"
+  },
+  "rounds": 6,
+  "door": {
+    "tools": [
+      "gradle"
+    ]
+  },
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/"
+  ],
+  "schema": "itl-readiness-operation/v1",
+  "title": "spring-framework-37593 (spring-projects/spring-framework#37593): build the jars and run the landed test classes, at the fix and at the parent",
+  "consumer": "spring-framework-37593",
+  "describes": {
+    "batch": "java-pr-fast-follow",
+    "case": "spring-framework-37593",
+    "project": "https://github.com/spring-projects/spring-framework.git",
+    "pullRequest": "https://github.com/spring-projects/spring-framework/pull/37593",
+    "revisions": {
+      "fix": "02ae0d4790499ae81c66020f1fbaa1a5855234c4",
+      "parent": "4b0880ef1b639c24cee7e27663d6a62af73df031"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-25",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "build": "gradle on jdk-25, gradle-9.8.2",
+    "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+    "parentHasLandedTests": true
+  },
+  "level": "tests-run",
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/spring-framework.git",
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "downloads/gradle-9.8.2-bin.zip",
+      "url": "https://services.gradle.org/distributions/gradle-9.8.2-bin.zip",
+      "sha256": "21bd5da2de49b642904077f38c0efdc7778e92b3ed0889392dca61b97e389607"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "entries": [
+      "revision:spring-framework@02ae0d4790499ae81c66020f1fbaa1a5855234c4",
+      "revision:spring-framework@4b0880ef1b639c24cee7e27663d6a62af73df031",
+      "tool:gradle-9.8.2",
+      "tool:jdk-17",
+      "tool:jdk-21",
+      "tool:jdk-25"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=02ae0d4790499ae81c66020f1fbaa1a5855234c4 CASE_PARENT=4b0880ef1b639c24cee7e27663d6a62af73df031 bash verification/setups/java-pr-fast-follow/case_task.sh spring-framework-37593 fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=02ae0d4790499ae81c66020f1fbaa1a5855234c4 CASE_PARENT=4b0880ef1b639c24cee7e27663d6a62af73df031 bash verification/setups/java-pr-fast-follow/case_task.sh spring-framework-37593 parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 5400,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+    },
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json"
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json"
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  }
+}
