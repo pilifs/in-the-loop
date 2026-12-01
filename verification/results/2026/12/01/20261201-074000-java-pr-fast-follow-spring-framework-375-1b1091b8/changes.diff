@@ -1,0 +1,2906 @@
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/change-plan/receipts/756c7ddec3e7617b177dfb22e346614dfeb73609f973aa2e8ecd0dd06d2e1470.json
+@@ -0,0 +1,193 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Use the same acyclic original bindings with a subclass that throws a fixture-specific veto only on (bean,a). Catch that exception from resolveAliases, then read canonicalName(a) and canonicalName(b).",
++  "domainBasis": "A validation veto can show precisely when the proposed binding becomes externally visible.",
++  "cases": [
++    {
++      "args": [
++        "4"
++      ],
++      "expected": {
++        "return": "[],bean,bean,false"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "25.0.5",
++    "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "393e5c4b14baa4f56692299178d1fc9b6a7088fc",
++      "sourceSha256": "9cc0f5f350e3eb59d3388ee1817607662d0cf009c3411d9573ccb7eea431e730",
++      "callerClassSha256": "00b15f3ede266d3a9390ee905db1b6f65055776b6f984ef25866ca0413384b56",
++      "classpath": [
++        "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++        "bb2234aae90ccef740496ef982f2e89b3f978ac6e8cc57d3401f08b2b9c1382d",
++        "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4"
++      ],
++      "dependency": "bb2234aae90ccef740496ef982f2e89b3f978ac6e8cc57d3401f08b2b9c1382d",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++      "clientArtifactSha256": "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "6f0dbaa4d5e37c6f92d0b583b398bad72f336c76ccd37be87f63f7abd397b98f",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "[],bean,bean,false"
++            },
++            {
++              "return": "[],bean,bean,false"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.springframework.core.AliasRegistry",
++        "org.springframework.core.SimpleAliasRegistry",
++        "org.springframework.util.Assert",
++        "org.springframework.util.ObjectUtils",
++        "org.springframework.util.StringUtils",
++        "org.springframework.util.StringValueResolver"
++      ]
++    },
++    "new": {
++      "commit": "62c0f6f59e6be8cd4f20046cceceb5b31f56f63c",
++      "sourceSha256": "9cc0f5f350e3eb59d3388ee1817607662d0cf009c3411d9573ccb7eea431e730",
++      "callerClassSha256": "00b15f3ede266d3a9390ee905db1b6f65055776b6f984ef25866ca0413384b56",
++      "classpath": [
++        "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++        "fac633f3c673a243becd0940a66a80919bdec4e70c96e9f6b6a6dd9e58d3372a",
++        "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4"
++      ],
++      "dependency": "fac633f3c673a243becd0940a66a80919bdec4e70c96e9f6b6a6dd9e58d3372a",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++      "clientArtifactSha256": "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "65326c354d0e8b3d05d1c514480b3cb9cc6613d5eca9240830684a85e1035c29",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "[bean/a],slot,slot,true"
++            },
++            {
++              "return": "[bean/a],slot,slot,true"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.springframework.core.AliasRegistry",
++        "org.springframework.core.SimpleAliasRegistry",
++        "org.springframework.util.Assert",
++        "org.springframework.util.ObjectUtils",
++        "org.springframework.util.StringUtils",
++        "org.springframework.util.StringValueResolver"
++      ]
++    }
++  },
++  "status": "changed",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "dfbdb3627849d2286d6e8a30bd358e13585b9bd8160e6bffa9ddd44004062bda",
++    "UpgradeObservation": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37",
++    "UpgradeProbe": "86a8b8efa938619c5a800de67dbfe2798664f0979aed66d6e3bfd09ecdbc0c39",
++    "UpgradeTrace$CheckedReplay": "3e7148a51d62b2c9788dc9139dc719da45d74ccf02225c3154b6b550c1b1c4d2",
++    "UpgradeTrace$NumericInputs": "fe12d7f7522574fb5b19b437b1d9bb2481aeb9f843daebfcfe3a3beed329e1a8",
++    "UpgradeTrace$PublicActions": "f1a5f396d83380eeee2a50d1361ee71d86eadceb68c90907add98a0693a5dea0",
++    "UpgradeTrace": "3b2c41894d0f80e48fe3cc3a3452028690f9e07a7af9909dbb8b95b035fd5aff"
++  },
++  "differences": [
++    0
++  ],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 3.808
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/change-plan/receipts/80286df9eec57303503f4837b81029bacb93a80d8d1ee06130a3093b42c7f998.json
+@@ -0,0 +1,189 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "On a fresh instance register (bean,a) directly and read canonicalName(a).",
++  "domainBasis": "The existing public registration path validates a new target/name binding before storing it.",
++  "cases": [
++    {
++      "args": [
++        "3"
++      ],
++      "expected": {
++        "return": "[bean/a],bean"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "25.0.5",
++    "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "393e5c4b14baa4f56692299178d1fc9b6a7088fc",
++      "sourceSha256": "9cc0f5f350e3eb59d3388ee1817607662d0cf009c3411d9573ccb7eea431e730",
++      "callerClassSha256": "00b15f3ede266d3a9390ee905db1b6f65055776b6f984ef25866ca0413384b56",
++      "classpath": [
++        "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++        "bb2234aae90ccef740496ef982f2e89b3f978ac6e8cc57d3401f08b2b9c1382d",
++        "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4"
++      ],
++      "dependency": "bb2234aae90ccef740496ef982f2e89b3f978ac6e8cc57d3401f08b2b9c1382d",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++      "clientArtifactSha256": "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "6f0dbaa4d5e37c6f92d0b583b398bad72f336c76ccd37be87f63f7abd397b98f",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "[bean/a],bean"
++            },
++            {
++              "return": "[bean/a],bean"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.springframework.core.AliasRegistry",
++        "org.springframework.core.SimpleAliasRegistry",
++        "org.springframework.util.Assert",
++        "org.springframework.util.ObjectUtils",
++        "org.springframework.util.StringUtils"
++      ]
++    },
++    "new": {
++      "commit": "62c0f6f59e6be8cd4f20046cceceb5b31f56f63c",
++      "sourceSha256": "9cc0f5f350e3eb59d3388ee1817607662d0cf009c3411d9573ccb7eea431e730",
++      "callerClassSha256": "00b15f3ede266d3a9390ee905db1b6f65055776b6f984ef25866ca0413384b56",
++      "classpath": [
++        "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++        "fac633f3c673a243becd0940a66a80919bdec4e70c96e9f6b6a6dd9e58d3372a",
++        "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4"
++      ],
++      "dependency": "fac633f3c673a243becd0940a66a80919bdec4e70c96e9f6b6a6dd9e58d3372a",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++      "clientArtifactSha256": "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "65326c354d0e8b3d05d1c514480b3cb9cc6613d5eca9240830684a85e1035c29",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "[bean/a],bean"
++            },
++            {
++              "return": "[bean/a],bean"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.springframework.core.AliasRegistry",
++        "org.springframework.core.SimpleAliasRegistry",
++        "org.springframework.util.Assert",
++        "org.springframework.util.ObjectUtils",
++        "org.springframework.util.StringUtils"
++      ]
++    }
++  },
++  "status": "preserved",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "dfbdb3627849d2286d6e8a30bd358e13585b9bd8160e6bffa9ddd44004062bda",
++    "UpgradeObservation": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37",
++    "UpgradeProbe": "86a8b8efa938619c5a800de67dbfe2798664f0979aed66d6e3bfd09ecdbc0c39",
++    "UpgradeTrace$CheckedReplay": "3e7148a51d62b2c9788dc9139dc719da45d74ccf02225c3154b6b550c1b1c4d2",
++    "UpgradeTrace$NumericInputs": "fe12d7f7522574fb5b19b437b1d9bb2481aeb9f843daebfcfe3a3beed329e1a8",
++    "UpgradeTrace$PublicActions": "f1a5f396d83380eeee2a50d1361ee71d86eadceb68c90907add98a0693a5dea0",
++    "UpgradeTrace": "3b2c41894d0f80e48fe3cc3a3452028690f9e07a7af9909dbb8b95b035fd5aff"
++  },
++  "differences": [],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 3.492
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/change-plan/receipts/bf4d77272fb1e92c1c6b3e91ee05fe72e366cfa1a2ab5937a25810ffef37e1a2.json
+@@ -0,0 +1,191 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Compare two one-alias registries. In X resolve (slot,a) to (bean,a). In Y register (bean,a) directly. On each make one resolveAliases call with the same deterministic resolver mapping bean\u2192middle, middle\u2192final and all other strings to themselves; then call canonicalName(a).",
++  "domainBasis": "The target-change path appends the already registered alias to the traversal list. The second visit resolves the intermediate result again within one public call.",
++  "cases": [
++    {
++      "args": [
++        "5"
++      ],
++      "expected": {
++        "return": "final,middle"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "25.0.5",
++    "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "393e5c4b14baa4f56692299178d1fc9b6a7088fc",
++      "sourceSha256": "9cc0f5f350e3eb59d3388ee1817607662d0cf009c3411d9573ccb7eea431e730",
++      "callerClassSha256": "00b15f3ede266d3a9390ee905db1b6f65055776b6f984ef25866ca0413384b56",
++      "classpath": [
++        "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++        "bb2234aae90ccef740496ef982f2e89b3f978ac6e8cc57d3401f08b2b9c1382d",
++        "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4"
++      ],
++      "dependency": "bb2234aae90ccef740496ef982f2e89b3f978ac6e8cc57d3401f08b2b9c1382d",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++      "clientArtifactSha256": "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "6f0dbaa4d5e37c6f92d0b583b398bad72f336c76ccd37be87f63f7abd397b98f",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "final,middle"
++            },
++            {
++              "return": "final,middle"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.springframework.core.AliasRegistry",
++        "org.springframework.core.SimpleAliasRegistry",
++        "org.springframework.util.Assert",
++        "org.springframework.util.ObjectUtils",
++        "org.springframework.util.StringUtils",
++        "org.springframework.util.StringValueResolver"
++      ]
++    },
++    "new": {
++      "commit": "62c0f6f59e6be8cd4f20046cceceb5b31f56f63c",
++      "sourceSha256": "9cc0f5f350e3eb59d3388ee1817607662d0cf009c3411d9573ccb7eea431e730",
++      "callerClassSha256": "00b15f3ede266d3a9390ee905db1b6f65055776b6f984ef25866ca0413384b56",
++      "classpath": [
++        "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++        "fac633f3c673a243becd0940a66a80919bdec4e70c96e9f6b6a6dd9e58d3372a",
++        "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4"
++      ],
++      "dependency": "fac633f3c673a243becd0940a66a80919bdec4e70c96e9f6b6a6dd9e58d3372a",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++      "clientArtifactSha256": "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "65326c354d0e8b3d05d1c514480b3cb9cc6613d5eca9240830684a85e1035c29",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "final,middle"
++            },
++            {
++              "return": "final,middle"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.springframework.core.AliasRegistry",
++        "org.springframework.core.SimpleAliasRegistry",
++        "org.springframework.util.Assert",
++        "org.springframework.util.ObjectUtils",
++        "org.springframework.util.StringUtils",
++        "org.springframework.util.StringValueResolver"
++      ]
++    }
++  },
++  "status": "preserved",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "dfbdb3627849d2286d6e8a30bd358e13585b9bd8160e6bffa9ddd44004062bda",
++    "UpgradeObservation": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37",
++    "UpgradeProbe": "86a8b8efa938619c5a800de67dbfe2798664f0979aed66d6e3bfd09ecdbc0c39",
++    "UpgradeTrace$CheckedReplay": "3e7148a51d62b2c9788dc9139dc719da45d74ccf02225c3154b6b550c1b1c4d2",
++    "UpgradeTrace$NumericInputs": "fe12d7f7522574fb5b19b437b1d9bb2481aeb9f843daebfcfe3a3beed329e1a8",
++    "UpgradeTrace$PublicActions": "f1a5f396d83380eeee2a50d1361ee71d86eadceb68c90907add98a0693a5dea0",
++    "UpgradeTrace": "3b2c41894d0f80e48fe3cc3a3452028690f9e07a7af9909dbb8b95b035fd5aff"
++  },
++  "differences": [],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 4.119
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/change-plan/receipts/ca91702ac13d5f5dce9d482858930e160282b766b6f2f7b39600594210388b66.json
+@@ -0,0 +1,193 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Register the two bindings in that order and rewrite the target.",
++  "domainBasis": "A target rewrite changes the registered edge into bean\u2192a in registerAlias argument order. A subclass can observe whether it receives the new pair for validation.",
++  "cases": [
++    {
++      "args": [
++        "1"
++      ],
++      "expected": {
++        "return": "[],bean,bean,false"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "25.0.5",
++    "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "393e5c4b14baa4f56692299178d1fc9b6a7088fc",
++      "sourceSha256": "9cc0f5f350e3eb59d3388ee1817607662d0cf009c3411d9573ccb7eea431e730",
++      "callerClassSha256": "00b15f3ede266d3a9390ee905db1b6f65055776b6f984ef25866ca0413384b56",
++      "classpath": [
++        "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++        "bb2234aae90ccef740496ef982f2e89b3f978ac6e8cc57d3401f08b2b9c1382d",
++        "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4"
++      ],
++      "dependency": "bb2234aae90ccef740496ef982f2e89b3f978ac6e8cc57d3401f08b2b9c1382d",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++      "clientArtifactSha256": "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "6f0dbaa4d5e37c6f92d0b583b398bad72f336c76ccd37be87f63f7abd397b98f",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "[],bean,bean,false"
++            },
++            {
++              "return": "[],bean,bean,false"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.springframework.core.AliasRegistry",
++        "org.springframework.core.SimpleAliasRegistry",
++        "org.springframework.util.Assert",
++        "org.springframework.util.ObjectUtils",
++        "org.springframework.util.StringUtils",
++        "org.springframework.util.StringValueResolver"
++      ]
++    },
++    "new": {
++      "commit": "62c0f6f59e6be8cd4f20046cceceb5b31f56f63c",
++      "sourceSha256": "9cc0f5f350e3eb59d3388ee1817607662d0cf009c3411d9573ccb7eea431e730",
++      "callerClassSha256": "00b15f3ede266d3a9390ee905db1b6f65055776b6f984ef25866ca0413384b56",
++      "classpath": [
++        "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++        "fac633f3c673a243becd0940a66a80919bdec4e70c96e9f6b6a6dd9e58d3372a",
++        "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4"
++      ],
++      "dependency": "fac633f3c673a243becd0940a66a80919bdec4e70c96e9f6b6a6dd9e58d3372a",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++      "clientArtifactSha256": "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "65326c354d0e8b3d05d1c514480b3cb9cc6613d5eca9240830684a85e1035c29",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "[bean/a],bean,bean,false"
++            },
++            {
++              "return": "[bean/a],bean,bean,false"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.springframework.core.AliasRegistry",
++        "org.springframework.core.SimpleAliasRegistry",
++        "org.springframework.util.Assert",
++        "org.springframework.util.ObjectUtils",
++        "org.springframework.util.StringUtils",
++        "org.springframework.util.StringValueResolver"
++      ]
++    }
++  },
++  "status": "changed",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "dfbdb3627849d2286d6e8a30bd358e13585b9bd8160e6bffa9ddd44004062bda",
++    "UpgradeObservation": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37",
++    "UpgradeProbe": "86a8b8efa938619c5a800de67dbfe2798664f0979aed66d6e3bfd09ecdbc0c39",
++    "UpgradeTrace$CheckedReplay": "3e7148a51d62b2c9788dc9139dc719da45d74ccf02225c3154b6b550c1b1c4d2",
++    "UpgradeTrace$NumericInputs": "fe12d7f7522574fb5b19b437b1d9bb2481aeb9f843daebfcfe3a3beed329e1a8",
++    "UpgradeTrace$PublicActions": "f1a5f396d83380eeee2a50d1361ee71d86eadceb68c90907add98a0693a5dea0",
++    "UpgradeTrace": "3b2c41894d0f80e48fe3cc3a3452028690f9e07a7af9909dbb8b95b035fd5aff"
++  },
++  "differences": [
++    0
++  ],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 3.839
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/change-plan/receipts/fdebd54facd4453354699cb755ce3122c27635cd3fa892afb6ea0ea36ab3392e.json
+@@ -0,0 +1,193 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Reverse only the registration calls, clear the log at the same point and repeat.",
++  "domainBasis": "The two registrations lead to the same starting mapping; a is the only alias whose target needs replacement.",
++  "cases": [
++    {
++      "args": [
++        "2"
++      ],
++      "expected": {
++        "return": "[],bean,bean,false"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "25.0.5",
++    "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "393e5c4b14baa4f56692299178d1fc9b6a7088fc",
++      "sourceSha256": "9cc0f5f350e3eb59d3388ee1817607662d0cf009c3411d9573ccb7eea431e730",
++      "callerClassSha256": "00b15f3ede266d3a9390ee905db1b6f65055776b6f984ef25866ca0413384b56",
++      "classpath": [
++        "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++        "bb2234aae90ccef740496ef982f2e89b3f978ac6e8cc57d3401f08b2b9c1382d",
++        "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4"
++      ],
++      "dependency": "bb2234aae90ccef740496ef982f2e89b3f978ac6e8cc57d3401f08b2b9c1382d",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++      "clientArtifactSha256": "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "6f0dbaa4d5e37c6f92d0b583b398bad72f336c76ccd37be87f63f7abd397b98f",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "[],bean,bean,false"
++            },
++            {
++              "return": "[],bean,bean,false"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.springframework.core.AliasRegistry",
++        "org.springframework.core.SimpleAliasRegistry",
++        "org.springframework.util.Assert",
++        "org.springframework.util.ObjectUtils",
++        "org.springframework.util.StringUtils",
++        "org.springframework.util.StringValueResolver"
++      ]
++    },
++    "new": {
++      "commit": "62c0f6f59e6be8cd4f20046cceceb5b31f56f63c",
++      "sourceSha256": "9cc0f5f350e3eb59d3388ee1817607662d0cf009c3411d9573ccb7eea431e730",
++      "callerClassSha256": "00b15f3ede266d3a9390ee905db1b6f65055776b6f984ef25866ca0413384b56",
++      "classpath": [
++        "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++        "fac633f3c673a243becd0940a66a80919bdec4e70c96e9f6b6a6dd9e58d3372a",
++        "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4"
++      ],
++      "dependency": "fac633f3c673a243becd0940a66a80919bdec4e70c96e9f6b6a6dd9e58d3372a",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++      "clientArtifactSha256": "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "65326c354d0e8b3d05d1c514480b3cb9cc6613d5eca9240830684a85e1035c29",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "[bean/a],bean,bean,false"
++            },
++            {
++              "return": "[bean/a],bean,bean,false"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.springframework.core.AliasRegistry",
++        "org.springframework.core.SimpleAliasRegistry",
++        "org.springframework.util.Assert",
++        "org.springframework.util.ObjectUtils",
++        "org.springframework.util.StringUtils",
++        "org.springframework.util.StringValueResolver"
++      ]
++    }
++  },
++  "status": "changed",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "dfbdb3627849d2286d6e8a30bd358e13585b9bd8160e6bffa9ddd44004062bda",
++    "UpgradeObservation": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37",
++    "UpgradeProbe": "86a8b8efa938619c5a800de67dbfe2798664f0979aed66d6e3bfd09ecdbc0c39",
++    "UpgradeTrace$CheckedReplay": "3e7148a51d62b2c9788dc9139dc719da45d74ccf02225c3154b6b550c1b1c4d2",
++    "UpgradeTrace$NumericInputs": "fe12d7f7522574fb5b19b437b1d9bb2481aeb9f843daebfcfe3a3beed329e1a8",
++    "UpgradeTrace$PublicActions": "f1a5f396d83380eeee2a50d1361ee71d86eadceb68c90907add98a0693a5dea0",
++    "UpgradeTrace": "3b2c41894d0f80e48fe3cc3a3452028690f9e07a7af9909dbb8b95b035fd5aff"
++  },
++  "differences": [
++    0
++  ],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 3.566
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/change-plan/result.json
+@@ -0,0 +1,1592 @@
++{
++  "schema": "java-change-plan/v1",
++  "change": "https://github.com/spring-projects/spring-framework/pull/37585",
++  "launches": {
++    "old": {
++      "production": {
++        "kind": "production",
++        "jdk": {
++          "release": {
++            "JAVA_VERSION": "25.0.5",
++            "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
++            "IMPLEMENTOR": "Eclipse Adoptium",
++            "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
++            "OS_ARCH": "x86_64"
++          },
++          "image": "32454b4efa43c32a5ba4fc0efeadf3814da31bdbb510f29722c31a98fd5b445d"
++        },
++        "classpath": [
++          {
++            "name": "client.jar",
++            "file": "/tmp/fast-follow-job-q9mp59j2/client.jar",
++            "originalFile": "/tmp/fast-follow-job-q9mp59j2/client.jar",
++            "deploymentPath": "/tmp/fast-follow-job-q9mp59j2/client.jar",
++            "sha256": "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++            "introducedBy": {
++              "root": 0
++            }
++          },
++          {
++            "name": "spring-core-7.1.0-SNAPSHOT.jar",
++            "file": "/tmp/fast-follow-job-q9mp59j2/runtime/parent/spring-core-7.1.0-SNAPSHOT.jar",
++            "originalFile": "/tmp/fast-follow-job-q9mp59j2/runtime/parent/spring-core-7.1.0-SNAPSHOT.jar",
++            "deploymentPath": "/tmp/fast-follow-job-q9mp59j2/runtime/parent/spring-core-7.1.0-SNAPSHOT.jar",
++            "sha256": "bb2234aae90ccef740496ef982f2e89b3f978ac6e8cc57d3401f08b2b9c1382d",
++            "introducedBy": {
++              "root": 1
++            }
++          },
++          {
++            "name": "commons-logging-1.3.5.jar",
++            "file": "/tmp/fast-follow-job-q9mp59j2/runtime/parent/commons-logging-1.3.5.jar",
++            "originalFile": "/tmp/fast-follow-job-q9mp59j2/runtime/parent/commons-logging-1.3.5.jar",
++            "deploymentPath": "/tmp/fast-follow-job-q9mp59j2/runtime/parent/commons-logging-1.3.5.jar",
++            "sha256": "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4",
++            "introducedBy": {
++              "root": 2
++            }
++          }
++        ],
++        "environment": {
++          "locale": "C.UTF-8",
++          "timezone": "UTC",
++          "home": "fresh trial",
++          "inputs": []
++        },
++        "orderedRoots": [
++          "/tmp/fast-follow-job-q9mp59j2/client.jar",
++          "/tmp/fast-follow-job-q9mp59j2/runtime/parent/spring-core-7.1.0-SNAPSHOT.jar",
++          "/tmp/fast-follow-job-q9mp59j2/runtime/parent/commons-logging-1.3.5.jar"
++        ],
++        "loader": {
++          "scope": "application",
++          "delegation": "parent-first"
++        },
++        "clientIndex": 0,
++        "manifestClassPath": {
++          "declarations": [],
++          "bound": [],
++          "absent": [],
++          "unresolved": [],
++          "edges": []
++        },
++        "key": "69222f0f6c1df202cc52e6f47492370377a34746360c112d18ed1b7f9955db6b",
++        "commit": "393e5c4b14baa4f56692299178d1fc9b6a7088fc",
++        "sourceSha256": "9cc0f5f350e3eb59d3388ee1817607662d0cf009c3411d9573ccb7eea431e730",
++        "preparation": "Same compiled project caller and the registered original runtime for this revision."
++      },
++      "classes": [
++        {
++          "bound_release": 25,
++          "candidates": [
++            {
++              "entry": "PublicCaller.class",
++              "provider": "/tmp/fast-follow-job-q9mp59j2/client.jar",
++              "sha256": "00b15f3ede266d3a9390ee905db1b6f65055776b6f984ef25866ca0413384b56"
++            }
++          ],
++          "class": "PublicCaller",
++          "entry": "PublicCaller.class",
++          "index": 0,
++          "manifest": "disabled",
++          "method": {
++            "access": 9,
++            "declared": true,
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "name": "observe",
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "static": true
++          },
++          "provider": "/tmp/fast-follow-job-q9mp59j2/client.jar",
++          "selected_by": "rule",
++          "sha256": "00b15f3ede266d3a9390ee905db1b6f65055776b6f984ef25866ca0413384b56",
++          "shadowed": []
++        }
++      ]
++    },
++    "new": {
++      "production": {
++        "kind": "production",
++        "jdk": {
++          "release": {
++            "JAVA_VERSION": "25.0.5",
++            "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
++            "IMPLEMENTOR": "Eclipse Adoptium",
++            "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
++            "OS_ARCH": "x86_64"
++          },
++          "image": "32454b4efa43c32a5ba4fc0efeadf3814da31bdbb510f29722c31a98fd5b445d"
++        },
++        "classpath": [
++          {
++            "name": "client.jar",
++            "file": "/tmp/fast-follow-job-q9mp59j2/client.jar",
++            "originalFile": "/tmp/fast-follow-job-q9mp59j2/client.jar",
++            "deploymentPath": "/tmp/fast-follow-job-q9mp59j2/client.jar",
++            "sha256": "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++            "introducedBy": {
++              "root": 0
++            }
++          },
++          {
++            "name": "spring-core-7.1.0-SNAPSHOT.jar",
++            "file": "/tmp/fast-follow-job-q9mp59j2/runtime/fix/spring-core-7.1.0-SNAPSHOT.jar",
++            "originalFile": "/tmp/fast-follow-job-q9mp59j2/runtime/fix/spring-core-7.1.0-SNAPSHOT.jar",
++            "deploymentPath": "/tmp/fast-follow-job-q9mp59j2/runtime/fix/spring-core-7.1.0-SNAPSHOT.jar",
++            "sha256": "fac633f3c673a243becd0940a66a80919bdec4e70c96e9f6b6a6dd9e58d3372a",
++            "introducedBy": {
++              "root": 1
++            }
++          },
++          {
++            "name": "commons-logging-1.3.5.jar",
++            "file": "/tmp/fast-follow-job-q9mp59j2/runtime/fix/commons-logging-1.3.5.jar",
++            "originalFile": "/tmp/fast-follow-job-q9mp59j2/runtime/fix/commons-logging-1.3.5.jar",
++            "deploymentPath": "/tmp/fast-follow-job-q9mp59j2/runtime/fix/commons-logging-1.3.5.jar",
++            "sha256": "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4",
++            "introducedBy": {
++              "root": 2
++            }
++          }
++        ],
++        "environment": {
++          "locale": "C.UTF-8",
++          "timezone": "UTC",
++          "home": "fresh trial",
++          "inputs": []
++        },
++        "orderedRoots": [
++          "/tmp/fast-follow-job-q9mp59j2/client.jar",
++          "/tmp/fast-follow-job-q9mp59j2/runtime/fix/spring-core-7.1.0-SNAPSHOT.jar",
++          "/tmp/fast-follow-job-q9mp59j2/runtime/fix/commons-logging-1.3.5.jar"
++        ],
++        "loader": {
++          "scope": "application",
++          "delegation": "parent-first"
++        },
++        "clientIndex": 0,
++        "manifestClassPath": {
++          "declarations": [],
++          "bound": [],
++          "absent": [],
++          "unresolved": [],
++          "edges": []
++        },
++        "key": "c2ea2ce5d6da9ace4593b9975384174aa5f4936e36968980f357bfa1b2bfab68",
++        "commit": "62c0f6f59e6be8cd4f20046cceceb5b31f56f63c",
++        "sourceSha256": "9cc0f5f350e3eb59d3388ee1817607662d0cf009c3411d9573ccb7eea431e730",
++        "preparation": "Same compiled project caller and the registered original runtime for this revision."
++      },
++      "classes": [
++        {
++          "bound_release": 25,
++          "candidates": [
++            {
++              "entry": "PublicCaller.class",
++              "provider": "/tmp/fast-follow-job-q9mp59j2/client.jar",
++              "sha256": "00b15f3ede266d3a9390ee905db1b6f65055776b6f984ef25866ca0413384b56"
++            }
++          ],
++          "class": "PublicCaller",
++          "entry": "PublicCaller.class",
++          "index": 0,
++          "manifest": "disabled",
++          "method": {
++            "access": 9,
++            "declared": true,
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "name": "observe",
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "static": true
++          },
++          "provider": "/tmp/fast-follow-job-q9mp59j2/client.jar",
++          "selected_by": "rule",
++          "sha256": "00b15f3ede266d3a9390ee905db1b6f65055776b6f984ef25866ca0413384b56",
++          "shadowed": []
++        }
++      ]
++    }
++  },
++  "inventory": {
++    "inputMode": "supplied only",
++    "candidateCount": 1,
++    "candidates": [
++      {
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "independentlyDiscovered": false
++      }
++    ],
++    "coverage": {
++      "archiveScans": 4,
++      "artifacts": {
++        "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637": {
++          "classes": 2,
++          "physicalDefinitions": 2,
++          "skipped": []
++        },
++        "bb2234aae90ccef740496ef982f2e89b3f978ac6e8cc57d3401f08b2b9c1382d": {
++          "classes": 1246,
++          "physicalDefinitions": 1248,
++          "skipped": []
++        },
++        "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4": {
++          "classes": 27,
++          "physicalDefinitions": 27,
++          "skipped": [
++            [
++              "META-INF/versions/9/module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "fac633f3c673a243becd0940a66a80919bdec4e70c96e9f6b6a6dd9e58d3372a": {
++          "classes": 1246,
++          "physicalDefinitions": 1248,
++          "skipped": []
++        }
++      }
++    }
++  },
++  "entryBindings": {
++    "6f0dbaa4d5e37c6f92d0b583b398bad72f336c76ccd37be87f63f7abd397b98f": {
++      "schema": "java-entry-binding/v1",
++      "revision": "393e5c4b14baa4f56692299178d1fc9b6a7088fc",
++      "side": "old",
++      "profile": "production",
++      "graph": "69222f0f6c1df202cc52e6f47492370377a34746360c112d18ed1b7f9955db6b",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "status": "bound",
++      "jvm": {
++        "owner": "PublicCaller",
++        "method": "observe",
++        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++        "status": "bound",
++        "codeSource": "file:/tmp/fast-follow-job-q9mp59j2/client.jar",
++        "physicalEntry": "PublicCaller.class",
++        "sha256": "00b15f3ede266d3a9390ee905db1b6f65055776b6f984ef25866ca0413384b56",
++        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
++        "declaringClass": "PublicCaller",
++        "invocation": "invokestatic",
++        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
++      },
++      "checker": {
++        "bound_release": 25,
++        "candidates": [
++          {
++            "entry": "PublicCaller.class",
++            "provider": "/tmp/fast-follow-job-q9mp59j2/client.jar",
++            "sha256": "00b15f3ede266d3a9390ee905db1b6f65055776b6f984ef25866ca0413384b56"
++          }
++        ],
++        "class": "PublicCaller",
++        "entry": "PublicCaller.class",
++        "index": 0,
++        "manifest": "disabled",
++        "method": {
++          "access": 9,
++          "declared": true,
++          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++          "name": "observe",
++          "overloads": [
++            "([Ljava/lang/String;)Ljava/lang/String;"
++          ],
++          "static": true
++        },
++        "provider": "/tmp/fast-follow-job-q9mp59j2/client.jar",
++        "selected_by": "rule",
++        "sha256": "00b15f3ede266d3a9390ee905db1b6f65055776b6f984ef25866ca0413384b56",
++        "shadowed": []
++      },
++      "stockClassPath": {
++        "reason": "stock JBMC has no qualified multi-release class binding for org/springframework/core/task/VirtualThreadDelegate.class in provider 1 (/tmp/fast-follow-job-q9mp59j2/runtime/parent/spring-core-7.1.0-SNAPSHOT.jar, JDK 25): the deployed class may be META-INF/versions/21/org/springframework/core/task/VirtualThreadDelegate.class while the stock command can inspect the base member",
++        "status": "unqualified"
++      },
++      "declarationFlags": {
++        "access": 9,
++        "public": true,
++        "static": true,
++        "synthetic": false,
++        "bridge": false
++      },
++      "providerIndex": 0,
++      "provider": "/tmp/fast-follow-job-q9mp59j2/client.jar",
++      "artifactSha256": "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++      "physicalEntry": "PublicCaller.class",
++      "classSha256": "00b15f3ede266d3a9390ee905db1b6f65055776b6f984ef25866ca0413384b56",
++      "candidateOrigins": [
++        {
++          "index": 0,
++          "provider": "/tmp/fast-follow-job-q9mp59j2/client.jar",
++          "artifactSha256": "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++          "entry": "PublicCaller.class",
++          "classSha256": "00b15f3ede266d3a9390ee905db1b6f65055776b6f984ef25866ca0413384b56",
++          "release": null,
++          "selected": true,
++          "reason": "effective class in the first provider",
++          "member": {
++            "name": "observe",
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "declared": true,
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "access": 9,
++            "public": true,
++            "static": true,
++            "synthetic": false,
++            "bridge": false
++          }
++        }
++      ]
++    },
++    "65326c354d0e8b3d05d1c514480b3cb9cc6613d5eca9240830684a85e1035c29": {
++      "schema": "java-entry-binding/v1",
++      "revision": "62c0f6f59e6be8cd4f20046cceceb5b31f56f63c",
++      "side": "new",
++      "profile": "production",
++      "graph": "c2ea2ce5d6da9ace4593b9975384174aa5f4936e36968980f357bfa1b2bfab68",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "status": "bound",
++      "jvm": {
++        "owner": "PublicCaller",
++        "method": "observe",
++        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++        "status": "bound",
++        "codeSource": "file:/tmp/fast-follow-job-q9mp59j2/client.jar",
++        "physicalEntry": "PublicCaller.class",
++        "sha256": "00b15f3ede266d3a9390ee905db1b6f65055776b6f984ef25866ca0413384b56",
++        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
++        "declaringClass": "PublicCaller",
++        "invocation": "invokestatic",
++        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
++      },
++      "checker": {
++        "bound_release": 25,
++        "candidates": [
++          {
++            "entry": "PublicCaller.class",
++            "provider": "/tmp/fast-follow-job-q9mp59j2/client.jar",
++            "sha256": "00b15f3ede266d3a9390ee905db1b6f65055776b6f984ef25866ca0413384b56"
++          }
++        ],
++        "class": "PublicCaller",
++        "entry": "PublicCaller.class",
++        "index": 0,
++        "manifest": "disabled",
++        "method": {
++          "access": 9,
++          "declared": true,
++          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++          "name": "observe",
++          "overloads": [
++            "([Ljava/lang/String;)Ljava/lang/String;"
++          ],
++          "static": true
++        },
++        "provider": "/tmp/fast-follow-job-q9mp59j2/client.jar",
++        "selected_by": "rule",
++        "sha256": "00b15f3ede266d3a9390ee905db1b6f65055776b6f984ef25866ca0413384b56",
++        "shadowed": []
++      },
++      "stockClassPath": {
++        "reason": "stock JBMC has no qualified multi-release class binding for org/springframework/core/task/VirtualThreadDelegate.class in provider 1 (/tmp/fast-follow-job-q9mp59j2/runtime/fix/spring-core-7.1.0-SNAPSHOT.jar, JDK 25): the deployed class may be META-INF/versions/21/org/springframework/core/task/VirtualThreadDelegate.class while the stock command can inspect the base member",
++        "status": "unqualified"
++      },
++      "declarationFlags": {
++        "access": 9,
++        "public": true,
++        "static": true,
++        "synthetic": false,
++        "bridge": false
++      },
++      "providerIndex": 0,
++      "provider": "/tmp/fast-follow-job-q9mp59j2/client.jar",
++      "artifactSha256": "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++      "physicalEntry": "PublicCaller.class",
++      "classSha256": "00b15f3ede266d3a9390ee905db1b6f65055776b6f984ef25866ca0413384b56",
++      "candidateOrigins": [
++        {
++          "index": 0,
++          "provider": "/tmp/fast-follow-job-q9mp59j2/client.jar",
++          "artifactSha256": "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++          "entry": "PublicCaller.class",
++          "classSha256": "00b15f3ede266d3a9390ee905db1b6f65055776b6f984ef25866ca0413384b56",
++          "release": null,
++          "selected": true,
++          "reason": "effective class in the first provider",
++          "member": {
++            "name": "observe",
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "declared": true,
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "access": 9,
++            "public": true,
++            "static": true,
++            "synthetic": false,
++            "bridge": false
++          }
++        }
++      ]
++    }
++  },
++  "bindingWitnesses": {
++    "6f0dbaa4d5e37c6f92d0b583b398bad72f336c76ccd37be87f63f7abd397b98f": [
++      {
++        "claim": "q1",
++        "receipt": {
++          "path": "receipts/ca91702ac13d5f5dce9d482858930e160282b766b6f2f7b39600594210388b66.json",
++          "sha256": "d3a980c1fa557f0429744a241552a8bebad71da69207d637f0fd07b85960ac66"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q2",
++        "receipt": {
++          "path": "receipts/fdebd54facd4453354699cb755ce3122c27635cd3fa892afb6ea0ea36ab3392e.json",
++          "sha256": "b75d84bff0283e7848599c930fe9dd817217ff6571d89efb96f5463deee56368"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q3",
++        "receipt": {
++          "path": "receipts/80286df9eec57303503f4837b81029bacb93a80d8d1ee06130a3093b42c7f998.json",
++          "sha256": "ec8db1572f1105a0181608d1803a48dc17f2b75ec95399954ebda8f1539d921f"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q4",
++        "receipt": {
++          "path": "receipts/756c7ddec3e7617b177dfb22e346614dfeb73609f973aa2e8ecd0dd06d2e1470.json",
++          "sha256": "3e8f934d317c988c834be1a4c4ddfcb4595f72935caffb404ced3024fd28adf7"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q5",
++        "receipt": {
++          "path": "receipts/bf4d77272fb1e92c1c6b3e91ee05fe72e366cfa1a2ab5937a25810ffef37e1a2.json",
++          "sha256": "06f8f55d03f21fbe05ccb0478428176b7522391473ed8c9425d0664c014e0dde"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      }
++    ],
++    "65326c354d0e8b3d05d1c514480b3cb9cc6613d5eca9240830684a85e1035c29": [
++      {
++        "claim": "q1",
++        "receipt": {
++          "path": "receipts/ca91702ac13d5f5dce9d482858930e160282b766b6f2f7b39600594210388b66.json",
++          "sha256": "d3a980c1fa557f0429744a241552a8bebad71da69207d637f0fd07b85960ac66"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q2",
++        "receipt": {
++          "path": "receipts/fdebd54facd4453354699cb755ce3122c27635cd3fa892afb6ea0ea36ab3392e.json",
++          "sha256": "b75d84bff0283e7848599c930fe9dd817217ff6571d89efb96f5463deee56368"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q3",
++        "receipt": {
++          "path": "receipts/80286df9eec57303503f4837b81029bacb93a80d8d1ee06130a3093b42c7f998.json",
++          "sha256": "ec8db1572f1105a0181608d1803a48dc17f2b75ec95399954ebda8f1539d921f"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q4",
++        "receipt": {
++          "path": "receipts/756c7ddec3e7617b177dfb22e346614dfeb73609f973aa2e8ecd0dd06d2e1470.json",
++          "sha256": "3e8f934d317c988c834be1a4c4ddfcb4595f72935caffb404ced3024fd28adf7"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q5",
++        "receipt": {
++          "path": "receipts/bf4d77272fb1e92c1c6b3e91ee05fe72e366cfa1a2ab5937a25810ffef37e1a2.json",
++          "sha256": "06f8f55d03f21fbe05ccb0478428176b7522391473ed8c9425d0664c014e0dde"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      }
++    ]
++  },
++  "graphs": {
++    "69222f0f6c1df202cc52e6f47492370377a34746360c112d18ed1b7f9955db6b": {
++      "kind": "production",
++      "jdk": {
++        "release": {
++          "JAVA_VERSION": "25.0.5",
++          "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
++          "OS_ARCH": "x86_64"
++        },
++        "image": "32454b4efa43c32a5ba4fc0efeadf3814da31bdbb510f29722c31a98fd5b445d"
++      },
++      "classpath": [
++        {
++          "name": "client.jar",
++          "file": "/tmp/fast-follow-job-q9mp59j2/client.jar",
++          "originalFile": "/tmp/fast-follow-job-q9mp59j2/client.jar",
++          "deploymentPath": "/tmp/fast-follow-job-q9mp59j2/client.jar",
++          "sha256": "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++          "introducedBy": {
++            "root": 0
++          }
++        },
++        {
++          "name": "spring-core-7.1.0-SNAPSHOT.jar",
++          "file": "/tmp/fast-follow-job-q9mp59j2/runtime/parent/spring-core-7.1.0-SNAPSHOT.jar",
++          "originalFile": "/tmp/fast-follow-job-q9mp59j2/runtime/parent/spring-core-7.1.0-SNAPSHOT.jar",
++          "deploymentPath": "/tmp/fast-follow-job-q9mp59j2/runtime/parent/spring-core-7.1.0-SNAPSHOT.jar",
++          "sha256": "bb2234aae90ccef740496ef982f2e89b3f978ac6e8cc57d3401f08b2b9c1382d",
++          "introducedBy": {
++            "root": 1
++          }
++        },
++        {
++          "name": "commons-logging-1.3.5.jar",
++          "file": "/tmp/fast-follow-job-q9mp59j2/runtime/parent/commons-logging-1.3.5.jar",
++          "originalFile": "/tmp/fast-follow-job-q9mp59j2/runtime/parent/commons-logging-1.3.5.jar",
++          "deploymentPath": "/tmp/fast-follow-job-q9mp59j2/runtime/parent/commons-logging-1.3.5.jar",
++          "sha256": "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4",
++          "introducedBy": {
++            "root": 2
++          }
++        }
++      ],
++      "environment": {
++        "locale": "C.UTF-8",
++        "timezone": "UTC",
++        "home": "fresh trial",
++        "inputs": []
++      },
++      "orderedRoots": [
++        "/tmp/fast-follow-job-q9mp59j2/client.jar",
++        "/tmp/fast-follow-job-q9mp59j2/runtime/parent/spring-core-7.1.0-SNAPSHOT.jar",
++        "/tmp/fast-follow-job-q9mp59j2/runtime/parent/commons-logging-1.3.5.jar"
++      ],
++      "loader": {
++        "scope": "application",
++        "delegation": "parent-first"
++      },
++      "clientIndex": 0,
++      "manifestClassPath": {
++        "declarations": [],
++        "bound": [],
++        "absent": [],
++        "unresolved": [],
++        "edges": []
++      },
++      "key": "69222f0f6c1df202cc52e6f47492370377a34746360c112d18ed1b7f9955db6b",
++      "commit": "393e5c4b14baa4f56692299178d1fc9b6a7088fc",
++      "sourceSha256": "9cc0f5f350e3eb59d3388ee1817607662d0cf009c3411d9573ccb7eea431e730",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision."
++    },
++    "c2ea2ce5d6da9ace4593b9975384174aa5f4936e36968980f357bfa1b2bfab68": {
++      "kind": "production",
++      "jdk": {
++        "release": {
++          "JAVA_VERSION": "25.0.5",
++          "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
++          "OS_ARCH": "x86_64"
++        },
++        "image": "32454b4efa43c32a5ba4fc0efeadf3814da31bdbb510f29722c31a98fd5b445d"
++      },
++      "classpath": [
++        {
++          "name": "client.jar",
++          "file": "/tmp/fast-follow-job-q9mp59j2/client.jar",
++          "originalFile": "/tmp/fast-follow-job-q9mp59j2/client.jar",
++          "deploymentPath": "/tmp/fast-follow-job-q9mp59j2/client.jar",
++          "sha256": "c0dd8795e7a5b908e1aa327306b514635e546108534f9c58d954b0a404961637",
++          "introducedBy": {
++            "root": 0
++          }
++        },
++        {
++          "name": "spring-core-7.1.0-SNAPSHOT.jar",
++          "file": "/tmp/fast-follow-job-q9mp59j2/runtime/fix/spring-core-7.1.0-SNAPSHOT.jar",
++          "originalFile": "/tmp/fast-follow-job-q9mp59j2/runtime/fix/spring-core-7.1.0-SNAPSHOT.jar",
++          "deploymentPath": "/tmp/fast-follow-job-q9mp59j2/runtime/fix/spring-core-7.1.0-SNAPSHOT.jar",
++          "sha256": "fac633f3c673a243becd0940a66a80919bdec4e70c96e9f6b6a6dd9e58d3372a",
++          "introducedBy": {
++            "root": 1
++          }
++        },
++        {
++          "name": "commons-logging-1.3.5.jar",
++          "file": "/tmp/fast-follow-job-q9mp59j2/runtime/fix/commons-logging-1.3.5.jar",
++          "originalFile": "/tmp/fast-follow-job-q9mp59j2/runtime/fix/commons-logging-1.3.5.jar",
++          "deploymentPath": "/tmp/fast-follow-job-q9mp59j2/runtime/fix/commons-logging-1.3.5.jar",
++          "sha256": "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4",
++          "introducedBy": {
++            "root": 2
++          }
++        }
++      ],
++      "environment": {
++        "locale": "C.UTF-8",
++        "timezone": "UTC",
++        "home": "fresh trial",
++        "inputs": []
++      },
++      "orderedRoots": [
++        "/tmp/fast-follow-job-q9mp59j2/client.jar",
++        "/tmp/fast-follow-job-q9mp59j2/runtime/fix/spring-core-7.1.0-SNAPSHOT.jar",
++        "/tmp/fast-follow-job-q9mp59j2/runtime/fix/commons-logging-1.3.5.jar"
++      ],
++      "loader": {
++        "scope": "application",
++        "delegation": "parent-first"
++      },
++      "clientIndex": 0,
++      "manifestClassPath": {
++        "declarations": [],
++        "bound": [],
++        "absent": [],
++        "unresolved": [],
++        "edges": []
++      },
++      "key": "c2ea2ce5d6da9ace4593b9975384174aa5f4936e36968980f357bfa1b2bfab68",
++      "commit": "62c0f6f59e6be8cd4f20046cceceb5b31f56f63c",
++      "sourceSha256": "9cc0f5f350e3eb59d3388ee1817607662d0cf009c3411d9573ccb7eea431e730",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision."
++    }
++  },
++  "tools": {
++    "comparator": "935d4dbb817f2900637f9066676dd4abd8f34edac86b0be1fb1baa8980fc37b0",
++    "jvmRunner": "1724f3ac67c633ad76a767ed13d8d430d588f53dfe625d58acc8fbb9670d2bae"
++  },
++  "deploymentQuestions": {
++    "originalBinary": "same client JAR on both deployments",
++    "unchangedSourceBuild": "both supplied preparations record matching source digests",
++    "adaptedApplication": "compare the supplied client and runtime on each side"
++  },
++  "claims": [
++    {
++      "id": "q1",
++      "claimKey": "4f237624c98debb96ea1a3236cbeca852f57de473f6d10d5238e8cd2523146c9",
++      "executionKey": "d8f04a4d9475ba52cbd33593d08612340815149ae59368c5de3525a191e189cc",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Register the two bindings in that order and rewrite the target.",
++      "domain": [
++        {
++          "args": [
++            "1"
++          ],
++          "expected": {
++            "return": "[],bean,bean,false"
++          }
++        }
++      ],
++      "scope": "A target rewrite changes the registered edge into bean\u2192a in registerAlias argument order. A subclass can observe whether it receives the new pair for validation.",
++      "cohort": "registered",
++      "intent": {
++        "allowedChanges": [
++          {
++            "input": 0,
++            "expectedNew": {
++              "return": "[bean/a],bean,bean,false"
++            }
++          }
++        ]
++      },
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Register the two bindings in that order and rewrite the target."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "6f0dbaa4d5e37c6f92d0b583b398bad72f336c76ccd37be87f63f7abd397b98f",
++        "new": "65326c354d0e8b3d05d1c514480b3cb9cc6613d5eca9240830684a85e1035c29"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "1"
++          ],
++          "expected": {
++            "return": "[],bean,bean,false"
++          },
++          "old": {
++            "return": "[],bean,bean,false"
++          },
++          "new": {
++            "return": "[bean/a],bean,bean,false"
++          },
++          "intendedChange": {
++            "return": "[bean/a],bean,bean,false"
++          },
++          "status": "established",
++          "id": "58a16b7a1ef4b18ea6600db9302da483e377399eed8de9721c4af9ca8cc2da96"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "58a16b7a1ef4b18ea6600db9302da483e377399eed8de9721c4af9ca8cc2da96",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/ca91702ac13d5f5dce9d482858930e160282b766b6f2f7b39600594210388b66.json",
++        "sha256": "d3a980c1fa557f0429744a241552a8bebad71da69207d637f0fd07b85960ac66"
++      },
++      "observerAndReplaySeconds": 3.839
++    },
++    {
++      "id": "q2",
++      "claimKey": "813c45aead2e7fa8058c90f487ef81dcabb003af34d3fdd79c63168f59d3fefc",
++      "executionKey": "0e332bf0fb10a4f4b173a527788b322799d50e1670039adb4b80e899571ee1bf",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Reverse only the registration calls, clear the log at the same point and repeat.",
++      "domain": [
++        {
++          "args": [
++            "2"
++          ],
++          "expected": {
++            "return": "[],bean,bean,false"
++          }
++        }
++      ],
++      "scope": "The two registrations lead to the same starting mapping; a is the only alias whose target needs replacement.",
++      "cohort": "registered",
++      "intent": {
++        "allowedChanges": [
++          {
++            "input": 0,
++            "expectedNew": {
++              "return": "[bean/a],bean,bean,false"
++            }
++          }
++        ]
++      },
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Reverse only the registration calls, clear the log at the same point and repeat."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "6f0dbaa4d5e37c6f92d0b583b398bad72f336c76ccd37be87f63f7abd397b98f",
++        "new": "65326c354d0e8b3d05d1c514480b3cb9cc6613d5eca9240830684a85e1035c29"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "2"
++          ],
++          "expected": {
++            "return": "[],bean,bean,false"
++          },
++          "old": {
++            "return": "[],bean,bean,false"
++          },
++          "new": {
++            "return": "[bean/a],bean,bean,false"
++          },
++          "intendedChange": {
++            "return": "[bean/a],bean,bean,false"
++          },
++          "status": "established",
++          "id": "4eff4236eb281ce65b0d9f12f466fc37e498a3c6f4fca24e8ca19657321f1f53"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "4eff4236eb281ce65b0d9f12f466fc37e498a3c6f4fca24e8ca19657321f1f53",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/fdebd54facd4453354699cb755ce3122c27635cd3fa892afb6ea0ea36ab3392e.json",
++        "sha256": "b75d84bff0283e7848599c930fe9dd817217ff6571d89efb96f5463deee56368"
++      },
++      "observerAndReplaySeconds": 3.566
++    },
++    {
++      "id": "q3",
++      "claimKey": "968361a28a588b277da4ca8f6f1b2368f142f8e96920f30f8ac8aa0283b91954",
++      "executionKey": "a0b1a1f54c92d70b1e07f0fbf74b1ba406013292868441c7faa8a03c3f04c8d9",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "On a fresh instance register (bean,a) directly and read canonicalName(a).",
++      "domain": [
++        {
++          "args": [
++            "3"
++          ],
++          "expected": {
++            "return": "[bean/a],bean"
++          }
++        }
++      ],
++      "scope": "The existing public registration path validates a new target/name binding before storing it.",
++      "cohort": "control",
++      "intent": "preserve",
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "On a fresh instance register (bean,a) directly and read canonicalName(a)."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "6f0dbaa4d5e37c6f92d0b583b398bad72f336c76ccd37be87f63f7abd397b98f",
++        "new": "65326c354d0e8b3d05d1c514480b3cb9cc6613d5eca9240830684a85e1035c29"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "3"
++          ],
++          "expected": {
++            "return": "[bean/a],bean"
++          },
++          "old": {
++            "return": "[bean/a],bean"
++          },
++          "new": {
++            "return": "[bean/a],bean"
++          },
++          "status": "established",
++          "id": "c5140a4a89a8e89040f216d6ce0d253ddefc08dea77683c6e78c43d22ed2b81b"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "c5140a4a89a8e89040f216d6ce0d253ddefc08dea77683c6e78c43d22ed2b81b",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/80286df9eec57303503f4837b81029bacb93a80d8d1ee06130a3093b42c7f998.json",
++        "sha256": "ec8db1572f1105a0181608d1803a48dc17f2b75ec95399954ebda8f1539d921f"
++      },
++      "observerAndReplaySeconds": 3.492
++    },
++    {
++      "id": "q4",
++      "claimKey": "70016bfa091a79cfd562fc2f7c38fc23a29106eb0e3458e2085522538c3373d4",
++      "executionKey": "ec6913a51fc702e140f7481f22d91ef10e390018108a503701815dbe5c278668",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Use the same acyclic original bindings with a subclass that throws a fixture-specific veto only on (bean,a). Catch that exception from resolveAliases, then read canonicalName(a) and canonicalName(b).",
++      "domain": [
++        {
++          "args": [
++            "4"
++          ],
++          "expected": {
++            "return": "[],bean,bean,false"
++          }
++        }
++      ],
++      "scope": "A validation veto can show precisely when the proposed binding becomes externally visible.",
++      "cohort": "registered",
++      "intent": {
++        "allowedChanges": [
++          {
++            "input": 0,
++            "expectedNew": {
++              "return": "[bean/a],slot,slot,true"
++            }
++          }
++        ]
++      },
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Use the same acyclic original bindings with a subclass that throws a fixture-specific veto only on (bean,a). Catch that exception from resolveAliases, then read canonicalName(a) and canonicalName(b)."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "6f0dbaa4d5e37c6f92d0b583b398bad72f336c76ccd37be87f63f7abd397b98f",
++        "new": "65326c354d0e8b3d05d1c514480b3cb9cc6613d5eca9240830684a85e1035c29"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "4"
++          ],
++          "expected": {
++            "return": "[],bean,bean,false"
++          },
++          "old": {
++            "return": "[],bean,bean,false"
++          },
++          "new": {
++            "return": "[bean/a],slot,slot,true"
++          },
++          "intendedChange": {
++            "return": "[bean/a],slot,slot,true"
++          },
++          "status": "established",
++          "id": "7e3269e7f03b5f44e94ff6d1feb2e57fd118fbe9f9d4dfdae2962915e286f223"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "7e3269e7f03b5f44e94ff6d1feb2e57fd118fbe9f9d4dfdae2962915e286f223",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/756c7ddec3e7617b177dfb22e346614dfeb73609f973aa2e8ecd0dd06d2e1470.json",
++        "sha256": "3e8f934d317c988c834be1a4c4ddfcb4595f72935caffb404ced3024fd28adf7"
++      },
++      "observerAndReplaySeconds": 3.808
++    },
++    {
++      "id": "q5",
++      "claimKey": "c7c12cb0a49e0c68801a1fc17d027a3d4d586343fba331a73ade87f618cacc3e",
++      "executionKey": "c0f859d5a773e6e59e7ee428a7ccd0435bf5d886455abb7212559170e0288cf0",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Compare two one-alias registries. In X resolve (slot,a) to (bean,a). In Y register (bean,a) directly. On each make one resolveAliases call with the same deterministic resolver mapping bean\u2192middle, middle\u2192final and all other strings to themselves; then call canonicalName(a).",
++      "domain": [
++        {
++          "args": [
++            "5"
++          ],
++          "expected": {
++            "return": "final,middle"
++          }
++        }
++      ],
++      "scope": "The target-change path appends the already registered alias to the traversal list. The second visit resolves the intermediate result again within one public call.",
++      "cohort": "registered",
++      "intent": "preserve",
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Compare two one-alias registries. In X resolve (slot,a) to (bean,a). In Y register (bean,a) directly. On each make one resolveAliases call with the same deterministic resolver mapping bean\u2192middle, middle\u2192final and all other strings to themselves; then call canonicalName(a)."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "6f0dbaa4d5e37c6f92d0b583b398bad72f336c76ccd37be87f63f7abd397b98f",
++        "new": "65326c354d0e8b3d05d1c514480b3cb9cc6613d5eca9240830684a85e1035c29"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "5"
++          ],
++          "expected": {
++            "return": "final,middle"
++          },
++          "old": {
++            "return": "final,middle"
++          },
++          "new": {
++            "return": "final,middle"
++          },
++          "status": "established",
++          "id": "2f6a299bcf07a8a8a8dd39b513a22942ec7004158fb1d6ae8b13f8c572b05a79"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "2f6a299bcf07a8a8a8dd39b513a22942ec7004158fb1d6ae8b13f8c572b05a79",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/bf4d77272fb1e92c1c6b3e91ee05fe72e366cfa1a2ab5937a25810ffef37e1a2.json",
++        "sha256": "06f8f55d03f21fbe05ccb0478428176b7522391473ed8c9425d0664c014e0dde"
++      },
++      "observerAndReplaySeconds": 4.119
++    }
++  ],
++  "preparationSeconds": 1.0139,
++  "discovery": {
++    "mode": "supplied entry",
++    "probed": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ],
++    "totalCandidates": 1,
++    "manualProviderIndices": 0,
++    "jvmProbes": 2,
++    "checkerBatches": 1,
++    "boundOnBothRevisions": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ],
++    "selectedEntries": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ]
++  },
++  "executionState": "complete",
++  "counts": {
++    "registered": {
++      "established": 4
++    },
++    "additional": {},
++    "control": {
++      "established": 1
++    }
++  },
++  "wallSeconds": 19.9052,
++  "preservation": {
++    "schema": "preservation-review/v1",
++    "change": "https://github.com/spring-projects/spring-framework/pull/37585",
++    "pair": "pair-3dc161d4788df98f1777a1d9",
++    "phase": "complete",
++    "claims": [
++      {
++        "id": "claim-6105fbfef9780a71e2834ac0",
++        "name": "q1",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "4f237624c98debb96ea1a3236cbeca852f57de473f6d10d5238e8cd2523146c9"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-3dc161d4788df98f1777a1d9",
++        "claimKey": "4f237624c98debb96ea1a3236cbeca852f57de473f6d10d5238e8cd2523146c9",
++        "executionKey": "d8f04a4d9475ba52cbd33593d08612340815149ae59368c5de3525a191e189cc",
++        "domain": [
++          {
++            "args": [
++              "1"
++            ],
++            "expected": {
++              "return": "[],bean,bean,false"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Register the two bindings in that order and rewrite the target."
++        ],
++        "observation": "Register the two bindings in that order and rewrite the target.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": {
++          "allowedChanges": [
++            {
++              "input": 0,
++              "expectedNew": {
++                "return": "[bean/a],bean,bean,false"
++              }
++            }
++          ]
++        },
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/ca91702ac13d5f5dce9d482858930e160282b766b6f2f7b39600594210388b66.json",
++          "sha256": "d3a980c1fa557f0429744a241552a8bebad71da69207d637f0fd07b85960ac66"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "1"
++            ],
++            "expected": {
++              "return": "[],bean,bean,false"
++            },
++            "old": {
++              "return": "[],bean,bean,false"
++            },
++            "new": {
++              "return": "[bean/a],bean,bean,false"
++            },
++            "intendedChange": {
++              "return": "[bean/a],bean,bean,false"
++            },
++            "status": "established",
++            "id": "58a16b7a1ef4b18ea6600db9302da483e377399eed8de9721c4af9ca8cc2da96"
++          }
++        ]
++      },
++      {
++        "id": "claim-b8e83c5dfa0c34b0321f0444",
++        "name": "q2",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "813c45aead2e7fa8058c90f487ef81dcabb003af34d3fdd79c63168f59d3fefc"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-3dc161d4788df98f1777a1d9",
++        "claimKey": "813c45aead2e7fa8058c90f487ef81dcabb003af34d3fdd79c63168f59d3fefc",
++        "executionKey": "0e332bf0fb10a4f4b173a527788b322799d50e1670039adb4b80e899571ee1bf",
++        "domain": [
++          {
++            "args": [
++              "2"
++            ],
++            "expected": {
++              "return": "[],bean,bean,false"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Reverse only the registration calls, clear the log at the same point and repeat."
++        ],
++        "observation": "Reverse only the registration calls, clear the log at the same point and repeat.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": {
++          "allowedChanges": [
++            {
++              "input": 0,
++              "expectedNew": {
++                "return": "[bean/a],bean,bean,false"
++              }
++            }
++          ]
++        },
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/fdebd54facd4453354699cb755ce3122c27635cd3fa892afb6ea0ea36ab3392e.json",
++          "sha256": "b75d84bff0283e7848599c930fe9dd817217ff6571d89efb96f5463deee56368"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "2"
++            ],
++            "expected": {
++              "return": "[],bean,bean,false"
++            },
++            "old": {
++              "return": "[],bean,bean,false"
++            },
++            "new": {
++              "return": "[bean/a],bean,bean,false"
++            },
++            "intendedChange": {
++              "return": "[bean/a],bean,bean,false"
++            },
++            "status": "established",
++            "id": "4eff4236eb281ce65b0d9f12f466fc37e498a3c6f4fca24e8ca19657321f1f53"
++          }
++        ]
++      },
++      {
++        "id": "claim-a893616ee4e46a71ce0da448",
++        "name": "q3",
++        "cohort": "control",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "control",
++          "record": "968361a28a588b277da4ca8f6f1b2368f142f8e96920f30f8ac8aa0283b91954"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-3dc161d4788df98f1777a1d9",
++        "claimKey": "968361a28a588b277da4ca8f6f1b2368f142f8e96920f30f8ac8aa0283b91954",
++        "executionKey": "a0b1a1f54c92d70b1e07f0fbf74b1ba406013292868441c7faa8a03c3f04c8d9",
++        "domain": [
++          {
++            "args": [
++              "3"
++            ],
++            "expected": {
++              "return": "[bean/a],bean"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "On a fresh instance register (bean,a) directly and read canonicalName(a)."
++        ],
++        "observation": "On a fresh instance register (bean,a) directly and read canonicalName(a).",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": "preserve",
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/80286df9eec57303503f4837b81029bacb93a80d8d1ee06130a3093b42c7f998.json",
++          "sha256": "ec8db1572f1105a0181608d1803a48dc17f2b75ec95399954ebda8f1539d921f"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "3"
++            ],
++            "expected": {
++              "return": "[bean/a],bean"
++            },
++            "old": {
++              "return": "[bean/a],bean"
++            },
++            "new": {
++              "return": "[bean/a],bean"
++            },
++            "status": "established",
++            "id": "c5140a4a89a8e89040f216d6ce0d253ddefc08dea77683c6e78c43d22ed2b81b"
++          }
++        ]
++      },
++      {
++        "id": "claim-ed5346fba93f97d2d2dd5115",
++        "name": "q4",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "70016bfa091a79cfd562fc2f7c38fc23a29106eb0e3458e2085522538c3373d4"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-3dc161d4788df98f1777a1d9",
++        "claimKey": "70016bfa091a79cfd562fc2f7c38fc23a29106eb0e3458e2085522538c3373d4",
++        "executionKey": "ec6913a51fc702e140f7481f22d91ef10e390018108a503701815dbe5c278668",
++        "domain": [
++          {
++            "args": [
++              "4"
++            ],
++            "expected": {
++              "return": "[],bean,bean,false"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Use the same acyclic original bindings with a subclass that throws a fixture-specific veto only on (bean,a). Catch that exception from resolveAliases, then read canonicalName(a) and canonicalName(b)."
++        ],
++        "observation": "Use the same acyclic original bindings with a subclass that throws a fixture-specific veto only on (bean,a). Catch that exception from resolveAliases, then read canonicalName(a) and canonicalName(b).",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": {
++          "allowedChanges": [
++            {
++              "input": 0,
++              "expectedNew": {
++                "return": "[bean/a],slot,slot,true"
++              }
++            }
++          ]
++        },
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/756c7ddec3e7617b177dfb22e346614dfeb73609f973aa2e8ecd0dd06d2e1470.json",
++          "sha256": "3e8f934d317c988c834be1a4c4ddfcb4595f72935caffb404ced3024fd28adf7"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "4"
++            ],
++            "expected": {
++              "return": "[],bean,bean,false"
++            },
++            "old": {
++              "return": "[],bean,bean,false"
++            },
++            "new": {
++              "return": "[bean/a],slot,slot,true"
++            },
++            "intendedChange": {
++              "return": "[bean/a],slot,slot,true"
++            },
++            "status": "established",
++            "id": "7e3269e7f03b5f44e94ff6d1feb2e57fd118fbe9f9d4dfdae2962915e286f223"
++          }
++        ]
++      },
++      {
++        "id": "claim-4179ec4a9fb9db2cd0eafe34",
++        "name": "q5",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "c7c12cb0a49e0c68801a1fc17d027a3d4d586343fba331a73ade87f618cacc3e"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-3dc161d4788df98f1777a1d9",
++        "claimKey": "c7c12cb0a49e0c68801a1fc17d027a3d4d586343fba331a73ade87f618cacc3e",
++        "executionKey": "c0f859d5a773e6e59e7ee428a7ccd0435bf5d886455abb7212559170e0288cf0",
++        "domain": [
++          {
++            "args": [
++              "5"
++            ],
++            "expected": {
++              "return": "final,middle"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Compare two one-alias registries. In X resolve (slot,a) to (bean,a). In Y register (bean,a) directly. On each make one resolveAliases call with the same deterministic resolver mapping bean\u2192middle, middle\u2192final and all other strings to themselves; then call canonicalName(a)."
++        ],
++        "observation": "Compare two one-alias registries. In X resolve (slot,a) to (bean,a). In Y register (bean,a) directly. On each make one resolveAliases call with the same deterministic resolver mapping bean\u2192middle, middle\u2192final and all other strings to themselves; then call canonicalName(a).",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": "preserve",
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/bf4d77272fb1e92c1c6b3e91ee05fe72e366cfa1a2ab5937a25810ffef37e1a2.json",
++          "sha256": "06f8f55d03f21fbe05ccb0478428176b7522391473ed8c9425d0664c014e0dde"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "5"
++            ],
++            "expected": {
++              "return": "final,middle"
++            },
++            "old": {
++              "return": "final,middle"
++            },
++            "new": {
++              "return": "final,middle"
++            },
++            "status": "established",
++            "id": "2f6a299bcf07a8a8a8dd39b513a22942ec7004158fb1d6ae8b13f8c572b05a79"
++          }
++        ]
++      }
++    ],
++    "frameworkObligations": [],
++    "entries": [
++      {
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "workflows": [
++          "claim-6105fbfef9780a71e2834ac0",
++          "claim-b8e83c5dfa0c34b0321f0444",
++          "claim-a893616ee4e46a71ce0da448",
++          "claim-ed5346fba93f97d2d2dd5115",
++          "claim-4179ec4a9fb9db2cd0eafe34"
++        ],
++        "selected": true,
++        "reason": "public workflow",
++        "openFrameworkObligations": [],
++        "status": "in scope",
++        "id": "entry-650abde0a962eab582186e32"
++      }
++    ],
++    "rankedEntries": 1,
++    "candidates": null,
++    "disputes": [],
++    "bytecode": {
++      "status": "unavailable",
++      "scope": "pair-3dc161d4788df98f1777a1d9",
++      "methods": [],
++      "byRole": null,
++      "localized": null,
++      "unexamined": null,
++      "onlyStaticOrExecuted": null,
++      "noEvidence": null,
++      "changedClasses": null,
++      "uncertainClasses": null,
++      "changedResources": null,
++      "providerMoves": null,
++      "otherPhysicalChanges": null,
++      "unknown": {},
++      "limitations": []
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/change-plan/result.preservation.md
+@@ -0,0 +1,79 @@
++## Preservation review
++
++- Registered checks [4 established](#claim-6105fbfef9780a71e2834ac0).
++- Control checks [1 established](#claim-a893616ee4e46a71ce0da448).
++- Allowed differences [q1](#claim-6105fbfef9780a71e2834ac0), [q2](#claim-b8e83c5dfa0c34b0321f0444), [q4](#claim-ed5346fba93f97d2d2dd5115).
++  [q1](#claim-6105fbfef9780a71e2834ac0) applies {"allowedChanges": [{"expectedNew": {"return": "[bean/a],bean,bean,false"}, "input": 0}]}. Source {"kind": "selected claim", "record": "4f237624c98debb96ea1a3236cbeca852f57de473f6d10d5238e8cd2523146c9"}.
++  [q2](#claim-b8e83c5dfa0c34b0321f0444) applies {"allowedChanges": [{"expectedNew": {"return": "[bean/a],bean,bean,false"}, "input": 0}]}. Source {"kind": "selected claim", "record": "813c45aead2e7fa8058c90f487ef81dcabb003af34d3fdd79c63168f59d3fefc"}.
++  [q4](#claim-ed5346fba93f97d2d2dd5115) applies {"allowedChanges": [{"expectedNew": {"return": "[bean/a],slot,slot,true"}, "input": 0}]}. Source {"kind": "selected claim", "record": "70016bfa091a79cfd562fc2f7c38fc23a29106eb0e3458e2085522538c3373d4"}.
++- Established [q1](#claim-6105fbfef9780a71e2834ac0). Register the two bindings in that order and rewrite the target.
++- Public entries [1 of 1 in scope](#entries), [0 outside](#entries).
++- Changed-method denominator **unavailable from this run**.
++
++<a id="claims"></a>
++### Claims and observations
++
++<a id="claim-6105fbfef9780a71e2834ac0"></a>
++**q1** · supplied deployments · established
++
++The observation is Register the two bindings in that order and rewrite the target..
++The recorded intent is {"allowedChanges": [{"expectedNew": {"return": "[bean/a],bean,bean,false"}, "input": 0}]}, supplied by {"kind": "selected claim", "record": "4f237624c98debb96ea1a3236cbeca852f57de473f6d10d5238e8cd2523146c9"}.
++The domain is [{"args": ["1"], "expected": {"return": "[],bean,bean,false"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Register the two bindings in that order and rewrite the target."].
++
++[Original evidence](<receipts/ca91702ac13d5f5dce9d482858930e160282b766b6f2f7b39600594210388b66.json>).
++
++<a id="claim-b8e83c5dfa0c34b0321f0444"></a>
++**q2** · supplied deployments · established
++
++The observation is Reverse only the registration calls, clear the log at the same point and repeat..
++The recorded intent is {"allowedChanges": [{"expectedNew": {"return": "[bean/a],bean,bean,false"}, "input": 0}]}, supplied by {"kind": "selected claim", "record": "813c45aead2e7fa8058c90f487ef81dcabb003af34d3fdd79c63168f59d3fefc"}.
++The domain is [{"args": ["2"], "expected": {"return": "[],bean,bean,false"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Reverse only the registration calls, clear the log at the same point and repeat."].
++
++[Original evidence](<receipts/fdebd54facd4453354699cb755ce3122c27635cd3fa892afb6ea0ea36ab3392e.json>).
++
++<a id="claim-a893616ee4e46a71ce0da448"></a>
++**q3** · supplied deployments · established
++
++The observation is On a fresh instance register (bean,a) directly and read canonicalName(a)..
++The recorded intent is preserve, supplied by {"kind": "control", "record": "968361a28a588b277da4ca8f6f1b2368f142f8e96920f30f8ac8aa0283b91954"}.
++The domain is [{"args": ["3"], "expected": {"return": "[bean/a],bean"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "On a fresh instance register (bean,a) directly and read canonicalName(a)."].
++
++[Original evidence](<receipts/80286df9eec57303503f4837b81029bacb93a80d8d1ee06130a3093b42c7f998.json>).
++
++<a id="claim-ed5346fba93f97d2d2dd5115"></a>
++**q4** · supplied deployments · established
++
++The observation is Use the same acyclic original bindings with a subclass that throws a fixture-specific veto only on (bean,a). Catch that exception from resolveAliases, then read canonicalName(a) and canonicalName(b)..
++The recorded intent is {"allowedChanges": [{"expectedNew": {"return": "[bean/a],slot,slot,true"}, "input": 0}]}, supplied by {"kind": "selected claim", "record": "70016bfa091a79cfd562fc2f7c38fc23a29106eb0e3458e2085522538c3373d4"}.
++The domain is [{"args": ["4"], "expected": {"return": "[],bean,bean,false"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Use the same acyclic original bindings with a subclass that throws a fixture-specific veto only on (bean,a). Catch that exception from resolveAliases, then read canonicalName(a) and canonicalName(b)."].
++
++[Original evidence](<receipts/756c7ddec3e7617b177dfb22e346614dfeb73609f973aa2e8ecd0dd06d2e1470.json>).
++
++<a id="claim-4179ec4a9fb9db2cd0eafe34"></a>
++**q5** · supplied deployments · established
++
++The observation is Compare two one-alias registries. In X resolve (slot,a) to (bean,a). In Y register (bean,a) directly. On each make one resolveAliases call with the same deterministic resolver mapping bean→middle, middle→final and all other strings to themselves; then call canonicalName(a)..
++The recorded intent is preserve, supplied by {"kind": "selected claim", "record": "c7c12cb0a49e0c68801a1fc17d027a3d4d586343fba331a73ade87f618cacc3e"}.
++The domain is [{"args": ["5"], "expected": {"return": "final,middle"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Compare two one-alias registries. In X resolve (slot,a) to (bean,a). In Y register (bean,a) directly. On each make one resolveAliases call with the same deterministic resolver mapping bean→middle, middle→final and all other strings to themselves; then call canonicalName(a)."].
++
++[Original evidence](<receipts/bf4d77272fb1e92c1c6b3e91ee05fe72e366cfa1a2ab5937a25810ffef37e1a2.json>).
++
++
++<a id="entries"></a>
++### Public entries
++
++<a id="entry-650abde0a962eab582186e32"></a>
++- `PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;` · in scope. public workflow.
++
++
++<a id="framework"></a>
++### Framework obligations
++
++
++<a id="bytecode"></a>
++### Changed bytecode
++
++
++<a id="candidates"></a>
++### Additional candidates
++
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/execution.json
+@@ -0,0 +1,118 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/spring-projects/spring-framework/pull/37585",
++  "revisions": {
++    "parent": "393e5c4b14baa4f56692299178d1fc9b6a7088fc",
++    "fix": "62c0f6f59e6be8cd4f20046cceceb5b31f56f63c"
++  },
++  "job": "20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8",
++  "planSha256": "8e2bac598c73f665b4088b42d0ba7d90392e78b97d49d12a0964b32f3f2ce50d",
++  "handoffSha256": "f04f3dfbf0e7985f9c1c65ff1a9a05bc540b235d533133fb271025bbe0d22b33",
++  "rows": [
++    {
++      "claim": "q1",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "[],bean,bean,false"
++      }
++    },
++    {
++      "claim": "q2",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "[],bean,bean,false"
++      }
++    },
++    {
++      "claim": "q3",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "[bean/a],bean"
++      }
++    },
++    {
++      "claim": "q4",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "[],bean,bean,false"
++      }
++    },
++    {
++      "claim": "q5",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "final,middle"
++      }
++    },
++    {
++      "claim": "q1",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "[bean/a],bean,bean,false"
++      }
++    },
++    {
++      "claim": "q2",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "[bean/a],bean,bean,false"
++      }
++    },
++    {
++      "claim": "q3",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "[bean/a],bean"
++      }
++    },
++    {
++      "claim": "q4",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "[bean/a],slot,slot,true"
++      }
++    },
++    {
++      "claim": "q5",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "final,middle"
++      }
++    }
++  ],
++  "classpath": {
++    "pins": {
++      "parent": [
++        {
++          "file": "parent/spring-core-7.1.0-SNAPSHOT.jar",
++          "sha256": "bb2234aae90ccef740496ef982f2e89b3f978ac6e8cc57d3401f08b2b9c1382d"
++        },
++        {
++          "file": "parent/commons-logging-1.3.5.jar",
++          "sha256": "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4"
++        }
++      ],
++      "fix": [
++        {
++          "file": "fix/spring-core-7.1.0-SNAPSHOT.jar",
++          "sha256": "fac633f3c673a243becd0940a66a80919bdec4e70c96e9f6b6a6dd9e58d3372a"
++        },
++        {
++          "file": "fix/commons-logging-1.3.5.jar",
++          "sha256": "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json"
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/observations.json
+@@ -0,0 +1,100 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "987d8956fc5033e24d4aedf878d29ee474fa36d30dd3c3c1bab53cd55667a177",
++  "runtimeSha256": "7e9757ae91527cd573a45651155f3a229c5843de671758cc72f169e9979b3ccc",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "9cc0f5f350e3eb59d3388ee1817607662d0cf009c3411d9573ccb7eea431e730"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "PublicCaller$Registry.class": "070f8db5b29432ed5e89ad88f7a7a96fd24f1dfbaaaacd5f7c0eb1d6eec46908",
++        "PublicCaller.class": "423e3a8cec13346f2776fdd91d5aec129b7f497e2371027e1e61aa3b4259bc4c",
++        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "q1",
++          "outcome": {
++            "return": "[],bean,bean,false"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q2",
++          "outcome": {
++            "return": "[],bean,bean,false"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q3",
++          "outcome": {
++            "return": "[bean/a],bean"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q4",
++          "outcome": {
++            "return": "[],bean,bean,false"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q5",
++          "outcome": {
++            "return": "final,middle"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q1",
++          "outcome": {
++            "return": "[bean/a],bean,bean,false"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q2",
++          "outcome": {
++            "return": "[bean/a],bean,bean,false"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q3",
++          "outcome": {
++            "return": "[bean/a],bean"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q4",
++          "outcome": {
++            "return": "[bean/a],slot,slot,true"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q5",
++          "outcome": {
++            "return": "final,middle"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/runtime.json
+@@ -0,0 +1,28 @@
++{
++  "cache": "receipt-inputs",
++  "jdk": "25.0.5.0+8-tem",
++  "jdkReleaseSha256": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
++  "sha256": {
++    "parent/spring-core-7.1.0-SNAPSHOT.jar": "bb2234aae90ccef740496ef982f2e89b3f978ac6e8cc57d3401f08b2b9c1382d",
++    "parent/commons-logging-1.3.5.jar": "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4",
++    "fix/spring-core-7.1.0-SNAPSHOT.jar": "fac633f3c673a243becd0940a66a80919bdec4e70c96e9f6b6a6dd9e58d3372a",
++    "fix/commons-logging-1.3.5.jar": "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4"
++  },
++  "deployments": {
++    "pins": {
++      "classpath": {
++        "parent": [
++          "parent/spring-core-7.1.0-SNAPSHOT.jar",
++          "parent/commons-logging-1.3.5.jar"
++        ],
++        "fix": [
++          "fix/spring-core-7.1.0-SNAPSHOT.jar",
++          "fix/commons-logging-1.3.5.jar"
++        ]
++      },
++      "providers": {
++        "org.springframework.core.SimpleAliasRegistry": 0
++      }
++    }
++  }
++}

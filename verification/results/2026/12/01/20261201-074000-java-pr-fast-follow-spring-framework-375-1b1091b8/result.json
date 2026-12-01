@@ -1,0 +1,365 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8",
+  "title": "Review https://github.com/spring-projects/spring-framework/pull/37585 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 22.8s, peak 183.0 MiB (estimated 4m00s, 4.0 GiB); 10 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8.json",
+    "sha256": "91a3cc197ab43577aea50d30be7a852ab793282a0492b4c9789dcb1b7da7f80a",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8",
+      "title": "Review https://github.com/spring-projects/spring-framework/pull/37585 on the pinned landed change",
+      "description": "Resolving an alias to a different target should validate the new binding through the registry’s existing alias check.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "target:change-plan",
+          "public:jvm"
+        ]
+      },
+      "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+      "case": "pr-spring-framewor-37585-f6a9e1a8cdee",
+      "batch": {
+        "id": "java-pr-fast-follow-proofs",
+        "row": "spring-framework-37585",
+        "work": "1b1091b80475993f0bbb31f57373d3d16e8a0616320263ded8a223ee34ce6296"
+      },
+      "submitted": {
+        "at": "2026-12-01T07:40:00Z"
+      },
+      "needs": [
+        {
+          "job": "20261201-043000-java-pr-fast-follow-spring-framework-375-cb4d7ff5"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "4m",
+        "timeout": "14m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Compare the frozen public histories on the original runtimes",
+          "phase": "proof",
+          "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c 999b7795ace656b328232c5eafedfdc417db2734affcb93a16413345aaf1237c"
+        }
+      ],
+      "outputs": [
+        "verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/runs"
+      ]
+    }
+  },
+  "sourceCommit": "bfe1e311a1a05fa6cd27c2a8e7bbc62b71ddf7bc",
+  "startedAt": "2026-12-01T08:17:43+00:00",
+  "finishedAt": "2026-12-01T08:18:18+00:00",
+  "wallSeconds": 35.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2819340,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 840.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 191926272,
+    "wallSeconds": 22.8,
+    "cpuSeconds": 31.0,
+    "memoryOfEstimate": 0.04,
+    "durationOfEstimate": 0.1
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Compare the frozen public histories on the original runtimes",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c 999b7795ace656b328232c5eafedfdc417db2734affcb93a16413345aaf1237c",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 840.0,
+      "cancelled": false,
+      "wallSeconds": 22.823,
+      "cpuSeconds": 30.981,
+      "cpuThrottledSeconds": 6.012,
+      "peakMemoryBytes": 191926272,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-compare-the-frozen-public-hist.log",
+        "lines": 11,
+        "bytes": 588,
+        "sha256": "55cf8a6dafb5893a1f63ad1ff5353f1c94159b864668a2104c2b42f029073d86",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pins parent q1 {'return': '[],bean,bean,false'}",
+        "pins parent q2 {'return': '[],bean,bean,false'}",
+        "pins parent q3 {'return': '[bean/a],bean'}",
+        "pins parent q4 {'return': '[],bean,bean,false'}",
+        "pins parent q5 {'return': 'final,middle'}",
+        "pins fix q1 {'return': '[bean/a],bean,bean,false'}",
+        "pins fix q2 {'return': '[bean/a],bean,bean,false'}",
+        "pins fix q3 {'return': '[bean/a],bean'}",
+        "pins fix q4 {'return': '[bean/a],slot,slot,true'}",
+        "pins fix q5 {'return': 'final,middle'}",
+        "change-plan [('q1', 'established'), ('q2', 'established'), ('q3', 'established'), ('q4', 'established'), ('q5', 'established')]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/change-plan/receipts/756c7ddec3e7617b177dfb22e346614dfeb73609f973aa2e8ecd0dd06d2e1470.json",
+      "change": "added",
+      "bytes": 7830,
+      "sha256": "3e8f934d317c988c834be1a4c4ddfcb4595f72935caffb404ced3024fd28adf7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/change-plan/receipts/80286df9eec57303503f4837b81029bacb93a80d8d1ee06130a3093b42c7f998.json",
+      "change": "added",
+      "bytes": 7552,
+      "sha256": "ec8db1572f1105a0181608d1803a48dc17f2b75ec95399954ebda8f1539d921f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/change-plan/receipts/bf4d77272fb1e92c1c6b3e91ee05fe72e366cfa1a2ab5937a25810ffef37e1a2.json",
+      "change": "added",
+      "bytes": 7940,
+      "sha256": "06f8f55d03f21fbe05ccb0478428176b7522391473ed8c9425d0664c014e0dde",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/change-plan/receipts/ca91702ac13d5f5dce9d482858930e160282b766b6f2f7b39600594210388b66.json",
+      "change": "added",
+      "bytes": 7772,
+      "sha256": "d3a980c1fa557f0429744a241552a8bebad71da69207d637f0fd07b85960ac66",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/change-plan/receipts/fdebd54facd4453354699cb755ce3122c27635cd3fa892afb6ea0ea36ab3392e.json",
+      "change": "added",
+      "bytes": 7731,
+      "sha256": "b75d84bff0283e7848599c930fe9dd817217ff6571d89efb96f5463deee56368",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/change-plan/result.json",
+      "change": "added",
+      "bytes": 58344,
+      "sha256": "6d81e2b7411fdc06278e13a41774916140a7a98bf893324525e34df8d1af9e23",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/change-plan/result.preservation.md",
+      "change": "added",
+      "bytes": 6210,
+      "sha256": "f87b83d09fe376ba33832401c9d4d2d43e7285b4e3890637361d4b0158ea925d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/execution.json",
+      "change": "added",
+      "bytes": 2754,
+      "sha256": "67eeb9d46d3cab550c9e2394a2132b888d27ae739d997bc0863a502e19b95bdd",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/observations.json",
+      "change": "added",
+      "bytes": 2661,
+      "sha256": "10e12de8b5c056904f7674940ec84c4b4bd7003a362aac6e4fe04ace8c7102a8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/runtime.json",
+      "change": "added",
+      "bytes": 1008,
+      "sha256": "7e9757ae91527cd573a45651155f3a229c5843de671758cc72f169e9979b3ccc",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T08:19:12+00:00",
+    "applied": [
+      "verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/change-plan/receipts/756c7ddec3e7617b177dfb22e346614dfeb73609f973aa2e8ecd0dd06d2e1470.json",
+      "verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/change-plan/receipts/80286df9eec57303503f4837b81029bacb93a80d8d1ee06130a3093b42c7f998.json",
+      "verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/change-plan/receipts/bf4d77272fb1e92c1c6b3e91ee05fe72e366cfa1a2ab5937a25810ffef37e1a2.json",
+      "verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/change-plan/receipts/ca91702ac13d5f5dce9d482858930e160282b766b6f2f7b39600594210388b66.json",
+      "verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/change-plan/receipts/fdebd54facd4453354699cb755ce3122c27635cd3fa892afb6ea0ea36ab3392e.json",
+      "verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/change-plan/result.json",
+      "verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/change-plan/result.preservation.md",
+      "verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/execution.json",
+      "verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/observations.json",
+      "verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "6d67d6c827dffc2b5253eb720edcf53ae3012bc4b9bf5f84fc55b95334083eb6"
+  },
+  "attempt": {
+    "id": "20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8.001.e8f80b",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/001-e8f80b",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "3d940ac919ee185daf1cfe0e8a76b7690875fa34",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/3d940ac919ee185daf1cfe0e8a76b7690875fa34/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 12.3,
+  "declared": [
+    {
+      "path": "verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 10
+      },
+      "producer": "20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8.001.e8f80b"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2263.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 35.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 12.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 22.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 31.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 22.8
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T081819Z-034166d318f815a2",
+      "outputs": "20261201T081819Z-0801393e37465bef",
+      "diff": "20261201T081819Z-1197487cb9da2a6a"
+    }
+  }
+}
