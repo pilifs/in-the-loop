@@ -311,6 +311,21 @@ class ProjectComparison(unittest.TestCase):
                 with self.assertRaisesRegex(project_pr.Problem, "job source"):
                     project_review.current_public_caller(root, asset, record, A)
 
+        root = project_evidence.ROOT
+        directory, = (root / "verification/projects/fasterxml/jackson-core/1838").iterdir()
+        run, = (directory / "runs").glob("*-424af692")
+        execution = project_evidence.load(run / "execution.json")
+        change_plan = run / "change-plan/result.json"
+        frozen = {str(p.relative_to(root)): p.read_bytes() for p in
+                  (directory / "plan.json", directory / "public/comparison.json")}
+        with patch.object(project_review.job_setup, "shown", side_effect=lambda rev, path: frozen[path]):
+            stop = project_review.earlier_stops(root, directory, change_plan, execution, A)["q4"]
+            self.assertEqual(stop["stoppedAt"], "parent prediction")
+            self.assertTrue((directory / stop["receipt"]).is_file())
+            frozen[str((directory / "public/comparison.json").relative_to(root))] = b"another registration"
+            with self.assertRaisesRegex(project_pr.Problem, "registration does not match"):
+                project_review.earlier_stops(root, directory, change_plan, execution, A)
+
 
 if __name__ == "__main__":
     unittest.main()
