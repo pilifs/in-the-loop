@@ -1,0 +1,305 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-180608-resolve-e8f19222180e-prepare-published-o",
+  "title": "Resolve readiness e8f19222180e: Prepare published OpenJDK 17.0.10+7 for the two original Guava runtimes",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 16.5s, peak 777.0 MiB (estimated 2m00s, 1.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "this resolution fetched from https://github.com/adoptium/ (1 request(s), first https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.10%2B7/OpenJDK17U-jdk_x64_linux_hotspot_17.0.10_7.tar.gz): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-180608-resolve-e8f19222180e-prepare-published-o.json",
+    "sha256": "48599459645d5f86ee8d2615187e55331f848c29cc7598447286daf9675e4a1d",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-180608-resolve-e8f19222180e-prepare-published-o",
+      "title": "Resolve readiness e8f19222180e: Prepare published OpenJDK 17.0.10+7 for the two original Guava runtimes",
+      "description": "Makes the operation in verification/readiness/e8f19222180ef96f4034dc774a83983cb99b7d642b190cfbcc3e1b9b79edc25e.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261201-170000-java-pr-intake-2026-guava-8921-observati-7e96001d.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "e8f19222180ef96f4034dc774a83983cb99b7d642b190cfbcc3e1b9b79edc25e"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261201-170000-java-pr-intake-2026-guava-8921-observati-7e96001d"
+        ],
+        "paths": [
+          "verification/readiness/e8f19222180ef96f4034dc774a83983cb99b7d642b190cfbcc3e1b9b79edc25e.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "guava-8921",
+      "submitted": {
+        "at": "2026-12-01T18:06:08+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the java-pr-intake-2026-11-30-brief run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "2b3c6d4d2100e30e452785ea445bf9ea0ebc4fcc"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 1,
+        "memory": "1G",
+        "duration": "2m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/e8f19222180ef96f4034dc774a83983cb99b7d642b190cfbcc3e1b9b79edc25e.json --receipt verification/readiness/receipts/e8f19222180ef96f4034dc774a83983cb99b7d642b190cfbcc3e1b9b79edc25e.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/e8f19222180ef96f4034dc774a83983cb99b7d642b190cfbcc3e1b9b79edc25e.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "2b3c6d4d2100e30e452785ea445bf9ea0ebc4fcc",
+  "startedAt": "2026-12-01T18:08:03+00:00",
+  "finishedAt": "2026-12-01T18:08:42+00:00",
+  "wallSeconds": 39.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 41984,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 1610612736,
+    "timeoutSeconds": 480.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 120.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 814743552,
+    "wallSeconds": 16.5,
+    "cpuSeconds": 4.1,
+    "memoryOfEstimate": 0.76,
+    "durationOfEstimate": 0.14
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/e8f19222180ef96f4034dc774a83983cb99b7d642b190cfbcc3e1b9b79edc25e.json --receipt verification/readiness/receipts/e8f19222180ef96f4034dc774a83983cb99b7d642b190cfbcc3e1b9b79edc25e.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 480.0,
+      "cancelled": false,
+      "wallSeconds": 16.519,
+      "cpuSeconds": 4.117,
+      "cpuThrottledSeconds": 0.041,
+      "peakMemoryBytes": 814743552,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 66,
+        "sha256": "e71eded9fbfa0663586cb86280c164e9a9f30c26dc8ad1b0e5c4787df02f88e8",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness e8f19222180e: ready after 1 round(s), 1 file(s) fetched"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/e8f19222180ef96f4034dc774a83983cb99b7d642b190cfbcc3e1b9b79edc25e.json",
+      "change": "added",
+      "bytes": 10656,
+      "sha256": "6d2b52392dc17047bf5fc7a5063fcfd23c08093f6fcb5a607b9e06cfb2689cb1",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T18:09:43+00:00",
+    "applied": [
+      "verification/readiness/receipts/e8f19222180ef96f4034dc774a83983cb99b7d642b190cfbcc3e1b9b79edc25e.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "7194a660826f1968564c040ce47c0e652f0eeb6cc2b1e871d680f5fb85a68294"
+  },
+  "attempt": {
+    "id": "20261201-180608-resolve-e8f19222180e-prepare-published-o.001.f502cf",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-180608-resolve-e8f19222180e-prepare-published-o/001-f502cf",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 22.8,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/e8f19222180ef96f4034dc774a83983cb99b7d642b190cfbcc3e1b9b79edc25e.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-180608-resolve-e8f19222180e-prepare-published-o.001.f502cf"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 115.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 39.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 22.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 16.5,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 4.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 16.5
+    }
+  },
+  "conclusion": {
+    "verdict": "ready",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [
+      "this resolution fetched from https://github.com/adoptium/ (1 request(s), first https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.10%2B7/OpenJDK17U-jdk_x64_linux_hotspot_17.0.10_7.tar.gz): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+    ],
+    "readiness": [
+      {
+        "key": "e8f19222180ef96f4034dc774a83983cb99b7d642b190cfbcc3e1b9b79edc25e",
+        "verdict": "ready",
+        "stage": null,
+        "outcome": "ready",
+        "why": null,
+        "level": "builds",
+        "rounds": 1,
+        "fetch": {
+          "files": 1,
+          "bytes": 192205930,
+          "seconds": 11.979,
+          "reused": 0,
+          "reusedBytes": 0,
+          "outside": {
+            "files": 1,
+            "bytes": 192205930
+          },
+          "doorAsked": {
+            "questions": 0,
+            "outside": 0
+          },
+          "unlistedMode": "warn",
+          "unlisted": [
+            {
+              "folder": "https://github.com/adoptium/",
+              "first": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.10%2B7/OpenJDK17U-jdk_x64_linux_hotspot_17.0.10_7.tar.gz",
+              "requests": 1
+            }
+          ],
+          "redirects": [
+            {
+              "from": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.10%2B7/OpenJDK17U-jdk_x64_linux_hotspot_17.0.10_7.tar.gz",
+              "to": "https://release-assets.githubusercontent.com/github-production-release-asset/372925194/2f5b5590-079c-4f7b-8243-0cc9ae2fb9ee?…",
+              "code": 302
+            }
+          ]
+        },
+        "reused": false,
+        "bundleDigest": "8f91de3c8bb16d6570bef64232c9810a722d64aa8c4e252a302e4f2ca4fdb887",
+        "warnings": [
+          "this resolution fetched from https://github.com/adoptium/ (1 request(s), first https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.10%2B7/OpenJDK17U-jdk_x64_linux_hotspot_17.0.10_7.tar.gz): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+        ]
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T180842Z-741264daa6dcb881",
+      "outputs": "20261201T180842Z-759201456b39a3be",
+      "diff": "20261201T180842Z-7762110716a6e02d"
+    }
+  }
+}

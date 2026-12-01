@@ -3,6 +3,117 @@
   "shard": "2026/12/01",
   "results": [
     {
+      "id": "20261201-170000-java-pr-intake-2026-guava-8921-observati-7e96001d",
+      "title": "guava-8921: observation-jdk on the prepared inputs",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 1.8s, peak 363.5 MiB (estimated 2m00s, 1.0 GiB); 1 output file(s) changed",
+      "attention": [],
+      "capabilities": [],
+      "purpose": "build",
+      "case": "guava-8921",
+      "links": {},
+      "sourceCommit": "2b3c6d4d2100e30e452785ea445bf9ea0ebc4fcc",
+      "finishedAt": "2026-12-01T18:09:11+00:00",
+      "wallSeconds": 1.8,
+      "peakMemoryBytes": 381153280,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 1073741824,
+        "durationSeconds": 120.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/01/20261201-170000-java-pr-intake-2026-guava-8921-observati-7e96001d/result.json"
+    },
+    {
+      "id": "20261201-170000-java-pr-intake-2026-kafka-24438-workflow-c65b17b0",
+      "title": "kafka-24438: workflow-documents on the prepared inputs",
+      "status": "passed",
+      "summary": "passed: 2 passed step(s) in 2.0s, peak 52.2 MiB (estimated 30.0s, 512.0 MiB); 2 output file(s) changed",
+      "attention": [
+        "step 1 (parent) was held back 0.7s by its 1-CPU quota in 1.0s: it would run faster with more CPUs (a JVM needs 2)",
+        "step 2 (fix) was held back 0.6s by its 1-CPU quota in 1.0s: it would run faster with more CPUs (a JVM needs 2)"
+      ],
+      "capabilities": [],
+      "purpose": "build",
+      "case": "kafka-24438",
+      "links": {},
+      "sourceCommit": "2b3c6d4d2100e30e452785ea445bf9ea0ebc4fcc",
+      "finishedAt": "2026-12-01T18:09:05+00:00",
+      "wallSeconds": 2.0,
+      "peakMemoryBytes": 54755328,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 536870912,
+        "durationSeconds": 30.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/01/20261201-170000-java-pr-intake-2026-kafka-24438-workflow-c65b17b0/result.json"
+    },
+    {
+      "id": "20261201-180608-resolve-e8f19222180e-prepare-published-o",
+      "title": "Resolve readiness e8f19222180e: Prepare published OpenJDK 17.0.10+7 for the two original Guava runtimes",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 16.5s, peak 777.0 MiB (estimated 2m00s, 1.0 GiB); 1 output file(s) changed",
+      "attention": [
+        "this resolution fetched from https://github.com/adoptium/ (1 request(s), first https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.10%2B7/OpenJDK17U-jdk_x64_linux_hotspot_17.0.10_7.tar.gz): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+      ],
+      "capabilities": [],
+      "purpose": "resolve",
+      "case": "guava-8921",
+      "links": {
+        "jobs": [
+          "20261201-170000-java-pr-intake-2026-guava-8921-observati-7e96001d"
+        ],
+        "paths": [
+          "verification/readiness/e8f19222180ef96f4034dc774a83983cb99b7d642b190cfbcc3e1b9b79edc25e.json"
+        ]
+      },
+      "sourceCommit": "2b3c6d4d2100e30e452785ea445bf9ea0ebc4fcc",
+      "finishedAt": "2026-12-01T18:08:42+00:00",
+      "wallSeconds": 16.5,
+      "peakMemoryBytes": 814743552,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 1073741824,
+        "durationSeconds": 120.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/01/20261201-180608-resolve-e8f19222180e-prepare-published-o/result.json"
+    },
+    {
+      "id": "20261201-180608-resolve-8bb7049457df-package-the-two-ori",
+      "title": "Resolve readiness 8bb7049457df: Package the two original Kafka workflow YAML blobs at each revision",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 2.2s, peak 71.6 MiB (estimated 30.0s, 512.0 MiB); 1 output file(s) changed",
+      "attention": [],
+      "capabilities": [],
+      "purpose": "resolve",
+      "case": "kafka-24438",
+      "links": {
+        "jobs": [
+          "20261201-170000-java-pr-intake-2026-kafka-24438-workflow-c65b17b0"
+        ],
+        "paths": [
+          "verification/readiness/8bb7049457df3917c6fd31cbfed3813dc80015ccf14a763176f543208aa14bf0.json"
+        ]
+      },
+      "sourceCommit": "2b3c6d4d2100e30e452785ea445bf9ea0ebc4fcc",
+      "finishedAt": "2026-12-01T18:08:28+00:00",
+      "wallSeconds": 2.2,
+      "peakMemoryBytes": 75051008,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 536870912,
+        "durationSeconds": 30.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/01/20261201-180608-resolve-8bb7049457df-package-the-two-ori/result.json"
+    },
+    {
       "id": "20261201-170000-java-pr-intake-2026-kafka-24444-landed-t-6e037720",
       "title": "kafka-24444: landed-tests on the prepared inputs",
       "status": "passed",

@@ -1,0 +1,297 @@
+--- /dev/null
++++ b/verification/readiness/receipts/e8f19222180ef96f4034dc774a83983cb99b7d642b190cfbcc3e1b9b79edc25e.json
+@@ -0,0 +1,294 @@
++{
++  "schema": "itl-readiness-receipt/v1",
++  "key": "e8f19222180ef96f4034dc774a83983cb99b7d642b190cfbcc3e1b9b79edc25e",
++  "operation": {
++    "base": {
++      "path": "/usr/share/base-files",
++      "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
++    },
++    "view": {
++      "env": "JPI_VIEW"
++    },
++    "rounds": 6,
++    "door": null,
++    "schema": "itl-readiness-operation/v1",
++    "title": "Prepare published OpenJDK 17.0.10+7 for the two original Guava runtimes",
++    "consumer": "guava-8921",
++    "describes": {
++      "batch": "java-pr-intake-2026-11-30",
++      "case": "guava-8921",
++      "project": "https://github.com/google/guava.git",
++      "pullRequest": "https://github.com/google/guava/pull/8921",
++      "revisions": {
++        "fix": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
++        "parent": "0934bda08fa75a2d3bfb30ba721904b436dd82d3"
++      },
++      "task": "observation-jdk",
++      "jdk": "jdk-25",
++      "platform": "linux-x86_64",
++      "start": "empty dependency caches, the S batch's mirror first",
++      "distribution": "Eclipse Temurin Linux x64 OpenJDK 17.0.10+7",
++      "publisher": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.10%2B7/OpenJDK17U-jdk_x64_linux_hotspot_17.0.10_7.tar.gz.sha256.txt",
++      "checksumMirror": "https://ftp.fau.de/eclipse/temurin-compliance/temurin/17/jdk-17.0.10%2B7/OpenJDK17U-jdk_x64_linux_hotspot_17.0.10_7.tar.gz.sha256.txt",
++      "recipeSha256": "46ebd7ca243513d854a28ead617802aa7f240dd191f3aba838ca49f49def89ac"
++    },
++    "level": "builds",
++    "repositories": [
++      "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
++      "https://repo.maven.apache.org/maven2/",
++      "https://plugins.gradle.org/m2/"
++    ],
++    "reads": [
++      "~/.cache/in-the-loop/git-mirrors/guava.git",
++      {
++        "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
++        "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++      },
++      {
++        "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
++        "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
++      },
++      {
++        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++      },
++      {
++        "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
++        "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42"
++      },
++      {
++        "path": "~/.sdkman/candidates/maven/3.10.0",
++        "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
++      }
++    ],
++    "pinned": [
++      {
++        "url": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.10%2B7/OpenJDK17U-jdk_x64_linux_hotspot_17.0.10_7.tar.gz",
++        "path": "downloads/temurin-17.0.10+7.tar.gz",
++        "sha256": "a8fd07e1e97352e97e330beb20f1c6b351ba064ca7878e974c7d68b8a5c1b378"
++      }
++    ],
++    "lock": {
++      "file": "verification/setups/java-pr-intake-2026-11-30/input-lock.json",
++      "entries": [
++        "revision:guava@0934bda08fa75a2d3bfb30ba721904b436dd82d3",
++        "revision:guava@9d7e29c251d8ad9ae0401a5b21f795409661c99c",
++        "tool:jdk-11",
++        "tool:jdk-17",
++        "tool:jdk-21",
++        "tool:jdk-25",
++        "tool:maven-3.10.0"
++      ]
++    },
++    "task": {
++      "steps": [
++        {
++          "name": "check-version",
++          "run": "python3 verification/setups/java-pr-intake-2026-11-30/prepare_observation_jdk.py"
++        }
++      ],
++      "independent": true
++    },
++    "outputs": [
++      {
++        "path": "observation-jdk.json"
++      }
++    ],
++    "resources": {
++      "cpus": 1,
++      "memory": "1G",
++      "duration": "2m"
++    },
++    "requestedBy": {
++      "missing": "The original build and test receipts cover JDK 25 and 17.0.21+9. The brief names 17.0.10+7 for its public call histories.",
++      "askedBy": "Java intake Proof Workflow"
++    }
++  },
++  "level": "builds",
++  "state": "ready",
++  "stage": null,
++  "outcome": "ready",
++  "why": null,
++  "bundle": {
++    "path": "/home/filip/.cache/in-the-loop/readiness/bundles/e8f19222180ef96f4034dc774a83983cb99b7d642b190cfbcc3e1b9b79edc25e",
++    "digest": "8f91de3c8bb16d6570bef64232c9810a722d64aa8c4e252a302e4f2ca4fdb887",
++    "files": [
++      {
++        "path": "downloads/temurin-17.0.10+7.tar.gz",
++        "sha256": "a8fd07e1e97352e97e330beb20f1c6b351ba064ca7878e974c7d68b8a5c1b378",
++        "bytes": 192205930,
++        "source": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.10%2B7/OpenJDK17U-jdk_x64_linux_hotspot_17.0.10_7.tar.gz",
++        "verifiedBy": "the operation's sha256",
++        "phase": "pinned"
++      }
++    ]
++  },
++  "offline": {
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/e8f19222180ef96f-f6557630",
++          "/home/filip/.cache/in-the-loop/git-mirrors/guava.git",
++          "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
++          "/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem",
++          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++          "/home/filip/.sdkman/candidates/java/11.0.33.0+10-tem",
++          "/home/filip/.sdkman/candidates/maven/3.10.0"
++        ],
++        "workTree": "the task's own, as each round leaves it for the next"
++      }
++    },
++    "steps": [
++      {
++        "name": "check-version",
++        "run": "python3 verification/setups/java-pr-intake-2026-11-30/prepare_observation_jdk.py",
++        "exitCode": 0,
++        "seconds": 3.3
++      }
++    ],
++    "round": 1,
++    "log": "/home/filip/.cache/in-the-loop/readiness/work/e8f19222180ef96f-1968504a/consumer-1.log",
++    "outputs": [
++      {
++        "path": "observation-jdk.json",
++        "sha256": "2b658f8a4e49072d4f52635f8d26e042a24a432c5562196a5046c0ce74a935de"
++      }
++    ]
++  },
++  "rounds": [
++    {
++      "n": 1,
++      "fetched": [
++        {
++          "path": "downloads/temurin-17.0.10+7.tar.gz",
++          "source": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.10%2B7/OpenJDK17U-jdk_x64_linux_hotspot_17.0.10_7.tar.gz",
++          "bytes": 192205930,
++          "verifiedBy": "the operation's sha256",
++          "seconds": 11.979,
++          "phase": "pinned"
++        }
++      ],
++      "missing": [],
++      "result": "passed",
++      "offlineSeconds": 3.3
++    }
++  ],
++  "fetch": {
++    "files": 1,
++    "bytes": 192205930,
++    "seconds": 11.979,
++    "reused": 0,
++    "reusedBytes": 0,
++    "outside": {
++      "files": 1,
++      "bytes": 192205930
++    },
++    "doorAsked": {
++      "questions": 0,
++      "outside": 0
++    },
++    "unlistedMode": "warn",
++    "unlisted": [
++      {
++        "folder": "https://github.com/adoptium/",
++        "first": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.10%2B7/OpenJDK17U-jdk_x64_linux_hotspot_17.0.10_7.tar.gz",
++        "requests": 1
++      }
++    ],
++    "redirects": [
++      {
++        "from": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.10%2B7/OpenJDK17U-jdk_x64_linux_hotspot_17.0.10_7.tar.gz",
++        "to": "https://release-assets.githubusercontent.com/github-production-release-asset/372925194/2f5b5590-079c-4f7b-8243-0cc9ae2fb9ee?\u2026",
++        "code": 302
++      }
++    ]
++  },
++  "base": {
++    "path": "/usr/share/base-files",
++    "without": [],
++    "reconstructed": false,
++    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
++  },
++  "reads": [
++    {
++      "path": "~/.cache/in-the-loop/git-mirrors/guava.git",
++      "verified": false
++    },
++    {
++      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
++      "verified": true,
++      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
++      "files": 399,
++      "bytes": 316636509
++    },
++    {
++      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
++      "verified": true,
++      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
++      "files": 454,
++      "bytes": 332654293
++    },
++    {
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "verified": true,
++      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++      "files": 454,
++      "bytes": 361757417
++    },
++    {
++      "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
++      "verified": true,
++      "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
++      "files": 488,
++      "bytes": 325799546
++    },
++    {
++      "path": "~/.sdkman/candidates/maven/3.10.0",
++      "verified": true,
++      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
++      "files": 113,
++      "bytes": 11784219
++    }
++  ],
++  "resolvedBy": {
++    "job": "20261201-180608-resolve-e8f19222180e-prepare-published-o",
++    "host": "claude-vm"
++  },
++  "startedAt": "2026-12-01T18:08:26+00:00",
++  "at": "2026-12-01T18:08:42+00:00",
++  "attempts": [],
++  "lock": {
++    "file": "verification/setups/java-pr-intake-2026-11-30/input-lock.json",
++    "entries": [
++      "revision:guava@0934bda08fa75a2d3bfb30ba721904b436dd82d3",
++      "revision:guava@9d7e29c251d8ad9ae0401a5b21f795409661c99c",
++      "tool:jdk-11",
++      "tool:jdk-17",
++      "tool:jdk-21",
++      "tool:jdk-25",
++      "tool:maven-3.10.0"
++    ]
++  },
++  "starts": {
++    "fetchRun": 0,
++    "offline": 1
++  },
++  "warnings": [
++    "this resolution fetched from https://github.com/adoptium/ (1 request(s), first https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.10%2B7/OpenJDK17U-jdk_x64_linux_hotspot_17.0.10_7.tar.gz): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
++  ]
++}
