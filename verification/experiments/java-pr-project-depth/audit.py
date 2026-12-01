@@ -1,6 +1,7 @@
 """Check the campaign against its original brief, registrations, collector receipts and local review links."""
 import argparse
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 import re
@@ -32,13 +33,28 @@ def local_links(page):
     return len(paths)
 
 
-def verify_sources(directory, pair, totals):
+def verify_sources(directory, pair, totals, jobs):
     handoff = evidence.load(directory / "handoff.json")
     original = handoff["originalSetup"]
     require(original["request"] == pair["setup"]["request"] and original["case"] == pair["setup"]["case"]
             and evidence.digest((ROOT / original["lock"]).read_bytes()) == original["lockSha256"],
             "the source handoff lost its original input lock")
     task = next(t for t in handoff["tasks"] if t["task"] == "source-runtime")
+    consumer = evidence.JobOutput(ROOT, task["job"], jobs[task["job"]].get("result"))
+    require(evidence.digest(consumer.raw) == task["jobReceiptSha256"], "supplemental consumer receipt differs")
+    commit = consumer.receipt["sourceCommit"]
+    prefix = "verification/experiments/java-pr-project-depth/"
+    script = evidence.job_setup.shown(commit, prefix + "source_runtime.py")
+    registry = evidence.job_setup.shown(commit, prefix + "source-cases.json")
+    key = task["receiptKey"]
+    receipt = evidence.load(ROOT / task["receipt"])
+    manifest = receipt["operation"]["describes"]
+    config = json.loads(registry)[pair["setup"]["case"]]
+    require(not evidence.job_setup.shows_ready(receipt, key, "builds") and config == manifest["configuration"],
+            "source preparation belongs to another operation")
+    recipe_config = (json.dumps(config, sort_keys=True, separators=(",", ":")).encode()
+                     if manifest.get("recipeDigestScope") else registry)
+    require(evidence.digest(script + recipe_config) == manifest["recipeSha256"], "source recipe differs at its job revision")
     request = evidence.load(ROOT / handoff["setup"]["request"])
     case = next(c for c in request["cases"] if c["case"] == pair["setup"]["case"])
     mirror = Path(next(s["mirror"] for s in request["sources"] if s["name"] == case["source"])).expanduser()
@@ -140,7 +156,7 @@ def audit(collector):
         if any(counts[k] for k in ("brief_established", "brief_refuted", "additional_established", "additional_refuted")):
             require(counts["qualifiedControls"] > 0, name + ": no independent control qualified on this deployment")
         if collector and history and plan["route"].get("setupTask") == "source-runtime":
-            verify_sources(directory, pair, totals)
+            verify_sources(directory, pair, totals, job_view)
         for a in doc["attempts"]:
             require(a.get("status") and a.get("receiptSha256"), name + ": job receipt missing")
             totals["job_" + a["status"]] += 1
@@ -168,8 +184,19 @@ def audit(collector):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--collector", action="store_true")
+    parser.add_argument("--reopen", action="store_true", help="read each report by URL and landed revision through the public CLI")
     args = parser.parse_args()
-    totals, _ = audit(args.collector)
+    totals, cases = audit(args.collector)
+    if args.reopen:
+        def reopen(case):
+            _, directory, _, review = case
+            response = subprocess.check_output([sys.executable, str(ROOT / "llm-dlc/tools/brief_queue.py"),
+                                                "report", review["url"], "--revision", review["revisions"]["fix"], "--json"],
+                                               cwd=ROOT)
+            require(response == (directory / "review.json").read_bytes(), "public report lookup changed " + review["url"])
+            return 1
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            totals["reopened"] = sum(pool.map(reopen, cases))
     if INDEX.is_file():
         totals["indexLinks"] = local_links(INDEX)
     print(json.dumps(dict(totals), indent=2))

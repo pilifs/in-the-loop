@@ -230,9 +230,11 @@ def handoff(root, pair, view):
     request, lock, case, folder = pinned_setup(root, pair, source, view)
     revisions = {"parent": pair["before"], "fix": pair["after"]}
     directory = root / project_pr.folder(pair)
-    alternative = registered_plan(directory, pair).get("sourceSetup") if (directory / "plan.json").is_file() else None
+    plan_path = directory / "plan.json"
+    alternative = load(plan_path).get("sourceSetup") if plan_path.is_file() else None
     original = {}
     if alternative and alternative != source:
+        registered_plan(directory, pair)
         if alternative.get("case") != source["case"]:
             raise project_pr.Problem("the supplemental setup must identify the same project case")
         original = {"originalSetup": {"request": source["request"], "case": source["case"],

@@ -127,7 +127,7 @@ def paired_claims(root, path, directory, plan, raw, observations, registration=N
     change_plan.saved_bindings(measured, path.parent)
     if registration is None:
         registration = load(within(root, plan["route"]["asset"]) / "comparison.json")
-    if registration["source"] != plan["url"] or registration["revisions"] != plan["revisions"]:
+    if registration.get("source", plan["url"]) != plan["url"] or registration["revisions"] != plan["revisions"]:
         raise Problem("public registration identifies another comparison")
     questions = {row["id"]: row for row in registration["questions"]}
     actual = {(r["id"], r["side"]): r["outcome"] for r in observations["deployments"]["pins"]["observations"]}

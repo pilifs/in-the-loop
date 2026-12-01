@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-142000-java-pr-project-dept-parquet-java-3870-5de011cf",
+  "title": "Review https://github.com/apache/parquet-java/pull/3870 on the pinned landed change",
+  "description": "JDK-only transitive source closure compiled directly from each locked Git revision. Append into a partially filled ByteBuffer without losing its cursor",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-parquet-java-3870-b5dbeaa2f212",
+  "batch": {
+    "id": "java-pr-project-depth-proofs",
+    "row": "parquet-java-3870",
+    "work": "5de011cf8de1a82728a5bed4dddeec5cd78b6ea4fa103f35c0988a6a6387801a"
+  },
+  "submitted": {
+    "at": "2026-12-01T14:20:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-144000-java-pr-project-dept-parquet-java-3870-so-80262080"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "5m",
+    "timeout": "18m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the exact-source public histories on the registered support runtime",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/parquet-java/3870/567c0ec92533ef34f87b8bd9005f10e3c9fdc83d-eb6bfcfe314b7ca786b04cebbd2ed3b0eb48082e 44c9413a60384a071c35dfeb51ee1228883a9e91f28c8bbbb922f0c988a2ff08"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/parquet-java/3870/567c0ec92533ef34f87b8bd9005f10e3c9fdc83d-eb6bfcfe314b7ca786b04cebbd2ed3b0eb48082e/runs"
+  ]
+}
