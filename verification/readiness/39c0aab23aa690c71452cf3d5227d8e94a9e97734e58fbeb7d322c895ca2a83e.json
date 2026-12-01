@@ -1,0 +1,110 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "JPFF_VIEW"
+  },
+  "rounds": 16,
+  "door": {
+    "tools": [
+      "gradle"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "junit-framework-6180 exact production runtime for the public caller",
+  "consumer": "junit-framework-6180",
+  "describes": {
+    "batch": "java-pr-fast-follow",
+    "case": "junit-framework-6180",
+    "project": "https://github.com/junit-team/junit-framework.git",
+    "pullRequest": "https://github.com/junit-team/junit-framework/pull/6180",
+    "revisions": {
+      "fix": "df9857ddc678e459e9220c19779ed1ac3c76013b",
+      "parent": "07663f0ccae40bfed632b42470c7a8456d62df30"
+    },
+    "task": "caller-runtime",
+    "jdk": "jdk-25",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "modules": "junit-jupiter-engine,junit-platform-launcher,junit-jupiter-params",
+    "classpath": "Gradle production runtime configurations and original module jars in order",
+    "recipeSha256": "47d0af6560d7eacb6d9fed6c061e6a4b91eb70d22fce038d288e82c8bbe809a3"
+  },
+  "level": "builds",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/junit-framework.git",
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.cache/in-the-loop/merged-pr-links/tools/jdk-24.0.2+12",
+      "sha256": "edba122561645bff05eb9cc52e6627d45ee7676500a9f9b651a455fb7e50dfe6"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "downloads/gradle-9.9.1-bin.zip",
+      "url": "https://services.gradle.org/distributions/gradle-9.9.1-bin.zip",
+      "sha256": "d8a18a7a841dd5df825d35a685fad6f2d7f12ac0c280e57b67c27b4a520ba228"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "entries": [
+      "revision:junit-framework@07663f0ccae40bfed632b42470c7a8456d62df30",
+      "revision:junit-framework@df9857ddc678e459e9220c19779ed1ac3c76013b",
+      "tool:gradle-9.9.1",
+      "tool:jdk-17",
+      "tool:jdk-21",
+      "tool:jdk-24",
+      "tool:jdk-25"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh junit-framework-6180 fix df9857ddc678e459e9220c19779ed1ac3c76013b junit-jupiter-engine,junit-platform-launcher,junit-jupiter-params"
+      },
+      {
+        "name": "parent",
+        "run": "bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh junit-framework-6180 parent 07663f0ccae40bfed632b42470c7a8456d62df30 junit-jupiter-engine,junit-platform-launcher,junit-jupiter-params"
+      }
+    ],
+    "timeout": 2400,
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "artifacts-fix.json"
+    },
+    {
+      "path": "artifacts-parent.json"
+    }
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "12m"
+  },
+  "requestedBy": {
+    "missing": "The first export visited an included plugin build or buildSrc before the application root. Scope the init task to the exact checked-out project.",
+    "askedBy": "Proof Workflow domain agent"
+  }
+}

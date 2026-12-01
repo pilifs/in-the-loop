@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-081310-resolve-90234648adde-junit-framework-628",
+  "title": "Resolve readiness 90234648adde: junit-framework-6281 exact production runtime for the public caller",
+  "description": "Makes the operation in verification/readiness/90234648addeef46d6d93599c3eabf27e82be54bbb653a1c52b56c97603980cf.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261201-043000-java-pr-fast-follow-junit-framework-6281-b37131e6.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "90234648addeef46d6d93599c3eabf27e82be54bbb653a1c52b56c97603980cf"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261201-043000-java-pr-fast-follow-junit-framework-6281-b37131e6"
+    ],
+    "paths": [
+      "verification/readiness/90234648addeef46d6d93599c3eabf27e82be54bbb653a1c52b56c97603980cf.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "junit-framework-6281",
+  "submitted": {
+    "at": "2026-12-01T08:13:10+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the java-pr-fast-follow-brief run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "3956d5855771137b771991c01cb7f59fb5f0b060"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "12m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/90234648addeef46d6d93599c3eabf27e82be54bbb653a1c52b56c97603980cf.json --receipt verification/readiness/receipts/90234648addeef46d6d93599c3eabf27e82be54bbb653a1c52b56c97603980cf.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/90234648addeef46d6d93599c3eabf27e82be54bbb653a1c52b56c97603980cf.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
