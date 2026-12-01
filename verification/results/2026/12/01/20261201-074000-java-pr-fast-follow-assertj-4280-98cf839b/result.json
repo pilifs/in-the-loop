@@ -1,0 +1,406 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-074000-java-pr-fast-follow-assertj-4280-98cf839b",
+  "title": "Review https://github.com/assertj/assertj/pull/4280 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 29.9s, peak 240.3 MiB (estimated 4m00s, 4.0 GiB); 10 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-074000-java-pr-fast-follow-assertj-4280-98cf839b.json",
+    "sha256": "1910cc6d791b8b85d945827eeedc125da1d389d6b85ecfc6776adaa020a8e8e4",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-074000-java-pr-fast-follow-assertj-4280-98cf839b",
+      "title": "Review https://github.com/assertj/assertj/pull/4280 on the pinned landed change",
+      "description": "Recursive assertions should visit elements of ordinary Iterable implementations with the same policy controls as other containers.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "target:change-plan",
+          "public:jvm"
+        ]
+      },
+      "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+      "case": "pr-assertj-4280-a5864e4e8394",
+      "batch": {
+        "id": "java-pr-fast-follow-proofs",
+        "row": "assertj-4280",
+        "work": "98cf839b675022d24199c967d13a1e1c63c877e5d580b1c9232620f763867534"
+      },
+      "submitted": {
+        "at": "2026-12-01T07:40:00Z"
+      },
+      "needs": [
+        {
+          "job": "20261201-043000-java-pr-fast-follow-assertj-4280-landed-25ef0ccd"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "4m",
+        "timeout": "14m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Compare the frozen public histories on the original runtimes",
+          "phase": "proof",
+          "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d 931ac4b0831f6f984b2eada592bc5c267790284e84f0dddb51a1b066cb8a8e40"
+        }
+      ],
+      "outputs": [
+        "verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d/runs"
+      ],
+      "supersedes": "20261201-074000-java-pr-fast-follow-assertj-4280-7af27b94"
+    }
+  },
+  "sourceCommit": "0be626cc568da34e0e2f242a899541a78a785d64",
+  "startedAt": "2026-12-01T08:21:21+00:00",
+  "finishedAt": "2026-12-01T08:27:04+00:00",
+  "wallSeconds": 343.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2819340,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 840.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 251985920,
+    "wallSeconds": 29.9,
+    "cpuSeconds": 42.2,
+    "memoryOfEstimate": 0.06,
+    "durationOfEstimate": 0.12
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 0,
+      "name": "build jvmcontract",
+      "run": "/home/filip/.local/bin/cargo build --release --manifest-path lib/Cargo.toml",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 3600,
+      "cancelled": false,
+      "wallSeconds": 300.665,
+      "cpuSeconds": 300.554,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 2760028160,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/0-build-jvmcontract.log",
+        "lines": 2,
+        "bytes": 233,
+        "sha256": "f0bc812d998985615b72fb6e85b052bf35382eadc9dab2cea202fc28e45a9aa7",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "   Compiling jvmcontract v0.1.0 (/home/filip/code/in-the-loop/verification/.state/attempts/20261201-074000-java-pr-fast-follow-assertj-4280-98cf839b/001-119cf6/work/lib)",
+        "    Finished `release` profile [optimized] target(s) in 5m 00s"
+      ]
+    },
+    {
+      "index": 1,
+      "name": "Compare the frozen public histories on the original runtimes",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d 931ac4b0831f6f984b2eada592bc5c267790284e84f0dddb51a1b066cb8a8e40",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 840.0,
+      "cancelled": false,
+      "wallSeconds": 29.94,
+      "cpuSeconds": 42.236,
+      "cpuThrottledSeconds": 5.75,
+      "peakMemoryBytes": 251985920,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-compare-the-frozen-public-hist.log",
+        "lines": 15,
+        "bytes": 1118,
+        "sha256": "d95cd991e23d0d2a5c809acc9c7db52bb09e9886e415584623873e8a2f78dc6c",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "Note: /tmp/fast-follow-job-_z2fswtr/registered/caller/PublicCaller.java uses unchecked or unsafe operations.",
+        "Note: Recompile with -Xlint:unchecked for details.",
+        "pins parent q1 {'return': 'passed,[]'}",
+        "pins parent q2 {'return': 'passed,[]'}",
+        "pins parent q3 {'return': 'items.[1],[good, bad]'}",
+        "pins parent q4 {'return': 'items,[]'}",
+        "pins parent q5 {'return': 'both methods'}",
+        "pins fix q1 {'return': 'items.[1],[good, bad]'}",
+        "pins fix q2 {'return': 'items.[0],[bad, good]'}",
+        "pins fix q3 {'return': 'items.[1],[good, bad]'}",
+        "pins fix q4 {'return': 'passed,[good, bad]'}",
+        "pins fix q5 {'return': 'ClassNotFoundException'}",
+        "Note: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-074000-java-pr-fast-follow-assertj-4280-98cf839b/001-119cf6/work/verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d/public/caller/PublicCaller.java uses ",
+        "Note: Recompile with -Xlint:unchecked for details.",
+        "change-plan [('q1', 'established'), ('q2', 'established'), ('q3', 'established'), ('q4', 'established'), ('q5', 'established')]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d/runs/20261201-074000-java-pr-fast-follow-assertj-4280-98cf839b/change-plan/receipts/0e489a49191c7320dcc94eaa7fb9d85f349b895fe647ce405cc9e8f396636c12.json",
+      "change": "added",
+      "bytes": 25023,
+      "sha256": "bd84a3d80b1c656ab6b7dee09a21d28cab1f7cbc2d06c173e8bc45d5867d3015",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d/runs/20261201-074000-java-pr-fast-follow-assertj-4280-98cf839b/change-plan/receipts/463f067de26bd963557cb26c6bc1bff02e6ae632c55866e2d6cabcd5903ac5b3.json",
+      "change": "added",
+      "bytes": 24692,
+      "sha256": "67a17120fe77f94734a15d6127462193b8704d3605f5aca9b9a3d51fd4d4d51d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d/runs/20261201-074000-java-pr-fast-follow-assertj-4280-98cf839b/change-plan/receipts/67044e10350c0f2837676bf1f6cde4a8a0631c57d0598662d250d40dfff7d4f5.json",
+      "change": "added",
+      "bytes": 24774,
+      "sha256": "b517cfb07f6be8427bdf94fff6d363d8dc380ae06cbe7633a6fbc2b84c422454",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d/runs/20261201-074000-java-pr-fast-follow-assertj-4280-98cf839b/change-plan/receipts/ad9ccecd357ef3a09198d15666b9ad21420034ab72d70f7352aaf41319f7c392.json",
+      "change": "added",
+      "bytes": 24695,
+      "sha256": "140eb01708e046ce91fd109233d83e17259a963d526afaac2b21623fdd0488b3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d/runs/20261201-074000-java-pr-fast-follow-assertj-4280-98cf839b/change-plan/receipts/da7686aadd9979ef5c9bb36e10d73e6b4568456e902b1fda630050868b884b87.json",
+      "change": "added",
+      "bytes": 9603,
+      "sha256": "0a74f34546a4e656094207e8dd3ca7bb310ff45b6bfa3020ef1f45c7abdc2fa8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d/runs/20261201-074000-java-pr-fast-follow-assertj-4280-98cf839b/change-plan/result.json",
+      "change": "added",
+      "bytes": 58386,
+      "sha256": "0c46c6b0a1f3f2b39edd03aff71b5ab2ff54b87ecae9db418fcda7320bbf3143",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d/runs/20261201-074000-java-pr-fast-follow-assertj-4280-98cf839b/change-plan/result.preservation.md",
+      "change": "added",
+      "bytes": 6241,
+      "sha256": "79d3d45a013ee3917651e6b694f296b4b434ca964b217956b2fc99d5782e61e8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d/runs/20261201-074000-java-pr-fast-follow-assertj-4280-98cf839b/execution.json",
+      "change": "added",
+      "bytes": 2709,
+      "sha256": "8e4c51583eb34d5527fbfeb334cc1924a680e670f028d77e28429a3d27f1e9f1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d/runs/20261201-074000-java-pr-fast-follow-assertj-4280-98cf839b/observations.json",
+      "change": "added",
+      "bytes": 2968,
+      "sha256": "9b50a70722633fa471cf37f8a13add843bf020543d07402b802262d0e6a279f6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d/runs/20261201-074000-java-pr-fast-follow-assertj-4280-98cf839b/runtime.json",
+      "change": "added",
+      "bytes": 997,
+      "sha256": "567cd185d1d239465ff112d8d537d56c983af6e0a323ea27bdf7416ba145b904",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T08:28:50+00:00",
+    "applied": [
+      "verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d/runs/20261201-074000-java-pr-fast-follow-assertj-4280-98cf839b/change-plan/receipts/0e489a49191c7320dcc94eaa7fb9d85f349b895fe647ce405cc9e8f396636c12.json",
+      "verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d/runs/20261201-074000-java-pr-fast-follow-assertj-4280-98cf839b/change-plan/receipts/463f067de26bd963557cb26c6bc1bff02e6ae632c55866e2d6cabcd5903ac5b3.json",
+      "verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d/runs/20261201-074000-java-pr-fast-follow-assertj-4280-98cf839b/change-plan/receipts/67044e10350c0f2837676bf1f6cde4a8a0631c57d0598662d250d40dfff7d4f5.json",
+      "verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d/runs/20261201-074000-java-pr-fast-follow-assertj-4280-98cf839b/change-plan/receipts/ad9ccecd357ef3a09198d15666b9ad21420034ab72d70f7352aaf41319f7c392.json",
+      "verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d/runs/20261201-074000-java-pr-fast-follow-assertj-4280-98cf839b/change-plan/receipts/da7686aadd9979ef5c9bb36e10d73e6b4568456e902b1fda630050868b884b87.json",
+      "verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d/runs/20261201-074000-java-pr-fast-follow-assertj-4280-98cf839b/change-plan/result.json",
+      "verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d/runs/20261201-074000-java-pr-fast-follow-assertj-4280-98cf839b/change-plan/result.preservation.md",
+      "verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d/runs/20261201-074000-java-pr-fast-follow-assertj-4280-98cf839b/execution.json",
+      "verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d/runs/20261201-074000-java-pr-fast-follow-assertj-4280-98cf839b/observations.json",
+      "verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d/runs/20261201-074000-java-pr-fast-follow-assertj-4280-98cf839b/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "f4d065ebab57ca05517a75a8c5d2f80280c29cb33952598afbe9781070afe2ce"
+  },
+  "attempt": {
+    "id": "20261201-074000-java-pr-fast-follow-assertj-4280-98cf839b.001.119cf6",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-074000-java-pr-fast-follow-assertj-4280-98cf839b/001-119cf6",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "cb0297f70bc5b7e090c02e7f7eb8324f0d2bf8ba",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/cb0297f70bc5b7e090c02e7f7eb8324f0d2bf8ba/jvmcontract",
+    "built": true
+  },
+  "preparationSeconds": 313.3,
+  "declared": [
+    {
+      "path": "verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 10,
+        "unchanged": 2
+      },
+      "producer": "20261201-074000-java-pr-fast-follow-assertj-4280-98cf839b.001.119cf6"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 1,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2481.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 343.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 313.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 29.9,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 42.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 29.9
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T082704Z-5767883f36b3c08c",
+      "outputs": "20261201T082704Z-6385202df9351f85",
+      "diff": "20261201T082704Z-6765983c36431819"
+    }
+  }
+}

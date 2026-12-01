@@ -1,0 +1,103 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "2ee1da3fd0e1faca6ce1db4eb71f059d79d0654d0cd6f6065253d30a2e354140",
+  "runtimeSha256": "567cd185d1d239465ff112d8d537d56c983af6e0a323ea27bdf7416ba145b904",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "06e12657ffb3ed8113318ffd24671f5ce3d5021d0a06b851c5656d04c4376f7d"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$Forward.class": "1c44467c38aab5f1cd7cb6e185790f47eff1381151bf65c5e9ee2ea7693fbf0a",
+        "PublicCaller$Holder.class": "d5253f93c6fb28d39c0ae539519dba595b1b6fc98f2737dd53f8b575b1e128ba",
+        "PublicCaller$ListHolder.class": "27a4577c63d6f91231121a85a7bfc6aa3b5f9f0fe070d645d6670437bd415a19",
+        "PublicCaller$Reversed.class": "4230f13d14358ed404037c24367d049a541f9e8bfb2b9c694c6ffa2bd47c0e0e",
+        "PublicCaller.class": "a70fec5edb5f58d1e7e1d5e10b71b8163951f36aceba6ae5e1ca49700753aede",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "passed,[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "passed,[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "items.[1],[good, bad]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "items,[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q5",
+          "outcome": {
+            "return": "both methods"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "items.[1],[good, bad]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "items.[0],[bad, good]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "items.[1],[good, bad]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "passed,[good, bad]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q5",
+          "outcome": {
+            "return": "ClassNotFoundException"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
