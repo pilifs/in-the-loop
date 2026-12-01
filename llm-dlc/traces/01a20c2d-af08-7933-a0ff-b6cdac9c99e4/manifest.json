@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-01T01:59:25.350Z",
-  "duration_seconds": 589715,
+  "ended": "2026-12-01T02:01:02.852Z",
+  "duration_seconds": 589812,
   "stats": {
     "turns": 53,
-    "api_calls": 8638,
-    "tool_calls": 21048,
+    "api_calls": 8647,
+    "tool_calls": 21065,
     "tool_errors": 441,
     "compactions": 37,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 11613427,
-      "output_tokens": 5088606,
-      "cache_read_input_tokens": 2350803968,
+      "input_tokens": 11616324,
+      "output_tokens": 5091632,
+      "cache_read_input_tokens": 2353096576,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 11439,
-    "exec": 8214,
-    "apply_patch": 1110,
+    "Bash": 11445,
+    "exec": 8223,
+    "apply_patch": 1112,
     "wait": 128,
     "sleep": 110,
     "send_message": 35,
@@ -429,6 +429,7 @@
     "llm-dlc/tools/project_pr.py",
     "llm-dlc/tools/project_review.py",
     "llm-dlc/tools/project_worker.py",
+    "llm-dlc/tools/proof_line.py",
     "llm-dlc/tools/single_run.py",
     "llm-dlc/tools/test_project_pr.py",
     "llm-dlc/tools/watch.py",
@@ -1343,24 +1344,24 @@
     {
       "index": 37,
       "started": "2026-11-30T01:26:13.455Z",
-      "ended": "2026-12-01T01:59:25.350Z",
+      "ended": "2026-12-01T02:01:02.852Z",
       "turns": 2,
-      "api_calls": 117,
+      "api_calls": 126,
       "usage": {
-        "input_tokens": 259185,
-        "output_tokens": 53590,
-        "cache_read_input_tokens": 21250944,
+        "input_tokens": 262082,
+        "output_tokens": 56616,
+        "cache_read_input_tokens": 23543552,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 252262
+      "peak_context_tokens": 257611
     }
   ],
   "log": {
-    "sha256": "2e20e3a97bd76f7b967cc719db72ff33ce725008d2fc7a7e445a481637a3396f",
-    "bytes": 140320562,
-    "lines": 67994,
-    "gzip_bytes": 25547289,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/2e20e3a97bd76f7b967cc719db72ff33ce725008d2fc7a7e445a481637a3396f.jsonl.gz"
+    "sha256": "f4bf5eb491337f885cb948e2a4b66738265021f3c39ddcade0a6b2a0f0569273",
+    "bytes": 140393979,
+    "lines": 68056,
+    "gzip_bytes": 25557864,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/f4bf5eb491337f885cb948e2a4b66738265021f3c39ddcade0a6b2a0f0569273.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -5093,20 +5094,28 @@
       "log_sha256": "cfdc57a3b3a6155cc2f9bc4356f47d8d90d0c8f4477c8b150e02cfc995099d81"
     },
     {
-      "change_id": "wrnzlkuqozxltpyomnlwpvpqstslozrz",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "2e20e3a97bd76f7b967cc719db72ff33ce725008d2fc7a7e445a481637a3396f"
-    },
-    {
       "change_id": "kumtukumptvmmspuntlpzxzqvxuzooxp",
       "commit_id": null,
       "immutable": false,
       "summary": "Project test costs from immutable observations after integration",
       "body": "Pin the historical evidence and existing tier exceptions, record measured runs by test, profile, tree and actual attempt, and regenerate the compatible inventory at integration. Proof workspaces have a private projection and both tier readers accept it. Duplicate timings are idempotent, a failed retry stays visible, and a renamed test cannot inherit the earlier approval. All 2,602 historical rows compare equal, and timing both workers in either order produced byte-identical projections. The Rust tier checks and Python lint passed. Of 85 affected suites, 82 passed on the first selection and the three import-sensitive suites passed after a module lookup correction.",
       "log_sha256": "2e20e3a97bd76f7b967cc719db72ff33ce725008d2fc7a7e445a481637a3396f"
+    },
+    {
+      "change_id": "mxsxwpwmsrwlvquknlkrwymzmoxozwxo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "f4bf5eb491337f885cb948e2a4b66738265021f3c39ddcade0a6b2a0f0569273"
+    },
+    {
+      "change_id": "ypzvnllosxkrnssuqsyxwqrntytvklpw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind each pin job to the clean request tree (verification pending)",
+      "body": "The runner correctly refused three jobs before execution because their submission commit held a conflict. The requests and build recipe already exist together in clean commit 87dd6c80b4cd. Set that exact execution source on each replacement. The compiler, source pairs and requested evidence are identical. The three validated job IDs end in 330a8915, 9d52d115 and 7d149ff1.",
+      "log_sha256": "f4bf5eb491337f885cb948e2a4b66738265021f3c39ddcade0a6b2a0f0569273"
     }
   ],
   "logs": {
@@ -6405,6 +6414,12 @@
       "lines": 14620,
       "gzip_bytes": 4477787,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/f41e194be85edbcc56a9f53c358aa2110725c9a7cd9a794333c756ba7a086131.jsonl.gz"
+    },
+    "f4bf5eb491337f885cb948e2a4b66738265021f3c39ddcade0a6b2a0f0569273": {
+      "bytes": 140393979,
+      "lines": 68056,
+      "gzip_bytes": 25557864,
+      "url": null
     },
     "f55df9ffcb1cb32bf00926b42f1e2cc1248602352f94c18387d4fc7b9ec2a655": {
       "bytes": 72548172,
