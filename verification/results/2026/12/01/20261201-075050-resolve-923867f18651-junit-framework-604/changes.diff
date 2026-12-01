@@ -1,0 +1,1114 @@
+--- /dev/null
++++ b/verification/readiness/receipts/923867f18651269d58a5c2d87dd5c5dad4e094a2a75a51e1776a14507e096725.json
+@@ -0,0 +1,1111 @@
++{
++  "schema": "itl-readiness-receipt/v1",
++  "key": "923867f18651269d58a5c2d87dd5c5dad4e094a2a75a51e1776a14507e096725",
++  "operation": {
++    "base": {
++      "path": "/usr/share/base-files",
++      "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
++    },
++    "view": {
++      "env": "JPFF_VIEW"
++    },
++    "rounds": 16,
++    "door": {
++      "tools": [
++        "gradle"
++      ]
++    },
++    "schema": "itl-readiness-operation/v1",
++    "title": "junit-framework-6046 exact production runtime for the public caller",
++    "consumer": "junit-framework-6046",
++    "describes": {
++      "batch": "java-pr-fast-follow",
++      "case": "junit-framework-6046",
++      "project": "https://github.com/junit-team/junit-framework.git",
++      "pullRequest": "https://github.com/junit-team/junit-framework/pull/6046",
++      "revisions": {
++        "fix": "17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94",
++        "parent": "2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08"
++      },
++      "task": "caller-runtime",
++      "jdk": "jdk-25",
++      "platform": "linux-x86_64",
++      "start": "empty dependency caches, the S batch's mirror first",
++      "modules": "junit-platform-launcher",
++      "classpath": "Gradle production runtime configurations and original module jars in order"
++    },
++    "level": "builds",
++    "repositories": [
++      "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
++      "https://repo.maven.apache.org/maven2/",
++      "https://plugins.gradle.org/m2/"
++    ],
++    "reads": [
++      "~/.cache/in-the-loop/git-mirrors/junit-framework.git",
++      {
++        "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
++        "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++      },
++      {
++        "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
++        "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
++      },
++      {
++        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++      },
++      {
++        "path": "~/.cache/in-the-loop/merged-pr-links/tools/jdk-24.0.2+12",
++        "sha256": "edba122561645bff05eb9cc52e6627d45ee7676500a9f9b651a455fb7e50dfe6"
++      }
++    ],
++    "pinned": [
++      {
++        "path": "downloads/gradle-9.8.0-rc-1-bin.zip",
++        "url": "https://services.gradle.org/distributions/gradle-9.8.0-rc-1-bin.zip",
++        "sha256": "c86c14cd2c85d8b1df67d8330a07eb0d47682ce7370332d40ca2129c45fbe9ce"
++      }
++    ],
++    "lock": {
++      "file": "verification/setups/java-pr-fast-follow/input-lock.json",
++      "entries": [
++        "revision:junit-framework@17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94",
++        "revision:junit-framework@2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08",
++        "tool:gradle-9.8.0-rc-1",
++        "tool:jdk-17",
++        "tool:jdk-21",
++        "tool:jdk-24",
++        "tool:jdk-25"
++      ]
++    },
++    "task": {
++      "steps": [
++        {
++          "name": "fix",
++          "run": "bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh junit-framework-6046 fix 17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94 junit-platform-launcher"
++        },
++        {
++          "name": "parent",
++          "run": "bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh junit-framework-6046 parent 2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08 junit-platform-launcher"
++        }
++      ],
++      "timeout": 2400,
++      "independent": true
++    },
++    "outputs": [
++      {
++        "path": "artifacts-fix.json"
++      },
++      {
++        "path": "artifacts-parent.json"
++      }
++    ],
++    "resources": {
++      "cpus": 3,
++      "memory": "6G",
++      "duration": "12m"
++    },
++    "requestedBy": {
++      "missing": "The landed-test task retained the changed module alone. The public caller needs its original same-revision runtime modules and their dependency order.",
++      "askedBy": "Proof Workflow domain agent"
++    }
++  },
++  "level": "builds",
++  "state": "failed",
++  "stage": "consumer",
++  "outcome": "undiagnosed",
++  "why": "step fix exited 1 offline and named nothing it lacks: Gradle 10. You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins. For more on this, please refer to https://docs.gradle.org/9.8.0-rc-1/userguide/command_line_interface.html?\u2026 in the Gradle documentation. BUILD FAILED in 26s",
++  "bundle": null,
++  "offline": {
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/923867f18651269d-eece062d",
++          "/home/filip/.cache/in-the-loop/git-mirrors/junit-framework.git",
++          "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
++          "/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem",
++          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++          "/home/filip/.cache/in-the-loop/merged-pr-links/tools/jdk-24.0.2+12"
++        ],
++        "workTree": "the task's own, as each round leaves it for the next"
++      },
++      "door": {
++        "state": "closed",
++        "address": "http://127.0.0.1:18480/",
++        "probe": {
++          "interfaces": [
++            "lo"
++          ],
++          "door": "closed",
++          "connect": "OSError: Network is unreachable"
++        },
++        "enforced": true
++      }
++    },
++    "steps": [
++      {
++        "name": "fix",
++        "run": "bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh junit-framework-6046 fix 17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94 junit-platform-launcher",
++        "exitCode": 1,
++        "seconds": 30.3
++      },
++      {
++        "name": "parent",
++        "run": "bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh junit-framework-6046 parent 2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08 junit-platform-launcher",
++        "exitCode": 1,
++        "seconds": 28.3
++      }
++    ],
++    "round": 1,
++    "log": "/home/filip/.cache/in-the-loop/readiness/work/923867f18651269d-e91b52ed/consumer-1.log"
++  },
++  "rounds": [
++    {
++      "n": 1,
++      "fetched": [],
++      "missing": [],
++      "result": "failed",
++      "offlineSeconds": 58.7,
++      "door": {
++        "paths": 69,
++        "held": 0,
++        "staged": 67,
++        "notFound": 2
++      },
++      "upstream": {
++        "asked": 0,
++        "fetched": 0,
++        "reused": 0,
++        "absent": 0,
++        "outside": []
++      }
++    }
++  ],
++  "fetch": {
++    "files": 68,
++    "bytes": 188270814,
++    "seconds": 0.433,
++    "reused": 68,
++    "reusedBytes": 188270814,
++    "outside": {
++      "files": 0,
++      "bytes": 0
++    },
++    "doorAsked": {
++      "questions": 95,
++      "outside": 26
++    },
++    "unlistedMode": "warn",
++    "unlisted": [],
++    "redirects": []
++  },
++  "base": {
++    "path": "/usr/share/base-files",
++    "without": [],
++    "reconstructed": false,
++    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
++  },
++  "reads": [
++    {
++      "path": "~/.cache/in-the-loop/git-mirrors/junit-framework.git",
++      "verified": false
++    },
++    {
++      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
++      "verified": true,
++      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
++      "files": 399,
++      "bytes": 316636509
++    },
++    {
++      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
++      "verified": true,
++      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
++      "files": 454,
++      "bytes": 332654293
++    },
++    {
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "verified": true,
++      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++      "files": 454,
++      "bytes": 361757417
++    },
++    {
++      "path": "~/.cache/in-the-loop/merged-pr-links/tools/jdk-24.0.2+12",
++      "verified": true,
++      "sha256": "edba122561645bff05eb9cc52e6627d45ee7676500a9f9b651a455fb7e50dfe6",
++      "files": 369,
++      "bytes": 310934554
++    }
++  ],
++  "resolvedBy": {
++    "job": "20261201-075050-resolve-923867f18651-junit-framework-604",
++    "host": "claude-vm"
++  },
++  "startedAt": "2026-12-01T07:52:50+00:00",
++  "at": "2026-12-01T07:55:03+00:00",
++  "attempts": [],
++  "lock": {
++    "file": "verification/setups/java-pr-fast-follow/input-lock.json",
++    "entries": [
++      "revision:junit-framework@17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94",
++      "revision:junit-framework@2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08",
++      "tool:gradle-9.8.0-rc-1",
++      "tool:jdk-17",
++      "tool:jdk-21",
++      "tool:jdk-24",
++      "tool:jdk-25"
++    ]
++  },
++  "fetchRun": {
++    "exitedZero": false,
++    "seconds": 73.7,
++    "slot": {
++      "slot": 6,
++      "of": 10,
++      "waitedSeconds": 0.0
++    },
++    "steps": [
++      {
++        "name": "fix",
++        "run": "bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh junit-framework-6046 fix 17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94 junit-platform-launcher",
++        "exitCode": 1,
++        "seconds": 44.2
++      },
++      {
++        "name": "parent",
++        "run": "bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh junit-framework-6046 parent 2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08 junit-platform-launcher",
++        "exitCode": 1,
++        "seconds": 29.3
++      }
++    ],
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/923867f18651269d-eece062d",
++          "/home/filip/.cache/in-the-loop/git-mirrors/junit-framework.git",
++          "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
++          "/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem",
++          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++          "/home/filip/.cache/in-the-loop/merged-pr-links/tools/jdk-24.0.2+12"
++        ],
++        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away"
++      },
++      "door": {
++        "state": "open",
++        "address": "http://127.0.0.1:18480/",
++        "probe": {
++          "interfaces": [
++            "lo"
++          ],
++          "door": "open",
++          "connect": "OSError: Network is unreachable"
++        },
++        "enforced": true
++      }
++    },
++    "log": "/home/filip/.cache/in-the-loop/readiness/work/923867f18651269d-e91b52ed/consumer-fetch.log",
++    "door": {
++      "requests": 138,
++      "paths": 69,
++      "served": {
++        "held": 0,
++        "staged": 0,
++        "upstream": 67,
++        "unverified": 0
++      },
++      "unverifiable": [],
++      "refused": [],
++      "notFound": 2
++    },
++    "upstream": {
++      "asked": 95,
++      "fetched": 0,
++      "reused": 67,
++      "absent": 28,
++      "outside": [
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/gradlex/build-parameters/org.gradlex.build-parameters.gradle.plugin/1.4.5/org.gradlex.build-parameters.gradle.plugin-1.4.5.pom",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://plugins.gradle.org/m2/org/gradlex/build-parameters/org.gradlex.build-parameters.gradle.plugin/1.4.5/org.gradlex.build-parameters.gradle.plugin-1.4.5.pom",
++          "outcome": "reused",
++          "bytes": 666,
++          "seconds": 0.0
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/gradlex/build-parameters/org.gradlex.build-parameters.gradle.plugin/1.4.5/org.gradlex.build-parameters.gradle.plugin-1.4.5.jar",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://plugins.gradle.org/m2/org/gradlex/build-parameters/org.gradlex.build-parameters.gradle.plugin/1.4.5/org.gradlex.build-parameters.gradle.plugin-1.4.5.jar",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/gradlex/build-parameters/1.4.5/build-parameters-1.4.5.pom",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://plugins.gradle.org/m2/org/gradlex/build-parameters/1.4.5/build-parameters-1.4.5.pom",
++          "outcome": "reused",
++          "bytes": 1474,
++          "seconds": 0.001
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/gradlex/build-parameters/1.4.5/build-parameters-1.4.5.module",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://plugins.gradle.org/m2/org/gradlex/build-parameters/1.4.5/build-parameters-1.4.5.module",
++          "outcome": "reused",
++          "bytes": 3514,
++          "seconds": 0.0
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/gradlex/build-parameters/1.4.5/build-parameters-1.4.5.jar",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://plugins.gradle.org/m2/org/gradlex/build-parameters/1.4.5/build-parameters-1.4.5.jar",
++          "outcome": "reused",
++          "bytes": 33382,
++          "seconds": 0.001
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/gradle/kotlin/kotlin-dsl/org.gradle.kotlin.kotlin-dsl.gradle.plugin/6.7.6/org.gradle.kotlin.kotlin-dsl.gradle.plugin-6.7.6.pom",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://plugins.gradle.org/m2/org/gradle/kotlin/kotlin-dsl/org.gradle.kotlin.kotlin-dsl.gradle.plugin/6.7.6/org.gradle.kotlin.kotlin-dsl.gradle.plugin-6.7.6.pom",
++          "outcome": "reused",
++          "bytes": 681,
++          "seconds": 0.0
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/gradle/kotlin/kotlin-dsl/org.gradle.kotlin.kotlin-dsl.gradle.plugin/6.7.6/org.gradle.kotlin.kotlin-dsl.gradle.plugin-6.7.6.jar",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://plugins.gradle.org/m2/org/gradle/kotlin/kotlin-dsl/org.gradle.kotlin.kotlin-dsl.gradle.plugin/6.7.6/org.gradle.kotlin.kotlin-dsl.gradle.plugin-6.7.6.jar",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/gradle/kotlin/gradle-kotlin-dsl-plugins/6.7.6/gradle-kotlin-dsl-plugins-6.7.6.pom",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://plugins.gradle.org/m2/org/gradle/kotlin/gradle-kotlin-dsl-plugins/6.7.6/gradle-kotlin-dsl-plugins-6.7.6.pom",
++          "outcome": "reused",
++          "bytes": 2778,
++          "seconds": 0.0
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/gradle/kotlin/gradle-kotlin-dsl-plugins/6.7.6/gradle-kotlin-dsl-plugins-6.7.6.module",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://plugins.gradle.org/m2/org/gradle/kotlin/gradle-kotlin-dsl-plugins/6.7.6/gradle-kotlin-dsl-plugins-6.7.6.module",
++          "outcome": "reused",
++          "bytes": 6057,
++          "seconds": 0.0
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-sam-with-receiver/2.4.10/kotlin-sam-with-receiver-2.4.10.pom",
++          "outcome": "reused",
++          "bytes": 2963,
++          "seconds": 0.001
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-assignment/2.4.10/kotlin-assignment-2.4.10.pom",
++          "outcome": "reused",
++          "bytes": 2942,
++          "seconds": 0.0
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-sam-with-receiver/2.4.10/kotlin-sam-with-receiver-2.4.10.module",
++          "outcome": "reused",
++          "bytes": 75468,
++          "seconds": 0.001
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-assignment/2.4.10/kotlin-assignment-2.4.10.module",
++          "outcome": "reused",
++          "bytes": 74733,
++          "seconds": 0.0
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/gradle/kotlin/gradle-kotlin-dsl-plugins/6.7.6/gradle-kotlin-dsl-plugins-6.7.6.jar",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://plugins.gradle.org/m2/org/gradle/kotlin/gradle-kotlin-dsl-plugins/6.7.6/gradle-kotlin-dsl-plugins-6.7.6.jar",
++          "outcome": "reused",
++          "bytes": 48458,
++          "seconds": 0.0
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-sam-with-receiver/2.4.10/kotlin-sam-with-receiver-2.4.10-gradle813.jar",
++          "outcome": "reused",
++          "bytes": 9661,
++          "seconds": 0.0
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-assignment/2.4.10/kotlin-assignment-2.4.10-gradle813.jar",
++          "outcome": "reused",
++          "bytes": 9471,
++          "seconds": 0.0
++        }
++      ]
++    },
++    "fetched": [
++      {
++        "path": "downloads/gradle-9.8.0-rc-1-bin.zip",
++        "source": "https://services.gradle.org/distributions/gradle-9.8.0-rc-1-bin.zip",
++        "bytes": 151644062,
++        "verifiedBy": "the operation's sha256",
++        "reused": true,
++        "seconds": 0.364,
++        "phase": "pinned"
++      },
++      {
++        "path": "m2/org/gradlex/build-parameters/org.gradlex.build-parameters.gradle.plugin/1.4.5/org.gradlex.build-parameters.gradle.plugin-1.4.5.pom",
++        "source": "https://plugins.gradle.org/m2/org/gradlex/build-parameters/org.gradlex.build-parameters.gradle.plugin/1.4.5/org.gradlex.build-parameters.gradle.plugin-1.4.5.pom",
++        "bytes": 666,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/gradlex/build-parameters/1.4.5/build-parameters-1.4.5.pom",
++        "source": "https://plugins.gradle.org/m2/org/gradlex/build-parameters/1.4.5/build-parameters-1.4.5.pom",
++        "bytes": 1474,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/gradlex/build-parameters/1.4.5/build-parameters-1.4.5.module",
++        "source": "https://plugins.gradle.org/m2/org/gradlex/build-parameters/1.4.5/build-parameters-1.4.5.module",
++        "bytes": 3514,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/gradlex/build-parameters/1.4.5/build-parameters-1.4.5.jar",
++        "source": "https://plugins.gradle.org/m2/org/gradlex/build-parameters/1.4.5/build-parameters-1.4.5.jar",
++        "bytes": 33382,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/gradle/kotlin/kotlin-dsl/org.gradle.kotlin.kotlin-dsl.gradle.plugin/6.7.6/org.gradle.kotlin.kotlin-dsl.gradle.plugin-6.7.6.pom",
++        "source": "https://plugins.gradle.org/m2/org/gradle/kotlin/kotlin-dsl/org.gradle.kotlin.kotlin-dsl.gradle.plugin/6.7.6/org.gradle.kotlin.kotlin-dsl.gradle.plugin-6.7.6.pom",
++        "bytes": 681,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/gradle/kotlin/gradle-kotlin-dsl-plugins/6.7.6/gradle-kotlin-dsl-plugins-6.7.6.pom",
++        "source": "https://plugins.gradle.org/m2/org/gradle/kotlin/gradle-kotlin-dsl-plugins/6.7.6/gradle-kotlin-dsl-plugins-6.7.6.pom",
++        "bytes": 2778,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/gradle/kotlin/gradle-kotlin-dsl-plugins/6.7.6/gradle-kotlin-dsl-plugins-6.7.6.module",
++        "source": "https://plugins.gradle.org/m2/org/gradle/kotlin/gradle-kotlin-dsl-plugins/6.7.6/gradle-kotlin-dsl-plugins-6.7.6.module",
++        "bytes": 6057,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-sam-with-receiver/2.4.10/kotlin-sam-with-receiver-2.4.10.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-sam-with-receiver/2.4.10/kotlin-sam-with-receiver-2.4.10.pom",
++        "bytes": 2963,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-gradle-plugin/2.4.10/kotlin-gradle-plugin-2.4.10.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-gradle-plugin/2.4.10/kotlin-gradle-plugin-2.4.10.pom",
++        "bytes": 10837,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-assignment/2.4.10/kotlin-assignment-2.4.10.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-assignment/2.4.10/kotlin-assignment-2.4.10.pom",
++        "bytes": 2942,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-gradle-plugin-api/2.4.10/kotlin-gradle-plugin-api-2.4.10.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-gradle-plugin-api/2.4.10/kotlin-gradle-plugin-api-2.4.10.pom",
++        "bytes": 6411,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.4.10/kotlin-gradle-plugins-bom-2.4.10.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.4.10/kotlin-gradle-plugins-bom-2.4.10.pom",
++        "bytes": 4606,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.4.10/kotlin-gradle-plugins-bom-2.4.10.module",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.4.10/kotlin-gradle-plugins-bom-2.4.10.module",
++        "bytes": 6700,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-gradle-plugin/2.4.10/kotlin-gradle-plugin-2.4.10.module",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-gradle-plugin/2.4.10/kotlin-gradle-plugin-2.4.10.module",
++        "bytes": 143988,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-sam-with-receiver/2.4.10/kotlin-sam-with-receiver-2.4.10.module",
++        "source": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-sam-with-receiver/2.4.10/kotlin-sam-with-receiver-2.4.10.module",
++        "bytes": 75468,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-assignment/2.4.10/kotlin-assignment-2.4.10.module",
++        "source": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-assignment/2.4.10/kotlin-assignment-2.4.10.module",
++        "bytes": 74733,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-gradle-plugin-api/2.4.10/kotlin-gradle-plugin-api-2.4.10.module",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-gradle-plugin-api/2.4.10/kotlin-gradle-plugin-api-2.4.10.module",
++        "bytes": 128271,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-stdlib/2.4.10/kotlin-stdlib-2.4.10.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-stdlib/2.4.10/kotlin-stdlib-2.4.10.pom",
++        "bytes": 2301,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-stdlib/2.4.10/kotlin-stdlib-2.4.10.module",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-stdlib/2.4.10/kotlin-stdlib-2.4.10.module",
++        "bytes": 12431,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-util-klib-metadata/2.4.10/kotlin-util-klib-metadata-2.4.10.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-util-klib-metadata/2.4.10/kotlin-util-klib-metadata-2.4.10.pom",
++        "bytes": 1759,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.002,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-gradle-plugin-idea-proto/2.4.10/kotlin-gradle-plugin-idea-proto-2.4.10.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-gradle-plugin-idea-proto/2.4.10/kotlin-gradle-plugin-idea-proto-2.4.10.pom",
++        "bytes": 1591,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-build-statistics/2.4.10/kotlin-build-statistics-2.4.10.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-build-statistics/2.4.10/kotlin-build-statistics-2.4.10.pom",
++        "bytes": 1552,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-gradle-plugin-idea/2.4.10/kotlin-gradle-plugin-idea-2.4.10.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-gradle-plugin-idea/2.4.10/kotlin-gradle-plugin-idea-2.4.10.pom",
++        "bytes": 2610,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-compiler-runner/2.4.10/kotlin-compiler-runner-2.4.10.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-compiler-runner/2.4.10/kotlin-compiler-runner-2.4.10.pom",
++        "bytes": 1924,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-klib-commonizer-api/2.4.10/kotlin-klib-commonizer-api-2.4.10.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-klib-commonizer-api/2.4.10/kotlin-klib-commonizer-api-2.4.10.pom",
++        "bytes": 1572,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/fus-statistics-gradle-plugin/2.4.10/fus-statistics-gradle-plugin-2.4.10.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/fus-statistics-gradle-plugin/2.4.10/fus-statistics-gradle-plugin-2.4.10.pom",
++        "bytes": 2650,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-gradle-plugin-idea/2.4.10/kotlin-gradle-plugin-idea-2.4.10.module",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-gradle-plugin-idea/2.4.10/kotlin-gradle-plugin-idea-2.4.10.module",
++        "bytes": 7553,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/fus-statistics-gradle-plugin/2.4.10/fus-statistics-gradle-plugin-2.4.10.module",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/fus-statistics-gradle-plugin/2.4.10/fus-statistics-gradle-plugin-2.4.10.module",
++        "bytes": 56745,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-build-tools-api/2.4.10/kotlin-build-tools-api-2.4.10.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-build-tools-api/2.4.10/kotlin-build-tools-api-2.4.10.pom",
++        "bytes": 1137,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-gradle-plugin-annotations/2.4.10/kotlin-gradle-plugin-annotations-2.4.10.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-gradle-plugin-annotations/2.4.10/kotlin-gradle-plugin-annotations-2.4.10.pom",
++        "bytes": 1492,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-native-utils/2.4.10/kotlin-native-utils-2.4.10.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-native-utils/2.4.10/kotlin-native-utils-2.4.10.pom",
++        "bytes": 1866,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-tooling-core/2.4.10/kotlin-tooling-core-2.4.10.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-tooling-core/2.4.10/kotlin-tooling-core-2.4.10.pom",
++        "bytes": 1128,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/annotations/13.0/annotations-13.0.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/annotations/13.0/annotations-13.0.pom",
++        "bytes": 4930,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/com/google/code/gson/gson/2.11.0/gson-2.11.0.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/com/google/code/gson/gson/2.11.0/gson-2.11.0.pom",
++        "bytes": 11821,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/com/google/code/gson/gson-parent/2.11.0/gson-parent-2.11.0.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/com/google/code/gson/gson-parent/2.11.0/gson-parent-2.11.0.pom",
++        "bytes": 26017,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-util-io/2.4.10/kotlin-util-io-2.4.10.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-util-io/2.4.10/kotlin-util-io-2.4.10.pom",
++        "bytes": 1335,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-util-klib/2.4.10/kotlin-util-klib-2.4.10.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-util-klib/2.4.10/kotlin-util-klib-2.4.10.pom",
++        "bytes": 1542,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-daemon-client/2.4.10/kotlin-daemon-client-2.4.10.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-daemon-client/2.4.10/kotlin-daemon-client-2.4.10.pom",
++        "bytes": 1353,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.8.0/kotlinx-coroutines-core-jvm-1.8.0.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.8.0/kotlinx-coroutines-core-jvm-1.8.0.pom",
++        "bytes": 2196,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlinx/kotlinx-coroutines-bom/1.8.0/kotlinx-coroutines-bom-1.8.0.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlinx/kotlinx-coroutines-bom/1.8.0/kotlinx-coroutines-bom-1.8.0.pom",
++        "bytes": 4291,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.8.0/kotlinx-coroutines-core-jvm-1.8.0.module",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.8.0/kotlinx-coroutines-core-jvm-1.8.0.module",
++        "bytes": 4278,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/com/google/errorprone/error_prone_annotations/2.27.0/error_prone_annotations-2.27.0.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/com/google/errorprone/error_prone_annotations/2.27.0/error_prone_annotations-2.27.0.pom",
++        "bytes": 4252,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/com/google/errorprone/error_prone_parent/2.27.0/error_prone_parent-2.27.0.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/com/google/errorprone/error_prone_parent/2.27.0/error_prone_parent-2.27.0.pom",
++        "bytes": 13124,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/gradle/kotlin/gradle-kotlin-dsl-plugins/6.7.6/gradle-kotlin-dsl-plugins-6.7.6.jar",
++        "source": "https://plugins.gradle.org/m2/org/gradle/kotlin/gradle-kotlin-dsl-plugins/6.7.6/gradle-kotlin-dsl-plugins-6.7.6.jar",
++        "bytes": 48458,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/annotations/13.0/annotations-13.0.jar",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/annotations/13.0/annotations-13.0.jar",
++        "bytes": 17536,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-stdlib/2.4.10/kotlin-stdlib-2.4.10.jar",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-stdlib/2.4.10/kotlin-stdlib-2.4.10.jar",
++        "bytes": 1841933,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.003,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-sam-with-receiver/2.4.10/kotlin-sam-with-receiver-2.4.10-gradle813.jar",
++        "source": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-sam-with-receiver/2.4.10/kotlin-sam-with-receiver-2.4.10-gradle813.jar",
++        "bytes": 9661,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-assignment/2.4.10/kotlin-assignment-2.4.10-gradle813.jar",
++        "source": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-assignment/2.4.10/kotlin-assignment-2.4.10-gradle813.jar",
++        "bytes": 9471,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/fus-statistics-gradle-plugin/2.4.10/fus-statistics-gradle-plugin-2.4.10-gradle813.jar",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/fus-statistics-gradle-plugin/2.4.10/fus-statistics-gradle-plugin-2.4.10-gradle813.jar",
++        "bytes": 86423,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-gradle-plugin-api/2.4.10/kotlin-gradle-plugin-api-2.4.10-gradle813.jar",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-gradle-plugin-api/2.4.10/kotlin-gradle-plugin-api-2.4.10-gradle813.jar",
++        "bytes": 275012,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-gradle-plugin/2.4.10/kotlin-gradle-plugin-2.4.10-gradle813.jar",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-gradle-plugin/2.4.10/kotlin-gradle-plugin-2.4.10-gradle813.jar",
++        "bytes": 26714711,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.022,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-gradle-plugin-idea-proto/2.4.10/kotlin-gradle-plugin-idea-proto-2.4.10.jar",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-gradle-plugin-idea-proto/2.4.10/kotlin-gradle-plugin-idea-proto-2.4.10.jar",
++        "bytes": 2692454,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.004,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-gradle-plugin-idea/2.4.10/kotlin-gradle-plugin-idea-2.4.10.jar",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-gradle-plugin-idea/2.4.10/kotlin-gradle-plugin-idea-2.4.10.jar",
++        "bytes": 94633,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-klib-commonizer-api/2.4.10/kotlin-klib-commonizer-api-2.4.10.jar",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-klib-commonizer-api/2.4.10/kotlin-klib-commonizer-api-2.4.10.jar",
++        "bytes": 73986,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-util-klib-metadata/2.4.10/kotlin-util-klib-metadata-2.4.10.jar",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-util-klib-metadata/2.4.10/kotlin-util-klib-metadata-2.4.10.jar",
++        "bytes": 100244,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-build-statistics/2.4.10/kotlin-build-statistics-2.4.10.jar",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-build-statistics/2.4.10/kotlin-build-statistics-2.4.10.jar",
++        "bytes": 246358,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-compiler-runner/2.4.10/kotlin-compiler-runner-2.4.10.jar",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-compiler-runner/2.4.10/kotlin-compiler-runner-2.4.10.jar",
++        "bytes": 20377,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-gradle-plugin-annotations/2.4.10/kotlin-gradle-plugin-annotations-2.4.10.jar",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-gradle-plugin-annotations/2.4.10/kotlin-gradle-plugin-annotations-2.4.10.jar",
++        "bytes": 4693,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-build-tools-api/2.4.10/kotlin-build-tools-api-2.4.10.jar",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-build-tools-api/2.4.10/kotlin-build-tools-api-2.4.10.jar",
++        "bytes": 310932,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-tooling-core/2.4.10/kotlin-tooling-core-2.4.10.jar",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-tooling-core/2.4.10/kotlin-tooling-core-2.4.10.jar",
++        "bytes": 89051,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-native-utils/2.4.10/kotlin-native-utils-2.4.10.jar",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-native-utils/2.4.10/kotlin-native-utils-2.4.10.jar",
++        "bytes": 400244,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-util-io/2.4.10/kotlin-util-io-2.4.10.jar",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-util-io/2.4.10/kotlin-util-io-2.4.10.jar",
++        "bytes": 60087,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-util-klib/2.4.10/kotlin-util-klib-2.4.10.jar",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-util-klib/2.4.10/kotlin-util-klib-2.4.10.jar",
++        "bytes": 733995,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.002,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/com/google/code/gson/gson/2.11.0/gson-2.11.0.jar",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/com/google/code/gson/gson/2.11.0/gson-2.11.0.jar",
++        "bytes": 298435,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.8.0/kotlinx-coroutines-core-jvm-1.8.0.jar",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.8.0/kotlinx-coroutines-core-jvm-1.8.0.jar",
++        "bytes": 1548360,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.002,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/jetbrains/kotlin/kotlin-daemon-client/2.4.10/kotlin-daemon-client-2.4.10.jar",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/jetbrains/kotlin/kotlin-daemon-client/2.4.10/kotlin-daemon-client-2.4.10.jar",
++        "bytes": 251407,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/com/google/errorprone/error_prone_annotations/2.27.0/error_prone_annotations-2.27.0.jar",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/com/google/errorprone/error_prone_annotations/2.27.0/error_prone_annotations-2.27.0.jar",
++        "bytes": 19370,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      }
++    ]
++  },
++  "starts": {
++    "fetchRun": 1,
++    "offline": 1
++  }
++}

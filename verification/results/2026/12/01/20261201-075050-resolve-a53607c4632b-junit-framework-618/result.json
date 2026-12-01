@@ -1,0 +1,302 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-075050-resolve-a53607c4632b-junit-framework-618",
+  "title": "Resolve readiness a53607c4632b: junit-framework-6180 exact production runtime for the public caller",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 2m12s, peak 1.9 GiB (estimated 12m00s, 6.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-075050-resolve-a53607c4632b-junit-framework-618.json",
+    "sha256": "eab57775d66ed4cd208dfcbdd46cb560c99f240c8a1ae449d69e8bb93ca49789",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-075050-resolve-a53607c4632b-junit-framework-618",
+      "title": "Resolve readiness a53607c4632b: junit-framework-6180 exact production runtime for the public caller",
+      "description": "Makes the operation in verification/readiness/a53607c4632b8a4e4725316fd2627d5f532511b55950d15fd722582e0fbde9a6.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261201-043000-java-pr-fast-follow-junit-framework-6180-4c6e74e9.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "a53607c4632b8a4e4725316fd2627d5f532511b55950d15fd722582e0fbde9a6"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261201-043000-java-pr-fast-follow-junit-framework-6180-4c6e74e9"
+        ],
+        "paths": [
+          "verification/readiness/a53607c4632b8a4e4725316fd2627d5f532511b55950d15fd722582e0fbde9a6.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "junit-framework-6180",
+      "submitted": {
+        "at": "2026-12-01T07:50:50+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the java-pr-fast-follow-brief run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "986cab81b6da00c6101747365d2c07eaa6917642"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 3,
+        "memory": "6G",
+        "duration": "12m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/a53607c4632b8a4e4725316fd2627d5f532511b55950d15fd722582e0fbde9a6.json --receipt verification/readiness/receipts/a53607c4632b8a4e4725316fd2627d5f532511b55950d15fd722582e0fbde9a6.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/a53607c4632b8a4e4725316fd2627d5f532511b55950d15fd722582e0fbde9a6.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "986cab81b6da00c6101747365d2c07eaa6917642",
+  "startedAt": "2026-12-01T07:52:27+00:00",
+  "finishedAt": "2026-12-01T07:55:02+00:00",
+  "wallSeconds": 155.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2771886,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 2880.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 720.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 2091417600,
+    "wallSeconds": 132.9,
+    "cpuSeconds": 271.4,
+    "memoryOfEstimate": 0.32,
+    "durationOfEstimate": 0.18
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/a53607c4632b8a4e4725316fd2627d5f532511b55950d15fd722582e0fbde9a6.json --receipt verification/readiness/receipts/a53607c4632b8a4e4725316fd2627d5f532511b55950d15fd722582e0fbde9a6.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2880.0,
+      "cancelled": false,
+      "wallSeconds": 132.904,
+      "cpuSeconds": 271.44,
+      "cpuThrottledSeconds": 31.672,
+      "peakMemoryBytes": 2091417600,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 489,
+        "sha256": "e3bcb9e502d64435fe1e6bd944d92d9e1ee11252e63a791bfbf694c266efa50d",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness a53607c4632b: failed after a fetch run and 1 round(s), 68 file(s) fetched; withheld at the consumer stage (undiagnosed): step fix exited 1 offline and named nothing it lacks: Gradle 10. You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come "
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/a53607c4632b8a4e4725316fd2627d5f532511b55950d15fd722582e0fbde9a6.json",
+      "change": "added",
+      "bytes": 49067,
+      "sha256": "685f439a8273b0bda6be5a18e6fb357698ceb57e3b42a92d38c74fa77b3adbec",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T07:56:42+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/readiness/receipts/a53607c4632b8a4e4725316fd2627d5f532511b55950d15fd722582e0fbde9a6.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "10079319b324b4c0a785c0763bf2eabae8ee09da34c756c0d0e04b6b0c4c7f58"
+  },
+  "attempt": {
+    "id": "20261201-075050-resolve-a53607c4632b-junit-framework-618.001.8d3c29",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-075050-resolve-a53607c4632b-junit-framework-618/001-8d3c29",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 21.9,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/a53607c4632b8a4e4725316fd2627d5f532511b55950d15fd722582e0fbde9a6.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-075050-resolve-a53607c4632b-junit-framework-618.001.8d3c29"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 97.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 155.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 21.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 132.9,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 271.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 132.9
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "a53607c4632b8a4e4725316fd2627d5f532511b55950d15fd722582e0fbde9a6",
+        "verdict": "withheld",
+        "stage": "consumer",
+        "outcome": "undiagnosed",
+        "why": "step fix exited 1 offline and named nothing it lacks: Gradle 10. You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins. For more on this, please refer to https://docs.gradle.org/9.9.1/userguide/command_line_interface.html?… in the Gradle documentation. BUILD FAILED in 26s",
+        "level": "builds",
+        "rounds": 1,
+        "fetch": {
+          "files": 68,
+          "bytes": 175781753,
+          "seconds": 0.438,
+          "reused": 68,
+          "reusedBytes": 175781753,
+          "outside": {
+            "files": 0,
+            "bytes": 0
+          },
+          "doorAsked": {
+            "questions": 98,
+            "outside": 29
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": []
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T075502Z-9046711f7ad79af3",
+      "outputs": "20261201T075502Z-95682294a3b3b8d7",
+      "diff": "20261201T075502Z-984561581a858612",
+      "workdir": "20261201T075553Z-6866178a1aa7a7d5"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-075050-resolve-a53607c4632b-junit-framework-618/001-8d3c29/work"
+}

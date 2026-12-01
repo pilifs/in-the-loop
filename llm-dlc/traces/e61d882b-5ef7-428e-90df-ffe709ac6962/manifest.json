@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-01T07:27:12.171Z",
-  "duration_seconds": 1190969,
+  "ended": "2026-12-01T07:57:27.521Z",
+  "duration_seconds": 1192784,
   "stats": {
     "turns": 428,
-    "api_calls": 4482,
-    "tool_calls": 3914,
+    "api_calls": 4484,
+    "tool_calls": 3916,
     "tool_errors": 34,
     "compactions": 14,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 110179,
-      "output_tokens": 2765507,
-      "cache_read_input_tokens": 1572230444,
-      "cache_creation_input_tokens": 9003983
+      "input_tokens": 110185,
+      "output_tokens": 2766486,
+      "cache_read_input_tokens": 1572801958,
+      "cache_creation_input_tokens": 9006532
     }
   },
   "tools": {
-    "Bash": 3487,
+    "Bash": 3489,
     "SendMessage": 155,
     "Edit": 83,
     "Read": 63,
@@ -319,24 +319,24 @@
     {
       "index": 14,
       "started": "2026-12-01T01:58:22.027Z",
-      "ended": "2026-12-01T07:27:12.171Z",
+      "ended": "2026-12-01T07:57:27.521Z",
       "turns": 7,
-      "api_calls": 108,
+      "api_calls": 110,
       "usage": {
-        "input_tokens": 262,
-        "output_tokens": 59557,
-        "cache_read_input_tokens": 24132586,
-        "cache_creation_input_tokens": 255484
+        "input_tokens": 268,
+        "output_tokens": 60536,
+        "cache_read_input_tokens": 24704100,
+        "cache_creation_input_tokens": 258033
       },
-      "peak_context_tokens": 285079
+      "peak_context_tokens": 287628
     }
   ],
   "log": {
-    "sha256": "4ede30e84055ab8e661305592165156dfa28fc081984228e0235549c0fe0d855",
-    "bytes": 75606243,
-    "lines": 37211,
-    "gzip_bytes": 12481253,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/4ede30e84055ab8e661305592165156dfa28fc081984228e0235549c0fe0d855.jsonl.gz"
+    "sha256": "f16f668eb8dafc5210bd7f5871e2cfe6edf6a7660d5efa0d040e9132dd4683c8",
+    "bytes": 75639497,
+    "lines": 37231,
+    "gzip_bytes": 12485897,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/f16f668eb8dafc5210bd7f5871e2cfe6edf6a7660d5efa0d040e9132dd4683c8.jsonl.gz"
   },
   "subagents": [
     {
@@ -19425,6 +19425,70 @@
       "summary": "Record the watcher's last answer to the java-pr-fast-follow setup",
       "body": "D005 ended the setup as complete: 47 tasks ready at tests-run, the three Caffeine cases withheld for want of a JDK 26.",
       "log_sha256": "4ede30e84055ab8e661305592165156dfa28fc081984228e0235549c0fe0d855"
+    },
+    {
+      "change_id": "qpylsqovxmmwltynstporzyrwzptzmmv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the Java fast-follow setup as complete: the last eight tasks are ready at tests-run",
+      "body": "The eight tasks asked for again (JUnit #5852, #6046, #6111, #6180, #6281; Spring #37593, #37718; Logback #1077) all came back ready at tests-run after the fixes of J16-J19, each in one fetch run and one offline run (104, 17, 35, 51, 38, 94, 27 and 75 tests executed). None fetched from a new source. With them all 47 landed-tests tasks of the batch are ready by their receipts, and Caffeine #2028's parent keeps its released inputs (jcache 3.3.1 and 3.3.0).\n\nWithheld: Caffeine #2028 as a comparison (its fix has no release, J13) and Caffeine #1982 and #1990 (no task, J11), all for want of a JDK 26 on the machine. J20 records the decision to stop here: tests-run receipts are enough for the brief's claims, and the nearest jcache release is not used for #2028's fix side. The setup record was written by setup.py record into the setup page and the batch's folder; the jobs' results are in the result collector's commits e3577e66c8a4 and b8dcac5cedab.",
+      "log_sha256": "f16f668eb8dafc5210bd7f5871e2cfe6edf6a7660d5efa0d040e9132dd4683c8"
+    },
+    {
+      "change_id": "mopstpmtqvkmvzqkzoqwltuxqrwxzytl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run java-pr-fast-follow-brief-setup into the line",
+      "body": "The single-agent run java-pr-fast-follow-brief-setup (session 49d684d2-23d6-4d20-a82c-ad449c596b5d) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "f16f668eb8dafc5210bd7f5871e2cfe6edf6a7660d5efa0d040e9132dd4683c8"
+    },
+    {
+      "change_id": "vqrrxoyqsxsvpkkrnpkqvmtnmusrptrm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put the setup record of java-pr-fast-follow-brief into its brief",
+      "body": "The setup run java-pr-fast-follow-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into llm-dlc/loops/java-pr-fast-follow-brief.md and ~/code/scripts/analysis/java-pr-fast-follow-brief.md, for the domain agent.",
+      "log_sha256": "f16f668eb8dafc5210bd7f5871e2cfe6edf6a7660d5efa0d040e9132dd4683c8"
+    },
+    {
+      "change_id": "lysnwqwnyuulokxspqrrzsmqrktquqmv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
+      "log_sha256": "f16f668eb8dafc5210bd7f5871e2cfe6edf6a7660d5efa0d040e9132dd4683c8"
+    },
+    {
+      "change_id": "xyqpqrtlnpovlonqlumqvtvtxkuvvlxz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 6 readiness request(s) (verification pending)",
+      "body": "",
+      "log_sha256": "f16f668eb8dafc5210bd7f5871e2cfe6edf6a7660d5efa0d040e9132dd4683c8"
+    },
+    {
+      "change_id": "porovryuukvzyyytvlntzwppvpzmywum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261201-075050-resolve-7d97ab4057a5-spring-framework-37: failed: 1 failed step(s) in 48.4s, peak 1.3 GiB (estimated 12m00s, 6.0 GiB); 1 output file(s) changed Collected by the watcher of the java-pr-fast-follow-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "f16f668eb8dafc5210bd7f5871e2cfe6edf6a7660d5efa0d040e9132dd4683c8"
+    },
+    {
+      "change_id": "tryrqzwopwkqowsrprkknlkroqlqytlv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261201-075050-resolve-aa2ba4ad9bcb-junit-framework-585: failed: 1 failed step(s) in 1m41s, peak 1.9 GiB (estimated 12m00s, 6.0 GiB); 1 output file(s) changed Collected by the watcher of the java-pr-fast-follow-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "f16f668eb8dafc5210bd7f5871e2cfe6edf6a7660d5efa0d040e9132dd4683c8"
+    },
+    {
+      "change_id": "nuqvsrxtuzmtksqknlxsykqwwxyruxkp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 4 job(s)",
+      "body": "Outputs applied for 0 of the 4 job(s); 4 kept under outputs/, not applied (the job didn't pass). 20261201-075050-resolve-923867f18651-junit-framework-604: failed: 1 failed step(s) in 2m14s, peak 2.0 GiB (estimated 12m00s, 6.0 GiB); 1 output file(s) changed 20261201-075050-resolve-988d542fe514-junit-framework-628: failed: 1 failed step(s) in 2m12s, peak 2.0 GiB (estimated 12m00s, 6.0 GiB); 1 output file(s) changed 20261201-075050-resolve-a53607c4632b-junit-framework-618: failed: 1 failed step(s) in 2m12s, peak 1.9 GiB (estimated 12m00s, 6.0 GiB); 1 output file(s) changed 20261201-075050-resolve-f79c58132390-junit-framework-611: failed: 1 failed step(s) in 2m12s, peak 2.0 GiB (estimated 12m00s, 6.0 GiB); 1 output file(s) changed Collected by the watcher of the java-pr-fast-follow-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "f16f668eb8dafc5210bd7f5871e2cfe6edf6a7660d5efa0d040e9132dd4683c8"
     }
   ],
   "logs": {
@@ -22232,6 +22296,12 @@
       "bytes": 75230567,
       "lines": 36968,
       "gzip_bytes": 12431984,
+      "url": null
+    },
+    "f16f668eb8dafc5210bd7f5871e2cfe6edf6a7660d5efa0d040e9132dd4683c8": {
+      "bytes": 75639497,
+      "lines": 37231,
+      "gzip_bytes": 12485897,
       "url": null
     },
     "f20a359e21efc6773e457928e3031e6eb0eeaeab93f529d44a1653efc31ebc72": {
