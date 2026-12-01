@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-01T01:34:50.325Z",
-  "duration_seconds": 1325244,
+  "ended": "2026-12-01T01:40:35.305Z",
+  "duration_seconds": 1325589,
   "stats": {
     "turns": 2152,
-    "api_calls": 9092,
-    "tool_calls": 7939,
+    "api_calls": 9098,
+    "tool_calls": 7946,
     "tool_errors": 92,
     "compactions": 20,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 22678,
-      "output_tokens": 3638024,
-      "cache_read_input_tokens": 2966129169,
-      "cache_creation_input_tokens": 12876862
+      "input_tokens": 22692,
+      "output_tokens": 3642009,
+      "cache_read_input_tokens": 2969565235,
+      "cache_creation_input_tokens": 12884039
     }
   },
   "tools": {
-    "Bash": 7583,
+    "Bash": 7590,
     "SendMessage": 159,
     "Edit": 59,
     "ToolSearch": 30,
@@ -371,24 +371,24 @@
     {
       "index": 20,
       "started": "2026-11-29T15:39:21.966Z",
-      "ended": "2026-12-01T01:34:50.325Z",
+      "ended": "2026-12-01T01:40:35.305Z",
       "turns": 99,
-      "api_calls": 460,
+      "api_calls": 466,
       "usage": {
-        "input_tokens": 1132,
-        "output_tokens": 218834,
-        "cache_read_input_tokens": 174664156,
-        "cache_creation_input_tokens": 1216766
+        "input_tokens": 1146,
+        "output_tokens": 222819,
+        "cache_read_input_tokens": 178100222,
+        "cache_creation_input_tokens": 1223943
       },
-      "peak_context_tokens": 569936
+      "peak_context_tokens": 577113
     }
   ],
   "log": {
-    "sha256": "855431b1afd36f5c5c8d3c2f62516643b2a37a524b01f041e17e42e0294e149d",
-    "bytes": 136526388,
-    "lines": 80739,
-    "gzip_bytes": 20911309,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/855431b1afd36f5c5c8d3c2f62516643b2a37a524b01f041e17e42e0294e149d.jsonl.gz"
+    "sha256": "fe93c44bb7f77ebd0eb69e385caa7e334ef19aaf4e050d9f0d463ad74a3cb0e1",
+    "bytes": 136807980,
+    "lines": 80804,
+    "gzip_bytes": 20939178,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/fe93c44bb7f77ebd0eb69e385caa7e334ef19aaf4e050d9f0d463ad74a3cb0e1.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -20809,20 +20809,20 @@
       "log_sha256": "fce2647f3c2b752cf0cf06cd8e728048fb5ba1b20dbc9e2861956667c71d29a0"
     },
     {
-      "change_id": "soqyyzyuyrslnrylnlkvsyzkrklnovqx",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record the brief queue's handover",
-      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
-      "log_sha256": "9891a6343a3d17bf709f6c982a2eff5e0713aad12ee22ed883a5c1c532d26128"
-    },
-    {
       "change_id": "mrxtvqrnvooourzupqzystplypuoksls",
       "commit_id": null,
       "immutable": false,
       "summary": "Set up the proof assembly line brief: pin the ten T01-T10 pairs its replay uses (verification pending)",
       "body": "The brief changes the repository's own admission, scheduling and publication, and its acceptance runs 1, 3 and 4 are fixtures over the repository's tools. Its one outside workload with named pins is acceptance run 2, which replays the Spring Boot T batch's recorded dispositions, so the setup request (verification/setups/proof-assembly-line/request.json) is those ten pull requests, both sides copied by a command from the T batch's request, pinned again from the local spring-boot mirror (which holds all twenty commits) with no task: nothing is built, fetched or resolved. Four judgment calls are recorded: the batch's scope (J1); that the replayed dispositions are the first pass in verification/results/2026/11/29/index.json at the baseline, with the later repairs as supersessions (J2); that acceptance run 5's PR list is not chosen or prepared, since that run must measure setup under matched cache conditions (J3); and that the fixtures need no input (J4). The setup page llm-dlc/loops/in-the-loop-proof-assembly-line-brief-setup.md says this and lists earlier setups whose receipts a mixed run could reuse; its Setup record section is provisional until the pin job settles.\n\nPin job: 20261201-013000-proof-assembly-line-pin-f103621d (batch proof-assembly-line-pin).",
       "log_sha256": "306cf21ff9d3babba407e6832f86a303da3e5e07765d581b5e068510f0fb4f30"
+    },
+    {
+      "change_id": "soqyyzyuyrslnrylnlkvsyzkrklnovqx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
+      "log_sha256": "9891a6343a3d17bf709f6c982a2eff5e0713aad12ee22ed883a5c1c532d26128"
     },
     {
       "change_id": "tvyqrrtorxkuxqwlslownturoqtrswmw",
@@ -20911,6 +20911,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
       "log_sha256": "855431b1afd36f5c5c8d3c2f62516643b2a37a524b01f041e17e42e0294e149d"
+    },
+    {
+      "change_id": "vpktqyplutuolytommnvonlknstmxvkm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "VF-088: redact the signed-URL values in the three withheld resolutions' committed results",
+      "body": "At the user's decision, a forward cleanup and no history rewrite: ~/code/scripts/vf088/scrub.py replaced 234 signed-URL credential values (JFrog's expired presigned S3 links) with [REDACTED:signed-url] in the 12 files of the T01, T02 and T07 resolutions of 2026-11-29 14:47 (changes.diff, logs/1-resolve.log, the receipt copy under outputs/, result.json), refreshed each result.json's log and output digests, and added a redacted note naming VF-088. No other file changed, 0 values are left anywhere under verification/results/, and the files parse. The local readiness-store receipt is kept as it is, at the user's word, and the originals in the private archive are as the jobs wrote them.",
+      "log_sha256": "fe93c44bb7f77ebd0eb69e385caa7e334ef19aaf4e050d9f0d463ad74a3cb0e1"
     }
   ],
   "logs": {
@@ -28869,6 +28877,12 @@
       "lines": 39908,
       "gzip_bytes": 11730560,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/fe5b3a5b83cb116041d2a5918c412bf997049f0b3c907fe1218ba7464ff7ba55.jsonl.gz"
+    },
+    "fe93c44bb7f77ebd0eb69e385caa7e334ef19aaf4e050d9f0d463ad74a3cb0e1": {
+      "bytes": 136807980,
+      "lines": 80804,
+      "gzip_bytes": 20939178,
+      "url": null
     },
     "fead76ce75b25af3b3d89e4a0700c87fd23d5caa7aaf43444b1c2e65e5b948f7": {
       "bytes": 75121597,
