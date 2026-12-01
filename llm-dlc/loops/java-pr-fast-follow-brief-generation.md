@@ -22,7 +22,7 @@ The submission contains 50 distinct URLs in the order below. No comparison recor
 | FasterXML/jackson-core#1846 | written | Checked the changed secondary-loop guard and the parser and writer assertions in BasicParserFilteringTest. Both sibling histories and full token readback remain open. |
 | ben-manes/caffeine#1982 | written | Checked WeightedSizeOverflowTest and both weight accumulators, shutdown sums and CAMP’s single-eviction hit branch. Exact traces and the size-three counterexample remain open. |
 | vavr-io/vavr#3358 | written | Checked PriorityQueue.distinctBy construction and both merged comparator tests. Descending representatives and post-enqueue persistence remain runtime predictions. |
-| qos-ch/logback#1072 | written | Checked OutputStreamAppender lifecycle tests, call order, early return on stopped state and exception handling. Callback timelines, write-error cleanup and unchecked-footer cleanup remain open. |
+| qos-ch/logback#1072 | written | Checked OutputStreamAppender lifecycle tests, call order, early return on stopped state and exception handling. Callback timelines, write-error cleanup and unchecked-footer cleanup remain open. An additional close-failure fixture checks whether the retained stream can be closed through a repeated stop. |
 | apache/commons-lang#1749 | written | Read both shifts and constructor masks in BitField.java and both overload expectations in BitFieldTest. The sign boundary and nibble round trip remain unexecuted. |
 | junit-team/junit-framework#6046 | written | Checked OutputDir’s replacement loop and OutputDirTests against LauncherConstants’ uniqueness wording and the default builder’s cached root supplier. Draw assignment, root reuse and possible collision remain unexecuted. |
 | qos-ch/logback#1077 | written | Compared changed FileNamePattern branches and index fixtures. The pinned DateTokenConverter and CharSequenceToRegexMapper pass a single plus in a generic date pattern through unquoted. Full basename readbacks and generic date-format punctuation remain open. |
@@ -37,13 +37,13 @@ The submission contains 50 distinct URLs in the order below. No comparison recor
 | FasterXML/jackson-core#1838 | written | Checked the two pinned writeString implementations and their default-quote branches. Benign readback and recording SerializableString callbacks on both destinations remain open. |
 | google/gson#3144 | written | Read both token branches and DefaultTypeAdaptersTest. Distinguishing the four-character URI, bare null and malformed URL through public Gson remains open. |
 | apache/commons-collections#702 | written | Compared compute/merge null removal with inherited computeIfPresent, keySet, copied entries, and putAll updating ordered keys before value validation. Reinsertion and four residual view-consistency checks remain open. |
-| vavr-io/vavr#3353 | written | Compared both lastIndexOfSlice implementations and the AbstractSeqTest one-shot fixture. Reversal, iterator counts and the linear Option readback remain open. |
+| vavr-io/vavr#3353 | written | Compared both lastIndexOfSlice implementations and the AbstractSeqTest one-shot fixture. Reversal, iterator counts and the linear Option readback remain open. An empty receiver exposes the cost and state change of eager materialization through a recording finite slice. |
 | qos-ch/logback#1051 | written | Compared HALF_DAY detection, Calendar.HOUR_OF_DAY stepping and the int multiplication against the boundary tests. UTC sequence, DST civil noon and large positive periods remain open. |
-| jhy/jsoup#2630 | not yet | Await the case review and two-revision observations. |
-| FasterXML/jackson-databind#6454 | not yet | Await the case review and two-revision observations. |
-| apache/commons-lang#1758 | not yet | Await the case review and two-revision observations. |
-| ben-manes/caffeine#2028 | not yet | Await the case review and two-revision observations. |
-| spring-projects/spring-framework#37776 | not yet | Await the case review and two-revision observations. |
+| jhy/jsoup#2630 | written | Compared the added ForeignNames tables, HTML foreign-content dispatch and parser fixtures. Exact keys, sibling reversal and serialized MathML readback remain open. |
+| FasterXML/jackson-databind#6454 | written | Compared both issue property orders, the unwrap/isEmpty gates, prior indexed exception wrapping and IterableSerializer's repeatability assumption. Token readback, throwing-filter paths and a one-shot retained singleton remain open. |
+| apache/commons-lang#1758 | written | Read the split-boundary logic and regression in StringUtilsAbbreviateTest; derived both UTF-16 outputs and an endpoint-loss prediction even when both endpoints fit. Caller readback remains open. |
+| ben-manes/caffeine#2028 | written | Read the listener configuration and TypesafeConfigurationTest against the PR’s CacheManager report; explicit true and malformed-value public readbacks remain open. The explicit HOCON null case distinguishes permissive defaulting from validation of a present flag. |
+| spring-projects/spring-framework#37776 | written | Read AopUtils, MethodMatchers and AopUtilsTests; extracted the bounded class-filter work from the deterministic union fixture. Counter and boolean readbacks remain open. |
 | FasterXML/jackson-core#1839 | not yet | Await the case review and two-revision observations. |
 | junit-team/junit-framework#6111 | not yet | Await the case review and two-revision observations. |
 | vavr-io/vavr#3355 | not yet | Await the case review and two-revision observations. |
