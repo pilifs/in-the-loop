@@ -71,7 +71,9 @@ def main(directory, request_sha):
                     events = asset / "receipts" / name / "executions"
                     if events.is_dir():
                         shutil.copytree(events, out / "receipts" / name / "executions")
-                    raise ValueError(receipt.diagnostic or receipt.describe())
+                    result.setdefault("unresolvedTargets", []).append({"side": side, "operation": operation,
+                                                                      "reason": receipt.diagnostic or receipt.describe()})
+                    continue
                 execution = receipt.attempt
                 save = out / "receipts" / name
                 shutil.copytree(asset / "receipts" / name / "executions" / execution, save / "executions" / execution)
@@ -87,6 +89,10 @@ def main(directory, request_sha):
                        "callerSha256": digest(caller.read_bytes()), "callerClasses": classes}
                 result["rows"].append(row)
                 print(side, receipt.status, receipt.execution, flush=True)
+            if result.get("unresolvedTargets"):
+                first = result["unresolvedTargets"][0]
+                operation = first["operation"]
+                raise ValueError(first["reason"])
     except Exception as error:
         result["blocker"] = f"{operation}: {error}"
         write(out / "first-stop.json", {"operation": operation, "reason": str(error)})

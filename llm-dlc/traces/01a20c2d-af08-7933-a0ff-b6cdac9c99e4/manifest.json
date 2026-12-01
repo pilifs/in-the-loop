@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-01T19:45:49.409Z",
-  "duration_seconds": 653699,
+  "ended": "2026-12-01T19:49:03.809Z",
+  "duration_seconds": 653893,
   "stats": {
     "turns": 60,
-    "api_calls": 9768,
-    "tool_calls": 23699,
-    "tool_errors": 491,
+    "api_calls": 9783,
+    "tool_calls": 23730,
+    "tool_errors": 492,
     "compactions": 41,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 13203218,
-      "output_tokens": 5814787,
-      "cache_read_input_tokens": 2714618752,
+      "input_tokens": 13209245,
+      "output_tokens": 5821465,
+      "cache_read_input_tokens": 2716478080,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 12826,
-    "exec": 9323,
-    "apply_patch": 1255,
+    "Bash": 12839,
+    "exec": 9338,
+    "apply_patch": 1258,
     "wait": 129,
     "sleep": 119,
     "send_message": 35,
@@ -1449,24 +1449,24 @@
     {
       "index": 41,
       "started": "2026-12-01T19:37:26.760Z",
-      "ended": "2026-12-01T19:45:49.409Z",
+      "ended": "2026-12-01T19:49:03.809Z",
       "turns": 0,
-      "api_calls": 47,
+      "api_calls": 62,
       "usage": {
-        "input_tokens": 91447,
-        "output_tokens": 16593,
-        "cache_read_input_tokens": 4136832,
+        "input_tokens": 97474,
+        "output_tokens": 23271,
+        "cache_read_input_tokens": 5996160,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 117885
+      "peak_context_tokens": 129154
     }
   ],
   "log": {
-    "sha256": "90c18074d2f764736e3185d351baee2bb0f78f1e932ba37e8edae899935deb07",
-    "bytes": 159374894,
-    "lines": 76928,
-    "gzip_bytes": 29043863,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/90c18074d2f764736e3185d351baee2bb0f78f1e932ba37e8edae899935deb07.jsonl.gz"
+    "sha256": "e4816884b9eb062929c1be9368003e44e16f05d5a52b2579993a868fe1ca98f5",
+    "bytes": 159521421,
+    "lines": 77028,
+    "gzip_bytes": 29066255,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/e4816884b9eb062929c1be9368003e44e16f05d5a52b2579993a868fe1ca98f5.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6074,20 +6074,28 @@
       "log_sha256": "f037fe2a1c0d5d882058722d5d17132cf6a1cd0a67791c2da165d363ce685ee9"
     },
     {
-      "change_id": "lrpksqooylmkxqytryqoyppuxrkzxpwy",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "90c18074d2f764736e3185d351baee2bb0f78f1e932ba37e8edae899935deb07"
-    },
-    {
       "change_id": "mlltnokwlqvnwtxkomozzoousqmlsror",
       "commit_id": null,
       "immutable": false,
       "summary": "Compile fixture controls for their oldest registered JVM (verification pending)",
       "body": "The original Java 17 Guava target retained the preparation journal showing that javac-driver requested release 21. When a fixture specifies its original compiler, prepare its support classes for the oldest declared observation JVM up to the usual fixture release. The original caller continues to use its own exact compiler and flags.\n\nFive lock tests passed, including Java 17 and 25 control selections. A synthetic fixture compiled its original, adapter and driver to classfile 61 on the case’s pinned JDK. The preceding affected test run passed all 68 suites. Job 20261201-180000-java-pr-intake-2026-guava-8921-4dbca553 retries both original deployments and seals the preparation implementation in its registration.",
       "log_sha256": "90c18074d2f764736e3185d351baee2bb0f78f1e932ba37e8edae899935deb07"
+    },
+    {
+      "change_id": "sttwzltxmkpvyuxuluopkttwlxqxvrqm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "e4816884b9eb062929c1be9368003e44e16f05d5a52b2579993a868fe1ca98f5"
+    },
+    {
+      "change_id": "yyozzuuzsptlxuznovxwtylrryqsxrwv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Measure both Guava class origins inside the original JVMs (verification pending)",
+      "body": "The next preparation reached classpath selection and refused a multiple-provider declaration on this single-provider deployment. The independent control now reads the SHA-256 of the actual code source of each loaded class. Each target keeps its journal, and a preparation refusal on one side allows the other side to run.\n\nThe new control compiles with both exact upstream JARs on the pinned JDK. Both numbered plans resolve and both original caller class hashes still match on each deployment. Job 20261201-180000-java-pr-intake-2026-guava-8921-9b29f008 checks the registered predicate.",
+      "log_sha256": "e4816884b9eb062929c1be9368003e44e16f05d5a52b2579993a868fe1ca98f5"
     }
   ],
   "logs": {
@@ -7457,6 +7465,12 @@
       "bytes": 137428370,
       "lines": 66997,
       "gzip_bytes": 24964329,
+      "url": null
+    },
+    "e4816884b9eb062929c1be9368003e44e16f05d5a52b2579993a868fe1ca98f5": {
+      "bytes": 159521421,
+      "lines": 77028,
+      "gzip_bytes": 29066255,
       "url": null
     },
     "e486f5f1bf796a528ca76e9e3aa2d9e58605ec52561aa177f6be8b6c7c24d54a": {

@@ -2,9 +2,17 @@ import com.google.common.base.Throwables;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.security.MessageDigest;
+import java.util.HexFormat;
 
 public final class ChainControl {
+    private static String origin(Class<?> type) throws Exception {
+        byte[] jar = Files.readAllBytes(Paths.get(type.getProtectionDomain().getCodeSource().getLocation().toURI()));
+        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(jar));
+    }
+
     private static void check(int links) throws Exception {
         // The first call in this fresh JVM is the registered predicate.
         boolean predicate = PublicCaller.terminalIsRoot(links);
@@ -14,7 +22,8 @@ public final class ChainControl {
         boolean identity = Throwables.getRootCause(current) == terminal;
         boolean single = "same=true".equals(PublicCaller.observe(new String[]{"3"}));
         System.out.println("{\"input\":" + links + ",\"predicate\":" + predicate +
-            ",\"identity\":" + identity + ",\"q3\":" + single + "}");
+            ",\"identity\":" + identity + ",\"q3\":" + single + ",\"origins\":{\"PublicCaller\":\"" +
+            origin(PublicCaller.class) + "\",\"com.google.common.base.Throwables\":\"" + origin(Throwables.class) + "\"}}");
     }
 
     public static void main(String[] args) throws Exception {
