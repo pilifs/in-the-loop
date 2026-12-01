@@ -1,0 +1,58 @@
+# Java fast-follow brief generation
+
+The submission contains 50 distinct URLs in the order below. No comparison record is named in the list. The case directories in this and the default checkout supplied no matching comparison record or setup request. All comparisons below use the PR metadata and immutable landed ranges.
+
+| PR | State | Authoring check and outstanding observation |
+|---|---|---|
+| apache/commons-io#932 | written | Read the pinned skip guard, cursor arithmetic, and shrink/regrow regression. Derived the adjacent overflow result. Reader and reset histories remain unexecuted. |
+| google/gson#3035 | written | Compared the tree writer’s type exemptions with the strict writer’s numeric grammar and the pinned large-number tests. Public adapter and custom Number parity remain open. |
+| spring-projects/spring-framework#37593 | written | Read both ProfilesParser state machines and merged ProfilesTests. Inferred reversal truth tables and triple-operator acceptance. Public outcomes remain open. |
+| jhy/jsoup#2596 | not yet | Await the case review and two-revision observations. |
+| apache/commons-collections#696 | not yet | Await the case review and two-revision observations. |
+| google/gson#3130 | not yet | Await the case review and two-revision observations. |
+| FasterXML/jackson-core#1818 | not yet | Await the case review and two-revision observations. |
+| vavr-io/vavr#3387 | not yet | Await the case review and two-revision observations. |
+| apache/commons-collections#692 | not yet | Await the case review and two-revision observations. |
+| apache/commons-lang#1733 | not yet | Await the case review and two-revision observations. |
+| spring-projects/spring-framework#37718 | not yet | Await the case review and two-revision observations. |
+| FasterXML/jackson-databind#6479 | not yet | Await the case review and two-revision observations. |
+| assertj/assertj#4280 | not yet | Await the case review and two-revision observations. |
+| apache/commons-codec#448 | not yet | Await the case review and two-revision observations. |
+| jhy/jsoup#2610 | not yet | Await the case review and two-revision observations. |
+| FasterXML/jackson-core#1846 | not yet | Await the case review and two-revision observations. |
+| ben-manes/caffeine#1982 | not yet | Await the case review and two-revision observations. |
+| vavr-io/vavr#3358 | not yet | Await the case review and two-revision observations. |
+| qos-ch/logback#1072 | not yet | Await the case review and two-revision observations. |
+| apache/commons-lang#1749 | not yet | Await the case review and two-revision observations. |
+| junit-team/junit-framework#6046 | not yet | Await the case review and two-revision observations. |
+| qos-ch/logback#1077 | not yet | Await the case review and two-revision observations. |
+| junit-team/junit-framework#5852 | not yet | Await the case review and two-revision observations. |
+| FasterXML/jackson-databind#6427 | not yet | Await the case review and two-revision observations. |
+| ben-manes/caffeine#1990 | not yet | Await the case review and two-revision observations. |
+| assertj/assertj#4423 | not yet | Await the case review and two-revision observations. |
+| jhy/jsoup#2567 | not yet | Await the case review and two-revision observations. |
+| apache/commons-lang#1729 | not yet | Await the case review and two-revision observations. |
+| spring-projects/spring-framework#37586 | not yet | Await the case review and two-revision observations. |
+| junit-team/junit-framework#6180 | not yet | Await the case review and two-revision observations. |
+| FasterXML/jackson-core#1838 | not yet | Await the case review and two-revision observations. |
+| google/gson#3144 | not yet | Await the case review and two-revision observations. |
+| apache/commons-collections#702 | not yet | Await the case review and two-revision observations. |
+| vavr-io/vavr#3353 | not yet | Await the case review and two-revision observations. |
+| qos-ch/logback#1051 | not yet | Await the case review and two-revision observations. |
+| jhy/jsoup#2630 | not yet | Await the case review and two-revision observations. |
+| FasterXML/jackson-databind#6454 | not yet | Await the case review and two-revision observations. |
+| apache/commons-lang#1758 | not yet | Await the case review and two-revision observations. |
+| ben-manes/caffeine#2028 | not yet | Await the case review and two-revision observations. |
+| spring-projects/spring-framework#37776 | not yet | Await the case review and two-revision observations. |
+| FasterXML/jackson-core#1839 | not yet | Await the case review and two-revision observations. |
+| junit-team/junit-framework#6111 | not yet | Await the case review and two-revision observations. |
+| vavr-io/vavr#3355 | not yet | Await the case review and two-revision observations. |
+| apache/commons-collections#704 | not yet | Await the case review and two-revision observations. |
+| google/gson#3112 | not yet | Await the case review and two-revision observations. |
+| qos-ch/logback#1052 | not yet | Await the case review and two-revision observations. |
+| spring-projects/spring-framework#37585 | not yet | Await the case review and two-revision observations. |
+| jhy/jsoup#2616 | not yet | Await the case review and two-revision observations. |
+| junit-team/junit-framework#6281 | not yet | Await the case review and two-revision observations. |
+| apache/commons-lang#1718 | not yet | Await the case review and two-revision observations. |
+
+Authoring used pinned reads and diffs. No project was built and no runtime claim was measured.

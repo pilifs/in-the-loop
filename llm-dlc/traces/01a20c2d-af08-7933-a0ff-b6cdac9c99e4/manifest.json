@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": "Review and implement `~/code/scripts/analysis/beyond-jbmc-java-change-verification-campaign.md`. The last few runs have gone quite well, so be aspirational with how you approach the work to maximize q",
   "client": {
@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-01T03:30:12.041Z",
-  "duration_seconds": 595161,
+  "ended": "2026-12-01T03:37:42.406Z",
+  "duration_seconds": 595612,
   "stats": {
-    "turns": 53,
-    "api_calls": 8947,
-    "tool_calls": 21662,
+    "turns": 54,
+    "api_calls": 8963,
+    "tool_calls": 21719,
     "tool_errors": 459,
-    "compactions": 37,
+    "compactions": 38,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 11724959,
-      "output_tokens": 5257689,
-      "cache_read_input_tokens": 2467354624,
+      "input_tokens": 11788386,
+      "output_tokens": 5272560,
+      "cache_read_input_tokens": 2471006464,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 11688,
-    "exec": 8523,
+    "Bash": 11732,
+    "exec": 8536,
     "apply_patch": 1166,
     "wait": 128,
     "sleep": 110,
@@ -1353,24 +1353,38 @@
     {
       "index": 37,
       "started": "2026-11-30T01:26:13.455Z",
-      "ended": "2026-12-01T03:30:12.041Z",
+      "ended": "2026-12-01T03:34:20.592Z",
       "turns": 2,
-      "api_calls": 426,
+      "api_calls": 432,
       "usage": {
-        "input_tokens": 370717,
-        "output_tokens": 222673,
-        "cache_read_input_tokens": 137801600,
+        "input_tokens": 371806,
+        "output_tokens": 230421,
+        "cache_read_input_tokens": 140880640,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 510867
+      "peak_context_tokens": 515129
+    },
+    {
+      "index": 38,
+      "started": "2026-12-01T03:34:20.601Z",
+      "ended": "2026-12-01T03:37:42.406Z",
+      "turns": 1,
+      "api_calls": 10,
+      "usage": {
+        "input_tokens": 62338,
+        "output_tokens": 7123,
+        "cache_read_input_tokens": 572800,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 79982
     }
   ],
   "log": {
-    "sha256": "77eda6e37136703c9396991b238c0ccfb89adc9bafdde9f9356c2cd030190404",
-    "bytes": 143496759,
-    "lines": 70289,
-    "gzip_bytes": 26044317,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/77eda6e37136703c9396991b238c0ccfb89adc9bafdde9f9356c2cd030190404.jsonl.gz"
+    "sha256": "45cec59b9a92cced356e5c2f51324353d0abe8fa3e6db4fc4657d13deefae4ec",
+    "bytes": 144225599,
+    "lines": 70449,
+    "gzip_bytes": 26209073,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/45cec59b9a92cced356e5c2f51324353d0abe8fa3e6db4fc4657d13deefae4ec.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -5080,80 +5094,80 @@
     },
     {
       "change_id": "nnyswloulrvsxyymtrvsstukpovmtqpy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "43a089306d1f83fa3da1a637da447ca7fa7949e9",
+      "immutable": true,
       "summary": "Capture serial PR dispatch and two admission collisions",
       "body": "Three independent PR entries took 30 logical ticks through the existing brief queue with fixed 2/3/5 stage times. The job-name fixture reproduced the same-second collision, and redelivering a row after its repair restored its obsolete job. All fixtures ran against temporary state. The changed-test selector found no suites for the results page.",
       "log_sha256": "2859b635287e6a5ca0d5102b8d157cae338cce67f67a7f96505b8f0200e5ba98"
     },
     {
       "change_id": "wxypuswtrprvqtltxnnzvzklmntwtwwm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "77f94c25a6486b6b148399738b5eee058cf38ac7",
+      "immutable": true,
       "summary": "Pin three independent comparisons for the mixed run (verification pending)",
       "body": "Public PR metadata identified the exact landed pairs for Eclipse Collections #1434, Commons Lang #1635 and Spring Boot #51173. The two numeric and collection cases have content-addressed original builds and an offline public caller compilation. Boot retains its original network-dependent smoke-test gate. All three requests validated and the caller builder parsed. Separate pin jobs 20261201-015531-assembly-eclipse-col-pin-81a04f38, 20261201-015531-assembly-commons-lan-pin-7caceaec and 20261201-015531-assembly-spring-boot-pin-8f20ad3c can run independently.",
       "log_sha256": "65e25a2691ada45076f3fdd8f7c59c030c612730bf2467555ebbd485cb2418ff"
     },
     {
       "change_id": "rlqpxrkrvuuqxxvrlozrmyynqptypyux",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0c42e81a19113311717ea265359ef526982718ed",
+      "immutable": true,
       "summary": "Announce the three mixed-workload pin jobs (verification pending)",
       "body": "Commit the independently validated job specifications and their row maps for the three selected public comparisons. The earlier selection commit contains the requests and pin manifests. Jobs 20261201-015531-assembly-eclipse-col-pin-81a04f38, 20261201-015531-assembly-commons-lan-pin-7caceaec and 20261201-015531-assembly-spring-boot-pin-8f20ad3c identify the original sources and JDKs where required.",
       "log_sha256": "cfdc57a3b3a6155cc2f9bc4356f47d8d90d0c8f4477c8b150e02cfc995099d81"
     },
     {
       "change_id": "kumtukumptvmmspuntlpzxzqvxuzooxp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f1fc107c8100283d40e779b90addcd4d1d51da45",
+      "immutable": true,
       "summary": "Project test costs from immutable observations after integration",
       "body": "Pin the historical evidence and existing tier exceptions, record measured runs by test, profile, tree and actual attempt, and regenerate the compatible inventory at integration. Proof workspaces have a private projection and both tier readers accept it. Duplicate timings are idempotent, a failed retry stays visible, and a renamed test cannot inherit the earlier approval. All 2,602 historical rows compare equal, and timing both workers in either order produced byte-identical projections. The Rust tier checks and Python lint passed. Of 85 affected suites, 82 passed on the first selection and the three import-sensitive suites passed after a module lookup correction.",
       "log_sha256": "2e20e3a97bd76f7b967cc719db72ff33ce725008d2fc7a7e445a481637a3396f"
     },
     {
       "change_id": "ypzvnllosxkrnssuqsyxwqrntytvklpw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7261832797ab54ab17d650f467bf3b5b68b44f25",
+      "immutable": true,
       "summary": "Bind each pin job to the clean request tree (verification pending)",
       "body": "The runner correctly refused three jobs before execution because their submission commit held a conflict. The requests and build recipe already exist together in clean commit 87dd6c80b4cd. Set that exact execution source on each replacement. The compiler, source pairs and requested evidence are identical. The three validated job IDs end in 330a8915, 9d52d115 and 7d149ff1.",
       "log_sha256": "f4bf5eb491337f885cb948e2a4b66738265021f3c39ddcade0a6b2a0f0569273"
     },
     {
       "change_id": "kpopzpkunztmqsovnxqtulnlryvqrpmv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ba41c60a294351b61bebcdbfb49e6f7343f7c3fe",
+      "immutable": true,
       "summary": "Dispatch independent project phases on one host (verification pending)",
       "body": "Keep each Proof Workflow comparison on its own generation, workspace, frozen brief and exact setup receipts. The watcher admits stages within one host budget and can park, resume or drain. The result collector retains scoped attempt bytes, patch bases and per-origin notices. Late manifests cannot resurrect older work. The trace writer reconciles publication URLs with a continuing session. The original serial path still handles product briefs.\n\nThe real queue controller with simulated phase durations delivered all three fixture cases at tick 20 versus 30 serial, with identical outcomes. The ten-pair Spring Boot replay released T04 while T10 was withheld and served a late prerequisite with the speculative buffer full. Six focused assembly tests, seven project tests, nine batch tests, an actual frozen jj merge, and the inventory tests passed. The affected selection passed 82 of 83 suites initially and the eighth script-inventory test set passed after the new replay was included.\n\nThe registered mixed experiment now asks job 20261201-015531-assembly-commons-lan-pr-commons-lang-1635-61803e10 to compile a caller at each prepared revision. The first Eclipse pin found both commits absent from its retained mirror. Replacement 20261201-015531-assembly-eclipse-col-pin-f62696a9 authorizes the pin task to ask the named public upstream.",
       "log_sha256": "18c448ab3695ffe171ff3f5f64328537317d2095aebb815069e3e08dddf8d8fd"
     },
     {
       "change_id": "ppppwlwynvmzmottpxlykulwlouumopx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0dfa73321f7a0edf643909e3057981e6797039e0",
+      "immutable": true,
       "summary": "Release the first proof while another PR prepares (verification pending)",
       "body": "Commons Lang compiled its public caller on both original JARs. Its verified readiness, classpath and registered claims release native proof job 20261201-015531-pr-commons-lang-1635-review-77ccc2e3. Eclipse Collections obtained the two missing revisions from its public source and separately asks job 20261201-015531-assembly-eclipse-col-pr-eclipse-collect-1-08b3a988 to prepare its callers. Both manifests carry the producer and generation. The Spring Boot review records the existing withheld provider operation as open. The project handoff and batch tests passed.",
       "log_sha256": "88950fde9e31c92415d06782f476611c35b7571261bbf71b8355003b0a1fcbb8"
     },
     {
       "change_id": "rpolkrpvnllkpywzxrkukqlnllvmxyuk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fc2ca91fdd93d02981d3afe729a728410f802801",
+      "immutable": true,
       "summary": "Release the original Eclipse Collections proof (verification pending)",
       "body": "The checked readiness task compiled the public BooleanArrayList caller on both original deployments, binding four captured implementation and API JARs. The per-project setup handoff verified the regenerated lock, receipt and deployment order. The normal project worker manifest now asks fresh strict native and original-JVM checks for insertion and its ordinary-index control. Job 20261201-015531-pr-eclipse-collect-1-review-7d51e2e5 belongs to this PR's domain generation.",
       "log_sha256": "4f727a53b3938e15cac4acf4d4695e628923c048e73e9a0c061a4cae845b382b"
     },
     {
       "change_id": "uowlrxkvyqllxztvzzlwmpvnzzlyqmup",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "061cc9ffb8877a2dfbc9002f89b828d0e86d6f87",
+      "immutable": true,
       "summary": "Give prepared native checks their bound JDK (verification pending)",
       "body": "The initial Commons Lang and Eclipse Collections checks ran on their prepared inputs but returned four open sides each because PATH in the isolated job home contained no compiler. The numbered project worker now supplies the JDK selected and hashed by setup for compilation and replay. A focused test resolves JDK 21 from that explicit home and refuses an unprepared JDK 17. All eight project regressions passed. Jobs 20261201-015531-pr-commons-lang-1635-review-ed72bfcb and 20261201-015531-pr-eclipse-collect-1-review-78c8f944 rerun the frozen claims with the same input bytes.",
       "log_sha256": "b54588742897e3a463eb611d2a6983efc00d0cdb6ee8e53e55be37d9968493a4"
     },
     {
       "change_id": "zurspsxsrtltpqvnyqluwslxqnmunkwt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ad28a9e6cb4e8f79ea0482790b3f43754e184841",
+      "immutable": true,
       "summary": "Publish the qualified assembly trial and recover interrupted deliveries",
       "body": "Two independent project reports established six bounded side claims and replayed two parent counterexamples. Spring Boot #51173 records its missing offline provider. With identical pinned inputs, a warm checker, measured job times and collector pickup delays, one generation, two setup and one proof slot delivered the three dispositions in 96.29 seconds versus 215.94 serial. The real admission-to-report duration was 56 minutes 31 seconds including workflow development and repairs. Separate model handoffs were tested with stand-ins. All original attempts remain attributable.\n\nThe integration writer retains base-bound source proposals and their overlaps, reserves example numbers, and owns catalog and timing publication. Scoped acknowledgments, journaled batch recovery, attributed host and model budgets, an interrupted continuation and a frozen session publication have regressions. A selected-path commit now protects another session's newer edits. Independent collection verified four authentic receipts and 134 outputs in both orders. The two timing workers produced byte-identical inventories in opposite jj landing orders. All 2,602 historical test costs and all 56 existing tier exceptions were preserved. The final affected selection passed 93 of 93 suites, all three reports reopened by revision, and 53 local links resolved.",
       "log_sha256": "77eda6e37136703c9396991b238c0ccfb89adc9bafdde9f9356c2cd030190404"
@@ -5513,6 +5527,12 @@
       "lines": 49076,
       "gzip_bytes": 18179642,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/45c0457107d382a9eb34f786a6579bd27dbc21e3cc1ead79066bce4dee6adca4.jsonl.gz"
+    },
+    "45cec59b9a92cced356e5c2f51324353d0abe8fa3e6db4fc4657d13deefae4ec": {
+      "bytes": 144225599,
+      "lines": 70449,
+      "gzip_bytes": 26209073,
+      "url": null
     },
     "46c112f39f0e01d276358069bab1c16fbe4d173d3e5ff4ea9b10f5529c657d22": {
       "bytes": 64233522,
