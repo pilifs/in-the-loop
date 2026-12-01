@@ -120,4 +120,6 @@ Bind the offline Gradle runtime by whole-JAR digest to the independently rebuilt
 
 [Execution record and original classpath](runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/execution.json)
 
+[Original obligations, independent controls and supporting receipts](evidence-notes.md)
+
 [Job states, qualified conclusions and reproduction details](review.json)

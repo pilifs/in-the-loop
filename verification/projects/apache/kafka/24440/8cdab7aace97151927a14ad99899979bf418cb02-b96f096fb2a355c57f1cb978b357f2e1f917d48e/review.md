@@ -183,4 +183,6 @@ The change plan requires the original parent to satisfy its frozen prediction be
 
 The first caller compilation found two Kafka enums named ClassicGroupState. The explicit coordinator import compiled on the same runtime. [First compiler diagnostic and classpath receipt](scaffolding.json) The first measured image supplied immutable empty rack lists. The six original histories now read real KRaft metadata built by applying the pinned topic, partition and broker record types. The immutable-list history has its own registration in q7.
 
+[Original obligations, independent controls and supporting receipts](evidence-notes.md)
+
 [Job states, qualified conclusions and reproduction details](review.json)

@@ -271,7 +271,33 @@
             }
           ],
           "formalConclusion": "open",
-          "checkerBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at com.google.common.base.Throwables.getJla:489). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+          "checkerBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at com.google.common.base.Throwables.getJla:489). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+          "targetQualification": {
+            "status": "unresolved",
+            "receipt": "runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/receipts/bounded-chains-parent/20261201T195449Z-2ddfcd83/result.json",
+            "job": "20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b",
+            "checkedEntry": "PublicCaller#terminalIsRoot(I)Z",
+            "engine": "native",
+            "bounds": {
+              "unwind": 32,
+              "maxArrayLength": 96
+            },
+            "assume": "links >= 0 && links <= 8",
+            "assert": "result",
+            "upstreamCommit": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+            "upstreamJars": [
+              "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
+            ],
+            "callerSha256": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
+            "jdk": "17.0.10+7",
+            "control": "q3",
+            "observations": 9,
+            "jvmClassOrigins": {
+              "PublicCaller": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
+              "com.google.common.base.Throwables": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
+            },
+            "firstOperation": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at com.google.common.base.Throwables.getJla:489). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+          }
         },
         "fix": {
           "claim": "bounded-chains",
@@ -336,8 +362,33 @@
               "value": true
             }
           ],
-          "formalConclusion": "open",
-          "checkerBlocker": "qualify the checker candidate verified independently"
+          "formalConclusion": "established",
+          "checkerBlocker": "qualify the checker candidate verified independently",
+          "targetQualification": {
+            "status": "established",
+            "receipt": "runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/receipts/bounded-chains-fix/20261201T195452Z-067a8559/result.json",
+            "job": "20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b",
+            "checkedEntry": "PublicCaller#terminalIsRoot(I)Z",
+            "engine": "native",
+            "bounds": {
+              "unwind": 32,
+              "maxArrayLength": 96
+            },
+            "assume": "links >= 0 && links <= 8",
+            "assert": "result",
+            "upstreamCommit": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
+            "upstreamJars": [
+              "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
+            ],
+            "callerSha256": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
+            "jdk": "17.0.10+7",
+            "control": "q3",
+            "observations": 9,
+            "jvmClassOrigins": {
+              "PublicCaller": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
+              "com.google.common.base.Throwables": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
+            }
+          }
         }
       }
     },
@@ -466,6 +517,186 @@
       "changePlan": "runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/change-plan/result.json",
       "evidence": "runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/execution.json",
       "openPairedClaims": {}
+    },
+    {
+      "job": "20261201-180000-java-pr-intake-2026-guava-8921-0aba2d51",
+      "state": "recorded-elsewhere",
+      "status": "failed",
+      "execution": {
+        "status": "failed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 0,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": {
+          "step": 1,
+          "name": "Qualify both registered root-cause obligations",
+          "reason": "exit",
+          "exitCode": 1
+        }
+      },
+      "fulfillment": {
+        "state": "unfulfilled",
+        "unmet": [
+          {
+            "kind": "step",
+            "step": 1,
+            "why": "exit 1, expected 0"
+          }
+        ]
+      },
+      "sourceCommit": "277dff45d5b7ece1139321137ef02737bb332f71",
+      "finishedAt": "2026-12-01T19:32:03+00:00",
+      "receiptSha256": "e28692e5db40a1aaada9a280625488b7aae44d35573d5b40dee2489f4fc7caec",
+      "specification": "../../../../../jobs/2026/12/01/20261201-180000-java-pr-intake-2026-guava-8921-0aba2d51.json",
+      "blocker": "step 1 (Qualify both registered root-cause obligations) exited 1, expected 0"
+    },
+    {
+      "job": "20261201-180000-java-pr-intake-2026-guava-8921-b4136479",
+      "state": "recorded-elsewhere",
+      "status": "failed",
+      "execution": {
+        "status": "failed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 0,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": {
+          "step": 1,
+          "name": "Qualify both registered root-cause obligations",
+          "reason": "exit",
+          "exitCode": 1
+        }
+      },
+      "fulfillment": {
+        "state": "unfulfilled",
+        "unmet": [
+          {
+            "kind": "step",
+            "step": 1,
+            "why": "exit 1, expected 0"
+          }
+        ]
+      },
+      "sourceCommit": "0fd47ac3c67ca4792916a0c6bb3a835d9bf3af29",
+      "finishedAt": "2026-12-01T19:42:43+00:00",
+      "receiptSha256": "f04e95afc887d2557234de2036254ba9c4d1175383736327e086cfea5e55990d",
+      "specification": "../../../../../jobs/2026/12/01/20261201-180000-java-pr-intake-2026-guava-8921-b4136479.json",
+      "blocker": "qualify bounded-chains-parent with its fresh-JVM identity controls and strict checker: unsupported: prepare (example-targets-runtime): revision parent is failed, not artifacts-ready",
+      "firstStopReceipt": "runs/20261201-180000-java-pr-intake-2026-guava-8921-b4136479/first-stop.json",
+      "evidence": "runs/20261201-180000-java-pr-intake-2026-guava-8921-b4136479/execution.json"
+    },
+    {
+      "job": "20261201-180000-java-pr-intake-2026-guava-8921-4dbca553",
+      "state": "recorded-elsewhere",
+      "status": "failed",
+      "execution": {
+        "status": "failed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 0,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": {
+          "step": 1,
+          "name": "Qualify both registered root-cause obligations",
+          "reason": "exit",
+          "exitCode": 1
+        }
+      },
+      "fulfillment": {
+        "state": "unfulfilled",
+        "unmet": [
+          {
+            "kind": "step",
+            "step": 1,
+            "why": "exit 1, expected 0"
+          }
+        ]
+      },
+      "sourceCommit": "ea55b2407088c2b35aaea80fe28aa0c2d35c5bed",
+      "finishedAt": "2026-12-01T19:47:12+00:00",
+      "receiptSha256": "c14e0b5c134a37772c9d4edb770217bb0566562ab99d0ffb47168a5dc5f98e7f",
+      "specification": "../../../../../jobs/2026/12/01/20261201-180000-java-pr-intake-2026-guava-8921-4dbca553.json",
+      "blocker": "qualify bounded-chains-parent with its fresh-JVM identity controls and strict checker: a declared ordered class does not have multiple dependency providers",
+      "firstStopReceipt": "runs/20261201-180000-java-pr-intake-2026-guava-8921-4dbca553/first-stop.json",
+      "evidence": "runs/20261201-180000-java-pr-intake-2026-guava-8921-4dbca553/execution.json"
+    },
+    {
+      "job": "20261201-180000-java-pr-intake-2026-guava-8921-9b29f008",
+      "state": "recorded-elsewhere",
+      "status": "failed",
+      "execution": {
+        "status": "failed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 0,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": {
+          "step": 1,
+          "name": "Qualify both registered root-cause obligations",
+          "reason": "exit",
+          "exitCode": 1
+        }
+      },
+      "fulfillment": {
+        "state": "unfulfilled",
+        "unmet": [
+          {
+            "kind": "step",
+            "step": 1,
+            "why": "exit 1, expected 0"
+          }
+        ]
+      },
+      "sourceCommit": "0cd8701437946f8e9e4edc7f32b2088049cd5bf7",
+      "finishedAt": "2026-12-01T19:50:59+00:00",
+      "receiptSha256": "dca0bf504ab98bacc9ed5118abeb8652d8a9baff78c992a0f8172a92601d44a6",
+      "specification": "../../../../../jobs/2026/12/01/20261201-180000-java-pr-intake-2026-guava-8921-9b29f008.json",
+      "blocker": "qualify bounded-chains-parent with its fresh-JVM identity controls and strict checker: unsupported: ingest (example-targets-workflow): the receipt doesn't pass check_result: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-180000-java-pr-intake-2026-guava-8921-9b29f008/001-611126/work/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/public/receipts/bounded-chains-parent/.20261201T195053Z-83b1dec9.913esd_q/result.json: 'pr-guava-8921-fd76eebe95e8' does not match '^\\\\d{3}$'",
+      "firstStopReceipt": "runs/20261201-180000-java-pr-intake-2026-guava-8921-9b29f008/first-stop.json",
+      "evidence": "runs/20261201-180000-java-pr-intake-2026-guava-8921-9b29f008/execution.json"
+    },
+    {
+      "job": "20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "e98326ade6ce3a5d2f70dc272b55b412ab771423",
+      "finishedAt": "2026-12-01T19:54:55+00:00",
+      "receiptSha256": "908c28151e77fca2933988733b01017107b903a18b50b85dc80de55f82288a09",
+      "specification": "../../../../../jobs/2026/12/01/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b.json",
+      "evidence": "runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/execution.json"
     }
   ],
   "freshBuilds": [],
@@ -504,7 +735,11 @@
     },
     "timeToFirstUsefulSeconds": 2984.0,
     "maintainerQuestions": 0,
-    "openFormalSides": 2
+    "callerTargetConclusions": {
+      "unresolved": 1,
+      "established": 1
+    },
+    "openFormalSides": 3
   },
   "questions": [],
   "priorWork": "The first native attempt checked the previously registered bounded chain predicate. The parent stopped at the bootstrap class lookup. The landed checker returned a verified candidate. Question q5 separately registers an ordered, exhaustive JVM history for the bounded predicate. The strict raw receipts and the broader API obligation are retained.",
@@ -515,5 +750,9 @@
     "lock": "../../../../../setups/java-pr-intake-2026-11-30/input-lock.json",
     "lockSha256": "a4f354c22f26c4ff5ad9f0792a7fa408044034fd949b139a19c7e286823acd4e"
   },
-  "originalDeployment": "original-deployment.json"
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "6d1765d1c728665293c1e643687a89ac2d19b36fc0af4b9f7ba7646ab88397e6"
+  }
 }

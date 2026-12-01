@@ -320,6 +320,10 @@ def collect(root, pair, view):
         for row in raw["rows"]:
             if row["kind"] == "target":
                 answer = verify_target(directory, row, plan, handoff, job)
+            elif row["kind"] == "caller-target":
+                from project_caller_qualification import qualify
+                previous = conclusions.get((row["claim"], row["side"]))
+                answer = qualify(root, directory, row, plan, handoff, raw, attempt, attempts, previous)
             elif row["kind"] == "finite":
                 answer = finite(directory, row, plan, raw, observations)
             else:
@@ -356,6 +360,8 @@ def collect(root, pair, view):
                            or "prepare and run the registered claim on its original deployment"}
         claims.append({**claim, "sides": sides, **({"paired": paired[claim["id"]]} if claim["id"] in paired else {})})
     totals = Counter(s["kind"] for c in claims for s in c["sides"].values())
+    caller_targets = Counter(s["targetQualification"]["status"] for c in claims for s in c["sides"].values()
+                             if s.get("targetQualification"))
     elapsed = (datetime.fromisoformat(first_useful) - datetime.fromisoformat(pair["submittedAt"])).total_seconds() if first_useful else None
     state = "waiting for jobs" if pending else "reported"
     if attempts and attempts[-1].get("previousRegistration") and not pending:
@@ -376,8 +382,10 @@ def collect(root, pair, view):
                 "changedMethodDenominator": inventory and inventory.get("denominator"), "inventory": inventory,
                 "untiedChanges": inventory.get("changedMethods", []) if inventory else None},
             "metrics": {"sideConclusions": dict(totals), "timeToFirstUsefulSeconds": elapsed, "maintainerQuestions": len(plan.get("questions", [])),
-                        "openFormalSides": sum(s.get("formalConclusion") == "open" or s["kind"] == "open"
-                                               for c in claims for s in c["sides"].values() if c["role"] == "Formal obligation")},
+                        **({"callerTargetConclusions": dict(caller_targets)} if caller_targets else {}),
+                        "openFormalSides": sum(s.get("formalConclusion") == "open" or
+                                               (c["role"] == "Formal obligation" and s["kind"] == "open")
+                                               for c in claims for s in c["sides"].values())},
             "questions": plan.get("questions", []), "priorWork": plan.get("priorWork")}
 
 
@@ -437,7 +445,13 @@ def render(review):
                 message += f" {len(row['observations'])} direct predicate readbacks."
                 if row["witnesses"]:
                     message += " Violating input(s) " + ", ".join(" ".join(a) for a in row["witnesses"]) + "."
-                message += f" The strict checker remains open at `{row['checkerBlocker']}`."
+                if proof := row.get("targetQualification"):
+                    message += (f" The strict native target is **{proof['status']}** under `{proof['assume']}` "
+                                f"on {proof['jdk']}. [Qualified target receipt]({proof['receipt']})")
+                    if proof.get("firstOperation"):
+                        message += f" First unresolved operation — {proof['firstOperation']}."
+                else:
+                    message += f" The strict checker remains open at `{row['checkerBlocker']}`."
             if row.get("receipt"):
                 message += f" [Evidence]({row['receipt']})"
             if row.get("correspondence"):
@@ -506,6 +520,8 @@ def render(review):
             break
     if review.get("priorWork"):
         lines += ["", review["priorWork"]]
+    if notes := review.get("evidenceNotes"):
+        lines += ["", f"[Original obligations, independent controls and supporting receipts]({notes['path']})"]
     lines += ["", "[Job states, qualified conclusions and reproduction details](review.json)"]
     return "\n".join(lines) + "\n"
 
@@ -556,6 +572,9 @@ def publish(root, pair, view):
         else:
             write(directory / "original-deployment.json", order)
             review["originalDeployment"] = "original-deployment.json"
+    notes = within(directory, "evidence-notes.md")
+    if notes.is_file():
+        review["evidenceNotes"] = {"path": notes.name, "sha256": digest(notes.read_bytes())}
     write(directory / "review.json", review)
     atomic_text(directory / "review.md", render(review))
     return review

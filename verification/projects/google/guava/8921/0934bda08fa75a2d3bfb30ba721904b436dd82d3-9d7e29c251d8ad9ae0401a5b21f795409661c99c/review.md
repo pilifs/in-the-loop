@@ -90,8 +90,8 @@ Falsifier — A different object returned at any admitted chain length.
 
 Independent control — q3
 
-- **parent** · finite original JVM · matched on every replayed input. 9 direct predicate readbacks. The strict checker remains open at `the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at com.google.common.base.Throwables.getJla:489). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)`. [Evidence](runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/native-parent.json)
-- **fix** · finite original JVM · matched on every replayed input. 9 direct predicate readbacks. The strict checker remains open at `qualify the checker candidate verified independently`. [Evidence](runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/native-fix.json)
+- **parent** · finite original JVM · matched on every replayed input. 9 direct predicate readbacks. The strict native target is **unresolved** under `links >= 0 && links <= 8` on 17.0.10+7. [Qualified target receipt](runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/receipts/bounded-chains-parent/20261201T195449Z-2ddfcd83/result.json) First unresolved operation — the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at com.google.common.base.Throwables.getJla:489). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised). [Evidence](runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/native-parent.json)
+- **fix** · finite original JVM · matched on every replayed input. 9 direct predicate readbacks. The strict native target is **established** under `links >= 0 && links <= 8` on 17.0.10+7. [Qualified target receipt](runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/receipts/bounded-chains-fix/20261201T195452Z-067a8559/result.json) [Evidence](runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/native-fix.json)
 
 ### Narrower obligation · q5
 
@@ -135,7 +135,7 @@ The changed-method denominator is unknown.
 
 ## Execution
 
-2 job attempt(s). 0 maintainer question(s).
+7 job attempt(s). 0 maintainer question(s).
 
 [Setup-bound original artifacts in launch order, JDK and task receipt](original-deployment.json)
 The first useful job result arrived 49.7 minutes after submission.
@@ -150,10 +150,36 @@ Attempt `20261201-180000-java-pr-intake-2026-guava-8921-b45128db` used an earlie
 
 [`20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b` job specification](../../../../../jobs/2026/12/01/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b.json)
 
+Earlier stop in `20261201-180000-java-pr-intake-2026-guava-8921-0aba2d51`. step 1 (Qualify both registered root-cause obligations) exited 1, expected 0
+
+[`20261201-180000-java-pr-intake-2026-guava-8921-0aba2d51` job specification](../../../../../jobs/2026/12/01/20261201-180000-java-pr-intake-2026-guava-8921-0aba2d51.json)
+
+Earlier stop in `20261201-180000-java-pr-intake-2026-guava-8921-b4136479`. qualify bounded-chains-parent with its fresh-JVM identity controls and strict checker: unsupported: prepare (example-targets-runtime): revision parent is failed, not artifacts-ready
+
+[First failed operation](runs/20261201-180000-java-pr-intake-2026-guava-8921-b4136479/first-stop.json)
+
+[`20261201-180000-java-pr-intake-2026-guava-8921-b4136479` job specification](../../../../../jobs/2026/12/01/20261201-180000-java-pr-intake-2026-guava-8921-b4136479.json)
+
+Earlier stop in `20261201-180000-java-pr-intake-2026-guava-8921-4dbca553`. qualify bounded-chains-parent with its fresh-JVM identity controls and strict checker: a declared ordered class does not have multiple dependency providers
+
+[First failed operation](runs/20261201-180000-java-pr-intake-2026-guava-8921-4dbca553/first-stop.json)
+
+[`20261201-180000-java-pr-intake-2026-guava-8921-4dbca553` job specification](../../../../../jobs/2026/12/01/20261201-180000-java-pr-intake-2026-guava-8921-4dbca553.json)
+
+Earlier stop in `20261201-180000-java-pr-intake-2026-guava-8921-9b29f008`. qualify bounded-chains-parent with its fresh-JVM identity controls and strict checker: unsupported: ingest (example-targets-workflow): the receipt doesn't pass check_result: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-180000-java-pr-intake-2026-guava-8921-9b29f008/001-611126/work/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/public/receipts/bounded-chains-parent/.20261201T195053Z-83b1dec9.913esd_q/result.json: 'pr-guava-8921-fd76eebe95e8' does not match '^\\d{3}$'
+
+[First failed operation](runs/20261201-180000-java-pr-intake-2026-guava-8921-9b29f008/first-stop.json)
+
+[`20261201-180000-java-pr-intake-2026-guava-8921-9b29f008` job specification](../../../../../jobs/2026/12/01/20261201-180000-java-pr-intake-2026-guava-8921-9b29f008.json)
+
+[`20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b` job specification](../../../../../jobs/2026/12/01/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b.json)
+
 The supplemental build uses the same revision pair as the [original input lock](../../../../../setups/java-pr-intake-2026-11-30/input-lock.json). [Original setup record](../../../../../setups/java-pr-intake-2026-11-30/setup-record.json)
 
-[Execution record and original classpath](runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/execution.json)
+[Execution record and original classpath](runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/execution.json)
 
 The first native attempt checked the previously registered bounded chain predicate. The parent stopped at the bootstrap class lookup. The landed checker returned a verified candidate. Question q5 separately registers an ordered, exhaustive JVM history for the bounded predicate. The strict raw receipts and the broader API obligation are retained.
+
+[Original obligations, independent controls and supporting receipts](evidence-notes.md)
 
 [Job states, qualified conclusions and reproduction details](review.json)

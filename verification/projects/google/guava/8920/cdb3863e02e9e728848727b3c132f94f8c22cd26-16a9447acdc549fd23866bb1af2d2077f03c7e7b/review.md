@@ -114,4 +114,6 @@ The first useful job result arrived 22.9 minutes after submission.
 
 [Execution record and original classpath](runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/execution.json)
 
+[Original obligations, independent controls and supporting receipts](evidence-notes.md)
+
 [Job states, qualified conclusions and reproduction details](review.json)

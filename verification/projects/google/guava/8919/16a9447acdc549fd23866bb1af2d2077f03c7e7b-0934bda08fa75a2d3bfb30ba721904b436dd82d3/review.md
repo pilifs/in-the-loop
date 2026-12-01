@@ -143,4 +143,6 @@ Verify the MapRemoveTester class origin during q5 on the parent. The public comp
 
 [Execution record and original classpath](runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/execution.json)
 
+[Original obligations, independent controls and supporting receipts](evidence-notes.md)
+
 [Job states, qualified conclusions and reproduction details](review.json)

@@ -1,0 +1,146 @@
+"""Bind a standard target's caller fixture and upstream dependencies back to a frozen PR obligation."""
+from pathlib import Path
+from types import SimpleNamespace
+
+from project_evidence import digest, job_setup, load, original_jars, within
+from project_pr import Problem, run_name
+from targets import interfaces, route, workflow, workflow_ingest
+from accept import same_target
+import build
+import result_format
+
+
+def checked(value, reason):
+    if not value:
+        raise Problem("caller target: " + reason)
+
+
+def qualify(root, directory, row, plan, handoff, raw, attempt, history, previous):
+    """The caller is the fixture's original artifact. Its dependency is the actual upstream JAR."""
+    side, claim_id, job = row["side"], row["claim"], raw["job"]
+    formal = plan["route"]["formalAttempt"]
+    registered = next(c for c in plan["claims"] if c["id"] == claim_id)
+    checked(side in ("parent", "fix") and claim_id == formal["claim"] and previous
+            and previous.get("observations"), "unregistered side or missing prior original-JVM readback")
+    anchor_path = directory / "caller-target.json"
+    anchor_bytes = anchor_path.read_bytes()
+    checked(digest(anchor_bytes) == raw["qualificationSha256"] and job_setup.shown(
+        attempt["sourceCommit"], anchor_path.relative_to(root).as_posix()) == anchor_bytes, "target registration differs from the job source")
+    anchor = load(anchor_path)
+    checked(anchor["schema"] == "project-caller-target/v1" and anchor["url"] == plan["url"]
+            and anchor["revisions"] == plan["revisions"] == handoff["revisions"] and anchor["claim"] == claim_id
+            and anchor["planSha256"] == raw["planSha256"] and anchor["handoffSha256"] == raw["handoffSha256"]
+            and all(anchor[k] == registered[k] for k in ("domain", "control", "falsifier")), "comparison or registered scope differs")
+    native = anchor["previousReceipts"][side]
+    checked(any(a["job"] == anchor["sourceJob"] and a.get("status") == "passed" and
+                a.get("receiptSha256") == anchor["sourceJobReceiptSha256"] for a in history), "unbound prior job")
+    expected_raw = (Path("runs") / anchor["sourceJob"] / ("native-" + side + ".json")).as_posix()
+    checked(native["path"] == previous.get("receipt") == expected_raw, "prior native receipt belongs to another attempt")
+    old = within(directory, native["path"])
+    checked(digest(old.read_bytes()) == native["sha256"], "prior native receipt changed")
+    raw_native = load(old)
+    asset = within(root, plan["route"]["asset"])
+    for name, sha in anchor["targetInputs"].items():
+        path = within(asset, name)
+        checked(digest(path.read_bytes()) == sha and job_setup.shown(
+            attempt["sourceCommit"], path.relative_to(root).as_posix()) == path.read_bytes(), "frozen target input differs: " + name)
+    sources = sorted((asset / "caller").rglob("*.java"))
+    checked(sources and all(p.relative_to(asset).as_posix() in anchor["targetInputs"] for p in sources)
+            and digest(b"".join(p.read_bytes() for p in sources)) == anchor["callerSha256"],
+            "source of the case-owned caller changed")
+    name, ident = anchor["tasks"][side], row["execution"]
+    checked(row["task"] == name and row["receipt"] == f"receipts/{name}/{ident}/result.json", "unexpected task receipt")
+    out = within(directory, "runs/" + job)
+    path = within(out, row["receipt"])
+    execution = path.parent.parent / "executions" / ident
+    event = load(execution / "attempt.json")
+    receipt, frozen = load(path), load(path.parent / "plan.json")
+    inputs = frozen["inputs"]
+    claim = inputs["claim"]
+    checked(event["id"] == ident and event.get("job") == job and event["task"] == name and
+            frozen["key"] == workflow.canonical_digest(inputs) and inputs["task"] == name and inputs["revisions"] == [side],
+            "execution or task key differs")
+    comparison = load(directory / "comparison.json")
+    checked(inputs["example"] == receipt["claim"]["example"] == comparison["entry"] == run_name(comparison),
+            "target belongs to another project comparison")
+    checked(claim["sha256"] == digest(within(asset, claim["file"]).read_bytes())
+            and claim["statement"] == registered["statement"] and claim["assert"] == formal["assert"]
+            and claim["assume"] == formal["assume"] and claim["bounds"] == anchor["bounds"], "property or bounds changed")
+    # The original direct checker did not write a target receipt. Preserve its actual options as the cross-check.
+    argv = raw_native["argv"]
+    for flag, expected in (("--engine", "native"), ("--gaps", "strict"), ("--unwind", str(claim["bounds"]["unwind"])),
+                           ("--max-array-length", str(claim["bounds"]["maxArrayLength"])), ("--assume", formal["assume"]),
+                           ("--assert", formal["assert"])):
+        checked(argv.count(flag) == 1 and argv[argv.index(flag) + 1] == expected, "prior invocation differs at " + flag)
+    checked(receipt["format"] == 2 and receipt["conclusion"]["claim"] == receipt["claim"]["id"]
+            and receipt["conclusion"]["attempt"] == ident and
+            receipt["claim"]["target"]["revisions"] == {side: workflow_ingest.git_tree_id(asset / "caller")},
+            "result belongs to another caller tree or attempt")
+    try:
+        build.check_result(path.parent, result_format.view(receipt))
+    except SystemExit as error:
+        raise Problem(f"caller target: invalid result bundle: {error}") from None
+    records = load(path.parent / "records/execution.json")["records"]
+    verifier, = [r["identities"] for r in records if r["kind"] == "verifier" and r["status"] == "exited"]
+    control, = [r for r in records if r["kind"] == "jvm-control" and r["status"] == "exited" and r["exitCode"] == 0]
+    order = verifier["classpath"][side]
+    original, = [a for a in order if a["role"] == "original"]
+    deps = [a["sha256"] for a in order if a["role"] == "dependency"]
+    task = next(t for t in handoff["tasks"] if t["task"] == plan["route"]["setupTask"])
+    runtime = [r["sha256"] for r in raw_native["classpath"]]
+    checked([r["role"] for r in order] == ["original", *(["dependency"] * len(runtime))]
+            and original["sha256"] == row["callerSha256"] and row["callerClasses"] == raw_native["callerClassSha256"] == native["callerClasses"]
+            and raw_native["classpath"] == native["classpath"] and deps == runtime
+            and set(deps) == {r["sha256"] for r in original_jars(handoff, task)[side]}, "caller or original library bytes differ")
+    ci = control["identities"]
+    target = load(asset / "target.json")
+    task_spec = next(t for t in target["tasks"] if t["id"] == name)
+    fixture = target["history"]["revisions"][side]
+    checked(fixture["fixture"] == "caller" and fixture["compileLibraries"] == fixture["runtimeLibraries"],
+            "the checker and JVM subjects must be the registered caller and original libraries")
+    catalog = load(within(asset, target["preparation"]["libraryCatalog"]))
+    libraries = [catalog[k] for k in fixture["runtimeLibraries"]]
+    checked([lib["sha256"] for lib in libraries] == deps and all(lib["commit"] == handoff["revisions"][side]
+            for lib in libraries), "libraries belong to another upstream revision")
+    checked(argv[1:3] == ["prove", formal["entry"]] and same_target(formal["entry"], task_spec["target"])
+            and verifier["checkedEntry"] in (task_spec["target"], formal["entry"]),
+            "the target does not check the registered caller method")
+    binding = verifier["entryBindings"][side]
+    caller_class = task_spec["target"].split("#", 1)[0].replace(".", "/") + ".class"
+    checked(binding["classSha256"] == native["callerClasses"][caller_class] and binding["loadedFrom"] == original["path"],
+            "different caller entry bytecode")
+    checked([a for a in ci["classpath"] if a["role"] != "driver"] == order
+            and [a["role"] for a in ci["classpath"]].count("driver") == 1 and ci["replay"] == "original-jvm"
+            and ci["commit"] == verifier["commits"][side] == "fixture:" + fixture["fixture"]
+            and ci["executionId"] == verifier["executionId"] == ident
+            and verifier["engine"] == "native" and verifier["gaps"] == "strict"
+            and verifier["timeout"] == anchor["seconds"] == int(argv[argv.index("--timeout") + 1])
+            and verifier["bounds"] == claim["bounds"],
+            "checker, JVM control, entry or original classpath differs")
+    locked = next(e for e in load(root / handoff["lock"])["entries"] if e["id"] == handoff["jdk"]["id"])
+    checked(all(i["jdkRelease"].get(k) == v for i in (verifier, ci) for k,v in locked["release"].items()), "JDK differs")
+    reads = control["observations"]
+    expected_origins = {task_spec["target"].split("#", 1)[0]: original["sha256"],
+                        **{lib["class"]: lib["sha256"] for lib in libraries}}
+    checked(all(r.get("origins") == expected_origins for r in reads), "independent JVM loaded different class origins")
+    target_plan = route.resolve(asset, {"id": inputs["example"]}, target, name)
+    checked(not isinstance(target_plan, interfaces.Unsupported), "the frozen task cannot be reopened")
+    oracle = workflow_ingest.oracle_control(target_plan, target, task_spec)
+    checked([[str(r["input"])] for r in reads] == formal["replay"]["inputs"]
+            and oracle["sha256"] == ci["inputs"]["oracleSha256"] == anchor["targetInputs"][oracle["path"]]
+            and workflow_ingest.read_with_oracle(target_plan, oracle, [SimpleNamespace(observations=reads)]) == [{"problems": []}],
+            "independent original-JVM control differs")
+    conclusion = receipt["conclusion"]
+    status = "unresolved"
+    if conclusion["status"] == "established" and conclusion["vacuous"] is False:
+        status = "established"
+    elif conclusion["status"] == "refuted" and (receipt["evidence"].get("replay") or {}).get("reproduced") is True:
+        status = "refuted"
+    qualified = {"status": status, "receipt": path.relative_to(directory).as_posix(), "job": job,
+                 "checkedEntry": verifier["checkedEntry"], "engine": verifier["engine"], "bounds": claim["bounds"],
+                 "assume": claim["assume"], "assert": claim["assert"], "upstreamCommit": plan["revisions"][side],
+                 "upstreamJars": deps, "callerSha256": row["callerSha256"], "jdk": verifier["jdkRelease"]["JAVA_RUNTIME_VERSION"],
+                 "control": registered["control"], "observations": len(reads), "jvmClassOrigins": expected_origins}
+    if status == "unresolved":
+        qualified["firstOperation"] = receipt["evidence"].get("problem") or conclusion["label"] or "qualify the checker outcome"
+    return {**previous, "formalConclusion": "open" if status == "unresolved" else status, "targetQualification": qualified}

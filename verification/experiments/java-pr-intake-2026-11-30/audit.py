@@ -2,6 +2,7 @@
 import argparse
 import ast
 from collections import Counter
+from copy import deepcopy
 import hashlib
 import json
 import os
@@ -87,6 +88,43 @@ def check_gradle_registration(directory, handoff, task, inputs, totals):
         totals["matchingUpstreamJarMembers"] += sum(r["matchingMembers"] for r in facts["upstreamModuleComparison"])
 
 
+def check_target_qualification(directory, plan, handoff, attempts, side, prior, totals):
+    from project_review import Problem
+    from project_caller_qualification import qualify
+
+    target = prior["targetQualification"]
+    attempt = next(a for a in attempts if a["job"] == target["job"])
+    raw = evidence.load(directory / attempt["evidence"])
+    row = next(r for r in raw["rows"] if r["side"] == side)
+    before = {k: v for k,v in prior.items() if k != "targetQualification"}
+    before["formalConclusion"] = "open"
+    def read(plan=plan, handoff=handoff, row=row):
+        return qualify(ROOT, directory, row, plan, handoff, raw, attempt, attempts, before)
+    require(read() == prior, "a reopened target did not reproduce its side of the review")
+    totals["qualifiedTargetSides"] += 1
+    totals["independentTargetReadbacks"] += target["observations"]
+    narrower = deepcopy(plan)
+    narrower["route"]["formalAttempt"]["assume"] = "links == 0"
+    other_control = deepcopy(plan)
+    next(c for c in other_control["claims"] if c["id"] == row["claim"])["control"] = "q2"
+    substituted = deepcopy(handoff)
+    task = next(t for t in substituted["tasks"] if t["task"] == plan["route"]["setupTask"])
+    for output in task["outputs"]:
+        if output["contents"]["step"] == side:
+            for jar in output["contents"]["jars"]:
+                jar["sha256"] = "0" * 64
+    for change, why in (({"plan": narrower}, "property or bounds"), ({"plan": other_control}, "registered scope"),
+                        ({"handoff": substituted}, "original library bytes"),
+                        ({"row": {**row, "callerSha256": "0" * 64}}, "caller or original library bytes")):
+        try:
+            read(**change)
+        except Problem as error:
+            require(why in str(error), "negative control stopped at another check: " + str(error))
+        else:
+            raise ValueError("qualified substituted evidence: " + why)
+        totals["rejectedTargetSubstitutions"] += 1
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--collector", action="store_true", help="check original output digests and the retained deployment archives")
@@ -107,6 +145,9 @@ def main():
         d = ROOT / project_pr.folder(pair)
         name = pair["setup"]["case"]
         doc, plan, hand = [evidence.load(d / f) for f in ("review.json", "plan.json", "handoff.json")]
+        notes = doc["evidenceNotes"]
+        require(notes["sha256"] == evidence.digest((d / notes["path"]).read_bytes()), name + ": supporting evidence changed")
+        totals["supportingLinks"] += links(d / notes["path"])
         require(doc["state"] == "reported" and doc["revisions"] == plan["revisions"] == hand["revisions"] ==
                 {"parent": before, "fix": after}, name + ": original revisions or publication state")
         require(all((project.split("/")[1], name, side, rev) in locked for side, rev in doc["revisions"].items()), name)
@@ -138,8 +179,19 @@ def main():
                 source = evidence.JobOutput(ROOT, a["job"], jobs[a["job"]].get("result"))
                 require(evidence.digest(source.raw) == a["receiptSha256"], a["job"])
                 run = d / "runs" / a["job"]
-                execution = evidence.load(run / "execution.json")
                 revision = source.receipt["sourceCommit"]
+                if not (run / "execution.json").is_file():
+                    require(a["status"] == "failed" and not source.outputs, "missing collected execution")
+                    anch = evidence.job_setup.shown(revision, (d.relative_to(ROOT) / "caller-target.json").as_posix())
+                    require(anch and evidence.digest(anch) in source.receipt["steps"][0]["run"],
+                            "pre-execution stop lacks a frozen target registration")
+                    for file, key in (("plan.json","planSha256"), ("handoff.json","handoffSha256")):
+                        require(evidence.digest(evidence.job_setup.shown(revision, (d.relative_to(ROOT) / file).as_posix()))
+                                == json.loads(anch)[key], "pre-execution registration differs from its job source")
+                    totals["registrationsAtJobRevision"] += 1
+                    totals["preExecutionStops"] += 1
+                    continue
+                execution = evidence.load(run / "execution.json")
                 for file, seal_name in (("plan.json", "planSha256"), ("handoff.json", "handoffSha256")):
                     frozen = evidence.job_setup.shown(revision, (d.relative_to(ROOT) / file).as_posix())
                     require(frozen is not None and evidence.digest(frozen) == execution[seal_name], "registration was not frozen at the job revision")
@@ -195,7 +247,7 @@ def main():
                 require(hand["originalSetup"]["lockSha256"] == evidence.digest((SETUP / "input-lock.json").read_bytes()),
                         "lost the upstream build lock")
                 formal = next(r for r in claims if r["id"] == "bounded-chains")
-                for side in formal["sides"].values():
+                for alias, side in formal["sides"].items():
                     physical = evidence.load(d / side["receipt"])
                     require([x["args"] for x in physical["jvmReadbacks"]] == plan["route"]["formalAttempt"]["replay"]["inputs"]
                             and all(x["value"] is True for x in physical["jvmReadbacks"]), "native replay control missing")
@@ -206,6 +258,8 @@ def main():
                             and command[command.index("--gaps") + 1] == "strict", "native statement differs")
                     totals["nativeReplayInputs"] += len(physical["jvmReadbacks"])
                     totals["nativeReceipts"] += 1
+                    if side.get("targetQualification"):
+                        check_target_qualification(d, plan, hand, doc["attempts"], alias, side, totals)
         if options.reopen:
             fresh = subprocess.check_output([sys.executable, str(ROOT / "llm-dlc/tools/brief_queue.py"), "report",
                                              pair["url"], "--revision", after, "--json"], cwd=ROOT)

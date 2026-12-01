@@ -30,6 +30,8 @@ A public comparison can register the same invocation's stdout, files and excepti
 
 A plan may also name a `formalAttempt` with its checker entry, assumptions, assertion and independent JVM inputs. A receipt-bound change-plan job runs it on the same original JARs and records each side’s first checker operation and JVM readbacks.
 
+A follow-up numbered target can qualify that same predicate on the original caller bytecode. The comparison’s `caller-target.json` identifies the frozen plan, earlier native receipts, target sources, bounds and controls. The publisher checks the ordered upstream dependencies against the original setup, verifies the target receipt and applies the registered oracle to the independently observed JVM inputs. The review retains both the prior readbacks and the new formal result for each revision. A case may link supporting upstream tests and its remaining obligations from `evidence-notes.md`.
+
 The worker runs `brief_queue.py project-job URL --revision SHA`, submits the printed manifest with `python3 jobs/pipeline.py submit --manifest FILE` and commits it with the job. After collection, `brief_queue.py project-publish URL --revision SHA` verifies the outputs and renders the review. The watcher checks the same review at completion. A qualified target receipt, a finite JVM observation, a setup receipt and an open checker obligation are shown separately. The job ledger retains earlier attempts.
 
 For a cohort submitted in one verification manifest, the plan can name its `verificationBatch` with the batch `name` and the comparison's `row`. Publication follows that row's complete job history and checks that each collected job names this comparison.
