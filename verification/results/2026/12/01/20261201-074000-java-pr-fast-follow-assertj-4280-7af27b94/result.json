@@ -1,0 +1,324 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-074000-java-pr-fast-follow-assertj-4280-7af27b94",
+  "title": "Review https://github.com/assertj/assertj/pull/4280 on the pinned landed change",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 2.4s, peak 184.4 MiB (estimated 4m00s, 4.0 GiB); 2 output file(s) changed",
+  "attention": [
+    "step 1 (Compare the frozen public histories on the original runtimes) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-074000-java-pr-fast-follow-assertj-4280-7af27b94.json",
+    "sha256": "6b4eb09472f8acae88d0db590e9c6f399155320cdc8b369181d166ae8d529347",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-074000-java-pr-fast-follow-assertj-4280-7af27b94",
+      "title": "Review https://github.com/assertj/assertj/pull/4280 on the pinned landed change",
+      "description": "Recursive assertions should visit elements of ordinary Iterable implementations with the same policy controls as other containers.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "target:change-plan",
+          "public:jvm"
+        ]
+      },
+      "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+      "case": "pr-assertj-4280-a5864e4e8394",
+      "batch": {
+        "id": "java-pr-fast-follow-proofs",
+        "row": "assertj-4280",
+        "work": "7af27b94da539b24114c5069a58ff7aef7cb599a3429dc601ac28571dfff3662"
+      },
+      "submitted": {
+        "at": "2026-12-01T07:40:00Z"
+      },
+      "needs": [
+        {
+          "job": "20261201-043000-java-pr-fast-follow-assertj-4280-landed-25ef0ccd"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "4m",
+        "timeout": "14m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Compare the frozen public histories on the original runtimes",
+          "phase": "proof",
+          "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d 0ff7ccfe2a6b5f44509f36760d8af224983e19345dc3fa876917ac5c1a6c3bc8"
+        }
+      ],
+      "outputs": [
+        "verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d/runs"
+      ]
+    }
+  },
+  "sourceCommit": "bfe1e311a1a05fa6cd27c2a8e7bbc62b71ddf7bc",
+  "startedAt": "2026-12-01T08:05:58+00:00",
+  "finishedAt": "2026-12-01T08:06:43+00:00",
+  "wallSeconds": 45.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2819340,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 840.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 193318912,
+    "wallSeconds": 2.4,
+    "cpuSeconds": 3.4,
+    "memoryOfEstimate": 0.05,
+    "durationOfEstimate": 0.01
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Compare the frozen public histories on the original runtimes",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d 0ff7ccfe2a6b5f44509f36760d8af224983e19345dc3fa876917ac5c1a6c3bc8",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 840.0,
+      "cancelled": false,
+      "wallSeconds": 2.428,
+      "cpuSeconds": 3.367,
+      "cpuThrottledSeconds": 0.271,
+      "peakMemoryBytes": 193318912,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-compare-the-frozen-public-hist.log",
+        "lines": 19,
+        "bytes": 1767,
+        "sha256": "40c59f8fdf5573f50bad759e5b046991af8d1e42532c014580ebeaf716ceebd2",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "Note: /tmp/fast-follow-job-2buzdghv/registered/caller/PublicCaller.java uses unchecked or unsafe operations.",
+        "Note: Recompile with -Xlint:unchecked for details.",
+        "pins parent q1 {'return': 'passed,[]'}",
+        "pins parent q2 {'return': 'passed,[]'}",
+        "pins parent q3 {'return': 'items.[1],[good, bad]'}",
+        "pins parent q4 {'return': 'items,[]'}",
+        "Traceback (most recent call last):",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261201-074000-java-pr-fast-follow-assertj-4280-7af27b94/001-bb06d7/work/verification/experiments/java-pr-fast-follow/measure.py\", line 166, in <module>",
+        "    main()",
+        "    ~~~~^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261201-074000-java-pr-fast-follow-assertj-4280-7af27b94/001-bb06d7/work/verification/experiments/java-pr-fast-follow/measure.py\", line 149, in main",
+        "    measured = public_comparison.replay(trial, record=True, authored=True)",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261201-074000-java-pr-fast-follow-assertj-4280-7af27b94/001-bb06d7/work/examples/tools/targets/public_comparison.py\", line 319, in replay",
+        "    actual = observe(jdk, os.pathsep.join(caller_path), trial, \"PublicCaller\",",
+        "                     row[\"args\"], providers, label=f\"{folder.name} {side} {row['id']}\",",
+        "                     service_env=service_env, open_modules=deploy.get(\"openModules\", ()))",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261201-074000-java-pr-fast-follow-assertj-4280-7af27b94/001-bb06d7/work/examples/tools/targets/public_comparison.py\", line 143, in observe",
+        "    raise ValueError(f\"{label}: {cls} did not load from {required.name}. {detail}\")",
+        "ValueError: registered parent q5: org.assertj.core.api.Assertions did not load from assertj-core-4.0.0-SNAPSHOT.jar. "
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d/runs/20261201-074000-java-pr-fast-follow-assertj-4280-7af27b94/execution.json",
+      "change": "added",
+      "bytes": 693,
+      "sha256": "3929f389fdede916613c5157c89eb5a000b9a60fdbac1849fada25ff229d94b6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d/runs/20261201-074000-java-pr-fast-follow-assertj-4280-7af27b94/first-stop.json",
+      "change": "added",
+      "bytes": 227,
+      "sha256": "8c02e13b4305dc07be84821090b22a42d621f4691751b7c620724124ff370b0e",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T08:08:01+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d/runs/20261201-074000-java-pr-fast-follow-assertj-4280-7af27b94/execution.json",
+      "verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d/runs/20261201-074000-java-pr-fast-follow-assertj-4280-7af27b94/first-stop.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "850b7dfd5837237b58e57a313e611d96933465e222b06996640fd2c3c1e5d3d0"
+  },
+  "attempt": {
+    "id": "20261201-074000-java-pr-fast-follow-assertj-4280-7af27b94.001.bb06d7",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-074000-java-pr-fast-follow-assertj-4280-7af27b94/001-bb06d7",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "3d940ac919ee185daf1cfe0e8a76b7690875fa34",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/3d940ac919ee185daf1cfe0e8a76b7690875fa34/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 42.1,
+  "declared": [
+    {
+      "path": "verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 2
+      },
+      "producer": "20261201-074000-java-pr-fast-follow-assertj-4280-7af27b94.001.bb06d7"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "Compare the frozen public histories on the original runtimes",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1558.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 45.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 42.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 2.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 3.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 2.4
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T080643Z-878599a19243bf4d",
+      "outputs": "20261201T080643Z-944025fe83ec1a51",
+      "diff": "20261201T080643Z-9916223acb5d492e",
+      "workdir": "20261201T080650Z-5380329cb8b5412b"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-074000-java-pr-fast-follow-assertj-4280-7af27b94/001-bb06d7/work"
+}

@@ -1,0 +1,19 @@
+Note: /tmp/fast-follow-job-2buzdghv/registered/caller/PublicCaller.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+pins parent q1 {'return': 'passed,[]'}
+pins parent q2 {'return': 'passed,[]'}
+pins parent q3 {'return': 'items.[1],[good, bad]'}
+pins parent q4 {'return': 'items,[]'}
+Traceback (most recent call last):
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-074000-java-pr-fast-follow-assertj-4280-7af27b94/001-bb06d7/work/verification/experiments/java-pr-fast-follow/measure.py", line 166, in <module>
+    main()
+    ~~~~^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-074000-java-pr-fast-follow-assertj-4280-7af27b94/001-bb06d7/work/verification/experiments/java-pr-fast-follow/measure.py", line 149, in main
+    measured = public_comparison.replay(trial, record=True, authored=True)
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-074000-java-pr-fast-follow-assertj-4280-7af27b94/001-bb06d7/work/examples/tools/targets/public_comparison.py", line 319, in replay
+    actual = observe(jdk, os.pathsep.join(caller_path), trial, "PublicCaller",
+                     row["args"], providers, label=f"{folder.name} {side} {row['id']}",
+                     service_env=service_env, open_modules=deploy.get("openModules", ()))
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-074000-java-pr-fast-follow-assertj-4280-7af27b94/001-bb06d7/work/examples/tools/targets/public_comparison.py", line 143, in observe
+    raise ValueError(f"{label}: {cls} did not load from {required.name}. {detail}")
+ValueError: registered parent q5: org.assertj.core.api.Assertions did not load from assertj-core-4.0.0-SNAPSHOT.jar. 
