@@ -137,5 +137,42 @@ class CommitOnly(unittest.TestCase):
         self.assertEqual(sync.only_paths(["--only", "-m", "S"])[0], [])  # no path named: cmd_commit refuses it
 
 
+class AFoldedCommitNamesTwoLogs(unittest.TestCase):
+    """VF-096: a fold (jj squash of one change into another) keeps both descriptions, so one commit can carry two
+    trailers of the same session. The manifest records both logs, keeps both stored, and counts both as referenced:
+    before the fix the second was recorded nowhere, finalize_logs deleted its only stored copy, and a promotion
+    found it missing."""
+
+    def test_both_logs_of_a_session_are_recorded_kept_and_referenced(self):
+        sid, first, second, current = "01a20c2d-0000-7000-8000-000000000000", "a" * 64, "b" * 64, "c" * 64
+        description = f"Summary\n\nBody\n\n{sync.TRAILER}: {sid} sha256:{first}\n{sync.TRAILER}: {sid} sha256:{second}\n"
+        folded = {"change_id": "zzzz", "commit_id": "1" * 40, "immutable": True, "description": description}
+        at = {"change_id": "atat", "commit_id": "2" * 40, "immutable": False, "description": ""}
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(sync, "TRACES", Path(d)):
+            logs = Path(d) / sid / "logs"
+            logs.mkdir(parents=True)
+            for sha in (first, second, current, "d" * 64):          # the last one nothing references
+                (logs / f"{sha}.jsonl.gz").write_bytes(b"")
+            m = {"log": {"sha256": current}, "subagents": [], "logs": {}}
+            with mock.patch.object(sync, "jj_commits", side_effect=lambda revset: [at] if revset == "@" else [folded]), \
+                    mock.patch.object(sync, "log_info", return_value={"bytes": 0, "lines": 0, "gzip_bytes": 0}):
+                sync.link_commits(sid, m, current=False)
+                sync.finalize_logs(sid, m)
+            entry, = m["commits"]
+            self.assertEqual((entry["log_sha256"], entry["also_log_sha256"]), (first, [second]))
+            self.assertEqual(sync.commit_logs(entry), [first, second])
+            self.assertEqual(sorted(m["logs"]), sorted([first, second, current]))
+            self.assertEqual(sorted(f.name.split(".")[0] for f in logs.iterdir()), sorted([first, second, current]))
+        # A commit with one trailer of the session is recorded as before: no `also_log_sha256` key.
+        single = {**folded, "description": f"Summary\n\n{sync.TRAILER}: {sid} sha256:{first}\n"}
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(sync, "TRACES", Path(d)):
+            (Path(d) / sid).mkdir()
+            m = {"log": {"sha256": current}, "subagents": [], "logs": {}}
+            with mock.patch.object(sync, "jj_commits", side_effect=lambda revset: [at] if revset == "@" else [single]):
+                sync.link_commits(sid, m, current=False)
+            self.assertNotIn("also_log_sha256", m["commits"][0])
+            self.assertEqual(sync.commit_logs(m["commits"][0]), [first])
+
+
 if __name__ == "__main__":
     unittest.main()

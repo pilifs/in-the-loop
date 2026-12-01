@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-01T03:57:32.053Z",
-  "duration_seconds": 1178389,
+  "ended": "2026-12-01T04:13:22.070Z",
+  "duration_seconds": 1179339,
   "stats": {
-    "turns": 425,
-    "api_calls": 4416,
-    "tool_calls": 3856,
+    "turns": 427,
+    "api_calls": 4442,
+    "tool_calls": 3882,
     "tool_errors": 33,
     "compactions": 14,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 110019,
-      "output_tokens": 2730684,
-      "cache_read_input_tokens": 1555574387,
-      "cache_creation_input_tokens": 8936270
+      "input_tokens": 110079,
+      "output_tokens": 2745982,
+      "cache_read_input_tokens": 1561565916,
+      "cache_creation_input_tokens": 8963191
     }
   },
   "tools": {
-    "Bash": 3433,
-    "SendMessage": 151,
+    "Bash": 3457,
+    "SendMessage": 153,
     "Edit": 83,
     "Read": 63,
     "Write": 47,
@@ -319,24 +319,24 @@
     {
       "index": 14,
       "started": "2026-12-01T01:58:22.027Z",
-      "ended": "2026-12-01T03:57:32.053Z",
-      "turns": 4,
-      "api_calls": 42,
+      "ended": "2026-12-01T04:13:22.070Z",
+      "turns": 6,
+      "api_calls": 68,
       "usage": {
-        "input_tokens": 102,
-        "output_tokens": 24734,
-        "cache_read_input_tokens": 7476529,
-        "cache_creation_input_tokens": 187771
+        "input_tokens": 162,
+        "output_tokens": 40032,
+        "cache_read_input_tokens": 13468058,
+        "cache_creation_input_tokens": 214692
       },
-      "peak_context_tokens": 216167
+      "peak_context_tokens": 243776
     }
   ],
   "log": {
-    "sha256": "7719722d57f0bc455f864c5b905ff0244eeb844aab49229dd58921227d8b1550",
-    "bytes": 74754836,
-    "lines": 36684,
-    "gzip_bytes": 12369291,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/7719722d57f0bc455f864c5b905ff0244eeb844aab49229dd58921227d8b1550.jsonl.gz"
+    "sha256": "0fadb0c7cccbc43ac8eeb793b840e7d6c924ab48df3e1012caf9da4d6d6c630f",
+    "bytes": 75113252,
+    "lines": 36903,
+    "gzip_bytes": 12414792,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/0fadb0c7cccbc43ac8eeb793b840e7d6c924ab48df3e1012caf9da4d6d6c630f.jsonl.gz"
   },
   "subagents": [
     {
@@ -18761,6 +18761,22 @@
       "summary": "VF-096: a commit's second trace line for one session is left out of the manifest",
       "body": "The third log the promotion dry run calls missing, 01a20c2d/e5cf5761e486, is named by commit c00c6f585c7b (uqwkxwwz), which carries two trace lines for that session since the watcher folded wquvktkr into it at the user's choice. link_commits records only the first log per commit and session, so the second stays unreferenced and a re-sync cannot list it (tried and taken back). The finding asks link_commits to record every log a commit names, so the next promotion sees none missing.",
       "log_sha256": "7719722d57f0bc455f864c5b905ff0244eeb844aab49229dd58921227d8b1550"
+    },
+    {
+      "change_id": "muptukturnmqnytozqqturturuqtxwzz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "VF-096: record every log a folded commit names, so its second log is kept, uploaded and found by a promotion",
+      "body": "A fold (jj squash of one change into another) keeps both descriptions, and with them both LLM-Trace lines when the two changes came from the same session. link_commits recorded only the first log of a session per commit (log_sha256: shas[0]), and everything that collects a session's referenced logs read that one field. So the second log was listed nowhere, finalize_logs deleted its stored copy as unreferenced, and promote reported it missing. That happened to 01a20c2d/e5cf5761e486 on commit c00c6f585c7b (uqwkxwwz), after the watcher folded the conflicted wquvktkr into it at the user's choice. A commit entry now keeps log_sha256 as the first log, so pages, metrics and the manifest's readers are unchanged, and adds also_log_sha256 for any further logs of the session; a commit with one trailer gets no new key. A new commit_logs(c) gives every log an entry names, and every collector reads it: finalize_logs' keep set, the upload set, check's referenced and append-only sets, the unpublish warning, and the publishing check of which logs commits already point at. The checks that read trailers straight from descriptions (check's upload check, promote's trace plan, checkpoint) already read every trailer. On the real commit, the new code records 25bae63f0809 with e5cf5761e486 as the further log. Test (unit): a folded commit with two trailers of one session records both, keeps both stored files and deletes only the unreferenced one, and a one-trailer commit is recorded as before. test_costs.py run --changed: 33 of 33 files passed. The only copy of e5cf5761e486 on this machine is in this workspace's trace store, with a hash-verified backup in ~/.cache/in-the-loop/advisor/log-backup/.",
+      "log_sha256": "0fadb0c7cccbc43ac8eeb793b840e7d6c924ab48df3e1012caf9da4d6d6c630f"
+    },
+    {
+      "change_id": "ntoovpvsorossuvooxurpotzznqnszwq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the VF-096 fix and list the folded commit's second log",
+      "body": "Lands muptuktu from workspace advisor-notes: link_commits keeps log_sha256 as the first log and records any further log of the same session in one commit as also_log_sha256, and every collector (finalize_logs, the upload set, check, the unpublish warning and the publishing check) reads them all; its selected tests passed 33 of 33. Then the watcher put the log e5cf5761e486 back in this checkout's store from the advisor's hash-verified backup (its sha256 matches the trace line of c00c6f585c7b), and re-synced session 01a20c2d with the merged sync.py: its manifest now lists the log under its logs and under uqwkxwwz's also_log_sha256. Other sessions' re-rendered files were put back; only this session's trace files and the generated index changed.",
+      "log_sha256": "0fadb0c7cccbc43ac8eeb793b840e7d6c924ab48df3e1012caf9da4d6d6c630f"
     }
   ],
   "logs": {
@@ -18876,6 +18892,12 @@
       "bytes": 63520803,
       "lines": 30967,
       "gzip_bytes": 10600585,
+      "url": null
+    },
+    "0fadb0c7cccbc43ac8eeb793b840e7d6c924ab48df3e1012caf9da4d6d6c630f": {
+      "bytes": 75113252,
+      "lines": 36903,
+      "gzip_bytes": 12414792,
       "url": null
     },
     "10ba682dc90de0289f6cf0a0e1180148a7857f272a02f78332422038158caba6": {
