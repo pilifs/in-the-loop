@@ -1,0 +1,393 @@
+{
+  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "observer": "Samples `[C,B,A]`, diagnostic map",
+  "domainBasis": "Removing B from the generator\u2019s order preserves the relative positions of C and A. Size, values and membership all remain correct.",
+  "cases": [
+    {
+      "args": [
+        "1"
+      ],
+      "expected": {
+        "return": "pass,absent,absent,absent|c=[B, A]/b=[A, C]/a=[C, B]"
+      }
+    }
+  ],
+  "operandScope": "runtime",
+  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
+  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
+  "jdk": {
+    "JAVA_VERSION": "25.0.5",
+    "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
+    "OS_ARCH": "x86_64"
+  },
+  "sides": {
+    "old": {
+      "commit": "16a9447acdc549fd23866bb1af2d2077f03c7e7b",
+      "sourceSha256": "5683b042c7431961cb2c1db68b86d51f357527958067688a97466f5b31476160",
+      "callerClassSha256": "648db23e9eee591a1805efc0466351d7f386414e8efb1a5540ee0bdde3a88565",
+      "classpath": [
+        "ae9f7539d8978a046243177986c8cecb61a4efc67dd13111e18ff94b888f86d5",
+        "4e485096162abad204e0ddec36a6aace95a4a7173a91230e7096860d8a0cb304",
+        "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8",
+        "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
+        "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7",
+        "24822b246a2da324006fc5a1c940b1d2cf9cd716e530155c39fea695d5ab01c4",
+        "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b",
+        "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb",
+        "8e495b634469d64fb8acfa3495a065cbacc8a0fff55ce1e31007be4c16dc57d3",
+        "66fdef91e9739348df7a096aa384a5685f4e875584cce89386a7a47251c4d8e9"
+      ],
+      "dependency": "4e485096162abad204e0ddec36a6aace95a4a7173a91230e7096860d8a0cb304",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "ae9f7539d8978a046243177986c8cecb61a4efc67dd13111e18ff94b888f86d5",
+      "clientArtifactSha256": "ae9f7539d8978a046243177986c8cecb61a4efc67dd13111e18ff94b888f86d5",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "23cbf2e5cede41d3498fdb46aaa8e155863b468e6bc0304c4f3086b47baad9d1",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "pass,absent,absent,absent|c=[B, A]/b=[A, C]/a=[C, B]"
+            },
+            {
+              "return": "pass,absent,absent,absent|c=[B, A]/b=[A, C]/a=[C, B]"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "com.google.common.collect.testing.AbstractCollectionTestSuiteBuilder",
+        "com.google.common.collect.testing.AbstractCollectionTester",
+        "com.google.common.collect.testing.AbstractContainerTester",
+        "com.google.common.collect.testing.AbstractContainerTester$ArrayWithDuplicate",
+        "com.google.common.collect.testing.AbstractIteratorTester$KnownOrder",
+        "com.google.common.collect.testing.AbstractMapTester",
+        "com.google.common.collect.testing.AbstractTester",
+        "com.google.common.collect.testing.CollectionTestSuiteBuilder",
+        "com.google.common.collect.testing.DerivedCollectionGenerators",
+        "com.google.common.collect.testing.DerivedCollectionGenerators$MapEntrySetGenerator",
+        "com.google.common.collect.testing.DerivedCollectionGenerators$MapKeySetGenerator",
+        "com.google.common.collect.testing.DerivedCollectionGenerators$MapValueCollectionGenerator",
+        "com.google.common.collect.testing.DerivedGenerator",
+        "com.google.common.collect.testing.FeatureSpecificTestSuiteBuilder",
+        "com.google.common.collect.testing.Helpers",
+        "com.google.common.collect.testing.MapTestSuiteBuilder",
+        "com.google.common.collect.testing.MinimalCollection",
+        "com.google.common.collect.testing.OneSizeGenerator",
+        "com.google.common.collect.testing.OneSizeTestContainerGenerator",
+        "com.google.common.collect.testing.PerCollectionSizeTestSuiteBuilder",
+        "com.google.common.collect.testing.PerCollectionSizeTestSuiteBuilder$OneSizeTestSuiteBuilder",
+        "com.google.common.collect.testing.Platform",
+        "com.google.common.collect.testing.SampleElements",
+        "com.google.common.collect.testing.SetTestSuiteBuilder",
+        "com.google.common.collect.testing.TestCollectionGenerator",
+        "com.google.common.collect.testing.TestContainerGenerator",
+        "com.google.common.collect.testing.TestMapGenerator",
+        "com.google.common.collect.testing.TestSetGenerator",
+        "com.google.common.collect.testing.TestSortedMapGenerator",
+        "com.google.common.collect.testing.TestStringMapGenerator",
+        "com.google.common.collect.testing.TestSubjectGenerator",
+        "com.google.common.collect.testing.WrongType",
+        "com.google.common.collect.testing.features.CollectionFeature",
+        "com.google.common.collect.testing.features.CollectionFeature$Require",
+        "com.google.common.collect.testing.features.CollectionSize",
+        "com.google.common.collect.testing.features.CollectionSize$Require",
+        "com.google.common.collect.testing.features.ConflictingRequirementsException",
+        "com.google.common.collect.testing.features.Feature",
+        "com.google.common.collect.testing.features.FeatureUtil",
+        "com.google.common.collect.testing.features.MapFeature",
+        "com.google.common.collect.testing.features.MapFeature$Require",
+        "com.google.common.collect.testing.features.TesterAnnotation",
+        "com.google.common.collect.testing.features.TesterRequirements",
+        "com.google.common.collect.testing.testers.AbstractSetTester",
+        "com.google.common.collect.testing.testers.CollectionAddAllTester",
+        "com.google.common.collect.testing.testers.CollectionAddTester",
+        "com.google.common.collect.testing.testers.CollectionClearTester",
+        "com.google.common.collect.testing.testers.CollectionContainsAllTester",
+        "com.google.common.collect.testing.testers.CollectionContainsTester",
+        "com.google.common.collect.testing.testers.CollectionCreationTester",
+        "com.google.common.collect.testing.testers.CollectionEqualsTester",
+        "com.google.common.collect.testing.testers.CollectionForEachTester",
+        "com.google.common.collect.testing.testers.CollectionIsEmptyTester",
+        "com.google.common.collect.testing.testers.CollectionIteratorTester",
+        "com.google.common.collect.testing.testers.CollectionRemoveAllTester",
+        "com.google.common.collect.testing.testers.CollectionRemoveIfTester",
+        "com.google.common.collect.testing.testers.CollectionRemoveTester",
+        "com.google.common.collect.testing.testers.CollectionRetainAllTester",
+        "com.google.common.collect.testing.testers.CollectionRetainAllTester$Target",
+        "com.google.common.collect.testing.testers.CollectionSerializationEqualTester",
+        "com.google.common.collect.testing.testers.CollectionSerializationTester",
+        "com.google.common.collect.testing.testers.CollectionSizeTester",
+        "com.google.common.collect.testing.testers.CollectionSpliteratorTester",
+        "com.google.common.collect.testing.testers.CollectionStreamTester",
+        "com.google.common.collect.testing.testers.CollectionToArrayTester",
+        "com.google.common.collect.testing.testers.CollectionToStringTester",
+        "com.google.common.collect.testing.testers.MapClearTester",
+        "com.google.common.collect.testing.testers.MapComputeIfAbsentTester",
+        "com.google.common.collect.testing.testers.MapComputeIfPresentTester",
+        "com.google.common.collect.testing.testers.MapComputeTester",
+        "com.google.common.collect.testing.testers.MapContainsKeyTester",
+        "com.google.common.collect.testing.testers.MapContainsValueTester",
+        "com.google.common.collect.testing.testers.MapCreationTester",
+        "com.google.common.collect.testing.testers.MapEntrySetTester",
+        "com.google.common.collect.testing.testers.MapEqualsTester",
+        "com.google.common.collect.testing.testers.MapForEachTester",
+        "com.google.common.collect.testing.testers.MapGetOrDefaultTester",
+        "com.google.common.collect.testing.testers.MapGetTester",
+        "com.google.common.collect.testing.testers.MapHashCodeTester",
+        "com.google.common.collect.testing.testers.MapIsEmptyTester",
+        "com.google.common.collect.testing.testers.MapMergeTester",
+        "com.google.common.collect.testing.testers.MapPutAllTester",
+        "com.google.common.collect.testing.testers.MapPutIfAbsentTester",
+        "com.google.common.collect.testing.testers.MapPutTester",
+        "com.google.common.collect.testing.testers.MapRemoveEntryTester",
+        "com.google.common.collect.testing.testers.MapRemoveTester",
+        "com.google.common.collect.testing.testers.MapReplaceAllTester",
+        "com.google.common.collect.testing.testers.MapReplaceEntryTester",
+        "com.google.common.collect.testing.testers.MapReplaceTester",
+        "com.google.common.collect.testing.testers.MapSerializationTester",
+        "com.google.common.collect.testing.testers.MapSizeTester",
+        "com.google.common.collect.testing.testers.MapToStringTester",
+        "com.google.common.collect.testing.testers.SetAddAllTester",
+        "com.google.common.collect.testing.testers.SetAddTester",
+        "com.google.common.collect.testing.testers.SetCreationTester",
+        "com.google.common.collect.testing.testers.SetEqualsTester",
+        "com.google.common.collect.testing.testers.SetHashCodeTester",
+        "com.google.common.collect.testing.testers.SetRemoveTester",
+        "com.google.common.collect.testing.testers.TestExceptions$SomeUncheckedException"
+      ]
+    },
+    "new": {
+      "commit": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+      "sourceSha256": "5683b042c7431961cb2c1db68b86d51f357527958067688a97466f5b31476160",
+      "callerClassSha256": "648db23e9eee591a1805efc0466351d7f386414e8efb1a5540ee0bdde3a88565",
+      "classpath": [
+        "ae9f7539d8978a046243177986c8cecb61a4efc67dd13111e18ff94b888f86d5",
+        "6ab63f7f7effb9e93854b87df2b914efe2bd81bffd9c18b1ca0d165bb297c05f",
+        "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8",
+        "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
+        "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7",
+        "24822b246a2da324006fc5a1c940b1d2cf9cd716e530155c39fea695d5ab01c4",
+        "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b",
+        "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb",
+        "8e495b634469d64fb8acfa3495a065cbacc8a0fff55ce1e31007be4c16dc57d3",
+        "66fdef91e9739348df7a096aa384a5685f4e875584cce89386a7a47251c4d8e9"
+      ],
+      "dependency": "6ab63f7f7effb9e93854b87df2b914efe2bd81bffd9c18b1ca0d165bb297c05f",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "ae9f7539d8978a046243177986c8cecb61a4efc67dd13111e18ff94b888f86d5",
+      "clientArtifactSha256": "ae9f7539d8978a046243177986c8cecb61a4efc67dd13111e18ff94b888f86d5",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "4a324397242f7620f85b72912774edc0df14058cdc17c35c14d7b3d7ed0be382",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "pass,pass,assertion,pass|c=[B, A]/b=[A, C]/a=[C, B]"
+            },
+            {
+              "return": "pass,pass,assertion,pass|c=[B, A]/b=[A, C]/a=[C, B]"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "com.google.common.collect.testing.AbstractCollectionTestSuiteBuilder",
+        "com.google.common.collect.testing.AbstractCollectionTester",
+        "com.google.common.collect.testing.AbstractContainerTester",
+        "com.google.common.collect.testing.AbstractContainerTester$ArrayWithDuplicate",
+        "com.google.common.collect.testing.AbstractIteratorTester$KnownOrder",
+        "com.google.common.collect.testing.AbstractMapTester",
+        "com.google.common.collect.testing.AbstractTester",
+        "com.google.common.collect.testing.CollectionTestSuiteBuilder",
+        "com.google.common.collect.testing.DerivedCollectionGenerators",
+        "com.google.common.collect.testing.DerivedCollectionGenerators$MapEntrySetGenerator",
+        "com.google.common.collect.testing.DerivedCollectionGenerators$MapKeySetGenerator",
+        "com.google.common.collect.testing.DerivedCollectionGenerators$MapValueCollectionGenerator",
+        "com.google.common.collect.testing.DerivedGenerator",
+        "com.google.common.collect.testing.FeatureSpecificTestSuiteBuilder",
+        "com.google.common.collect.testing.Helpers",
+        "com.google.common.collect.testing.MapTestSuiteBuilder",
+        "com.google.common.collect.testing.MinimalCollection",
+        "com.google.common.collect.testing.OneSizeGenerator",
+        "com.google.common.collect.testing.OneSizeTestContainerGenerator",
+        "com.google.common.collect.testing.PerCollectionSizeTestSuiteBuilder",
+        "com.google.common.collect.testing.PerCollectionSizeTestSuiteBuilder$OneSizeTestSuiteBuilder",
+        "com.google.common.collect.testing.Platform",
+        "com.google.common.collect.testing.SampleElements",
+        "com.google.common.collect.testing.SetTestSuiteBuilder",
+        "com.google.common.collect.testing.TestCollectionGenerator",
+        "com.google.common.collect.testing.TestContainerGenerator",
+        "com.google.common.collect.testing.TestMapGenerator",
+        "com.google.common.collect.testing.TestSetGenerator",
+        "com.google.common.collect.testing.TestSortedMapGenerator",
+        "com.google.common.collect.testing.TestStringMapGenerator",
+        "com.google.common.collect.testing.TestSubjectGenerator",
+        "com.google.common.collect.testing.WrongType",
+        "com.google.common.collect.testing.features.CollectionFeature",
+        "com.google.common.collect.testing.features.CollectionFeature$Require",
+        "com.google.common.collect.testing.features.CollectionSize",
+        "com.google.common.collect.testing.features.CollectionSize$Require",
+        "com.google.common.collect.testing.features.ConflictingRequirementsException",
+        "com.google.common.collect.testing.features.Feature",
+        "com.google.common.collect.testing.features.FeatureUtil",
+        "com.google.common.collect.testing.features.MapFeature",
+        "com.google.common.collect.testing.features.MapFeature$Require",
+        "com.google.common.collect.testing.features.TesterAnnotation",
+        "com.google.common.collect.testing.features.TesterRequirements",
+        "com.google.common.collect.testing.testers.AbstractSetTester",
+        "com.google.common.collect.testing.testers.CollectionAddAllTester",
+        "com.google.common.collect.testing.testers.CollectionAddTester",
+        "com.google.common.collect.testing.testers.CollectionClearTester",
+        "com.google.common.collect.testing.testers.CollectionContainsAllTester",
+        "com.google.common.collect.testing.testers.CollectionContainsTester",
+        "com.google.common.collect.testing.testers.CollectionCreationTester",
+        "com.google.common.collect.testing.testers.CollectionEqualsTester",
+        "com.google.common.collect.testing.testers.CollectionForEachTester",
+        "com.google.common.collect.testing.testers.CollectionIsEmptyTester",
+        "com.google.common.collect.testing.testers.CollectionIteratorTester",
+        "com.google.common.collect.testing.testers.CollectionRemoveAllTester",
+        "com.google.common.collect.testing.testers.CollectionRemoveIfTester",
+        "com.google.common.collect.testing.testers.CollectionRemoveTester",
+        "com.google.common.collect.testing.testers.CollectionRetainAllTester",
+        "com.google.common.collect.testing.testers.CollectionRetainAllTester$Target",
+        "com.google.common.collect.testing.testers.CollectionSerializationEqualTester",
+        "com.google.common.collect.testing.testers.CollectionSerializationTester",
+        "com.google.common.collect.testing.testers.CollectionSizeTester",
+        "com.google.common.collect.testing.testers.CollectionSpliteratorTester",
+        "com.google.common.collect.testing.testers.CollectionStreamTester",
+        "com.google.common.collect.testing.testers.CollectionToArrayTester",
+        "com.google.common.collect.testing.testers.CollectionToStringTester",
+        "com.google.common.collect.testing.testers.MapClearTester",
+        "com.google.common.collect.testing.testers.MapComputeIfAbsentTester",
+        "com.google.common.collect.testing.testers.MapComputeIfPresentTester",
+        "com.google.common.collect.testing.testers.MapComputeTester",
+        "com.google.common.collect.testing.testers.MapContainsKeyTester",
+        "com.google.common.collect.testing.testers.MapContainsValueTester",
+        "com.google.common.collect.testing.testers.MapCreationTester",
+        "com.google.common.collect.testing.testers.MapEntrySetTester",
+        "com.google.common.collect.testing.testers.MapEqualsTester",
+        "com.google.common.collect.testing.testers.MapForEachTester",
+        "com.google.common.collect.testing.testers.MapGetOrDefaultTester",
+        "com.google.common.collect.testing.testers.MapGetTester",
+        "com.google.common.collect.testing.testers.MapHashCodeTester",
+        "com.google.common.collect.testing.testers.MapIsEmptyTester",
+        "com.google.common.collect.testing.testers.MapMergeTester",
+        "com.google.common.collect.testing.testers.MapPutAllTester",
+        "com.google.common.collect.testing.testers.MapPutIfAbsentTester",
+        "com.google.common.collect.testing.testers.MapPutTester",
+        "com.google.common.collect.testing.testers.MapRemoveEntryTester",
+        "com.google.common.collect.testing.testers.MapRemoveTester",
+        "com.google.common.collect.testing.testers.MapReplaceAllTester",
+        "com.google.common.collect.testing.testers.MapReplaceEntryTester",
+        "com.google.common.collect.testing.testers.MapReplaceTester",
+        "com.google.common.collect.testing.testers.MapSerializationTester",
+        "com.google.common.collect.testing.testers.MapSizeTester",
+        "com.google.common.collect.testing.testers.MapToStringTester",
+        "com.google.common.collect.testing.testers.SetAddAllTester",
+        "com.google.common.collect.testing.testers.SetAddTester",
+        "com.google.common.collect.testing.testers.SetCreationTester",
+        "com.google.common.collect.testing.testers.SetEqualsTester",
+        "com.google.common.collect.testing.testers.SetHashCodeTester",
+        "com.google.common.collect.testing.testers.SetRemoveTester",
+        "com.google.common.collect.testing.testers.TestExceptions$SomeUncheckedException"
+      ]
+    }
+  },
+  "status": "changed",
+  "originalFixtures": [],
+  "runtimeCompanions": [],
+  "observerInvocation": {
+    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+    "codeIndices": [
+      1
+    ]
+  },
+  "workingDirectory": ".",
+  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "invocationVia": null,
+  "probeClasses": {
+    "UpgradeClassLookup": "dfbdb3627849d2286d6e8a30bd358e13585b9bd8160e6bffa9ddd44004062bda",
+    "UpgradeObservation": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37",
+    "UpgradeProbe": "86a8b8efa938619c5a800de67dbfe2798664f0979aed66d6e3bfd09ecdbc0c39",
+    "UpgradeTrace$CheckedReplay": "3e7148a51d62b2c9788dc9139dc719da45d74ccf02225c3154b6b550c1b1c4d2",
+    "UpgradeTrace$NumericInputs": "fe12d7f7522574fb5b19b437b1d9bb2481aeb9f843daebfcfe3a3beed329e1a8",
+    "UpgradeTrace$PublicActions": "f1a5f396d83380eeee2a50d1361ee71d86eadceb68c90907add98a0693a5dea0",
+    "UpgradeTrace": "3b2c41894d0f80e48fe3cc3a3452028690f9e07a7af9909dbb8b95b035fd5aff"
+  },
+  "differences": [
+    0
+  ],
+  "oldOracleDisagreements": [],
+  "elapsedSeconds": 5.085
+}

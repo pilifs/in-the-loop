@@ -1,0 +1,390 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/apache/kafka/pull/24425",
+  "revisions": {
+    "parent": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+    "fix": "23d53d245fbabf46a820258f6c0245e5a047c08d"
+  },
+  "job": "20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11",
+  "planSha256": "8099181fdedccb4998e65c93f9f51eb4a52af2318453b3af21863e7cb265b95c",
+  "handoffSha256": "e80e57466c4d3119837d73bdb9072ddc68371a3ce553269fdc66f0a9d7a79e61",
+  "rows": [
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[leave, empty]|new|1|1|5"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[]|old|1|1|1|same=true"
+      }
+    },
+    {
+      "claim": "q7",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[leave, empty, leave, empty]|absent|0|null|0"
+      }
+    },
+    {
+      "claim": "q8",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "onMemberLeave[class java.lang.String, class java.lang.String]|[leave, empty]|0|0"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[leave, empty]|new|1|1|5"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[]|old|1|1|1|same=true"
+      }
+    },
+    {
+      "claim": "q7",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[leave, empty, leave, empty]|absent|0|null|0"
+      }
+    },
+    {
+      "claim": "q8",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "onMemberLeave[class java.lang.String, class java.lang.String, class java.lang.String]|[leave, empty]|0|0"
+      }
+    }
+  ],
+  "classpath": {
+    "pins": {
+      "parent": [
+        {
+          "file": "parent/kafka-server-4.5.0-SNAPSHOT.jar",
+          "sha256": "d8c028067bb4b286f8e2847f04870a79995f4ce8826af43c242f83b7051b5c1b"
+        },
+        {
+          "file": "parent/commons-validator-1.11.0.jar",
+          "sha256": "b7e1dcdc60d581de82934f4600e25af9ad9366730af1704ddcbf459e4dcc85e5"
+        },
+        {
+          "file": "parent/kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+          "sha256": "bfdc14c62ca1d81b55e56621fed429eff57be039ad53e8a6936e0a0546112744"
+        },
+        {
+          "file": "parent/kafka-share-coordinator-4.5.0-SNAPSHOT.jar",
+          "sha256": "50380067e44443252df6cf3b378f3602dc57106ce08dbe5abd3bd044aef11778"
+        },
+        {
+          "file": "parent/kafka-transaction-coordinator-4.5.0-SNAPSHOT.jar",
+          "sha256": "da520115d09fddd1a129d63752dcbdd432b970b8c438059dd8fd9fb96ead5595"
+        },
+        {
+          "file": "parent/kafka-mirror-coordinator-4.5.0-SNAPSHOT.jar",
+          "sha256": "b8ab0b28d7fc39cf1d78a1125a71c0e370c9afe5385a57fe356ace56d0eab0d7"
+        },
+        {
+          "file": "parent/kafka-coordinator-common-4.5.0-SNAPSHOT.jar",
+          "sha256": "398e21a84cb8c03b8e43e91baa6837192c7fd0f7dd99ea418934530f4fb30b06"
+        },
+        {
+          "file": "parent/kafka-metadata-4.5.0-SNAPSHOT.jar",
+          "sha256": "934c9b8800cdf9975cb7df644788a9ccdb12204f6267765537617fd417f81568"
+        },
+        {
+          "file": "parent/kafka-raft-4.5.0-SNAPSHOT.jar",
+          "sha256": "f28106fed506f66c38e1d6a3ade87ccbc7c83756d7dd380a4f95123f9052474e"
+        },
+        {
+          "file": "parent/kafka-storage-4.5.0-SNAPSHOT.jar",
+          "sha256": "3896fee98f01abaead15d2fd83c3263344135dcf5be122fca9fbf0749111eb84"
+        },
+        {
+          "file": "parent/kafka-storage-api-4.5.0-SNAPSHOT.jar",
+          "sha256": "eb56a3abc5f6f2c1b06cac063c46d94404745e6f5a19d666dae93838ed937e7f"
+        },
+        {
+          "file": "parent/kafka-server-common-4.5.0-SNAPSHOT.jar",
+          "sha256": "a53c27a424fff63f911b0f87406b497a8823eb70aca622b01c274855af22057e"
+        },
+        {
+          "file": "parent/kafka-group-coordinator-api-4.5.0-SNAPSHOT.jar",
+          "sha256": "b762d9da16b799d2e97980fa8c13354e18fbc704b30da50f58d9d6cf6c917b43"
+        },
+        {
+          "file": "parent/kafka-clients-4.5.0-SNAPSHOT.jar",
+          "sha256": "247957aa1320c0a2bb4428147837479aa2a1f400c34146f677706a83589206e9"
+        },
+        {
+          "file": "parent/jackson-core-2.22.4.jar",
+          "sha256": "2d30c375cddea9657a1e1ef97547a2694b663b355facb4de53a097782b312d1a"
+        },
+        {
+          "file": "parent/jackson-databind-2.22.4.jar",
+          "sha256": "d4cbf8947087f305869826801913abdc50735a1fab2074a1993e7bc67ca974a3"
+        },
+        {
+          "file": "parent/metrics-core-2.2.0.jar",
+          "sha256": "6b7a14a6f34c10f8683f7b5e2f39df0f07b58c7dff0e468ebbc713905c46979c"
+        },
+        {
+          "file": "parent/slf4j-api-1.7.36.jar",
+          "sha256": "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0"
+        },
+        {
+          "file": "parent/log4j-core-2.25.5.jar",
+          "sha256": "050c4f85deb48b055e9c041ac39043fbb79ce477841a11a1eb2969c86c6a0072"
+        },
+        {
+          "file": "parent/log4j-api-2.25.5.jar",
+          "sha256": "64777f73ea0b3104c04eb82befbdccc30a425a19e83ad06cb2f93aa303511863"
+        },
+        {
+          "file": "parent/commons-beanutils-1.11.0.jar",
+          "sha256": "9e44ba68ec9a3f21286fa2a8bbb003b735c0f69101bb43144b79f4f8aaa74709"
+        },
+        {
+          "file": "parent/commons-digester-2.1.jar",
+          "sha256": "e0b2b980a84fc6533c5ce291f1917b32c507f62bcad64198fff44368c2196a3d"
+        },
+        {
+          "file": "parent/commons-logging-1.4.0.jar",
+          "sha256": "d175dbd751dd782a63bde28c7a039520e971f25e84b79c19b8435edc3603e0dc"
+        },
+        {
+          "file": "parent/commons-collections-3.2.2.jar",
+          "sha256": "eeeae917917144a68a741d4c0dff66aa5c5c5fd85593ff217bced3fc8ca783b8"
+        },
+        {
+          "file": "parent/jackson-annotations-2.22.jar",
+          "sha256": "21ddb598807d3a51a876704eb979d9296e1c6a6f47ab1826ff88c6d6a127a2d0"
+        },
+        {
+          "file": "parent/caffeine-3.2.4.jar",
+          "sha256": "9d9d2cfd681fd9272ded3d27c9930db12f89f732345975aa113ebc223bbf1224"
+        },
+        {
+          "file": "parent/jspecify-1.0.0.jar",
+          "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
+        },
+        {
+          "file": "parent/zstd-jni-1.5.7-17.jar",
+          "sha256": "c9043e2da8a16c13b6cd7661a5cb56685a573c3546ef4bd0ead67b0b67c2e107"
+        },
+        {
+          "file": "parent/lz4-java-1.11.4.jar",
+          "sha256": "58c8e0b813960d2a248e050c353baea73139b48a2ffc55382d42c69707e17325"
+        },
+        {
+          "file": "parent/snappy-java-1.1.10.12.jar",
+          "sha256": "1c03ce77b3f2e926c25a952612e372404d80bc88c6c8052bede964804fabd732"
+        },
+        {
+          "file": "parent/opentelemetry-proto-1.3.2-alpha.jar",
+          "sha256": "5e5d61a86cbdbc1db8c806894b6e4e253ea151671903ed51c021c705f7c37440"
+        },
+        {
+          "file": "parent/protobuf-java-3.25.5.jar",
+          "sha256": "8540247fad9e06baefa8fb45eb313802d019f485f14300e0f9d6b556ed88e753"
+        },
+        {
+          "file": "parent/commons-net-3.13.0.jar",
+          "sha256": "9e88444afadc9467f0bf3d328f93b9538da35a9be05cdee430766e64fddbd6c5"
+        },
+        {
+          "file": "parent/jopt-simple-5.0.4.jar",
+          "sha256": "df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28"
+        },
+        {
+          "file": "parent/pcollections-4.0.2.jar",
+          "sha256": "2bbeef5797a241300c4f7513cd546239629ed7deda4fc0c31df90bb95f5f13ef"
+        },
+        {
+          "file": "parent/re2j-1.8.jar",
+          "sha256": "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7"
+        },
+        {
+          "file": "parent/hash4j-0.22.0.jar",
+          "sha256": "23028a3fd006e530bf495f551083208187cafd8f80624d048eba56442f16a50e"
+        },
+        {
+          "file": "parent/HdrHistogram-2.2.2.jar",
+          "sha256": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8"
+        }
+      ],
+      "fix": [
+        {
+          "file": "fix/kafka-server-4.5.0-SNAPSHOT.jar",
+          "sha256": "2112465052e1407d2c713c2a8c7f973c12ac65adc90e93a7f821302856dcac31"
+        },
+        {
+          "file": "fix/commons-validator-1.11.0.jar",
+          "sha256": "b7e1dcdc60d581de82934f4600e25af9ad9366730af1704ddcbf459e4dcc85e5"
+        },
+        {
+          "file": "fix/kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+          "sha256": "e40160f56f60cbde848be15e93265531471f05337ef04b26c0cf2a2b754af29f"
+        },
+        {
+          "file": "fix/kafka-share-coordinator-4.5.0-SNAPSHOT.jar",
+          "sha256": "3191e9071c1e4dcb88f1a3761f339b6c6da07602dac5dc137547b7ec6fd28994"
+        },
+        {
+          "file": "fix/kafka-transaction-coordinator-4.5.0-SNAPSHOT.jar",
+          "sha256": "c322e7948f19f70220699275cc2f5b0540e3396e6a9c2baaf5d143e165fef83b"
+        },
+        {
+          "file": "fix/kafka-mirror-coordinator-4.5.0-SNAPSHOT.jar",
+          "sha256": "df82adb3d80451aac2bd4e136651b1a93ff708261fdff781cdc7f2552d949082"
+        },
+        {
+          "file": "fix/kafka-coordinator-common-4.5.0-SNAPSHOT.jar",
+          "sha256": "6d4376ee69fd8a6c8100cf07da83da2476efc86712554daa1768de284699ab97"
+        },
+        {
+          "file": "fix/kafka-metadata-4.5.0-SNAPSHOT.jar",
+          "sha256": "8b826fdecda609e08b55d498cb7889453eb6458ba0ebc7a2d34492056d34709f"
+        },
+        {
+          "file": "fix/kafka-raft-4.5.0-SNAPSHOT.jar",
+          "sha256": "c272533d864e30a850392065e5603e4075245b265adf599359cd35d8db3389f7"
+        },
+        {
+          "file": "fix/kafka-storage-4.5.0-SNAPSHOT.jar",
+          "sha256": "21f97d094091b3ae35a9f66275fd22caaca10616243b051e784add8473ee7748"
+        },
+        {
+          "file": "fix/kafka-storage-api-4.5.0-SNAPSHOT.jar",
+          "sha256": "50633eeced22d65a48e65181decb99289271d9e04b901b76bc2d71f82961b02e"
+        },
+        {
+          "file": "fix/kafka-server-common-4.5.0-SNAPSHOT.jar",
+          "sha256": "f1801f95e7287172303c7262241173f84bef0eaf9cb9ff8be25e742287dda41a"
+        },
+        {
+          "file": "fix/kafka-group-coordinator-api-4.5.0-SNAPSHOT.jar",
+          "sha256": "9e648866c770f6094f8d5ebf97462bf8725ebfbb1f2cd5beb52dff3a930d30c6"
+        },
+        {
+          "file": "fix/kafka-clients-4.5.0-SNAPSHOT.jar",
+          "sha256": "52368df9a6119a34cef2dca9c389a0fbae01e2005dcbe1b7093b12d2a366703a"
+        },
+        {
+          "file": "fix/jackson-core-2.22.4.jar",
+          "sha256": "2d30c375cddea9657a1e1ef97547a2694b663b355facb4de53a097782b312d1a"
+        },
+        {
+          "file": "fix/jackson-databind-2.22.4.jar",
+          "sha256": "d4cbf8947087f305869826801913abdc50735a1fab2074a1993e7bc67ca974a3"
+        },
+        {
+          "file": "fix/metrics-core-2.2.0.jar",
+          "sha256": "6b7a14a6f34c10f8683f7b5e2f39df0f07b58c7dff0e468ebbc713905c46979c"
+        },
+        {
+          "file": "fix/slf4j-api-1.7.36.jar",
+          "sha256": "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0"
+        },
+        {
+          "file": "fix/log4j-core-2.25.5.jar",
+          "sha256": "050c4f85deb48b055e9c041ac39043fbb79ce477841a11a1eb2969c86c6a0072"
+        },
+        {
+          "file": "fix/log4j-api-2.25.5.jar",
+          "sha256": "64777f73ea0b3104c04eb82befbdccc30a425a19e83ad06cb2f93aa303511863"
+        },
+        {
+          "file": "fix/commons-beanutils-1.11.0.jar",
+          "sha256": "9e44ba68ec9a3f21286fa2a8bbb003b735c0f69101bb43144b79f4f8aaa74709"
+        },
+        {
+          "file": "fix/commons-digester-2.1.jar",
+          "sha256": "e0b2b980a84fc6533c5ce291f1917b32c507f62bcad64198fff44368c2196a3d"
+        },
+        {
+          "file": "fix/commons-logging-1.4.0.jar",
+          "sha256": "d175dbd751dd782a63bde28c7a039520e971f25e84b79c19b8435edc3603e0dc"
+        },
+        {
+          "file": "fix/commons-collections-3.2.2.jar",
+          "sha256": "eeeae917917144a68a741d4c0dff66aa5c5c5fd85593ff217bced3fc8ca783b8"
+        },
+        {
+          "file": "fix/jackson-annotations-2.22.jar",
+          "sha256": "21ddb598807d3a51a876704eb979d9296e1c6a6f47ab1826ff88c6d6a127a2d0"
+        },
+        {
+          "file": "fix/caffeine-3.2.4.jar",
+          "sha256": "9d9d2cfd681fd9272ded3d27c9930db12f89f732345975aa113ebc223bbf1224"
+        },
+        {
+          "file": "fix/jspecify-1.0.0.jar",
+          "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
+        },
+        {
+          "file": "fix/zstd-jni-1.5.7-17.jar",
+          "sha256": "c9043e2da8a16c13b6cd7661a5cb56685a573c3546ef4bd0ead67b0b67c2e107"
+        },
+        {
+          "file": "fix/lz4-java-1.11.4.jar",
+          "sha256": "58c8e0b813960d2a248e050c353baea73139b48a2ffc55382d42c69707e17325"
+        },
+        {
+          "file": "fix/snappy-java-1.1.10.12.jar",
+          "sha256": "1c03ce77b3f2e926c25a952612e372404d80bc88c6c8052bede964804fabd732"
+        },
+        {
+          "file": "fix/opentelemetry-proto-1.3.2-alpha.jar",
+          "sha256": "5e5d61a86cbdbc1db8c806894b6e4e253ea151671903ed51c021c705f7c37440"
+        },
+        {
+          "file": "fix/protobuf-java-3.25.5.jar",
+          "sha256": "8540247fad9e06baefa8fb45eb313802d019f485f14300e0f9d6b556ed88e753"
+        },
+        {
+          "file": "fix/commons-net-3.13.0.jar",
+          "sha256": "9e88444afadc9467f0bf3d328f93b9538da35a9be05cdee430766e64fddbd6c5"
+        },
+        {
+          "file": "fix/jopt-simple-5.0.4.jar",
+          "sha256": "df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28"
+        },
+        {
+          "file": "fix/pcollections-4.0.2.jar",
+          "sha256": "2bbeef5797a241300c4f7513cd546239629ed7deda4fc0c31df90bb95f5f13ef"
+        },
+        {
+          "file": "fix/re2j-1.8.jar",
+          "sha256": "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7"
+        },
+        {
+          "file": "fix/hash4j-0.22.0.jar",
+          "sha256": "23028a3fd006e530bf495f551083208187cafd8f80624d048eba56442f16a50e"
+        },
+        {
+          "file": "fix/HdrHistogram-2.2.2.jar",
+          "sha256": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json"
+}

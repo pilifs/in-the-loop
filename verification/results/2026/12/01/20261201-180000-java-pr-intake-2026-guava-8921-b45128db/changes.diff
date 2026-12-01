@@ -1,0 +1,2893 @@
+--- /dev/null
++++ b/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/change-plan/receipts/2efccd2979d13c3878b8c43db2d73454a9f979b539a666a28e257893171e237a.json
+@@ -0,0 +1,179 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Call getRootCause on an exception with no cause On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader.",
++  "domainBasis": "The terminal throwable in a one-element causal chain is its root.",
++  "cases": [
++    {
++      "args": [
++        "3"
++      ],
++      "expected": {
++        "return": "same=true"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "17.0.10",
++    "JAVA_RUNTIME_VERSION": "17.0.10+7",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-17.0.10+7",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
++      "sourceSha256": "2eeee409b587706bded734c59eb1e7975abc53514ece4372f8089ad70fd95e13",
++      "callerClassSha256": "9f0ad4c71b0cc8e4bac0280e12c1b7972e9a3221ac6962c84e9fd8133141bf71",
++      "classpath": [
++        "a834be1e4c7228866df015c287506f07ed62654818d5be0ee849484d61498116",
++        "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
++      ],
++      "dependency": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "a834be1e4c7228866df015c287506f07ed62654818d5be0ee849484d61498116",
++      "clientArtifactSha256": "a834be1e4c7228866df015c287506f07ed62654818d5be0ee849484d61498116",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "9ba70c30b966294e024cd492e27b262b01df29f801d2365dff622ca581d13201",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "same=true"
++            },
++            {
++              "return": "same=true"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "com.google.common.base.Throwables"
++      ]
++    },
++    "new": {
++      "commit": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
++      "sourceSha256": "2eeee409b587706bded734c59eb1e7975abc53514ece4372f8089ad70fd95e13",
++      "callerClassSha256": "9f0ad4c71b0cc8e4bac0280e12c1b7972e9a3221ac6962c84e9fd8133141bf71",
++      "classpath": [
++        "a834be1e4c7228866df015c287506f07ed62654818d5be0ee849484d61498116",
++        "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
++      ],
++      "dependency": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "a834be1e4c7228866df015c287506f07ed62654818d5be0ee849484d61498116",
++      "clientArtifactSha256": "a834be1e4c7228866df015c287506f07ed62654818d5be0ee849484d61498116",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "0434361fc6a3072a0befae93e9273441475e475052c485fccae7d2dc6d8bc900",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "same=true"
++            },
++            {
++              "return": "same=true"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "com.google.common.base.Throwables"
++      ]
++    }
++  },
++  "status": "preserved",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "51adcb5269f4bfc20d6959840bb038bfea2c811ae62077e1d13364d274275e18",
++    "UpgradeObservation": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13",
++    "UpgradeProbe": "10801407c55ae07ea34b6e7f35dfa2ccfde0a9847f84e61ef7c550d83194c795",
++    "UpgradeTrace$CheckedReplay": "e2958ed3a86c71eca3ef55226826cd84f9952a3f34309348d29ad3cec973b636",
++    "UpgradeTrace$NumericInputs": "22184984841443280c29987bf6282d134e30e071550c46b5d1bd3ca2f9df22f3",
++    "UpgradeTrace$PublicActions": "39028f8bc0080f3fdaf556ac7e01638123cb38e7fcb7909b41af3b0eb755b518",
++    "UpgradeTrace": "17e865a875a1e3c4381b2ebd9d94b8c9a6975bba2ac8190db1207089097993e9"
++  },
++  "differences": [],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 5.175
++}
+--- /dev/null
++++ b/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/change-plan/receipts/49ce9d490dda5c2d9e1970102834b2d4ccddf2cc07797910245e5e61b54b37f8.json
+@@ -0,0 +1,182 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Call G then L, without prior initialization On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader.",
++  "domainBasis": "On the parent the outer class initializes before G runs. On landed only L requires the holder. Both cache the unsuccessful lookup.",
++  "cases": [
++    {
++      "args": [
++        "1"
++      ],
++      "expected": {
++        "return": "root=true@1|lazy=false@0"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "17.0.10",
++    "JAVA_RUNTIME_VERSION": "17.0.10+7",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-17.0.10+7",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
++      "sourceSha256": "2eeee409b587706bded734c59eb1e7975abc53514ece4372f8089ad70fd95e13",
++      "callerClassSha256": "9f0ad4c71b0cc8e4bac0280e12c1b7972e9a3221ac6962c84e9fd8133141bf71",
++      "classpath": [
++        "a834be1e4c7228866df015c287506f07ed62654818d5be0ee849484d61498116",
++        "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
++      ],
++      "dependency": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "a834be1e4c7228866df015c287506f07ed62654818d5be0ee849484d61498116",
++      "clientArtifactSha256": "a834be1e4c7228866df015c287506f07ed62654818d5be0ee849484d61498116",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "9ba70c30b966294e024cd492e27b262b01df29f801d2365dff622ca581d13201",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "root=true@1|lazy=false@0"
++            },
++            {
++              "return": "root=true@1|lazy=false@0"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "com.google.common.base.Throwables"
++      ]
++    },
++    "new": {
++      "commit": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
++      "sourceSha256": "2eeee409b587706bded734c59eb1e7975abc53514ece4372f8089ad70fd95e13",
++      "callerClassSha256": "9f0ad4c71b0cc8e4bac0280e12c1b7972e9a3221ac6962c84e9fd8133141bf71",
++      "classpath": [
++        "a834be1e4c7228866df015c287506f07ed62654818d5be0ee849484d61498116",
++        "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
++      ],
++      "dependency": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "a834be1e4c7228866df015c287506f07ed62654818d5be0ee849484d61498116",
++      "clientArtifactSha256": "a834be1e4c7228866df015c287506f07ed62654818d5be0ee849484d61498116",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "0434361fc6a3072a0befae93e9273441475e475052c485fccae7d2dc6d8bc900",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "root=true@0|lazy=false@1"
++            },
++            {
++              "return": "root=true@0|lazy=false@1"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "com.google.common.base.Throwables",
++        "com.google.common.base.Throwables$JlaHolder"
++      ]
++    }
++  },
++  "status": "changed",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "51adcb5269f4bfc20d6959840bb038bfea2c811ae62077e1d13364d274275e18",
++    "UpgradeObservation": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13",
++    "UpgradeProbe": "10801407c55ae07ea34b6e7f35dfa2ccfde0a9847f84e61ef7c550d83194c795",
++    "UpgradeTrace$CheckedReplay": "e2958ed3a86c71eca3ef55226826cd84f9952a3f34309348d29ad3cec973b636",
++    "UpgradeTrace$NumericInputs": "22184984841443280c29987bf6282d134e30e071550c46b5d1bd3ca2f9df22f3",
++    "UpgradeTrace$PublicActions": "39028f8bc0080f3fdaf556ac7e01638123cb38e7fcb7909b41af3b0eb755b518",
++    "UpgradeTrace": "17e865a875a1e3c4381b2ebd9d94b8c9a6975bba2ac8190db1207089097993e9"
++  },
++  "differences": [
++    0
++  ],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 5.273
++}
+--- /dev/null
++++ b/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/change-plan/receipts/7148b68f396862a7b6207dd073c758fab2e37780e6931cb941833cafec91bc5c.json
+@@ -0,0 +1,180 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Set a throwable\u2019s stack trace to two distinct synthetic frames [A,B]. Take lazyStackTrace(t), replace the throwable\u2019s trace with [B,A], then take another list. On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader.",
++  "domainBasis": "The JDK 17 fallback takes a fresh array through getStackTrace and returns an unmodifiable view over that snapshot. Distinct synthetic frames make ordering and aliasing observable.",
++  "cases": [
++    {
++      "args": [
++        "4"
++      ],
++      "expected": {
++        "return": "A,B|B,A|A,B|UnsupportedOperationException"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "17.0.10",
++    "JAVA_RUNTIME_VERSION": "17.0.10+7",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-17.0.10+7",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
++      "sourceSha256": "2eeee409b587706bded734c59eb1e7975abc53514ece4372f8089ad70fd95e13",
++      "callerClassSha256": "9f0ad4c71b0cc8e4bac0280e12c1b7972e9a3221ac6962c84e9fd8133141bf71",
++      "classpath": [
++        "a834be1e4c7228866df015c287506f07ed62654818d5be0ee849484d61498116",
++        "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
++      ],
++      "dependency": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "a834be1e4c7228866df015c287506f07ed62654818d5be0ee849484d61498116",
++      "clientArtifactSha256": "a834be1e4c7228866df015c287506f07ed62654818d5be0ee849484d61498116",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "9ba70c30b966294e024cd492e27b262b01df29f801d2365dff622ca581d13201",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "A,B|B,A|A,B|UnsupportedOperationException"
++            },
++            {
++              "return": "A,B|B,A|A,B|UnsupportedOperationException"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "com.google.common.base.Throwables"
++      ]
++    },
++    "new": {
++      "commit": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
++      "sourceSha256": "2eeee409b587706bded734c59eb1e7975abc53514ece4372f8089ad70fd95e13",
++      "callerClassSha256": "9f0ad4c71b0cc8e4bac0280e12c1b7972e9a3221ac6962c84e9fd8133141bf71",
++      "classpath": [
++        "a834be1e4c7228866df015c287506f07ed62654818d5be0ee849484d61498116",
++        "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
++      ],
++      "dependency": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "a834be1e4c7228866df015c287506f07ed62654818d5be0ee849484d61498116",
++      "clientArtifactSha256": "a834be1e4c7228866df015c287506f07ed62654818d5be0ee849484d61498116",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "0434361fc6a3072a0befae93e9273441475e475052c485fccae7d2dc6d8bc900",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "A,B|B,A|A,B|UnsupportedOperationException"
++            },
++            {
++              "return": "A,B|B,A|A,B|UnsupportedOperationException"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "com.google.common.base.Throwables",
++        "com.google.common.base.Throwables$JlaHolder"
++      ]
++    }
++  },
++  "status": "preserved",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "51adcb5269f4bfc20d6959840bb038bfea2c811ae62077e1d13364d274275e18",
++    "UpgradeObservation": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13",
++    "UpgradeProbe": "10801407c55ae07ea34b6e7f35dfa2ccfde0a9847f84e61ef7c550d83194c795",
++    "UpgradeTrace$CheckedReplay": "e2958ed3a86c71eca3ef55226826cd84f9952a3f34309348d29ad3cec973b636",
++    "UpgradeTrace$NumericInputs": "22184984841443280c29987bf6282d134e30e071550c46b5d1bd3ca2f9df22f3",
++    "UpgradeTrace$PublicActions": "39028f8bc0080f3fdaf556ac7e01638123cb38e7fcb7909b41af3b0eb755b518",
++    "UpgradeTrace": "17e865a875a1e3c4381b2ebd9d94b8c9a6975bba2ac8190db1207089097993e9"
++  },
++  "differences": [],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 5.219
++}
+--- /dev/null
++++ b/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/change-plan/receipts/ea3fac4bbd5d8aa23ba459998814fd5ffd1631037982178d80abd139e364c015.json
+@@ -0,0 +1,180 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Reverse only the calls to L then G On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader.",
++  "domainBasis": "Calling L first needs the legacy service on either implementation. Reading the root cause afterward never retries the initialized helper.",
++  "cases": [
++    {
++      "args": [
++        "2"
++      ],
++      "expected": {
++        "return": "lazy=false@1|root=true@0"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "17.0.10",
++    "JAVA_RUNTIME_VERSION": "17.0.10+7",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-17.0.10+7",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
++      "sourceSha256": "2eeee409b587706bded734c59eb1e7975abc53514ece4372f8089ad70fd95e13",
++      "callerClassSha256": "9f0ad4c71b0cc8e4bac0280e12c1b7972e9a3221ac6962c84e9fd8133141bf71",
++      "classpath": [
++        "a834be1e4c7228866df015c287506f07ed62654818d5be0ee849484d61498116",
++        "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
++      ],
++      "dependency": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "a834be1e4c7228866df015c287506f07ed62654818d5be0ee849484d61498116",
++      "clientArtifactSha256": "a834be1e4c7228866df015c287506f07ed62654818d5be0ee849484d61498116",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "9ba70c30b966294e024cd492e27b262b01df29f801d2365dff622ca581d13201",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "lazy=false@1|root=true@0"
++            },
++            {
++              "return": "lazy=false@1|root=true@0"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "com.google.common.base.Throwables"
++      ]
++    },
++    "new": {
++      "commit": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
++      "sourceSha256": "2eeee409b587706bded734c59eb1e7975abc53514ece4372f8089ad70fd95e13",
++      "callerClassSha256": "9f0ad4c71b0cc8e4bac0280e12c1b7972e9a3221ac6962c84e9fd8133141bf71",
++      "classpath": [
++        "a834be1e4c7228866df015c287506f07ed62654818d5be0ee849484d61498116",
++        "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
++      ],
++      "dependency": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "a834be1e4c7228866df015c287506f07ed62654818d5be0ee849484d61498116",
++      "clientArtifactSha256": "a834be1e4c7228866df015c287506f07ed62654818d5be0ee849484d61498116",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "0434361fc6a3072a0befae93e9273441475e475052c485fccae7d2dc6d8bc900",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "lazy=false@1|root=true@0"
++            },
++            {
++              "return": "lazy=false@1|root=true@0"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "com.google.common.base.Throwables",
++        "com.google.common.base.Throwables$JlaHolder"
++      ]
++    }
++  },
++  "status": "preserved",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "51adcb5269f4bfc20d6959840bb038bfea2c811ae62077e1d13364d274275e18",
++    "UpgradeObservation": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13",
++    "UpgradeProbe": "10801407c55ae07ea34b6e7f35dfa2ccfde0a9847f84e61ef7c550d83194c795",
++    "UpgradeTrace$CheckedReplay": "e2958ed3a86c71eca3ef55226826cd84f9952a3f34309348d29ad3cec973b636",
++    "UpgradeTrace$NumericInputs": "22184984841443280c29987bf6282d134e30e071550c46b5d1bd3ca2f9df22f3",
++    "UpgradeTrace$PublicActions": "39028f8bc0080f3fdaf556ac7e01638123cb38e7fcb7909b41af3b0eb755b518",
++    "UpgradeTrace": "17e865a875a1e3c4381b2ebd9d94b8c9a6975bba2ac8190db1207089097993e9"
++  },
++  "differences": [],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 5.134
++}
+--- /dev/null
++++ b/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/change-plan/result.json
+@@ -0,0 +1,1328 @@
++{
++  "schema": "java-change-plan/v1",
++  "change": "https://github.com/google/guava/pull/8921",
++  "launches": {
++    "old": {
++      "production": {
++        "kind": "production",
++        "jdk": {
++          "release": {
++            "JAVA_VERSION": "17.0.10",
++            "JAVA_RUNTIME_VERSION": "17.0.10+7",
++            "IMPLEMENTOR": "Eclipse Adoptium",
++            "IMPLEMENTOR_VERSION": "Temurin-17.0.10+7",
++            "OS_ARCH": "x86_64"
++          },
++          "image": "0695327c076975ca6723d865684b9afa905005a1b1a25920013687a90a7cc086"
++        },
++        "classpath": [
++          {
++            "name": "client.jar",
++            "file": "/tmp/fast-follow-job-1gvpcob7/client.jar",
++            "originalFile": "/tmp/fast-follow-job-1gvpcob7/client.jar",
++            "deploymentPath": "/tmp/fast-follow-job-1gvpcob7/client.jar",
++            "sha256": "a834be1e4c7228866df015c287506f07ed62654818d5be0ee849484d61498116",
++            "introducedBy": {
++              "root": 0
++            }
++          },
++          {
++            "name": "guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++            "file": "/tmp/fast-follow-job-1gvpcob7/runtime/parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++            "originalFile": "/tmp/fast-follow-job-1gvpcob7/runtime/parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++            "deploymentPath": "/tmp/fast-follow-job-1gvpcob7/runtime/parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++            "sha256": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8",
++            "introducedBy": {
++              "root": 1
++            }
++          }
++        ],
++        "environment": {
++          "locale": "C.UTF-8",
++          "timezone": "UTC",
++          "home": "fresh trial",
++          "inputs": []
++        },
++        "orderedRoots": [
++          "/tmp/fast-follow-job-1gvpcob7/client.jar",
++          "/tmp/fast-follow-job-1gvpcob7/runtime/parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar"
++        ],
++        "loader": {
++          "scope": "application",
++          "delegation": "parent-first"
++        },
++        "clientIndex": 0,
++        "manifestClassPath": {
++          "declarations": [],
++          "bound": [],
++          "absent": [],
++          "unresolved": [],
++          "edges": []
++        },
++        "key": "f2b93c5b8d502e29da96bc95699a968384b403d06e0911696efeae87f69e73e2",
++        "commit": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
++        "sourceSha256": "2eeee409b587706bded734c59eb1e7975abc53514ece4372f8089ad70fd95e13",
++        "preparation": "Same compiled project caller and the registered original runtime for this revision."
++      },
++      "classes": [
++        {
++          "bound_release": 17,
++          "candidates": [
++            {
++              "entry": "PublicCaller.class",
++              "provider": "/tmp/fast-follow-job-1gvpcob7/client.jar",
++              "sha256": "9f0ad4c71b0cc8e4bac0280e12c1b7972e9a3221ac6962c84e9fd8133141bf71"
++            }
++          ],
++          "class": "PublicCaller",
++          "entry": "PublicCaller.class",
++          "index": 0,
++          "manifest": "disabled",
++          "method": {
++            "access": 9,
++            "declared": true,
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "name": "observe",
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "static": true
++          },
++          "provider": "/tmp/fast-follow-job-1gvpcob7/client.jar",
++          "selected_by": "rule",
++          "sha256": "9f0ad4c71b0cc8e4bac0280e12c1b7972e9a3221ac6962c84e9fd8133141bf71",
++          "shadowed": []
++        }
++      ]
++    },
++    "new": {
++      "production": {
++        "kind": "production",
++        "jdk": {
++          "release": {
++            "JAVA_VERSION": "17.0.10",
++            "JAVA_RUNTIME_VERSION": "17.0.10+7",
++            "IMPLEMENTOR": "Eclipse Adoptium",
++            "IMPLEMENTOR_VERSION": "Temurin-17.0.10+7",
++            "OS_ARCH": "x86_64"
++          },
++          "image": "0695327c076975ca6723d865684b9afa905005a1b1a25920013687a90a7cc086"
++        },
++        "classpath": [
++          {
++            "name": "client.jar",
++            "file": "/tmp/fast-follow-job-1gvpcob7/client.jar",
++            "originalFile": "/tmp/fast-follow-job-1gvpcob7/client.jar",
++            "deploymentPath": "/tmp/fast-follow-job-1gvpcob7/client.jar",
++            "sha256": "a834be1e4c7228866df015c287506f07ed62654818d5be0ee849484d61498116",
++            "introducedBy": {
++              "root": 0
++            }
++          },
++          {
++            "name": "guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++            "file": "/tmp/fast-follow-job-1gvpcob7/runtime/fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++            "originalFile": "/tmp/fast-follow-job-1gvpcob7/runtime/fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++            "deploymentPath": "/tmp/fast-follow-job-1gvpcob7/runtime/fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++            "sha256": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071",
++            "introducedBy": {
++              "root": 1
++            }
++          }
++        ],
++        "environment": {
++          "locale": "C.UTF-8",
++          "timezone": "UTC",
++          "home": "fresh trial",
++          "inputs": []
++        },
++        "orderedRoots": [
++          "/tmp/fast-follow-job-1gvpcob7/client.jar",
++          "/tmp/fast-follow-job-1gvpcob7/runtime/fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar"
++        ],
++        "loader": {
++          "scope": "application",
++          "delegation": "parent-first"
++        },
++        "clientIndex": 0,
++        "manifestClassPath": {
++          "declarations": [],
++          "bound": [],
++          "absent": [],
++          "unresolved": [],
++          "edges": []
++        },
++        "key": "edd3b55208f8c28f43a236e20435338be995554a3b0cf2fa8371aa4bd43b6b7f",
++        "commit": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
++        "sourceSha256": "2eeee409b587706bded734c59eb1e7975abc53514ece4372f8089ad70fd95e13",
++        "preparation": "Same compiled project caller and the registered original runtime for this revision."
++      },
++      "classes": [
++        {
++          "bound_release": 17,
++          "candidates": [
++            {
++              "entry": "PublicCaller.class",
++              "provider": "/tmp/fast-follow-job-1gvpcob7/client.jar",
++              "sha256": "9f0ad4c71b0cc8e4bac0280e12c1b7972e9a3221ac6962c84e9fd8133141bf71"
++            }
++          ],
++          "class": "PublicCaller",
++          "entry": "PublicCaller.class",
++          "index": 0,
++          "manifest": "disabled",
++          "method": {
++            "access": 9,
++            "declared": true,
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "name": "observe",
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "static": true
++          },
++          "provider": "/tmp/fast-follow-job-1gvpcob7/client.jar",
++          "selected_by": "rule",
++          "sha256": "9f0ad4c71b0cc8e4bac0280e12c1b7972e9a3221ac6962c84e9fd8133141bf71",
++          "shadowed": []
++        }
++      ]
++    }
++  },
++  "inventory": {
++    "inputMode": "supplied only",
++    "candidateCount": 1,
++    "candidates": [
++      {
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "independentlyDiscovered": false
++      }
++    ],
++    "coverage": {
++      "archiveScans": 3,
++      "artifacts": {
++        "a834be1e4c7228866df015c287506f07ed62654818d5be0ee849484d61498116": {
++          "classes": 2,
++          "physicalDefinitions": 2,
++          "skipped": []
++        },
++        "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8": {
++          "classes": 1985,
++          "physicalDefinitions": 1985,
++          "skipped": [
++            [
++              "module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071": {
++          "classes": 1986,
++          "physicalDefinitions": 1986,
++          "skipped": [
++            [
++              "module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        }
++      }
++    }
++  },
++  "entryBindings": {
++    "9ba70c30b966294e024cd492e27b262b01df29f801d2365dff622ca581d13201": {
++      "schema": "java-entry-binding/v1",
++      "revision": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
++      "side": "old",
++      "profile": "production",
++      "graph": "f2b93c5b8d502e29da96bc95699a968384b403d06e0911696efeae87f69e73e2",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "status": "bound",
++      "jvm": {
++        "owner": "PublicCaller",
++        "method": "observe",
++        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++        "status": "bound",
++        "codeSource": "file:/tmp/fast-follow-job-1gvpcob7/client.jar",
++        "physicalEntry": "PublicCaller.class",
++        "sha256": "9f0ad4c71b0cc8e4bac0280e12c1b7972e9a3221ac6962c84e9fd8133141bf71",
++        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
++        "declaringClass": "PublicCaller",
++        "invocation": "invokestatic",
++        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
++      },
++      "checker": {
++        "bound_release": 17,
++        "candidates": [
++          {
++            "entry": "PublicCaller.class",
++            "provider": "/tmp/fast-follow-job-1gvpcob7/client.jar",
++            "sha256": "9f0ad4c71b0cc8e4bac0280e12c1b7972e9a3221ac6962c84e9fd8133141bf71"
++          }
++        ],
++        "class": "PublicCaller",
++        "entry": "PublicCaller.class",
++        "index": 0,
++        "manifest": "disabled",
++        "method": {
++          "access": 9,
++          "declared": true,
++          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++          "name": "observe",
++          "overloads": [
++            "([Ljava/lang/String;)Ljava/lang/String;"
++          ],
++          "static": true
++        },
++        "provider": "/tmp/fast-follow-job-1gvpcob7/client.jar",
++        "selected_by": "rule",
++        "sha256": "9f0ad4c71b0cc8e4bac0280e12c1b7972e9a3221ac6962c84e9fd8133141bf71",
++        "shadowed": []
++      },
++      "stockClassPath": {
++        "status": "ordinary class members"
++      },
++      "declarationFlags": {
++        "access": 9,
++        "public": true,
++        "static": true,
++        "synthetic": false,
++        "bridge": false
++      },
++      "providerIndex": 0,
++      "provider": "/tmp/fast-follow-job-1gvpcob7/client.jar",
++      "artifactSha256": "a834be1e4c7228866df015c287506f07ed62654818d5be0ee849484d61498116",
++      "physicalEntry": "PublicCaller.class",
++      "classSha256": "9f0ad4c71b0cc8e4bac0280e12c1b7972e9a3221ac6962c84e9fd8133141bf71",
++      "candidateOrigins": [
++        {
++          "index": 0,
++          "provider": "/tmp/fast-follow-job-1gvpcob7/client.jar",
++          "artifactSha256": "a834be1e4c7228866df015c287506f07ed62654818d5be0ee849484d61498116",
++          "entry": "PublicCaller.class",
++          "classSha256": "9f0ad4c71b0cc8e4bac0280e12c1b7972e9a3221ac6962c84e9fd8133141bf71",
++          "release": null,
++          "selected": true,
++          "reason": "effective class in the first provider",
++          "member": {
++            "name": "observe",
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "declared": true,
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "access": 9,
++            "public": true,
++            "static": true,
++            "synthetic": false,
++            "bridge": false
++          }
++        }
++      ]
++    },
++    "0434361fc6a3072a0befae93e9273441475e475052c485fccae7d2dc6d8bc900": {
++      "schema": "java-entry-binding/v1",
++      "revision": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
++      "side": "new",
++      "profile": "production",
++      "graph": "edd3b55208f8c28f43a236e20435338be995554a3b0cf2fa8371aa4bd43b6b7f",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "status": "bound",
++      "jvm": {
++        "owner": "PublicCaller",
++        "method": "observe",
++        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++        "status": "bound",
++        "codeSource": "file:/tmp/fast-follow-job-1gvpcob7/client.jar",
++        "physicalEntry": "PublicCaller.class",
++        "sha256": "9f0ad4c71b0cc8e4bac0280e12c1b7972e9a3221ac6962c84e9fd8133141bf71",
++        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
++        "declaringClass": "PublicCaller",
++        "invocation": "invokestatic",
++        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
++      },
++      "checker": {
++        "bound_release": 17,
++        "candidates": [
++          {
++            "entry": "PublicCaller.class",
++            "provider": "/tmp/fast-follow-job-1gvpcob7/client.jar",
++            "sha256": "9f0ad4c71b0cc8e4bac0280e12c1b7972e9a3221ac6962c84e9fd8133141bf71"
++          }
++        ],
++        "class": "PublicCaller",
++        "entry": "PublicCaller.class",
++        "index": 0,
++        "manifest": "disabled",
++        "method": {
++          "access": 9,
++          "declared": true,
++          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++          "name": "observe",
++          "overloads": [
++            "([Ljava/lang/String;)Ljava/lang/String;"
++          ],
++          "static": true
++        },
++        "provider": "/tmp/fast-follow-job-1gvpcob7/client.jar",
++        "selected_by": "rule",
++        "sha256": "9f0ad4c71b0cc8e4bac0280e12c1b7972e9a3221ac6962c84e9fd8133141bf71",
++        "shadowed": []
++      },
++      "stockClassPath": {
++        "status": "ordinary class members"
++      },
++      "declarationFlags": {
++        "access": 9,
++        "public": true,
++        "static": true,
++        "synthetic": false,
++        "bridge": false
++      },
++      "providerIndex": 0,
++      "provider": "/tmp/fast-follow-job-1gvpcob7/client.jar",
++      "artifactSha256": "a834be1e4c7228866df015c287506f07ed62654818d5be0ee849484d61498116",
++      "physicalEntry": "PublicCaller.class",
++      "classSha256": "9f0ad4c71b0cc8e4bac0280e12c1b7972e9a3221ac6962c84e9fd8133141bf71",
++      "candidateOrigins": [
++        {
++          "index": 0,
++          "provider": "/tmp/fast-follow-job-1gvpcob7/client.jar",
++          "artifactSha256": "a834be1e4c7228866df015c287506f07ed62654818d5be0ee849484d61498116",
++          "entry": "PublicCaller.class",
++          "classSha256": "9f0ad4c71b0cc8e4bac0280e12c1b7972e9a3221ac6962c84e9fd8133141bf71",
++          "release": null,
++          "selected": true,
++          "reason": "effective class in the first provider",
++          "member": {
++            "name": "observe",
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "declared": true,
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "access": 9,
++            "public": true,
++            "static": true,
++            "synthetic": false,
++            "bridge": false
++          }
++        }
++      ]
++    }
++  },
++  "bindingWitnesses": {
++    "9ba70c30b966294e024cd492e27b262b01df29f801d2365dff622ca581d13201": [
++      {
++        "claim": "q1",
++        "receipt": {
++          "path": "receipts/49ce9d490dda5c2d9e1970102834b2d4ccddf2cc07797910245e5e61b54b37f8.json",
++          "sha256": "f85069fdd640160a6d7a3c852296ecccc3cb7c521010113718298de19e73c462"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q2",
++        "receipt": {
++          "path": "receipts/ea3fac4bbd5d8aa23ba459998814fd5ffd1631037982178d80abd139e364c015.json",
++          "sha256": "768b62aea4beb353593b88084d21c268748df621cd2d48036eea4233fc90698e"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q3",
++        "receipt": {
++          "path": "receipts/2efccd2979d13c3878b8c43db2d73454a9f979b539a666a28e257893171e237a.json",
++          "sha256": "ed3d23f8904193c523b2197ed85150d3678125aff5a6e758ae98f221970d0877"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q4",
++        "receipt": {
++          "path": "receipts/7148b68f396862a7b6207dd073c758fab2e37780e6931cb941833cafec91bc5c.json",
++          "sha256": "6bb1f0d2b885557c9643b54be5ee37a6b6d81c6fe16f571174935cbdcd72c0f7"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      }
++    ],
++    "0434361fc6a3072a0befae93e9273441475e475052c485fccae7d2dc6d8bc900": [
++      {
++        "claim": "q1",
++        "receipt": {
++          "path": "receipts/49ce9d490dda5c2d9e1970102834b2d4ccddf2cc07797910245e5e61b54b37f8.json",
++          "sha256": "f85069fdd640160a6d7a3c852296ecccc3cb7c521010113718298de19e73c462"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q2",
++        "receipt": {
++          "path": "receipts/ea3fac4bbd5d8aa23ba459998814fd5ffd1631037982178d80abd139e364c015.json",
++          "sha256": "768b62aea4beb353593b88084d21c268748df621cd2d48036eea4233fc90698e"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q3",
++        "receipt": {
++          "path": "receipts/2efccd2979d13c3878b8c43db2d73454a9f979b539a666a28e257893171e237a.json",
++          "sha256": "ed3d23f8904193c523b2197ed85150d3678125aff5a6e758ae98f221970d0877"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q4",
++        "receipt": {
++          "path": "receipts/7148b68f396862a7b6207dd073c758fab2e37780e6931cb941833cafec91bc5c.json",
++          "sha256": "6bb1f0d2b885557c9643b54be5ee37a6b6d81c6fe16f571174935cbdcd72c0f7"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      }
++    ]
++  },
++  "graphs": {
++    "f2b93c5b8d502e29da96bc95699a968384b403d06e0911696efeae87f69e73e2": {
++      "kind": "production",
++      "jdk": {
++        "release": {
++          "JAVA_VERSION": "17.0.10",
++          "JAVA_RUNTIME_VERSION": "17.0.10+7",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-17.0.10+7",
++          "OS_ARCH": "x86_64"
++        },
++        "image": "0695327c076975ca6723d865684b9afa905005a1b1a25920013687a90a7cc086"
++      },
++      "classpath": [
++        {
++          "name": "client.jar",
++          "file": "/tmp/fast-follow-job-1gvpcob7/client.jar",
++          "originalFile": "/tmp/fast-follow-job-1gvpcob7/client.jar",
++          "deploymentPath": "/tmp/fast-follow-job-1gvpcob7/client.jar",
++          "sha256": "a834be1e4c7228866df015c287506f07ed62654818d5be0ee849484d61498116",
++          "introducedBy": {
++            "root": 0
++          }
++        },
++        {
++          "name": "guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++          "file": "/tmp/fast-follow-job-1gvpcob7/runtime/parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++          "originalFile": "/tmp/fast-follow-job-1gvpcob7/runtime/parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++          "deploymentPath": "/tmp/fast-follow-job-1gvpcob7/runtime/parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++          "sha256": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8",
++          "introducedBy": {
++            "root": 1
++          }
++        }
++      ],
++      "environment": {
++        "locale": "C.UTF-8",
++        "timezone": "UTC",
++        "home": "fresh trial",
++        "inputs": []
++      },
++      "orderedRoots": [
++        "/tmp/fast-follow-job-1gvpcob7/client.jar",
++        "/tmp/fast-follow-job-1gvpcob7/runtime/parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar"
++      ],
++      "loader": {
++        "scope": "application",
++        "delegation": "parent-first"
++      },
++      "clientIndex": 0,
++      "manifestClassPath": {
++        "declarations": [],
++        "bound": [],
++        "absent": [],
++        "unresolved": [],
++        "edges": []
++      },
++      "key": "f2b93c5b8d502e29da96bc95699a968384b403d06e0911696efeae87f69e73e2",
++      "commit": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
++      "sourceSha256": "2eeee409b587706bded734c59eb1e7975abc53514ece4372f8089ad70fd95e13",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision."
++    },
++    "edd3b55208f8c28f43a236e20435338be995554a3b0cf2fa8371aa4bd43b6b7f": {
++      "kind": "production",
++      "jdk": {
++        "release": {
++          "JAVA_VERSION": "17.0.10",
++          "JAVA_RUNTIME_VERSION": "17.0.10+7",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-17.0.10+7",
++          "OS_ARCH": "x86_64"
++        },
++        "image": "0695327c076975ca6723d865684b9afa905005a1b1a25920013687a90a7cc086"
++      },
++      "classpath": [
++        {
++          "name": "client.jar",
++          "file": "/tmp/fast-follow-job-1gvpcob7/client.jar",
++          "originalFile": "/tmp/fast-follow-job-1gvpcob7/client.jar",
++          "deploymentPath": "/tmp/fast-follow-job-1gvpcob7/client.jar",
++          "sha256": "a834be1e4c7228866df015c287506f07ed62654818d5be0ee849484d61498116",
++          "introducedBy": {
++            "root": 0
++          }
++        },
++        {
++          "name": "guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++          "file": "/tmp/fast-follow-job-1gvpcob7/runtime/fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++          "originalFile": "/tmp/fast-follow-job-1gvpcob7/runtime/fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++          "deploymentPath": "/tmp/fast-follow-job-1gvpcob7/runtime/fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++          "sha256": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071",
++          "introducedBy": {
++            "root": 1
++          }
++        }
++      ],
++      "environment": {
++        "locale": "C.UTF-8",
++        "timezone": "UTC",
++        "home": "fresh trial",
++        "inputs": []
++      },
++      "orderedRoots": [
++        "/tmp/fast-follow-job-1gvpcob7/client.jar",
++        "/tmp/fast-follow-job-1gvpcob7/runtime/fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar"
++      ],
++      "loader": {
++        "scope": "application",
++        "delegation": "parent-first"
++      },
++      "clientIndex": 0,
++      "manifestClassPath": {
++        "declarations": [],
++        "bound": [],
++        "absent": [],
++        "unresolved": [],
++        "edges": []
++      },
++      "key": "edd3b55208f8c28f43a236e20435338be995554a3b0cf2fa8371aa4bd43b6b7f",
++      "commit": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
++      "sourceSha256": "2eeee409b587706bded734c59eb1e7975abc53514ece4372f8089ad70fd95e13",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision."
++    }
++  },
++  "tools": {
++    "comparator": "935d4dbb817f2900637f9066676dd4abd8f34edac86b0be1fb1baa8980fc37b0",
++    "jvmRunner": "c71844832f0c7c97d208dd215d392e936d94d05245a8e4032fc972b09cbbcd76"
++  },
++  "deploymentQuestions": {
++    "originalBinary": "same client JAR on both deployments",
++    "unchangedSourceBuild": "both supplied preparations record matching source digests",
++    "adaptedApplication": "compare the supplied client and runtime on each side"
++  },
++  "claims": [
++    {
++      "id": "q1",
++      "claimKey": "c162162aca3154d5cf03437bc57d0838462dac5cc62d8b1f294553bc0c6ad62a",
++      "executionKey": "8d43ae063d551298ac60172ee24714dfeaa66a105eaa05205a5eeb5da502ce99",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Call G then L, without prior initialization On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader.",
++      "domain": [
++        {
++          "args": [
++            "1"
++          ],
++          "expected": {
++            "return": "root=true@1|lazy=false@0"
++          }
++        }
++      ],
++      "scope": "On the parent the outer class initializes before G runs. On landed only L requires the holder. Both cache the unsuccessful lookup.",
++      "cohort": "registered",
++      "intent": {
++        "allowedChanges": [
++          {
++            "input": 0,
++            "expectedNew": {
++              "return": "root=true@0|lazy=false@1"
++            }
++          }
++        ]
++      },
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Call G then L, without prior initialization On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "9ba70c30b966294e024cd492e27b262b01df29f801d2365dff622ca581d13201",
++        "new": "0434361fc6a3072a0befae93e9273441475e475052c485fccae7d2dc6d8bc900"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "1"
++          ],
++          "expected": {
++            "return": "root=true@1|lazy=false@0"
++          },
++          "old": {
++            "return": "root=true@1|lazy=false@0"
++          },
++          "new": {
++            "return": "root=true@0|lazy=false@1"
++          },
++          "intendedChange": {
++            "return": "root=true@0|lazy=false@1"
++          },
++          "status": "established",
++          "id": "bd99cd3109f835430f46f17e6d5a96762a5f91d0a448240e5cb506d4a86a707c"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "bd99cd3109f835430f46f17e6d5a96762a5f91d0a448240e5cb506d4a86a707c",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/49ce9d490dda5c2d9e1970102834b2d4ccddf2cc07797910245e5e61b54b37f8.json",
++        "sha256": "f85069fdd640160a6d7a3c852296ecccc3cb7c521010113718298de19e73c462"
++      },
++      "observerAndReplaySeconds": 5.273
++    },
++    {
++      "id": "q2",
++      "claimKey": "8e28a69d55918889d5f973ab7a0f36d80657d993e547835f4988ea4159a13763",
++      "executionKey": "66827ed689710374e11e685368d9254e4e74e84d742d42beb0b5efdc56ded29b",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Reverse only the calls to L then G On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader.",
++      "domain": [
++        {
++          "args": [
++            "2"
++          ],
++          "expected": {
++            "return": "lazy=false@1|root=true@0"
++          }
++        }
++      ],
++      "scope": "Calling L first needs the legacy service on either implementation. Reading the root cause afterward never retries the initialized helper.",
++      "cohort": "registered",
++      "intent": "preserve",
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Reverse only the calls to L then G On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "9ba70c30b966294e024cd492e27b262b01df29f801d2365dff622ca581d13201",
++        "new": "0434361fc6a3072a0befae93e9273441475e475052c485fccae7d2dc6d8bc900"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "2"
++          ],
++          "expected": {
++            "return": "lazy=false@1|root=true@0"
++          },
++          "old": {
++            "return": "lazy=false@1|root=true@0"
++          },
++          "new": {
++            "return": "lazy=false@1|root=true@0"
++          },
++          "status": "established",
++          "id": "905a139c1f09de2d6acb0a03e21ad9a8eaa2fa77996bd90e450e5dd520128632"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "905a139c1f09de2d6acb0a03e21ad9a8eaa2fa77996bd90e450e5dd520128632",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/ea3fac4bbd5d8aa23ba459998814fd5ffd1631037982178d80abd139e364c015.json",
++        "sha256": "768b62aea4beb353593b88084d21c268748df621cd2d48036eea4233fc90698e"
++      },
++      "observerAndReplaySeconds": 5.134
++    },
++    {
++      "id": "q3",
++      "claimKey": "030ad4eb3905928c6aae4ec2ffd44a1489fbed0258c627a174043f3ab7e41bf1",
++      "executionKey": "5f1a342ba0aa5ad871dd3d92a5676a5679479f3d9147b76bedf5b7aa839092cd",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Call getRootCause on an exception with no cause On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader.",
++      "domain": [
++        {
++          "args": [
++            "3"
++          ],
++          "expected": {
++            "return": "same=true"
++          }
++        }
++      ],
++      "scope": "The terminal throwable in a one-element causal chain is its root.",
++      "cohort": "control",
++      "intent": "preserve",
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Call getRootCause on an exception with no cause On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "9ba70c30b966294e024cd492e27b262b01df29f801d2365dff622ca581d13201",
++        "new": "0434361fc6a3072a0befae93e9273441475e475052c485fccae7d2dc6d8bc900"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "3"
++          ],
++          "expected": {
++            "return": "same=true"
++          },
++          "old": {
++            "return": "same=true"
++          },
++          "new": {
++            "return": "same=true"
++          },
++          "status": "established",
++          "id": "3b688440bb0cc22dbf2c16627cf077509e22d1b2d4dd71e83156593d0d33addd"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "3b688440bb0cc22dbf2c16627cf077509e22d1b2d4dd71e83156593d0d33addd",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/2efccd2979d13c3878b8c43db2d73454a9f979b539a666a28e257893171e237a.json",
++        "sha256": "ed3d23f8904193c523b2197ed85150d3678125aff5a6e758ae98f221970d0877"
++      },
++      "observerAndReplaySeconds": 5.175
++    },
++    {
++      "id": "q4",
++      "claimKey": "922e2dd390352c73618b45dae998122a45d7420bd3d6b580c53719bb65b24bb6",
++      "executionKey": "ba6dd6dd963ba53750f3b1c49dd025f17debbe16cd4684f55c2203eac7ceb7f2",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Set a throwable\u2019s stack trace to two distinct synthetic frames [A,B]. Take lazyStackTrace(t), replace the throwable\u2019s trace with [B,A], then take another list. On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader.",
++      "domain": [
++        {
++          "args": [
++            "4"
++          ],
++          "expected": {
++            "return": "A,B|B,A|A,B|UnsupportedOperationException"
++          }
++        }
++      ],
++      "scope": "The JDK 17 fallback takes a fresh array through getStackTrace and returns an unmodifiable view over that snapshot. Distinct synthetic frames make ordering and aliasing observable.",
++      "cohort": "registered",
++      "intent": "preserve",
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Set a throwable\u2019s stack trace to two distinct synthetic frames [A,B]. Take lazyStackTrace(t), replace the throwable\u2019s trace with [B,A], then take another list. On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "9ba70c30b966294e024cd492e27b262b01df29f801d2365dff622ca581d13201",
++        "new": "0434361fc6a3072a0befae93e9273441475e475052c485fccae7d2dc6d8bc900"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "4"
++          ],
++          "expected": {
++            "return": "A,B|B,A|A,B|UnsupportedOperationException"
++          },
++          "old": {
++            "return": "A,B|B,A|A,B|UnsupportedOperationException"
++          },
++          "new": {
++            "return": "A,B|B,A|A,B|UnsupportedOperationException"
++          },
++          "status": "established",
++          "id": "1461d9d51aea0562263083f9ee9a38b2dd0c1f0de3afb4a76ad6efa566c0bf0f"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "1461d9d51aea0562263083f9ee9a38b2dd0c1f0de3afb4a76ad6efa566c0bf0f",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/7148b68f396862a7b6207dd073c758fab2e37780e6931cb941833cafec91bc5c.json",
++        "sha256": "6bb1f0d2b885557c9643b54be5ee37a6b6d81c6fe16f571174935cbdcd72c0f7"
++      },
++      "observerAndReplaySeconds": 5.219
++    }
++  ],
++  "preparationSeconds": 1.2887,
++  "discovery": {
++    "mode": "supplied entry",
++    "probed": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ],
++    "totalCandidates": 1,
++    "manualProviderIndices": 0,
++    "jvmProbes": 2,
++    "checkerBatches": 1,
++    "boundOnBothRevisions": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ],
++    "selectedEntries": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ]
++  },
++  "executionState": "complete",
++  "counts": {
++    "registered": {
++      "established": 3
++    },
++    "additional": {},
++    "control": {
++      "established": 1
++    }
++  },
++  "wallSeconds": 22.1894,
++  "preservation": {
++    "schema": "preservation-review/v1",
++    "change": "https://github.com/google/guava/pull/8921",
++    "pair": "pair-4025afba0292f37bd82dd812",
++    "phase": "complete",
++    "claims": [
++      {
++        "id": "claim-9137c43debf13f0517b6d850",
++        "name": "q1",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "c162162aca3154d5cf03437bc57d0838462dac5cc62d8b1f294553bc0c6ad62a"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-4025afba0292f37bd82dd812",
++        "claimKey": "c162162aca3154d5cf03437bc57d0838462dac5cc62d8b1f294553bc0c6ad62a",
++        "executionKey": "8d43ae063d551298ac60172ee24714dfeaa66a105eaa05205a5eeb5da502ce99",
++        "domain": [
++          {
++            "args": [
++              "1"
++            ],
++            "expected": {
++              "return": "root=true@1|lazy=false@0"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Call G then L, without prior initialization On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader."
++        ],
++        "observation": "Call G then L, without prior initialization On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": {
++          "allowedChanges": [
++            {
++              "input": 0,
++              "expectedNew": {
++                "return": "root=true@0|lazy=false@1"
++              }
++            }
++          ]
++        },
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/49ce9d490dda5c2d9e1970102834b2d4ccddf2cc07797910245e5e61b54b37f8.json",
++          "sha256": "f85069fdd640160a6d7a3c852296ecccc3cb7c521010113718298de19e73c462"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "1"
++            ],
++            "expected": {
++              "return": "root=true@1|lazy=false@0"
++            },
++            "old": {
++              "return": "root=true@1|lazy=false@0"
++            },
++            "new": {
++              "return": "root=true@0|lazy=false@1"
++            },
++            "intendedChange": {
++              "return": "root=true@0|lazy=false@1"
++            },
++            "status": "established",
++            "id": "bd99cd3109f835430f46f17e6d5a96762a5f91d0a448240e5cb506d4a86a707c"
++          }
++        ]
++      },
++      {
++        "id": "claim-07c457f1410fa284d81fb390",
++        "name": "q2",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "8e28a69d55918889d5f973ab7a0f36d80657d993e547835f4988ea4159a13763"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-4025afba0292f37bd82dd812",
++        "claimKey": "8e28a69d55918889d5f973ab7a0f36d80657d993e547835f4988ea4159a13763",
++        "executionKey": "66827ed689710374e11e685368d9254e4e74e84d742d42beb0b5efdc56ded29b",
++        "domain": [
++          {
++            "args": [
++              "2"
++            ],
++            "expected": {
++              "return": "lazy=false@1|root=true@0"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Reverse only the calls to L then G On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader."
++        ],
++        "observation": "Reverse only the calls to L then G On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": "preserve",
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/ea3fac4bbd5d8aa23ba459998814fd5ffd1631037982178d80abd139e364c015.json",
++          "sha256": "768b62aea4beb353593b88084d21c268748df621cd2d48036eea4233fc90698e"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "2"
++            ],
++            "expected": {
++              "return": "lazy=false@1|root=true@0"
++            },
++            "old": {
++              "return": "lazy=false@1|root=true@0"
++            },
++            "new": {
++              "return": "lazy=false@1|root=true@0"
++            },
++            "status": "established",
++            "id": "905a139c1f09de2d6acb0a03e21ad9a8eaa2fa77996bd90e450e5dd520128632"
++          }
++        ]
++      },
++      {
++        "id": "claim-b584900249d87237a4aaaf92",
++        "name": "q3",
++        "cohort": "control",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "control",
++          "record": "030ad4eb3905928c6aae4ec2ffd44a1489fbed0258c627a174043f3ab7e41bf1"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-4025afba0292f37bd82dd812",
++        "claimKey": "030ad4eb3905928c6aae4ec2ffd44a1489fbed0258c627a174043f3ab7e41bf1",
++        "executionKey": "5f1a342ba0aa5ad871dd3d92a5676a5679479f3d9147b76bedf5b7aa839092cd",
++        "domain": [
++          {
++            "args": [
++              "3"
++            ],
++            "expected": {
++              "return": "same=true"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Call getRootCause on an exception with no cause On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader."
++        ],
++        "observation": "Call getRootCause on an exception with no cause On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": "preserve",
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/2efccd2979d13c3878b8c43db2d73454a9f979b539a666a28e257893171e237a.json",
++          "sha256": "ed3d23f8904193c523b2197ed85150d3678125aff5a6e758ae98f221970d0877"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "3"
++            ],
++            "expected": {
++              "return": "same=true"
++            },
++            "old": {
++              "return": "same=true"
++            },
++            "new": {
++              "return": "same=true"
++            },
++            "status": "established",
++            "id": "3b688440bb0cc22dbf2c16627cf077509e22d1b2d4dd71e83156593d0d33addd"
++          }
++        ]
++      },
++      {
++        "id": "claim-2db913c3aedc0cda55bbc253",
++        "name": "q4",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "922e2dd390352c73618b45dae998122a45d7420bd3d6b580c53719bb65b24bb6"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-4025afba0292f37bd82dd812",
++        "claimKey": "922e2dd390352c73618b45dae998122a45d7420bd3d6b580c53719bb65b24bb6",
++        "executionKey": "ba6dd6dd963ba53750f3b1c49dd025f17debbe16cd4684f55c2203eac7ceb7f2",
++        "domain": [
++          {
++            "args": [
++              "4"
++            ],
++            "expected": {
++              "return": "A,B|B,A|A,B|UnsupportedOperationException"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Set a throwable\u2019s stack trace to two distinct synthetic frames [A,B]. Take lazyStackTrace(t), replace the throwable\u2019s trace with [B,A], then take another list. On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader."
++        ],
++        "observation": "Set a throwable\u2019s stack trace to two distinct synthetic frames [A,B]. Take lazyStackTrace(t), replace the throwable\u2019s trace with [B,A], then take another list. On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": "preserve",
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/7148b68f396862a7b6207dd073c758fab2e37780e6931cb941833cafec91bc5c.json",
++          "sha256": "6bb1f0d2b885557c9643b54be5ee37a6b6d81c6fe16f571174935cbdcd72c0f7"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "4"
++            ],
++            "expected": {
++              "return": "A,B|B,A|A,B|UnsupportedOperationException"
++            },
++            "old": {
++              "return": "A,B|B,A|A,B|UnsupportedOperationException"
++            },
++            "new": {
++              "return": "A,B|B,A|A,B|UnsupportedOperationException"
++            },
++            "status": "established",
++            "id": "1461d9d51aea0562263083f9ee9a38b2dd0c1f0de3afb4a76ad6efa566c0bf0f"
++          }
++        ]
++      }
++    ],
++    "frameworkObligations": [],
++    "entries": [
++      {
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "workflows": [
++          "claim-9137c43debf13f0517b6d850",
++          "claim-07c457f1410fa284d81fb390",
++          "claim-b584900249d87237a4aaaf92",
++          "claim-2db913c3aedc0cda55bbc253"
++        ],
++        "selected": true,
++        "reason": "public workflow",
++        "openFrameworkObligations": [],
++        "status": "in scope",
++        "id": "entry-97a0818d68125a4e181e9103"
++      }
++    ],
++    "rankedEntries": 1,
++    "candidates": null,
++    "disputes": [],
++    "bytecode": {
++      "status": "unavailable",
++      "scope": "pair-4025afba0292f37bd82dd812",
++      "methods": [],
++      "byRole": null,
++      "localized": null,
++      "unexamined": null,
++      "onlyStaticOrExecuted": null,
++      "noEvidence": null,
++      "changedClasses": null,
++      "uncertainClasses": null,
++      "changedResources": null,
++      "providerMoves": null,
++      "otherPhysicalChanges": null,
++      "unknown": {},
++      "limitations": []
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/change-plan/result.preservation.md
+@@ -0,0 +1,68 @@
++## Preservation review
++
++- Registered checks [3 established](#claim-9137c43debf13f0517b6d850).
++- Control checks [1 established](#claim-b584900249d87237a4aaaf92).
++- Allowed differences [q1](#claim-9137c43debf13f0517b6d850).
++  [q1](#claim-9137c43debf13f0517b6d850) applies {"allowedChanges": [{"expectedNew": {"return": "root=true@0|lazy=false@1"}, "input": 0}]}. Source {"kind": "selected claim", "record": "c162162aca3154d5cf03437bc57d0838462dac5cc62d8b1f294553bc0c6ad62a"}.
++- Established [q1](#claim-9137c43debf13f0517b6d850). Call G then L, without prior initialization On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader.
++- Public entries [1 of 1 in scope](#entries), [0 outside](#entries).
++- Changed-method denominator **unavailable from this run**.
++
++<a id="claims"></a>
++### Claims and observations
++
++<a id="claim-9137c43debf13f0517b6d850"></a>
++**q1** · supplied deployments · established
++
++The observation is Call G then L, without prior initialization On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader..
++The recorded intent is {"allowedChanges": [{"expectedNew": {"return": "root=true@0|lazy=false@1"}, "input": 0}]}, supplied by {"kind": "selected claim", "record": "c162162aca3154d5cf03437bc57d0838462dac5cc62d8b1f294553bc0c6ad62a"}.
++The domain is [{"args": ["1"], "expected": {"return": "root=true@1|lazy=false@0"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Call G then L, without prior initialization On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader."].
++
++[Original evidence](<receipts/49ce9d490dda5c2d9e1970102834b2d4ccddf2cc07797910245e5e61b54b37f8.json>).
++
++<a id="claim-07c457f1410fa284d81fb390"></a>
++**q2** · supplied deployments · established
++
++The observation is Reverse only the calls to L then G On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader..
++The recorded intent is preserve, supplied by {"kind": "selected claim", "record": "8e28a69d55918889d5f973ab7a0f36d80657d993e547835f4988ea4159a13763"}.
++The domain is [{"args": ["2"], "expected": {"return": "lazy=false@1|root=true@0"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Reverse only the calls to L then G On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader."].
++
++[Original evidence](<receipts/ea3fac4bbd5d8aa23ba459998814fd5ffd1631037982178d80abd139e364c015.json>).
++
++<a id="claim-b584900249d87237a4aaaf92"></a>
++**q3** · supplied deployments · established
++
++The observation is Call getRootCause on an exception with no cause On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader..
++The recorded intent is preserve, supplied by {"kind": "control", "record": "030ad4eb3905928c6aae4ec2ffd44a1489fbed0258c627a174043f3ab7e41bf1"}.
++The domain is [{"args": ["3"], "expected": {"return": "same=true"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Call getRootCause on an exception with no cause On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader."].
++
++[Original evidence](<receipts/2efccd2979d13c3878b8c43db2d73454a9f979b539a666a28e257893171e237a.json>).
++
++<a id="claim-2db913c3aedc0cda55bbc253"></a>
++**q4** · supplied deployments · established
++
++The observation is Set a throwable’s stack trace to two distinct synthetic frames [A,B]. Take lazyStackTrace(t), replace the throwable’s trace with [B,A], then take another list. On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader..
++The recorded intent is preserve, supplied by {"kind": "selected claim", "record": "922e2dd390352c73618b45dae998122a45d7420bd3d6b580c53719bb65b24bb6"}.
++The domain is [{"args": ["4"], "expected": {"return": "A,B|B,A|A,B|UnsupportedOperationException"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Set a throwable’s stack trace to two distinct synthetic frames [A,B]. Take lazyStackTrace(t), replace the throwable’s trace with [B,A], then take another list. On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader."].
++
++[Original evidence](<receipts/7148b68f396862a7b6207dd073c758fab2e37780e6931cb941833cafec91bc5c.json>).
++
++
++<a id="entries"></a>
++### Public entries
++
++<a id="entry-97a0818d68125a4e181e9103"></a>
++- `PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;` · in scope. public workflow.
++
++
++<a id="framework"></a>
++### Framework obligations
++
++
++<a id="bytecode"></a>
++### Changed bytecode
++
++
++<a id="candidates"></a>
++### Additional candidates
++
+--- /dev/null
++++ b/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/execution.json
+@@ -0,0 +1,108 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/google/guava/pull/8921",
++  "revisions": {
++    "parent": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
++    "fix": "9d7e29c251d8ad9ae0401a5b21f795409661c99c"
++  },
++  "job": "20261201-180000-java-pr-intake-2026-guava-8921-b45128db",
++  "planSha256": "3226c4fe3047cf089ac3fe181475747620eeec93a14a475c20db8512c8d54754",
++  "handoffSha256": "f2057d5c57cf5b34f9a4ef269232fb6adc61d28b358505aacc4cb1e001794942",
++  "rows": [
++    {
++      "claim": "q1",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "root=true@1|lazy=false@0"
++      }
++    },
++    {
++      "claim": "q2",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "lazy=false@1|root=true@0"
++      }
++    },
++    {
++      "claim": "q3",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "same=true"
++      }
++    },
++    {
++      "claim": "q4",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "A,B|B,A|A,B|UnsupportedOperationException"
++      }
++    },
++    {
++      "claim": "q1",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "root=true@0|lazy=false@1"
++      }
++    },
++    {
++      "claim": "q2",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "lazy=false@1|root=true@0"
++      }
++    },
++    {
++      "claim": "q3",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "same=true"
++      }
++    },
++    {
++      "claim": "q4",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "A,B|B,A|A,B|UnsupportedOperationException"
++      }
++    },
++    {
++      "claim": "bounded-chains",
++      "side": "parent",
++      "kind": "open",
++      "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at com.google.common.base.Throwables.getJla:489). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++      "receipt": "runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/native-parent.json"
++    },
++    {
++      "claim": "bounded-chains",
++      "side": "fix",
++      "kind": "open",
++      "blocker": "qualify the checker candidate verified independently",
++      "receipt": "runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/native-fix.json"
++    }
++  ],
++  "classpath": {
++    "pins": {
++      "parent": [
++        {
++          "file": "parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++          "sha256": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
++        }
++      ],
++      "fix": [
++        {
++          "file": "fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++          "sha256": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json"
++}
+--- /dev/null
++++ b/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/native-fix.json
+@@ -0,0 +1,268 @@
++{
++  "argv": [
++    "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/6f02f0a6bb7eb36922a47c9a85620449078b451c/jvmcontract",
++    "prove",
++    "PublicCaller#terminalIsRoot(int)",
++    "--classes",
++    "/tmp/fast-follow-job-1gvpcob7/checker-caller",
++    "--classpath",
++    "/tmp/fast-follow-job-1gvpcob7/runtime/fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++    "--engine",
++    "native",
++    "--gaps",
++    "strict",
++    "--assume",
++    "links >= 0 && links <= 8",
++    "--assert",
++    "result",
++    "--timeout",
++    "60",
++    "--unwind",
++    "32",
++    "--max-array-length",
++    "96",
++    "--json"
++  ],
++  "exitCode": 0,
++  "verdicts": [
++    {
++      "wire_version": 1,
++      "verdict": "verified",
++      "target": "PublicCaller#terminalIsRoot(int)",
++      "domain": "links: int",
++      "assume": "links >= 0 && links <= 8",
++      "assert": "result",
++      "throws": [],
++      "throws_checked": [],
++      "counterexample": null,
++      "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over links: int in 0.0 s; loops unwound 32 times with unwinding assertions",
++      "problem": null,
++      "statement": "/tmp/jvmcontract-property-1773-1796150658860130037-0/harness/PropertyHarness.java",
++      "findings": [],
++      "output": "✓ PublicCaller#terminalIsRoot(int) satisfies `result` on every input where links >= 0 && links <= 8 (jvmcontract's own checker (CaDiCaL): 1 properties proved over links: int in 0.0 s; loops unwound 32 times with unwinding assertions)\n  not vacuous: terminalIsRoot(links=4) reaches the calls\n",
++      "work": "/tmp/jvmcontract-property-1773-1796150658860130037-0",
++      "search": {
++        "engine": "native",
++        "checker": "jvmcontract's own checker (CaDiCaL)",
++        "seconds": 0.01174787,
++        "properties": 1,
++        "unwind": 32,
++        "max_array_length": 96,
++        "stage": null,
++        "native": {
++          "paths": 11,
++          "merges": 0,
++          "solver_calls": 10,
++          "solving_seconds": 0.00020287,
++          "gates_evaluated": 304,
++          "evaluating_seconds": 1.4027e-05,
++          "divisions": 0,
++          "divisions_built": 0,
++          "multiplications": 0,
++          "multiplications_built": 0,
++          "variables": 578,
++          "clauses": 1899,
++          "seconds": 0.007996669,
++          "loading_seconds": 0.000232817,
++          "decoding_seconds": 7.4239e-05,
++          "encoding_seconds": 0.000498251,
++          "witness_seconds": 0.0
++        },
++        "gap_mode": "strict",
++        "deadline_seconds": 60.0,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 60.0,
++            "seconds": 0.008,
++            "ended": "verified",
++            "ending": "verified",
++            "phases": {
++              "loading": 0.0,
++              "lowering": 0.0,
++              "symbolic": 0.007,
++              "encoding": 0.0,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 578,
++              "clauses": 1899
++            }
++          },
++          {
++            "checker": "native",
++            "purpose": "probe",
++            "stage": null,
++            "budget_seconds": 59.988,
++            "seconds": 0.006,
++            "ended": "violation",
++            "ending": "counterexample",
++            "phases": {
++              "loading": 0.0,
++              "lowering": 0.0,
++              "symbolic": 0.006,
++              "encoding": 0.0,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 160,
++              "clauses": 442
++            }
++          }
++        ],
++        "phases": {
++          "seconds": 0.039,
++          "setup": 0.002,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.014,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 0.024
++        }
++      },
++      "stated": {
++        "kind": "property",
++        "domain": {
++          "parameters": [
++            {
++              "name": "links",
++              "type": "int",
++              "kind": "primitive",
++              "null": false
++            }
++          ],
++          "shared_arrays": false,
++          "text": "links: int"
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "links >= 0 && links <= 8",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          }
++        ],
++        "observations": {
++          "result": "the result and the parameters, against result",
++          "exceptions": "none may be thrown"
++        },
++        "bounds": {
++          "unwind": 32,
++          "max_array_length": null,
++          "complete": true
++        },
++        "models": {
++          "used": true,
++          "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++          "classes": 40,
++          "jdk": "17.0.10"
++        },
++        "checker": {
++          "engine": "native",
++          "name": "jvmcontract's own checker (CaDiCaL)",
++          "solver": "CaDiCaL 1.9.5 (bundled)",
++          "fallback": null,
++          "sat": {
++            "solver": "CaDiCaL",
++            "version": "1.9.5",
++            "source": "bundled by the Rust crate cadical 0.1.16",
++            "configuration": [
++              "CaDiCaL's default options",
++              "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++              "the run's deadline through CaDiCaL's terminate callback",
++              "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
++            ]
++          }
++        },
++        "gap_mode": "strict",
++        "confirmation": null,
++        "vacuity": {
++          "status": "non-vacuous",
++          "basis": "probe",
++          "text": "Some input in the domain reaches the calls: the tool's own checker found terminalIsRoot(links=4).",
++          "witness": "terminalIsRoot(links=4)"
++        }
++      }
++    }
++  ],
++  "jvmReadbacks": [
++    {
++      "args": [
++        "0"
++      ],
++      "value": true
++    },
++    {
++      "args": [
++        "1"
++      ],
++      "value": true
++    },
++    {
++      "args": [
++        "2"
++      ],
++      "value": true
++    },
++    {
++      "args": [
++        "3"
++      ],
++      "value": true
++    },
++    {
++      "args": [
++        "4"
++      ],
++      "value": true
++    },
++    {
++      "args": [
++        "5"
++      ],
++      "value": true
++    },
++    {
++      "args": [
++        "6"
++      ],
++      "value": true
++    },
++    {
++      "args": [
++        "7"
++      ],
++      "value": true
++    },
++    {
++      "args": [
++        "8"
++      ],
++      "value": true
++    }
++  ],
++  "callerClassSha256": {
++    "PublicCaller.class": "8f601df383838c4e53506697097bfe53fbd53d5fe4fc604b717f11801185d010",
++    "PublicCaller$Counter.class": "c58fc662e0961f6726d4f81b48a937a795afa331f0d22d4466475ef71aa14102"
++  },
++  "classpath": [
++    {
++      "file": "fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++      "sha256": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
++    }
++  ],
++  "stdout": "[\n  {\n    \"wire_version\": 1,\n    \"verdict\": \"verified\",\n    \"target\": \"PublicCaller#terminalIsRoot(int)\",\n    \"domain\": \"links: int\",\n    \"assume\": \"links >= 0 && links <= 8\",\n    \"assert\": \"result\",\n    \"throws\": [],\n    \"throws_checked\": [],\n    \"counterexample\": null,\n    \"proof\": \"jvmcontract's own checker (CaDiCaL): 1 properties proved over links: int in 0.0 s; loops unwound 32 times with unwinding assertions\",\n    \"problem\": null,\n    \"statement\": \"/tmp/jvmcontract-property-1773-1796150658860130037-0/harness/PropertyHarness.java\",\n    \"findings\": [],\n    \"output\": \"✓ PublicCaller#terminalIsRoot(int) satisfies `result` on every input where links >= 0 && links <= 8 (jvmcontract's own checker (CaDiCaL): 1 properties proved over links: int in 0.0 s; loops unwound 32 times with unwinding assertions)\\n  not vacuous: terminalIsRoot(links=4) reaches the calls\\n\",\n    \"work\": \"/tmp/jvmcontract-property-1773-1796150658860130037-0\",\n    \"search\": {\n      \"engine\": \"native\",\n      \"checker\": \"jvmcontract's own checker (CaDiCaL)\",\n      \"seconds\": 0.01174787,\n      \"properties\": 1,\n      \"unwind\": 32,\n      \"max_array_length\": 96,\n      \"stage\": null,\n      \"native\": {\n        \"paths\": 11,\n        \"merges\": 0,\n        \"solver_calls\": 10,\n        \"solving_seconds\": 0.00020287,\n        \"gates_evaluated\": 304,\n        \"evaluating_seconds\": 0.000014027,\n        \"divisions\": 0,\n        \"divisions_built\": 0,\n        \"multiplications\": 0,\n        \"multiplications_built\": 0,\n        \"variables\": 578,\n        \"clauses\": 1899,\n        \"seconds\": 0.007996669,\n        \"loading_seconds\": 0.000232817,\n        \"decoding_seconds\": 0.000074239,\n        \"encoding_seconds\": 0.000498251,\n        \"witness_seconds\": 0.0\n      },\n      \"gap_mode\": \"strict\",\n      \"deadline_seconds\": 60.0,\n      \"runs\": [\n        {\n          \"checker\": \"native\",\n          \"purpose\": \"proof\",\n          \"stage\": null,\n          \"budget_seconds\": 60.0,\n          \"seconds\": 0.008,\n          \"ended\": \"verified\",\n          \"ending\": \"verified\",\n          \"phases\": {\n            \"loading\": 0.0,\n            \"lowering\": 0.0,\n            \"symbolic\": 0.007,\n            \"encoding\": 0.0,\n            \"solving\": 0.0,\n            \"trace\": 0.0,\n            \"other\": 0.0\n          },\n          \"formula\": {\n            \"variables\": 578,\n            \"clauses\": 1899\n          }\n        },\n        {\n          \"checker\": \"native\",\n          \"purpose\": \"probe\",\n          \"stage\": null,\n          \"budget_seconds\": 59.988,\n          \"seconds\": 0.006,\n          \"ended\": \"violation\",\n          \"ending\": \"counterexample\",\n          \"phases\": {\n            \"loading\": 0.0,\n            \"lowering\": 0.0,\n            \"symbolic\": 0.006,\n            \"encoding\": 0.0,\n            \"solving\": 0.0,\n            \"trace\": 0.0,\n            \"other\": 0.0\n          },\n          \"formula\": {\n            \"variables\": 160,\n            \"clauses\": 442\n          }\n        }\n      ],\n      \"phases\": {\n        \"seconds\": 0.039,\n        \"setup\": 0.002,\n        \"harness\": 0.0,\n        \"gaps\": 0.0,\n        \"contracts\": 0.0,\n        \"runs\": 0.014,\n        \"replay\": 0.0,\n        \"jvm\": 0.0,\n        \"other\": 0.024\n      }\n    },\n    \"stated\": {\n      \"kind\": \"property\",\n      \"domain\": {\n        \"parameters\": [\n          {\n            \"name\": \"links\",\n            \"type\": \"int\",\n            \"kind\": \"primitive\",\n            \"null\": false\n          }\n        ],\n        \"shared_arrays\": false,\n        \"text\": \"links: int\"\n      },\n      \"assumptions\": [\n        {\n          \"kind\": \"precondition\",\n          \"text\": \"links >= 0 && links <= 8\",\n          \"basis\": \"stated\"\n        },\n        {\n          \"kind\": \"initialization\",\n          \"text\": \"every JDK class is initialized already, its static initializer having run and thrown nothing\",\n          \"basis\": \"engine\"\n        }\n      ],\n      \"observations\": {\n        \"result\": \"the result and the parameters, against result\",\n        \"exceptions\": \"none may be thrown\"\n      },\n      \"bounds\": {\n        \"unwind\": 32,\n        \"max_array_length\": null,\n        \"complete\": true\n      },\n      \"models\": {\n        \"used\": true,\n        \"digest\": \"sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac\",\n        \"classes\": 40,\n        \"jdk\": \"17.0.10\"\n      },\n      \"checker\": {\n        \"engine\": \"native\",\n        \"name\": \"jvmcontract's own checker (CaDiCaL)\",\n        \"solver\": \"CaDiCaL 1.9.5 (bundled)\",\n        \"fallback\": null,\n        \"sat\": {\n          \"solver\": \"CaDiCaL\",\n          \"version\": \"1.9.5\",\n          \"source\": \"bundled by the Rust crate cadical 0.1.16\",\n          \"configuration\": [\n            \"CaDiCaL's default options\",\n            \"incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions\",\n            \"the run's deadline through CaDiCaL's terminate callback\",\n            \"a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback\"\n          ]\n        }\n      },\n      \"gap_mode\": \"strict\",\n      \"confirmation\": null,\n      \"vacuity\": {\n        \"status\": \"non-vacuous\",\n        \"basis\": \"probe\",\n        \"text\": \"Some input in the domain reaches the calls: the tool's own checker found terminalIsRoot(links=4).\",\n        \"witness\": \"terminalIsRoot(links=4)\"\n      }\n    }\n  }\n]\n",
++  "stderr": ""
++}
+--- /dev/null
++++ b/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/native-parent.json
+@@ -0,0 +1,259 @@
++{
++  "argv": [
++    "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/6f02f0a6bb7eb36922a47c9a85620449078b451c/jvmcontract",
++    "prove",
++    "PublicCaller#terminalIsRoot(int)",
++    "--classes",
++    "/tmp/fast-follow-job-1gvpcob7/checker-caller",
++    "--classpath",
++    "/tmp/fast-follow-job-1gvpcob7/runtime/parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++    "--engine",
++    "native",
++    "--gaps",
++    "strict",
++    "--assume",
++    "links >= 0 && links <= 8",
++    "--assert",
++    "result",
++    "--timeout",
++    "60",
++    "--unwind",
++    "32",
++    "--max-array-length",
++    "96",
++    "--json"
++  ],
++  "exitCode": 1,
++  "verdicts": [
++    {
++      "wire_version": 1,
++      "verdict": "unverifiable",
++      "target": "PublicCaller#terminalIsRoot(int)",
++      "domain": "links: int",
++      "assume": "links >= 0 && links <= 8",
++      "assert": "result",
++      "throws": [],
++      "throws_checked": [],
++      "counterexample": null,
++      "proof": null,
++      "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at com.google.common.base.Throwables.getJla:489). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++      "statement": "/tmp/jvmcontract-property-1589-1796150658389584663-0/harness/PropertyHarness.java",
++      "findings": [
++        {
++          "rule_id": "unverifiable",
++          "message": "PublicCaller#terminalIsRoot(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at com.google.common.base.Throwables.getJla:489). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++          "uri": null,
++          "line": 65
++        }
++      ],
++      "output": "✗ PublicCaller#terminalIsRoot(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at com.google.common.base.Throwables.getJla:489). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\n",
++      "work": "/tmp/jvmcontract-property-1589-1796150658389584663-0",
++      "search": {
++        "engine": "native",
++        "checker": "jvmcontract's own checker (CaDiCaL)",
++        "seconds": 0.011636541,
++        "properties": 1,
++        "unwind": 32,
++        "max_array_length": 96,
++        "stage": null,
++        "native": {
++          "paths": 11,
++          "merges": 0,
++          "solver_calls": 10,
++          "solving_seconds": 0.000234076,
++          "gates_evaluated": 304,
++          "evaluating_seconds": 1.6442e-05,
++          "divisions": 0,
++          "divisions_built": 0,
++          "multiplications": 0,
++          "multiplications_built": 0,
++          "variables": 578,
++          "clauses": 1899,
++          "seconds": 0.008447875,
++          "loading_seconds": 0.001098048,
++          "decoding_seconds": 6.6626e-05,
++          "encoding_seconds": 0.000545662,
++          "witness_seconds": 0.0
++        },
++        "gap_mode": "strict",
++        "gaps": [
++          {
++            "id": "jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10",
++            "kind": "jdk-static-method",
++            "call": "java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader)",
++            "sites": [
++              "com.google.common.base.Throwables.getJla:489"
++            ],
++            "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)",
++            "treatment": "refused"
++          }
++        ],
++        "deadline_seconds": 60.0,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 60.0,
++            "seconds": 0.008,
++            "ended": "no-verdict",
++            "ending": "no-verdict",
++            "phases": {
++              "loading": 0.001,
++              "lowering": 0.0,
++              "symbolic": 0.007,
++              "encoding": 0.001,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 578,
++              "clauses": 1899
++            }
++          }
++        ],
++        "phases": {
++          "seconds": 0.026,
++          "setup": 0.001,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.008,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 0.016
++        }
++      },
++      "stated": {
++        "kind": "property",
++        "domain": {
++          "parameters": [
++            {
++              "name": "links",
++              "type": "int",
++              "kind": "primitive",
++              "null": false
++            }
++          ],
++          "shared_arrays": false,
++          "text": "links: int"
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "links >= 0 && links <= 8",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          }
++        ],
++        "observations": {
++          "result": "the result and the parameters, against result",
++          "exceptions": "none may be thrown"
++        },
++        "bounds": {
++          "unwind": 32,
++          "max_array_length": null,
++          "complete": false
++        },
++        "models": {
++          "used": true,
++          "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++          "classes": 40,
++          "jdk": "17.0.10"
++        },
++        "checker": {
++          "engine": "native",
++          "name": "jvmcontract's own checker (CaDiCaL)",
++          "solver": "CaDiCaL 1.9.5 (bundled)",
++          "fallback": null,
++          "sat": {
++            "solver": "CaDiCaL",
++            "version": "1.9.5",
++            "source": "bundled by the Rust crate cadical 0.1.16",
++            "configuration": [
++              "CaDiCaL's default options",
++              "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++              "the run's deadline through CaDiCaL's terminate callback",
++              "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
++            ]
++          }
++        },
++        "gap_mode": "strict",
++        "confirmation": null
++      }
++    }
++  ],
++  "jvmReadbacks": [
++    {
++      "args": [
++        "0"
++      ],
++      "value": true
++    },
++    {
++      "args": [
++        "1"
++      ],
++      "value": true
++    },
++    {
++      "args": [
++        "2"
++      ],
++      "value": true
++    },
++    {
++      "args": [
++        "3"
++      ],
++      "value": true
++    },
++    {
++      "args": [
++        "4"
++      ],
++      "value": true
++    },
++    {
++      "args": [
++        "5"
++      ],
++      "value": true
++    },
++    {
++      "args": [
++        "6"
++      ],
++      "value": true
++    },
++    {
++      "args": [
++        "7"
++      ],
++      "value": true
++    },
++    {
++      "args": [
++        "8"
++      ],
++      "value": true
++    }
++  ],
++  "callerClassSha256": {
++    "PublicCaller.class": "8f601df383838c4e53506697097bfe53fbd53d5fe4fc604b717f11801185d010",
++    "PublicCaller$Counter.class": "c58fc662e0961f6726d4f81b48a937a795afa331f0d22d4466475ef71aa14102"
++  },
++  "classpath": [
++    {
++      "file": "parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++      "sha256": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
++    }
++  ],
++  "stdout": "[\n  {\n    \"wire_version\": 1,\n    \"verdict\": \"unverifiable\",\n    \"target\": \"PublicCaller#terminalIsRoot(int)\",\n    \"domain\": \"links: int\",\n    \"assume\": \"links >= 0 && links <= 8\",\n    \"assert\": \"result\",\n    \"throws\": [],\n    \"throws_checked\": [],\n    \"counterexample\": null,\n    \"proof\": null,\n    \"problem\": \"the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at com.google.common.base.Throwables.getJla:489). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\",\n    \"statement\": \"/tmp/jvmcontract-property-1589-1796150658389584663-0/harness/PropertyHarness.java\",\n    \"findings\": [\n      {\n        \"rule_id\": \"unverifiable\",\n        \"message\": \"PublicCaller#terminalIsRoot(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at com.google.common.base.Throwables.getJla:489). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\",\n        \"uri\": null,\n        \"line\": 65\n      }\n    ],\n    \"output\": \"✗ PublicCaller#terminalIsRoot(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at com.google.common.base.Throwables.getJla:489). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\\n\",\n    \"work\": \"/tmp/jvmcontract-property-1589-1796150658389584663-0\",\n    \"search\": {\n      \"engine\": \"native\",\n      \"checker\": \"jvmcontract's own checker (CaDiCaL)\",\n      \"seconds\": 0.011636541,\n      \"properties\": 1,\n      \"unwind\": 32,\n      \"max_array_length\": 96,\n      \"stage\": null,\n      \"native\": {\n        \"paths\": 11,\n        \"merges\": 0,\n        \"solver_calls\": 10,\n        \"solving_seconds\": 0.000234076,\n        \"gates_evaluated\": 304,\n        \"evaluating_seconds\": 0.000016442,\n        \"divisions\": 0,\n        \"divisions_built\": 0,\n        \"multiplications\": 0,\n        \"multiplications_built\": 0,\n        \"variables\": 578,\n        \"clauses\": 1899,\n        \"seconds\": 0.008447875,\n        \"loading_seconds\": 0.001098048,\n        \"decoding_seconds\": 0.000066626,\n        \"encoding_seconds\": 0.000545662,\n        \"witness_seconds\": 0.0\n      },\n      \"gap_mode\": \"strict\",\n      \"gaps\": [\n        {\n          \"id\": \"jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10\",\n          \"kind\": \"jdk-static-method\",\n          \"call\": \"java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader)\",\n          \"sites\": [\n            \"com.google.common.base.Throwables.getJla:489\"\n          ],\n          \"approximation\": \"has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)\",\n          \"treatment\": \"refused\"\n        }\n      ],\n      \"deadline_seconds\": 60.0,\n      \"runs\": [\n        {\n          \"checker\": \"native\",\n          \"purpose\": \"proof\",\n          \"stage\": null,\n          \"budget_seconds\": 60.0,\n          \"seconds\": 0.008,\n          \"ended\": \"no-verdict\",\n          \"ending\": \"no-verdict\",\n          \"phases\": {\n            \"loading\": 0.001,\n            \"lowering\": 0.0,\n            \"symbolic\": 0.007,\n            \"encoding\": 0.001,\n            \"solving\": 0.0,\n            \"trace\": 0.0,\n            \"other\": 0.0\n          },\n          \"formula\": {\n            \"variables\": 578,\n            \"clauses\": 1899\n          }\n        }\n      ],\n      \"phases\": {\n        \"seconds\": 0.026,\n        \"setup\": 0.001,\n        \"harness\": 0.0,\n        \"gaps\": 0.0,\n        \"contracts\": 0.0,\n        \"runs\": 0.008,\n        \"replay\": 0.0,\n        \"jvm\": 0.0,\n        \"other\": 0.016\n      }\n    },\n    \"stated\": {\n      \"kind\": \"property\",\n      \"domain\": {\n        \"parameters\": [\n          {\n            \"name\": \"links\",\n            \"type\": \"int\",\n            \"kind\": \"primitive\",\n            \"null\": false\n          }\n        ],\n        \"shared_arrays\": false,\n        \"text\": \"links: int\"\n      },\n      \"assumptions\": [\n        {\n          \"kind\": \"precondition\",\n          \"text\": \"links >= 0 && links <= 8\",\n          \"basis\": \"stated\"\n        },\n        {\n          \"kind\": \"initialization\",\n          \"text\": \"every JDK class is initialized already, its static initializer having run and thrown nothing\",\n          \"basis\": \"engine\"\n        }\n      ],\n      \"observations\": {\n        \"result\": \"the result and the parameters, against result\",\n        \"exceptions\": \"none may be thrown\"\n      },\n      \"bounds\": {\n        \"unwind\": 32,\n        \"max_array_length\": null,\n        \"complete\": false\n      },\n      \"models\": {\n        \"used\": true,\n        \"digest\": \"sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac\",\n        \"classes\": 40,\n        \"jdk\": \"17.0.10\"\n      },\n      \"checker\": {\n        \"engine\": \"native\",\n        \"name\": \"jvmcontract's own checker (CaDiCaL)\",\n        \"solver\": \"CaDiCaL 1.9.5 (bundled)\",\n        \"fallback\": null,\n        \"sat\": {\n          \"solver\": \"CaDiCaL\",\n          \"version\": \"1.9.5\",\n          \"source\": \"bundled by the Rust crate cadical 0.1.16\",\n          \"configuration\": [\n            \"CaDiCaL's default options\",\n            \"incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions\",\n            \"the run's deadline through CaDiCaL's terminate callback\",\n            \"a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback\"\n          ]\n        }\n      },\n      \"gap_mode\": \"strict\",\n      \"confirmation\": null\n    }\n  }\n]\n",
++  "stderr": ""
++}
+--- /dev/null
++++ b/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/observations.json
+@@ -0,0 +1,84 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "a9c4444f43c4b082b455fe04fbaeae18dabc9e9c9c00945fba6aa4d8f5142eb8",
++  "runtimeSha256": "887cc849c7f683adf865af4024d42a061da7bdbdf0d9ff260f3461479737e14a",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "2eeee409b587706bded734c59eb1e7975abc53514ece4372f8089ad70fd95e13"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "PublicCaller$Counter.class": "8ab1a5fb26747884c023d537bed427301ca0eb9184b198ce90709df2beaa49d8",
++        "PublicCaller.class": "776f8d14f7344232ea1d52e258e21f650b35140aef4c2d0e640a0c30370dbc57",
++        "UpgradeObservation.class": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "q1",
++          "outcome": {
++            "return": "root=true@1|lazy=false@0"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q2",
++          "outcome": {
++            "return": "lazy=false@1|root=true@0"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q3",
++          "outcome": {
++            "return": "same=true"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q4",
++          "outcome": {
++            "return": "A,B|B,A|A,B|UnsupportedOperationException"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q1",
++          "outcome": {
++            "return": "root=true@0|lazy=false@1"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q2",
++          "outcome": {
++            "return": "lazy=false@1|root=true@0"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q3",
++          "outcome": {
++            "return": "same=true"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q4",
++          "outcome": {
++            "return": "A,B|B,A|A,B|UnsupportedOperationException"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/runtime.json
+@@ -0,0 +1,24 @@
++{
++  "cache": "receipt-inputs",
++  "jdk": "jdk-17.0.10+7",
++  "jdkReleaseSha256": "d2ee1f4516897bd9ed3cbb436c913c6482cf59b3b73ed1affece1f5da4301d8f",
++  "sha256": {
++    "parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8",
++    "fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
++  },
++  "deployments": {
++    "pins": {
++      "classpath": {
++        "parent": [
++          "parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar"
++        ],
++        "fix": [
++          "fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar"
++        ]
++      },
++      "providers": {
++        "com.google.common.base.Throwables": 0
++      }
++    }
++  }
++}

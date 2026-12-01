@@ -1,0 +1,359 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95",
+  "title": "Review https://github.com/apache/kafka/pull/24444 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 57.0s, peak 455.6 MiB (estimated 4m00s, 4.0 GiB); 9 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95.json",
+    "sha256": "be9789e3bc1d3c2d4f0a4665a90b161ff0f99aca5e13b9777b80a78e5e2dc6d8",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95",
+      "title": "Review https://github.com/apache/kafka/pull/24444 on the pinned landed change",
+      "description": "Scope the preferred-election regression to the partition whose ISR is ready",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "target:change-plan",
+          "public:jvm"
+        ]
+      },
+      "expected": "Retain independent observations, the application change-plan receipts and the first unqualified operation on any open history.",
+      "case": "pr-kafka-24444-0bb12827197c",
+      "batch": {
+        "id": "java-pr-intake-2026-11-30-proofs",
+        "row": "kafka-24444",
+        "work": "fdb40e95c63393bf190506b75266bed818a8b33cd8c8cd937847c33ce99fc4e4"
+      },
+      "submitted": {
+        "at": "2026-12-01T18:00:00Z"
+      },
+      "needs": [
+        {
+          "job": "20261201-170000-java-pr-intake-2026-kafka-24444-retained-b0de2580"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "4m",
+        "timeout": "16m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Measure original caller histories and qualify the application change plan",
+          "phase": "proof",
+          "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4 d36bed1f3983f788b9623c3a843f8e67ed8356f2baffa3dd27c1ddd58b4ab1c2"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4/runs"
+      ]
+    }
+  },
+  "sourceCommit": "2512c1c5b39ce4b0f7155f7d6dba55700064128b",
+  "startedAt": "2026-12-01T18:43:31+00:00",
+  "finishedAt": "2026-12-01T18:44:48+00:00",
+  "wallSeconds": 77.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 674897,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 960.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 477732864,
+    "wallSeconds": 57.0,
+    "cpuSeconds": 89.5,
+    "memoryOfEstimate": 0.11,
+    "durationOfEstimate": 0.24
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Measure original caller histories and qualify the application change plan",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4 d36bed1f3983f788b9623c3a843f8e67ed8356f2baffa3dd27c1ddd58b4ab1c2",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 960.0,
+      "cancelled": false,
+      "wallSeconds": 56.994,
+      "cpuSeconds": 89.469,
+      "cpuThrottledSeconds": 15.917,
+      "peakMemoryBytes": 477732864,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-measure-original-caller-histor.log",
+        "lines": 13,
+        "bytes": 1227,
+        "sha256": "0c499006765bfa03fb1ec3b0a5f3f91ed641b1c4df261f623d35f62cf4e9c7a7",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "Note: /tmp/fast-follow-job-0z7d5h2w/registered/caller/PublicCaller.java uses unchecked or unsafe operations.",
+        "Note: Recompile with -Xlint:unchecked for details.",
+        "pins parent q1 {'return': '[PREFERRED:all]|[success:T, error:U]|[1]'}",
+        "pins parent q2 {'return': '[PREFERRED:all]|[success:T, error:U]|[1]'}",
+        "pins parent q3 {'return': '[PREFERRED:[preferred-topic-0]]|[success:T]|[0]'}",
+        "pins parent q4 {'return': '[PREFERRED:all]|[success:T, noop:U]|[0]'}",
+        "pins fix q1 {'return': '[PREFERRED:[preferred-topic-0]]|[success:T]|[0]'}",
+        "pins fix q2 {'return': '[PREFERRED:[preferred-topic-0]]|[success:T]|[0]'}",
+        "pins fix q3 {'return': '[PREFERRED:[preferred-topic-0]]|[success:T]|[0]'}",
+        "pins fix q4 {'return': '[PREFERRED:[preferred-topic-0]]|[success:T]|[0]'}",
+        "Note: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/001-1d9ce8/work/verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4/public/caller/PublicCaller.java uses unc",
+        "Note: Recompile with -Xlint:unchecked for details.",
+        "change-plan [('q1', 'established'), ('q2', 'established'), ('q3', 'established'), ('q4', 'established')]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4/runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/change-plan/receipts/3afde45a6d7eddf7463f839ca6522606f78630fc9d3020ec59fcf9471bbbb3a2.json",
+      "change": "added",
+      "bytes": 20124,
+      "sha256": "745a07c43e1abb0a4e71786e351451c9a3f2265eb5a628ec379e8887d7dac688",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4/runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/change-plan/receipts/7862533762c2fbac9266b076e4ef9ee12e43bb21d19eab614c7ea735f1286471.json",
+      "change": "added",
+      "bytes": 20209,
+      "sha256": "17e5f0135f0d79db50b3667937c3f22b57e55d4b096e910a3e2f5e87f7216350",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4/runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/change-plan/receipts/a369424ed8aa5b0c516579706ef0dd094524083025d7efffe12c6dc2eecef7cb.json",
+      "change": "added",
+      "bytes": 20100,
+      "sha256": "4985931b070e790d0006af78e42f3894008e6b79453f226ba84da6e55aba9fa9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4/runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/change-plan/receipts/f06a5376af5dcadc6f49f4472fb888d67f689273c658a7ba14b77d28900214c6.json",
+      "change": "added",
+      "bytes": 20172,
+      "sha256": "09c6adf6b08ff0ff10f60ed6b786fbbf7863931a489ce0adbc9bce81e288d29f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4/runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/change-plan/result.json",
+      "change": "added",
+      "bytes": 274427,
+      "sha256": "22f7bbe8bc1393139cc010f5fad394b9860337fc76c10e8a09081487ba9329c2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4/runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/change-plan/result.preservation.md",
+      "change": "added",
+      "bytes": 5149,
+      "sha256": "41067777705bca2a0df0810d4c919d4b44ad750415e7ec69dc5ab358186a1a67",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4/runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/execution.json",
+      "change": "added",
+      "bytes": 29511,
+      "sha256": "df0120b566ec9c22808c42eb24b44dd52a7af10ba3045eb3e1cff1d829662c6c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4/runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/observations.json",
+      "change": "added",
+      "bytes": 2404,
+      "sha256": "9de2669f0a38464650766c993107f080c7a235db6a358bb8ce325fe43b7ee1d0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4/runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/runtime.json",
+      "change": "added",
+      "bytes": 26857,
+      "sha256": "e595c94d6adb064482b07a672eb1d2e2a6d7340f2a00756b1a994b9c183a8d42",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T18:46:54+00:00",
+    "applied": [
+      "verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4/runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/change-plan/receipts/3afde45a6d7eddf7463f839ca6522606f78630fc9d3020ec59fcf9471bbbb3a2.json",
+      "verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4/runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/change-plan/receipts/7862533762c2fbac9266b076e4ef9ee12e43bb21d19eab614c7ea735f1286471.json",
+      "verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4/runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/change-plan/receipts/a369424ed8aa5b0c516579706ef0dd094524083025d7efffe12c6dc2eecef7cb.json",
+      "verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4/runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/change-plan/receipts/f06a5376af5dcadc6f49f4472fb888d67f689273c658a7ba14b77d28900214c6.json",
+      "verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4/runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/change-plan/result.json",
+      "verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4/runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/change-plan/result.preservation.md",
+      "verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4/runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/execution.json",
+      "verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4/runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/observations.json",
+      "verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4/runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "d00b47a1c00daaebda47f000d0a6874a5d89be93ebf6077502bd25ef1f9f88c0"
+  },
+  "attempt": {
+    "id": "20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95.001.1d9ce8",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/001-1d9ce8",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "6f02f0a6bb7eb36922a47c9a85620449078b451c",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/6f02f0a6bb7eb36922a47c9a85620449078b451c/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 19.2,
+  "declared": [
+    {
+      "path": "verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 9
+      },
+      "producer": "20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95.001.1d9ce8"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2611.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 77.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 19.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 57.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 89.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 57.0
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T184448Z-610960c7d37cf1b6",
+      "outputs": "20261201T184448Z-6812495ec8a3a8c5",
+      "diff": "20261201T184448Z-7312009438dde2ae"
+    }
+  }
+}

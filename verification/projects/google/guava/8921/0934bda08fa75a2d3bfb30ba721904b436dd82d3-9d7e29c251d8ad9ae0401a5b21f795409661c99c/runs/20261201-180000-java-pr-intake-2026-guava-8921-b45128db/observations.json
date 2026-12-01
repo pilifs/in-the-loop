@@ -1,0 +1,84 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "a9c4444f43c4b082b455fe04fbaeae18dabc9e9c9c00945fba6aa4d8f5142eb8",
+  "runtimeSha256": "887cc849c7f683adf865af4024d42a061da7bdbdf0d9ff260f3461479737e14a",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "2eeee409b587706bded734c59eb1e7975abc53514ece4372f8089ad70fd95e13"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$Counter.class": "8ab1a5fb26747884c023d537bed427301ca0eb9184b198ce90709df2beaa49d8",
+        "PublicCaller.class": "776f8d14f7344232ea1d52e258e21f650b35140aef4c2d0e640a0c30370dbc57",
+        "UpgradeObservation.class": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "root=true@1|lazy=false@0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "lazy=false@1|root=true@0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "same=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "A,B|B,A|A,B|UnsupportedOperationException"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "root=true@0|lazy=false@1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "lazy=false@1|root=true@0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "same=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "A,B|B,A|A,B|UnsupportedOperationException"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,3263 @@
+{
+  "schema": "java-change-plan/v1",
+  "change": "https://github.com/apache/kafka/pull/24425",
+  "launches": {
+    "old": {
+      "production": {
+        "kind": "production",
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "17.0.21",
+            "JAVA_RUNTIME_VERSION": "17.0.21+9",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+        },
+        "classpath": [
+          {
+            "name": "client.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/client.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/client.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/client.jar",
+            "sha256": "30396c2d7ae268d224d0accf5372f9849c85b241f5346313b477f30d63a77f06",
+            "introducedBy": {
+              "root": 0
+            }
+          },
+          {
+            "name": "kafka-server-4.5.0-SNAPSHOT.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-server-4.5.0-SNAPSHOT.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-server-4.5.0-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-server-4.5.0-SNAPSHOT.jar",
+            "sha256": "d8c028067bb4b286f8e2847f04870a79995f4ce8826af43c242f83b7051b5c1b",
+            "introducedBy": {
+              "root": 1
+            }
+          },
+          {
+            "name": "commons-validator-1.11.0.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-validator-1.11.0.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-validator-1.11.0.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-validator-1.11.0.jar",
+            "sha256": "b7e1dcdc60d581de82934f4600e25af9ad9366730af1704ddcbf459e4dcc85e5",
+            "introducedBy": {
+              "root": 2
+            }
+          },
+          {
+            "name": "kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+            "sha256": "bfdc14c62ca1d81b55e56621fed429eff57be039ad53e8a6936e0a0546112744",
+            "introducedBy": {
+              "root": 3
+            }
+          },
+          {
+            "name": "kafka-share-coordinator-4.5.0-SNAPSHOT.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-share-coordinator-4.5.0-SNAPSHOT.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-share-coordinator-4.5.0-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-share-coordinator-4.5.0-SNAPSHOT.jar",
+            "sha256": "50380067e44443252df6cf3b378f3602dc57106ce08dbe5abd3bd044aef11778",
+            "introducedBy": {
+              "root": 4
+            }
+          },
+          {
+            "name": "kafka-transaction-coordinator-4.5.0-SNAPSHOT.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-transaction-coordinator-4.5.0-SNAPSHOT.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-transaction-coordinator-4.5.0-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-transaction-coordinator-4.5.0-SNAPSHOT.jar",
+            "sha256": "da520115d09fddd1a129d63752dcbdd432b970b8c438059dd8fd9fb96ead5595",
+            "introducedBy": {
+              "root": 5
+            }
+          },
+          {
+            "name": "kafka-mirror-coordinator-4.5.0-SNAPSHOT.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-mirror-coordinator-4.5.0-SNAPSHOT.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-mirror-coordinator-4.5.0-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-mirror-coordinator-4.5.0-SNAPSHOT.jar",
+            "sha256": "b8ab0b28d7fc39cf1d78a1125a71c0e370c9afe5385a57fe356ace56d0eab0d7",
+            "introducedBy": {
+              "root": 6
+            }
+          },
+          {
+            "name": "kafka-coordinator-common-4.5.0-SNAPSHOT.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-coordinator-common-4.5.0-SNAPSHOT.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-coordinator-common-4.5.0-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-coordinator-common-4.5.0-SNAPSHOT.jar",
+            "sha256": "398e21a84cb8c03b8e43e91baa6837192c7fd0f7dd99ea418934530f4fb30b06",
+            "introducedBy": {
+              "root": 7
+            }
+          },
+          {
+            "name": "kafka-metadata-4.5.0-SNAPSHOT.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-metadata-4.5.0-SNAPSHOT.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-metadata-4.5.0-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-metadata-4.5.0-SNAPSHOT.jar",
+            "sha256": "934c9b8800cdf9975cb7df644788a9ccdb12204f6267765537617fd417f81568",
+            "introducedBy": {
+              "root": 8
+            }
+          },
+          {
+            "name": "kafka-raft-4.5.0-SNAPSHOT.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-raft-4.5.0-SNAPSHOT.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-raft-4.5.0-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-raft-4.5.0-SNAPSHOT.jar",
+            "sha256": "f28106fed506f66c38e1d6a3ade87ccbc7c83756d7dd380a4f95123f9052474e",
+            "introducedBy": {
+              "root": 9
+            }
+          },
+          {
+            "name": "kafka-storage-4.5.0-SNAPSHOT.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-storage-4.5.0-SNAPSHOT.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-storage-4.5.0-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-storage-4.5.0-SNAPSHOT.jar",
+            "sha256": "3896fee98f01abaead15d2fd83c3263344135dcf5be122fca9fbf0749111eb84",
+            "introducedBy": {
+              "root": 10
+            }
+          },
+          {
+            "name": "kafka-storage-api-4.5.0-SNAPSHOT.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-storage-api-4.5.0-SNAPSHOT.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-storage-api-4.5.0-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-storage-api-4.5.0-SNAPSHOT.jar",
+            "sha256": "eb56a3abc5f6f2c1b06cac063c46d94404745e6f5a19d666dae93838ed937e7f",
+            "introducedBy": {
+              "root": 11
+            }
+          },
+          {
+            "name": "kafka-server-common-4.5.0-SNAPSHOT.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-server-common-4.5.0-SNAPSHOT.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-server-common-4.5.0-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-server-common-4.5.0-SNAPSHOT.jar",
+            "sha256": "a53c27a424fff63f911b0f87406b497a8823eb70aca622b01c274855af22057e",
+            "introducedBy": {
+              "root": 12
+            }
+          },
+          {
+            "name": "kafka-group-coordinator-api-4.5.0-SNAPSHOT.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-group-coordinator-api-4.5.0-SNAPSHOT.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-group-coordinator-api-4.5.0-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-group-coordinator-api-4.5.0-SNAPSHOT.jar",
+            "sha256": "b762d9da16b799d2e97980fa8c13354e18fbc704b30da50f58d9d6cf6c917b43",
+            "introducedBy": {
+              "root": 13
+            }
+          },
+          {
+            "name": "kafka-clients-4.5.0-SNAPSHOT.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-clients-4.5.0-SNAPSHOT.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-clients-4.5.0-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-clients-4.5.0-SNAPSHOT.jar",
+            "sha256": "247957aa1320c0a2bb4428147837479aa2a1f400c34146f677706a83589206e9",
+            "introducedBy": {
+              "root": 14
+            }
+          },
+          {
+            "name": "jackson-core-2.22.4.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jackson-core-2.22.4.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jackson-core-2.22.4.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jackson-core-2.22.4.jar",
+            "sha256": "2d30c375cddea9657a1e1ef97547a2694b663b355facb4de53a097782b312d1a",
+            "introducedBy": {
+              "root": 15
+            }
+          },
+          {
+            "name": "jackson-databind-2.22.4.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jackson-databind-2.22.4.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jackson-databind-2.22.4.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jackson-databind-2.22.4.jar",
+            "sha256": "d4cbf8947087f305869826801913abdc50735a1fab2074a1993e7bc67ca974a3",
+            "introducedBy": {
+              "root": 16
+            }
+          },
+          {
+            "name": "metrics-core-2.2.0.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/metrics-core-2.2.0.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/metrics-core-2.2.0.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/metrics-core-2.2.0.jar",
+            "sha256": "6b7a14a6f34c10f8683f7b5e2f39df0f07b58c7dff0e468ebbc713905c46979c",
+            "introducedBy": {
+              "root": 17
+            }
+          },
+          {
+            "name": "slf4j-api-1.7.36.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/slf4j-api-1.7.36.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/slf4j-api-1.7.36.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/slf4j-api-1.7.36.jar",
+            "sha256": "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0",
+            "introducedBy": {
+              "root": 18
+            }
+          },
+          {
+            "name": "log4j-core-2.25.5.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/log4j-core-2.25.5.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/log4j-core-2.25.5.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/log4j-core-2.25.5.jar",
+            "sha256": "050c4f85deb48b055e9c041ac39043fbb79ce477841a11a1eb2969c86c6a0072",
+            "introducedBy": {
+              "root": 19
+            }
+          },
+          {
+            "name": "log4j-api-2.25.5.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/log4j-api-2.25.5.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/log4j-api-2.25.5.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/log4j-api-2.25.5.jar",
+            "sha256": "64777f73ea0b3104c04eb82befbdccc30a425a19e83ad06cb2f93aa303511863",
+            "introducedBy": {
+              "root": 20
+            }
+          },
+          {
+            "name": "commons-beanutils-1.11.0.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-beanutils-1.11.0.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-beanutils-1.11.0.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-beanutils-1.11.0.jar",
+            "sha256": "9e44ba68ec9a3f21286fa2a8bbb003b735c0f69101bb43144b79f4f8aaa74709",
+            "introducedBy": {
+              "root": 21
+            }
+          },
+          {
+            "name": "commons-digester-2.1.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-digester-2.1.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-digester-2.1.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-digester-2.1.jar",
+            "sha256": "e0b2b980a84fc6533c5ce291f1917b32c507f62bcad64198fff44368c2196a3d",
+            "introducedBy": {
+              "root": 22
+            }
+          },
+          {
+            "name": "commons-logging-1.4.0.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-logging-1.4.0.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-logging-1.4.0.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-logging-1.4.0.jar",
+            "sha256": "d175dbd751dd782a63bde28c7a039520e971f25e84b79c19b8435edc3603e0dc",
+            "introducedBy": {
+              "root": 23
+            }
+          },
+          {
+            "name": "commons-collections-3.2.2.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-collections-3.2.2.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-collections-3.2.2.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-collections-3.2.2.jar",
+            "sha256": "eeeae917917144a68a741d4c0dff66aa5c5c5fd85593ff217bced3fc8ca783b8",
+            "introducedBy": {
+              "root": 24
+            }
+          },
+          {
+            "name": "jackson-annotations-2.22.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jackson-annotations-2.22.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jackson-annotations-2.22.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jackson-annotations-2.22.jar",
+            "sha256": "21ddb598807d3a51a876704eb979d9296e1c6a6f47ab1826ff88c6d6a127a2d0",
+            "introducedBy": {
+              "root": 25
+            }
+          },
+          {
+            "name": "caffeine-3.2.4.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/caffeine-3.2.4.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/caffeine-3.2.4.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/caffeine-3.2.4.jar",
+            "sha256": "9d9d2cfd681fd9272ded3d27c9930db12f89f732345975aa113ebc223bbf1224",
+            "introducedBy": {
+              "root": 26
+            }
+          },
+          {
+            "name": "jspecify-1.0.0.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jspecify-1.0.0.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jspecify-1.0.0.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jspecify-1.0.0.jar",
+            "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
+            "introducedBy": {
+              "root": 27
+            }
+          },
+          {
+            "name": "zstd-jni-1.5.7-17.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/zstd-jni-1.5.7-17.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/zstd-jni-1.5.7-17.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/zstd-jni-1.5.7-17.jar",
+            "sha256": "c9043e2da8a16c13b6cd7661a5cb56685a573c3546ef4bd0ead67b0b67c2e107",
+            "introducedBy": {
+              "root": 28
+            }
+          },
+          {
+            "name": "lz4-java-1.11.4.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/lz4-java-1.11.4.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/lz4-java-1.11.4.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/lz4-java-1.11.4.jar",
+            "sha256": "58c8e0b813960d2a248e050c353baea73139b48a2ffc55382d42c69707e17325",
+            "introducedBy": {
+              "root": 29
+            }
+          },
+          {
+            "name": "snappy-java-1.1.10.12.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/snappy-java-1.1.10.12.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/snappy-java-1.1.10.12.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/snappy-java-1.1.10.12.jar",
+            "sha256": "1c03ce77b3f2e926c25a952612e372404d80bc88c6c8052bede964804fabd732",
+            "introducedBy": {
+              "root": 30
+            }
+          },
+          {
+            "name": "opentelemetry-proto-1.3.2-alpha.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/opentelemetry-proto-1.3.2-alpha.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/opentelemetry-proto-1.3.2-alpha.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/opentelemetry-proto-1.3.2-alpha.jar",
+            "sha256": "5e5d61a86cbdbc1db8c806894b6e4e253ea151671903ed51c021c705f7c37440",
+            "introducedBy": {
+              "root": 31
+            }
+          },
+          {
+            "name": "protobuf-java-3.25.5.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/protobuf-java-3.25.5.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/protobuf-java-3.25.5.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/protobuf-java-3.25.5.jar",
+            "sha256": "8540247fad9e06baefa8fb45eb313802d019f485f14300e0f9d6b556ed88e753",
+            "introducedBy": {
+              "root": 32
+            }
+          },
+          {
+            "name": "commons-net-3.13.0.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-net-3.13.0.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-net-3.13.0.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-net-3.13.0.jar",
+            "sha256": "9e88444afadc9467f0bf3d328f93b9538da35a9be05cdee430766e64fddbd6c5",
+            "introducedBy": {
+              "root": 33
+            }
+          },
+          {
+            "name": "jopt-simple-5.0.4.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jopt-simple-5.0.4.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jopt-simple-5.0.4.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jopt-simple-5.0.4.jar",
+            "sha256": "df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28",
+            "introducedBy": {
+              "root": 34
+            }
+          },
+          {
+            "name": "pcollections-4.0.2.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/pcollections-4.0.2.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/pcollections-4.0.2.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/pcollections-4.0.2.jar",
+            "sha256": "2bbeef5797a241300c4f7513cd546239629ed7deda4fc0c31df90bb95f5f13ef",
+            "introducedBy": {
+              "root": 35
+            }
+          },
+          {
+            "name": "re2j-1.8.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/re2j-1.8.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/re2j-1.8.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/re2j-1.8.jar",
+            "sha256": "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7",
+            "introducedBy": {
+              "root": 36
+            }
+          },
+          {
+            "name": "hash4j-0.22.0.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/hash4j-0.22.0.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/hash4j-0.22.0.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/hash4j-0.22.0.jar",
+            "sha256": "23028a3fd006e530bf495f551083208187cafd8f80624d048eba56442f16a50e",
+            "introducedBy": {
+              "root": 37
+            }
+          },
+          {
+            "name": "HdrHistogram-2.2.2.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/HdrHistogram-2.2.2.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/HdrHistogram-2.2.2.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/HdrHistogram-2.2.2.jar",
+            "sha256": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8",
+            "introducedBy": {
+              "root": 38
+            }
+          }
+        ],
+        "environment": {
+          "locale": "C.UTF-8",
+          "timezone": "UTC",
+          "home": "fresh trial",
+          "inputs": []
+        },
+        "orderedRoots": [
+          "/tmp/fast-follow-job-xl2nzefn/client.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-server-4.5.0-SNAPSHOT.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-validator-1.11.0.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-share-coordinator-4.5.0-SNAPSHOT.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-transaction-coordinator-4.5.0-SNAPSHOT.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-mirror-coordinator-4.5.0-SNAPSHOT.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-coordinator-common-4.5.0-SNAPSHOT.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-metadata-4.5.0-SNAPSHOT.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-raft-4.5.0-SNAPSHOT.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-storage-4.5.0-SNAPSHOT.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-storage-api-4.5.0-SNAPSHOT.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-server-common-4.5.0-SNAPSHOT.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-group-coordinator-api-4.5.0-SNAPSHOT.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-clients-4.5.0-SNAPSHOT.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jackson-core-2.22.4.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jackson-databind-2.22.4.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/metrics-core-2.2.0.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/slf4j-api-1.7.36.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/log4j-core-2.25.5.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/log4j-api-2.25.5.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-beanutils-1.11.0.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-digester-2.1.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-logging-1.4.0.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-collections-3.2.2.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jackson-annotations-2.22.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/caffeine-3.2.4.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jspecify-1.0.0.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/zstd-jni-1.5.7-17.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/lz4-java-1.11.4.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/snappy-java-1.1.10.12.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/opentelemetry-proto-1.3.2-alpha.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/protobuf-java-3.25.5.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-net-3.13.0.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jopt-simple-5.0.4.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/pcollections-4.0.2.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/re2j-1.8.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/hash4j-0.22.0.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/parent/HdrHistogram-2.2.2.jar"
+        ],
+        "loader": {
+          "scope": "application",
+          "delegation": "parent-first"
+        },
+        "clientIndex": 0,
+        "manifestClassPath": {
+          "declarations": [],
+          "bound": [],
+          "absent": [],
+          "unresolved": [],
+          "edges": []
+        },
+        "key": "57503528fc3b274b9e96cb873014e7f21dc0b801e6cca00d8e51385935282cf5",
+        "commit": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+        "sourceSha256": "d63549e3b9155347e861228ebed51e34569e78aee6b4de0866e54a6d1509ba04",
+        "preparation": "Same compiled project caller and the registered original runtime for this revision."
+      },
+      "classes": [
+        {
+          "bound_release": 17,
+          "candidates": [
+            {
+              "entry": "PublicCaller.class",
+              "provider": "/tmp/fast-follow-job-xl2nzefn/client.jar",
+              "sha256": "e11545f49288f5f525efbb5591106bb06612d7e405c5ea176e50e8b6a1bb7796"
+            }
+          ],
+          "class": "PublicCaller",
+          "entry": "PublicCaller.class",
+          "index": 0,
+          "manifest": "disabled",
+          "method": {
+            "access": 9,
+            "declared": true,
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "name": "observe",
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "static": true
+          },
+          "provider": "/tmp/fast-follow-job-xl2nzefn/client.jar",
+          "selected_by": "rule",
+          "sha256": "e11545f49288f5f525efbb5591106bb06612d7e405c5ea176e50e8b6a1bb7796",
+          "shadowed": []
+        }
+      ]
+    },
+    "new": {
+      "production": {
+        "kind": "production",
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "17.0.21",
+            "JAVA_RUNTIME_VERSION": "17.0.21+9",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+        },
+        "classpath": [
+          {
+            "name": "client.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/client.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/client.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/client.jar",
+            "sha256": "30396c2d7ae268d224d0accf5372f9849c85b241f5346313b477f30d63a77f06",
+            "introducedBy": {
+              "root": 0
+            }
+          },
+          {
+            "name": "kafka-server-4.5.0-SNAPSHOT.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-server-4.5.0-SNAPSHOT.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-server-4.5.0-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-server-4.5.0-SNAPSHOT.jar",
+            "sha256": "2112465052e1407d2c713c2a8c7f973c12ac65adc90e93a7f821302856dcac31",
+            "introducedBy": {
+              "root": 1
+            }
+          },
+          {
+            "name": "commons-validator-1.11.0.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-validator-1.11.0.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-validator-1.11.0.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-validator-1.11.0.jar",
+            "sha256": "b7e1dcdc60d581de82934f4600e25af9ad9366730af1704ddcbf459e4dcc85e5",
+            "introducedBy": {
+              "root": 2
+            }
+          },
+          {
+            "name": "kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+            "sha256": "e40160f56f60cbde848be15e93265531471f05337ef04b26c0cf2a2b754af29f",
+            "introducedBy": {
+              "root": 3
+            }
+          },
+          {
+            "name": "kafka-share-coordinator-4.5.0-SNAPSHOT.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-share-coordinator-4.5.0-SNAPSHOT.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-share-coordinator-4.5.0-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-share-coordinator-4.5.0-SNAPSHOT.jar",
+            "sha256": "3191e9071c1e4dcb88f1a3761f339b6c6da07602dac5dc137547b7ec6fd28994",
+            "introducedBy": {
+              "root": 4
+            }
+          },
+          {
+            "name": "kafka-transaction-coordinator-4.5.0-SNAPSHOT.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-transaction-coordinator-4.5.0-SNAPSHOT.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-transaction-coordinator-4.5.0-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-transaction-coordinator-4.5.0-SNAPSHOT.jar",
+            "sha256": "c322e7948f19f70220699275cc2f5b0540e3396e6a9c2baaf5d143e165fef83b",
+            "introducedBy": {
+              "root": 5
+            }
+          },
+          {
+            "name": "kafka-mirror-coordinator-4.5.0-SNAPSHOT.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-mirror-coordinator-4.5.0-SNAPSHOT.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-mirror-coordinator-4.5.0-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-mirror-coordinator-4.5.0-SNAPSHOT.jar",
+            "sha256": "df82adb3d80451aac2bd4e136651b1a93ff708261fdff781cdc7f2552d949082",
+            "introducedBy": {
+              "root": 6
+            }
+          },
+          {
+            "name": "kafka-coordinator-common-4.5.0-SNAPSHOT.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-coordinator-common-4.5.0-SNAPSHOT.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-coordinator-common-4.5.0-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-coordinator-common-4.5.0-SNAPSHOT.jar",
+            "sha256": "6d4376ee69fd8a6c8100cf07da83da2476efc86712554daa1768de284699ab97",
+            "introducedBy": {
+              "root": 7
+            }
+          },
+          {
+            "name": "kafka-metadata-4.5.0-SNAPSHOT.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-metadata-4.5.0-SNAPSHOT.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-metadata-4.5.0-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-metadata-4.5.0-SNAPSHOT.jar",
+            "sha256": "8b826fdecda609e08b55d498cb7889453eb6458ba0ebc7a2d34492056d34709f",
+            "introducedBy": {
+              "root": 8
+            }
+          },
+          {
+            "name": "kafka-raft-4.5.0-SNAPSHOT.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-raft-4.5.0-SNAPSHOT.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-raft-4.5.0-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-raft-4.5.0-SNAPSHOT.jar",
+            "sha256": "c272533d864e30a850392065e5603e4075245b265adf599359cd35d8db3389f7",
+            "introducedBy": {
+              "root": 9
+            }
+          },
+          {
+            "name": "kafka-storage-4.5.0-SNAPSHOT.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-storage-4.5.0-SNAPSHOT.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-storage-4.5.0-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-storage-4.5.0-SNAPSHOT.jar",
+            "sha256": "21f97d094091b3ae35a9f66275fd22caaca10616243b051e784add8473ee7748",
+            "introducedBy": {
+              "root": 10
+            }
+          },
+          {
+            "name": "kafka-storage-api-4.5.0-SNAPSHOT.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-storage-api-4.5.0-SNAPSHOT.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-storage-api-4.5.0-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-storage-api-4.5.0-SNAPSHOT.jar",
+            "sha256": "50633eeced22d65a48e65181decb99289271d9e04b901b76bc2d71f82961b02e",
+            "introducedBy": {
+              "root": 11
+            }
+          },
+          {
+            "name": "kafka-server-common-4.5.0-SNAPSHOT.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-server-common-4.5.0-SNAPSHOT.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-server-common-4.5.0-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-server-common-4.5.0-SNAPSHOT.jar",
+            "sha256": "f1801f95e7287172303c7262241173f84bef0eaf9cb9ff8be25e742287dda41a",
+            "introducedBy": {
+              "root": 12
+            }
+          },
+          {
+            "name": "kafka-group-coordinator-api-4.5.0-SNAPSHOT.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-group-coordinator-api-4.5.0-SNAPSHOT.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-group-coordinator-api-4.5.0-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-group-coordinator-api-4.5.0-SNAPSHOT.jar",
+            "sha256": "9e648866c770f6094f8d5ebf97462bf8725ebfbb1f2cd5beb52dff3a930d30c6",
+            "introducedBy": {
+              "root": 13
+            }
+          },
+          {
+            "name": "kafka-clients-4.5.0-SNAPSHOT.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-clients-4.5.0-SNAPSHOT.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-clients-4.5.0-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-clients-4.5.0-SNAPSHOT.jar",
+            "sha256": "52368df9a6119a34cef2dca9c389a0fbae01e2005dcbe1b7093b12d2a366703a",
+            "introducedBy": {
+              "root": 14
+            }
+          },
+          {
+            "name": "jackson-core-2.22.4.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jackson-core-2.22.4.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jackson-core-2.22.4.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jackson-core-2.22.4.jar",
+            "sha256": "2d30c375cddea9657a1e1ef97547a2694b663b355facb4de53a097782b312d1a",
+            "introducedBy": {
+              "root": 15
+            }
+          },
+          {
+            "name": "jackson-databind-2.22.4.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jackson-databind-2.22.4.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jackson-databind-2.22.4.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jackson-databind-2.22.4.jar",
+            "sha256": "d4cbf8947087f305869826801913abdc50735a1fab2074a1993e7bc67ca974a3",
+            "introducedBy": {
+              "root": 16
+            }
+          },
+          {
+            "name": "metrics-core-2.2.0.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/metrics-core-2.2.0.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/metrics-core-2.2.0.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/metrics-core-2.2.0.jar",
+            "sha256": "6b7a14a6f34c10f8683f7b5e2f39df0f07b58c7dff0e468ebbc713905c46979c",
+            "introducedBy": {
+              "root": 17
+            }
+          },
+          {
+            "name": "slf4j-api-1.7.36.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/slf4j-api-1.7.36.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/slf4j-api-1.7.36.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/slf4j-api-1.7.36.jar",
+            "sha256": "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0",
+            "introducedBy": {
+              "root": 18
+            }
+          },
+          {
+            "name": "log4j-core-2.25.5.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/log4j-core-2.25.5.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/log4j-core-2.25.5.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/log4j-core-2.25.5.jar",
+            "sha256": "050c4f85deb48b055e9c041ac39043fbb79ce477841a11a1eb2969c86c6a0072",
+            "introducedBy": {
+              "root": 19
+            }
+          },
+          {
+            "name": "log4j-api-2.25.5.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/log4j-api-2.25.5.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/log4j-api-2.25.5.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/log4j-api-2.25.5.jar",
+            "sha256": "64777f73ea0b3104c04eb82befbdccc30a425a19e83ad06cb2f93aa303511863",
+            "introducedBy": {
+              "root": 20
+            }
+          },
+          {
+            "name": "commons-beanutils-1.11.0.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-beanutils-1.11.0.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-beanutils-1.11.0.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-beanutils-1.11.0.jar",
+            "sha256": "9e44ba68ec9a3f21286fa2a8bbb003b735c0f69101bb43144b79f4f8aaa74709",
+            "introducedBy": {
+              "root": 21
+            }
+          },
+          {
+            "name": "commons-digester-2.1.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-digester-2.1.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-digester-2.1.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-digester-2.1.jar",
+            "sha256": "e0b2b980a84fc6533c5ce291f1917b32c507f62bcad64198fff44368c2196a3d",
+            "introducedBy": {
+              "root": 22
+            }
+          },
+          {
+            "name": "commons-logging-1.4.0.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-logging-1.4.0.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-logging-1.4.0.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-logging-1.4.0.jar",
+            "sha256": "d175dbd751dd782a63bde28c7a039520e971f25e84b79c19b8435edc3603e0dc",
+            "introducedBy": {
+              "root": 23
+            }
+          },
+          {
+            "name": "commons-collections-3.2.2.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-collections-3.2.2.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-collections-3.2.2.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-collections-3.2.2.jar",
+            "sha256": "eeeae917917144a68a741d4c0dff66aa5c5c5fd85593ff217bced3fc8ca783b8",
+            "introducedBy": {
+              "root": 24
+            }
+          },
+          {
+            "name": "jackson-annotations-2.22.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jackson-annotations-2.22.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jackson-annotations-2.22.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jackson-annotations-2.22.jar",
+            "sha256": "21ddb598807d3a51a876704eb979d9296e1c6a6f47ab1826ff88c6d6a127a2d0",
+            "introducedBy": {
+              "root": 25
+            }
+          },
+          {
+            "name": "caffeine-3.2.4.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/caffeine-3.2.4.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/caffeine-3.2.4.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/caffeine-3.2.4.jar",
+            "sha256": "9d9d2cfd681fd9272ded3d27c9930db12f89f732345975aa113ebc223bbf1224",
+            "introducedBy": {
+              "root": 26
+            }
+          },
+          {
+            "name": "jspecify-1.0.0.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jspecify-1.0.0.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jspecify-1.0.0.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jspecify-1.0.0.jar",
+            "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
+            "introducedBy": {
+              "root": 27
+            }
+          },
+          {
+            "name": "zstd-jni-1.5.7-17.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/zstd-jni-1.5.7-17.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/zstd-jni-1.5.7-17.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/zstd-jni-1.5.7-17.jar",
+            "sha256": "c9043e2da8a16c13b6cd7661a5cb56685a573c3546ef4bd0ead67b0b67c2e107",
+            "introducedBy": {
+              "root": 28
+            }
+          },
+          {
+            "name": "lz4-java-1.11.4.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/lz4-java-1.11.4.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/lz4-java-1.11.4.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/lz4-java-1.11.4.jar",
+            "sha256": "58c8e0b813960d2a248e050c353baea73139b48a2ffc55382d42c69707e17325",
+            "introducedBy": {
+              "root": 29
+            }
+          },
+          {
+            "name": "snappy-java-1.1.10.12.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/snappy-java-1.1.10.12.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/snappy-java-1.1.10.12.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/snappy-java-1.1.10.12.jar",
+            "sha256": "1c03ce77b3f2e926c25a952612e372404d80bc88c6c8052bede964804fabd732",
+            "introducedBy": {
+              "root": 30
+            }
+          },
+          {
+            "name": "opentelemetry-proto-1.3.2-alpha.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/opentelemetry-proto-1.3.2-alpha.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/opentelemetry-proto-1.3.2-alpha.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/opentelemetry-proto-1.3.2-alpha.jar",
+            "sha256": "5e5d61a86cbdbc1db8c806894b6e4e253ea151671903ed51c021c705f7c37440",
+            "introducedBy": {
+              "root": 31
+            }
+          },
+          {
+            "name": "protobuf-java-3.25.5.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/protobuf-java-3.25.5.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/protobuf-java-3.25.5.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/protobuf-java-3.25.5.jar",
+            "sha256": "8540247fad9e06baefa8fb45eb313802d019f485f14300e0f9d6b556ed88e753",
+            "introducedBy": {
+              "root": 32
+            }
+          },
+          {
+            "name": "commons-net-3.13.0.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-net-3.13.0.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-net-3.13.0.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-net-3.13.0.jar",
+            "sha256": "9e88444afadc9467f0bf3d328f93b9538da35a9be05cdee430766e64fddbd6c5",
+            "introducedBy": {
+              "root": 33
+            }
+          },
+          {
+            "name": "jopt-simple-5.0.4.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jopt-simple-5.0.4.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jopt-simple-5.0.4.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jopt-simple-5.0.4.jar",
+            "sha256": "df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28",
+            "introducedBy": {
+              "root": 34
+            }
+          },
+          {
+            "name": "pcollections-4.0.2.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/pcollections-4.0.2.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/pcollections-4.0.2.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/pcollections-4.0.2.jar",
+            "sha256": "2bbeef5797a241300c4f7513cd546239629ed7deda4fc0c31df90bb95f5f13ef",
+            "introducedBy": {
+              "root": 35
+            }
+          },
+          {
+            "name": "re2j-1.8.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/re2j-1.8.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/re2j-1.8.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/re2j-1.8.jar",
+            "sha256": "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7",
+            "introducedBy": {
+              "root": 36
+            }
+          },
+          {
+            "name": "hash4j-0.22.0.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/hash4j-0.22.0.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/hash4j-0.22.0.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/hash4j-0.22.0.jar",
+            "sha256": "23028a3fd006e530bf495f551083208187cafd8f80624d048eba56442f16a50e",
+            "introducedBy": {
+              "root": 37
+            }
+          },
+          {
+            "name": "HdrHistogram-2.2.2.jar",
+            "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/HdrHistogram-2.2.2.jar",
+            "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/HdrHistogram-2.2.2.jar",
+            "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/HdrHistogram-2.2.2.jar",
+            "sha256": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8",
+            "introducedBy": {
+              "root": 38
+            }
+          }
+        ],
+        "environment": {
+          "locale": "C.UTF-8",
+          "timezone": "UTC",
+          "home": "fresh trial",
+          "inputs": []
+        },
+        "orderedRoots": [
+          "/tmp/fast-follow-job-xl2nzefn/client.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-server-4.5.0-SNAPSHOT.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-validator-1.11.0.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-share-coordinator-4.5.0-SNAPSHOT.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-transaction-coordinator-4.5.0-SNAPSHOT.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-mirror-coordinator-4.5.0-SNAPSHOT.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-coordinator-common-4.5.0-SNAPSHOT.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-metadata-4.5.0-SNAPSHOT.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-raft-4.5.0-SNAPSHOT.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-storage-4.5.0-SNAPSHOT.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-storage-api-4.5.0-SNAPSHOT.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-server-common-4.5.0-SNAPSHOT.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-group-coordinator-api-4.5.0-SNAPSHOT.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-clients-4.5.0-SNAPSHOT.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jackson-core-2.22.4.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jackson-databind-2.22.4.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/metrics-core-2.2.0.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/slf4j-api-1.7.36.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/log4j-core-2.25.5.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/log4j-api-2.25.5.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-beanutils-1.11.0.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-digester-2.1.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-logging-1.4.0.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-collections-3.2.2.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jackson-annotations-2.22.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/caffeine-3.2.4.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jspecify-1.0.0.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/zstd-jni-1.5.7-17.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/lz4-java-1.11.4.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/snappy-java-1.1.10.12.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/opentelemetry-proto-1.3.2-alpha.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/protobuf-java-3.25.5.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-net-3.13.0.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jopt-simple-5.0.4.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/pcollections-4.0.2.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/re2j-1.8.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/hash4j-0.22.0.jar",
+          "/tmp/fast-follow-job-xl2nzefn/runtime/fix/HdrHistogram-2.2.2.jar"
+        ],
+        "loader": {
+          "scope": "application",
+          "delegation": "parent-first"
+        },
+        "clientIndex": 0,
+        "manifestClassPath": {
+          "declarations": [],
+          "bound": [],
+          "absent": [],
+          "unresolved": [],
+          "edges": []
+        },
+        "key": "7892da063ba43cc51b1b61b2b09b3c270ec8ef92fe6c978bbfc0041f10f3dcc5",
+        "commit": "23d53d245fbabf46a820258f6c0245e5a047c08d",
+        "sourceSha256": "d63549e3b9155347e861228ebed51e34569e78aee6b4de0866e54a6d1509ba04",
+        "preparation": "Same compiled project caller and the registered original runtime for this revision."
+      },
+      "classes": [
+        {
+          "bound_release": 17,
+          "candidates": [
+            {
+              "entry": "PublicCaller.class",
+              "provider": "/tmp/fast-follow-job-xl2nzefn/client.jar",
+              "sha256": "e11545f49288f5f525efbb5591106bb06612d7e405c5ea176e50e8b6a1bb7796"
+            }
+          ],
+          "class": "PublicCaller",
+          "entry": "PublicCaller.class",
+          "index": 0,
+          "manifest": "disabled",
+          "method": {
+            "access": 9,
+            "declared": true,
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "name": "observe",
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "static": true
+          },
+          "provider": "/tmp/fast-follow-job-xl2nzefn/client.jar",
+          "selected_by": "rule",
+          "sha256": "e11545f49288f5f525efbb5591106bb06612d7e405c5ea176e50e8b6a1bb7796",
+          "shadowed": []
+        }
+      ]
+    }
+  },
+  "inventory": {
+    "inputMode": "supplied only",
+    "candidateCount": 1,
+    "candidates": [
+      {
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "independentlyDiscovered": false
+      }
+    ],
+    "coverage": {
+      "archiveScans": 52,
+      "artifacts": {
+        "30396c2d7ae268d224d0accf5372f9849c85b241f5346313b477f30d63a77f06": {
+          "classes": 1,
+          "physicalDefinitions": 1,
+          "skipped": []
+        },
+        "d8c028067bb4b286f8e2847f04870a79995f4ce8826af43c242f83b7051b5c1b": {
+          "classes": 282,
+          "physicalDefinitions": 282,
+          "skipped": []
+        },
+        "b7e1dcdc60d581de82934f4600e25af9ad9366730af1704ddcbf459e4dcc85e5": {
+          "classes": 88,
+          "physicalDefinitions": 88,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "bfdc14c62ca1d81b55e56621fed429eff57be039ad53e8a6936e0a0546112744": {
+          "classes": 339,
+          "physicalDefinitions": 339,
+          "skipped": []
+        },
+        "50380067e44443252df6cf3b378f3602dc57106ce08dbe5abd3bd044aef11778": {
+          "classes": 35,
+          "physicalDefinitions": 35,
+          "skipped": []
+        },
+        "da520115d09fddd1a129d63752dcbdd432b970b8c438059dd8fd9fb96ead5595": {
+          "classes": 38,
+          "physicalDefinitions": 38,
+          "skipped": []
+        },
+        "b8ab0b28d7fc39cf1d78a1125a71c0e370c9afe5385a57fe356ace56d0eab0d7": {
+          "classes": 14,
+          "physicalDefinitions": 14,
+          "skipped": []
+        },
+        "398e21a84cb8c03b8e43e91baa6837192c7fd0f7dd99ea418934530f4fb30b06": {
+          "classes": 78,
+          "physicalDefinitions": 78,
+          "skipped": []
+        },
+        "934c9b8800cdf9975cb7df644788a9ccdb12204f6267765537617fd417f81568": {
+          "classes": 375,
+          "physicalDefinitions": 375,
+          "skipped": []
+        },
+        "f28106fed506f66c38e1d6a3ade87ccbc7c83756d7dd380a4f95123f9052474e": {
+          "classes": 141,
+          "physicalDefinitions": 141,
+          "skipped": []
+        },
+        "3896fee98f01abaead15d2fd83c3263344135dcf5be122fca9fbf0749111eb84": {
+          "classes": 215,
+          "physicalDefinitions": 215,
+          "skipped": []
+        },
+        "eb56a3abc5f6f2c1b06cac063c46d94404745e6f5a19d666dae93838ed937e7f": {
+          "classes": 17,
+          "physicalDefinitions": 17,
+          "skipped": []
+        },
+        "a53c27a424fff63f911b0f87406b497a8823eb70aca622b01c274855af22057e": {
+          "classes": 248,
+          "physicalDefinitions": 248,
+          "skipped": []
+        },
+        "b762d9da16b799d2e97980fa8c13354e18fbc704b30da50f58d9d6cf6c917b43": {
+          "classes": 29,
+          "physicalDefinitions": 29,
+          "skipped": []
+        },
+        "247957aa1320c0a2bb4428147837479aa2a1f400c34146f677706a83589206e9": {
+          "classes": 4374,
+          "physicalDefinitions": 4374,
+          "skipped": []
+        },
+        "2d30c375cddea9657a1e1ef97547a2694b663b355facb4de53a097782b312d1a": {
+          "classes": 213,
+          "physicalDefinitions": 220,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "d4cbf8947087f305869826801913abdc50735a1fab2074a1993e7bc67ca974a3": {
+          "classes": 813,
+          "physicalDefinitions": 813,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "6b7a14a6f34c10f8683f7b5e2f39df0f07b58c7dff0e468ebbc713905c46979c": {
+          "classes": 72,
+          "physicalDefinitions": 72,
+          "skipped": []
+        },
+        "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0": {
+          "classes": 34,
+          "physicalDefinitions": 34,
+          "skipped": []
+        },
+        "050c4f85deb48b055e9c041ac39043fbb79ce477841a11a1eb2969c86c6a0072": {
+          "classes": 1263,
+          "physicalDefinitions": 1269,
+          "skipped": [
+            [
+              "module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "64777f73ea0b3104c04eb82befbdccc30a425a19e83ad06cb2f93aa303511863": {
+          "classes": 210,
+          "physicalDefinitions": 213,
+          "skipped": [
+            [
+              "module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "9e44ba68ec9a3f21286fa2a8bbb003b735c0f69101bb43144b79f4f8aaa74709": {
+          "classes": 134,
+          "physicalDefinitions": 134,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "e0b2b980a84fc6533c5ce291f1917b32c507f62bcad64198fff44368c2196a3d": {
+          "classes": 155,
+          "physicalDefinitions": 155,
+          "skipped": []
+        },
+        "d175dbd751dd782a63bde28c7a039520e971f25e84b79c19b8435edc3603e0dc": {
+          "classes": 28,
+          "physicalDefinitions": 28,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "eeeae917917144a68a741d4c0dff66aa5c5c5fd85593ff217bced3fc8ca783b8": {
+          "classes": 460,
+          "physicalDefinitions": 460,
+          "skipped": []
+        },
+        "21ddb598807d3a51a876704eb979d9296e1c6a6f47ab1826ff88c6d6a127a2d0": {
+          "classes": 77,
+          "physicalDefinitions": 77,
+          "skipped": [
+            [
+              "module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "9d9d2cfd681fd9272ded3d27c9930db12f89f732345975aa113ebc223bbf1224": {
+          "classes": 718,
+          "physicalDefinitions": 718,
+          "skipped": [
+            [
+              "module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab": {
+          "classes": 4,
+          "physicalDefinitions": 4,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "c9043e2da8a16c13b6cd7661a5cb56685a573c3546ef4bd0ead67b0b67c2e107": {
+          "classes": 37,
+          "physicalDefinitions": 37,
+          "skipped": [
+            [
+              "module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "58c8e0b813960d2a248e050c353baea73139b48a2ffc55382d42c69707e17325": {
+          "classes": 85,
+          "physicalDefinitions": 85,
+          "skipped": []
+        },
+        "1c03ce77b3f2e926c25a952612e372404d80bc88c6c8052bede964804fabd732": {
+          "classes": 40,
+          "physicalDefinitions": 40,
+          "skipped": []
+        },
+        "5e5d61a86cbdbc1db8c806894b6e4e253ea151671903ed51c021c705f7c37440": {
+          "classes": 325,
+          "physicalDefinitions": 325,
+          "skipped": []
+        },
+        "8540247fad9e06baefa8fb45eb313802d019f485f14300e0f9d6b556ed88e753": {
+          "classes": 735,
+          "physicalDefinitions": 735,
+          "skipped": []
+        },
+        "9e88444afadc9467f0bf3d328f93b9538da35a9be05cdee430766e64fddbd6c5": {
+          "classes": 204,
+          "physicalDefinitions": 204,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28": {
+          "classes": 59,
+          "physicalDefinitions": 59,
+          "skipped": []
+        },
+        "2bbeef5797a241300c4f7513cd546239629ed7deda4fc0c31df90bb95f5f13ef": {
+          "classes": 47,
+          "physicalDefinitions": 47,
+          "skipped": [
+            [
+              "module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7": {
+          "classes": 47,
+          "physicalDefinitions": 47,
+          "skipped": []
+        },
+        "23028a3fd006e530bf495f551083208187cafd8f80624d048eba56442f16a50e": {
+          "classes": 200,
+          "physicalDefinitions": 201,
+          "skipped": [
+            [
+              "module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8": {
+          "classes": 97,
+          "physicalDefinitions": 97,
+          "skipped": []
+        },
+        "2112465052e1407d2c713c2a8c7f973c12ac65adc90e93a7f821302856dcac31": {
+          "classes": 282,
+          "physicalDefinitions": 282,
+          "skipped": []
+        },
+        "e40160f56f60cbde848be15e93265531471f05337ef04b26c0cf2a2b754af29f": {
+          "classes": 339,
+          "physicalDefinitions": 339,
+          "skipped": []
+        },
+        "3191e9071c1e4dcb88f1a3761f339b6c6da07602dac5dc137547b7ec6fd28994": {
+          "classes": 35,
+          "physicalDefinitions": 35,
+          "skipped": []
+        },
+        "c322e7948f19f70220699275cc2f5b0540e3396e6a9c2baaf5d143e165fef83b": {
+          "classes": 38,
+          "physicalDefinitions": 38,
+          "skipped": []
+        },
+        "df82adb3d80451aac2bd4e136651b1a93ff708261fdff781cdc7f2552d949082": {
+          "classes": 14,
+          "physicalDefinitions": 14,
+          "skipped": []
+        },
+        "6d4376ee69fd8a6c8100cf07da83da2476efc86712554daa1768de284699ab97": {
+          "classes": 78,
+          "physicalDefinitions": 78,
+          "skipped": []
+        },
+        "8b826fdecda609e08b55d498cb7889453eb6458ba0ebc7a2d34492056d34709f": {
+          "classes": 375,
+          "physicalDefinitions": 375,
+          "skipped": []
+        },
+        "c272533d864e30a850392065e5603e4075245b265adf599359cd35d8db3389f7": {
+          "classes": 141,
+          "physicalDefinitions": 141,
+          "skipped": []
+        },
+        "21f97d094091b3ae35a9f66275fd22caaca10616243b051e784add8473ee7748": {
+          "classes": 215,
+          "physicalDefinitions": 215,
+          "skipped": []
+        },
+        "50633eeced22d65a48e65181decb99289271d9e04b901b76bc2d71f82961b02e": {
+          "classes": 17,
+          "physicalDefinitions": 17,
+          "skipped": []
+        },
+        "f1801f95e7287172303c7262241173f84bef0eaf9cb9ff8be25e742287dda41a": {
+          "classes": 248,
+          "physicalDefinitions": 248,
+          "skipped": []
+        },
+        "9e648866c770f6094f8d5ebf97462bf8725ebfbb1f2cd5beb52dff3a930d30c6": {
+          "classes": 29,
+          "physicalDefinitions": 29,
+          "skipped": []
+        },
+        "52368df9a6119a34cef2dca9c389a0fbae01e2005dcbe1b7093b12d2a366703a": {
+          "classes": 4374,
+          "physicalDefinitions": 4374,
+          "skipped": []
+        }
+      }
+    }
+  },
+  "entryBindings": {
+    "bebe684b2b41493eae3459eef098f3fc7c529f1a10b175afa46030f24c3e56a9": {
+      "schema": "java-entry-binding/v1",
+      "revision": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+      "side": "old",
+      "profile": "production",
+      "graph": "57503528fc3b274b9e96cb873014e7f21dc0b801e6cca00d8e51385935282cf5",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "status": "bound",
+      "jvm": {
+        "owner": "PublicCaller",
+        "method": "observe",
+        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+        "status": "bound",
+        "codeSource": "file:/tmp/fast-follow-job-xl2nzefn/client.jar",
+        "physicalEntry": "PublicCaller.class",
+        "sha256": "e11545f49288f5f525efbb5591106bb06612d7e405c5ea176e50e8b6a1bb7796",
+        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
+        "declaringClass": "PublicCaller",
+        "invocation": "invokestatic",
+        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
+      },
+      "checker": {
+        "bound_release": 17,
+        "candidates": [
+          {
+            "entry": "PublicCaller.class",
+            "provider": "/tmp/fast-follow-job-xl2nzefn/client.jar",
+            "sha256": "e11545f49288f5f525efbb5591106bb06612d7e405c5ea176e50e8b6a1bb7796"
+          }
+        ],
+        "class": "PublicCaller",
+        "entry": "PublicCaller.class",
+        "index": 0,
+        "manifest": "disabled",
+        "method": {
+          "access": 9,
+          "declared": true,
+          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+          "name": "observe",
+          "overloads": [
+            "([Ljava/lang/String;)Ljava/lang/String;"
+          ],
+          "static": true
+        },
+        "provider": "/tmp/fast-follow-job-xl2nzefn/client.jar",
+        "selected_by": "rule",
+        "sha256": "e11545f49288f5f525efbb5591106bb06612d7e405c5ea176e50e8b6a1bb7796",
+        "shadowed": []
+      },
+      "stockClassPath": {
+        "reason": "stock JBMC has no qualified multi-release class binding for com/fasterxml/jackson/core/internal/shaded/fdp/v2_22_4/BigSignificand.class in provider 15 (/tmp/fast-follow-job-xl2nzefn/runtime/parent/jackson-core-2.22.4.jar, JDK 17): the deployed class may be META-INF/versions/11/com/fasterxml/jackson/core/internal/shaded/fdp/v2_22_4/BigSignificand.class while the stock command can inspect the base member",
+        "status": "unqualified"
+      },
+      "declarationFlags": {
+        "access": 9,
+        "public": true,
+        "static": true,
+        "synthetic": false,
+        "bridge": false
+      },
+      "providerIndex": 0,
+      "provider": "/tmp/fast-follow-job-xl2nzefn/client.jar",
+      "artifactSha256": "30396c2d7ae268d224d0accf5372f9849c85b241f5346313b477f30d63a77f06",
+      "physicalEntry": "PublicCaller.class",
+      "classSha256": "e11545f49288f5f525efbb5591106bb06612d7e405c5ea176e50e8b6a1bb7796",
+      "candidateOrigins": [
+        {
+          "index": 0,
+          "provider": "/tmp/fast-follow-job-xl2nzefn/client.jar",
+          "artifactSha256": "30396c2d7ae268d224d0accf5372f9849c85b241f5346313b477f30d63a77f06",
+          "entry": "PublicCaller.class",
+          "classSha256": "e11545f49288f5f525efbb5591106bb06612d7e405c5ea176e50e8b6a1bb7796",
+          "release": null,
+          "selected": true,
+          "reason": "effective class in the first provider",
+          "member": {
+            "name": "observe",
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "declared": true,
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "access": 9,
+            "public": true,
+            "static": true,
+            "synthetic": false,
+            "bridge": false
+          }
+        }
+      ]
+    },
+    "7813fc98dea03eafb13c9bf90635c4305df56eba1ac06243c831701e87f3eae0": {
+      "schema": "java-entry-binding/v1",
+      "revision": "23d53d245fbabf46a820258f6c0245e5a047c08d",
+      "side": "new",
+      "profile": "production",
+      "graph": "7892da063ba43cc51b1b61b2b09b3c270ec8ef92fe6c978bbfc0041f10f3dcc5",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "status": "bound",
+      "jvm": {
+        "owner": "PublicCaller",
+        "method": "observe",
+        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+        "status": "bound",
+        "codeSource": "file:/tmp/fast-follow-job-xl2nzefn/client.jar",
+        "physicalEntry": "PublicCaller.class",
+        "sha256": "e11545f49288f5f525efbb5591106bb06612d7e405c5ea176e50e8b6a1bb7796",
+        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
+        "declaringClass": "PublicCaller",
+        "invocation": "invokestatic",
+        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
+      },
+      "checker": {
+        "bound_release": 17,
+        "candidates": [
+          {
+            "entry": "PublicCaller.class",
+            "provider": "/tmp/fast-follow-job-xl2nzefn/client.jar",
+            "sha256": "e11545f49288f5f525efbb5591106bb06612d7e405c5ea176e50e8b6a1bb7796"
+          }
+        ],
+        "class": "PublicCaller",
+        "entry": "PublicCaller.class",
+        "index": 0,
+        "manifest": "disabled",
+        "method": {
+          "access": 9,
+          "declared": true,
+          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+          "name": "observe",
+          "overloads": [
+            "([Ljava/lang/String;)Ljava/lang/String;"
+          ],
+          "static": true
+        },
+        "provider": "/tmp/fast-follow-job-xl2nzefn/client.jar",
+        "selected_by": "rule",
+        "sha256": "e11545f49288f5f525efbb5591106bb06612d7e405c5ea176e50e8b6a1bb7796",
+        "shadowed": []
+      },
+      "stockClassPath": {
+        "reason": "stock JBMC has no qualified multi-release class binding for com/fasterxml/jackson/core/internal/shaded/fdp/v2_22_4/BigSignificand.class in provider 15 (/tmp/fast-follow-job-xl2nzefn/runtime/fix/jackson-core-2.22.4.jar, JDK 17): the deployed class may be META-INF/versions/11/com/fasterxml/jackson/core/internal/shaded/fdp/v2_22_4/BigSignificand.class while the stock command can inspect the base member",
+        "status": "unqualified"
+      },
+      "declarationFlags": {
+        "access": 9,
+        "public": true,
+        "static": true,
+        "synthetic": false,
+        "bridge": false
+      },
+      "providerIndex": 0,
+      "provider": "/tmp/fast-follow-job-xl2nzefn/client.jar",
+      "artifactSha256": "30396c2d7ae268d224d0accf5372f9849c85b241f5346313b477f30d63a77f06",
+      "physicalEntry": "PublicCaller.class",
+      "classSha256": "e11545f49288f5f525efbb5591106bb06612d7e405c5ea176e50e8b6a1bb7796",
+      "candidateOrigins": [
+        {
+          "index": 0,
+          "provider": "/tmp/fast-follow-job-xl2nzefn/client.jar",
+          "artifactSha256": "30396c2d7ae268d224d0accf5372f9849c85b241f5346313b477f30d63a77f06",
+          "entry": "PublicCaller.class",
+          "classSha256": "e11545f49288f5f525efbb5591106bb06612d7e405c5ea176e50e8b6a1bb7796",
+          "release": null,
+          "selected": true,
+          "reason": "effective class in the first provider",
+          "member": {
+            "name": "observe",
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "declared": true,
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "access": 9,
+            "public": true,
+            "static": true,
+            "synthetic": false,
+            "bridge": false
+          }
+        }
+      ]
+    }
+  },
+  "bindingWitnesses": {
+    "bebe684b2b41493eae3459eef098f3fc7c529f1a10b175afa46030f24c3e56a9": [
+      {
+        "claim": "q2",
+        "receipt": {
+          "path": "receipts/c5e8faae7ddf30fea65909a756fe39925a6c0b7c1a8e5367deeb30f5c0608a1b.json",
+          "sha256": "3d3240de4657939f9181a5c3f15d1405560dd72f949d314da925238c97de5f6c"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q3",
+        "receipt": {
+          "path": "receipts/0aeaccf4a8d4e3f2aa24493835d046b1ae43242e904c57d3273fcb5dd2c9fb4f.json",
+          "sha256": "7fadc1a095d4f965c3239ca3134187e95812ea2859a03d57541cfcc8c5fc0838"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q7",
+        "receipt": {
+          "path": "receipts/6044a138423cf0be736eac7a3cadf10fb8f06adea5b3ad23a4deab760283ad26.json",
+          "sha256": "6b515f1e0db627d4731f71fae3d4ea5b74eeedce0c8d06efbe87bd5001434f14"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q8",
+        "receipt": {
+          "path": "receipts/968b00daeae3011acd7ae4e44885b3f02046a909e7585472ca84657529d3482d.json",
+          "sha256": "c0333c6d31c49a5fbec8470904eaab26235143c9879bbf92784f797efa8b63e3"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      }
+    ],
+    "7813fc98dea03eafb13c9bf90635c4305df56eba1ac06243c831701e87f3eae0": [
+      {
+        "claim": "q2",
+        "receipt": {
+          "path": "receipts/c5e8faae7ddf30fea65909a756fe39925a6c0b7c1a8e5367deeb30f5c0608a1b.json",
+          "sha256": "3d3240de4657939f9181a5c3f15d1405560dd72f949d314da925238c97de5f6c"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q3",
+        "receipt": {
+          "path": "receipts/0aeaccf4a8d4e3f2aa24493835d046b1ae43242e904c57d3273fcb5dd2c9fb4f.json",
+          "sha256": "7fadc1a095d4f965c3239ca3134187e95812ea2859a03d57541cfcc8c5fc0838"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q7",
+        "receipt": {
+          "path": "receipts/6044a138423cf0be736eac7a3cadf10fb8f06adea5b3ad23a4deab760283ad26.json",
+          "sha256": "6b515f1e0db627d4731f71fae3d4ea5b74eeedce0c8d06efbe87bd5001434f14"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q8",
+        "receipt": {
+          "path": "receipts/968b00daeae3011acd7ae4e44885b3f02046a909e7585472ca84657529d3482d.json",
+          "sha256": "c0333c6d31c49a5fbec8470904eaab26235143c9879bbf92784f797efa8b63e3"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      }
+    ]
+  },
+  "graphs": {
+    "57503528fc3b274b9e96cb873014e7f21dc0b801e6cca00d8e51385935282cf5": {
+      "kind": "production",
+      "jdk": {
+        "release": {
+          "JAVA_VERSION": "17.0.21",
+          "JAVA_RUNTIME_VERSION": "17.0.21+9",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+          "OS_ARCH": "x86_64"
+        },
+        "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+      },
+      "classpath": [
+        {
+          "name": "client.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/client.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/client.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/client.jar",
+          "sha256": "30396c2d7ae268d224d0accf5372f9849c85b241f5346313b477f30d63a77f06",
+          "introducedBy": {
+            "root": 0
+          }
+        },
+        {
+          "name": "kafka-server-4.5.0-SNAPSHOT.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-server-4.5.0-SNAPSHOT.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-server-4.5.0-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-server-4.5.0-SNAPSHOT.jar",
+          "sha256": "d8c028067bb4b286f8e2847f04870a79995f4ce8826af43c242f83b7051b5c1b",
+          "introducedBy": {
+            "root": 1
+          }
+        },
+        {
+          "name": "commons-validator-1.11.0.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-validator-1.11.0.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-validator-1.11.0.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-validator-1.11.0.jar",
+          "sha256": "b7e1dcdc60d581de82934f4600e25af9ad9366730af1704ddcbf459e4dcc85e5",
+          "introducedBy": {
+            "root": 2
+          }
+        },
+        {
+          "name": "kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+          "sha256": "bfdc14c62ca1d81b55e56621fed429eff57be039ad53e8a6936e0a0546112744",
+          "introducedBy": {
+            "root": 3
+          }
+        },
+        {
+          "name": "kafka-share-coordinator-4.5.0-SNAPSHOT.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-share-coordinator-4.5.0-SNAPSHOT.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-share-coordinator-4.5.0-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-share-coordinator-4.5.0-SNAPSHOT.jar",
+          "sha256": "50380067e44443252df6cf3b378f3602dc57106ce08dbe5abd3bd044aef11778",
+          "introducedBy": {
+            "root": 4
+          }
+        },
+        {
+          "name": "kafka-transaction-coordinator-4.5.0-SNAPSHOT.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-transaction-coordinator-4.5.0-SNAPSHOT.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-transaction-coordinator-4.5.0-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-transaction-coordinator-4.5.0-SNAPSHOT.jar",
+          "sha256": "da520115d09fddd1a129d63752dcbdd432b970b8c438059dd8fd9fb96ead5595",
+          "introducedBy": {
+            "root": 5
+          }
+        },
+        {
+          "name": "kafka-mirror-coordinator-4.5.0-SNAPSHOT.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-mirror-coordinator-4.5.0-SNAPSHOT.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-mirror-coordinator-4.5.0-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-mirror-coordinator-4.5.0-SNAPSHOT.jar",
+          "sha256": "b8ab0b28d7fc39cf1d78a1125a71c0e370c9afe5385a57fe356ace56d0eab0d7",
+          "introducedBy": {
+            "root": 6
+          }
+        },
+        {
+          "name": "kafka-coordinator-common-4.5.0-SNAPSHOT.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-coordinator-common-4.5.0-SNAPSHOT.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-coordinator-common-4.5.0-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-coordinator-common-4.5.0-SNAPSHOT.jar",
+          "sha256": "398e21a84cb8c03b8e43e91baa6837192c7fd0f7dd99ea418934530f4fb30b06",
+          "introducedBy": {
+            "root": 7
+          }
+        },
+        {
+          "name": "kafka-metadata-4.5.0-SNAPSHOT.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-metadata-4.5.0-SNAPSHOT.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-metadata-4.5.0-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-metadata-4.5.0-SNAPSHOT.jar",
+          "sha256": "934c9b8800cdf9975cb7df644788a9ccdb12204f6267765537617fd417f81568",
+          "introducedBy": {
+            "root": 8
+          }
+        },
+        {
+          "name": "kafka-raft-4.5.0-SNAPSHOT.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-raft-4.5.0-SNAPSHOT.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-raft-4.5.0-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-raft-4.5.0-SNAPSHOT.jar",
+          "sha256": "f28106fed506f66c38e1d6a3ade87ccbc7c83756d7dd380a4f95123f9052474e",
+          "introducedBy": {
+            "root": 9
+          }
+        },
+        {
+          "name": "kafka-storage-4.5.0-SNAPSHOT.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-storage-4.5.0-SNAPSHOT.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-storage-4.5.0-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-storage-4.5.0-SNAPSHOT.jar",
+          "sha256": "3896fee98f01abaead15d2fd83c3263344135dcf5be122fca9fbf0749111eb84",
+          "introducedBy": {
+            "root": 10
+          }
+        },
+        {
+          "name": "kafka-storage-api-4.5.0-SNAPSHOT.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-storage-api-4.5.0-SNAPSHOT.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-storage-api-4.5.0-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-storage-api-4.5.0-SNAPSHOT.jar",
+          "sha256": "eb56a3abc5f6f2c1b06cac063c46d94404745e6f5a19d666dae93838ed937e7f",
+          "introducedBy": {
+            "root": 11
+          }
+        },
+        {
+          "name": "kafka-server-common-4.5.0-SNAPSHOT.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-server-common-4.5.0-SNAPSHOT.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-server-common-4.5.0-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-server-common-4.5.0-SNAPSHOT.jar",
+          "sha256": "a53c27a424fff63f911b0f87406b497a8823eb70aca622b01c274855af22057e",
+          "introducedBy": {
+            "root": 12
+          }
+        },
+        {
+          "name": "kafka-group-coordinator-api-4.5.0-SNAPSHOT.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-group-coordinator-api-4.5.0-SNAPSHOT.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-group-coordinator-api-4.5.0-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-group-coordinator-api-4.5.0-SNAPSHOT.jar",
+          "sha256": "b762d9da16b799d2e97980fa8c13354e18fbc704b30da50f58d9d6cf6c917b43",
+          "introducedBy": {
+            "root": 13
+          }
+        },
+        {
+          "name": "kafka-clients-4.5.0-SNAPSHOT.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-clients-4.5.0-SNAPSHOT.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-clients-4.5.0-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-clients-4.5.0-SNAPSHOT.jar",
+          "sha256": "247957aa1320c0a2bb4428147837479aa2a1f400c34146f677706a83589206e9",
+          "introducedBy": {
+            "root": 14
+          }
+        },
+        {
+          "name": "jackson-core-2.22.4.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jackson-core-2.22.4.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jackson-core-2.22.4.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jackson-core-2.22.4.jar",
+          "sha256": "2d30c375cddea9657a1e1ef97547a2694b663b355facb4de53a097782b312d1a",
+          "introducedBy": {
+            "root": 15
+          }
+        },
+        {
+          "name": "jackson-databind-2.22.4.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jackson-databind-2.22.4.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jackson-databind-2.22.4.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jackson-databind-2.22.4.jar",
+          "sha256": "d4cbf8947087f305869826801913abdc50735a1fab2074a1993e7bc67ca974a3",
+          "introducedBy": {
+            "root": 16
+          }
+        },
+        {
+          "name": "metrics-core-2.2.0.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/metrics-core-2.2.0.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/metrics-core-2.2.0.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/metrics-core-2.2.0.jar",
+          "sha256": "6b7a14a6f34c10f8683f7b5e2f39df0f07b58c7dff0e468ebbc713905c46979c",
+          "introducedBy": {
+            "root": 17
+          }
+        },
+        {
+          "name": "slf4j-api-1.7.36.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/slf4j-api-1.7.36.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/slf4j-api-1.7.36.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/slf4j-api-1.7.36.jar",
+          "sha256": "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0",
+          "introducedBy": {
+            "root": 18
+          }
+        },
+        {
+          "name": "log4j-core-2.25.5.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/log4j-core-2.25.5.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/log4j-core-2.25.5.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/log4j-core-2.25.5.jar",
+          "sha256": "050c4f85deb48b055e9c041ac39043fbb79ce477841a11a1eb2969c86c6a0072",
+          "introducedBy": {
+            "root": 19
+          }
+        },
+        {
+          "name": "log4j-api-2.25.5.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/log4j-api-2.25.5.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/log4j-api-2.25.5.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/log4j-api-2.25.5.jar",
+          "sha256": "64777f73ea0b3104c04eb82befbdccc30a425a19e83ad06cb2f93aa303511863",
+          "introducedBy": {
+            "root": 20
+          }
+        },
+        {
+          "name": "commons-beanutils-1.11.0.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-beanutils-1.11.0.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-beanutils-1.11.0.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-beanutils-1.11.0.jar",
+          "sha256": "9e44ba68ec9a3f21286fa2a8bbb003b735c0f69101bb43144b79f4f8aaa74709",
+          "introducedBy": {
+            "root": 21
+          }
+        },
+        {
+          "name": "commons-digester-2.1.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-digester-2.1.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-digester-2.1.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-digester-2.1.jar",
+          "sha256": "e0b2b980a84fc6533c5ce291f1917b32c507f62bcad64198fff44368c2196a3d",
+          "introducedBy": {
+            "root": 22
+          }
+        },
+        {
+          "name": "commons-logging-1.4.0.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-logging-1.4.0.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-logging-1.4.0.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-logging-1.4.0.jar",
+          "sha256": "d175dbd751dd782a63bde28c7a039520e971f25e84b79c19b8435edc3603e0dc",
+          "introducedBy": {
+            "root": 23
+          }
+        },
+        {
+          "name": "commons-collections-3.2.2.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-collections-3.2.2.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-collections-3.2.2.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-collections-3.2.2.jar",
+          "sha256": "eeeae917917144a68a741d4c0dff66aa5c5c5fd85593ff217bced3fc8ca783b8",
+          "introducedBy": {
+            "root": 24
+          }
+        },
+        {
+          "name": "jackson-annotations-2.22.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jackson-annotations-2.22.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jackson-annotations-2.22.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jackson-annotations-2.22.jar",
+          "sha256": "21ddb598807d3a51a876704eb979d9296e1c6a6f47ab1826ff88c6d6a127a2d0",
+          "introducedBy": {
+            "root": 25
+          }
+        },
+        {
+          "name": "caffeine-3.2.4.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/caffeine-3.2.4.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/caffeine-3.2.4.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/caffeine-3.2.4.jar",
+          "sha256": "9d9d2cfd681fd9272ded3d27c9930db12f89f732345975aa113ebc223bbf1224",
+          "introducedBy": {
+            "root": 26
+          }
+        },
+        {
+          "name": "jspecify-1.0.0.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jspecify-1.0.0.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jspecify-1.0.0.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jspecify-1.0.0.jar",
+          "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
+          "introducedBy": {
+            "root": 27
+          }
+        },
+        {
+          "name": "zstd-jni-1.5.7-17.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/zstd-jni-1.5.7-17.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/zstd-jni-1.5.7-17.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/zstd-jni-1.5.7-17.jar",
+          "sha256": "c9043e2da8a16c13b6cd7661a5cb56685a573c3546ef4bd0ead67b0b67c2e107",
+          "introducedBy": {
+            "root": 28
+          }
+        },
+        {
+          "name": "lz4-java-1.11.4.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/lz4-java-1.11.4.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/lz4-java-1.11.4.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/lz4-java-1.11.4.jar",
+          "sha256": "58c8e0b813960d2a248e050c353baea73139b48a2ffc55382d42c69707e17325",
+          "introducedBy": {
+            "root": 29
+          }
+        },
+        {
+          "name": "snappy-java-1.1.10.12.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/snappy-java-1.1.10.12.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/snappy-java-1.1.10.12.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/snappy-java-1.1.10.12.jar",
+          "sha256": "1c03ce77b3f2e926c25a952612e372404d80bc88c6c8052bede964804fabd732",
+          "introducedBy": {
+            "root": 30
+          }
+        },
+        {
+          "name": "opentelemetry-proto-1.3.2-alpha.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/opentelemetry-proto-1.3.2-alpha.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/opentelemetry-proto-1.3.2-alpha.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/opentelemetry-proto-1.3.2-alpha.jar",
+          "sha256": "5e5d61a86cbdbc1db8c806894b6e4e253ea151671903ed51c021c705f7c37440",
+          "introducedBy": {
+            "root": 31
+          }
+        },
+        {
+          "name": "protobuf-java-3.25.5.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/protobuf-java-3.25.5.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/protobuf-java-3.25.5.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/protobuf-java-3.25.5.jar",
+          "sha256": "8540247fad9e06baefa8fb45eb313802d019f485f14300e0f9d6b556ed88e753",
+          "introducedBy": {
+            "root": 32
+          }
+        },
+        {
+          "name": "commons-net-3.13.0.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-net-3.13.0.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-net-3.13.0.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-net-3.13.0.jar",
+          "sha256": "9e88444afadc9467f0bf3d328f93b9538da35a9be05cdee430766e64fddbd6c5",
+          "introducedBy": {
+            "root": 33
+          }
+        },
+        {
+          "name": "jopt-simple-5.0.4.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jopt-simple-5.0.4.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jopt-simple-5.0.4.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jopt-simple-5.0.4.jar",
+          "sha256": "df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28",
+          "introducedBy": {
+            "root": 34
+          }
+        },
+        {
+          "name": "pcollections-4.0.2.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/pcollections-4.0.2.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/pcollections-4.0.2.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/pcollections-4.0.2.jar",
+          "sha256": "2bbeef5797a241300c4f7513cd546239629ed7deda4fc0c31df90bb95f5f13ef",
+          "introducedBy": {
+            "root": 35
+          }
+        },
+        {
+          "name": "re2j-1.8.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/re2j-1.8.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/re2j-1.8.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/re2j-1.8.jar",
+          "sha256": "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7",
+          "introducedBy": {
+            "root": 36
+          }
+        },
+        {
+          "name": "hash4j-0.22.0.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/hash4j-0.22.0.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/hash4j-0.22.0.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/hash4j-0.22.0.jar",
+          "sha256": "23028a3fd006e530bf495f551083208187cafd8f80624d048eba56442f16a50e",
+          "introducedBy": {
+            "root": 37
+          }
+        },
+        {
+          "name": "HdrHistogram-2.2.2.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/HdrHistogram-2.2.2.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/HdrHistogram-2.2.2.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/parent/HdrHistogram-2.2.2.jar",
+          "sha256": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8",
+          "introducedBy": {
+            "root": 38
+          }
+        }
+      ],
+      "environment": {
+        "locale": "C.UTF-8",
+        "timezone": "UTC",
+        "home": "fresh trial",
+        "inputs": []
+      },
+      "orderedRoots": [
+        "/tmp/fast-follow-job-xl2nzefn/client.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-server-4.5.0-SNAPSHOT.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-validator-1.11.0.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-share-coordinator-4.5.0-SNAPSHOT.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-transaction-coordinator-4.5.0-SNAPSHOT.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-mirror-coordinator-4.5.0-SNAPSHOT.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-coordinator-common-4.5.0-SNAPSHOT.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-metadata-4.5.0-SNAPSHOT.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-raft-4.5.0-SNAPSHOT.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-storage-4.5.0-SNAPSHOT.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-storage-api-4.5.0-SNAPSHOT.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-server-common-4.5.0-SNAPSHOT.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-group-coordinator-api-4.5.0-SNAPSHOT.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/kafka-clients-4.5.0-SNAPSHOT.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jackson-core-2.22.4.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jackson-databind-2.22.4.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/metrics-core-2.2.0.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/slf4j-api-1.7.36.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/log4j-core-2.25.5.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/log4j-api-2.25.5.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-beanutils-1.11.0.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-digester-2.1.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-logging-1.4.0.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-collections-3.2.2.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jackson-annotations-2.22.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/caffeine-3.2.4.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jspecify-1.0.0.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/zstd-jni-1.5.7-17.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/lz4-java-1.11.4.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/snappy-java-1.1.10.12.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/opentelemetry-proto-1.3.2-alpha.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/protobuf-java-3.25.5.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/commons-net-3.13.0.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/jopt-simple-5.0.4.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/pcollections-4.0.2.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/re2j-1.8.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/hash4j-0.22.0.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/parent/HdrHistogram-2.2.2.jar"
+      ],
+      "loader": {
+        "scope": "application",
+        "delegation": "parent-first"
+      },
+      "clientIndex": 0,
+      "manifestClassPath": {
+        "declarations": [],
+        "bound": [],
+        "absent": [],
+        "unresolved": [],
+        "edges": []
+      },
+      "key": "57503528fc3b274b9e96cb873014e7f21dc0b801e6cca00d8e51385935282cf5",
+      "commit": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+      "sourceSha256": "d63549e3b9155347e861228ebed51e34569e78aee6b4de0866e54a6d1509ba04",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision."
+    },
+    "7892da063ba43cc51b1b61b2b09b3c270ec8ef92fe6c978bbfc0041f10f3dcc5": {
+      "kind": "production",
+      "jdk": {
+        "release": {
+          "JAVA_VERSION": "17.0.21",
+          "JAVA_RUNTIME_VERSION": "17.0.21+9",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+          "OS_ARCH": "x86_64"
+        },
+        "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
+      },
+      "classpath": [
+        {
+          "name": "client.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/client.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/client.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/client.jar",
+          "sha256": "30396c2d7ae268d224d0accf5372f9849c85b241f5346313b477f30d63a77f06",
+          "introducedBy": {
+            "root": 0
+          }
+        },
+        {
+          "name": "kafka-server-4.5.0-SNAPSHOT.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-server-4.5.0-SNAPSHOT.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-server-4.5.0-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-server-4.5.0-SNAPSHOT.jar",
+          "sha256": "2112465052e1407d2c713c2a8c7f973c12ac65adc90e93a7f821302856dcac31",
+          "introducedBy": {
+            "root": 1
+          }
+        },
+        {
+          "name": "commons-validator-1.11.0.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-validator-1.11.0.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-validator-1.11.0.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-validator-1.11.0.jar",
+          "sha256": "b7e1dcdc60d581de82934f4600e25af9ad9366730af1704ddcbf459e4dcc85e5",
+          "introducedBy": {
+            "root": 2
+          }
+        },
+        {
+          "name": "kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+          "sha256": "e40160f56f60cbde848be15e93265531471f05337ef04b26c0cf2a2b754af29f",
+          "introducedBy": {
+            "root": 3
+          }
+        },
+        {
+          "name": "kafka-share-coordinator-4.5.0-SNAPSHOT.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-share-coordinator-4.5.0-SNAPSHOT.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-share-coordinator-4.5.0-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-share-coordinator-4.5.0-SNAPSHOT.jar",
+          "sha256": "3191e9071c1e4dcb88f1a3761f339b6c6da07602dac5dc137547b7ec6fd28994",
+          "introducedBy": {
+            "root": 4
+          }
+        },
+        {
+          "name": "kafka-transaction-coordinator-4.5.0-SNAPSHOT.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-transaction-coordinator-4.5.0-SNAPSHOT.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-transaction-coordinator-4.5.0-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-transaction-coordinator-4.5.0-SNAPSHOT.jar",
+          "sha256": "c322e7948f19f70220699275cc2f5b0540e3396e6a9c2baaf5d143e165fef83b",
+          "introducedBy": {
+            "root": 5
+          }
+        },
+        {
+          "name": "kafka-mirror-coordinator-4.5.0-SNAPSHOT.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-mirror-coordinator-4.5.0-SNAPSHOT.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-mirror-coordinator-4.5.0-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-mirror-coordinator-4.5.0-SNAPSHOT.jar",
+          "sha256": "df82adb3d80451aac2bd4e136651b1a93ff708261fdff781cdc7f2552d949082",
+          "introducedBy": {
+            "root": 6
+          }
+        },
+        {
+          "name": "kafka-coordinator-common-4.5.0-SNAPSHOT.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-coordinator-common-4.5.0-SNAPSHOT.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-coordinator-common-4.5.0-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-coordinator-common-4.5.0-SNAPSHOT.jar",
+          "sha256": "6d4376ee69fd8a6c8100cf07da83da2476efc86712554daa1768de284699ab97",
+          "introducedBy": {
+            "root": 7
+          }
+        },
+        {
+          "name": "kafka-metadata-4.5.0-SNAPSHOT.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-metadata-4.5.0-SNAPSHOT.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-metadata-4.5.0-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-metadata-4.5.0-SNAPSHOT.jar",
+          "sha256": "8b826fdecda609e08b55d498cb7889453eb6458ba0ebc7a2d34492056d34709f",
+          "introducedBy": {
+            "root": 8
+          }
+        },
+        {
+          "name": "kafka-raft-4.5.0-SNAPSHOT.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-raft-4.5.0-SNAPSHOT.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-raft-4.5.0-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-raft-4.5.0-SNAPSHOT.jar",
+          "sha256": "c272533d864e30a850392065e5603e4075245b265adf599359cd35d8db3389f7",
+          "introducedBy": {
+            "root": 9
+          }
+        },
+        {
+          "name": "kafka-storage-4.5.0-SNAPSHOT.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-storage-4.5.0-SNAPSHOT.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-storage-4.5.0-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-storage-4.5.0-SNAPSHOT.jar",
+          "sha256": "21f97d094091b3ae35a9f66275fd22caaca10616243b051e784add8473ee7748",
+          "introducedBy": {
+            "root": 10
+          }
+        },
+        {
+          "name": "kafka-storage-api-4.5.0-SNAPSHOT.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-storage-api-4.5.0-SNAPSHOT.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-storage-api-4.5.0-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-storage-api-4.5.0-SNAPSHOT.jar",
+          "sha256": "50633eeced22d65a48e65181decb99289271d9e04b901b76bc2d71f82961b02e",
+          "introducedBy": {
+            "root": 11
+          }
+        },
+        {
+          "name": "kafka-server-common-4.5.0-SNAPSHOT.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-server-common-4.5.0-SNAPSHOT.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-server-common-4.5.0-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-server-common-4.5.0-SNAPSHOT.jar",
+          "sha256": "f1801f95e7287172303c7262241173f84bef0eaf9cb9ff8be25e742287dda41a",
+          "introducedBy": {
+            "root": 12
+          }
+        },
+        {
+          "name": "kafka-group-coordinator-api-4.5.0-SNAPSHOT.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-group-coordinator-api-4.5.0-SNAPSHOT.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-group-coordinator-api-4.5.0-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-group-coordinator-api-4.5.0-SNAPSHOT.jar",
+          "sha256": "9e648866c770f6094f8d5ebf97462bf8725ebfbb1f2cd5beb52dff3a930d30c6",
+          "introducedBy": {
+            "root": 13
+          }
+        },
+        {
+          "name": "kafka-clients-4.5.0-SNAPSHOT.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-clients-4.5.0-SNAPSHOT.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-clients-4.5.0-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-clients-4.5.0-SNAPSHOT.jar",
+          "sha256": "52368df9a6119a34cef2dca9c389a0fbae01e2005dcbe1b7093b12d2a366703a",
+          "introducedBy": {
+            "root": 14
+          }
+        },
+        {
+          "name": "jackson-core-2.22.4.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jackson-core-2.22.4.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jackson-core-2.22.4.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jackson-core-2.22.4.jar",
+          "sha256": "2d30c375cddea9657a1e1ef97547a2694b663b355facb4de53a097782b312d1a",
+          "introducedBy": {
+            "root": 15
+          }
+        },
+        {
+          "name": "jackson-databind-2.22.4.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jackson-databind-2.22.4.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jackson-databind-2.22.4.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jackson-databind-2.22.4.jar",
+          "sha256": "d4cbf8947087f305869826801913abdc50735a1fab2074a1993e7bc67ca974a3",
+          "introducedBy": {
+            "root": 16
+          }
+        },
+        {
+          "name": "metrics-core-2.2.0.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/metrics-core-2.2.0.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/metrics-core-2.2.0.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/metrics-core-2.2.0.jar",
+          "sha256": "6b7a14a6f34c10f8683f7b5e2f39df0f07b58c7dff0e468ebbc713905c46979c",
+          "introducedBy": {
+            "root": 17
+          }
+        },
+        {
+          "name": "slf4j-api-1.7.36.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/slf4j-api-1.7.36.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/slf4j-api-1.7.36.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/slf4j-api-1.7.36.jar",
+          "sha256": "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0",
+          "introducedBy": {
+            "root": 18
+          }
+        },
+        {
+          "name": "log4j-core-2.25.5.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/log4j-core-2.25.5.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/log4j-core-2.25.5.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/log4j-core-2.25.5.jar",
+          "sha256": "050c4f85deb48b055e9c041ac39043fbb79ce477841a11a1eb2969c86c6a0072",
+          "introducedBy": {
+            "root": 19
+          }
+        },
+        {
+          "name": "log4j-api-2.25.5.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/log4j-api-2.25.5.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/log4j-api-2.25.5.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/log4j-api-2.25.5.jar",
+          "sha256": "64777f73ea0b3104c04eb82befbdccc30a425a19e83ad06cb2f93aa303511863",
+          "introducedBy": {
+            "root": 20
+          }
+        },
+        {
+          "name": "commons-beanutils-1.11.0.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-beanutils-1.11.0.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-beanutils-1.11.0.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-beanutils-1.11.0.jar",
+          "sha256": "9e44ba68ec9a3f21286fa2a8bbb003b735c0f69101bb43144b79f4f8aaa74709",
+          "introducedBy": {
+            "root": 21
+          }
+        },
+        {
+          "name": "commons-digester-2.1.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-digester-2.1.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-digester-2.1.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-digester-2.1.jar",
+          "sha256": "e0b2b980a84fc6533c5ce291f1917b32c507f62bcad64198fff44368c2196a3d",
+          "introducedBy": {
+            "root": 22
+          }
+        },
+        {
+          "name": "commons-logging-1.4.0.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-logging-1.4.0.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-logging-1.4.0.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-logging-1.4.0.jar",
+          "sha256": "d175dbd751dd782a63bde28c7a039520e971f25e84b79c19b8435edc3603e0dc",
+          "introducedBy": {
+            "root": 23
+          }
+        },
+        {
+          "name": "commons-collections-3.2.2.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-collections-3.2.2.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-collections-3.2.2.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-collections-3.2.2.jar",
+          "sha256": "eeeae917917144a68a741d4c0dff66aa5c5c5fd85593ff217bced3fc8ca783b8",
+          "introducedBy": {
+            "root": 24
+          }
+        },
+        {
+          "name": "jackson-annotations-2.22.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jackson-annotations-2.22.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jackson-annotations-2.22.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jackson-annotations-2.22.jar",
+          "sha256": "21ddb598807d3a51a876704eb979d9296e1c6a6f47ab1826ff88c6d6a127a2d0",
+          "introducedBy": {
+            "root": 25
+          }
+        },
+        {
+          "name": "caffeine-3.2.4.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/caffeine-3.2.4.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/caffeine-3.2.4.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/caffeine-3.2.4.jar",
+          "sha256": "9d9d2cfd681fd9272ded3d27c9930db12f89f732345975aa113ebc223bbf1224",
+          "introducedBy": {
+            "root": 26
+          }
+        },
+        {
+          "name": "jspecify-1.0.0.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jspecify-1.0.0.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jspecify-1.0.0.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jspecify-1.0.0.jar",
+          "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
+          "introducedBy": {
+            "root": 27
+          }
+        },
+        {
+          "name": "zstd-jni-1.5.7-17.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/zstd-jni-1.5.7-17.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/zstd-jni-1.5.7-17.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/zstd-jni-1.5.7-17.jar",
+          "sha256": "c9043e2da8a16c13b6cd7661a5cb56685a573c3546ef4bd0ead67b0b67c2e107",
+          "introducedBy": {
+            "root": 28
+          }
+        },
+        {
+          "name": "lz4-java-1.11.4.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/lz4-java-1.11.4.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/lz4-java-1.11.4.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/lz4-java-1.11.4.jar",
+          "sha256": "58c8e0b813960d2a248e050c353baea73139b48a2ffc55382d42c69707e17325",
+          "introducedBy": {
+            "root": 29
+          }
+        },
+        {
+          "name": "snappy-java-1.1.10.12.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/snappy-java-1.1.10.12.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/snappy-java-1.1.10.12.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/snappy-java-1.1.10.12.jar",
+          "sha256": "1c03ce77b3f2e926c25a952612e372404d80bc88c6c8052bede964804fabd732",
+          "introducedBy": {
+            "root": 30
+          }
+        },
+        {
+          "name": "opentelemetry-proto-1.3.2-alpha.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/opentelemetry-proto-1.3.2-alpha.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/opentelemetry-proto-1.3.2-alpha.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/opentelemetry-proto-1.3.2-alpha.jar",
+          "sha256": "5e5d61a86cbdbc1db8c806894b6e4e253ea151671903ed51c021c705f7c37440",
+          "introducedBy": {
+            "root": 31
+          }
+        },
+        {
+          "name": "protobuf-java-3.25.5.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/protobuf-java-3.25.5.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/protobuf-java-3.25.5.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/protobuf-java-3.25.5.jar",
+          "sha256": "8540247fad9e06baefa8fb45eb313802d019f485f14300e0f9d6b556ed88e753",
+          "introducedBy": {
+            "root": 32
+          }
+        },
+        {
+          "name": "commons-net-3.13.0.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-net-3.13.0.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-net-3.13.0.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-net-3.13.0.jar",
+          "sha256": "9e88444afadc9467f0bf3d328f93b9538da35a9be05cdee430766e64fddbd6c5",
+          "introducedBy": {
+            "root": 33
+          }
+        },
+        {
+          "name": "jopt-simple-5.0.4.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jopt-simple-5.0.4.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jopt-simple-5.0.4.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jopt-simple-5.0.4.jar",
+          "sha256": "df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28",
+          "introducedBy": {
+            "root": 34
+          }
+        },
+        {
+          "name": "pcollections-4.0.2.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/pcollections-4.0.2.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/pcollections-4.0.2.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/pcollections-4.0.2.jar",
+          "sha256": "2bbeef5797a241300c4f7513cd546239629ed7deda4fc0c31df90bb95f5f13ef",
+          "introducedBy": {
+            "root": 35
+          }
+        },
+        {
+          "name": "re2j-1.8.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/re2j-1.8.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/re2j-1.8.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/re2j-1.8.jar",
+          "sha256": "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7",
+          "introducedBy": {
+            "root": 36
+          }
+        },
+        {
+          "name": "hash4j-0.22.0.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/hash4j-0.22.0.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/hash4j-0.22.0.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/hash4j-0.22.0.jar",
+          "sha256": "23028a3fd006e530bf495f551083208187cafd8f80624d048eba56442f16a50e",
+          "introducedBy": {
+            "root": 37
+          }
+        },
+        {
+          "name": "HdrHistogram-2.2.2.jar",
+          "file": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/HdrHistogram-2.2.2.jar",
+          "originalFile": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/HdrHistogram-2.2.2.jar",
+          "deploymentPath": "/tmp/fast-follow-job-xl2nzefn/runtime/fix/HdrHistogram-2.2.2.jar",
+          "sha256": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8",
+          "introducedBy": {
+            "root": 38
+          }
+        }
+      ],
+      "environment": {
+        "locale": "C.UTF-8",
+        "timezone": "UTC",
+        "home": "fresh trial",
+        "inputs": []
+      },
+      "orderedRoots": [
+        "/tmp/fast-follow-job-xl2nzefn/client.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-server-4.5.0-SNAPSHOT.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-validator-1.11.0.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-share-coordinator-4.5.0-SNAPSHOT.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-transaction-coordinator-4.5.0-SNAPSHOT.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-mirror-coordinator-4.5.0-SNAPSHOT.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-coordinator-common-4.5.0-SNAPSHOT.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-metadata-4.5.0-SNAPSHOT.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-raft-4.5.0-SNAPSHOT.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-storage-4.5.0-SNAPSHOT.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-storage-api-4.5.0-SNAPSHOT.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-server-common-4.5.0-SNAPSHOT.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-group-coordinator-api-4.5.0-SNAPSHOT.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/kafka-clients-4.5.0-SNAPSHOT.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jackson-core-2.22.4.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jackson-databind-2.22.4.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/metrics-core-2.2.0.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/slf4j-api-1.7.36.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/log4j-core-2.25.5.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/log4j-api-2.25.5.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-beanutils-1.11.0.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-digester-2.1.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-logging-1.4.0.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-collections-3.2.2.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jackson-annotations-2.22.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/caffeine-3.2.4.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jspecify-1.0.0.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/zstd-jni-1.5.7-17.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/lz4-java-1.11.4.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/snappy-java-1.1.10.12.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/opentelemetry-proto-1.3.2-alpha.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/protobuf-java-3.25.5.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/commons-net-3.13.0.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/jopt-simple-5.0.4.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/pcollections-4.0.2.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/re2j-1.8.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/hash4j-0.22.0.jar",
+        "/tmp/fast-follow-job-xl2nzefn/runtime/fix/HdrHistogram-2.2.2.jar"
+      ],
+      "loader": {
+        "scope": "application",
+        "delegation": "parent-first"
+      },
+      "clientIndex": 0,
+      "manifestClassPath": {
+        "declarations": [],
+        "bound": [],
+        "absent": [],
+        "unresolved": [],
+        "edges": []
+      },
+      "key": "7892da063ba43cc51b1b61b2b09b3c270ec8ef92fe6c978bbfc0041f10f3dcc5",
+      "commit": "23d53d245fbabf46a820258f6c0245e5a047c08d",
+      "sourceSha256": "d63549e3b9155347e861228ebed51e34569e78aee6b4de0866e54a6d1509ba04",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision."
+    }
+  },
+  "tools": {
+    "comparator": "935d4dbb817f2900637f9066676dd4abd8f34edac86b0be1fb1baa8980fc37b0",
+    "jvmRunner": "c71844832f0c7c97d208dd215d392e936d94d05245a8e4032fc972b09cbbcd76"
+  },
+  "deploymentQuestions": {
+    "originalBinary": "same client JAR on both deployments",
+    "unchangedSourceBuild": "both supplied preparations record matching source digests",
+    "adaptedApplication": "compare the supplied client and runtime on each side"
+  },
+  "claims": [
+    {
+      "id": "q2",
+      "claimKey": "d01e33fa7fe3a8bfde5ab5bd7855f4cb307a3b3963213442313d8eda88725745",
+      "executionKey": "2bfc4d24427235a729b431a4d115a5746ea54f44f235ecdd5728c17bc9bff8b8",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "Reverse only the order of replacement and completion of the old disconnect. Log leave but perform the identical replacement immediately after disconnect returns.",
+      "domain": [
+        {
+          "args": [
+            "2"
+          ],
+          "expected": {
+            "return": "[leave, empty]|new|1|1|5"
+          }
+        }
+      ],
+      "scope": "The old session has genuinely left before the replacement arrives. Removing an absent key within replacement is a no-op.",
+      "cohort": "registered",
+      "intent": "preserve",
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "Reverse only the order of replacement and completion of the old disconnect. Log leave but perform the identical replacement immediately after disconnect returns."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "bebe684b2b41493eae3459eef098f3fc7c529f1a10b175afa46030f24c3e56a9",
+        "new": "7813fc98dea03eafb13c9bf90635c4305df56eba1ac06243c831701e87f3eae0"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "2"
+          ],
+          "expected": {
+            "return": "[leave, empty]|new|1|1|5"
+          },
+          "old": {
+            "return": "[leave, empty]|new|1|1|5"
+          },
+          "new": {
+            "return": "[leave, empty]|new|1|1|5"
+          },
+          "status": "established",
+          "id": "a2b1c492ac0da81c3cf1670cb5773a05d42ac7c1ef0ca7e0dc1b472b4f2a10c3"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "a2b1c492ac0da81c3cf1670cb5773a05d42ac7c1ef0ca7e0dc1b472b4f2a10c3",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/c5e8faae7ddf30fea65909a756fe39925a6c0b7c1a8e5367deeb30f5c0608a1b.json",
+        "sha256": "3d3240de4657939f9181a5c3f15d1405560dd72f949d314da925238c97de5f6c"
+      },
+      "observerAndReplaySeconds": 5.12
+    },
+    {
+      "id": "q3",
+      "claimKey": "2d0bbe668f9ac7b6adb88c8f20f08726c1bf1d29fcab6bf96eed46815fd72ad3",
+      "executionKey": "9c0719f394feb3a78092e114f7551c5f14a8c2794542f13ce06377ecd45abf0a",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "Start with the same old session, disconnect an unknown ID and make no replacement",
+      "domain": [
+        {
+          "args": [
+            "3"
+          ],
+          "expected": {
+            "return": "[]|old|1|1|1|same=true"
+          }
+        }
+      ],
+      "scope": "An unknown connection has no registration for G/M.",
+      "cohort": "control",
+      "intent": "preserve",
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "Start with the same old session, disconnect an unknown ID and make no replacement"
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "bebe684b2b41493eae3459eef098f3fc7c529f1a10b175afa46030f24c3e56a9",
+        "new": "7813fc98dea03eafb13c9bf90635c4305df56eba1ac06243c831701e87f3eae0"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "3"
+          ],
+          "expected": {
+            "return": "[]|old|1|1|1|same=true"
+          },
+          "old": {
+            "return": "[]|old|1|1|1|same=true"
+          },
+          "new": {
+            "return": "[]|old|1|1|1|same=true"
+          },
+          "status": "established",
+          "id": "9433666dccfa615ba1a980eaf8baa39e9f2886ff565c6ee9907cbd1dff489b8b"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "9433666dccfa615ba1a980eaf8baa39e9f2886ff565c6ee9907cbd1dff489b8b",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/0aeaccf4a8d4e3f2aa24493835d046b1ae43242e904c57d3273fcb5dd2c9fb4f.json",
+        "sha256": "7fadc1a095d4f965c3239ca3134187e95812ea2859a03d57541cfcc8c5fc0838"
+      },
+      "observerAndReplaySeconds": 5.05
+    },
+    {
+      "id": "q7",
+      "claimKey": "a178ec24b24562127af562ccaebe7c68f1af75209ffd0da68f48a339a6b9e689",
+      "executionKey": "aa2e9f80143028fa57cda031ddaf8688ae93ffe3fec844f9d79112b14952886c",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "Disconnect old, install new after return, then disconnect new after its successful installation.",
+      "domain": [
+        {
+          "args": [
+            "7"
+          ],
+          "expected": {
+            "return": "[leave, empty, leave, empty]|absent|0|null|0"
+          }
+        }
+      ],
+      "scope": "The first completed disconnect has released its owner before the second one is admitted. The independent unknown-connection control starts with one live partition.",
+      "cohort": "registered",
+      "intent": "preserve",
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "Disconnect old, install new after return, then disconnect new after its successful installation."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "bebe684b2b41493eae3459eef098f3fc7c529f1a10b175afa46030f24c3e56a9",
+        "new": "7813fc98dea03eafb13c9bf90635c4305df56eba1ac06243c831701e87f3eae0"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "7"
+          ],
+          "expected": {
+            "return": "[leave, empty, leave, empty]|absent|0|null|0"
+          },
+          "old": {
+            "return": "[leave, empty, leave, empty]|absent|0|null|0"
+          },
+          "new": {
+            "return": "[leave, empty, leave, empty]|absent|0|null|0"
+          },
+          "status": "established",
+          "id": "c230ec081aa4849d0dbad8148781cf3b62e6430b87303daf4a0f7acb4a626aa1"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "c230ec081aa4849d0dbad8148781cf3b62e6430b87303daf4a0f7acb4a626aa1",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/6044a138423cf0be736eac7a3cadf10fb8f06adea5b3ad23a4deab760283ad26.json",
+        "sha256": "6b515f1e0db627d4731f71fae3d4ea5b74eeedce0c8d06efbe87bd5001434f14"
+      },
+      "observerAndReplaySeconds": 5.234
+    },
+    {
+      "id": "q8",
+      "claimKey": "ae0823366aab0a3e6f403725fc8c32cb69d51c0df82dd08b951ea7267f081c56",
+      "executionKey": "0d7dd8fbb7b262497390f1e2635a5d3ab258791a4397e6b85e20dc1349e37160",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "After a completed ordinary departure, inspect the public listener method and the recorded notifications and totals.",
+      "domain": [
+        {
+          "args": [
+            "8"
+          ],
+          "expected": {
+            "return": "onMemberLeave[class java.lang.String, class java.lang.String]|[leave, empty]|0|0"
+          }
+        }
+      ],
+      "scope": "The public method parameter list identifies what the callback can receive. Membership and partition totals independently check completion.",
+      "cohort": "registered",
+      "intent": {
+        "allowedChanges": [
+          {
+            "input": 0,
+            "expectedNew": {
+              "return": "onMemberLeave[class java.lang.String, class java.lang.String, class java.lang.String]|[leave, empty]|0|0"
+            }
+          }
+        ]
+      },
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "After a completed ordinary departure, inspect the public listener method and the recorded notifications and totals."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "bebe684b2b41493eae3459eef098f3fc7c529f1a10b175afa46030f24c3e56a9",
+        "new": "7813fc98dea03eafb13c9bf90635c4305df56eba1ac06243c831701e87f3eae0"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "8"
+          ],
+          "expected": {
+            "return": "onMemberLeave[class java.lang.String, class java.lang.String]|[leave, empty]|0|0"
+          },
+          "old": {
+            "return": "onMemberLeave[class java.lang.String, class java.lang.String]|[leave, empty]|0|0"
+          },
+          "new": {
+            "return": "onMemberLeave[class java.lang.String, class java.lang.String, class java.lang.String]|[leave, empty]|0|0"
+          },
+          "intendedChange": {
+            "return": "onMemberLeave[class java.lang.String, class java.lang.String, class java.lang.String]|[leave, empty]|0|0"
+          },
+          "status": "established",
+          "id": "b63bfafc5ab2c0cb87d3571703f025534c847425ff492e79af06cd96ec629608"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "b63bfafc5ab2c0cb87d3571703f025534c847425ff492e79af06cd96ec629608",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/968b00daeae3011acd7ae4e44885b3f02046a909e7585472ca84657529d3482d.json",
+        "sha256": "c0333c6d31c49a5fbec8470904eaab26235143c9879bbf92784f797efa8b63e3"
+      },
+      "observerAndReplaySeconds": 5.316
+    }
+  ],
+  "preparationSeconds": 2.0165,
+  "discovery": {
+    "mode": "supplied entry",
+    "probed": [
+      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+    ],
+    "totalCandidates": 1,
+    "manualProviderIndices": 0,
+    "jvmProbes": 2,
+    "checkerBatches": 1,
+    "boundOnBothRevisions": [
+      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+    ],
+    "selectedEntries": [
+      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+    ]
+  },
+  "executionState": "complete",
+  "counts": {
+    "registered": {
+      "established": 3
+    },
+    "additional": {},
+    "control": {
+      "established": 1
+    }
+  },
+  "wallSeconds": 23.4012,
+  "preservation": {
+    "schema": "preservation-review/v1",
+    "change": "https://github.com/apache/kafka/pull/24425",
+    "pair": "pair-68c22856614bbe2317fd39a1",
+    "phase": "complete",
+    "claims": [
+      {
+        "id": "claim-dc2abee4a1351bf9512cd591",
+        "name": "q2",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "d01e33fa7fe3a8bfde5ab5bd7855f4cb307a3b3963213442313d8eda88725745"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-68c22856614bbe2317fd39a1",
+        "claimKey": "d01e33fa7fe3a8bfde5ab5bd7855f4cb307a3b3963213442313d8eda88725745",
+        "executionKey": "2bfc4d24427235a729b431a4d115a5746ea54f44f235ecdd5728c17bc9bff8b8",
+        "domain": [
+          {
+            "args": [
+              "2"
+            ],
+            "expected": {
+              "return": "[leave, empty]|new|1|1|5"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "Reverse only the order of replacement and completion of the old disconnect. Log leave but perform the identical replacement immediately after disconnect returns."
+        ],
+        "observation": "Reverse only the order of replacement and completion of the old disconnect. Log leave but perform the identical replacement immediately after disconnect returns.",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": "preserve",
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/c5e8faae7ddf30fea65909a756fe39925a6c0b7c1a8e5367deeb30f5c0608a1b.json",
+          "sha256": "3d3240de4657939f9181a5c3f15d1405560dd72f949d314da925238c97de5f6c"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "2"
+            ],
+            "expected": {
+              "return": "[leave, empty]|new|1|1|5"
+            },
+            "old": {
+              "return": "[leave, empty]|new|1|1|5"
+            },
+            "new": {
+              "return": "[leave, empty]|new|1|1|5"
+            },
+            "status": "established",
+            "id": "a2b1c492ac0da81c3cf1670cb5773a05d42ac7c1ef0ca7e0dc1b472b4f2a10c3"
+          }
+        ]
+      },
+      {
+        "id": "claim-314658276a9afb79e25a72d5",
+        "name": "q3",
+        "cohort": "control",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "control",
+          "record": "2d0bbe668f9ac7b6adb88c8f20f08726c1bf1d29fcab6bf96eed46815fd72ad3"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-68c22856614bbe2317fd39a1",
+        "claimKey": "2d0bbe668f9ac7b6adb88c8f20f08726c1bf1d29fcab6bf96eed46815fd72ad3",
+        "executionKey": "9c0719f394feb3a78092e114f7551c5f14a8c2794542f13ce06377ecd45abf0a",
+        "domain": [
+          {
+            "args": [
+              "3"
+            ],
+            "expected": {
+              "return": "[]|old|1|1|1|same=true"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "Start with the same old session, disconnect an unknown ID and make no replacement"
+        ],
+        "observation": "Start with the same old session, disconnect an unknown ID and make no replacement",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": "preserve",
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/0aeaccf4a8d4e3f2aa24493835d046b1ae43242e904c57d3273fcb5dd2c9fb4f.json",
+          "sha256": "7fadc1a095d4f965c3239ca3134187e95812ea2859a03d57541cfcc8c5fc0838"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "3"
+            ],
+            "expected": {
+              "return": "[]|old|1|1|1|same=true"
+            },
+            "old": {
+              "return": "[]|old|1|1|1|same=true"
+            },
+            "new": {
+              "return": "[]|old|1|1|1|same=true"
+            },
+            "status": "established",
+            "id": "9433666dccfa615ba1a980eaf8baa39e9f2886ff565c6ee9907cbd1dff489b8b"
+          }
+        ]
+      },
+      {
+        "id": "claim-4de9b348d32629d3ed6a880c",
+        "name": "q7",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "a178ec24b24562127af562ccaebe7c68f1af75209ffd0da68f48a339a6b9e689"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-68c22856614bbe2317fd39a1",
+        "claimKey": "a178ec24b24562127af562ccaebe7c68f1af75209ffd0da68f48a339a6b9e689",
+        "executionKey": "aa2e9f80143028fa57cda031ddaf8688ae93ffe3fec844f9d79112b14952886c",
+        "domain": [
+          {
+            "args": [
+              "7"
+            ],
+            "expected": {
+              "return": "[leave, empty, leave, empty]|absent|0|null|0"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "Disconnect old, install new after return, then disconnect new after its successful installation."
+        ],
+        "observation": "Disconnect old, install new after return, then disconnect new after its successful installation.",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": "preserve",
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/6044a138423cf0be736eac7a3cadf10fb8f06adea5b3ad23a4deab760283ad26.json",
+          "sha256": "6b515f1e0db627d4731f71fae3d4ea5b74eeedce0c8d06efbe87bd5001434f14"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "7"
+            ],
+            "expected": {
+              "return": "[leave, empty, leave, empty]|absent|0|null|0"
+            },
+            "old": {
+              "return": "[leave, empty, leave, empty]|absent|0|null|0"
+            },
+            "new": {
+              "return": "[leave, empty, leave, empty]|absent|0|null|0"
+            },
+            "status": "established",
+            "id": "c230ec081aa4849d0dbad8148781cf3b62e6430b87303daf4a0f7acb4a626aa1"
+          }
+        ]
+      },
+      {
+        "id": "claim-835cfb6a69c3689c008e97e8",
+        "name": "q8",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "ae0823366aab0a3e6f403725fc8c32cb69d51c0df82dd08b951ea7267f081c56"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-68c22856614bbe2317fd39a1",
+        "claimKey": "ae0823366aab0a3e6f403725fc8c32cb69d51c0df82dd08b951ea7267f081c56",
+        "executionKey": "0d7dd8fbb7b262497390f1e2635a5d3ab258791a4397e6b85e20dc1349e37160",
+        "domain": [
+          {
+            "args": [
+              "8"
+            ],
+            "expected": {
+              "return": "onMemberLeave[class java.lang.String, class java.lang.String]|[leave, empty]|0|0"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "After a completed ordinary departure, inspect the public listener method and the recorded notifications and totals."
+        ],
+        "observation": "After a completed ordinary departure, inspect the public listener method and the recorded notifications and totals.",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": {
+          "allowedChanges": [
+            {
+              "input": 0,
+              "expectedNew": {
+                "return": "onMemberLeave[class java.lang.String, class java.lang.String, class java.lang.String]|[leave, empty]|0|0"
+              }
+            }
+          ]
+        },
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/968b00daeae3011acd7ae4e44885b3f02046a909e7585472ca84657529d3482d.json",
+          "sha256": "c0333c6d31c49a5fbec8470904eaab26235143c9879bbf92784f797efa8b63e3"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "8"
+            ],
+            "expected": {
+              "return": "onMemberLeave[class java.lang.String, class java.lang.String]|[leave, empty]|0|0"
+            },
+            "old": {
+              "return": "onMemberLeave[class java.lang.String, class java.lang.String]|[leave, empty]|0|0"
+            },
+            "new": {
+              "return": "onMemberLeave[class java.lang.String, class java.lang.String, class java.lang.String]|[leave, empty]|0|0"
+            },
+            "intendedChange": {
+              "return": "onMemberLeave[class java.lang.String, class java.lang.String, class java.lang.String]|[leave, empty]|0|0"
+            },
+            "status": "established",
+            "id": "b63bfafc5ab2c0cb87d3571703f025534c847425ff492e79af06cd96ec629608"
+          }
+        ]
+      }
+    ],
+    "frameworkObligations": [],
+    "entries": [
+      {
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "workflows": [
+          "claim-dc2abee4a1351bf9512cd591",
+          "claim-314658276a9afb79e25a72d5",
+          "claim-4de9b348d32629d3ed6a880c",
+          "claim-835cfb6a69c3689c008e97e8"
+        ],
+        "selected": true,
+        "reason": "public workflow",
+        "openFrameworkObligations": [],
+        "status": "in scope",
+        "id": "entry-6a53d7f4511906967a424c62"
+      }
+    ],
+    "rankedEntries": 1,
+    "candidates": null,
+    "disputes": [],
+    "bytecode": {
+      "status": "unavailable",
+      "scope": "pair-68c22856614bbe2317fd39a1",
+      "methods": [],
+      "byRole": null,
+      "localized": null,
+      "unexamined": null,
+      "onlyStaticOrExecuted": null,
+      "noEvidence": null,
+      "changedClasses": null,
+      "uncertainClasses": null,
+      "changedResources": null,
+      "providerMoves": null,
+      "otherPhysicalChanges": null,
+      "unknown": {},
+      "limitations": []
+    }
+  }
+}

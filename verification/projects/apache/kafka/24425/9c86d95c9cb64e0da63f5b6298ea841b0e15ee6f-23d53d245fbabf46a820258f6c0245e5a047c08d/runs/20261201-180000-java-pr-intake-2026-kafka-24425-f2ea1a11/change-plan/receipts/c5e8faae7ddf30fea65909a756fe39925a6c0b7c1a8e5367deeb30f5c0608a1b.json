@@ -1,0 +1,265 @@
+{
+  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "observer": "Reverse only the order of replacement and completion of the old disconnect. Log leave but perform the identical replacement immediately after disconnect returns.",
+  "domainBasis": "The old session has genuinely left before the replacement arrives. Removing an absent key within replacement is a no-op.",
+  "cases": [
+    {
+      "args": [
+        "2"
+      ],
+      "expected": {
+        "return": "[leave, empty]|new|1|1|5"
+      }
+    }
+  ],
+  "operandScope": "runtime",
+  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
+  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
+  "jdk": {
+    "JAVA_VERSION": "17.0.21",
+    "JAVA_RUNTIME_VERSION": "17.0.21+9",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+    "OS_ARCH": "x86_64"
+  },
+  "sides": {
+    "old": {
+      "commit": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+      "sourceSha256": "d63549e3b9155347e861228ebed51e34569e78aee6b4de0866e54a6d1509ba04",
+      "callerClassSha256": "e11545f49288f5f525efbb5591106bb06612d7e405c5ea176e50e8b6a1bb7796",
+      "classpath": [
+        "30396c2d7ae268d224d0accf5372f9849c85b241f5346313b477f30d63a77f06",
+        "d8c028067bb4b286f8e2847f04870a79995f4ce8826af43c242f83b7051b5c1b",
+        "b7e1dcdc60d581de82934f4600e25af9ad9366730af1704ddcbf459e4dcc85e5",
+        "bfdc14c62ca1d81b55e56621fed429eff57be039ad53e8a6936e0a0546112744",
+        "50380067e44443252df6cf3b378f3602dc57106ce08dbe5abd3bd044aef11778",
+        "da520115d09fddd1a129d63752dcbdd432b970b8c438059dd8fd9fb96ead5595",
+        "b8ab0b28d7fc39cf1d78a1125a71c0e370c9afe5385a57fe356ace56d0eab0d7",
+        "398e21a84cb8c03b8e43e91baa6837192c7fd0f7dd99ea418934530f4fb30b06",
+        "934c9b8800cdf9975cb7df644788a9ccdb12204f6267765537617fd417f81568",
+        "f28106fed506f66c38e1d6a3ade87ccbc7c83756d7dd380a4f95123f9052474e",
+        "3896fee98f01abaead15d2fd83c3263344135dcf5be122fca9fbf0749111eb84",
+        "eb56a3abc5f6f2c1b06cac063c46d94404745e6f5a19d666dae93838ed937e7f",
+        "a53c27a424fff63f911b0f87406b497a8823eb70aca622b01c274855af22057e",
+        "b762d9da16b799d2e97980fa8c13354e18fbc704b30da50f58d9d6cf6c917b43",
+        "247957aa1320c0a2bb4428147837479aa2a1f400c34146f677706a83589206e9",
+        "2d30c375cddea9657a1e1ef97547a2694b663b355facb4de53a097782b312d1a",
+        "d4cbf8947087f305869826801913abdc50735a1fab2074a1993e7bc67ca974a3",
+        "6b7a14a6f34c10f8683f7b5e2f39df0f07b58c7dff0e468ebbc713905c46979c",
+        "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0",
+        "050c4f85deb48b055e9c041ac39043fbb79ce477841a11a1eb2969c86c6a0072",
+        "64777f73ea0b3104c04eb82befbdccc30a425a19e83ad06cb2f93aa303511863",
+        "9e44ba68ec9a3f21286fa2a8bbb003b735c0f69101bb43144b79f4f8aaa74709",
+        "e0b2b980a84fc6533c5ce291f1917b32c507f62bcad64198fff44368c2196a3d",
+        "d175dbd751dd782a63bde28c7a039520e971f25e84b79c19b8435edc3603e0dc",
+        "eeeae917917144a68a741d4c0dff66aa5c5c5fd85593ff217bced3fc8ca783b8",
+        "21ddb598807d3a51a876704eb979d9296e1c6a6f47ab1826ff88c6d6a127a2d0",
+        "9d9d2cfd681fd9272ded3d27c9930db12f89f732345975aa113ebc223bbf1224",
+        "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
+        "c9043e2da8a16c13b6cd7661a5cb56685a573c3546ef4bd0ead67b0b67c2e107",
+        "58c8e0b813960d2a248e050c353baea73139b48a2ffc55382d42c69707e17325",
+        "1c03ce77b3f2e926c25a952612e372404d80bc88c6c8052bede964804fabd732",
+        "5e5d61a86cbdbc1db8c806894b6e4e253ea151671903ed51c021c705f7c37440",
+        "8540247fad9e06baefa8fb45eb313802d019f485f14300e0f9d6b556ed88e753",
+        "9e88444afadc9467f0bf3d328f93b9538da35a9be05cdee430766e64fddbd6c5",
+        "df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28",
+        "2bbeef5797a241300c4f7513cd546239629ed7deda4fc0c31df90bb95f5f13ef",
+        "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7",
+        "23028a3fd006e530bf495f551083208187cafd8f80624d048eba56442f16a50e",
+        "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8"
+      ],
+      "dependency": "d8c028067bb4b286f8e2847f04870a79995f4ce8826af43c242f83b7051b5c1b",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "30396c2d7ae268d224d0accf5372f9849c85b241f5346313b477f30d63a77f06",
+      "clientArtifactSha256": "30396c2d7ae268d224d0accf5372f9849c85b241f5346313b477f30d63a77f06",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "bebe684b2b41493eae3459eef098f3fc7c529f1a10b175afa46030f24c3e56a9",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "[leave, empty]|new|1|1|5"
+            },
+            {
+              "return": "[leave, empty]|new|1|1|5"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "org.apache.kafka.server.share.CachedSharePartition",
+        "org.apache.kafka.server.share.ShareGroupListener",
+        "org.apache.kafka.server.share.session.ShareSession",
+        "org.apache.kafka.server.share.session.ShareSessionCache",
+        "org.apache.kafka.server.share.session.ShareSessionCache$ClientConnectionDisconnectListener",
+        "org.apache.kafka.server.share.session.ShareSessionCache$SessionKeyAndState",
+        "org.apache.kafka.server.share.session.ShareSessionKey"
+      ]
+    },
+    "new": {
+      "commit": "23d53d245fbabf46a820258f6c0245e5a047c08d",
+      "sourceSha256": "d63549e3b9155347e861228ebed51e34569e78aee6b4de0866e54a6d1509ba04",
+      "callerClassSha256": "e11545f49288f5f525efbb5591106bb06612d7e405c5ea176e50e8b6a1bb7796",
+      "classpath": [
+        "30396c2d7ae268d224d0accf5372f9849c85b241f5346313b477f30d63a77f06",
+        "2112465052e1407d2c713c2a8c7f973c12ac65adc90e93a7f821302856dcac31",
+        "b7e1dcdc60d581de82934f4600e25af9ad9366730af1704ddcbf459e4dcc85e5",
+        "e40160f56f60cbde848be15e93265531471f05337ef04b26c0cf2a2b754af29f",
+        "3191e9071c1e4dcb88f1a3761f339b6c6da07602dac5dc137547b7ec6fd28994",
+        "c322e7948f19f70220699275cc2f5b0540e3396e6a9c2baaf5d143e165fef83b",
+        "df82adb3d80451aac2bd4e136651b1a93ff708261fdff781cdc7f2552d949082",
+        "6d4376ee69fd8a6c8100cf07da83da2476efc86712554daa1768de284699ab97",
+        "8b826fdecda609e08b55d498cb7889453eb6458ba0ebc7a2d34492056d34709f",
+        "c272533d864e30a850392065e5603e4075245b265adf599359cd35d8db3389f7",
+        "21f97d094091b3ae35a9f66275fd22caaca10616243b051e784add8473ee7748",
+        "50633eeced22d65a48e65181decb99289271d9e04b901b76bc2d71f82961b02e",
+        "f1801f95e7287172303c7262241173f84bef0eaf9cb9ff8be25e742287dda41a",
+        "9e648866c770f6094f8d5ebf97462bf8725ebfbb1f2cd5beb52dff3a930d30c6",
+        "52368df9a6119a34cef2dca9c389a0fbae01e2005dcbe1b7093b12d2a366703a",
+        "2d30c375cddea9657a1e1ef97547a2694b663b355facb4de53a097782b312d1a",
+        "d4cbf8947087f305869826801913abdc50735a1fab2074a1993e7bc67ca974a3",
+        "6b7a14a6f34c10f8683f7b5e2f39df0f07b58c7dff0e468ebbc713905c46979c",
+        "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0",
+        "050c4f85deb48b055e9c041ac39043fbb79ce477841a11a1eb2969c86c6a0072",
+        "64777f73ea0b3104c04eb82befbdccc30a425a19e83ad06cb2f93aa303511863",
+        "9e44ba68ec9a3f21286fa2a8bbb003b735c0f69101bb43144b79f4f8aaa74709",
+        "e0b2b980a84fc6533c5ce291f1917b32c507f62bcad64198fff44368c2196a3d",
+        "d175dbd751dd782a63bde28c7a039520e971f25e84b79c19b8435edc3603e0dc",
+        "eeeae917917144a68a741d4c0dff66aa5c5c5fd85593ff217bced3fc8ca783b8",
+        "21ddb598807d3a51a876704eb979d9296e1c6a6f47ab1826ff88c6d6a127a2d0",
+        "9d9d2cfd681fd9272ded3d27c9930db12f89f732345975aa113ebc223bbf1224",
+        "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
+        "c9043e2da8a16c13b6cd7661a5cb56685a573c3546ef4bd0ead67b0b67c2e107",
+        "58c8e0b813960d2a248e050c353baea73139b48a2ffc55382d42c69707e17325",
+        "1c03ce77b3f2e926c25a952612e372404d80bc88c6c8052bede964804fabd732",
+        "5e5d61a86cbdbc1db8c806894b6e4e253ea151671903ed51c021c705f7c37440",
+        "8540247fad9e06baefa8fb45eb313802d019f485f14300e0f9d6b556ed88e753",
+        "9e88444afadc9467f0bf3d328f93b9538da35a9be05cdee430766e64fddbd6c5",
+        "df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28",
+        "2bbeef5797a241300c4f7513cd546239629ed7deda4fc0c31df90bb95f5f13ef",
+        "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7",
+        "23028a3fd006e530bf495f551083208187cafd8f80624d048eba56442f16a50e",
+        "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8"
+      ],
+      "dependency": "2112465052e1407d2c713c2a8c7f973c12ac65adc90e93a7f821302856dcac31",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "30396c2d7ae268d224d0accf5372f9849c85b241f5346313b477f30d63a77f06",
+      "clientArtifactSha256": "30396c2d7ae268d224d0accf5372f9849c85b241f5346313b477f30d63a77f06",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "7813fc98dea03eafb13c9bf90635c4305df56eba1ac06243c831701e87f3eae0",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "[leave, empty]|new|1|1|5"
+            },
+            {
+              "return": "[leave, empty]|new|1|1|5"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "org.apache.kafka.server.share.CachedSharePartition",
+        "org.apache.kafka.server.share.ShareGroupListener",
+        "org.apache.kafka.server.share.session.ShareSession",
+        "org.apache.kafka.server.share.session.ShareSessionCache",
+        "org.apache.kafka.server.share.session.ShareSessionCache$ClientConnectionDisconnectListener",
+        "org.apache.kafka.server.share.session.ShareSessionCache$SessionKeyAndState",
+        "org.apache.kafka.server.share.session.ShareSessionKey"
+      ]
+    }
+  },
+  "status": "preserved",
+  "originalFixtures": [],
+  "runtimeCompanions": [],
+  "observerInvocation": {
+    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+    "codeIndices": [
+      1
+    ]
+  },
+  "workingDirectory": ".",
+  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "invocationVia": null,
+  "probeClasses": {
+    "UpgradeClassLookup": "51adcb5269f4bfc20d6959840bb038bfea2c811ae62077e1d13364d274275e18",
+    "UpgradeObservation": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13",
+    "UpgradeProbe": "10801407c55ae07ea34b6e7f35dfa2ccfde0a9847f84e61ef7c550d83194c795",
+    "UpgradeTrace$CheckedReplay": "e2958ed3a86c71eca3ef55226826cd84f9952a3f34309348d29ad3cec973b636",
+    "UpgradeTrace$NumericInputs": "091eb5c0cf4ccdeb56587c7728d7b4abda443dd62608ffdcfde9f9ce882de1e2",
+    "UpgradeTrace$PublicActions": "072758b429632aa93f773e38c4ad12eded63c79862814efa9d3e2b0e95499405",
+    "UpgradeTrace": "a465a414e9f24bde7f6673e33bf8f62c8b0e7697abf9243b575ff587f5e85dcd"
+  },
+  "differences": [],
+  "oldOracleDisagreements": [],
+  "elapsedSeconds": 5.12
+}

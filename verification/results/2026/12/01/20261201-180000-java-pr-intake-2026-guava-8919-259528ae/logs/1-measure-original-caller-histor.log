@@ -1,0 +1,11 @@
+pins parent q1 {'return': 'pass,absent,absent,absent|c=[B, A]/b=[A, C]/a=[C, B]'}
+pins parent q2 {'return': 'pass,absent,absent,absent|a=[B, C]/b=[A, C]/c=[A, B]'}
+pins parent q3 {'return': 'pass,absent,absent,absent|c=[B, A]/b=[C, A]/a=[C, B]'}
+pins parent q4 {'return': 'pass,absent,absent,absent|a=[B, C]/b=[A, C]/c=[A, B]'}
+pins parent q5 {'return': 'b|[C=c, A=a]'}
+pins fix q1 {'return': 'pass,pass,assertion,pass|c=[B, A]/b=[A, C]/a=[C, B]'}
+pins fix q2 {'return': 'pass,pass,pass,pass|a=[B, C]/b=[A, C]/c=[A, B]'}
+pins fix q3 {'return': 'pass,pass,pass,pass|c=[B, A]/b=[C, A]/a=[C, B]'}
+pins fix q4 {'return': 'pass,pass,pass,pass|a=[B, C]/b=[A, C]/c=[A, B]'}
+pins fix q5 {'return': 'b|[C=c, A=a]'}
+change-plan [('q1', 'established'), ('q2', 'established'), ('q3', 'established'), ('q4', 'established'), ('q5', 'established')]

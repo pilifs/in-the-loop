@@ -1,0 +1,317 @@
+{
+  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "observer": "Reverse only M's join protocol collection to [roundrobin,range], retaining both metadata byte arrays and the selected protocol range",
+  "domainBasis": "Both subscriptions describe the same topic. Reordering preferences changes stored priority while leaving the previously assigned partitions and generation intact.",
+  "cases": [
+    {
+      "args": [
+        "2"
+      ],
+      "expected": {
+        "return": "[10, 10, 10]|[true, false, false]|[10, -1, -1]|[10, -1, -1]|[roundrobin, range]"
+      }
+    }
+  ],
+  "operandScope": "runtime",
+  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
+  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
+  "jdk": {
+    "JAVA_VERSION": "17.0.21",
+    "JAVA_RUNTIME_VERSION": "17.0.21+9",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+    "OS_ARCH": "x86_64"
+  },
+  "sides": {
+    "old": {
+      "commit": "8cdab7aace97151927a14ad99899979bf418cb02",
+      "sourceSha256": "ccd5f2bfbb7fa945a8d5c1fb9a9a20c684cbfba38ff59b5e140eb2c7c9c7ecd2",
+      "callerClassSha256": "2f7154608b2c83e3d703c1f612cd80205687f4b89e352954166bb89eb8d774b0",
+      "classpath": [
+        "5dbca273759d8492802a558fa2d40962a4b1fbe9a9cab0d83e8d4cfc2709ba63",
+        "70fe5656462d2f35c2815446f727c1040acb06c53b4b1c1a1caf521ca7a67026",
+        "3a4109b2e5a190dee74a9db3add4f386e9ca4f4c002440b1f8e50e1c8bd21419",
+        "3d1eb22458b5f1eeab8e64aba88916d7fb5c9baa2b30f50c27dd376bdc9898b9",
+        "ed6f2b4a84c54438e1acd2b5c770ec36597f32f821b4f127cc77a43ce0dbc404",
+        "bf61069050077dd36be9a520ac9ca850dd683063f7642b555553647f3593d761",
+        "0bb95ca6764622f358d760a72ad1b6c606dfd25845905682d9ff4ef2fe17bda5",
+        "6d318b327dd8c5f87e9e0e17b482ef6d7edbef7004ac4eecf24ef5b796b7b37a",
+        "09f4736dd253a7fdc99bfa412485427c667a08f4bfc5ec31c4879dd54698d72f",
+        "538fa515b843607c58e5d3ed032a15edc4bcfec3bc42b549da3bf8c6154f56d1",
+        "2d30c375cddea9657a1e1ef97547a2694b663b355facb4de53a097782b312d1a",
+        "d4cbf8947087f305869826801913abdc50735a1fab2074a1993e7bc67ca974a3",
+        "6b7a14a6f34c10f8683f7b5e2f39df0f07b58c7dff0e468ebbc713905c46979c",
+        "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7",
+        "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0",
+        "23028a3fd006e530bf495f551083208187cafd8f80624d048eba56442f16a50e",
+        "21ddb598807d3a51a876704eb979d9296e1c6a6f47ab1826ff88c6d6a127a2d0",
+        "df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28",
+        "2bbeef5797a241300c4f7513cd546239629ed7deda4fc0c31df90bb95f5f13ef",
+        "c9043e2da8a16c13b6cd7661a5cb56685a573c3546ef4bd0ead67b0b67c2e107",
+        "58c8e0b813960d2a248e050c353baea73139b48a2ffc55382d42c69707e17325",
+        "1c03ce77b3f2e926c25a952612e372404d80bc88c6c8052bede964804fabd732",
+        "5e5d61a86cbdbc1db8c806894b6e4e253ea151671903ed51c021c705f7c37440",
+        "8540247fad9e06baefa8fb45eb313802d019f485f14300e0f9d6b556ed88e753",
+        "9e88444afadc9467f0bf3d328f93b9538da35a9be05cdee430766e64fddbd6c5",
+        "9d9d2cfd681fd9272ded3d27c9930db12f89f732345975aa113ebc223bbf1224",
+        "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8",
+        "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
+      ],
+      "dependency": "70fe5656462d2f35c2815446f727c1040acb06c53b4b1c1a1caf521ca7a67026",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "5dbca273759d8492802a558fa2d40962a4b1fbe9a9cab0d83e8d4cfc2709ba63",
+      "clientArtifactSha256": "5dbca273759d8492802a558fa2d40962a4b1fbe9a9cab0d83e8d4cfc2709ba63",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "c3a296b802d73e4b4fbe73808582757311cbdcdffbdb8af4d53ed034350bb849",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "throws": "java.lang.UnsupportedOperationException"
+            },
+            {
+              "throws": "java.lang.UnsupportedOperationException"
+            }
+          ],
+          "escapingExceptions": [
+            {
+              "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "codeIndex": 174,
+              "sourceLine": 103,
+              "artifact": "client",
+              "classpathIndex": 0,
+              "jarSha256": "5dbca273759d8492802a558fa2d40962a4b1fbe9a9cab0d83e8d4cfc2709ba63",
+              "observerCodeIndex": 1,
+              "throws": "java.lang.UnsupportedOperationException"
+            },
+            {
+              "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "codeIndex": 174,
+              "sourceLine": 103,
+              "artifact": "client",
+              "classpathIndex": 0,
+              "jarSha256": "5dbca273759d8492802a558fa2d40962a4b1fbe9a9cab0d83e8d4cfc2709ba63",
+              "observerCodeIndex": 1,
+              "throws": "java.lang.UnsupportedOperationException"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "org.apache.kafka.coordinator.group.CommitPartitionValidator",
+        "org.apache.kafka.coordinator.group.Group",
+        "org.apache.kafka.coordinator.group.Group$GroupType",
+        "org.apache.kafka.coordinator.group.TargetAssignmentMetadata",
+        "org.apache.kafka.coordinator.group.Utils",
+        "org.apache.kafka.coordinator.group.classic.ClassicGroup",
+        "org.apache.kafka.coordinator.group.classic.ClassicGroupMember",
+        "org.apache.kafka.coordinator.group.classic.ClassicGroupState",
+        "org.apache.kafka.coordinator.group.generated.ConsumerGroupMemberMetadataValue$ClassicMemberMetadata",
+        "org.apache.kafka.coordinator.group.generated.ConsumerGroupMemberMetadataValue$ClassicProtocol",
+        "org.apache.kafka.coordinator.group.modern.Assignment",
+        "org.apache.kafka.coordinator.group.modern.MemberState",
+        "org.apache.kafka.coordinator.group.modern.ModernGroup",
+        "org.apache.kafka.coordinator.group.modern.ModernGroup$DeadlineAndEpoch",
+        "org.apache.kafka.coordinator.group.modern.ModernGroupMember",
+        "org.apache.kafka.coordinator.group.modern.SubscriptionCount",
+        "org.apache.kafka.coordinator.group.modern.consumer.ConsumerGroup",
+        "org.apache.kafka.coordinator.group.modern.consumer.ConsumerGroup$1",
+        "org.apache.kafka.coordinator.group.modern.consumer.ConsumerGroup$ConsumerGroupState",
+        "org.apache.kafka.coordinator.group.modern.consumer.ConsumerGroupMember",
+        "org.apache.kafka.coordinator.group.modern.consumer.ConsumerGroupMember$Builder",
+        "org.apache.kafka.coordinator.group.modern.consumer.ResolvedRegularExpression"
+      ]
+    },
+    "new": {
+      "commit": "b96f096fb2a355c57f1cb978b357f2e1f917d48e",
+      "sourceSha256": "ccd5f2bfbb7fa945a8d5c1fb9a9a20c684cbfba38ff59b5e140eb2c7c9c7ecd2",
+      "callerClassSha256": "2f7154608b2c83e3d703c1f612cd80205687f4b89e352954166bb89eb8d774b0",
+      "classpath": [
+        "5dbca273759d8492802a558fa2d40962a4b1fbe9a9cab0d83e8d4cfc2709ba63",
+        "2c5c62eae4cfb2280c9a5363924fd990ecfd9a01577c32a0b815456263c6e844",
+        "2daf623eeee1a85a2731f316c4d5d29869ddd872e4ee0647950b0fbccec3870b",
+        "22f012953632d726c8a85c523f0cd19881032a282cc167e8bbec1776881bab2f",
+        "51da44906287dc9613951e96fe7e461bac9437b4020d57d167df7a205680cb4c",
+        "71e18a4143d7ae3817f01d1452095d5b0f3afeba117619f8d81d7f663690d6b4",
+        "cbaf8a6fdf32703660aeae61ce813b1f8bce97745b69175c6545aea41b2479ca",
+        "7dcfaa5d0feccf1950d4b4514ef6b0e74397a571e020cfab6939912f5dba2318",
+        "f58cc38f5217e8b9d628f09c0599e43685c7ed86e25fca0491ba4d0cb6b477d6",
+        "224b9cd0892b88afcb7b00479081f03fef9894d76e46fdbf7c5b98761344cb40",
+        "2d30c375cddea9657a1e1ef97547a2694b663b355facb4de53a097782b312d1a",
+        "d4cbf8947087f305869826801913abdc50735a1fab2074a1993e7bc67ca974a3",
+        "6b7a14a6f34c10f8683f7b5e2f39df0f07b58c7dff0e468ebbc713905c46979c",
+        "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7",
+        "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0",
+        "23028a3fd006e530bf495f551083208187cafd8f80624d048eba56442f16a50e",
+        "21ddb598807d3a51a876704eb979d9296e1c6a6f47ab1826ff88c6d6a127a2d0",
+        "df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28",
+        "2bbeef5797a241300c4f7513cd546239629ed7deda4fc0c31df90bb95f5f13ef",
+        "c9043e2da8a16c13b6cd7661a5cb56685a573c3546ef4bd0ead67b0b67c2e107",
+        "58c8e0b813960d2a248e050c353baea73139b48a2ffc55382d42c69707e17325",
+        "1c03ce77b3f2e926c25a952612e372404d80bc88c6c8052bede964804fabd732",
+        "5e5d61a86cbdbc1db8c806894b6e4e253ea151671903ed51c021c705f7c37440",
+        "8540247fad9e06baefa8fb45eb313802d019f485f14300e0f9d6b556ed88e753",
+        "9e88444afadc9467f0bf3d328f93b9538da35a9be05cdee430766e64fddbd6c5",
+        "9d9d2cfd681fd9272ded3d27c9930db12f89f732345975aa113ebc223bbf1224",
+        "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8",
+        "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
+      ],
+      "dependency": "2c5c62eae4cfb2280c9a5363924fd990ecfd9a01577c32a0b815456263c6e844",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "5dbca273759d8492802a558fa2d40962a4b1fbe9a9cab0d83e8d4cfc2709ba63",
+      "clientArtifactSha256": "5dbca273759d8492802a558fa2d40962a4b1fbe9a9cab0d83e8d4cfc2709ba63",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "d4128444c43bd5a3bd3caf33dffae60f191cfbeba47cb94fb98a787a7450f8df",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "throws": "java.lang.UnsupportedOperationException"
+            },
+            {
+              "throws": "java.lang.UnsupportedOperationException"
+            }
+          ],
+          "escapingExceptions": [
+            {
+              "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "codeIndex": 174,
+              "sourceLine": 103,
+              "artifact": "client",
+              "classpathIndex": 0,
+              "jarSha256": "5dbca273759d8492802a558fa2d40962a4b1fbe9a9cab0d83e8d4cfc2709ba63",
+              "observerCodeIndex": 1,
+              "throws": "java.lang.UnsupportedOperationException"
+            },
+            {
+              "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "codeIndex": 174,
+              "sourceLine": 103,
+              "artifact": "client",
+              "classpathIndex": 0,
+              "jarSha256": "5dbca273759d8492802a558fa2d40962a4b1fbe9a9cab0d83e8d4cfc2709ba63",
+              "observerCodeIndex": 1,
+              "throws": "java.lang.UnsupportedOperationException"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "org.apache.kafka.coordinator.group.Group",
+        "org.apache.kafka.coordinator.group.TargetAssignmentMetadata",
+        "org.apache.kafka.coordinator.group.Utils",
+        "org.apache.kafka.coordinator.group.classic.ClassicGroup",
+        "org.apache.kafka.coordinator.group.classic.ClassicGroupMember",
+        "org.apache.kafka.coordinator.group.classic.ClassicGroupState",
+        "org.apache.kafka.coordinator.group.generated.ConsumerGroupMemberMetadataValue$ClassicMemberMetadata",
+        "org.apache.kafka.coordinator.group.generated.ConsumerGroupMemberMetadataValue$ClassicProtocol",
+        "org.apache.kafka.coordinator.group.modern.Assignment",
+        "org.apache.kafka.coordinator.group.modern.MemberState",
+        "org.apache.kafka.coordinator.group.modern.ModernGroup",
+        "org.apache.kafka.coordinator.group.modern.ModernGroup$DeadlineAndEpoch",
+        "org.apache.kafka.coordinator.group.modern.ModernGroupMember",
+        "org.apache.kafka.coordinator.group.modern.SubscriptionCount",
+        "org.apache.kafka.coordinator.group.modern.consumer.ClassicGroupConverter",
+        "org.apache.kafka.coordinator.group.modern.consumer.ClassicGroupConverter$1",
+        "org.apache.kafka.coordinator.group.modern.consumer.ConsumerGroup",
+        "org.apache.kafka.coordinator.group.modern.consumer.ConsumerGroup$ConsumerGroupState",
+        "org.apache.kafka.coordinator.group.modern.consumer.ConsumerGroupMember",
+        "org.apache.kafka.coordinator.group.modern.consumer.ConsumerGroupMember$Builder"
+      ]
+    }
+  },
+  "status": "open",
+  "originalFixtures": [],
+  "runtimeCompanions": [],
+  "observerInvocation": {
+    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+    "codeIndices": [
+      1
+    ]
+  },
+  "workingDirectory": ".",
+  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "invocationVia": null,
+  "probeClasses": {
+    "UpgradeClassLookup": "51adcb5269f4bfc20d6959840bb038bfea2c811ae62077e1d13364d274275e18",
+    "UpgradeObservation": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13",
+    "UpgradeProbe": "10801407c55ae07ea34b6e7f35dfa2ccfde0a9847f84e61ef7c550d83194c795",
+    "UpgradeTrace$CheckedReplay": "e2958ed3a86c71eca3ef55226826cd84f9952a3f34309348d29ad3cec973b636",
+    "UpgradeTrace$NumericInputs": "091eb5c0cf4ccdeb56587c7728d7b4abda443dd62608ffdcfde9f9ce882de1e2",
+    "UpgradeTrace$PublicActions": "072758b429632aa93f773e38c4ad12eded63c79862814efa9d3e2b0e95499405",
+    "UpgradeTrace": "a465a414e9f24bde7f6673e33bf8f62c8b0e7697abf9243b575ff587f5e85dcd"
+  },
+  "differences": [],
+  "oldOracleDisagreements": [
+    0
+  ],
+  "elapsedSeconds": 7.184
+}
