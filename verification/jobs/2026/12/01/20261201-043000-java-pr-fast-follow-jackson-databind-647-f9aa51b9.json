@@ -1,0 +1,79 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-043000-java-pr-fast-follow-jackson-databind-647-f9aa51b9",
+  "title": "jackson-databind-6479: landed-tests on the prepared inputs",
+  "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/b9a9858094f6ff4659d0284a47593cac1308e8e2265759bd526dfa84a9a653f0.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "java-pr-fast-follow"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "jackson-databind-6479",
+  "batch": {
+    "id": "java-pr-fast-follow",
+    "row": "jackson-databind-6479-landed-tests",
+    "work": "f9aa51b9960fe8c3688d419c6f5c0b01ca38d289c4cb22065a6b1a62cff314d7"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-fast-follow-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T04:30:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "b9a9858094f6ff4659d0284a47593cac1308e8e2265759bd526dfa84a9a653f0"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=66ade176743438d3b8247348465aa31eb95e24f7 CASE_PARENT=b2ab08ea9d8021c2bee036951bbaae2b44402f59 bash verification/setups/java-pr-fast-follow/case_task.sh jackson-databind-6479 fix verification/setups/java-pr-fast-follow/out/jackson-databind-6479/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-fast-follow/out/jackson-databind-6479/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=66ade176743438d3b8247348465aa31eb95e24f7 CASE_PARENT=b2ab08ea9d8021c2bee036951bbaae2b44402f59 bash verification/setups/java-pr-fast-follow/case_task.sh jackson-databind-6479 parent verification/setups/java-pr-fast-follow/out/jackson-databind-6479/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-fast-follow/out/jackson-databind-6479/landed-tests/reports/parent/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=66ade176743438d3b8247348465aa31eb95e24f7 CASE_PARENT=b2ab08ea9d8021c2bee036951bbaae2b44402f59 bash verification/setups/java-pr-fast-follow/case_task.sh jackson-databind-6479 transplant verification/setups/java-pr-fast-follow/out/jackson-databind-6479/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/java-pr-fast-follow/out/jackson-databind-6479/landed-tests/tests-fix.json",
+    "verification/setups/java-pr-fast-follow/out/jackson-databind-6479/landed-tests/artifacts-fix.json",
+    "verification/setups/java-pr-fast-follow/out/jackson-databind-6479/landed-tests/tests-parent.json",
+    "verification/setups/java-pr-fast-follow/out/jackson-databind-6479/landed-tests/artifacts-parent.json",
+    "verification/setups/java-pr-fast-follow/out/jackson-databind-6479/landed-tests/tests-transplant.json"
+  ]
+}

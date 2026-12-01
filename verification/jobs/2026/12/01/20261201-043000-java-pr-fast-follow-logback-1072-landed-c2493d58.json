@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-043000-java-pr-fast-follow-logback-1072-landed-c2493d58",
+  "title": "logback-1072: landed-tests on the prepared inputs",
+  "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/5ba8776ad60252bd03b94e2c9a9724c039b2c1310aac1fe48e87f20a3e807fc4.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "java-pr-fast-follow"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "logback-1072",
+  "batch": {
+    "id": "java-pr-fast-follow",
+    "row": "logback-1072-landed-tests",
+    "work": "c2493d58e102e211d80e3f2d876837ab8e66333a561ff6afe6710b15aebe2420"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-fast-follow-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T04:30:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "5ba8776ad60252bd03b94e2c9a9724c039b2c1310aac1fe48e87f20a3e807fc4"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logback.git\" CASE_FIX=564e55695d01fe9aea9c14f28997f53e79f2c610 CASE_PARENT=1c6f0bd528882cfb75e760116f3c5f5f0e277ae3 bash verification/setups/java-pr-fast-follow/case_task.sh logback-1072 fix verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logback.git\" CASE_FIX=564e55695d01fe9aea9c14f28997f53e79f2c610 CASE_PARENT=1c6f0bd528882cfb75e760116f3c5f5f0e277ae3 bash verification/setups/java-pr-fast-follow/case_task.sh logback-1072 parent verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logback.git\" CASE_FIX=564e55695d01fe9aea9c14f28997f53e79f2c610 CASE_PARENT=1c6f0bd528882cfb75e760116f3c5f5f0e277ae3 bash verification/setups/java-pr-fast-follow/case_task.sh logback-1072 transplant verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/tests-fix.json",
+    "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/artifacts-fix.json",
+    "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/tests-parent.json",
+    "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/artifacts-parent.json",
+    "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/tests-transplant.json"
+  ]
+}
