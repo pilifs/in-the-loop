@@ -93,120 +93,120 @@
   "commits": [
     {
       "change_id": "mqutqqvpuzyqpssozukyvynzqozqkwls",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "37e559743d3fcd372d5528bba0104c4f7f461fb4",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261129-231500-pr-proof-workflow-pi-pin-793463bf: passed: 1 passed step(s) in 2.4s, peak 764.3 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-project-pr-proof-workflow-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "5f75020ba0301ee1eff4c4e3e38dc8e7a27fb60a0abb251ceaf261d7871fdbb7"
     },
     {
       "change_id": "pqplsnkkztmnwslnmymqvqzpwnwsvssn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a8fd93038539ac918e7d5337ee34f201d1acd2bf",
+      "immutable": true,
       "summary": "Queue the resolution of 2 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "5f75020ba0301ee1eff4c4e3e38dc8e7a27fb60a0abb251ceaf261d7871fdbb7"
     },
     {
       "change_id": "kunvypuknsqpsrxxxsuuxqxrwyxsnkxw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "95ee02ba274d857804b1f95d70f37e1c46695ba0",
+      "immutable": true,
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 0 of the 2 job(s); 2 kept under outputs/, not applied (the job didn't pass). 20261129-231953-resolve-bc9d931e70f7-junit-5839-junit-58: failed: 1 failed step(s) in 2.6s, peak 471.7 MiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed 20261129-231953-resolve-e5c8629b9dd3-commons-io-879-comm: failed: 1 failed step(s) in 1.4s, peak 58.7 MiB (estimated 20m00s, 4.0 GiB); 1 output file(s) changed Collected by the watcher of the in-the-loop-project-pr-proof-workflow-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "5f75020ba0301ee1eff4c4e3e38dc8e7a27fb60a0abb251ceaf261d7871fdbb7"
     },
     {
       "change_id": "lyttoqvsmvlxtournvvsyxoporwuyqlz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a758e83d315ab92972656ede485acef09bafd93d",
+      "immutable": true,
       "summary": "Record the watcher's first stop of the PR Proof Workflow setup",
       "body": "The watcher stopped in-the-loop-project-pr-proof-workflow-setup with only its two tasks' jobs left (D001); their resolutions had been admitted before the setup's commits were on the line (VF-089).",
       "log_sha256": "5f75020ba0301ee1eff4c4e3e38dc8e7a27fb60a0abb251ceaf261d7871fdbb7"
     },
     {
       "change_id": "pzwtqornqtolzxwtzunusmzvprpuqurx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a67e3b7d7f7006a82bf3c8d341dc547bcb93c9a6",
+      "immutable": true,
       "summary": "Ask for the PR Proof Workflow brief's setup: Commons IO #879 and JUnit #5839 pinned (verification pending)",
       "body": "One setup request (verification/setups/pr-proof-workflow/request.json) for the two calibration pull requests the brief names: both pins of each from the bare mirrors on this machine, JDK 17/21/24/25, Maven 3.10.0 and Gradle 9.6.1, and one tests-run task a case that builds the jars and runs the landed test classes at the fix and at the parent (the consumer also lays the fix's tests over the parent and expects them to fail). The previously unworked PR is left for the domain agent to choose, as the brief requires. Pin job 20261129-231500-pr-proof-workflow-pi-pin-793463bf (batch pr-proof-workflow-pin) is queued; the request passes setup.py check.",
       "log_sha256": "d60a31c0ffb883975128d51602d0399b1f4407cd7963ab7a841887522ddf4cc0"
     },
     {
       "change_id": "pnzysrokoyvtukxwkwovoqnktyxzlnwk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9f31b1e423eead1dc969d4e52380db11a9cf2ea8",
+      "immutable": true,
       "summary": "Record the PR Proof Workflow setup's judgment calls",
       "body": "Five calls in verification/setups/pr-proof-workflow/judgments.json: the build configuration of each case (the ones that built the same pins before: examples/338's captured Maven builds, the R01-R50 setup's R49 Gradle job), dependencies through the door alone with no earlier campaign's cache held, the unworked PR and the blocker exercise left for the domain agent as the brief requires, and tests-run as setup evidence only.",
       "log_sha256": "bb61ed2b1a7126ec41f13cf44e041b6bb4e997dfdeb48f30362ab6d3310e6962"
     },
     {
       "change_id": "uyvnmlrntzvukuvrtntxtvqrqosuxuln",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e91be66c8362a84a4e9b868129d789f66e928ef3",
+      "immutable": true,
       "summary": "Lock the PR Proof Workflow setup's inputs and queue its two tasks (verification pending)",
       "body": "Pin job 20261129-231500-pr-proof-workflow-pi-pin-793463bf passed: the lock (verification/setups/pr-proof-workflow/input-lock.json) is pinned with 12 entries and no problems. Both fixes carry GitHub's verified signature; both parents are signed by keys not among the batch's keys (530AA5F25C25011F, 82E1D008D5C49EA5) and are pinned by commit id alone. Gradle 9.6.1 is pinned by the wrapper's distributionSha256Sum and the publisher's checksum, its unpacked tree compared with the archive. Two readiness operations at tests-run and their consuming jobs are queued as batch pr-proof-workflow: 20261129-231500-pr-proof-workflow-commons-io-879-lande-ba62e626 and 20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9.",
       "log_sha256": "25d58eea511a7cdfe9a345d1f0ece4017438c53b6b6b1ed94e9c8537737029e9"
     },
     {
       "change_id": "ozwmnomskmqurkykqtrxvvmvkukvnzqy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9d8dae27439a4f2fe67182632edf4f01abb99e5e",
+      "immutable": true,
       "summary": "Merge the single-agent run in-the-loop-project-pr-proof-workflow-setup into the line",
       "body": "The single-agent run in-the-loop-project-pr-proof-workflow-setup (session 2b7f820e-091d-4b2a-bfe0-3167bc38e2e3) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "5f75020ba0301ee1eff4c4e3e38dc8e7a27fb60a0abb251ceaf261d7871fdbb7"
     },
     {
       "change_id": "oxkvqtkspymqtkunuvtzvoortwulsoqt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "bd67d4cbbe93ca37613cd642c27191c2227a0a93",
+      "immutable": true,
       "summary": "Admit the PR Proof Workflow setup's two resolutions again on the landed line (verification pending)",
       "body": "Both (JUnit #5839, Commons IO #879) were admitted at pqplsnkk before the setup's commits reached the line, ran without its case_task.sh and failed in seconds (VF-089). With the setup landed (ozwmnoms), the watcher admits them again, committed with their operations.",
       "log_sha256": "5f75020ba0301ee1eff4c4e3e38dc8e7a27fb60a0abb251ceaf261d7871fdbb7"
     },
     {
       "change_id": "svnxrrmysunqlsyrlrvvoomnkluokouk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "09d30fc124aa791caedcec24366a1036d06cd7ad",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261129-232505-resolve-e5c8629b9dd3-commons-io-879-comm: passed: 1 passed step(s) in 12m46s, peak 1.9 GiB (estimated 20m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-project-pr-proof-workflow-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "5f75020ba0301ee1eff4c4e3e38dc8e7a27fb60a0abb251ceaf261d7871fdbb7"
     },
     {
       "change_id": "oyltokvvmtkpzovxzmqkqlkvsynlyuqw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c975c4d4519effecabe8c3042eb875f75902b237",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261129-231500-pr-proof-workflow-commons-io-879-lande-ba62e626: passed: 3 passed step(s) in 2m03s, peak 988.0 MiB (estimated 20m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the in-the-loop-project-pr-proof-workflow-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "5f75020ba0301ee1eff4c4e3e38dc8e7a27fb60a0abb251ceaf261d7871fdbb7"
     },
     {
       "change_id": "ztrnxoqxvtpxkvvxlyuuqyuxswnpospv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ba84ddca573f7c829dedf2cc4ceb12c5ef40ce75",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261129-232505-resolve-bc9d931e70f7-junit-5839-junit-58: passed: 1 passed step(s) in 17m57s, peak 7.6 GiB (estimated 45m00s, 8.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-project-pr-proof-workflow-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "5f75020ba0301ee1eff4c4e3e38dc8e7a27fb60a0abb251ceaf261d7871fdbb7"
     },
     {
       "change_id": "lolllqqulyznlzvyzxlpxrlwxxkqmzuo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0d00e63b246b92a11e68a8571c71de275d3b1d45",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261129-231500-pr-proof-workflow-junit-5839-landed-te-f21612e9: passed: 3 passed step(s) in 8m26s, peak 5.7 GiB (estimated 45m00s, 8.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the in-the-loop-project-pr-proof-workflow-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "5f75020ba0301ee1eff4c4e3e38dc8e7a27fb60a0abb251ceaf261d7871fdbb7"
     },
     {
       "change_id": "vytkmkryvlxwowvmooypktxmxrtlrptk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "482c452ba253a47065e4d9c752506e73559c530e",
+      "immutable": true,
       "summary": "Write the PR Proof Workflow setup's record: both tasks ready at tests-run",
       "body": "Both readiness receipts are ready with no warnings. commons-io-879 (receipt e5c8629b9dd3, 115 tests executed): fix and parent pass their own landed BOMInputStreamTest, and with the fix's test file laid over the parent 5 testResetWithoutMark* cases fail. junit-5839 (receipt bc9d931e70f7, 118 tests): fix and parent pass 59 tests each, and SuiteEngineTests.dynamicSuite() fails on the parent with the fix's tests, as R49 saw. The first two resolution jobs had failed at once at a commit without case_task.sh; the watcher admitted them again on the landed line. Judgment J6 records that the built jars are identified by sha256 in artifacts-STEP.json (in the consuming jobs' changes.diff) and not kept, and that byte-reproducibility of a rebuild is not shown. The record (setup-record.json/.md and the page's Setup record section) is written by setup.py record; nothing was withheld.",
       "log_sha256": "5f75020ba0301ee1eff4c4e3e38dc8e7a27fb60a0abb251ceaf261d7871fdbb7"
     },
     {
       "change_id": "mlxkpyptpysyrvmnrroryvqpumlpzzoo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "baf3f7e3c89b421ebf8ad7f5ab8b1554ff8cdea4",
+      "immutable": true,
       "summary": "Select the fresh project PR before measuring it",
       "body": "Record the original behavior of bare URL admission, list generation and observation without a packet. Select the open Apache Commons CLI help-column change by its public title and absence from the case catalog before reading its patch or observing a result. The in-process baseline exercised the existing entry points. The changed-test selector selected no suites for this report.",
       "log_sha256": "34d4fb6df28b4a1420e1c3ff7f192726bfeca9c001f289899b86ac235ea077ca"
