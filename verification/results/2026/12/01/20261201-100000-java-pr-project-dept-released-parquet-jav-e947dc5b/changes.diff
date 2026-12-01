@@ -1,0 +1,260 @@
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/released-parquet-java-3950.json
+@@ -0,0 +1,257 @@
++{
++  "schema": "itl-released-input/v1",
++  "batch": "java-pr-project-depth",
++  "case": "parquet-java-3950",
++  "revision": {
++    "as": "fix",
++    "commit": "14475eb186aff42b9f2154d86e74587c82d2f0f3"
++  },
++  "inputs": "5bfb7f20583311b2f354d2216c3ddfa7b890763458cf1c4567bccd465d352e75",
++  "state": "no-match",
++  "matchedAt": "2026-12-01T10:12:42+00:00",
++  "job": "20261201-100000-java-pr-project-dept-released-parquet-jav-e947dc5b",
++  "chosen": {
++    "by": "the revision's own diff against parent (0902b0105b62fdc43d80abe3d3a059b0e8369010)"
++  },
++  "files": [
++    {
++      "path": "parquet-column/src/main/java/org/apache/parquet/schema/GroupType.java",
++      "blob": "778b8b0ed5dd7baa906b1841d63b7e34f493276d"
++    },
++    {
++      "path": "parquet-column/src/main/java/org/apache/parquet/schema/MessageType.java",
++      "blob": "da6885ad3bb8c6292fa496ad15f5b501b74d8dc5"
++    },
++    {
++      "path": "parquet-column/src/main/java/org/apache/parquet/schema/PrimitiveType.java",
++      "blob": "7cf32b65b0a74be95bab1d2571d9f52534c92011"
++    },
++    {
++      "path": "parquet-column/src/main/java/org/apache/parquet/schema/Type.java",
++      "blob": "068ab22bed6d918512035e64fa484aab092af447"
++    },
++    {
++      "path": "parquet-hadoop/src/main/java/org/apache/parquet/hadoop/rewrite/ParquetRewriter.java",
++      "blob": "16c416a078169f7e377625d792b26606f884ed56"
++    },
++    {
++      "path": "parquet-hadoop/src/main/java/org/apache/parquet/hadoop/rewrite/RewriteOptions.java",
++      "blob": "67cb7379675b4360d8eb37d00356a28d47fd6a7e"
++    }
++  ],
++  "candidates": [
++    {
++      "coordinates": "org.apache.parquet:parquet-column:1.19.0, org.apache.parquet:parquet-hadoop:1.19.0",
++      "files": [],
++      "matched": 0,
++      "of": 6,
++      "sources": [],
++      "jars": [],
++      "state": "unreadable",
++      "why": "its sources artifact could not be had: absent: https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.19.0/parquet-column-1.19.0-sources.jar: HTTP 404"
++    },
++    {
++      "coordinates": "org.apache.parquet:parquet-column:1.18.3, org.apache.parquet:parquet-hadoop:1.18.3",
++      "files": [],
++      "matched": 0,
++      "of": 6,
++      "sources": [],
++      "jars": [],
++      "state": "unreadable",
++      "why": "its sources artifact could not be had: absent: https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.18.3/parquet-column-1.18.3-sources.jar: HTTP 404"
++    },
++    {
++      "coordinates": "org.apache.parquet:parquet-column:1.18.2, org.apache.parquet:parquet-hadoop:1.18.2",
++      "files": [
++        {
++          "path": "parquet-column/src/main/java/org/apache/parquet/schema/GroupType.java",
++          "blob": "778b8b0ed5dd7baa906b1841d63b7e34f493276d",
++          "matches": false,
++          "entry": "org/apache/parquet/schema/GroupType.java",
++          "entryBlob": "2763b8553bddaba88db85678c41dc3c05ab72248",
++          "artifact": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.18.2/parquet-column-1.18.2-sources.jar"
++        },
++        {
++          "path": "parquet-column/src/main/java/org/apache/parquet/schema/MessageType.java",
++          "blob": "da6885ad3bb8c6292fa496ad15f5b501b74d8dc5",
++          "matches": false,
++          "entry": "org/apache/parquet/schema/MessageType.java",
++          "entryBlob": "1aba0cc6af79017a0943d04e16e3ddc0fc653f8d",
++          "artifact": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.18.2/parquet-column-1.18.2-sources.jar"
++        },
++        {
++          "path": "parquet-column/src/main/java/org/apache/parquet/schema/PrimitiveType.java",
++          "blob": "7cf32b65b0a74be95bab1d2571d9f52534c92011",
++          "matches": false,
++          "entry": "org/apache/parquet/schema/PrimitiveType.java",
++          "entryBlob": "e04c54a7d774e0cfe6115fdeb05e8fd5968f7f4b",
++          "artifact": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.18.2/parquet-column-1.18.2-sources.jar"
++        },
++        {
++          "path": "parquet-column/src/main/java/org/apache/parquet/schema/Type.java",
++          "blob": "068ab22bed6d918512035e64fa484aab092af447",
++          "matches": false,
++          "entry": "org/apache/parquet/schema/Type.java",
++          "entryBlob": "bd682f92fd4c525c4be926543d051a656dae4b77",
++          "artifact": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.18.2/parquet-column-1.18.2-sources.jar"
++        },
++        {
++          "path": "parquet-hadoop/src/main/java/org/apache/parquet/hadoop/rewrite/ParquetRewriter.java",
++          "blob": "16c416a078169f7e377625d792b26606f884ed56",
++          "matches": false,
++          "entry": "org/apache/parquet/hadoop/rewrite/ParquetRewriter.java",
++          "entryBlob": "e595dabef4f598cfae90924b85836ae2d6637527",
++          "artifact": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-hadoop/1.18.2/parquet-hadoop-1.18.2-sources.jar"
++        },
++        {
++          "path": "parquet-hadoop/src/main/java/org/apache/parquet/hadoop/rewrite/RewriteOptions.java",
++          "blob": "67cb7379675b4360d8eb37d00356a28d47fd6a7e",
++          "matches": false,
++          "entry": "org/apache/parquet/hadoop/rewrite/RewriteOptions.java",
++          "entryBlob": "f85b65ea3d9009ab893b7a360d6d9cfb9a7be04d",
++          "artifact": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-hadoop/1.18.2/parquet-hadoop-1.18.2-sources.jar"
++        }
++      ],
++      "matched": 0,
++      "of": 6,
++      "sources": [
++        {
++          "path": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.18.2/parquet-column-1.18.2-sources.jar",
++          "sha256": "79180a420d0a1bd15d886d7b3a2edfdc0ddbdc03f2df0b49a111434552b8a2af",
++          "bytes": 388650,
++          "verifiedBy": "the repository's sha1"
++        },
++        {
++          "path": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-hadoop/1.18.2/parquet-hadoop-1.18.2-sources.jar",
++          "sha256": "c328c4c28749634892c9b26971d435ef12addc53b019badd2237aea24b584c32",
++          "bytes": 353386,
++          "verifiedBy": "the repository's sha1"
++        }
++      ],
++      "jars": [
++        {
++          "path": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.18.2/parquet-column-1.18.2.jar",
++          "sha256": "e453c9725e323ca3a1165b842cae325c35fc3eed0ec37856ba15fe61290569a6",
++          "bytes": 3265116,
++          "verifiedBy": "the repository's sha1",
++          "signature": {
++            "state": "not-checked",
++            "kind": "openpgp",
++            "key": "A528E51BCE01BCFE",
++            "why": "its key is not among the batch's keys, and no key is looked up outside"
++          }
++        },
++        {
++          "path": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-hadoop/1.18.2/parquet-hadoop-1.18.2.jar",
++          "sha256": "746b75a9b3171a6daebe9d1ee4e152fb95f9c0d63f92b5e51790e88bd13b88a1",
++          "bytes": 1655471,
++          "verifiedBy": "the repository's sha1",
++          "signature": {
++            "state": "not-checked",
++            "kind": "openpgp",
++            "key": "A528E51BCE01BCFE",
++            "why": "its key is not among the batch's keys, and no key is looked up outside"
++          }
++        }
++      ],
++      "state": "no-match"
++    },
++    {
++      "coordinates": "org.apache.parquet:parquet-column:1.18.1, org.apache.parquet:parquet-hadoop:1.18.1",
++      "files": [
++        {
++          "path": "parquet-column/src/main/java/org/apache/parquet/schema/GroupType.java",
++          "blob": "778b8b0ed5dd7baa906b1841d63b7e34f493276d",
++          "matches": false,
++          "entry": "org/apache/parquet/schema/GroupType.java",
++          "entryBlob": "2763b8553bddaba88db85678c41dc3c05ab72248",
++          "artifact": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.18.1/parquet-column-1.18.1-sources.jar"
++        },
++        {
++          "path": "parquet-column/src/main/java/org/apache/parquet/schema/MessageType.java",
++          "blob": "da6885ad3bb8c6292fa496ad15f5b501b74d8dc5",
++          "matches": false,
++          "entry": "org/apache/parquet/schema/MessageType.java",
++          "entryBlob": "1aba0cc6af79017a0943d04e16e3ddc0fc653f8d",
++          "artifact": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.18.1/parquet-column-1.18.1-sources.jar"
++        },
++        {
++          "path": "parquet-column/src/main/java/org/apache/parquet/schema/PrimitiveType.java",
++          "blob": "7cf32b65b0a74be95bab1d2571d9f52534c92011",
++          "matches": false,
++          "entry": "org/apache/parquet/schema/PrimitiveType.java",
++          "entryBlob": "e04c54a7d774e0cfe6115fdeb05e8fd5968f7f4b",
++          "artifact": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.18.1/parquet-column-1.18.1-sources.jar"
++        },
++        {
++          "path": "parquet-column/src/main/java/org/apache/parquet/schema/Type.java",
++          "blob": "068ab22bed6d918512035e64fa484aab092af447",
++          "matches": false,
++          "entry": "org/apache/parquet/schema/Type.java",
++          "entryBlob": "bd682f92fd4c525c4be926543d051a656dae4b77",
++          "artifact": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.18.1/parquet-column-1.18.1-sources.jar"
++        },
++        {
++          "path": "parquet-hadoop/src/main/java/org/apache/parquet/hadoop/rewrite/ParquetRewriter.java",
++          "blob": "16c416a078169f7e377625d792b26606f884ed56",
++          "matches": false,
++          "entry": "org/apache/parquet/hadoop/rewrite/ParquetRewriter.java",
++          "entryBlob": "88e41626dd491d8560b06963a691d01ee4f1e1e1",
++          "artifact": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-hadoop/1.18.1/parquet-hadoop-1.18.1-sources.jar"
++        },
++        {
++          "path": "parquet-hadoop/src/main/java/org/apache/parquet/hadoop/rewrite/RewriteOptions.java",
++          "blob": "67cb7379675b4360d8eb37d00356a28d47fd6a7e",
++          "matches": false,
++          "entry": "org/apache/parquet/hadoop/rewrite/RewriteOptions.java",
++          "entryBlob": "f85b65ea3d9009ab893b7a360d6d9cfb9a7be04d",
++          "artifact": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-hadoop/1.18.1/parquet-hadoop-1.18.1-sources.jar"
++        }
++      ],
++      "matched": 0,
++      "of": 6,
++      "sources": [
++        {
++          "path": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.18.1/parquet-column-1.18.1-sources.jar",
++          "sha256": "e1e2910d2033af0844c1241a0dfcd062ece77591902e1a163793d9fd069a541e",
++          "bytes": 388649,
++          "verifiedBy": "the repository's sha1"
++        },
++        {
++          "path": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-hadoop/1.18.1/parquet-hadoop-1.18.1-sources.jar",
++          "sha256": "b654080f6b3725d32deb944a20c5afa80bab9ce27f7b726942fdb0a82b1ea4c8",
++          "bytes": 352770,
++          "verifiedBy": "the repository's sha1"
++        }
++      ],
++      "jars": [
++        {
++          "path": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-column/1.18.1/parquet-column-1.18.1.jar",
++          "sha256": "2bfc18fbf3fe8e971780a080e46f6d6cb3e69695ad3a746bd11d46ea8fd90171",
++          "bytes": 3265116,
++          "verifiedBy": "the repository's sha1",
++          "signature": {
++            "state": "not-checked",
++            "kind": "openpgp",
++            "key": "B13C69816C5E13EF",
++            "why": "its key is not among the batch's keys, and no key is looked up outside"
++          }
++        },
++        {
++          "path": "https://repo.maven.apache.org/maven2/org/apache/parquet/parquet-hadoop/1.18.1/parquet-hadoop-1.18.1.jar",
++          "sha256": "efbf7b0374a14f075afbad53632fb6ed76d39239ce39d970f581f3512d00ee0b",
++          "bytes": 1655031,
++          "verifiedBy": "the repository's sha1",
++          "signature": {
++            "state": "not-checked",
++            "kind": "openpgp",
++            "key": "B13C69816C5E13EF",
++            "why": "its key is not among the batch's keys, and no key is looked up outside"
++          }
++        }
++      ],
++      "state": "no-match"
++    }
++  ],
++  "entries": []
++}
