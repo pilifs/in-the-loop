@@ -1,0 +1,114 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "JPI_VIEW"
+  },
+  "rounds": 16,
+  "door": {
+    "tools": [
+      "gradle"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "kafka-24440 (apache/kafka#24440): build the jars and run its test classes, at the fix and at the parent",
+  "consumer": "kafka-24440",
+  "describes": {
+    "batch": "java-pr-intake-2026-11-30",
+    "case": "kafka-24440",
+    "project": "https://github.com/apache/kafka.git",
+    "pullRequest": "https://github.com/apache/kafka/pull/24440",
+    "revisions": {
+      "fix": "b96f096fb2a355c57f1cb978b357f2e1f917d48e",
+      "parent": "8cdab7aace97151927a14ad99899979bf418cb02"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-17",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "build": "gradle on jdk-17, gradle-9.9.3",
+    "tests": "the landed ClassicGroupConverterTest and ConsumerGroupTest (group-coordinator); at the parent ConsumerGroupTest, which held the moved tests",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "gradleHome": "a Gradle user home of the step's own, emptied at the start of each run"
+  },
+  "level": "tests-run",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/kafka.git",
+    {
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "downloads/gradle-9.9.3-bin.zip",
+      "url": "https://services.gradle.org/distributions/gradle-9.9.3-bin.zip",
+      "sha256": "4f2135b741f272acc88c168a52202a0a63fceee0cd61ee753da79694cd2b1e4b"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/java-pr-intake-2026-11-30/input-lock.json",
+    "entries": [
+      "revision:kafka@8cdab7aace97151927a14ad99899979bf418cb02",
+      "revision:kafka@b96f096fb2a355c57f1cb978b357f2e1f917d48e",
+      "tool:gradle-9.9.3",
+      "tool:jdk-17",
+      "tool:jdk-21",
+      "tool:jdk-25"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=b96f096fb2a355c57f1cb978b357f2e1f917d48e CASE_PARENT=8cdab7aace97151927a14ad99899979bf418cb02 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24440 fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=b96f096fb2a355c57f1cb978b357f2e1f917d48e CASE_PARENT=8cdab7aace97151927a14ad99899979bf418cb02 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24440 parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 5400,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+    },
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json"
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json"
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "90m"
+  }
+}

@@ -1,0 +1,567 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "java-pr-intake-2026-11-30",
+  "title": "Setup for the Java PR intake brief of 30 November 2026: 10 merged pull requests (Kafka, Lucene, Guava), both pins of each, built with their test classes run at the fix and at the parent (nine cases)",
+  "created": "2026-12-01T17:00:00+00:00",
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-intake-2026-11-30-brief.md (Claude Opus 5.5), following the /run-setup skill's steps"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "java-pr-intake-2026-11-30"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "kafka-24444-landed-tests",
+      "override": {
+        "title": "kafka-24444: landed-tests on the prepared inputs",
+        "case": "kafka-24444",
+        "description": "A task of the setup java-pr-intake-2026-11-30 (request verification/setups/java-pr-intake-2026-11-30/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/5d279b19f783d1296038e709b3d7497752cd7d381b8b2a4231eb595098fc2489.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "5d279b19f783d1296038e709b3d7497752cd7d381b8b2a4231eb595098fc2489"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_JAR_MODULES=tools CASE_PARENT_FAILURES=allowed CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=fdad93e630bf00062b36bbee5c6f94d87eac15e4 CASE_PARENT=a6615d4a795f1e5c4525bce20c871e9e86a17c88 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24444 fix verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_JAR_MODULES=tools CASE_PARENT_FAILURES=allowed CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=fdad93e630bf00062b36bbee5c6f94d87eac15e4 CASE_PARENT=a6615d4a795f1e5c4525bce20c871e9e86a17c88 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24444 parent verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests/artifacts-parent.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "10G",
+          "duration": "120m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "lucene-16982-landed-tests",
+      "override": {
+        "title": "lucene-16982: landed-tests on the prepared inputs",
+        "case": "lucene-16982",
+        "description": "A task of the setup java-pr-intake-2026-11-30 (request verification/setups/java-pr-intake-2026-11-30/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/875c3276b78f5d639f63794ef6068c5962406b1eecc70cde369442e9a0bbfd37.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "875c3276b78f5d639f63794ef6068c5962406b1eecc70cde369442e9a0bbfd37"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_TESTS=lucene/core:org.apache.lucene.search.TestTimeLimitingBulkScorer,lucene/core:org.apache.lucene.search.TestConstantScoreScorer CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6 CASE_PARENT=a20960887bdb3fd760e04e7d60da5ce18251ae9a bash verification/setups/java-pr-intake-2026-11-30/case_task.sh lucene-16982 fix verification/setups/java-pr-intake-2026-11-30/out/lucene-16982/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-intake-2026-11-30/out/lucene-16982/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_TESTS=lucene/core:org.apache.lucene.search.TestTimeLimitingBulkScorer,lucene/core:org.apache.lucene.search.TestConstantScoreScorer CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6 CASE_PARENT=a20960887bdb3fd760e04e7d60da5ce18251ae9a bash verification/setups/java-pr-intake-2026-11-30/case_task.sh lucene-16982 parent verification/setups/java-pr-intake-2026-11-30/out/lucene-16982/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-intake-2026-11-30/out/lucene-16982/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-intake-2026-11-30/out/lucene-16982/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/lucene-16982/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/lucene-16982/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/lucene-16982/landed-tests/artifacts-parent.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "guava-8922-landed-tests",
+      "override": {
+        "title": "guava-8922: landed-tests on the prepared inputs",
+        "case": "guava-8922",
+        "description": "A task of the setup java-pr-intake-2026-11-30 (request verification/setups/java-pr-intake-2026-11-30/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/b6ffa2002dca8a96370f578ef59a2d25269d5e45ccbb7073dc64a8f8473e178f.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "b6ffa2002dca8a96370f578ef59a2d25269d5e45ccbb7073dc64a8f8473e178f"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_TESTS=guava-tests:com.google.common.hash.FarmHashFingerprint64Test CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=369c3f82fa110b7bd70470bfc495dab005d05ce8 CASE_PARENT=616f95b51edc6814c33d2d9e465049bd605f9327 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8922 fix verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_TESTS=guava-tests:com.google.common.hash.FarmHashFingerprint64Test CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=369c3f82fa110b7bd70470bfc495dab005d05ce8 CASE_PARENT=616f95b51edc6814c33d2d9e465049bd605f9327 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8922 parent verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/artifacts-parent.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "kafka-24425-landed-tests",
+      "override": {
+        "title": "kafka-24425: landed-tests on the prepared inputs",
+        "case": "kafka-24425",
+        "description": "A task of the setup java-pr-intake-2026-11-30 (request verification/setups/java-pr-intake-2026-11-30/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/4e95a9163cd517557c4e53805ad8615a86d5623145eb2442a6aba712fa7e9559.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "4e95a9163cd517557c4e53805ad8615a86d5623145eb2442a6aba712fa7e9559"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_SKIP_TESTS=org.apache.kafka.clients.consumer.ShareConsumerTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=23d53d245fbabf46a820258f6c0245e5a047c08d CASE_PARENT=9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24425 fix verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_SKIP_TESTS=org.apache.kafka.clients.consumer.ShareConsumerTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=23d53d245fbabf46a820258f6c0245e5a047c08d CASE_PARENT=9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24425 parent verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_SKIP_TESTS=org.apache.kafka.clients.consumer.ShareConsumerTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=23d53d245fbabf46a820258f6c0245e5a047c08d CASE_PARENT=9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24425 transplant verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "10G",
+          "duration": "120m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "guava-8882-landed-tests",
+      "override": {
+        "title": "guava-8882: landed-tests on the prepared inputs",
+        "case": "guava-8882",
+        "description": "A task of the setup java-pr-intake-2026-11-30 (request verification/setups/java-pr-intake-2026-11-30/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/a8875ecbfccebea1da5d71c1f8068db7451ff9d3664bc01b047464fa6fe86686.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "a8875ecbfccebea1da5d71c1f8068db7451ff9d3664bc01b047464fa6fe86686"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_FLAVOR=android CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=616f95b51edc6814c33d2d9e465049bd605f9327 CASE_PARENT=9d7e29c251d8ad9ae0401a5b21f795409661c99c bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8882 fix verification/setups/java-pr-intake-2026-11-30/out/guava-8882/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-intake-2026-11-30/out/guava-8882/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_FLAVOR=android CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=616f95b51edc6814c33d2d9e465049bd605f9327 CASE_PARENT=9d7e29c251d8ad9ae0401a5b21f795409661c99c bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8882 parent verification/setups/java-pr-intake-2026-11-30/out/guava-8882/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-intake-2026-11-30/out/guava-8882/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_FLAVOR=android CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=616f95b51edc6814c33d2d9e465049bd605f9327 CASE_PARENT=9d7e29c251d8ad9ae0401a5b21f795409661c99c bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8882 transplant verification/setups/java-pr-intake-2026-11-30/out/guava-8882/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-intake-2026-11-30/out/guava-8882/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/guava-8882/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/guava-8882/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/guava-8882/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/guava-8882/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "guava-8921-landed-tests",
+      "override": {
+        "title": "guava-8921: landed-tests on the prepared inputs",
+        "case": "guava-8921",
+        "description": "A task of the setup java-pr-intake-2026-11-30 (request verification/setups/java-pr-intake-2026-11-30/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/f5bd5525372289a81a05c1104325984041a3d6900a66662d064ca3e280e4d949.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "f5bd5525372289a81a05c1104325984041a3d6900a66662d064ca3e280e4d949"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_TESTS=guava-tests:com.google.common.base.ThrowablesTest CASE_MAVEN_FLAGS=-Dsurefire.toolchain.version=17 CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=9d7e29c251d8ad9ae0401a5b21f795409661c99c CASE_PARENT=0934bda08fa75a2d3bfb30ba721904b436dd82d3 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8921 fix verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_TESTS=guava-tests:com.google.common.base.ThrowablesTest CASE_MAVEN_FLAGS=-Dsurefire.toolchain.version=17 CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=9d7e29c251d8ad9ae0401a5b21f795409661c99c CASE_PARENT=0934bda08fa75a2d3bfb30ba721904b436dd82d3 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8921 parent verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests/artifacts-parent.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "guava-8919-landed-tests",
+      "override": {
+        "title": "guava-8919: landed-tests on the prepared inputs",
+        "case": "guava-8919",
+        "description": "A task of the setup java-pr-intake-2026-11-30 (request verification/setups/java-pr-intake-2026-11-30/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/51facb0752b0b1281f5ff1db8f67108f05f18a1d8894156ef2efe276ba433734.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "51facb0752b0b1281f5ff1db8f67108f05f18a1d8894156ef2efe276ba433734"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_TESTS=guava-testlib:com.google.common.collect.testing.OpenJdk6MapTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=0934bda08fa75a2d3bfb30ba721904b436dd82d3 CASE_PARENT=16a9447acdc549fd23866bb1af2d2077f03c7e7b bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8919 fix verification/setups/java-pr-intake-2026-11-30/out/guava-8919/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-intake-2026-11-30/out/guava-8919/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_TESTS=guava-testlib:com.google.common.collect.testing.OpenJdk6MapTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=0934bda08fa75a2d3bfb30ba721904b436dd82d3 CASE_PARENT=16a9447acdc549fd23866bb1af2d2077f03c7e7b bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8919 parent verification/setups/java-pr-intake-2026-11-30/out/guava-8919/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-intake-2026-11-30/out/guava-8919/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-intake-2026-11-30/out/guava-8919/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/guava-8919/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/guava-8919/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/guava-8919/landed-tests/artifacts-parent.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "guava-8920-landed-tests",
+      "override": {
+        "title": "guava-8920: landed-tests on the prepared inputs",
+        "case": "guava-8920",
+        "description": "A task of the setup java-pr-intake-2026-11-30 (request verification/setups/java-pr-intake-2026-11-30/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/7588b3410dfa3c11af114145d86a14b6ffaf2cf87aedf412abe61cdadab8d16d.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "7588b3410dfa3c11af114145d86a14b6ffaf2cf87aedf412abe61cdadab8d16d"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_FLAVOR=android CASE_TESTS=android/guava-tests:com.google.common.collect.ImmutableListMultimapTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=16a9447acdc549fd23866bb1af2d2077f03c7e7b CASE_PARENT=cdb3863e02e9e728848727b3c132f94f8c22cd26 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8920 fix verification/setups/java-pr-intake-2026-11-30/out/guava-8920/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-intake-2026-11-30/out/guava-8920/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_FLAVOR=android CASE_TESTS=android/guava-tests:com.google.common.collect.ImmutableListMultimapTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=16a9447acdc549fd23866bb1af2d2077f03c7e7b CASE_PARENT=cdb3863e02e9e728848727b3c132f94f8c22cd26 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8920 parent verification/setups/java-pr-intake-2026-11-30/out/guava-8920/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-intake-2026-11-30/out/guava-8920/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-intake-2026-11-30/out/guava-8920/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/guava-8920/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/guava-8920/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/guava-8920/landed-tests/artifacts-parent.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "kafka-24440-landed-tests",
+      "override": {
+        "title": "kafka-24440: landed-tests on the prepared inputs",
+        "case": "kafka-24440",
+        "description": "A task of the setup java-pr-intake-2026-11-30 (request verification/setups/java-pr-intake-2026-11-30/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/c55f0ef138dfeadcaf6c8eeee59c5475c99bc2591598901d2a682b8d087aaa7e.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "c55f0ef138dfeadcaf6c8eeee59c5475c99bc2591598901d2a682b8d087aaa7e"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=b96f096fb2a355c57f1cb978b357f2e1f917d48e CASE_PARENT=8cdab7aace97151927a14ad99899979bf418cb02 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24440 fix verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=b96f096fb2a355c57f1cb978b357f2e1f917d48e CASE_PARENT=8cdab7aace97151927a14ad99899979bf418cb02 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24440 parent verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=b96f096fb2a355c57f1cb978b357f2e1f917d48e CASE_PARENT=8cdab7aace97151927a14ad99899979bf418cb02 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24440 transplant verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "8G",
+          "duration": "90m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    }
+  ]
+}

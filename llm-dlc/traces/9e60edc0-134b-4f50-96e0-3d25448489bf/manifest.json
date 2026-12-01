@@ -12,26 +12,27 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-01T16:28:31.381Z",
-  "ended": "2026-12-01T16:55:23.812Z",
-  "duration_seconds": 1612,
+  "ended": "2026-12-01T16:57:21.708Z",
+  "duration_seconds": 1730,
   "stats": {
     "turns": 11,
-    "api_calls": 74,
-    "tool_calls": 76,
+    "api_calls": 81,
+    "tool_calls": 84,
     "tool_errors": 1,
     "compactions": 2,
     "peak_context_tokens": 186755,
     "usage": {
-      "input_tokens": 152,
-      "output_tokens": 77443,
-      "cache_read_input_tokens": 7573121,
-      "cache_creation_input_tokens": 356523
+      "input_tokens": 166,
+      "output_tokens": 80106,
+      "cache_read_input_tokens": 8244703,
+      "cache_creation_input_tokens": 366981
     }
   },
   "tools": {
-    "Bash": 66,
+    "Bash": 73,
     "Read": 7,
-    "Write": 3
+    "Write": 3,
+    "Edit": 1
   },
   "files_touched": [
     "llm-dlc/loops/java-pr-intake-2026-11-30-brief-setup.md",
@@ -70,24 +71,24 @@
     {
       "index": 2,
       "started": "2026-12-01T16:50:39.832Z",
-      "ended": "2026-12-01T16:55:23.812Z",
+      "ended": "2026-12-01T16:57:21.708Z",
       "turns": 5,
-      "api_calls": 12,
+      "api_calls": 19,
       "usage": {
-        "input_tokens": 26,
-        "output_tokens": 6330,
-        "cache_read_input_tokens": 751262,
-        "cache_creation_input_tokens": 78238
+        "input_tokens": 40,
+        "output_tokens": 8993,
+        "cache_read_input_tokens": 1422844,
+        "cache_creation_input_tokens": 88696
       },
-      "peak_context_tokens": 92002
+      "peak_context_tokens": 102460
     }
   ],
   "log": {
-    "sha256": "abe696792f72f727473f4c948ed909827fe1c616ee82fa955f13e18d27b3b6a2",
-    "bytes": 3141406,
-    "lines": 802,
-    "gzip_bytes": 732785,
-    "path": "llm-dlc/traces/9e60edc0-134b-4f50-96e0-3d25448489bf/logs/abe696792f72f727473f4c948ed909827fe1c616ee82fa955f13e18d27b3b6a2.jsonl.gz"
+    "sha256": "d3b4db24f063188ac14fbd4e0bfb482888092b114595c353c8bff37e2f8170fc",
+    "bytes": 3345103,
+    "lines": 873,
+    "gzip_bytes": 760066,
+    "path": "llm-dlc/traces/9e60edc0-134b-4f50-96e0-3d25448489bf/logs/d3b4db24f063188ac14fbd4e0bfb482888092b114595c353c8bff37e2f8170fc.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -122,6 +123,14 @@
       "summary": "Compose the input lock of the Java PR intake setup of 30 November again, with its Gradle distributions",
       "body": "setup.py lock composed verification/setups/java-pr-intake-2026-11-30/input-lock.json from the passed pin job 20261201-170000-java-pr-intake-2026-pin-3e4d1498, whose result is recorded on another head (commit ac4136fc4206). It has 25 entries and no problems: the 20 revisions as before, the JDKs and Maven, and now the Gradle 8.10.2-all, 9.9.1-bin and 9.9.3-bin distributions the Kafka and Lucene wrappers name, each pinned by its sha256.",
       "log_sha256": "abe696792f72f727473f4c948ed909827fe1c616ee82fa955f13e18d27b3b6a2"
+    },
+    {
+      "change_id": "rlkunwurpzsrklpmkvuxtzqpqqvlpykp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Make the nine tasks of the Java PR intake setup of 30 November ready (verification pending)",
+      "body": "setup.py tasks wrote one readiness operation for each of the nine landed-tests tasks (kafka-24444, kafka-24425, kafka-24440, lucene-16982, guava-8922, guava-8882, guava-8921, guava-8919, guava-8920), all at tests-run, from the input lock of 25 entries, and the manifest of the jobs that need them. Each job builds the changed modules' jars and runs the named test classes at the fix and at the parent behind a Maven or Gradle repository door. Batch java-pr-intake-2026-11-30, jobs 20261201-170000-java-pr-intake-2026-*-landed-te* (ebcb8608, 69359f1c, 549f2466, 1b1962ea, f094c5cc, 05735ddf, 601f9836, 6e037720, 5010ee61). The setup record was written with setup.py record into the setup page: nothing is ready yet, every task waits for its resolution. Verified by setup.py tasks and record and by sync.py check; nothing was built here.",
+      "log_sha256": "d3b4db24f063188ac14fbd4e0bfb482888092b114595c353c8bff37e2f8170fc"
     }
   ],
   "logs": {
@@ -141,6 +150,12 @@
       "bytes": 2416270,
       "lines": 621,
       "gzip_bytes": 543207,
+      "url": null
+    },
+    "d3b4db24f063188ac14fbd4e0bfb482888092b114595c353c8bff37e2f8170fc": {
+      "bytes": 3345103,
+      "lines": 873,
+      "gzip_bytes": 760066,
       "url": null
     },
     "f67504fa4115c5a78aee92f25e4bb2fb818f81ee58ae8fad8501f5c3565b1e6c": {
