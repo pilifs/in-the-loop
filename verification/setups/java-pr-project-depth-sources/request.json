@@ -318,10 +318,11 @@
             ]
           },
           "describes": {
-            "recipeSha256": "1d81ab624051143a2a536b8c16a09ae383edb28c2f043c215ebb4f15e80c1524",
+            "recipeSha256": "e9ff7bb08e30ff5dcd906d84b8a464b147a39c76d9bde828ef6ab0d8e707cb5a",
             "configuration": {
               "sourceRoots": [
-                "parquet-column/src/main/java"
+                "parquet-column/src/main/java",
+                "parquet-common/src/main/java"
               ],
               "alsoCompile": [
                 "parquet-column/src/main/java/org/apache/parquet/schema/ColumnOrder.java",
@@ -342,7 +343,8 @@
                 "parquet-column/src/main/java/org/apache/parquet/schema/TypeConverter.java",
                 "parquet-column/src/main/java/org/apache/parquet/schema/TypeUtil.java",
                 "parquet-column/src/main/java/org/apache/parquet/schema/TypeVisitor.java",
-                "parquet-column/src/main/java/org/apache/parquet/schema/Types.java"
+                "parquet-column/src/main/java/org/apache/parquet/schema/Types.java",
+                "parquet-common/src/main/java/org/apache/parquet/bytes/BytesUtils.java"
               ],
               "sourceClosure": false,
               "coordinates": {
@@ -352,12 +354,15 @@
                 "fix": [
                   "org.apache.parquet:parquet-column:1.18.2"
                 ]
-              }
+              },
+              "implicitSourceRoots": [
+                "parquet-common/src/main/java"
+              ]
             },
             "use": "Narrow exact changed classes on the separately identified released support dependencies. The upstream build stays open.",
             "recipeDigestScope": "source_runtime.py and the canonical JSON configuration for this case"
           },
-          "missing": "The first exact GroupType compilation required its own FileLogicalTypeAnnotation. Include the original schema package from each revision and retain the first failed compiler receipt.",
+          "missing": "The original schema stringifier calls BytesUtils.reverse(byte[]), absent from the support release. Compile BytesUtils and its source dependencies from the original parquet-common tree, together with the original schema package.",
           "askedBy": "Project depth Proof Workflow"
         }
       ]
@@ -629,11 +634,12 @@
             ]
           },
           "describes": {
-            "recipeSha256": "49dd9f913b13edf666a98b9a16f93977ab3bdabdd6d48846a88aac00b1432d37",
+            "recipeSha256": "7134d694d525caac5c012ef2b0bebfd626b78a7d433880ecacb6a8e518eadd42",
             "configuration": {
               "sourceRoots": [
-                "parquet-hadoop/src/main/java",
-                "parquet-column/src/main/java"
+                "parquet-column/src/main/java",
+                "parquet-common/src/main/java",
+                "parquet-hadoop/src/main/java"
               ],
               "alsoCompile": [
                 "parquet-column/src/main/java/org/apache/parquet/schema/ColumnOrder.java",
@@ -654,7 +660,8 @@
                 "parquet-column/src/main/java/org/apache/parquet/schema/TypeConverter.java",
                 "parquet-column/src/main/java/org/apache/parquet/schema/TypeUtil.java",
                 "parquet-column/src/main/java/org/apache/parquet/schema/TypeVisitor.java",
-                "parquet-column/src/main/java/org/apache/parquet/schema/Types.java"
+                "parquet-column/src/main/java/org/apache/parquet/schema/Types.java",
+                "parquet-common/src/main/java/org/apache/parquet/bytes/BytesUtils.java"
               ],
               "sourceClosure": false,
               "coordinates": {
@@ -668,12 +675,15 @@
                   "org.apache.hadoop:hadoop-client-api:3.4.2",
                   "org.apache.hadoop:hadoop-client-runtime:3.4.2"
                 ]
-              }
+              },
+              "implicitSourceRoots": [
+                "parquet-common/src/main/java"
+              ]
             },
             "use": "Narrow exact changed classes on the separately identified released support dependencies. The upstream build stays open.",
             "recipeDigestScope": "source_runtime.py and the canonical JSON configuration for this case"
           },
-          "missing": "The first exact GroupType compilation required its own FileLogicalTypeAnnotation. Include the original schema package from each revision and retain the first failed compiler receipt.",
+          "missing": "The original schema stringifier calls BytesUtils.reverse(byte[]), absent from the support release. Compile BytesUtils and its source dependencies from the original parquet-common tree, together with the original schema package.",
           "askedBy": "Project depth Proof Workflow"
         }
       ]

@@ -52,7 +52,10 @@ def build(config, case, side, revisions, out, work):
     selected = files if whole else sorted({p for p in files if p in changed or p in config["alsoCompile"]})
     if not selected:
         raise ValueError("the selected original source set is empty")
-    materialized = files if config["sourceClosure"] else selected
+    implicit = roots if config["sourceClosure"] else config.get("implicitSourceRoots", [])
+    if not set(implicit) <= set(roots):
+        raise ValueError("the implicit source roots must be declared inputs")
+    materialized = sorted(set(selected) | {name for name in files if any(name.startswith(p + "/") for p in implicit)})
     sources = {}
     for name in materialized:
         data = read("show", revision + ":" + name)
@@ -102,9 +105,9 @@ def build(config, case, side, revisions, out, work):
     classes = work / "classes"
     classes.mkdir()
     classpath = os.pathsep.join(str(p) for p in support)
-    sourcepath = os.pathsep.join(str(work / p) for p in roots) if config["sourceClosure"] else str(classes)
+    sourcepath = os.pathsep.join(str(work / p) for p in implicit) if implicit else str(classes)
     subprocess.run([java / "bin/javac", "-J-Xmx768m", "-proc:none", "--release", "17", "-g", "-parameters",
-                    "-cp", classpath or str(classes), "-sourcepath", sourcepath, "-d", classes,
+                    "-cp", classpath or str(classes), "-sourcepath", sourcepath, *(["-Xprefer:source"] if implicit else []), "-d", classes,
                     *compilation], check=True)
     bytecode = {p.relative_to(classes).as_posix(): p.read_bytes() for p in sorted(classes.rglob("*.class"))}
     if not bytecode:
@@ -134,7 +137,7 @@ def build(config, case, side, revisions, out, work):
     inventory = {"case": case, "revision": revision, "step": side, "jars": [main],
                  "dependencies": [retain(p) for p in support],
                  "build": {"sourceRoots": roots, "sourceClosure": config["sourceClosure"], "wholeModule": whole,
-                           "selected": selected, "sourceSha256": sources,
+                           "selected": selected, "implicitSourceRoots": implicit, "sourceSha256": sources,
                            "generated": generated, "resources": {name: sha(data) for name, data in resources.items()},
                            "supportCoordinates": config["coordinates"][side],
                            "jdkReleaseSha256": sha((java / "release").read_bytes())}}
