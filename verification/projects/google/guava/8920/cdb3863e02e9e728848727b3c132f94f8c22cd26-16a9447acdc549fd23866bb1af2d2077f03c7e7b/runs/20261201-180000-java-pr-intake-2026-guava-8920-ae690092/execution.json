@@ -1,0 +1,94 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/google/guava/pull/8920",
+  "revisions": {
+    "parent": "cdb3863e02e9e728848727b3c132f94f8c22cd26",
+    "fix": "16a9447acdc549fd23866bb1af2d2077f03c7e7b"
+  },
+  "job": "20261201-180000-java-pr-intake-2026-guava-8920-ae690092",
+  "planSha256": "1a2a3ab732a82a082a9931553e856426d04edb9a919897965f4b1e205007846c",
+  "handoffSha256": "2559f96f7b6241d55f82560136a8feb00dfca7b238a217fd3968ffbdc4287307",
+  "rows": [
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[A, B, C]|[A=1, A=3, B=2, C=4]"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[C, A, B]|[C=4, A=3, A=1, B=2]"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[A, B, C]|[A=1, A=3, B=2, C=4]"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[A=1, A=3, B=2, C=4]|[A=1, A=3, A=1, B=2, B=5, C=4]"
+      }
+    },
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[A, B, C]|[A=1, A=3, B=2, C=4]"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[C, A, B]|[C=4, A=3, A=1, B=2]"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[A, B, C]|[A=1, A=3, B=2, C=4]"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[A=1, A=3, B=2, C=4]|[A=1, A=3, A=1, B=2, B=5, C=4]"
+      }
+    }
+  ],
+  "classpath": {
+    "pins": {
+      "parent": [
+        {
+          "file": "parent/guava-999.0.0-HEAD-android-SNAPSHOT.jar",
+          "sha256": "fd5c58cdd52c6a97bcee3f19f640d9a90c8d4a768bc0fc39558aba4d7557bb9d"
+        }
+      ],
+      "fix": [
+        {
+          "file": "fix/guava-999.0.0-HEAD-android-SNAPSHOT.jar",
+          "sha256": "251e9b6a978b022e2a02b5a35562fbd19f1abd5e81626dbc2a42225f125e2bf0"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json"
+}

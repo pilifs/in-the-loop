@@ -51,6 +51,11 @@ public class PublicCaller {
 
     public static String observe(String[] args) {
         Generator generator = new Generator(args[0]);
+        if (args[0].equals("5")) {
+            Map<String,String> map = generator.create(generator.samples.toArray());
+            String removed = map.remove("B");
+            return removed + "|" + map.entrySet();
+        }
         TestSuite suite = MapTestSuiteBuilder.using(generator).named("ordered")
                 .withFeatures(MapFeature.SUPPORTS_REMOVE, CollectionFeature.KNOWN_ORDER, CollectionSize.SEVERAL).createTestSuite();
         Map<String,Test> leaves = new HashMap<>();

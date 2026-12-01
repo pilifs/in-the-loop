@@ -133,7 +133,7 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/apache/kafka/24440/8cdab7aace97151927a14ad99899979bf418cb02-b96f096fb2a355c57f1cb978b357f2e1f917d48e/public",
-    "setupTask": "caller-runtime",
+    "setupTask": "retained-runtime",
     "provider": "org.apache.kafka.coordinator.group.modern.consumer.ConsumerGroup",
     "sourceOnly": true,
     "qualification": "Finite application change plan with independent original-JVM readbacks."
@@ -141,5 +141,15 @@
   "verificationBatch": {
     "name": "java-pr-intake-2026-11-30-proofs",
     "row": "kafka-24440"
+  },
+  "priorWork": "The first caller compilation found two Kafka enums named ClassicGroupState. The explicit coordinator import compiled on the same runtime. [First compiler diagnostic and classpath receipt](scaffolding.json)",
+  "setupLimitation": {
+    "operation": "Bind the offline Gradle runtime by whole-JAR digest to the independently rebuilt consumer inventory. The two archives differ. The retained-runtime task verifies and reuses the exact offline bytes.",
+    "receipts": [
+      {
+        "path": "verification/projects/apache/kafka/24440/8cdab7aace97151927a14ad99899979bf418cb02-b96f096fb2a355c57f1cb978b357f2e1f917d48e/runtime-binding.json",
+        "title": "First differing archive, both inventory receipts and the retained runtime"
+      }
+    ]
   }
 }

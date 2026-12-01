@@ -81,6 +81,15 @@
       }
     },
     {
+      "id": "bounded-chains",
+      "role": "Additional formal obligation",
+      "statement": "The public root-cause API returns the identical terminal throwable for bounded acyclic chains.",
+      "domain": "Fresh OpenJDK 17.0.10+7. One terminal Exception and zero through eight enclosing Exception objects.",
+      "basis": "The fixture retains the terminal object before creating its enclosing objects. Each constructor adds one link.",
+      "control": "q3",
+      "falsifier": "A different object returned at any admitted chain length."
+    },
+    {
       "id": "general",
       "role": "Formal obligation",
       "statement": "Defer the legacy stack-trace lookup until its public API is used",
@@ -100,7 +109,45 @@
     "setupTask": "observation-runtime",
     "provider": "com.google.common.base.Throwables",
     "sourceOnly": true,
-    "qualification": "Finite application change plan with independent original-JVM readbacks."
+    "qualification": "Finite application change plan with independent original-JVM readbacks.",
+    "formalAttempt": {
+      "claim": "bounded-chains",
+      "entry": "PublicCaller#terminalIsRoot(int)",
+      "assume": "links >= 0 && links <= 8",
+      "assert": "result",
+      "replay": {
+        "main": "PublicCaller",
+        "inputs": [
+          [
+            "0"
+          ],
+          [
+            "1"
+          ],
+          [
+            "2"
+          ],
+          [
+            "3"
+          ],
+          [
+            "4"
+          ],
+          [
+            "5"
+          ],
+          [
+            "6"
+          ],
+          [
+            "7"
+          ],
+          [
+            "8"
+          ]
+        ]
+      }
+    }
   },
   "verificationBatch": {
     "name": "java-pr-intake-2026-11-30-proofs",

@@ -66,6 +66,26 @@
           "return": "[leave, empty, leave, empty]|absent|0|null|0"
         }
       }
+    },
+    {
+      "id": "q8",
+      "role": "Narrower obligation",
+      "args": [
+        "8"
+      ],
+      "history": "After a completed ordinary departure, inspect the public listener method and the recorded notifications and totals.",
+      "prediction": "The old listener receives group and member. The landed method also receives connection ID. Each serial departure leaves the group empty.",
+      "basis": "The public method parameter list identifies what the callback can receive. Membership and partition totals independently check completion.",
+      "refutation": "A different method signature, event order or nonempty cache.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "onMemberLeave[class java.lang.String, class java.lang.String]|[leave, empty]|0|0"
+        },
+        "fix": {
+          "return": "onMemberLeave[class java.lang.String, class java.lang.String, class java.lang.String]|[leave, empty]|0|0"
+        }
+      }
     }
   ]
 }

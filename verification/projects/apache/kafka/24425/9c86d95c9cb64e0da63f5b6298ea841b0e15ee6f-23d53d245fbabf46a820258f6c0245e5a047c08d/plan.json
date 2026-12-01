@@ -17,7 +17,7 @@
       "basis": "Ownership belongs to the currently registered connection.",
       "falsifier": "Either observed owner or notification sequence disagrees.",
       "control": "q3",
-      "blocker": "The public recorder observes completed ownership transitions. Its readbacks do not bind this exceptional or overlapping history."
+      "blocker": "Bind a notification to the replacement ownership at the callback boundary. The first recorder covers completed operations in q2, q3 and q7 and the public notification surface in q8."
     },
     {
       "id": "q2",
@@ -64,7 +64,7 @@
       "basis": "All retained partitions must belong to a live session.",
       "falsifier": "The observed ownership, totals or callback sequence differs.",
       "control": "q3",
-      "blocker": "The public recorder observes completed ownership transitions. Its readbacks do not bind this exceptional or overlapping history."
+      "blocker": "Bind the partition-count changes to each ownership transition during the callback. The first recorder covers completed operations in q2, q3 and q7 and the public notification surface in q8."
     },
     {
       "id": "q5",
@@ -75,7 +75,7 @@
       "basis": "Notification delivery and resulting ownership need separate observations.",
       "falsifier": "The exception identity, retry notification or subsequent ownership differs.",
       "control": "q3",
-      "blocker": "The public recorder observes completed ownership transitions. Its readbacks do not bind this exceptional or overlapping history."
+      "blocker": "Read ownership and retry state at exceptional notification completion. The first recorder covers completed operations in q2, q3 and q7 and the public notification surface in q8."
     },
     {
       "id": "q6",
@@ -86,7 +86,7 @@
       "basis": "A cache ownership readback cannot attest partition-level acquisition.",
       "falsifier": "An unexpired ownership remains exclusive throughout the registered history.",
       "control": "q3",
-      "blocker": "The public recorder observes completed ownership transitions. Its readbacks do not bind this exceptional or overlapping history."
+      "blocker": "Associate a partition lease with a particular session generation. The first recorder covers completed operations in q2, q3 and q7 and the public notification surface in q8."
     },
     {
       "id": "q7",
@@ -102,6 +102,23 @@
         },
         "fix": {
           "return": "[leave, empty, leave, empty]|absent|0|null|0"
+        }
+      }
+    },
+    {
+      "id": "q8",
+      "role": "Narrower obligation",
+      "domain": "After a completed ordinary departure, inspect the public listener method and the recorded notifications and totals.",
+      "statement": "The old listener receives group and member. The landed method also receives connection ID. Each serial departure leaves the group empty.",
+      "basis": "The public method parameter list identifies what the callback can receive. Membership and partition totals independently check completion.",
+      "falsifier": "A different method signature, event order or nonempty cache.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "onMemberLeave[class java.lang.String, class java.lang.String]|[leave, empty]|0|0"
+        },
+        "fix": {
+          "return": "onMemberLeave[class java.lang.String, class java.lang.String, class java.lang.String]|[leave, empty]|0|0"
         }
       }
     },
@@ -122,7 +139,7 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/public",
-    "setupTask": "caller-runtime",
+    "setupTask": "retained-runtime",
     "provider": "org.apache.kafka.server.share.session.ShareSessionCache",
     "sourceOnly": true,
     "qualification": "Finite application change plan with independent original-JVM readbacks."
@@ -130,5 +147,14 @@
   "verificationBatch": {
     "name": "java-pr-intake-2026-11-30-proofs",
     "row": "kafka-24425"
+  },
+  "setupLimitation": {
+    "operation": "Bind the offline Gradle runtime by whole-JAR digest to the independently rebuilt consumer inventory. The two archives differ. The retained-runtime task verifies and reuses the exact offline bytes.",
+    "receipts": [
+      {
+        "path": "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/runtime-binding.json",
+        "title": "First differing archive, both inventory receipts and the retained runtime"
+      }
+    ]
   }
 }

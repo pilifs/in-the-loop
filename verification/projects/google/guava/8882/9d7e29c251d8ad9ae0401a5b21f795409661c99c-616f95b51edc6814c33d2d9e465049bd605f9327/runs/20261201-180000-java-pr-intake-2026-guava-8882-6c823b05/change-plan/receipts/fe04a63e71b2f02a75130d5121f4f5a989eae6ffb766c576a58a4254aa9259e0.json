@@ -1,0 +1,217 @@
+{
+  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "observer": "Reverse only the input list to [b=4, b=3, a=2, a=1]",
+  "domainBasis": "The first and last collision swap while the keys and values stay fixed.",
+  "cases": [
+    {
+      "args": [
+        "2"
+      ],
+      "expected": {
+        "return": "IllegalArgumentException|[a=1, a=2]"
+      }
+    }
+  ],
+  "operandScope": "runtime",
+  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
+  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
+  "jdk": {
+    "JAVA_VERSION": "25.0.5",
+    "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
+    "OS_ARCH": "x86_64"
+  },
+  "sides": {
+    "old": {
+      "commit": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
+      "sourceSha256": "da8f6f9327a22b82e8c181db057e641a1470782fa561bf2e203b491a51b733be",
+      "callerClassSha256": "03ea9affa136fd511c7b0e1441914e64ffa2053775d7f9bc03361777c35dccb9",
+      "classpath": [
+        "61b9438df8a13f87609fcdbb693500bdd093719138a087fc199e1f750bca7d70",
+        "65d2c8e838ebbf36f519e6b93d82388a5ea6c299fcb1e25b801eac67fabe15bc"
+      ],
+      "dependency": "65d2c8e838ebbf36f519e6b93d82388a5ea6c299fcb1e25b801eac67fabe15bc",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "61b9438df8a13f87609fcdbb693500bdd093719138a087fc199e1f750bca7d70",
+      "clientArtifactSha256": "61b9438df8a13f87609fcdbb693500bdd093719138a087fc199e1f750bca7d70",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "510a46e969fd0c3ff22501456efa9c33e5e37ff55ef22d717ec7b7ad7f69ef0c",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "IllegalArgumentException|[a=1, a=2]"
+            },
+            {
+              "return": "IllegalArgumentException|[a=1, a=2]"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "com.google.common.base.Preconditions",
+        "com.google.common.collect.CollectPreconditions",
+        "com.google.common.collect.Hashing",
+        "com.google.common.collect.ImmutableCollection",
+        "com.google.common.collect.ImmutableList",
+        "com.google.common.collect.ImmutableMap",
+        "com.google.common.collect.ImmutableMap$1",
+        "com.google.common.collect.ImmutableMap$Builder",
+        "com.google.common.collect.ImmutableMap$Builder$DuplicateKey",
+        "com.google.common.collect.ImmutableMap$IteratorBasedImmutableMap",
+        "com.google.common.collect.ImmutableMap$MapViewOfValuesAsSingletonSets",
+        "com.google.common.collect.ImmutableSet",
+        "com.google.common.collect.RegularImmutableMap",
+        "com.google.common.collect.RegularImmutableMap$EntrySet",
+        "com.google.common.collect.RegularImmutableMap$KeySet",
+        "com.google.common.collect.RegularImmutableMap$KeysOrValuesAsList",
+        "com.google.common.collect.RegularImmutableSet",
+        "com.google.common.collect.SingletonImmutableSet",
+        "com.google.common.collect.UnmodifiableIterator"
+      ]
+    },
+    "new": {
+      "commit": "616f95b51edc6814c33d2d9e465049bd605f9327",
+      "sourceSha256": "da8f6f9327a22b82e8c181db057e641a1470782fa561bf2e203b491a51b733be",
+      "callerClassSha256": "03ea9affa136fd511c7b0e1441914e64ffa2053775d7f9bc03361777c35dccb9",
+      "classpath": [
+        "61b9438df8a13f87609fcdbb693500bdd093719138a087fc199e1f750bca7d70",
+        "ab44d4a0dc327d97293a89b2457c3a8fe989f0ac5ccc493d3980785d1f4d22cb"
+      ],
+      "dependency": "ab44d4a0dc327d97293a89b2457c3a8fe989f0ac5ccc493d3980785d1f4d22cb",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "61b9438df8a13f87609fcdbb693500bdd093719138a087fc199e1f750bca7d70",
+      "clientArtifactSha256": "61b9438df8a13f87609fcdbb693500bdd093719138a087fc199e1f750bca7d70",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "ffab25ec16d203cc436e0caf4c199989e634279134c0f1cffad42e04f3adc921",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "IllegalArgumentException|[b=3, b=4]"
+            },
+            {
+              "return": "IllegalArgumentException|[b=3, b=4]"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "com.google.common.base.Preconditions",
+        "com.google.common.collect.CollectPreconditions",
+        "com.google.common.collect.Hashing",
+        "com.google.common.collect.ImmutableCollection",
+        "com.google.common.collect.ImmutableList",
+        "com.google.common.collect.ImmutableMap",
+        "com.google.common.collect.ImmutableMap$1",
+        "com.google.common.collect.ImmutableMap$Builder",
+        "com.google.common.collect.ImmutableMap$Builder$DuplicateKey",
+        "com.google.common.collect.ImmutableMap$IteratorBasedImmutableMap",
+        "com.google.common.collect.ImmutableMap$MapViewOfValuesAsSingletonSets",
+        "com.google.common.collect.ImmutableSet",
+        "com.google.common.collect.RegularImmutableMap",
+        "com.google.common.collect.RegularImmutableMap$EntrySet",
+        "com.google.common.collect.RegularImmutableMap$KeySet",
+        "com.google.common.collect.RegularImmutableMap$KeysOrValuesAsList",
+        "com.google.common.collect.RegularImmutableSet",
+        "com.google.common.collect.SingletonImmutableSet",
+        "com.google.common.collect.UnmodifiableIterator"
+      ]
+    }
+  },
+  "status": "changed",
+  "originalFixtures": [],
+  "runtimeCompanions": [],
+  "observerInvocation": {
+    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+    "codeIndices": [
+      1
+    ]
+  },
+  "workingDirectory": ".",
+  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "invocationVia": null,
+  "probeClasses": {
+    "UpgradeClassLookup": "dfbdb3627849d2286d6e8a30bd358e13585b9bd8160e6bffa9ddd44004062bda",
+    "UpgradeObservation": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37",
+    "UpgradeProbe": "86a8b8efa938619c5a800de67dbfe2798664f0979aed66d6e3bfd09ecdbc0c39",
+    "UpgradeTrace$CheckedReplay": "3e7148a51d62b2c9788dc9139dc719da45d74ccf02225c3154b6b550c1b1c4d2",
+    "UpgradeTrace$NumericInputs": "fe12d7f7522574fb5b19b437b1d9bb2481aeb9f843daebfcfe3a3beed329e1a8",
+    "UpgradeTrace$PublicActions": "f1a5f396d83380eeee2a50d1361ee71d86eadceb68c90907add98a0693a5dea0",
+    "UpgradeTrace": "3b2c41894d0f80e48fe3cc3a3452028690f9e07a7af9909dbb8b95b035fd5aff"
+  },
+  "differences": [
+    0
+  ],
+  "oldOracleDisagreements": [],
+  "elapsedSeconds": 3.997
+}

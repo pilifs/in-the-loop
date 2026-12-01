@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-170000-java-pr-intake-2026-kafka-24444-retained-b0de2580",
+  "title": "kafka-24444: retained-runtime on the prepared inputs",
+  "description": "A task of the setup java-pr-intake-2026-11-30 (request verification/setups/java-pr-intake-2026-11-30/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/4e5d337b839e603e8fa644dc1452292a4c9e032cd785b98ac009003cda620385.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "java-pr-intake-2026-11-30"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "kafka-24444",
+  "batch": {
+    "id": "java-pr-intake-2026-11-30",
+    "row": "kafka-24444-retained-runtime",
+    "work": "b0de2580c7a02a223318223e67ba56553fb225b065489d29e2fb8b6723ccbaed"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-intake-2026-11-30-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T17:00:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "4e5d337b839e603e8fa644dc1452292a4c9e032cd785b98ac009003cda620385"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "1m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "parent",
+      "run": "mkdir -p verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/retained-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/retained-runtime\" && python3 verification/setups/java-pr-intake-2026-11-30/retain_runtime.py kafka-24444 parent",
+      "phase": "build"
+    },
+    {
+      "name": "fix",
+      "run": "mkdir -p verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/retained-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/retained-runtime\" && python3 verification/setups/java-pr-intake-2026-11-30/retain_runtime.py kafka-24444 fix",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/retained-runtime/artifacts-parent.json",
+    "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/retained-runtime/artifacts-fix.json"
+  ]
+}

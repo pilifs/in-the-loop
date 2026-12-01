@@ -1,0 +1,314 @@
+{
+  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "observer": "Reverse only the put sequence to `C=4,A=3,B=2,A=1`",
+  "domainBasis": "Reversal changes both the first encounter of keys and the order of A\u2019s two values.",
+  "cases": [
+    {
+      "args": [
+        "2"
+      ],
+      "expected": {
+        "return": "[C, A, B]|[C=4, A=3, A=1, B=2]"
+      }
+    }
+  ],
+  "operandScope": "runtime",
+  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
+  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
+  "jdk": {
+    "JAVA_VERSION": "25.0.5",
+    "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
+    "OS_ARCH": "x86_64"
+  },
+  "sides": {
+    "old": {
+      "commit": "cdb3863e02e9e728848727b3c132f94f8c22cd26",
+      "sourceSha256": "db03e5dd306532ea7e9ea3bd053b8f13af1f1c6f4989a876250d7e25f22263cf",
+      "callerClassSha256": "f664ba0e3f892e4be7650d382eeef4a6fdda3427bc5714afa56bfb8398616c77",
+      "classpath": [
+        "f10bc4a80cc7f6dfe086043f7c569a1f87dd1e3d6e4d97196d978f1802fd17a2",
+        "fd5c58cdd52c6a97bcee3f19f640d9a90c8d4a768bc0fc39558aba4d7557bb9d"
+      ],
+      "dependency": "fd5c58cdd52c6a97bcee3f19f640d9a90c8d4a768bc0fc39558aba4d7557bb9d",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "f10bc4a80cc7f6dfe086043f7c569a1f87dd1e3d6e4d97196d978f1802fd17a2",
+      "clientArtifactSha256": "f10bc4a80cc7f6dfe086043f7c569a1f87dd1e3d6e4d97196d978f1802fd17a2",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "ce3bc407fc9127727eff91919dcd5bda75b797aab7e70c8d3caeeb65774ce395",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "[C, A, B]|[C=4, A=3, A=1, B=2]"
+            },
+            {
+              "return": "[C, A, B]|[C=4, A=3, A=1, B=2]"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "com.google.common.base.Converter",
+        "com.google.common.base.Function",
+        "com.google.common.base.Preconditions",
+        "com.google.common.collect.AbstractIndexedListIterator",
+        "com.google.common.collect.AbstractIterator",
+        "com.google.common.collect.AbstractMultimap",
+        "com.google.common.collect.BaseImmutableMultimap",
+        "com.google.common.collect.BiMap",
+        "com.google.common.collect.CollectPreconditions",
+        "com.google.common.collect.EmptyImmutableListMultimap",
+        "com.google.common.collect.Hashing",
+        "com.google.common.collect.ImmutableCollection",
+        "com.google.common.collect.ImmutableCollection$ArrayBasedBuilder",
+        "com.google.common.collect.ImmutableCollection$Builder",
+        "com.google.common.collect.ImmutableEnumMap",
+        "com.google.common.collect.ImmutableList",
+        "com.google.common.collect.ImmutableList$Builder",
+        "com.google.common.collect.ImmutableList$Itr",
+        "com.google.common.collect.ImmutableList$ReverseImmutableList",
+        "com.google.common.collect.ImmutableList$SubList",
+        "com.google.common.collect.ImmutableListMultimap",
+        "com.google.common.collect.ImmutableListMultimap$Builder",
+        "com.google.common.collect.ImmutableMap",
+        "com.google.common.collect.ImmutableMap$1",
+        "com.google.common.collect.ImmutableMap$Builder",
+        "com.google.common.collect.ImmutableMap$IteratorBasedImmutableMap",
+        "com.google.common.collect.ImmutableMap$MapViewOfValuesAsSingletonSets",
+        "com.google.common.collect.ImmutableMultimap",
+        "com.google.common.collect.ImmutableMultimap$1",
+        "com.google.common.collect.ImmutableMultimap$2",
+        "com.google.common.collect.ImmutableMultimap$Builder",
+        "com.google.common.collect.ImmutableMultimap$EntryCollection",
+        "com.google.common.collect.ImmutableMultimap$Keys",
+        "com.google.common.collect.ImmutableMultimap$Values",
+        "com.google.common.collect.ImmutableMultiset",
+        "com.google.common.collect.ImmutableSet",
+        "com.google.common.collect.Iterators",
+        "com.google.common.collect.Iterators$1",
+        "com.google.common.collect.Iterators$4",
+        "com.google.common.collect.Iterators$5",
+        "com.google.common.collect.Iterators$9",
+        "com.google.common.collect.Iterators$ArrayItr",
+        "com.google.common.collect.Iterators$MergingIterator",
+        "com.google.common.collect.Iterators$SingletonIterator",
+        "com.google.common.collect.ListMultimap",
+        "com.google.common.collect.MapDifference",
+        "com.google.common.collect.Maps",
+        "com.google.common.collect.Maps$8",
+        "com.google.common.collect.Maps$BiMapConverter",
+        "com.google.common.collect.Multimap",
+        "com.google.common.collect.Multiset",
+        "com.google.common.collect.PeekingIterator",
+        "com.google.common.collect.Platform",
+        "com.google.common.collect.RegularImmutableList",
+        "com.google.common.collect.RegularImmutableMap",
+        "com.google.common.collect.RegularImmutableMap$EntrySet",
+        "com.google.common.collect.RegularImmutableMap$EntrySet$1",
+        "com.google.common.collect.RegularImmutableMap$KeySet",
+        "com.google.common.collect.RegularImmutableMap$KeysOrValuesAsList",
+        "com.google.common.collect.RegularImmutableSet",
+        "com.google.common.collect.SingletonImmutableSet",
+        "com.google.common.collect.SortedMapDifference",
+        "com.google.common.collect.UnmodifiableIterator",
+        "com.google.common.collect.UnmodifiableListIterator"
+      ]
+    },
+    "new": {
+      "commit": "16a9447acdc549fd23866bb1af2d2077f03c7e7b",
+      "sourceSha256": "db03e5dd306532ea7e9ea3bd053b8f13af1f1c6f4989a876250d7e25f22263cf",
+      "callerClassSha256": "f664ba0e3f892e4be7650d382eeef4a6fdda3427bc5714afa56bfb8398616c77",
+      "classpath": [
+        "f10bc4a80cc7f6dfe086043f7c569a1f87dd1e3d6e4d97196d978f1802fd17a2",
+        "251e9b6a978b022e2a02b5a35562fbd19f1abd5e81626dbc2a42225f125e2bf0"
+      ],
+      "dependency": "251e9b6a978b022e2a02b5a35562fbd19f1abd5e81626dbc2a42225f125e2bf0",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "f10bc4a80cc7f6dfe086043f7c569a1f87dd1e3d6e4d97196d978f1802fd17a2",
+      "clientArtifactSha256": "f10bc4a80cc7f6dfe086043f7c569a1f87dd1e3d6e4d97196d978f1802fd17a2",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "f707f0e3264d3948cffef0cad569285bf90cc8404c060d91b2ba0df13a98ad6f",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "[C, A, B]|[C=4, A=3, A=1, B=2]"
+            },
+            {
+              "return": "[C, A, B]|[C=4, A=3, A=1, B=2]"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "com.google.common.base.Converter",
+        "com.google.common.base.Function",
+        "com.google.common.base.Preconditions",
+        "com.google.common.collect.AbstractIndexedListIterator",
+        "com.google.common.collect.AbstractIterator",
+        "com.google.common.collect.AbstractMapEntry",
+        "com.google.common.collect.AbstractMultimap",
+        "com.google.common.collect.BaseImmutableMultimap",
+        "com.google.common.collect.BiMap",
+        "com.google.common.collect.CollectPreconditions",
+        "com.google.common.collect.CompactHashMap",
+        "com.google.common.collect.CompactHashMap$2",
+        "com.google.common.collect.CompactHashMap$EntrySetView",
+        "com.google.common.collect.CompactHashMap$Itr",
+        "com.google.common.collect.CompactHashMap$MapEntry",
+        "com.google.common.collect.CompactHashing",
+        "com.google.common.collect.EmptyImmutableListMultimap",
+        "com.google.common.collect.Hashing",
+        "com.google.common.collect.ImmutableCollection",
+        "com.google.common.collect.ImmutableCollection$ArrayBasedBuilder",
+        "com.google.common.collect.ImmutableCollection$Builder",
+        "com.google.common.collect.ImmutableEnumMap",
+        "com.google.common.collect.ImmutableList",
+        "com.google.common.collect.ImmutableList$Builder",
+        "com.google.common.collect.ImmutableList$Itr",
+        "com.google.common.collect.ImmutableList$ReverseImmutableList",
+        "com.google.common.collect.ImmutableList$SubList",
+        "com.google.common.collect.ImmutableListMultimap",
+        "com.google.common.collect.ImmutableListMultimap$Builder",
+        "com.google.common.collect.ImmutableMap",
+        "com.google.common.collect.ImmutableMap$1",
+        "com.google.common.collect.ImmutableMap$Builder",
+        "com.google.common.collect.ImmutableMap$IteratorBasedImmutableMap",
+        "com.google.common.collect.ImmutableMap$MapViewOfValuesAsSingletonSets",
+        "com.google.common.collect.ImmutableMultimap",
+        "com.google.common.collect.ImmutableMultimap$1",
+        "com.google.common.collect.ImmutableMultimap$2",
+        "com.google.common.collect.ImmutableMultimap$Builder",
+        "com.google.common.collect.ImmutableMultimap$EntryCollection",
+        "com.google.common.collect.ImmutableMultimap$Keys",
+        "com.google.common.collect.ImmutableMultimap$Values",
+        "com.google.common.collect.ImmutableMultiset",
+        "com.google.common.collect.ImmutableSet",
+        "com.google.common.collect.Iterators",
+        "com.google.common.collect.Iterators$1",
+        "com.google.common.collect.Iterators$4",
+        "com.google.common.collect.Iterators$5",
+        "com.google.common.collect.Iterators$9",
+        "com.google.common.collect.Iterators$ArrayItr",
+        "com.google.common.collect.Iterators$MergingIterator",
+        "com.google.common.collect.Iterators$SingletonIterator",
+        "com.google.common.collect.ListMultimap",
+        "com.google.common.collect.MapDifference",
+        "com.google.common.collect.Maps",
+        "com.google.common.collect.Maps$8",
+        "com.google.common.collect.Maps$BiMapConverter",
+        "com.google.common.collect.Multimap",
+        "com.google.common.collect.Multiset",
+        "com.google.common.collect.PeekingIterator",
+        "com.google.common.collect.Platform",
+        "com.google.common.collect.RegularImmutableList",
+        "com.google.common.collect.RegularImmutableMap",
+        "com.google.common.collect.RegularImmutableMap$EntrySet",
+        "com.google.common.collect.RegularImmutableMap$EntrySet$1",
+        "com.google.common.collect.RegularImmutableMap$KeySet",
+        "com.google.common.collect.RegularImmutableMap$KeysOrValuesAsList",
+        "com.google.common.collect.RegularImmutableSet",
+        "com.google.common.collect.SingletonImmutableSet",
+        "com.google.common.collect.SortedMapDifference",
+        "com.google.common.collect.UnmodifiableIterator",
+        "com.google.common.collect.UnmodifiableListIterator",
+        "com.google.common.primitives.Ints",
+        "com.google.common.primitives.IntsMethodsForWeb"
+      ]
+    }
+  },
+  "status": "preserved",
+  "originalFixtures": [],
+  "runtimeCompanions": [],
+  "observerInvocation": {
+    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+    "codeIndices": [
+      1
+    ]
+  },
+  "workingDirectory": ".",
+  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "invocationVia": null,
+  "probeClasses": {
+    "UpgradeClassLookup": "dfbdb3627849d2286d6e8a30bd358e13585b9bd8160e6bffa9ddd44004062bda",
+    "UpgradeObservation": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37",
+    "UpgradeProbe": "86a8b8efa938619c5a800de67dbfe2798664f0979aed66d6e3bfd09ecdbc0c39",
+    "UpgradeTrace$CheckedReplay": "3e7148a51d62b2c9788dc9139dc719da45d74ccf02225c3154b6b550c1b1c4d2",
+    "UpgradeTrace$NumericInputs": "fe12d7f7522574fb5b19b437b1d9bb2481aeb9f843daebfcfe3a3beed329e1a8",
+    "UpgradeTrace$PublicActions": "f1a5f396d83380eeee2a50d1361ee71d86eadceb68c90907add98a0693a5dea0",
+    "UpgradeTrace": "3b2c41894d0f80e48fe3cc3a3452028690f9e07a7af9909dbb8b95b035fd5aff"
+  },
+  "differences": [],
+  "oldOracleDisagreements": [],
+  "elapsedSeconds": 4.198
+}

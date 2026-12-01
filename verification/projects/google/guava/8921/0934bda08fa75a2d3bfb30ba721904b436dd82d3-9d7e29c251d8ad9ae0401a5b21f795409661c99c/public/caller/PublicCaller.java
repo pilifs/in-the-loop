@@ -61,6 +61,17 @@ public class PublicCaller {
         }
     }
 
+    public static boolean terminalIsRoot(int links) {
+        Throwable terminal = new Exception("terminal");
+        Throwable head = terminal;
+        for (int i = 0; i < links; ++i) head = new Exception("link", head);
+        return com.google.common.base.Throwables.getRootCause(head) == terminal;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(terminalIsRoot(Integer.parseInt(args[0])));
+    }
+
     private static String names(List<StackTraceElement> frames) {
         List<String> names = new ArrayList<>();
         for (StackTraceElement frame : frames) names.add(frame.getClassName());

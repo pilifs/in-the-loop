@@ -97,7 +97,7 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4/public",
-    "setupTask": "caller-runtime",
+    "setupTask": "retained-runtime",
     "provider": "org.apache.kafka.tools.LeaderElectionCommand",
     "sourceOnly": true,
     "qualification": "Finite application change plan with independent original-JVM readbacks."
@@ -105,5 +105,14 @@
   "verificationBatch": {
     "name": "java-pr-intake-2026-11-30-proofs",
     "row": "kafka-24444"
+  },
+  "setupLimitation": {
+    "operation": "Bind the offline Gradle runtime by whole-JAR digest to the independently rebuilt consumer inventory. The two archives differ. The retained-runtime task verifies and reuses the exact offline bytes.",
+    "receipts": [
+      {
+        "path": "verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4/runtime-binding.json",
+        "title": "First differing archive, both inventory receipts and the retained runtime"
+      }
+    ]
   }
 }

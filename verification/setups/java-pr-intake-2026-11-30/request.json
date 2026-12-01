@@ -245,6 +245,70 @@
      },
      "missing": "The original tests ran, but their retained modules do not contain the other same-revision reactor classes needed by the public caller.",
      "askedBy": "Java intake Proof Workflow"
+    },
+    {
+     "name": "retained-runtime",
+     "level": "builds",
+     "title": "kafka-24444 re-open the exact archives sealed by the successful offline build",
+     "independent": true,
+     "operation": {
+      "reads": [
+       {
+        "path": "~/.cache/in-the-loop/readiness/work/e21c1cd5cbe77113-fa2f2aff/out-1/artifacts-parent.json",
+        "sha256": "c5fee69d5660d8590748add8b44deca098ceb0ef81d81940ea49b4a16e4e4e7e"
+       },
+       {
+        "path": "~/.cache/in-the-loop/readiness/work/e21c1cd5cbe77113-fa2f2aff/out-1/runtime-parent/jars",
+        "sha256": "a4ee9d972608d3052749cb192327103e8cddb83237a5aeac349db4e8717e64e8"
+       },
+       {
+        "path": "~/.cache/in-the-loop/readiness/work/e21c1cd5cbe77113-fa2f2aff/out-1/artifacts-fix.json",
+        "sha256": "2ea4f7ac48bee687eb3667be147293c8f473861c00ffded8b461b383e429e7e1"
+       },
+       {
+        "path": "~/.cache/in-the-loop/readiness/work/e21c1cd5cbe77113-fa2f2aff/out-1/runtime-fix/jars",
+        "sha256": "0f6002223ebe5f03b49bc0e6087f07f6acf197fddf25987c57bc700295d5565c"
+       }
+      ],
+      "door": null
+     },
+     "steps": [
+      {
+       "name": "parent",
+       "run": "python3 verification/setups/java-pr-intake-2026-11-30/retain_runtime.py kafka-24444 parent"
+      },
+      {
+       "name": "fix",
+       "run": "python3 verification/setups/java-pr-intake-2026-11-30/retain_runtime.py kafka-24444 fix"
+      }
+     ],
+     "outputs": [
+      {
+       "path": "artifacts-parent.json"
+      },
+      {
+       "path": "artifacts-fix.json"
+      }
+     ],
+     "resources": {
+      "cpus": 1,
+      "memory": "1G",
+      "duration": "1m"
+     },
+     "describes": {
+      "offlineExport": {
+       "readinessKey": "e21c1cd5cbe771132472fd9d423c4cc4a7027866f8aa5b56d55884e515df94bf",
+       "resolver": "20261201-180608-resolve-e21c1cd5cbe7-kafka-24444-ordered",
+       "root": "~/.cache/in-the-loop/readiness/work/e21c1cd5cbe77113-fa2f2aff/out-1",
+       "inventories": {
+        "parent": "c5fee69d5660d8590748add8b44deca098ceb0ef81d81940ea49b4a16e4e4e7e",
+        "fix": "2ea4f7ac48bee687eb3667be147293c8f473861c00ffded8b461b383e429e7e1"
+       }
+      },
+      "recipeSha256": "6f1a1f1ba94ba46727b7ca459b1e44b338e575332821766ca1c739fd5b88116a"
+     },
+     "missing": "The two independent Gradle builds gave different whole-archive digests. Re-open the original bytes already sealed in the offline runtime receipt, so the collector and the caller identify identical archives.",
+     "askedBy": "Java intake Proof Workflow"
     }
    ],
    "jdk": "jdk-17",
@@ -632,6 +696,70 @@
       "recipeSha256": "4b31301f65cc230f16344e394152897c4adaf0a5f9c8fdcbe88488123bcd5212"
      },
      "missing": "The original tests ran, but their retained modules do not contain the other same-revision reactor classes needed by the public caller.",
+     "askedBy": "Java intake Proof Workflow"
+    },
+    {
+     "name": "retained-runtime",
+     "level": "builds",
+     "title": "kafka-24425 re-open the exact archives sealed by the successful offline build",
+     "independent": true,
+     "operation": {
+      "reads": [
+       {
+        "path": "~/.cache/in-the-loop/readiness/work/763046d809b56d9a-87e96079/out-1/artifacts-parent.json",
+        "sha256": "4026313cc981286076605dd09f5857b81000ea115878c15f8b2ed393b2155c11"
+       },
+       {
+        "path": "~/.cache/in-the-loop/readiness/work/763046d809b56d9a-87e96079/out-1/runtime-parent/jars",
+        "sha256": "c3caae46dedd338f1f2090f456f91230992d121519538806387f56d797ce2671"
+       },
+       {
+        "path": "~/.cache/in-the-loop/readiness/work/763046d809b56d9a-87e96079/out-1/artifacts-fix.json",
+        "sha256": "3a5347c8966c262468ae766b684dbb953bfc496efaf2467d8fbc7b0c9bdf327e"
+       },
+       {
+        "path": "~/.cache/in-the-loop/readiness/work/763046d809b56d9a-87e96079/out-1/runtime-fix/jars",
+        "sha256": "d67df0f60e7eb3ec4d970f0e766b93fed40d450718133863386c3e21cf436961"
+       }
+      ],
+      "door": null
+     },
+     "steps": [
+      {
+       "name": "parent",
+       "run": "python3 verification/setups/java-pr-intake-2026-11-30/retain_runtime.py kafka-24425 parent"
+      },
+      {
+       "name": "fix",
+       "run": "python3 verification/setups/java-pr-intake-2026-11-30/retain_runtime.py kafka-24425 fix"
+      }
+     ],
+     "outputs": [
+      {
+       "path": "artifacts-parent.json"
+      },
+      {
+       "path": "artifacts-fix.json"
+      }
+     ],
+     "resources": {
+      "cpus": 1,
+      "memory": "1G",
+      "duration": "1m"
+     },
+     "describes": {
+      "offlineExport": {
+       "readinessKey": "763046d809b56d9aeacdc0803c879bc83490ea494199a3008def375ef531e380",
+       "resolver": "20261201-180608-resolve-763046d809b5-kafka-24425-ordered",
+       "root": "~/.cache/in-the-loop/readiness/work/763046d809b56d9a-87e96079/out-1",
+       "inventories": {
+        "parent": "4026313cc981286076605dd09f5857b81000ea115878c15f8b2ed393b2155c11",
+        "fix": "3a5347c8966c262468ae766b684dbb953bfc496efaf2467d8fbc7b0c9bdf327e"
+       }
+      },
+      "recipeSha256": "6f1a1f1ba94ba46727b7ca459b1e44b338e575332821766ca1c739fd5b88116a"
+     },
+     "missing": "The two independent Gradle builds gave different whole-archive digests. Re-open the original bytes already sealed in the offline runtime receipt, so the collector and the caller identify identical archives.",
      "askedBy": "Java intake Proof Workflow"
     }
    ],
@@ -1385,6 +1513,70 @@
       "recipeSha256": "4b31301f65cc230f16344e394152897c4adaf0a5f9c8fdcbe88488123bcd5212"
      },
      "missing": "The original tests ran, but their retained modules do not contain the other same-revision reactor classes needed by the public caller.",
+     "askedBy": "Java intake Proof Workflow"
+    },
+    {
+     "name": "retained-runtime",
+     "level": "builds",
+     "title": "kafka-24440 re-open the exact archives sealed by the successful offline build",
+     "independent": true,
+     "operation": {
+      "reads": [
+       {
+        "path": "~/.cache/in-the-loop/readiness/work/c0d0a1193c97d827-a60cdebd/out-1/artifacts-parent.json",
+        "sha256": "fe30adc7e629c4d3c04dfee2fd98c8ee2243b583c8e30bf4cbce2cca598b113a"
+       },
+       {
+        "path": "~/.cache/in-the-loop/readiness/work/c0d0a1193c97d827-a60cdebd/out-1/runtime-parent/jars",
+        "sha256": "59edbae054956e85a60aa0352acdcf8a78e60d8108e10a7829b31c94ee2219f0"
+       },
+       {
+        "path": "~/.cache/in-the-loop/readiness/work/c0d0a1193c97d827-a60cdebd/out-1/artifacts-fix.json",
+        "sha256": "a0c6a8457cda16d9b12e047519d16702b52c535b1f3ecc89a2d467e6fe5a53e7"
+       },
+       {
+        "path": "~/.cache/in-the-loop/readiness/work/c0d0a1193c97d827-a60cdebd/out-1/runtime-fix/jars",
+        "sha256": "c1880016bd1e5728ce7abd32253a3595b87d8292321fb70b61d513d79ef332cb"
+       }
+      ],
+      "door": null
+     },
+     "steps": [
+      {
+       "name": "parent",
+       "run": "python3 verification/setups/java-pr-intake-2026-11-30/retain_runtime.py kafka-24440 parent"
+      },
+      {
+       "name": "fix",
+       "run": "python3 verification/setups/java-pr-intake-2026-11-30/retain_runtime.py kafka-24440 fix"
+      }
+     ],
+     "outputs": [
+      {
+       "path": "artifacts-parent.json"
+      },
+      {
+       "path": "artifacts-fix.json"
+      }
+     ],
+     "resources": {
+      "cpus": 1,
+      "memory": "1G",
+      "duration": "1m"
+     },
+     "describes": {
+      "offlineExport": {
+       "readinessKey": "c0d0a1193c97d827ab5992b02068fdef61d8fd331ae06acc78e071644866e397",
+       "resolver": "20261201-180608-resolve-c0d0a1193c97-kafka-24440-ordered",
+       "root": "~/.cache/in-the-loop/readiness/work/c0d0a1193c97d827-a60cdebd/out-1",
+       "inventories": {
+        "parent": "fe30adc7e629c4d3c04dfee2fd98c8ee2243b583c8e30bf4cbce2cca598b113a",
+        "fix": "a0c6a8457cda16d9b12e047519d16702b52c535b1f3ecc89a2d467e6fe5a53e7"
+       }
+      },
+      "recipeSha256": "6f1a1f1ba94ba46727b7ca459b1e44b338e575332821766ca1c739fd5b88116a"
+     },
+     "missing": "The two independent Gradle builds gave different whole-archive digests. Re-open the original bytes already sealed in the offline runtime receipt, so the collector and the caller identify identical archives.",
      "askedBy": "Java intake Proof Workflow"
     }
    ],

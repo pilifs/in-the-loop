@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-181000-java-pr-intake-2026-guava-8921-observati-ba093fcd",
+  "title": "guava-8921: observation-runtime on the prepared inputs",
+  "description": "A task of the setup java-pr-intake-2026-11-30-observation-jdk (request verification/setups/java-pr-intake-2026-11-30-observation-jdk/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/e6c51401d3c0914f5b546299e7c1594d687f7de3d9496d0046eae29b02588513.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "java-pr-intake-2026-11-30-observation-jdk"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "guava-8921",
+  "batch": {
+    "id": "java-pr-intake-2026-11-30-observation-jdk",
+    "row": "guava-8921-observation-runtime",
+    "work": "ba093fcdf8242dc2033833fa3b4d66e24dba5a1a58dbb82e03b80b5ab92d5d6e"
+  },
+  "submitted": {
+    "by": "Java intake Proof Workflow",
+    "at": "2026-12-01T18:10:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "e6c51401d3c0914f5b546299e7c1594d687f7de3d9496d0046eae29b02588513"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 1,
+    "memory": "512M",
+    "duration": "30s"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "parent",
+      "run": "mkdir -p verification/setups/java-pr-intake-2026-11-30-observation-jdk/out/guava-8921/observation-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-intake-2026-11-30-observation-jdk/out/guava-8921/observation-runtime\" && python3 verification/setups/java-pr-intake-2026-11-30-observation-jdk/retain.py parent",
+      "phase": "build"
+    },
+    {
+      "name": "fix",
+      "run": "mkdir -p verification/setups/java-pr-intake-2026-11-30-observation-jdk/out/guava-8921/observation-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-intake-2026-11-30-observation-jdk/out/guava-8921/observation-runtime\" && python3 verification/setups/java-pr-intake-2026-11-30-observation-jdk/retain.py fix",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/java-pr-intake-2026-11-30-observation-jdk/out/guava-8921/observation-runtime/artifacts-parent.json",
+    "verification/setups/java-pr-intake-2026-11-30-observation-jdk/out/guava-8921/observation-runtime/artifacts-fix.json"
+  ]
+}

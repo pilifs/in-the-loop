@@ -29,6 +29,12 @@ public class PublicCaller {
                 return null;
             });
         cache.registerShareGroupListener(listener);
+        if (args[0].equals("8")) {
+            cache.connectionDisconnectListener().onDisconnect("old");
+            var method = Arrays.stream(ShareGroupListener.class.getDeclaredMethods())
+                .filter(m -> m.getName().equals("onMemberLeave")).findFirst().orElseThrow();
+            return method.getName() + Arrays.toString(method.getParameterTypes()) + "|" + events + "|" + cache.size() + "|" + cache.totalPartitions();
+        }
         if (args[0].equals("3")) cache.connectionDisconnectListener().onDisconnect("unknown");
         else {
             cache.connectionDisconnectListener().onDisconnect("old");

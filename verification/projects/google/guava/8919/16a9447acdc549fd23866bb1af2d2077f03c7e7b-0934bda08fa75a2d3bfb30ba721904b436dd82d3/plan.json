@@ -81,6 +81,23 @@
       }
     },
     {
+      "id": "q5",
+      "role": "Control",
+      "domain": "Remove B from a fresh ordinary LinkedHashMap made by the public test generator with C, B, A in insertion order.",
+      "statement": "Both pins return b and retain the ordered entries C=c, A=a.",
+      "basis": "Deleting the middle mapping from an insertion-ordered map preserves the relative position and values of the survivors.",
+      "falsifier": "A different returned value, survivor value or entry order.",
+      "control": "The independently known deletion of B from C,B,A.",
+      "expected": {
+        "parent": {
+          "return": "b|[C=c, A=a]"
+        },
+        "fix": {
+          "return": "b|[C=c, A=a]"
+        }
+      }
+    },
+    {
       "id": "general",
       "role": "Formal obligation",
       "statement": "Detect an ordered map that moves surviving entries after removal",

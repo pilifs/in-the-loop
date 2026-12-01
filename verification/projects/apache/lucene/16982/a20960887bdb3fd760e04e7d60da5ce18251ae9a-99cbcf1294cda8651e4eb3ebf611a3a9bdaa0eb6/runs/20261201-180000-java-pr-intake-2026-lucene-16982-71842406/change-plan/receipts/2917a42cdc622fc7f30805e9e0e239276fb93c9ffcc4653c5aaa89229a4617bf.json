@@ -1,0 +1,213 @@
+{
+  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "observer": "Keep the first window `[0,1)`. Advance the second minimum past the saved continuation and score `[2,4)`.",
+  "domainBasis": "The next-call precondition admits a gap. Doc 1 is a real match, but belongs to neither requested interval.",
+  "cases": [
+    {
+      "args": [
+        "4"
+      ],
+      "expected": {
+        "return": "[0]->1|[2, 3]->END"
+      }
+    }
+  ],
+  "operandScope": "runtime",
+  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
+  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
+  "jdk": {
+    "JAVA_VERSION": "25.0.5",
+    "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
+    "OS_ARCH": "x86_64"
+  },
+  "sides": {
+    "old": {
+      "commit": "a20960887bdb3fd760e04e7d60da5ce18251ae9a",
+      "sourceSha256": "35b702094652d2db11a866adae5b952e0a6bb3f155c54eb75ede79689d557b77",
+      "callerClassSha256": "2bf77e7b0c49f0ebe271391231fb3e5b0c0766d208ff0fd66d7c966410cb13d7",
+      "classpath": [
+        "2cf36bde81d456e5f72075f8bdb7d8f5ee35b470d99a84b4cca812297ef9742c",
+        "555aa2333e4a68d6a551b553fc61ee5617af7bba988c48697d0a22ea5c236513"
+      ],
+      "dependency": "555aa2333e4a68d6a551b553fc61ee5617af7bba988c48697d0a22ea5c236513",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "2cf36bde81d456e5f72075f8bdb7d8f5ee35b470d99a84b4cca812297ef9742c",
+      "clientArtifactSha256": "2cf36bde81d456e5f72075f8bdb7d8f5ee35b470d99a84b4cca812297ef9742c",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "96bf4da6bd089603f7542e9c8770a8e2d1c602d66a83faad7b718e47e9e8d2cb",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "[0]->1|[2, 3]->END"
+            },
+            {
+              "return": "[0]->1|[2, 3]->END"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "org.apache.lucene.search.AbstractDocIdSetIterator",
+        "org.apache.lucene.search.BulkScorer",
+        "org.apache.lucene.search.ConstantScoreScorer",
+        "org.apache.lucene.search.ConstantScoreScorer$1",
+        "org.apache.lucene.search.ConstantScoreScorer$DocIdSetIteratorWrapper",
+        "org.apache.lucene.search.DocIdSetIterator",
+        "org.apache.lucene.search.DocIdSetIterator$RangeDocIdSetIterator",
+        "org.apache.lucene.search.DocIdStream",
+        "org.apache.lucene.search.LeafCollector",
+        "org.apache.lucene.search.RangeDocIdStream",
+        "org.apache.lucene.search.Scorable",
+        "org.apache.lucene.search.ScoreMode",
+        "org.apache.lucene.search.Scorer",
+        "org.apache.lucene.search.ScorerSupplier",
+        "org.apache.lucene.search.SegmentCacheable",
+        "org.apache.lucene.search.TwoPhaseIterator",
+        "org.apache.lucene.search.Weight",
+        "org.apache.lucene.search.Weight$DefaultBulkScorer"
+      ]
+    },
+    "new": {
+      "commit": "99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6",
+      "sourceSha256": "35b702094652d2db11a866adae5b952e0a6bb3f155c54eb75ede79689d557b77",
+      "callerClassSha256": "2bf77e7b0c49f0ebe271391231fb3e5b0c0766d208ff0fd66d7c966410cb13d7",
+      "classpath": [
+        "2cf36bde81d456e5f72075f8bdb7d8f5ee35b470d99a84b4cca812297ef9742c",
+        "2bed2180cac778aa828ead959909c1e1671db331f52f5702d773dd8634a1c053"
+      ],
+      "dependency": "2bed2180cac778aa828ead959909c1e1671db331f52f5702d773dd8634a1c053",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "2cf36bde81d456e5f72075f8bdb7d8f5ee35b470d99a84b4cca812297ef9742c",
+      "clientArtifactSha256": "2cf36bde81d456e5f72075f8bdb7d8f5ee35b470d99a84b4cca812297ef9742c",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "7783e6b8087bbc1b1eb48cd36a82086115b6e7d5e2dc1202412acbead0441830",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "[0]->1|[2, 3]->END"
+            },
+            {
+              "return": "[0]->1|[2, 3]->END"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "org.apache.lucene.search.AbstractDocIdSetIterator",
+        "org.apache.lucene.search.BulkScorer",
+        "org.apache.lucene.search.ConstantScoreScorer",
+        "org.apache.lucene.search.ConstantScoreScorer$1",
+        "org.apache.lucene.search.ConstantScoreScorer$DocIdSetIteratorWrapper",
+        "org.apache.lucene.search.DocIdSetIterator",
+        "org.apache.lucene.search.DocIdSetIterator$RangeDocIdSetIterator",
+        "org.apache.lucene.search.DocIdStream",
+        "org.apache.lucene.search.LeafCollector",
+        "org.apache.lucene.search.RangeDocIdStream",
+        "org.apache.lucene.search.Scorable",
+        "org.apache.lucene.search.ScoreMode",
+        "org.apache.lucene.search.Scorer",
+        "org.apache.lucene.search.ScorerSupplier",
+        "org.apache.lucene.search.SegmentCacheable",
+        "org.apache.lucene.search.TwoPhaseIterator",
+        "org.apache.lucene.search.Weight",
+        "org.apache.lucene.search.Weight$DefaultBulkScorer"
+      ]
+    }
+  },
+  "status": "preserved",
+  "originalFixtures": [],
+  "runtimeCompanions": [],
+  "observerInvocation": {
+    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+    "codeIndices": [
+      1
+    ]
+  },
+  "workingDirectory": ".",
+  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "invocationVia": null,
+  "probeClasses": {
+    "UpgradeClassLookup": "dfbdb3627849d2286d6e8a30bd358e13585b9bd8160e6bffa9ddd44004062bda",
+    "UpgradeObservation": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37",
+    "UpgradeProbe": "86a8b8efa938619c5a800de67dbfe2798664f0979aed66d6e3bfd09ecdbc0c39",
+    "UpgradeTrace$CheckedReplay": "3e7148a51d62b2c9788dc9139dc719da45d74ccf02225c3154b6b550c1b1c4d2",
+    "UpgradeTrace$NumericInputs": "fe12d7f7522574fb5b19b437b1d9bb2481aeb9f843daebfcfe3a3beed329e1a8",
+    "UpgradeTrace$PublicActions": "f1a5f396d83380eeee2a50d1361ee71d86eadceb68c90907add98a0693a5dea0",
+    "UpgradeTrace": "3b2c41894d0f80e48fe3cc3a3452028690f9e07a7af9909dbb8b95b035fd5aff"
+  },
+  "differences": [],
+  "oldOracleDisagreements": [],
+  "elapsedSeconds": 3.89
+}

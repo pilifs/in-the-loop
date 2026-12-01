@@ -86,6 +86,26 @@
           "return": "pass,pass,pass,pass|a=[B, C]/b=[A, C]/c=[A, B]"
         }
       }
+    },
+    {
+      "id": "q5",
+      "role": "Control",
+      "args": [
+        "5"
+      ],
+      "history": "Remove B from a fresh ordinary LinkedHashMap made by the public test generator with C, B, A in insertion order.",
+      "prediction": "Both pins return b and retain the ordered entries C=c, A=a.",
+      "basis": "Deleting the middle mapping from an insertion-ordered map preserves the relative position and values of the survivors.",
+      "refutation": "A different returned value, survivor value or entry order.",
+      "control": "The independently known deletion of B from C,B,A.",
+      "expected": {
+        "parent": {
+          "return": "b|[C=c, A=a]"
+        },
+        "fix": {
+          "return": "b|[C=c, A=a]"
+        }
+      }
     }
   ]
 }
