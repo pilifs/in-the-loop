@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,33 +12,33 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-01T13:22:46.136Z",
-  "duration_seconds": 1212303,
+  "ended": "2026-12-01T13:51:02.510Z",
+  "duration_seconds": 1213999,
   "stats": {
     "turns": 442,
-    "api_calls": 4600,
-    "tool_calls": 4018,
+    "api_calls": 4606,
+    "tool_calls": 4025,
     "tool_errors": 36,
     "compactions": 14,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 110473,
-      "output_tokens": 2834895,
-      "cache_read_input_tokens": 1613972144,
-      "cache_creation_input_tokens": 9148397
+      "input_tokens": 110487,
+      "output_tokens": 2840398,
+      "cache_read_input_tokens": 1616583980,
+      "cache_creation_input_tokens": 9159341
     }
   },
   "tools": {
-    "Bash": 3576,
+    "Bash": 3581,
     "SendMessage": 162,
     "Edit": 83,
     "Read": 63,
     "Write": 47,
     "ToolSearch": 27,
-    "CronCreate": 10,
+    "CronCreate": 11,
     "ListAgents": 10,
     "AskUserQuestion": 9,
-    "CronDelete": 8,
+    "CronDelete": 9,
     "Agent": 7,
     "TaskStop": 5,
     "Monitor": 4,
@@ -319,24 +319,24 @@
     {
       "index": 14,
       "started": "2026-12-01T01:58:22.027Z",
-      "ended": "2026-12-01T13:22:46.136Z",
+      "ended": "2026-12-01T13:51:02.510Z",
       "turns": 21,
-      "api_calls": 226,
+      "api_calls": 232,
       "usage": {
-        "input_tokens": 556,
-        "output_tokens": 128945,
-        "cache_read_input_tokens": 65874286,
-        "cache_creation_input_tokens": 399898
+        "input_tokens": 570,
+        "output_tokens": 134448,
+        "cache_read_input_tokens": 68486122,
+        "cache_creation_input_tokens": 410842
       },
-      "peak_context_tokens": 431288
+      "peak_context_tokens": 442232
     }
   ],
   "log": {
-    "sha256": "d2948ec0520ad855fc90b59efe43d6622ad5575b43c10aa99758c61d2bfaa852",
-    "bytes": 77806949,
-    "lines": 38241,
-    "gzip_bytes": 12877192,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/d2948ec0520ad855fc90b59efe43d6622ad5575b43c10aa99758c61d2bfaa852.jsonl.gz"
+    "sha256": "6b36265aa522b9b861d4e840a4c58c21170ca23760e8e69ff696c90e9f067cad",
+    "bytes": 77910918,
+    "lines": 38299,
+    "gzip_bytes": 12892794,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/6b36265aa522b9b861d4e840a4c58c21170ca23760e8e69ff696c90e9f067cad.jsonl.gz"
   },
   "subagents": [
     {
@@ -20353,6 +20353,22 @@
       "summary": "Resume the brief queue after the VM restart and VF-095's landing",
       "body": "At the user's word (2026-12-01), the hold is lifted: entry 38's setup goes on to its domain run when it ends, and the queue then continues with the briefs after it.",
       "log_sha256": "d2948ec0520ad855fc90b59efe43d6622ad5575b43c10aa99758c61d2bfaa852"
+    },
+    {
+      "change_id": "oqtltvmvqpnqnunkrwnruqtxrmrlxzzl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 2 readiness request(s) (verification pending)",
+      "body": "",
+      "log_sha256": "6b36265aa522b9b861d4e840a4c58c21170ca23760e8e69ff696c90e9f067cad"
+    },
+    {
+      "change_id": "mxptlzusosvnmoywoywlmpnkptnrvupv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261201-134445-resolve-b6b1bc90ede4-jackson-databind-62: passed: 1 passed step(s) in 3m48s, peak 2.3 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the java-pr-project-depth-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "6b36265aa522b9b861d4e840a4c58c21170ca23760e8e69ff696c90e9f067cad"
     }
   ],
   "logs": {
@@ -21585,6 +21601,12 @@
       "lines": 9523,
       "gzip_bytes": 4497876,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/6a69550fc550a1a49e6a7b5d3507ed01d40b60c305051c731c40be2f1331d714.jsonl.gz"
+    },
+    "6b36265aa522b9b861d4e840a4c58c21170ca23760e8e69ff696c90e9f067cad": {
+      "bytes": 77910918,
+      "lines": 38299,
+      "gzip_bytes": 12892794,
+      "url": null
     },
     "6cee3ba210c8c46c95aaad0d486d12414f7320cac4876f238aa4e15540769fcc": {
       "bytes": 75394968,
