@@ -706,3 +706,109 @@ Observe what a caller can read from each landed change and its immediate predece
 **Technical notes.** The tools.jackson.databind 3.x module supports SimpleModule and public contextual serializer callbacks. Keep writer timezones local to each ObjectWriter; no global default or timer is needed.
 
 **Sources.** [StdConvertingSerializer.java](https://github.com/FasterXML/jackson-databind/blob/e47547ce754ca3f2bb2d588e72f93ead778038e6/src/main/java/tools/jackson/databind/ser/std/StdConvertingSerializer.java) · [StdConvertingSerializer.java (parent)](https://github.com/FasterXML/jackson-databind/blob/688115ba39635c3d57e59500b3c76b2d01c6b653/src/main/java/tools/jackson/databind/ser/std/StdConvertingSerializer.java) · [ConvertingSerializerCaching6395Test.java](https://github.com/FasterXML/jackson-databind/blob/e47547ce754ca3f2bb2d588e72f93ead778038e6/src/test/java/tools/jackson/databind/convert/ConvertingSerializerCaching6395Test.java) · [Issue 6395](https://github.com/FasterXML/jackson-databind/issues/6395).
+
+## apache/lucene#16530 · lucene #16530 — Route directory copies through the destination wrapper's public output hook
+
+**Change and revisions.** Merged. Make Directory#copyFrom abstract, route FilterDirectory through createOutput. Compare parent `e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60` with landed `7fbd268187fbac24853291acb098f03e65233ba1`. Submitted head `c022b219276280b558b910efa954dfe7906bcdc4`. Target tip `e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60`. [PR](https://github.com/apache/lucene/pull/16530) · [Immutable comparison](https://github.com/apache/lucene/compare/e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60...7fbd268187fbac24853291acb098f03e65233ba1)
+
+**Public scenario.** In a ByteBuffersDirectory create files a and b containing bytes 11 and 22 respectively. Wrap a second ByteBuffersDirectory in a FilterDirectory whose createOutput appends each destination name to a list then delegates. Call the wrapper's copyFrom twice with IOContext.DEFAULT and fresh destination names x for a and y for b. Read copied data with IndexInput.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| apache/lucene#16530.1 · Intent | Copy a→x then b→y | Parent hook trace [], landed [x,y]. Both copies contain x=[11], y=[22]. | The wrapper owns per-file bookkeeping. The original forwarding path bypasses its createOutput override. | Bytes arrive but the landed hook misses a name, repeats one or sees the wrong order. |
+| apache/lucene#16530.2 · Variation | Reverse only the order of the two copy calls | Parent [], landed [y,x]. Destination payloads on both remain x=[11], y=[22]. | Each call has a distinct destination and must consult the wrapper synchronously. | The trace stays [x,y] or names are attached to the wrong bytes. |
+| apache/lucene#16530.3 · Control | Create x directly with wrapper.createOutput and write byte 11 | Both log [x] and read back [11]. | Direct output dispatch establishes the hook and independent reader work without copyFrom. | Missing hook or incorrect source-independent byte. |
+| apache/lucene#16530.4 · Challenge | Make the wrapper's createOutput throw a designated IOException E for the fresh x before allocation; call just copyFrom(a,x) | Parent bypasses the hook and x reads [11]. Landed propagates E, records [x] and leaves the underlying directory empty. Source a still reads [11] on both. | A wrapper veto must stop the file creation. listAll and source readback test cleanup separately from exception type. | The caller sees E but x exists, the original file changes, or the parent consults the hook. |
+
+**Evidence and limits.** TestFilterDirectory uses an in-memory copy, a recording wrapper and independent IndexInput. The migration notes also document the abstract method on Directory. Existence of the copied file alone would pass the old delegation path.
+
+**Technical notes.** lucene/core Gradle module. ByteBuffersDirectory is an in-process public store. All destination names are initially absent as Directory.copyFrom requires. The other changed directory implementations have implementation-specific bookkeeping.
+
+**Sources.** [MIGRATE.md](https://github.com/apache/lucene/blob/7fbd268187fbac24853291acb098f03e65233ba1/lucene/MIGRATE.md) · [Directory.java](https://github.com/apache/lucene/blob/7fbd268187fbac24853291acb098f03e65233ba1/lucene/core/src/java/org/apache/lucene/store/Directory.java) · [FilterDirectory.java](https://github.com/apache/lucene/blob/7fbd268187fbac24853291acb098f03e65233ba1/lucene/core/src/java/org/apache/lucene/store/FilterDirectory.java) · [TestFilterDirectory.java](https://github.com/apache/lucene/blob/7fbd268187fbac24853291acb098f03e65233ba1/lucene/core/src/test/org/apache/lucene/store/TestFilterDirectory.java)
+
+## FasterXML/jackson-core#1619 · jackson-core #1619 — Route tree and typed reads through every parser in a sequence
+
+**Change and revisions.** Merged. Fix #1616: `JsonParserSequence` read methods no longer use Parsers beyond the first. Compare parent `0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca` with landed `479765ba7abd52c283e81ed7a47aee0f09ba3032`. Submitted head `b892d67a3daa99c4a596ed8de1a793e005287ec4`. Target tip `0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca`. [PR](https://github.com/FasterXML/jackson-core/pull/1619) · [Immutable comparison](https://github.com/FasterXML/jackson-core/compare/0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca...479765ba7abd52c283e81ed7a47aee0f09ba3032)
+
+**Public scenario.** Give two JsonFactory parsers the same public ObjectReadContext.Base subclass. Its readTree(JsonParser) callback drains the supplied parser with nextToken, recording each integer through getIntValue, and returns null. Join parsers A over "1 2" and B over "3" with JsonParserSequence.createFlattened(false,A,B), then call readValueAsTree(). Repeat each observation with fresh parsers.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| FasterXML/jackson-core#1619.1 · Intent | Sequence [A,B] | Parent callback reads [1,2]. Landed callback reads [1,2,3]. | The supplied consumer explicitly drains its argument to EOF. A sequence presents both token streams in construction order. | A trailing value disappears on the landed pin, or the callback sees a different order. |
+| FasterXML/jackson-core#1619.2 · Variation | Reverse only the component parser order. | Parent [3] → landed [3,1,2]. | Token order inside each parser remains fixed. | The new implementation emits [1,2,3] after reversal or truncates at 3. |
+| FasterXML/jackson-core#1619.3 · Control | Drive [A,B] by calling nextToken on the sequence directly. | Both give [1,2,3], then null. | The nextToken implementation switches delegates at EOF on both revisions. | Either revision loses the second stream. |
+| FasterXML/jackson-core#1619.4 · Challenge | Have the context's readValue(JsonParser,Class) callback record the same integers, and call readValueAs(Object.class) on [A,B]. | Parent [1,2] → landed [1,2,3]. | Typed binding reaches the parser through a distinct public entry. | Only the tree overload sees the complete sequence. |
+| FasterXML/jackson-core#1619.5 · Remaining defect | Drive a fresh [A,B] by public nextValue() until it returns null. Then call nextToken() once. | Both pins are predicted to report [1,2] followed by premature null from nextValue, and expose value 3 on the subsequent nextToken. | JsonParserDelegate forwards nextValue directly and JsonParserSequence does not override it. The sequence has another value to offer at that apparent EOF. | nextValue itself traverses B before signaling exhaustion. |
+
+**Evidence and limits.** The landed regression's custom context counts tokens. Recording integer values also excludes duplicates or reordering. This verifies the public handoff to a read context, independently of any application's databinding configuration.
+
+**Technical notes.** tools.jackson.core, JsonParserDelegate and JsonParserSequence. The parser and the read context are real in-process public extension points. No databind dependency is needed for the recording context.
+
+**Sources.** [JsonParserDelegate.java](https://github.com/FasterXML/jackson-core/blob/479765ba7abd52c283e81ed7a47aee0f09ba3032/src/main/java/tools/jackson/core/util/JsonParserDelegate.java) · [JsonParserSequence.java](https://github.com/FasterXML/jackson-core/blob/479765ba7abd52c283e81ed7a47aee0f09ba3032/src/main/java/tools/jackson/core/util/JsonParserSequence.java) · [BasicParserFilteringTest.java](https://github.com/FasterXML/jackson-core/blob/479765ba7abd52c283e81ed7a47aee0f09ba3032/src/test/java/tools/jackson/core/unittest/filter/BasicParserFilteringTest.java) · [ParserSequenceTest.java](https://github.com/FasterXML/jackson-core/blob/479765ba7abd52c283e81ed7a47aee0f09ba3032/src/test/java/tools/jackson/core/unittest/read/ParserSequenceTest.java)
+
+## apache/commons-io#877 · commons-io #877 — Keep a writer builder’s charset and encoder in agreement
+
+**Change and revisions.** [Merged PR](https://github.com/apache/commons-io/pull/877). The charset and encoder setters now update the same effective encoding, with the last setter taking effect. Landed comparison [ef5024aea7b37c8ee5044d6e74b0cf3b623c5d89 → 065ae5a56fc30d92caeae2d938f7cd34cc598a99](https://github.com/apache/commons-io/compare/ef5024aea7b37c8ee5044d6e74b0cf3b623c5d89...065ae5a56fc30d92caeae2d938f7cd34cc598a99). Submitted head `d28474039aaee53b4302b99ad25adcde0ba5f7ba`; target tip `f720b24227eb6972d4281d330ddb64c1416f81a4`.
+
+**Public scenario.** Create a fresh FileWriterWithEncoding.builder(). Let C set the charset to ISO_8859_1, and E set a new UTF_16LE CharsetEncoder. Inspect the builder’s public getCharset() after both calls. Opening a file is necessary only for the separate byte readback.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| apache/commons-io#877.1 · Intent | Apply C then E. | Parent reports ISO_8859_1 → landed UTF_16LE. | The encoder carries its own charset. The last explicit setting should describe the writer the builder will produce. | The getter advertises the earlier charset after E. |
+| apache/commons-io#877.2 · Variation | Reverse only the setter order to E then C. | Both report ISO_8859_1. | C directly updates the builder’s charset. | The landed getter still reflects the superseded UTF-16LE encoder. |
+| apache/commons-io#877.3 · Control | Set only the current platform default via setCharset, then call getCharset. | Both report Charset.defaultCharset(). | The explicit default is a fixed point of both setter implementations. | A different Charset or a failed setter. |
+| apache/commons-io#877.4 · Challenge | On C then E, give the builder a temporary File and call get(), write é, close and read the raw bytes. | Parent throws IllegalStateException for the mismatched charset/encoder before writing the character. Landed writes exactly [0xE9,0x00]. | UTF-16 little endian encodes U+00E9 in two bytes without a BOM. | A getter claiming UTF-16LE while the bytes use a different encoding, or a landed build failure. |
+
+**Evidence and limits.** The landed tests use non-default charsets and encoders separately. The historical mismatch guard and new coordinated setters explain the order-sensitive prediction. ASCII-only or default-charset text may hide the bug.
+
+**Technical notes.** The root Commons IO Maven module supplies the builder. A real file is needed only in the Challenge: the shipped writer requires an origin convertible to File and independent bytes are the observable output.
+
+**Sources.** [FileWriterWithEncoding.java](https://github.com/apache/commons-io/blob/065ae5a56fc30d92caeae2d938f7cd34cc598a99/src/main/java/org/apache/commons/io/output/FileWriterWithEncoding.java) · [FileWriterWithEncoding.java (parent)](https://github.com/apache/commons-io/blob/ef5024aea7b37c8ee5044d6e74b0cf3b623c5d89/src/main/java/org/apache/commons/io/output/FileWriterWithEncoding.java) · [FileWriterWithEncodingTest.java](https://github.com/apache/commons-io/blob/065ae5a56fc30d92caeae2d938f7cd34cc598a99/src/test/java/org/apache/commons/io/output/FileWriterWithEncodingTest.java) · [AbstractStreamBuilder.java](https://github.com/apache/commons-io/blob/065ae5a56fc30d92caeae2d938f7cd34cc598a99/src/main/java/org/apache/commons/io/build/AbstractStreamBuilder.java).
+
+## apache/parquet-java#3867 · parquet-java #3867 — Read V1 double values when their level streams are absent
+
+**Change and revisions.** Merged. GH-3043: Ignore V1 level encodings for omitted streams. Compare parent `a415da956ff6c2ff072338dd1c683c95dc20d040` with landed `1193f42ac4391705f142e4879f80c04c08f786c8`. Submitted head `b1c13e25f1af7fb120864359a36f41fc7e9dc590`. Target tip `bca2eaeac0afc88197c622f0f27c8a55739a5be9`. [PR](https://github.com/apache/parquet-java/pull/3867) · [Immutable comparison](https://github.com/apache/parquet-java/compare/a415da956ff6c2ff072338dd1c683c95dc20d040...1193f42ac4391705f142e4879f80c04c08f786c8)
+
+**Public scenario.** Use the public ColumnReaderImpl with the descriptor for `message test { required double foo; }`, an in-memory PageReader, an empty PrimitiveConverter, and the parsed library version. Supply two DataPageV1 pages containing the little-endian PLAIN doubles [12.5,13.5] and [14.5,15.5] respectively, 16 value bytes apiece, two values per page, no dictionary. Set the repetition-level header to PLAIN and the definition-level header to RLE. Omit both level streams, as required by the zero maxima. For each entry read repetition level, definition level and getDouble, then consume.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| apache/parquet-java#3867.1 · Intent | Read the two pages in the given order. | The parent is predicted to fail reading the absent level before producing the first value. The merge yields (0,0,12.5), (0,0,13.5), (0,0,14.5), (0,0,15.5) in order. | The two reader levels are identically zero. At eight bytes per double all 16 bytes on each page belong to values. The original report identifies an unsupported level read. | Either pin disagrees, including a merge that reads four values with any wrong level or switched byte boundary. |
+| apache/parquet-java#3867.2 · Variation | Reverse only the order of the two complete pages. | The parent still fails at its first omitted level. Merge returns (0,0) with each value 14.5, 15.5, 12.5, 13.5 in that order. | Reordering whole pages preserves internal order and their metadata but changes which two doubles lead the column. | A page is skipped, read twice, or retains its original position. |
+| apache/parquet-java#3867.3 · Control | Change only the original pages’ unused repetition-level header from PLAIN to RLE. | Both return the original four triples exactly. | The pinned regression uses the conventional RLE/RLE header as the required-column control. | Either reader consumes a byte from a value to find a zero level. |
+| apache/parquet-java#3867.4 · Challenge | Use a repeated double column and two V1 pages written in memory with RLE repetition and definition levels. Store the original four doubles with repetition levels 0,1,0,1 and definition level 1 throughout. | Both must return [(0,1,12.5),(1,1,13.5),(0,1,14.5),(1,1,15.5)] in page order. | Both maxima are now positive, so the encoded level streams carry real structure that the reader must honor. | A value is recovered but its row/definition level is zeroed or the second page is misaligned. |
+
+**Evidence and limits.** The PR reports four failures on the unchanged code in its parameterized suite and all 13 tests passing after the fix. The attached nanoparquet file was a separate upstream check. Counting rows alone would miss value-byte consumption or flattened repeated fields. The reversed-page trace is a prediction.
+
+**Technical notes.** Parquet’s parquet-column module. The pinned test shows in-memory V1 page construction, the PageReader shape and the public reader constructor. The required-column fixture can supply raw little-endian values directly. The repeated control uses normal writer-produced level bytes. No file, Hadoop reader, or service is necessary.
+
+**Sources.** [ColumnReaderBase.java](https://github.com/apache/parquet-java/blob/1193f42ac4391705f142e4879f80c04c08f786c8/parquet-column/src/main/java/org/apache/parquet/column/impl/ColumnReaderBase.java) · [TestColumnReaderImpl.java](https://github.com/apache/parquet-java/blob/1193f42ac4391705f142e4879f80c04c08f786c8/parquet-column/src/test/java/org/apache/parquet/column/impl/TestColumnReaderImpl.java) · [Issue #3043](https://github.com/apache/parquet-java/issues/3043) · [Parquet format, definition and repetition levels](https://github.com/apache/parquet-format/blob/53b8bd8576827080d4382fa457003f45b41cda6e/README.md#L193-L200)
+
+## spring-projects/spring-framework#37319 · spring-framework #37319 — Exclude hidden static methods from merged annotation lookup
+
+**Change and revisions.** Merged. Exclude static methods from override check in `AnnotationsScanner`. Compare parent `cc8f1d348de70df2acd0c5a3c769742d81f30ee4` with landed `46da05492d831a8b8353e0f311de85d8987ce34b`. Submitted head `1ef1118e051c75a3e66334f4e644b7527a00af74`. Target tip `804e491eda6e07a1232857aed87d561d2683576e`. [PR](https://github.com/spring-projects/spring-framework/pull/37319) · [Immutable comparison](https://github.com/spring-projects/spring-framework/compare/cc8f1d348de70df2acd0c5a3c769742d81f30ee4...46da05492d831a8b8353e0f311de85d8987ce34b)
+
+**Public scenario.** Define a runtime method annotation Mark with a String value. Base declares a public static m marked "base". Interfaces I and J each declare a public static m, marked "i" and "j". Child extends Base, implements I,J and declares an unannotated static m. Take Child.class.getDeclaredMethod("m"). For MergedAnnotations.from(method,TYPE_HIERARCHY), read stream(Mark.class) in encounter order and map getString("value").
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| spring-projects/spring-framework#37319.1 · Intent | Hierarchy with directly implemented interfaces [I,J]. | Parent is predicted to return ["i","j","base"]. Landed returns []. | The scanner visits direct interfaces in declaration order before the superclass. A static method cannot override any of these declarations. | The parent takes a different route or the landed scanner returns an inherited mark. |
+| spring-projects/spring-framework#37319.2 · Variation | Reverse only the implements clause to [J,I] on an otherwise identical child. | Parent ["j","i","base"] → landed []. | Declaration order changes the old candidates' visitation but cannot turn a hidden static method into an override. | The landed result acquires an annotation, or parent order fails to reverse the interface pair. |
+| spring-projects/spring-framework#37319.3 · Control | Use an ordinary instance override in another child and an annotated instance m in its base, no marked interfaces. | Both pins return ["base"] for the overridden method. | Java instance dispatch supplies a real override. | Fix also filters out the genuine override. |
+| spring-projects/spring-framework#37319.4 · Challenge | Use the original static child method but select SUPERCLASS. Independently query Base.class.getDeclaredMethod("m") with DIRECT. | Parent child lookup gives ["base"] → landed []. Both direct base lookups give ["base"]. | Removing the parent relationship should leave the declaring method's own annotation available. | The merge removes the declaration's own annotation or follows an interface in SUPERCLASS mode. |
+
+**Evidence and limits.** The landed tests call the package-level scanner on SUPERCLASS and TYPE_HIERARCHY. The public MergedAnnotations stream, registration-order reversal and direct declaration lookup remain predictions. Checking only the static method's own declared annotations misses the hierarchy scanner.
+
+**Technical notes.** spring-core annotation support. Use distinct runtime values, one annotation per declaration, and Java reflection on the child-declared method. No Spring application context is needed.
+
+**Sources.** [AnnotationsScanner.java](https://github.com/spring-projects/spring-framework/blob/46da05492d831a8b8353e0f311de85d8987ce34b/spring-core/src/main/java/org/springframework/core/annotation/AnnotationsScanner.java) · [AnnotationsScannerTests.java](https://github.com/spring-projects/spring-framework/blob/46da05492d831a8b8353e0f311de85d8987ce34b/spring-core/src/test/java/org/springframework/core/annotation/AnnotationsScannerTests.java)

@@ -37,11 +37,11 @@ The list contains 50 bare URLs. Searches of the case directories in the availabl
 | apache/logging-log4j2#4469 | written | Read both factories, constructor header writes and parameterized full-file tests. Reversal, mapped length and the pre-existing empty file remain open. |
 | apache/avro#3726 | written | Read both constructor paths, the public virtual getMetaString call, AVRO-4242 and the parse helper's absent and invalid branches. The unchecked-to-checked diagnostic and its cause on ordinary enum validation remain open. |
 | FasterXML/jackson-databind#6453 | written | Compared the dynamic lookup with the counting and cross-mapper tests. Derived the shorter callback histories. The reported writer-context retention remains open for the UTC/GMT+02 fixture. |
-| apache/lucene#16530 | not yet | Await the two-revision source review. |
-| FasterXML/jackson-core#1619 | not yet | Await the two-revision source review. |
-| apache/commons-io#877 | not yet | Await the two-revision source review. |
-| apache/parquet-java#3867 | not yet | Await the two-revision source review. |
-| spring-projects/spring-framework#37319 | not yet | Await the two-revision source review. |
+| apache/lucene#16530 | written | Read Directory, FilterDirectory and the recording regression. Checked the copy's documented non-existent destination precondition, ordered hooks and failure cleanup. State after the public veto remains open. |
+| FasterXML/jackson-core#1619 | written | Read the sequence/delegate methods and ParserSequenceTest. Counts alone conceal ordering. The independent nextValue boundary still appears to use the current delegate only. |
+| apache/commons-io#877 | written | Compared builder setters, the mismatched encoder guard and non-default byte assertions. Setter-order readbacks and raw file bytes remain open. |
+| apache/parquet-java#3867 | written | Compared both readPageV1 branches and the four-value regression with the pinned Parquet format rule and issue #3043. Computed two doubles per 16-byte page. Ordered cross-page triples and preserved repeated levels remain open. |
+| spring-projects/spring-framework#37319 | written | Compared AnnotationsScanner's static guards and interfaces-before-superclass traversal to AnnotationsScannerTests. Predicted public MergedAnnotations streams and reversed interface order remain open. |
 | apache/lucene#16139 | not yet | Await the two-revision source review. |
 | FasterXML/jackson-databind#6241 | not yet | Await the two-revision source review. |
 | apache/avro#3765 | not yet | Await the two-revision source review. |
