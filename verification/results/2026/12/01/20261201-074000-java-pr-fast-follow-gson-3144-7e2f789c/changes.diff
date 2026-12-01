@@ -1,0 +1,2757 @@
+--- /dev/null
++++ b/verification/projects/google/gson/3144/b8bc58254c4bc1c3ef93372c547ccc42b948dd56-6c06cbc679fc088fbc36117c9e45244b6b1fe9c4/runs/20261201-074000-java-pr-fast-follow-gson-3144-7e2f789c/change-plan/receipts/3388bf3dc52ebb4bb95cb81fae2c1dfe2d297f6b50223935981d6a9d2d2023ad.json
+@@ -0,0 +1,447 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Deserialize the JSON string \"other\" as URI.",
++  "domainBasis": "The JDK accepts that relative path and it has no special sentinel spelling.",
++  "cases": [
++    {
++      "args": [
++        "3"
++      ],
++      "expected": {
++        "return": "false:other"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "21.0.13",
++    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "b8bc58254c4bc1c3ef93372c547ccc42b948dd56",
++      "sourceSha256": "7388a9e6e153f0ed0b419c49a35cc406f5f0890f4b56b3c5e12a3d25da20ac71",
++      "callerClassSha256": "a684c72064432511131958edc390af954425e1fd0e4c74473daf78e23d519302",
++      "classpath": [
++        "b4379cb2af2758caa9ee2f3a65831dc46071faaa53aa99b624434d58db5f852a",
++        "4702d2e3159e20d0e8e286088f0e82a41141bdf97229a1debbc85aa2868d8038"
++      ],
++      "dependency": "4702d2e3159e20d0e8e286088f0e82a41141bdf97229a1debbc85aa2868d8038",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "b4379cb2af2758caa9ee2f3a65831dc46071faaa53aa99b624434d58db5f852a",
++      "clientArtifactSha256": "b4379cb2af2758caa9ee2f3a65831dc46071faaa53aa99b624434d58db5f852a",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "a07bda1b517f89b361fec2a32048388eb4f3ae92e36834c81f9a76e9bdd61cc5",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "false:other"
++            },
++            {
++              "return": "false:other"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "com.google.gson.FieldNamingPolicy",
++        "com.google.gson.FieldNamingPolicy$1",
++        "com.google.gson.FieldNamingPolicy$2",
++        "com.google.gson.FieldNamingPolicy$3",
++        "com.google.gson.FieldNamingPolicy$4",
++        "com.google.gson.FieldNamingPolicy$5",
++        "com.google.gson.FieldNamingPolicy$6",
++        "com.google.gson.FieldNamingPolicy$7",
++        "com.google.gson.FieldNamingStrategy",
++        "com.google.gson.FormattingStyle",
++        "com.google.gson.Gson",
++        "com.google.gson.Gson$FutureTypeAdapter",
++        "com.google.gson.GsonBuilder",
++        "com.google.gson.JsonArray",
++        "com.google.gson.JsonElement",
++        "com.google.gson.JsonIOException",
++        "com.google.gson.JsonNull",
++        "com.google.gson.JsonObject",
++        "com.google.gson.JsonParseException",
++        "com.google.gson.JsonPrimitive",
++        "com.google.gson.JsonSyntaxException",
++        "com.google.gson.LongSerializationPolicy",
++        "com.google.gson.LongSerializationPolicy$1",
++        "com.google.gson.LongSerializationPolicy$2",
++        "com.google.gson.Strictness",
++        "com.google.gson.ToNumberPolicy",
++        "com.google.gson.ToNumberPolicy$1",
++        "com.google.gson.ToNumberPolicy$2",
++        "com.google.gson.ToNumberPolicy$3",
++        "com.google.gson.ToNumberPolicy$4",
++        "com.google.gson.ToNumberStrategy",
++        "com.google.gson.TypeAdapter",
++        "com.google.gson.TypeAdapter$NullSafeTypeAdapter",
++        "com.google.gson.TypeAdapterFactory",
++        "com.google.gson.internal.ConstructorConstructor",
++        "com.google.gson.internal.Excluder",
++        "com.google.gson.internal.Excluder$1",
++        "com.google.gson.internal.GsonTypes",
++        "com.google.gson.internal.JsonReaderInternalAccess",
++        "com.google.gson.internal.LazilyParsedNumber",
++        "com.google.gson.internal.ObjectConstructor",
++        "com.google.gson.internal.Primitives",
++        "com.google.gson.internal.bind.ArrayTypeAdapter",
++        "com.google.gson.internal.bind.ArrayTypeAdapter$1",
++        "com.google.gson.internal.bind.CollectionTypeAdapterFactory",
++        "com.google.gson.internal.bind.CollectionTypeAdapterFactory$Adapter",
++        "com.google.gson.internal.bind.DefaultDateTypeAdapter",
++        "com.google.gson.internal.bind.DefaultDateTypeAdapter$1",
++        "com.google.gson.internal.bind.DefaultDateTypeAdapter$DateType",
++        "com.google.gson.internal.bind.DefaultDateTypeAdapter$DateType$1",
++        "com.google.gson.internal.bind.EnumTypeAdapter",
++        "com.google.gson.internal.bind.EnumTypeAdapter$1",
++        "com.google.gson.internal.bind.JavaTimeTypeAdapterFactory",
++        "com.google.gson.internal.bind.JdkOptionalTypeAdapters",
++        "com.google.gson.internal.bind.JdkOptionalTypeAdapters$1",
++        "com.google.gson.internal.bind.JdkOptionalTypeAdapters$2",
++        "com.google.gson.internal.bind.JdkOptionalTypeAdapters$3",
++        "com.google.gson.internal.bind.JdkOptionalTypeAdapters$4",
++        "com.google.gson.internal.bind.JsonAdapterAnnotationTypeAdapterFactory",
++        "com.google.gson.internal.bind.JsonAdapterAnnotationTypeAdapterFactory$DummyTypeAdapterFactory",
++        "com.google.gson.internal.bind.JsonElementTypeAdapter",
++        "com.google.gson.internal.bind.JsonTreeReader",
++        "com.google.gson.internal.bind.JsonTreeWriter",
++        "com.google.gson.internal.bind.MapTypeAdapterFactory",
++        "com.google.gson.internal.bind.MapTypeAdapterFactory$Adapter",
++        "com.google.gson.internal.bind.NumberTypeAdapter",
++        "com.google.gson.internal.bind.NumberTypeAdapter$1",
++        "com.google.gson.internal.bind.ObjectTypeAdapter",
++        "com.google.gson.internal.bind.ObjectTypeAdapter$1",
++        "com.google.gson.internal.bind.ReflectiveTypeAdapterFactory",
++        "com.google.gson.internal.bind.ReflectiveTypeAdapterFactory$1",
++        "com.google.gson.internal.bind.ReflectiveTypeAdapterFactory$2",
++        "com.google.gson.internal.bind.ReflectiveTypeAdapterFactory$Adapter",
++        "com.google.gson.internal.bind.ReflectiveTypeAdapterFactory$BoundField",
++        "com.google.gson.internal.bind.ReflectiveTypeAdapterFactory$FieldReflectionAdapter",
++        "com.google.gson.internal.bind.ReflectiveTypeAdapterFactory$RecordAdapter",
++        "com.google.gson.internal.bind.SerializationDelegatingTypeAdapter",
++        "com.google.gson.internal.bind.TreeTypeAdapter",
++        "com.google.gson.internal.bind.TypeAdapterRuntimeTypeWrapper",
++        "com.google.gson.internal.bind.TypeAdapters",
++        "com.google.gson.internal.bind.TypeAdapters$1",
++        "com.google.gson.internal.bind.TypeAdapters$10",
++        "com.google.gson.internal.bind.TypeAdapters$11",
++        "com.google.gson.internal.bind.TypeAdapters$12",
++        "com.google.gson.internal.bind.TypeAdapters$13",
++        "com.google.gson.internal.bind.TypeAdapters$14",
++        "com.google.gson.internal.bind.TypeAdapters$15",
++        "com.google.gson.internal.bind.TypeAdapters$16",
++        "com.google.gson.internal.bind.TypeAdapters$17",
++        "com.google.gson.internal.bind.TypeAdapters$18",
++        "com.google.gson.internal.bind.TypeAdapters$19",
++        "com.google.gson.internal.bind.TypeAdapters$2",
++        "com.google.gson.internal.bind.TypeAdapters$20",
++        "com.google.gson.internal.bind.TypeAdapters$21",
++        "com.google.gson.internal.bind.TypeAdapters$22",
++        "com.google.gson.internal.bind.TypeAdapters$23",
++        "com.google.gson.internal.bind.TypeAdapters$24",
++        "com.google.gson.internal.bind.TypeAdapters$25",
++        "com.google.gson.internal.bind.TypeAdapters$26",
++        "com.google.gson.internal.bind.TypeAdapters$27",
++        "com.google.gson.internal.bind.TypeAdapters$28",
++        "com.google.gson.internal.bind.TypeAdapters$3",
++        "com.google.gson.internal.bind.TypeAdapters$30",
++        "com.google.gson.internal.bind.TypeAdapters$31",
++        "com.google.gson.internal.bind.TypeAdapters$32",
++        "com.google.gson.internal.bind.TypeAdapters$33",
++        "com.google.gson.internal.bind.TypeAdapters$33$1",
++        "com.google.gson.internal.bind.TypeAdapters$4",
++        "com.google.gson.internal.bind.TypeAdapters$5",
++        "com.google.gson.internal.bind.TypeAdapters$6",
++        "com.google.gson.internal.bind.TypeAdapters$7",
++        "com.google.gson.internal.bind.TypeAdapters$8",
++        "com.google.gson.internal.bind.TypeAdapters$9",
++        "com.google.gson.internal.bind.TypeAdapters$DoubleAdapter",
++        "com.google.gson.internal.bind.TypeAdapters$FloatAdapter",
++        "com.google.gson.internal.bind.TypeAdapters$IntegerFieldsTypeAdapter",
++        "com.google.gson.internal.reflect.ReflectionHelper",
++        "com.google.gson.internal.reflect.ReflectionHelper$RecordHelper",
++        "com.google.gson.internal.reflect.ReflectionHelper$RecordNotSupportedHelper",
++        "com.google.gson.internal.reflect.ReflectionHelper$RecordSupportedHelper",
++        "com.google.gson.internal.sql.SqlDateTypeAdapter",
++        "com.google.gson.internal.sql.SqlDateTypeAdapter$1",
++        "com.google.gson.internal.sql.SqlTimeTypeAdapter",
++        "com.google.gson.internal.sql.SqlTimeTypeAdapter$1",
++        "com.google.gson.internal.sql.SqlTimestampTypeAdapter",
++        "com.google.gson.internal.sql.SqlTimestampTypeAdapter$1",
++        "com.google.gson.internal.sql.SqlTypesSupport",
++        "com.google.gson.internal.sql.SqlTypesSupport$1",
++        "com.google.gson.internal.sql.SqlTypesSupport$2",
++        "com.google.gson.reflect.TypeToken",
++        "com.google.gson.stream.JsonReader",
++        "com.google.gson.stream.JsonReader$1",
++        "com.google.gson.stream.JsonToken",
++        "com.google.gson.stream.JsonWriter",
++        "com.google.gson.stream.MalformedJsonException"
++      ]
++    },
++    "new": {
++      "commit": "6c06cbc679fc088fbc36117c9e45244b6b1fe9c4",
++      "sourceSha256": "7388a9e6e153f0ed0b419c49a35cc406f5f0890f4b56b3c5e12a3d25da20ac71",
++      "callerClassSha256": "a684c72064432511131958edc390af954425e1fd0e4c74473daf78e23d519302",
++      "classpath": [
++        "b4379cb2af2758caa9ee2f3a65831dc46071faaa53aa99b624434d58db5f852a",
++        "70b8152442f05d878475e7130d987cfd437405f8c4b15a028b58d36321da73fb"
++      ],
++      "dependency": "70b8152442f05d878475e7130d987cfd437405f8c4b15a028b58d36321da73fb",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "b4379cb2af2758caa9ee2f3a65831dc46071faaa53aa99b624434d58db5f852a",
++      "clientArtifactSha256": "b4379cb2af2758caa9ee2f3a65831dc46071faaa53aa99b624434d58db5f852a",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "6e5d0bb19365de9f82ff2765de676b2c36bf7a72bee1e0ddf3860192abb1a222",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "false:other"
++            },
++            {
++              "return": "false:other"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "com.google.gson.FieldNamingPolicy",
++        "com.google.gson.FieldNamingPolicy$1",
++        "com.google.gson.FieldNamingPolicy$2",
++        "com.google.gson.FieldNamingPolicy$3",
++        "com.google.gson.FieldNamingPolicy$4",
++        "com.google.gson.FieldNamingPolicy$5",
++        "com.google.gson.FieldNamingPolicy$6",
++        "com.google.gson.FieldNamingPolicy$7",
++        "com.google.gson.FieldNamingStrategy",
++        "com.google.gson.FormattingStyle",
++        "com.google.gson.Gson",
++        "com.google.gson.Gson$FutureTypeAdapter",
++        "com.google.gson.GsonBuilder",
++        "com.google.gson.JsonArray",
++        "com.google.gson.JsonElement",
++        "com.google.gson.JsonIOException",
++        "com.google.gson.JsonNull",
++        "com.google.gson.JsonObject",
++        "com.google.gson.JsonParseException",
++        "com.google.gson.JsonPrimitive",
++        "com.google.gson.JsonSyntaxException",
++        "com.google.gson.LongSerializationPolicy",
++        "com.google.gson.LongSerializationPolicy$1",
++        "com.google.gson.LongSerializationPolicy$2",
++        "com.google.gson.Strictness",
++        "com.google.gson.ToNumberPolicy",
++        "com.google.gson.ToNumberPolicy$1",
++        "com.google.gson.ToNumberPolicy$2",
++        "com.google.gson.ToNumberPolicy$3",
++        "com.google.gson.ToNumberPolicy$4",
++        "com.google.gson.ToNumberStrategy",
++        "com.google.gson.TypeAdapter",
++        "com.google.gson.TypeAdapter$NullSafeTypeAdapter",
++        "com.google.gson.TypeAdapterFactory",
++        "com.google.gson.internal.ConstructorConstructor",
++        "com.google.gson.internal.Excluder",
++        "com.google.gson.internal.Excluder$1",
++        "com.google.gson.internal.GsonTypes",
++        "com.google.gson.internal.JsonReaderInternalAccess",
++        "com.google.gson.internal.LazilyParsedNumber",
++        "com.google.gson.internal.ObjectConstructor",
++        "com.google.gson.internal.Primitives",
++        "com.google.gson.internal.bind.ArrayTypeAdapter",
++        "com.google.gson.internal.bind.ArrayTypeAdapter$1",
++        "com.google.gson.internal.bind.CollectionTypeAdapterFactory",
++        "com.google.gson.internal.bind.CollectionTypeAdapterFactory$Adapter",
++        "com.google.gson.internal.bind.DefaultDateTypeAdapter",
++        "com.google.gson.internal.bind.DefaultDateTypeAdapter$1",
++        "com.google.gson.internal.bind.DefaultDateTypeAdapter$DateType",
++        "com.google.gson.internal.bind.DefaultDateTypeAdapter$DateType$1",
++        "com.google.gson.internal.bind.EnumTypeAdapter",
++        "com.google.gson.internal.bind.EnumTypeAdapter$1",
++        "com.google.gson.internal.bind.JavaTimeTypeAdapterFactory",
++        "com.google.gson.internal.bind.JdkOptionalTypeAdapters",
++        "com.google.gson.internal.bind.JdkOptionalTypeAdapters$1",
++        "com.google.gson.internal.bind.JdkOptionalTypeAdapters$2",
++        "com.google.gson.internal.bind.JdkOptionalTypeAdapters$3",
++        "com.google.gson.internal.bind.JdkOptionalTypeAdapters$4",
++        "com.google.gson.internal.bind.JsonAdapterAnnotationTypeAdapterFactory",
++        "com.google.gson.internal.bind.JsonAdapterAnnotationTypeAdapterFactory$DummyTypeAdapterFactory",
++        "com.google.gson.internal.bind.JsonElementTypeAdapter",
++        "com.google.gson.internal.bind.JsonTreeReader",
++        "com.google.gson.internal.bind.JsonTreeWriter",
++        "com.google.gson.internal.bind.MapTypeAdapterFactory",
++        "com.google.gson.internal.bind.MapTypeAdapterFactory$Adapter",
++        "com.google.gson.internal.bind.NumberTypeAdapter",
++        "com.google.gson.internal.bind.NumberTypeAdapter$1",
++        "com.google.gson.internal.bind.ObjectTypeAdapter",
++        "com.google.gson.internal.bind.ObjectTypeAdapter$1",
++        "com.google.gson.internal.bind.ReflectiveTypeAdapterFactory",
++        "com.google.gson.internal.bind.ReflectiveTypeAdapterFactory$1",
++        "com.google.gson.internal.bind.ReflectiveTypeAdapterFactory$2",
++        "com.google.gson.internal.bind.ReflectiveTypeAdapterFactory$Adapter",
++        "com.google.gson.internal.bind.ReflectiveTypeAdapterFactory$BoundField",
++        "com.google.gson.internal.bind.ReflectiveTypeAdapterFactory$FieldReflectionAdapter",
++        "com.google.gson.internal.bind.ReflectiveTypeAdapterFactory$RecordAdapter",
++        "com.google.gson.internal.bind.SerializationDelegatingTypeAdapter",
++        "com.google.gson.internal.bind.TreeTypeAdapter",
++        "com.google.gson.internal.bind.TypeAdapterRuntimeTypeWrapper",
++        "com.google.gson.internal.bind.TypeAdapters",
++        "com.google.gson.internal.bind.TypeAdapters$1",
++        "com.google.gson.internal.bind.TypeAdapters$10",
++        "com.google.gson.internal.bind.TypeAdapters$11",
++        "com.google.gson.internal.bind.TypeAdapters$12",
++        "com.google.gson.internal.bind.TypeAdapters$13",
++        "com.google.gson.internal.bind.TypeAdapters$14",
++        "com.google.gson.internal.bind.TypeAdapters$15",
++        "com.google.gson.internal.bind.TypeAdapters$16",
++        "com.google.gson.internal.bind.TypeAdapters$17",
++        "com.google.gson.internal.bind.TypeAdapters$18",
++        "com.google.gson.internal.bind.TypeAdapters$19",
++        "com.google.gson.internal.bind.TypeAdapters$2",
++        "com.google.gson.internal.bind.TypeAdapters$20",
++        "com.google.gson.internal.bind.TypeAdapters$21",
++        "com.google.gson.internal.bind.TypeAdapters$22",
++        "com.google.gson.internal.bind.TypeAdapters$23",
++        "com.google.gson.internal.bind.TypeAdapters$24",
++        "com.google.gson.internal.bind.TypeAdapters$25",
++        "com.google.gson.internal.bind.TypeAdapters$26",
++        "com.google.gson.internal.bind.TypeAdapters$27",
++        "com.google.gson.internal.bind.TypeAdapters$28",
++        "com.google.gson.internal.bind.TypeAdapters$3",
++        "com.google.gson.internal.bind.TypeAdapters$30",
++        "com.google.gson.internal.bind.TypeAdapters$31",
++        "com.google.gson.internal.bind.TypeAdapters$32",
++        "com.google.gson.internal.bind.TypeAdapters$33",
++        "com.google.gson.internal.bind.TypeAdapters$33$1",
++        "com.google.gson.internal.bind.TypeAdapters$4",
++        "com.google.gson.internal.bind.TypeAdapters$5",
++        "com.google.gson.internal.bind.TypeAdapters$6",
++        "com.google.gson.internal.bind.TypeAdapters$7",
++        "com.google.gson.internal.bind.TypeAdapters$8",
++        "com.google.gson.internal.bind.TypeAdapters$9",
++        "com.google.gson.internal.bind.TypeAdapters$DoubleAdapter",
++        "com.google.gson.internal.bind.TypeAdapters$FloatAdapter",
++        "com.google.gson.internal.bind.TypeAdapters$IntegerFieldsTypeAdapter",
++        "com.google.gson.internal.reflect.ReflectionHelper",
++        "com.google.gson.internal.reflect.ReflectionHelper$RecordHelper",
++        "com.google.gson.internal.reflect.ReflectionHelper$RecordNotSupportedHelper",
++        "com.google.gson.internal.reflect.ReflectionHelper$RecordSupportedHelper",
++        "com.google.gson.internal.sql.SqlDateTypeAdapter",
++        "com.google.gson.internal.sql.SqlDateTypeAdapter$1",
++        "com.google.gson.internal.sql.SqlTimeTypeAdapter",
++        "com.google.gson.internal.sql.SqlTimeTypeAdapter$1",
++        "com.google.gson.internal.sql.SqlTimestampTypeAdapter",
++        "com.google.gson.internal.sql.SqlTimestampTypeAdapter$1",
++        "com.google.gson.internal.sql.SqlTypesSupport",
++        "com.google.gson.internal.sql.SqlTypesSupport$1",
++        "com.google.gson.internal.sql.SqlTypesSupport$2",
++        "com.google.gson.reflect.TypeToken",
++        "com.google.gson.stream.JsonReader",
++        "com.google.gson.stream.JsonReader$1",
++        "com.google.gson.stream.JsonToken",
++        "com.google.gson.stream.JsonWriter",
++        "com.google.gson.stream.MalformedJsonException"
++      ]
++    }
++  },
++  "status": "preserved",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
++    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
++    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
++    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
++    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
++    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
++    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
++  },
++  "differences": [],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 4.298
++}
+--- /dev/null
++++ b/verification/projects/google/gson/3144/b8bc58254c4bc1c3ef93372c547ccc42b948dd56-6c06cbc679fc088fbc36117c9e45244b6b1fe9c4/runs/20261201-074000-java-pr-fast-follow-gson-3144-7e2f789c/change-plan/receipts/69600be7d2359c46b68cbd6a79150c97178669455fc6987a8747ad4d61caafd2.json
+@@ -0,0 +1,116 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Deserialize the JSON string \"null\" (including the JSON quotation marks).",
++  "domainBasis": "new URI(\"null\") is a legal relative reference and serializes as text.",
++  "cases": [
++    {
++      "args": [
++        "1"
++      ],
++      "expected": {
++        "return": "absent"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "21.0.13",
++    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "b8bc58254c4bc1c3ef93372c547ccc42b948dd56",
++      "sourceSha256": "7388a9e6e153f0ed0b419c49a35cc406f5f0890f4b56b3c5e12a3d25da20ac71",
++      "callerClassSha256": "a684c72064432511131958edc390af954425e1fd0e4c74473daf78e23d519302",
++      "classpath": [
++        "b4379cb2af2758caa9ee2f3a65831dc46071faaa53aa99b624434d58db5f852a",
++        "4702d2e3159e20d0e8e286088f0e82a41141bdf97229a1debbc85aa2868d8038"
++      ],
++      "dependency": "4702d2e3159e20d0e8e286088f0e82a41141bdf97229a1debbc85aa2868d8038",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "b4379cb2af2758caa9ee2f3a65831dc46071faaa53aa99b624434d58db5f852a",
++      "clientArtifactSha256": "b4379cb2af2758caa9ee2f3a65831dc46071faaa53aa99b624434d58db5f852a",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "a07bda1b517f89b361fec2a32048388eb4f3ae92e36834c81f9a76e9bdd61cc5",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 1,
++          "observations": [],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ]
++        }
++      ]
++    },
++    "new": {
++      "commit": "6c06cbc679fc088fbc36117c9e45244b6b1fe9c4",
++      "sourceSha256": "7388a9e6e153f0ed0b419c49a35cc406f5f0890f4b56b3c5e12a3d25da20ac71",
++      "callerClassSha256": "a684c72064432511131958edc390af954425e1fd0e4c74473daf78e23d519302",
++      "classpath": [
++        "b4379cb2af2758caa9ee2f3a65831dc46071faaa53aa99b624434d58db5f852a",
++        "70b8152442f05d878475e7130d987cfd437405f8c4b15a028b58d36321da73fb"
++      ],
++      "dependency": "70b8152442f05d878475e7130d987cfd437405f8c4b15a028b58d36321da73fb",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "b4379cb2af2758caa9ee2f3a65831dc46071faaa53aa99b624434d58db5f852a",
++      "clientArtifactSha256": "b4379cb2af2758caa9ee2f3a65831dc46071faaa53aa99b624434d58db5f852a",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "6e5d0bb19365de9f82ff2765de676b2c36bf7a72bee1e0ddf3860192abb1a222"
++    }
++  },
++  "status": "open",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
++    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
++    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
++    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
++    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
++    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
++    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
++  },
++  "stoppedAt": {
++    "side": "old",
++    "input": 0,
++    "repetition": 1
++  },
++  "reason": "the JVM did not load the declared caller from the bound entry provider"
++}
+--- /dev/null
++++ b/verification/projects/google/gson/3144/b8bc58254c4bc1c3ef93372c547ccc42b948dd56-6c06cbc679fc088fbc36117c9e45244b6b1fe9c4/runs/20261201-074000-java-pr-fast-follow-gson-3144-7e2f789c/change-plan/receipts/c8c2521062a9c919cc82eb4ebf998a9b1a621d74010a87523f6c95c313e05f8b.json
+@@ -0,0 +1,116 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Change only JSON token kind from that string to bare null.",
++  "domainBasis": "JSON null denotes absence. It has a different token kind from a four-letter JSON string.",
++  "cases": [
++    {
++      "args": [
++        "2"
++      ],
++      "expected": {
++        "return": "absent"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "21.0.13",
++    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "b8bc58254c4bc1c3ef93372c547ccc42b948dd56",
++      "sourceSha256": "7388a9e6e153f0ed0b419c49a35cc406f5f0890f4b56b3c5e12a3d25da20ac71",
++      "callerClassSha256": "a684c72064432511131958edc390af954425e1fd0e4c74473daf78e23d519302",
++      "classpath": [
++        "b4379cb2af2758caa9ee2f3a65831dc46071faaa53aa99b624434d58db5f852a",
++        "4702d2e3159e20d0e8e286088f0e82a41141bdf97229a1debbc85aa2868d8038"
++      ],
++      "dependency": "4702d2e3159e20d0e8e286088f0e82a41141bdf97229a1debbc85aa2868d8038",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "b4379cb2af2758caa9ee2f3a65831dc46071faaa53aa99b624434d58db5f852a",
++      "clientArtifactSha256": "b4379cb2af2758caa9ee2f3a65831dc46071faaa53aa99b624434d58db5f852a",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "a07bda1b517f89b361fec2a32048388eb4f3ae92e36834c81f9a76e9bdd61cc5",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 1,
++          "observations": [],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ]
++        }
++      ]
++    },
++    "new": {
++      "commit": "6c06cbc679fc088fbc36117c9e45244b6b1fe9c4",
++      "sourceSha256": "7388a9e6e153f0ed0b419c49a35cc406f5f0890f4b56b3c5e12a3d25da20ac71",
++      "callerClassSha256": "a684c72064432511131958edc390af954425e1fd0e4c74473daf78e23d519302",
++      "classpath": [
++        "b4379cb2af2758caa9ee2f3a65831dc46071faaa53aa99b624434d58db5f852a",
++        "70b8152442f05d878475e7130d987cfd437405f8c4b15a028b58d36321da73fb"
++      ],
++      "dependency": "70b8152442f05d878475e7130d987cfd437405f8c4b15a028b58d36321da73fb",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "b4379cb2af2758caa9ee2f3a65831dc46071faaa53aa99b624434d58db5f852a",
++      "clientArtifactSha256": "b4379cb2af2758caa9ee2f3a65831dc46071faaa53aa99b624434d58db5f852a",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "6e5d0bb19365de9f82ff2765de676b2c36bf7a72bee1e0ddf3860192abb1a222"
++    }
++  },
++  "status": "open",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
++    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
++    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
++    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
++    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
++    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
++    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
++  },
++  "stoppedAt": {
++    "side": "old",
++    "input": 0,
++    "repetition": 1
++  },
++  "reason": "the JVM did not load the declared caller from the bound entry provider"
++}
+--- /dev/null
++++ b/verification/projects/google/gson/3144/b8bc58254c4bc1c3ef93372c547ccc42b948dd56-6c06cbc679fc088fbc36117c9e45244b6b1fe9c4/runs/20261201-074000-java-pr-fast-follow-gson-3144-7e2f789c/change-plan/receipts/fa1de7f683e91d492dce9272c97af92d304589232fa39dc90172adb91a52540a.json
+@@ -0,0 +1,448 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Keep the JSON string \"null\" but select URL.class, which requires an absolute URL with a protocol.",
++  "domainBasis": "The JDK URL syntax requires a protocol here, independently of Gson\u2019s valid relative-URI behavior.",
++  "cases": [
++    {
++      "args": [
++        "4"
++      ],
++      "expected": {
++        "return": "absent"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "21.0.13",
++    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "b8bc58254c4bc1c3ef93372c547ccc42b948dd56",
++      "sourceSha256": "7388a9e6e153f0ed0b419c49a35cc406f5f0890f4b56b3c5e12a3d25da20ac71",
++      "callerClassSha256": "a684c72064432511131958edc390af954425e1fd0e4c74473daf78e23d519302",
++      "classpath": [
++        "b4379cb2af2758caa9ee2f3a65831dc46071faaa53aa99b624434d58db5f852a",
++        "4702d2e3159e20d0e8e286088f0e82a41141bdf97229a1debbc85aa2868d8038"
++      ],
++      "dependency": "4702d2e3159e20d0e8e286088f0e82a41141bdf97229a1debbc85aa2868d8038",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "b4379cb2af2758caa9ee2f3a65831dc46071faaa53aa99b624434d58db5f852a",
++      "clientArtifactSha256": "b4379cb2af2758caa9ee2f3a65831dc46071faaa53aa99b624434d58db5f852a",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "a07bda1b517f89b361fec2a32048388eb4f3ae92e36834c81f9a76e9bdd61cc5",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "absent"
++            },
++            {
++              "return": "absent"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "com.google.gson.FieldNamingPolicy",
++        "com.google.gson.FieldNamingPolicy$1",
++        "com.google.gson.FieldNamingPolicy$2",
++        "com.google.gson.FieldNamingPolicy$3",
++        "com.google.gson.FieldNamingPolicy$4",
++        "com.google.gson.FieldNamingPolicy$5",
++        "com.google.gson.FieldNamingPolicy$6",
++        "com.google.gson.FieldNamingPolicy$7",
++        "com.google.gson.FieldNamingStrategy",
++        "com.google.gson.FormattingStyle",
++        "com.google.gson.Gson",
++        "com.google.gson.Gson$FutureTypeAdapter",
++        "com.google.gson.GsonBuilder",
++        "com.google.gson.JsonArray",
++        "com.google.gson.JsonElement",
++        "com.google.gson.JsonIOException",
++        "com.google.gson.JsonNull",
++        "com.google.gson.JsonObject",
++        "com.google.gson.JsonParseException",
++        "com.google.gson.JsonPrimitive",
++        "com.google.gson.JsonSyntaxException",
++        "com.google.gson.LongSerializationPolicy",
++        "com.google.gson.LongSerializationPolicy$1",
++        "com.google.gson.LongSerializationPolicy$2",
++        "com.google.gson.Strictness",
++        "com.google.gson.ToNumberPolicy",
++        "com.google.gson.ToNumberPolicy$1",
++        "com.google.gson.ToNumberPolicy$2",
++        "com.google.gson.ToNumberPolicy$3",
++        "com.google.gson.ToNumberPolicy$4",
++        "com.google.gson.ToNumberStrategy",
++        "com.google.gson.TypeAdapter",
++        "com.google.gson.TypeAdapter$NullSafeTypeAdapter",
++        "com.google.gson.TypeAdapterFactory",
++        "com.google.gson.internal.ConstructorConstructor",
++        "com.google.gson.internal.Excluder",
++        "com.google.gson.internal.Excluder$1",
++        "com.google.gson.internal.GsonTypes",
++        "com.google.gson.internal.JsonReaderInternalAccess",
++        "com.google.gson.internal.LazilyParsedNumber",
++        "com.google.gson.internal.ObjectConstructor",
++        "com.google.gson.internal.Primitives",
++        "com.google.gson.internal.bind.ArrayTypeAdapter",
++        "com.google.gson.internal.bind.ArrayTypeAdapter$1",
++        "com.google.gson.internal.bind.CollectionTypeAdapterFactory",
++        "com.google.gson.internal.bind.CollectionTypeAdapterFactory$Adapter",
++        "com.google.gson.internal.bind.DefaultDateTypeAdapter",
++        "com.google.gson.internal.bind.DefaultDateTypeAdapter$1",
++        "com.google.gson.internal.bind.DefaultDateTypeAdapter$DateType",
++        "com.google.gson.internal.bind.DefaultDateTypeAdapter$DateType$1",
++        "com.google.gson.internal.bind.EnumTypeAdapter",
++        "com.google.gson.internal.bind.EnumTypeAdapter$1",
++        "com.google.gson.internal.bind.JavaTimeTypeAdapterFactory",
++        "com.google.gson.internal.bind.JdkOptionalTypeAdapters",
++        "com.google.gson.internal.bind.JdkOptionalTypeAdapters$1",
++        "com.google.gson.internal.bind.JdkOptionalTypeAdapters$2",
++        "com.google.gson.internal.bind.JdkOptionalTypeAdapters$3",
++        "com.google.gson.internal.bind.JdkOptionalTypeAdapters$4",
++        "com.google.gson.internal.bind.JsonAdapterAnnotationTypeAdapterFactory",
++        "com.google.gson.internal.bind.JsonAdapterAnnotationTypeAdapterFactory$DummyTypeAdapterFactory",
++        "com.google.gson.internal.bind.JsonElementTypeAdapter",
++        "com.google.gson.internal.bind.JsonTreeReader",
++        "com.google.gson.internal.bind.JsonTreeWriter",
++        "com.google.gson.internal.bind.MapTypeAdapterFactory",
++        "com.google.gson.internal.bind.MapTypeAdapterFactory$Adapter",
++        "com.google.gson.internal.bind.NumberTypeAdapter",
++        "com.google.gson.internal.bind.NumberTypeAdapter$1",
++        "com.google.gson.internal.bind.ObjectTypeAdapter",
++        "com.google.gson.internal.bind.ObjectTypeAdapter$1",
++        "com.google.gson.internal.bind.ReflectiveTypeAdapterFactory",
++        "com.google.gson.internal.bind.ReflectiveTypeAdapterFactory$1",
++        "com.google.gson.internal.bind.ReflectiveTypeAdapterFactory$2",
++        "com.google.gson.internal.bind.ReflectiveTypeAdapterFactory$Adapter",
++        "com.google.gson.internal.bind.ReflectiveTypeAdapterFactory$BoundField",
++        "com.google.gson.internal.bind.ReflectiveTypeAdapterFactory$FieldReflectionAdapter",
++        "com.google.gson.internal.bind.ReflectiveTypeAdapterFactory$RecordAdapter",
++        "com.google.gson.internal.bind.SerializationDelegatingTypeAdapter",
++        "com.google.gson.internal.bind.TreeTypeAdapter",
++        "com.google.gson.internal.bind.TypeAdapterRuntimeTypeWrapper",
++        "com.google.gson.internal.bind.TypeAdapters",
++        "com.google.gson.internal.bind.TypeAdapters$1",
++        "com.google.gson.internal.bind.TypeAdapters$10",
++        "com.google.gson.internal.bind.TypeAdapters$11",
++        "com.google.gson.internal.bind.TypeAdapters$12",
++        "com.google.gson.internal.bind.TypeAdapters$13",
++        "com.google.gson.internal.bind.TypeAdapters$14",
++        "com.google.gson.internal.bind.TypeAdapters$15",
++        "com.google.gson.internal.bind.TypeAdapters$16",
++        "com.google.gson.internal.bind.TypeAdapters$17",
++        "com.google.gson.internal.bind.TypeAdapters$18",
++        "com.google.gson.internal.bind.TypeAdapters$19",
++        "com.google.gson.internal.bind.TypeAdapters$2",
++        "com.google.gson.internal.bind.TypeAdapters$20",
++        "com.google.gson.internal.bind.TypeAdapters$21",
++        "com.google.gson.internal.bind.TypeAdapters$22",
++        "com.google.gson.internal.bind.TypeAdapters$23",
++        "com.google.gson.internal.bind.TypeAdapters$24",
++        "com.google.gson.internal.bind.TypeAdapters$25",
++        "com.google.gson.internal.bind.TypeAdapters$26",
++        "com.google.gson.internal.bind.TypeAdapters$27",
++        "com.google.gson.internal.bind.TypeAdapters$28",
++        "com.google.gson.internal.bind.TypeAdapters$3",
++        "com.google.gson.internal.bind.TypeAdapters$30",
++        "com.google.gson.internal.bind.TypeAdapters$31",
++        "com.google.gson.internal.bind.TypeAdapters$32",
++        "com.google.gson.internal.bind.TypeAdapters$33",
++        "com.google.gson.internal.bind.TypeAdapters$33$1",
++        "com.google.gson.internal.bind.TypeAdapters$4",
++        "com.google.gson.internal.bind.TypeAdapters$5",
++        "com.google.gson.internal.bind.TypeAdapters$6",
++        "com.google.gson.internal.bind.TypeAdapters$7",
++        "com.google.gson.internal.bind.TypeAdapters$8",
++        "com.google.gson.internal.bind.TypeAdapters$9",
++        "com.google.gson.internal.bind.TypeAdapters$DoubleAdapter",
++        "com.google.gson.internal.bind.TypeAdapters$FloatAdapter",
++        "com.google.gson.internal.bind.TypeAdapters$IntegerFieldsTypeAdapter",
++        "com.google.gson.internal.reflect.ReflectionHelper",
++        "com.google.gson.internal.reflect.ReflectionHelper$RecordHelper",
++        "com.google.gson.internal.reflect.ReflectionHelper$RecordNotSupportedHelper",
++        "com.google.gson.internal.reflect.ReflectionHelper$RecordSupportedHelper",
++        "com.google.gson.internal.sql.SqlDateTypeAdapter",
++        "com.google.gson.internal.sql.SqlDateTypeAdapter$1",
++        "com.google.gson.internal.sql.SqlTimeTypeAdapter",
++        "com.google.gson.internal.sql.SqlTimeTypeAdapter$1",
++        "com.google.gson.internal.sql.SqlTimestampTypeAdapter",
++        "com.google.gson.internal.sql.SqlTimestampTypeAdapter$1",
++        "com.google.gson.internal.sql.SqlTypesSupport",
++        "com.google.gson.internal.sql.SqlTypesSupport$1",
++        "com.google.gson.internal.sql.SqlTypesSupport$2",
++        "com.google.gson.reflect.TypeToken",
++        "com.google.gson.stream.JsonReader",
++        "com.google.gson.stream.JsonReader$1",
++        "com.google.gson.stream.JsonToken",
++        "com.google.gson.stream.JsonWriter",
++        "com.google.gson.stream.MalformedJsonException"
++      ]
++    },
++    "new": {
++      "commit": "6c06cbc679fc088fbc36117c9e45244b6b1fe9c4",
++      "sourceSha256": "7388a9e6e153f0ed0b419c49a35cc406f5f0890f4b56b3c5e12a3d25da20ac71",
++      "callerClassSha256": "a684c72064432511131958edc390af954425e1fd0e4c74473daf78e23d519302",
++      "classpath": [
++        "b4379cb2af2758caa9ee2f3a65831dc46071faaa53aa99b624434d58db5f852a",
++        "70b8152442f05d878475e7130d987cfd437405f8c4b15a028b58d36321da73fb"
++      ],
++      "dependency": "70b8152442f05d878475e7130d987cfd437405f8c4b15a028b58d36321da73fb",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "b4379cb2af2758caa9ee2f3a65831dc46071faaa53aa99b624434d58db5f852a",
++      "clientArtifactSha256": "b4379cb2af2758caa9ee2f3a65831dc46071faaa53aa99b624434d58db5f852a",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "6e5d0bb19365de9f82ff2765de676b2c36bf7a72bee1e0ddf3860192abb1a222",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "JsonSyntaxException"
++            },
++            {
++              "return": "JsonSyntaxException"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "com.google.gson.FieldNamingPolicy",
++        "com.google.gson.FieldNamingPolicy$1",
++        "com.google.gson.FieldNamingPolicy$2",
++        "com.google.gson.FieldNamingPolicy$3",
++        "com.google.gson.FieldNamingPolicy$4",
++        "com.google.gson.FieldNamingPolicy$5",
++        "com.google.gson.FieldNamingPolicy$6",
++        "com.google.gson.FieldNamingPolicy$7",
++        "com.google.gson.FieldNamingStrategy",
++        "com.google.gson.FormattingStyle",
++        "com.google.gson.Gson",
++        "com.google.gson.Gson$FutureTypeAdapter",
++        "com.google.gson.GsonBuilder",
++        "com.google.gson.JsonArray",
++        "com.google.gson.JsonElement",
++        "com.google.gson.JsonIOException",
++        "com.google.gson.JsonNull",
++        "com.google.gson.JsonObject",
++        "com.google.gson.JsonParseException",
++        "com.google.gson.JsonPrimitive",
++        "com.google.gson.JsonSyntaxException",
++        "com.google.gson.LongSerializationPolicy",
++        "com.google.gson.LongSerializationPolicy$1",
++        "com.google.gson.LongSerializationPolicy$2",
++        "com.google.gson.Strictness",
++        "com.google.gson.ToNumberPolicy",
++        "com.google.gson.ToNumberPolicy$1",
++        "com.google.gson.ToNumberPolicy$2",
++        "com.google.gson.ToNumberPolicy$3",
++        "com.google.gson.ToNumberPolicy$4",
++        "com.google.gson.ToNumberStrategy",
++        "com.google.gson.TypeAdapter",
++        "com.google.gson.TypeAdapter$NullSafeTypeAdapter",
++        "com.google.gson.TypeAdapterFactory",
++        "com.google.gson.internal.ConstructorConstructor",
++        "com.google.gson.internal.Excluder",
++        "com.google.gson.internal.Excluder$1",
++        "com.google.gson.internal.GsonTypes",
++        "com.google.gson.internal.JsonReaderInternalAccess",
++        "com.google.gson.internal.LazilyParsedNumber",
++        "com.google.gson.internal.ObjectConstructor",
++        "com.google.gson.internal.bind.ArrayTypeAdapter",
++        "com.google.gson.internal.bind.ArrayTypeAdapter$1",
++        "com.google.gson.internal.bind.CollectionTypeAdapterFactory",
++        "com.google.gson.internal.bind.CollectionTypeAdapterFactory$Adapter",
++        "com.google.gson.internal.bind.DefaultDateTypeAdapter",
++        "com.google.gson.internal.bind.DefaultDateTypeAdapter$1",
++        "com.google.gson.internal.bind.DefaultDateTypeAdapter$DateType",
++        "com.google.gson.internal.bind.DefaultDateTypeAdapter$DateType$1",
++        "com.google.gson.internal.bind.EnumTypeAdapter",
++        "com.google.gson.internal.bind.EnumTypeAdapter$1",
++        "com.google.gson.internal.bind.JavaTimeTypeAdapterFactory",
++        "com.google.gson.internal.bind.JdkOptionalTypeAdapters",
++        "com.google.gson.internal.bind.JdkOptionalTypeAdapters$1",
++        "com.google.gson.internal.bind.JdkOptionalTypeAdapters$2",
++        "com.google.gson.internal.bind.JdkOptionalTypeAdapters$3",
++        "com.google.gson.internal.bind.JdkOptionalTypeAdapters$4",
++        "com.google.gson.internal.bind.JsonAdapterAnnotationTypeAdapterFactory",
++        "com.google.gson.internal.bind.JsonAdapterAnnotationTypeAdapterFactory$DummyTypeAdapterFactory",
++        "com.google.gson.internal.bind.JsonElementTypeAdapter",
++        "com.google.gson.internal.bind.JsonTreeReader",
++        "com.google.gson.internal.bind.JsonTreeWriter",
++        "com.google.gson.internal.bind.MapTypeAdapterFactory",
++        "com.google.gson.internal.bind.MapTypeAdapterFactory$Adapter",
++        "com.google.gson.internal.bind.NumberTypeAdapter",
++        "com.google.gson.internal.bind.NumberTypeAdapter$1",
++        "com.google.gson.internal.bind.ObjectTypeAdapter",
++        "com.google.gson.internal.bind.ObjectTypeAdapter$1",
++        "com.google.gson.internal.bind.ReflectiveTypeAdapterFactory",
++        "com.google.gson.internal.bind.ReflectiveTypeAdapterFactory$1",
++        "com.google.gson.internal.bind.ReflectiveTypeAdapterFactory$2",
++        "com.google.gson.internal.bind.ReflectiveTypeAdapterFactory$Adapter",
++        "com.google.gson.internal.bind.ReflectiveTypeAdapterFactory$BoundField",
++        "com.google.gson.internal.bind.ReflectiveTypeAdapterFactory$FieldReflectionAdapter",
++        "com.google.gson.internal.bind.ReflectiveTypeAdapterFactory$RecordAdapter",
++        "com.google.gson.internal.bind.SerializationDelegatingTypeAdapter",
++        "com.google.gson.internal.bind.TreeTypeAdapter",
++        "com.google.gson.internal.bind.TypeAdapterRuntimeTypeWrapper",
++        "com.google.gson.internal.bind.TypeAdapters",
++        "com.google.gson.internal.bind.TypeAdapters$1",
++        "com.google.gson.internal.bind.TypeAdapters$10",
++        "com.google.gson.internal.bind.TypeAdapters$11",
++        "com.google.gson.internal.bind.TypeAdapters$12",
++        "com.google.gson.internal.bind.TypeAdapters$13",
++        "com.google.gson.internal.bind.TypeAdapters$14",
++        "com.google.gson.internal.bind.TypeAdapters$15",
++        "com.google.gson.internal.bind.TypeAdapters$16",
++        "com.google.gson.internal.bind.TypeAdapters$17",
++        "com.google.gson.internal.bind.TypeAdapters$18",
++        "com.google.gson.internal.bind.TypeAdapters$19",
++        "com.google.gson.internal.bind.TypeAdapters$2",
++        "com.google.gson.internal.bind.TypeAdapters$20",
++        "com.google.gson.internal.bind.TypeAdapters$21",
++        "com.google.gson.internal.bind.TypeAdapters$22",
++        "com.google.gson.internal.bind.TypeAdapters$23",
++        "com.google.gson.internal.bind.TypeAdapters$24",
++        "com.google.gson.internal.bind.TypeAdapters$25",
++        "com.google.gson.internal.bind.TypeAdapters$26",
++        "com.google.gson.internal.bind.TypeAdapters$27",
++        "com.google.gson.internal.bind.TypeAdapters$28",
++        "com.google.gson.internal.bind.TypeAdapters$3",
++        "com.google.gson.internal.bind.TypeAdapters$30",
++        "com.google.gson.internal.bind.TypeAdapters$31",
++        "com.google.gson.internal.bind.TypeAdapters$32",
++        "com.google.gson.internal.bind.TypeAdapters$33",
++        "com.google.gson.internal.bind.TypeAdapters$33$1",
++        "com.google.gson.internal.bind.TypeAdapters$4",
++        "com.google.gson.internal.bind.TypeAdapters$5",
++        "com.google.gson.internal.bind.TypeAdapters$6",
++        "com.google.gson.internal.bind.TypeAdapters$7",
++        "com.google.gson.internal.bind.TypeAdapters$8",
++        "com.google.gson.internal.bind.TypeAdapters$9",
++        "com.google.gson.internal.bind.TypeAdapters$DoubleAdapter",
++        "com.google.gson.internal.bind.TypeAdapters$FloatAdapter",
++        "com.google.gson.internal.bind.TypeAdapters$IntegerFieldsTypeAdapter",
++        "com.google.gson.internal.reflect.ReflectionHelper",
++        "com.google.gson.internal.reflect.ReflectionHelper$RecordHelper",
++        "com.google.gson.internal.reflect.ReflectionHelper$RecordNotSupportedHelper",
++        "com.google.gson.internal.reflect.ReflectionHelper$RecordSupportedHelper",
++        "com.google.gson.internal.sql.SqlDateTypeAdapter",
++        "com.google.gson.internal.sql.SqlDateTypeAdapter$1",
++        "com.google.gson.internal.sql.SqlTimeTypeAdapter",
++        "com.google.gson.internal.sql.SqlTimeTypeAdapter$1",
++        "com.google.gson.internal.sql.SqlTimestampTypeAdapter",
++        "com.google.gson.internal.sql.SqlTimestampTypeAdapter$1",
++        "com.google.gson.internal.sql.SqlTypesSupport",
++        "com.google.gson.internal.sql.SqlTypesSupport$1",
++        "com.google.gson.internal.sql.SqlTypesSupport$2",
++        "com.google.gson.reflect.TypeToken",
++        "com.google.gson.stream.JsonReader",
++        "com.google.gson.stream.JsonReader$1",
++        "com.google.gson.stream.JsonToken",
++        "com.google.gson.stream.JsonWriter",
++        "com.google.gson.stream.MalformedJsonException"
++      ]
++    }
++  },
++  "status": "changed",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
++    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
++    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
++    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
++    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
++    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
++    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
++  },
++  "differences": [
++    0
++  ],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 4.215
++}
+--- /dev/null
++++ b/verification/projects/google/gson/3144/b8bc58254c4bc1c3ef93372c547ccc42b948dd56-6c06cbc679fc088fbc36117c9e45244b6b1fe9c4/runs/20261201-074000-java-pr-fast-follow-gson-3144-7e2f789c/change-plan/result.json
+@@ -0,0 +1,1331 @@
++{
++  "schema": "java-change-plan/v1",
++  "change": "https://github.com/google/gson/pull/3144",
++  "launches": {
++    "old": {
++      "production": {
++        "kind": "production",
++        "jdk": {
++          "release": {
++            "JAVA_VERSION": "21.0.13",
++            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++            "IMPLEMENTOR": "Eclipse Adoptium",
++            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++            "OS_ARCH": "x86_64"
++          },
++          "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
++        },
++        "classpath": [
++          {
++            "name": "client.jar",
++            "file": "/tmp/fast-follow-job-aa7bpg3f/client.jar",
++            "originalFile": "/tmp/fast-follow-job-aa7bpg3f/client.jar",
++            "deploymentPath": "/tmp/fast-follow-job-aa7bpg3f/client.jar",
++            "sha256": "b4379cb2af2758caa9ee2f3a65831dc46071faaa53aa99b624434d58db5f852a",
++            "introducedBy": {
++              "root": 0
++            }
++          },
++          {
++            "name": "gson-2.15.1-SNAPSHOT.jar",
++            "file": "/tmp/fast-follow-job-aa7bpg3f/runtime/parent/gson-2.15.1-SNAPSHOT.jar",
++            "originalFile": "/tmp/fast-follow-job-aa7bpg3f/runtime/parent/gson-2.15.1-SNAPSHOT.jar",
++            "deploymentPath": "/tmp/fast-follow-job-aa7bpg3f/runtime/parent/gson-2.15.1-SNAPSHOT.jar",
++            "sha256": "4702d2e3159e20d0e8e286088f0e82a41141bdf97229a1debbc85aa2868d8038",
++            "introducedBy": {
++              "root": 1
++            }
++          }
++        ],
++        "environment": {
++          "locale": "C.UTF-8",
++          "timezone": "UTC",
++          "home": "fresh trial",
++          "inputs": []
++        },
++        "orderedRoots": [
++          "/tmp/fast-follow-job-aa7bpg3f/client.jar",
++          "/tmp/fast-follow-job-aa7bpg3f/runtime/parent/gson-2.15.1-SNAPSHOT.jar"
++        ],
++        "loader": {
++          "scope": "application",
++          "delegation": "parent-first"
++        },
++        "clientIndex": 0,
++        "manifestClassPath": {
++          "declarations": [],
++          "bound": [],
++          "absent": [],
++          "unresolved": [],
++          "edges": []
++        },
++        "key": "c96ea260bfd1d9177dfc41511aa6b0eed4f6e0e7a7c5e21f7ab769a65ffc5e3d",
++        "commit": "b8bc58254c4bc1c3ef93372c547ccc42b948dd56",
++        "sourceSha256": "7388a9e6e153f0ed0b419c49a35cc406f5f0890f4b56b3c5e12a3d25da20ac71",
++        "preparation": "Same compiled project caller and the registered original runtime for this revision."
++      },
++      "classes": [
++        {
++          "bound_release": 21,
++          "candidates": [
++            {
++              "entry": "PublicCaller.class",
++              "provider": "/tmp/fast-follow-job-aa7bpg3f/client.jar",
++              "sha256": "a684c72064432511131958edc390af954425e1fd0e4c74473daf78e23d519302"
++            }
++          ],
++          "class": "PublicCaller",
++          "entry": "PublicCaller.class",
++          "index": 0,
++          "manifest": "disabled",
++          "method": {
++            "access": 9,
++            "declared": true,
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "name": "observe",
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "static": true
++          },
++          "provider": "/tmp/fast-follow-job-aa7bpg3f/client.jar",
++          "selected_by": "rule",
++          "sha256": "a684c72064432511131958edc390af954425e1fd0e4c74473daf78e23d519302",
++          "shadowed": []
++        }
++      ]
++    },
++    "new": {
++      "production": {
++        "kind": "production",
++        "jdk": {
++          "release": {
++            "JAVA_VERSION": "21.0.13",
++            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++            "IMPLEMENTOR": "Eclipse Adoptium",
++            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++            "OS_ARCH": "x86_64"
++          },
++          "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
++        },
++        "classpath": [
++          {
++            "name": "client.jar",
++            "file": "/tmp/fast-follow-job-aa7bpg3f/client.jar",
++            "originalFile": "/tmp/fast-follow-job-aa7bpg3f/client.jar",
++            "deploymentPath": "/tmp/fast-follow-job-aa7bpg3f/client.jar",
++            "sha256": "b4379cb2af2758caa9ee2f3a65831dc46071faaa53aa99b624434d58db5f852a",
++            "introducedBy": {
++              "root": 0
++            }
++          },
++          {
++            "name": "gson-2.15.1-SNAPSHOT.jar",
++            "file": "/tmp/fast-follow-job-aa7bpg3f/runtime/fix/gson-2.15.1-SNAPSHOT.jar",
++            "originalFile": "/tmp/fast-follow-job-aa7bpg3f/runtime/fix/gson-2.15.1-SNAPSHOT.jar",
++            "deploymentPath": "/tmp/fast-follow-job-aa7bpg3f/runtime/fix/gson-2.15.1-SNAPSHOT.jar",
++            "sha256": "70b8152442f05d878475e7130d987cfd437405f8c4b15a028b58d36321da73fb",
++            "introducedBy": {
++              "root": 1
++            }
++          }
++        ],
++        "environment": {
++          "locale": "C.UTF-8",
++          "timezone": "UTC",
++          "home": "fresh trial",
++          "inputs": []
++        },
++        "orderedRoots": [
++          "/tmp/fast-follow-job-aa7bpg3f/client.jar",
++          "/tmp/fast-follow-job-aa7bpg3f/runtime/fix/gson-2.15.1-SNAPSHOT.jar"
++        ],
++        "loader": {
++          "scope": "application",
++          "delegation": "parent-first"
++        },
++        "clientIndex": 0,
++        "manifestClassPath": {
++          "declarations": [],
++          "bound": [],
++          "absent": [],
++          "unresolved": [],
++          "edges": []
++        },
++        "key": "1662faaf1b261a9c522ec79113b832aaed470c5f149a47fc653765d05b95c1c7",
++        "commit": "6c06cbc679fc088fbc36117c9e45244b6b1fe9c4",
++        "sourceSha256": "7388a9e6e153f0ed0b419c49a35cc406f5f0890f4b56b3c5e12a3d25da20ac71",
++        "preparation": "Same compiled project caller and the registered original runtime for this revision."
++      },
++      "classes": [
++        {
++          "bound_release": 21,
++          "candidates": [
++            {
++              "entry": "PublicCaller.class",
++              "provider": "/tmp/fast-follow-job-aa7bpg3f/client.jar",
++              "sha256": "a684c72064432511131958edc390af954425e1fd0e4c74473daf78e23d519302"
++            }
++          ],
++          "class": "PublicCaller",
++          "entry": "PublicCaller.class",
++          "index": 0,
++          "manifest": "disabled",
++          "method": {
++            "access": 9,
++            "declared": true,
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "name": "observe",
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "static": true
++          },
++          "provider": "/tmp/fast-follow-job-aa7bpg3f/client.jar",
++          "selected_by": "rule",
++          "sha256": "a684c72064432511131958edc390af954425e1fd0e4c74473daf78e23d519302",
++          "shadowed": []
++        }
++      ]
++    }
++  },
++  "inventory": {
++    "inputMode": "supplied only",
++    "candidateCount": 1,
++    "candidates": [
++      {
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "independentlyDiscovered": false
++      }
++    ],
++    "coverage": {
++      "archiveScans": 3,
++      "artifacts": {
++        "b4379cb2af2758caa9ee2f3a65831dc46071faaa53aa99b624434d58db5f852a": {
++          "classes": 1,
++          "physicalDefinitions": 1,
++          "skipped": []
++        },
++        "4702d2e3159e20d0e8e286088f0e82a41141bdf97229a1debbc85aa2868d8038": {
++          "classes": 225,
++          "physicalDefinitions": 225,
++          "skipped": [
++            [
++              "META-INF/versions/9/module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "70b8152442f05d878475e7130d987cfd437405f8c4b15a028b58d36321da73fb": {
++          "classes": 225,
++          "physicalDefinitions": 225,
++          "skipped": [
++            [
++              "META-INF/versions/9/module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        }
++      }
++    }
++  },
++  "entryBindings": {
++    "a07bda1b517f89b361fec2a32048388eb4f3ae92e36834c81f9a76e9bdd61cc5": {
++      "schema": "java-entry-binding/v1",
++      "revision": "b8bc58254c4bc1c3ef93372c547ccc42b948dd56",
++      "side": "old",
++      "profile": "production",
++      "graph": "c96ea260bfd1d9177dfc41511aa6b0eed4f6e0e7a7c5e21f7ab769a65ffc5e3d",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "status": "bound",
++      "jvm": {
++        "owner": "PublicCaller",
++        "method": "observe",
++        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++        "status": "bound",
++        "codeSource": "file:/tmp/fast-follow-job-aa7bpg3f/client.jar",
++        "physicalEntry": "PublicCaller.class",
++        "sha256": "a684c72064432511131958edc390af954425e1fd0e4c74473daf78e23d519302",
++        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
++        "declaringClass": "PublicCaller",
++        "invocation": "invokestatic",
++        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
++      },
++      "checker": {
++        "bound_release": 21,
++        "candidates": [
++          {
++            "entry": "PublicCaller.class",
++            "provider": "/tmp/fast-follow-job-aa7bpg3f/client.jar",
++            "sha256": "a684c72064432511131958edc390af954425e1fd0e4c74473daf78e23d519302"
++          }
++        ],
++        "class": "PublicCaller",
++        "entry": "PublicCaller.class",
++        "index": 0,
++        "manifest": "disabled",
++        "method": {
++          "access": 9,
++          "declared": true,
++          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++          "name": "observe",
++          "overloads": [
++            "([Ljava/lang/String;)Ljava/lang/String;"
++          ],
++          "static": true
++        },
++        "provider": "/tmp/fast-follow-job-aa7bpg3f/client.jar",
++        "selected_by": "rule",
++        "sha256": "a684c72064432511131958edc390af954425e1fd0e4c74473daf78e23d519302",
++        "shadowed": []
++      },
++      "stockClassPath": {
++        "status": "ordinary class members"
++      },
++      "declarationFlags": {
++        "access": 9,
++        "public": true,
++        "static": true,
++        "synthetic": false,
++        "bridge": false
++      },
++      "providerIndex": 0,
++      "provider": "/tmp/fast-follow-job-aa7bpg3f/client.jar",
++      "artifactSha256": "b4379cb2af2758caa9ee2f3a65831dc46071faaa53aa99b624434d58db5f852a",
++      "physicalEntry": "PublicCaller.class",
++      "classSha256": "a684c72064432511131958edc390af954425e1fd0e4c74473daf78e23d519302",
++      "candidateOrigins": [
++        {
++          "index": 0,
++          "provider": "/tmp/fast-follow-job-aa7bpg3f/client.jar",
++          "artifactSha256": "b4379cb2af2758caa9ee2f3a65831dc46071faaa53aa99b624434d58db5f852a",
++          "entry": "PublicCaller.class",
++          "classSha256": "a684c72064432511131958edc390af954425e1fd0e4c74473daf78e23d519302",
++          "release": null,
++          "selected": true,
++          "reason": "effective class in the first provider",
++          "member": {
++            "name": "observe",
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "declared": true,
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "access": 9,
++            "public": true,
++            "static": true,
++            "synthetic": false,
++            "bridge": false
++          }
++        }
++      ]
++    },
++    "6e5d0bb19365de9f82ff2765de676b2c36bf7a72bee1e0ddf3860192abb1a222": {
++      "schema": "java-entry-binding/v1",
++      "revision": "6c06cbc679fc088fbc36117c9e45244b6b1fe9c4",
++      "side": "new",
++      "profile": "production",
++      "graph": "1662faaf1b261a9c522ec79113b832aaed470c5f149a47fc653765d05b95c1c7",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "status": "bound",
++      "jvm": {
++        "owner": "PublicCaller",
++        "method": "observe",
++        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++        "status": "bound",
++        "codeSource": "file:/tmp/fast-follow-job-aa7bpg3f/client.jar",
++        "physicalEntry": "PublicCaller.class",
++        "sha256": "a684c72064432511131958edc390af954425e1fd0e4c74473daf78e23d519302",
++        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
++        "declaringClass": "PublicCaller",
++        "invocation": "invokestatic",
++        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
++      },
++      "checker": {
++        "bound_release": 21,
++        "candidates": [
++          {
++            "entry": "PublicCaller.class",
++            "provider": "/tmp/fast-follow-job-aa7bpg3f/client.jar",
++            "sha256": "a684c72064432511131958edc390af954425e1fd0e4c74473daf78e23d519302"
++          }
++        ],
++        "class": "PublicCaller",
++        "entry": "PublicCaller.class",
++        "index": 0,
++        "manifest": "disabled",
++        "method": {
++          "access": 9,
++          "declared": true,
++          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++          "name": "observe",
++          "overloads": [
++            "([Ljava/lang/String;)Ljava/lang/String;"
++          ],
++          "static": true
++        },
++        "provider": "/tmp/fast-follow-job-aa7bpg3f/client.jar",
++        "selected_by": "rule",
++        "sha256": "a684c72064432511131958edc390af954425e1fd0e4c74473daf78e23d519302",
++        "shadowed": []
++      },
++      "stockClassPath": {
++        "status": "ordinary class members"
++      },
++      "declarationFlags": {
++        "access": 9,
++        "public": true,
++        "static": true,
++        "synthetic": false,
++        "bridge": false
++      },
++      "providerIndex": 0,
++      "provider": "/tmp/fast-follow-job-aa7bpg3f/client.jar",
++      "artifactSha256": "b4379cb2af2758caa9ee2f3a65831dc46071faaa53aa99b624434d58db5f852a",
++      "physicalEntry": "PublicCaller.class",
++      "classSha256": "a684c72064432511131958edc390af954425e1fd0e4c74473daf78e23d519302",
++      "candidateOrigins": [
++        {
++          "index": 0,
++          "provider": "/tmp/fast-follow-job-aa7bpg3f/client.jar",
++          "artifactSha256": "b4379cb2af2758caa9ee2f3a65831dc46071faaa53aa99b624434d58db5f852a",
++          "entry": "PublicCaller.class",
++          "classSha256": "a684c72064432511131958edc390af954425e1fd0e4c74473daf78e23d519302",
++          "release": null,
++          "selected": true,
++          "reason": "effective class in the first provider",
++          "member": {
++            "name": "observe",
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "declared": true,
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "access": 9,
++            "public": true,
++            "static": true,
++            "synthetic": false,
++            "bridge": false
++          }
++        }
++      ]
++    }
++  },
++  "bindingWitnesses": {
++    "a07bda1b517f89b361fec2a32048388eb4f3ae92e36834c81f9a76e9bdd61cc5": [
++      {
++        "claim": "q1",
++        "receipt": {
++          "path": "receipts/69600be7d2359c46b68cbd6a79150c97178669455fc6987a8747ad4d61caafd2.json",
++          "sha256": "d15908b558fa8d6e065189a3fd6783c07786bd7c77dd815a7cf0631002953cca"
++        },
++        "qualifiedMethodEntries": 1,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q2",
++        "receipt": {
++          "path": "receipts/c8c2521062a9c919cc82eb4ebf998a9b1a621d74010a87523f6c95c313e05f8b.json",
++          "sha256": "098c22d9bad3b8a879e4fc6a39754257c302d1d27166cac99e2a53bb654ecaca"
++        },
++        "qualifiedMethodEntries": 1,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q3",
++        "receipt": {
++          "path": "receipts/3388bf3dc52ebb4bb95cb81fae2c1dfe2d297f6b50223935981d6a9d2d2023ad.json",
++          "sha256": "c0afbac6bb8e53750b13aad8b4df288e6707bb1aa5b56b0af8ab647d8a29bfb3"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q4",
++        "receipt": {
++          "path": "receipts/fa1de7f683e91d492dce9272c97af92d304589232fa39dc90172adb91a52540a.json",
++          "sha256": "8cc23eb71d26d7fed7b8ca264e0b907b2dabce2aa3bfca38551df798fb4cb096"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      }
++    ],
++    "6e5d0bb19365de9f82ff2765de676b2c36bf7a72bee1e0ddf3860192abb1a222": [
++      {
++        "claim": "q1",
++        "receipt": {
++          "path": "receipts/69600be7d2359c46b68cbd6a79150c97178669455fc6987a8747ad4d61caafd2.json",
++          "sha256": "d15908b558fa8d6e065189a3fd6783c07786bd7c77dd815a7cf0631002953cca"
++        },
++        "qualifiedMethodEntries": 0,
++        "changedBodyChains": [],
++        "dispatchedTo": []
++      },
++      {
++        "claim": "q2",
++        "receipt": {
++          "path": "receipts/c8c2521062a9c919cc82eb4ebf998a9b1a621d74010a87523f6c95c313e05f8b.json",
++          "sha256": "098c22d9bad3b8a879e4fc6a39754257c302d1d27166cac99e2a53bb654ecaca"
++        },
++        "qualifiedMethodEntries": 0,
++        "changedBodyChains": [],
++        "dispatchedTo": []
++      },
++      {
++        "claim": "q3",
++        "receipt": {
++          "path": "receipts/3388bf3dc52ebb4bb95cb81fae2c1dfe2d297f6b50223935981d6a9d2d2023ad.json",
++          "sha256": "c0afbac6bb8e53750b13aad8b4df288e6707bb1aa5b56b0af8ab647d8a29bfb3"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q4",
++        "receipt": {
++          "path": "receipts/fa1de7f683e91d492dce9272c97af92d304589232fa39dc90172adb91a52540a.json",
++          "sha256": "8cc23eb71d26d7fed7b8ca264e0b907b2dabce2aa3bfca38551df798fb4cb096"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      }
++    ]
++  },
++  "graphs": {
++    "c96ea260bfd1d9177dfc41511aa6b0eed4f6e0e7a7c5e21f7ab769a65ffc5e3d": {
++      "kind": "production",
++      "jdk": {
++        "release": {
++          "JAVA_VERSION": "21.0.13",
++          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++          "OS_ARCH": "x86_64"
++        },
++        "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
++      },
++      "classpath": [
++        {
++          "name": "client.jar",
++          "file": "/tmp/fast-follow-job-aa7bpg3f/client.jar",
++          "originalFile": "/tmp/fast-follow-job-aa7bpg3f/client.jar",
++          "deploymentPath": "/tmp/fast-follow-job-aa7bpg3f/client.jar",
++          "sha256": "b4379cb2af2758caa9ee2f3a65831dc46071faaa53aa99b624434d58db5f852a",
++          "introducedBy": {
++            "root": 0
++          }
++        },
++        {
++          "name": "gson-2.15.1-SNAPSHOT.jar",
++          "file": "/tmp/fast-follow-job-aa7bpg3f/runtime/parent/gson-2.15.1-SNAPSHOT.jar",
++          "originalFile": "/tmp/fast-follow-job-aa7bpg3f/runtime/parent/gson-2.15.1-SNAPSHOT.jar",
++          "deploymentPath": "/tmp/fast-follow-job-aa7bpg3f/runtime/parent/gson-2.15.1-SNAPSHOT.jar",
++          "sha256": "4702d2e3159e20d0e8e286088f0e82a41141bdf97229a1debbc85aa2868d8038",
++          "introducedBy": {
++            "root": 1
++          }
++        }
++      ],
++      "environment": {
++        "locale": "C.UTF-8",
++        "timezone": "UTC",
++        "home": "fresh trial",
++        "inputs": []
++      },
++      "orderedRoots": [
++        "/tmp/fast-follow-job-aa7bpg3f/client.jar",
++        "/tmp/fast-follow-job-aa7bpg3f/runtime/parent/gson-2.15.1-SNAPSHOT.jar"
++      ],
++      "loader": {
++        "scope": "application",
++        "delegation": "parent-first"
++      },
++      "clientIndex": 0,
++      "manifestClassPath": {
++        "declarations": [],
++        "bound": [],
++        "absent": [],
++        "unresolved": [],
++        "edges": []
++      },
++      "key": "c96ea260bfd1d9177dfc41511aa6b0eed4f6e0e7a7c5e21f7ab769a65ffc5e3d",
++      "commit": "b8bc58254c4bc1c3ef93372c547ccc42b948dd56",
++      "sourceSha256": "7388a9e6e153f0ed0b419c49a35cc406f5f0890f4b56b3c5e12a3d25da20ac71",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision."
++    },
++    "1662faaf1b261a9c522ec79113b832aaed470c5f149a47fc653765d05b95c1c7": {
++      "kind": "production",
++      "jdk": {
++        "release": {
++          "JAVA_VERSION": "21.0.13",
++          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++          "OS_ARCH": "x86_64"
++        },
++        "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
++      },
++      "classpath": [
++        {
++          "name": "client.jar",
++          "file": "/tmp/fast-follow-job-aa7bpg3f/client.jar",
++          "originalFile": "/tmp/fast-follow-job-aa7bpg3f/client.jar",
++          "deploymentPath": "/tmp/fast-follow-job-aa7bpg3f/client.jar",
++          "sha256": "b4379cb2af2758caa9ee2f3a65831dc46071faaa53aa99b624434d58db5f852a",
++          "introducedBy": {
++            "root": 0
++          }
++        },
++        {
++          "name": "gson-2.15.1-SNAPSHOT.jar",
++          "file": "/tmp/fast-follow-job-aa7bpg3f/runtime/fix/gson-2.15.1-SNAPSHOT.jar",
++          "originalFile": "/tmp/fast-follow-job-aa7bpg3f/runtime/fix/gson-2.15.1-SNAPSHOT.jar",
++          "deploymentPath": "/tmp/fast-follow-job-aa7bpg3f/runtime/fix/gson-2.15.1-SNAPSHOT.jar",
++          "sha256": "70b8152442f05d878475e7130d987cfd437405f8c4b15a028b58d36321da73fb",
++          "introducedBy": {
++            "root": 1
++          }
++        }
++      ],
++      "environment": {
++        "locale": "C.UTF-8",
++        "timezone": "UTC",
++        "home": "fresh trial",
++        "inputs": []
++      },
++      "orderedRoots": [
++        "/tmp/fast-follow-job-aa7bpg3f/client.jar",
++        "/tmp/fast-follow-job-aa7bpg3f/runtime/fix/gson-2.15.1-SNAPSHOT.jar"
++      ],
++      "loader": {
++        "scope": "application",
++        "delegation": "parent-first"
++      },
++      "clientIndex": 0,
++      "manifestClassPath": {
++        "declarations": [],
++        "bound": [],
++        "absent": [],
++        "unresolved": [],
++        "edges": []
++      },
++      "key": "1662faaf1b261a9c522ec79113b832aaed470c5f149a47fc653765d05b95c1c7",
++      "commit": "6c06cbc679fc088fbc36117c9e45244b6b1fe9c4",
++      "sourceSha256": "7388a9e6e153f0ed0b419c49a35cc406f5f0890f4b56b3c5e12a3d25da20ac71",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision."
++    }
++  },
++  "tools": {
++    "comparator": "935d4dbb817f2900637f9066676dd4abd8f34edac86b0be1fb1baa8980fc37b0",
++    "jvmRunner": "1724f3ac67c633ad76a767ed13d8d430d588f53dfe625d58acc8fbb9670d2bae"
++  },
++  "deploymentQuestions": {
++    "originalBinary": "same client JAR on both deployments",
++    "unchangedSourceBuild": "both supplied preparations record matching source digests",
++    "adaptedApplication": "compare the supplied client and runtime on each side"
++  },
++  "claims": [
++    {
++      "id": "q1",
++      "claimKey": "c9c6a132d304567a06996bf9713e1dddc3aaf5f32397f7455ca6a8fb5edffb52",
++      "executionKey": "ff6f883809ed5c38ba81e69776dc127e45810a49e6e192458369e63fb6cb5341",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Deserialize the JSON string \"null\" (including the JSON quotation marks).",
++      "domain": [
++        {
++          "args": [
++            "1"
++          ],
++          "expected": {
++            "return": "absent"
++          }
++        }
++      ],
++      "scope": "new URI(\"null\") is a legal relative reference and serializes as text.",
++      "cohort": "registered",
++      "intent": {
++        "allowedChanges": [
++          {
++            "input": 0,
++            "expectedNew": {
++              "return": "false:null"
++            }
++          }
++        ]
++      },
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Deserialize the JSON string \"null\" (including the JSON quotation marks)."
++      ],
++      "status": "open",
++      "firstOpenDependency": 0,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "a07bda1b517f89b361fec2a32048388eb4f3ae92e36834c81f9a76e9bdd61cc5",
++        "new": "6e5d0bb19365de9f82ff2765de676b2c36bf7a72bee1e0ddf3860192abb1a222"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 0,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "1"
++          ],
++          "expected": {
++            "return": "absent"
++          },
++          "old": null,
++          "new": null,
++          "intendedChange": {
++            "return": "false:null"
++          },
++          "status": "open",
++          "id": "dfff795bdf8fa4309bc8517b58109c0427c1d720641961a75721ed6fc408ed23"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "dfff795bdf8fa4309bc8517b58109c0427c1d720641961a75721ed6fc408ed23",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "stoppedAt": {
++        "side": "old",
++        "input": 0,
++        "repetition": 1
++      },
++      "reason": "the JVM did not load the declared caller from the bound entry provider",
++      "execution": {
++        "old": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/69600be7d2359c46b68cbd6a79150c97178669455fc6987a8747ad4d61caafd2.json",
++        "sha256": "d15908b558fa8d6e065189a3fd6783c07786bd7c77dd815a7cf0631002953cca"
++      },
++      "observerAndReplaySeconds": null
++    },
++    {
++      "id": "q2",
++      "claimKey": "f6ec0d8a5b5cc33cc0f9d3f1438aeeea2a2215398a83c53b9fa90bb3e57c81ce",
++      "executionKey": "18245102193900cdb93f0e563f5b51f60d9b51de54f23bf1c7b55deb0a98e7ad",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Change only JSON token kind from that string to bare null.",
++      "domain": [
++        {
++          "args": [
++            "2"
++          ],
++          "expected": {
++            "return": "absent"
++          }
++        }
++      ],
++      "scope": "JSON null denotes absence. It has a different token kind from a four-letter JSON string.",
++      "cohort": "registered",
++      "intent": "preserve",
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Change only JSON token kind from that string to bare null."
++      ],
++      "status": "open",
++      "firstOpenDependency": 0,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "a07bda1b517f89b361fec2a32048388eb4f3ae92e36834c81f9a76e9bdd61cc5",
++        "new": "6e5d0bb19365de9f82ff2765de676b2c36bf7a72bee1e0ddf3860192abb1a222"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 0,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "2"
++          ],
++          "expected": {
++            "return": "absent"
++          },
++          "old": null,
++          "new": null,
++          "status": "open",
++          "id": "468d9b92c3a4109423994d4607ceb82ca1022c35b78db664f5553fd0b27187d7"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "468d9b92c3a4109423994d4607ceb82ca1022c35b78db664f5553fd0b27187d7",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "stoppedAt": {
++        "side": "old",
++        "input": 0,
++        "repetition": 1
++      },
++      "reason": "the JVM did not load the declared caller from the bound entry provider",
++      "execution": {
++        "old": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/c8c2521062a9c919cc82eb4ebf998a9b1a621d74010a87523f6c95c313e05f8b.json",
++        "sha256": "098c22d9bad3b8a879e4fc6a39754257c302d1d27166cac99e2a53bb654ecaca"
++      },
++      "observerAndReplaySeconds": null
++    },
++    {
++      "id": "q3",
++      "claimKey": "034201cceb91c4e719f0fe95a3a1ecd89ee48bfde52b280b84593f55e0af57cc",
++      "executionKey": "0558ec1e2b0fda0b5b92114d876a3288bd9f4f24487b7138b13487c33d6f4a82",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Deserialize the JSON string \"other\" as URI.",
++      "domain": [
++        {
++          "args": [
++            "3"
++          ],
++          "expected": {
++            "return": "false:other"
++          }
++        }
++      ],
++      "scope": "The JDK accepts that relative path and it has no special sentinel spelling.",
++      "cohort": "control",
++      "intent": "preserve",
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Deserialize the JSON string \"other\" as URI."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "a07bda1b517f89b361fec2a32048388eb4f3ae92e36834c81f9a76e9bdd61cc5",
++        "new": "6e5d0bb19365de9f82ff2765de676b2c36bf7a72bee1e0ddf3860192abb1a222"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "3"
++          ],
++          "expected": {
++            "return": "false:other"
++          },
++          "old": {
++            "return": "false:other"
++          },
++          "new": {
++            "return": "false:other"
++          },
++          "status": "established",
++          "id": "0f54d09cd3339e8387819d6ed4033584e2e6d0b68699bce86bfcb5982febff6e"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "0f54d09cd3339e8387819d6ed4033584e2e6d0b68699bce86bfcb5982febff6e",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/3388bf3dc52ebb4bb95cb81fae2c1dfe2d297f6b50223935981d6a9d2d2023ad.json",
++        "sha256": "c0afbac6bb8e53750b13aad8b4df288e6707bb1aa5b56b0af8ab647d8a29bfb3"
++      },
++      "observerAndReplaySeconds": 4.298
++    },
++    {
++      "id": "q4",
++      "claimKey": "32be5e7c5f054fc8df3f8670977804cffb3c3df3a942e18d4f56f90d2557c8ec",
++      "executionKey": "19d270b311b843510feb95a8faf7dcfdf5f6f1c1d811c0f05d5025af51b1fbf9",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Keep the JSON string \"null\" but select URL.class, which requires an absolute URL with a protocol.",
++      "domain": [
++        {
++          "args": [
++            "4"
++          ],
++          "expected": {
++            "return": "absent"
++          }
++        }
++      ],
++      "scope": "The JDK URL syntax requires a protocol here, independently of Gson\u2019s valid relative-URI behavior.",
++      "cohort": "registered",
++      "intent": {
++        "allowedChanges": [
++          {
++            "input": 0,
++            "expectedNew": {
++              "return": "JsonSyntaxException"
++            }
++          }
++        ]
++      },
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Keep the JSON string \"null\" but select URL.class, which requires an absolute URL with a protocol."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "a07bda1b517f89b361fec2a32048388eb4f3ae92e36834c81f9a76e9bdd61cc5",
++        "new": "6e5d0bb19365de9f82ff2765de676b2c36bf7a72bee1e0ddf3860192abb1a222"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "4"
++          ],
++          "expected": {
++            "return": "absent"
++          },
++          "old": {
++            "return": "absent"
++          },
++          "new": {
++            "return": "JsonSyntaxException"
++          },
++          "intendedChange": {
++            "return": "JsonSyntaxException"
++          },
++          "status": "established",
++          "id": "1c0d43dd8987ee923ec9414410b7cd82a26c26eb17fdabac42e2f74bc80599e3"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "1c0d43dd8987ee923ec9414410b7cd82a26c26eb17fdabac42e2f74bc80599e3",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/fa1de7f683e91d492dce9272c97af92d304589232fa39dc90172adb91a52540a.json",
++        "sha256": "8cc23eb71d26d7fed7b8ca264e0b907b2dabce2aa3bfca38551df798fb4cb096"
++      },
++      "observerAndReplaySeconds": 4.215
++    }
++  ],
++  "preparationSeconds": 1.4093,
++  "discovery": {
++    "mode": "supplied entry",
++    "probed": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ],
++    "totalCandidates": 1,
++    "manualProviderIndices": 0,
++    "jvmProbes": 2,
++    "checkerBatches": 1,
++    "boundOnBothRevisions": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ],
++    "selectedEntries": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ]
++  },
++  "executionState": "complete",
++  "counts": {
++    "registered": {
++      "open": 2,
++      "established": 1
++    },
++    "additional": {},
++    "control": {
++      "established": 1
++    }
++  },
++  "wallSeconds": 14.7201,
++  "preservation": {
++    "schema": "preservation-review/v1",
++    "change": "https://github.com/google/gson/pull/3144",
++    "pair": "pair-6a9fa79b6bd1823035359f8c",
++    "phase": "complete",
++    "claims": [
++      {
++        "id": "claim-24ac941dd901377f293bea2b",
++        "name": "q1",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "c9c6a132d304567a06996bf9713e1dddc3aaf5f32397f7455ca6a8fb5edffb52"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-6a9fa79b6bd1823035359f8c",
++        "claimKey": "c9c6a132d304567a06996bf9713e1dddc3aaf5f32397f7455ca6a8fb5edffb52",
++        "executionKey": "ff6f883809ed5c38ba81e69776dc127e45810a49e6e192458369e63fb6cb5341",
++        "domain": [
++          {
++            "args": [
++              "1"
++            ],
++            "expected": {
++              "return": "absent"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Deserialize the JSON string \"null\" (including the JSON quotation marks)."
++        ],
++        "observation": "Deserialize the JSON string \"null\" (including the JSON quotation marks).",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": {
++          "allowedChanges": [
++            {
++              "input": 0,
++              "expectedNew": {
++                "return": "false:null"
++              }
++            }
++          ]
++        },
++        "status": "blocked",
++        "recordedStatus": "open",
++        "evidence": {
++          "path": "receipts/69600be7d2359c46b68cbd6a79150c97178669455fc6987a8747ad4d61caafd2.json",
++          "sha256": "d15908b558fa8d6e065189a3fd6783c07786bd7c77dd815a7cf0631002953cca"
++        },
++        "witness": null,
++        "firstBlocker": 0,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "1"
++            ],
++            "expected": {
++              "return": "absent"
++            },
++            "old": null,
++            "new": null,
++            "intendedChange": {
++              "return": "false:null"
++            },
++            "status": "open",
++            "id": "dfff795bdf8fa4309bc8517b58109c0427c1d720641961a75721ed6fc408ed23"
++          }
++        ]
++      },
++      {
++        "id": "claim-1405a5cbc026cdbb6032838c",
++        "name": "q2",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "f6ec0d8a5b5cc33cc0f9d3f1438aeeea2a2215398a83c53b9fa90bb3e57c81ce"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-6a9fa79b6bd1823035359f8c",
++        "claimKey": "f6ec0d8a5b5cc33cc0f9d3f1438aeeea2a2215398a83c53b9fa90bb3e57c81ce",
++        "executionKey": "18245102193900cdb93f0e563f5b51f60d9b51de54f23bf1c7b55deb0a98e7ad",
++        "domain": [
++          {
++            "args": [
++              "2"
++            ],
++            "expected": {
++              "return": "absent"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Change only JSON token kind from that string to bare null."
++        ],
++        "observation": "Change only JSON token kind from that string to bare null.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": "preserve",
++        "status": "blocked",
++        "recordedStatus": "open",
++        "evidence": {
++          "path": "receipts/c8c2521062a9c919cc82eb4ebf998a9b1a621d74010a87523f6c95c313e05f8b.json",
++          "sha256": "098c22d9bad3b8a879e4fc6a39754257c302d1d27166cac99e2a53bb654ecaca"
++        },
++        "witness": null,
++        "firstBlocker": 0,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "2"
++            ],
++            "expected": {
++              "return": "absent"
++            },
++            "old": null,
++            "new": null,
++            "status": "open",
++            "id": "468d9b92c3a4109423994d4607ceb82ca1022c35b78db664f5553fd0b27187d7"
++          }
++        ]
++      },
++      {
++        "id": "claim-09a85c2fa309928d0e9b28d3",
++        "name": "q3",
++        "cohort": "control",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "control",
++          "record": "034201cceb91c4e719f0fe95a3a1ecd89ee48bfde52b280b84593f55e0af57cc"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-6a9fa79b6bd1823035359f8c",
++        "claimKey": "034201cceb91c4e719f0fe95a3a1ecd89ee48bfde52b280b84593f55e0af57cc",
++        "executionKey": "0558ec1e2b0fda0b5b92114d876a3288bd9f4f24487b7138b13487c33d6f4a82",
++        "domain": [
++          {
++            "args": [
++              "3"
++            ],
++            "expected": {
++              "return": "false:other"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Deserialize the JSON string \"other\" as URI."
++        ],
++        "observation": "Deserialize the JSON string \"other\" as URI.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": "preserve",
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/3388bf3dc52ebb4bb95cb81fae2c1dfe2d297f6b50223935981d6a9d2d2023ad.json",
++          "sha256": "c0afbac6bb8e53750b13aad8b4df288e6707bb1aa5b56b0af8ab647d8a29bfb3"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "3"
++            ],
++            "expected": {
++              "return": "false:other"
++            },
++            "old": {
++              "return": "false:other"
++            },
++            "new": {
++              "return": "false:other"
++            },
++            "status": "established",
++            "id": "0f54d09cd3339e8387819d6ed4033584e2e6d0b68699bce86bfcb5982febff6e"
++          }
++        ]
++      },
++      {
++        "id": "claim-adb4d49e31174e3fa11fa2ca",
++        "name": "q4",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "32be5e7c5f054fc8df3f8670977804cffb3c3df3a942e18d4f56f90d2557c8ec"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-6a9fa79b6bd1823035359f8c",
++        "claimKey": "32be5e7c5f054fc8df3f8670977804cffb3c3df3a942e18d4f56f90d2557c8ec",
++        "executionKey": "19d270b311b843510feb95a8faf7dcfdf5f6f1c1d811c0f05d5025af51b1fbf9",
++        "domain": [
++          {
++            "args": [
++              "4"
++            ],
++            "expected": {
++              "return": "absent"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Keep the JSON string \"null\" but select URL.class, which requires an absolute URL with a protocol."
++        ],
++        "observation": "Keep the JSON string \"null\" but select URL.class, which requires an absolute URL with a protocol.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": {
++          "allowedChanges": [
++            {
++              "input": 0,
++              "expectedNew": {
++                "return": "JsonSyntaxException"
++              }
++            }
++          ]
++        },
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/fa1de7f683e91d492dce9272c97af92d304589232fa39dc90172adb91a52540a.json",
++          "sha256": "8cc23eb71d26d7fed7b8ca264e0b907b2dabce2aa3bfca38551df798fb4cb096"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "4"
++            ],
++            "expected": {
++              "return": "absent"
++            },
++            "old": {
++              "return": "absent"
++            },
++            "new": {
++              "return": "JsonSyntaxException"
++            },
++            "intendedChange": {
++              "return": "JsonSyntaxException"
++            },
++            "status": "established",
++            "id": "1c0d43dd8987ee923ec9414410b7cd82a26c26eb17fdabac42e2f74bc80599e3"
++          }
++        ]
++      }
++    ],
++    "frameworkObligations": [],
++    "entries": [
++      {
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "workflows": [
++          "claim-24ac941dd901377f293bea2b",
++          "claim-1405a5cbc026cdbb6032838c",
++          "claim-09a85c2fa309928d0e9b28d3",
++          "claim-adb4d49e31174e3fa11fa2ca"
++        ],
++        "selected": true,
++        "reason": "public workflow",
++        "openFrameworkObligations": [],
++        "status": "in scope",
++        "id": "entry-7aaec6a55ccea5f433eabe81"
++      }
++    ],
++    "rankedEntries": 1,
++    "candidates": null,
++    "disputes": [],
++    "bytecode": {
++      "status": "unavailable",
++      "scope": "pair-6a9fa79b6bd1823035359f8c",
++      "methods": [],
++      "byRole": null,
++      "localized": null,
++      "unexamined": null,
++      "onlyStaticOrExecuted": null,
++      "noEvidence": null,
++      "changedClasses": null,
++      "uncertainClasses": null,
++      "changedResources": null,
++      "providerMoves": null,
++      "otherPhysicalChanges": null,
++      "unknown": {},
++      "limitations": []
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/google/gson/3144/b8bc58254c4bc1c3ef93372c547ccc42b948dd56-6c06cbc679fc088fbc36117c9e45244b6b1fe9c4/runs/20261201-074000-java-pr-fast-follow-gson-3144-7e2f789c/change-plan/result.preservation.md
+@@ -0,0 +1,71 @@
++## Preservation review
++
++- Registered checks [2 blocked, 1 established](#claim-24ac941dd901377f293bea2b).
++- Control checks [1 established](#claim-09a85c2fa309928d0e9b28d3).
++- Allowed differences [q1](#claim-24ac941dd901377f293bea2b), [q4](#claim-adb4d49e31174e3fa11fa2ca).
++  [q1](#claim-24ac941dd901377f293bea2b) applies {"allowedChanges": [{"expectedNew": {"return": "false:null"}, "input": 0}]}. Source {"kind": "selected claim", "record": "c9c6a132d304567a06996bf9713e1dddc3aaf5f32397f7455ca6a8fb5edffb52"}.
++  [q4](#claim-adb4d49e31174e3fa11fa2ca) applies {"allowedChanges": [{"expectedNew": {"return": "JsonSyntaxException"}, "input": 0}]}. Source {"kind": "selected claim", "record": "32be5e7c5f054fc8df3f8670977804cffb3c3df3a942e18d4f56f90d2557c8ec"}.
++- Established [q4](#claim-adb4d49e31174e3fa11fa2ca). Keep the JSON string "null" but select URL.class, which requires an absolute URL with a protocol.
++- Public entries [1 of 1 in scope](#entries), [0 outside](#entries).
++- Changed-method denominator **unavailable from this run**.
++
++<a id="claims"></a>
++### Claims and observations
++
++<a id="claim-24ac941dd901377f293bea2b"></a>
++**q1** · supplied deployments · blocked
++
++The observation is Deserialize the JSON string "null" (including the JSON quotation marks)..
++The recorded intent is {"allowedChanges": [{"expectedNew": {"return": "false:null"}, "input": 0}]}, supplied by {"kind": "selected claim", "record": "c9c6a132d304567a06996bf9713e1dddc3aaf5f32397f7455ca6a8fb5edffb52"}.
++The domain is [{"args": ["1"], "expected": {"return": "absent"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Deserialize the JSON string \"null\" (including the JSON quotation marks)."].
++First missing evidence: 0.
++
++[Original evidence](<receipts/69600be7d2359c46b68cbd6a79150c97178669455fc6987a8747ad4d61caafd2.json>).
++
++<a id="claim-1405a5cbc026cdbb6032838c"></a>
++**q2** · supplied deployments · blocked
++
++The observation is Change only JSON token kind from that string to bare null..
++The recorded intent is preserve, supplied by {"kind": "selected claim", "record": "f6ec0d8a5b5cc33cc0f9d3f1438aeeea2a2215398a83c53b9fa90bb3e57c81ce"}.
++The domain is [{"args": ["2"], "expected": {"return": "absent"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Change only JSON token kind from that string to bare null."].
++First missing evidence: 0.
++
++[Original evidence](<receipts/c8c2521062a9c919cc82eb4ebf998a9b1a621d74010a87523f6c95c313e05f8b.json>).
++
++<a id="claim-09a85c2fa309928d0e9b28d3"></a>
++**q3** · supplied deployments · established
++
++The observation is Deserialize the JSON string "other" as URI..
++The recorded intent is preserve, supplied by {"kind": "control", "record": "034201cceb91c4e719f0fe95a3a1ecd89ee48bfde52b280b84593f55e0af57cc"}.
++The domain is [{"args": ["3"], "expected": {"return": "false:other"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Deserialize the JSON string \"other\" as URI."].
++
++[Original evidence](<receipts/3388bf3dc52ebb4bb95cb81fae2c1dfe2d297f6b50223935981d6a9d2d2023ad.json>).
++
++<a id="claim-adb4d49e31174e3fa11fa2ca"></a>
++**q4** · supplied deployments · established
++
++The observation is Keep the JSON string "null" but select URL.class, which requires an absolute URL with a protocol..
++The recorded intent is {"allowedChanges": [{"expectedNew": {"return": "JsonSyntaxException"}, "input": 0}]}, supplied by {"kind": "selected claim", "record": "32be5e7c5f054fc8df3f8670977804cffb3c3df3a942e18d4f56f90d2557c8ec"}.
++The domain is [{"args": ["4"], "expected": {"return": "absent"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Keep the JSON string \"null\" but select URL.class, which requires an absolute URL with a protocol."].
++
++[Original evidence](<receipts/fa1de7f683e91d492dce9272c97af92d304589232fa39dc90172adb91a52540a.json>).
++
++
++<a id="entries"></a>
++### Public entries
++
++<a id="entry-7aaec6a55ccea5f433eabe81"></a>
++- `PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;` · in scope. public workflow.
++
++
++<a id="framework"></a>
++### Framework obligations
++
++
++<a id="bytecode"></a>
++### Changed bytecode
++
++
++<a id="candidates"></a>
++### Additional candidates
++
+--- /dev/null
++++ b/verification/projects/google/gson/3144/b8bc58254c4bc1c3ef93372c547ccc42b948dd56-6c06cbc679fc088fbc36117c9e45244b6b1fe9c4/runs/20261201-074000-java-pr-fast-follow-gson-3144-7e2f789c/execution.json
+@@ -0,0 +1,94 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/google/gson/pull/3144",
++  "revisions": {
++    "parent": "b8bc58254c4bc1c3ef93372c547ccc42b948dd56",
++    "fix": "6c06cbc679fc088fbc36117c9e45244b6b1fe9c4"
++  },
++  "job": "20261201-074000-java-pr-fast-follow-gson-3144-7e2f789c",
++  "planSha256": "a00f8ffa971172944bc443343c66afa91fd869b8dcfd6afe7ac06fa38cb0ec54",
++  "handoffSha256": "0a08c21bb8bd01f4a5fd145148244adf9171ab9cdfd8874e8c7be4ef3552d1d0",
++  "rows": [
++    {
++      "claim": "q1",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "absent"
++      }
++    },
++    {
++      "claim": "q2",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "absent"
++      }
++    },
++    {
++      "claim": "q3",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "false:other"
++      }
++    },
++    {
++      "claim": "q4",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "absent"
++      }
++    },
++    {
++      "claim": "q1",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "false:null"
++      }
++    },
++    {
++      "claim": "q2",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "absent"
++      }
++    },
++    {
++      "claim": "q3",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "false:other"
++      }
++    },
++    {
++      "claim": "q4",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "JsonSyntaxException"
++      }
++    }
++  ],
++  "classpath": {
++    "pins": {
++      "parent": [
++        {
++          "file": "parent/gson-2.15.1-SNAPSHOT.jar",
++          "sha256": "4702d2e3159e20d0e8e286088f0e82a41141bdf97229a1debbc85aa2868d8038"
++        }
++      ],
++      "fix": [
++        {
++          "file": "fix/gson-2.15.1-SNAPSHOT.jar",
++          "sha256": "70b8152442f05d878475e7130d987cfd437405f8c4b15a028b58d36321da73fb"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json"
++}
+--- /dev/null
++++ b/verification/projects/google/gson/3144/b8bc58254c4bc1c3ef93372c547ccc42b948dd56-6c06cbc679fc088fbc36117c9e45244b6b1fe9c4/runs/20261201-074000-java-pr-fast-follow-gson-3144-7e2f789c/observations.json
+@@ -0,0 +1,83 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "8194b29ed5a1817502db4d6a8603a99e30c1f0f169ef0551efc0d1f110810fe7",
++  "runtimeSha256": "fd3a259ff092a297daa46abe4db663bcdb1278abdee38532f5305a6cb7486be1",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "7388a9e6e153f0ed0b419c49a35cc406f5f0890f4b56b3c5e12a3d25da20ac71"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "PublicCaller.class": "fbcc8eb95a710f744c20df9d294c996b67e9f8be707ac68a5bee8d10ac90d7ca",
++        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "q1",
++          "outcome": {
++            "return": "absent"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q2",
++          "outcome": {
++            "return": "absent"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q3",
++          "outcome": {
++            "return": "false:other"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q4",
++          "outcome": {
++            "return": "absent"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q1",
++          "outcome": {
++            "return": "false:null"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q2",
++          "outcome": {
++            "return": "absent"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q3",
++          "outcome": {
++            "return": "false:other"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q4",
++          "outcome": {
++            "return": "JsonSyntaxException"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/google/gson/3144/b8bc58254c4bc1c3ef93372c547ccc42b948dd56-6c06cbc679fc088fbc36117c9e45244b6b1fe9c4/runs/20261201-074000-java-pr-fast-follow-gson-3144-7e2f789c/runtime.json
+@@ -0,0 +1,24 @@
++{
++  "cache": "receipt-inputs",
++  "jdk": "21.0.13.0+9-tem",
++  "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
++  "sha256": {
++    "parent/gson-2.15.1-SNAPSHOT.jar": "4702d2e3159e20d0e8e286088f0e82a41141bdf97229a1debbc85aa2868d8038",
++    "fix/gson-2.15.1-SNAPSHOT.jar": "70b8152442f05d878475e7130d987cfd437405f8c4b15a028b58d36321da73fb"
++  },
++  "deployments": {
++    "pins": {
++      "classpath": {
++        "parent": [
++          "parent/gson-2.15.1-SNAPSHOT.jar"
++        ],
++        "fix": [
++          "fix/gson-2.15.1-SNAPSHOT.jar"
++        ]
++      },
++      "providers": {
++        "com.google.gson.Gson": 0
++      }
++    }
++  }
++}

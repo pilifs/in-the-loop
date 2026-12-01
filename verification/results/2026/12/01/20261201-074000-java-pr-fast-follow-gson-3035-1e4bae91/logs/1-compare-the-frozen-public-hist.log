@@ -1,0 +1,11 @@
+pins parent q1 {'return': 'rejected'}
+pins parent q2 {'return': 'true,true,1E+308'}
+pins parent q3 {'return': 'rejected'}
+pins parent q4 {'return': 'rejected,true'}
+pins parent q5 {'return': 'rejected,true'}
+pins fix q1 {'return': 'true,true,1E+400'}
+pins fix q2 {'return': 'true,true,1E+308'}
+pins fix q3 {'return': 'rejected'}
+pins fix q4 {'return': 'true,true,true'}
+pins fix q5 {'return': 'rejected,true'}
+change-plan [('q1', 'established'), ('q2', 'established'), ('q3', 'established'), ('q4', 'established'), ('q5', 'established')]

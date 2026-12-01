@@ -1,0 +1,365 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae",
+  "title": "Review https://github.com/google/gson/pull/3112 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 27.0s, peak 164.1 MiB (estimated 4m00s, 4.0 GiB); 10 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae.json",
+    "sha256": "c96c9bab8c03dc99a581c4dc0b8e0afc9839d7fa5345b5dbaf30605de9ff9200",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae",
+      "title": "Review https://github.com/google/gson/pull/3112 on the pinned landed change",
+      "description": "Collection serialization should consider the runtime adapter when the declared element type is a wildcard.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "target:change-plan",
+          "public:jvm"
+        ]
+      },
+      "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+      "case": "pr-gson-3112-9d9e5c3c7c7f",
+      "batch": {
+        "id": "java-pr-fast-follow-proofs",
+        "row": "gson-3112",
+        "work": "b6c9e7ae32998833b4d9ae6fa95dd070c3792d42c0cca567f91bc31b3603a7fe"
+      },
+      "submitted": {
+        "at": "2026-12-01T07:40:00Z"
+      },
+      "needs": [
+        {
+          "job": "20261201-043000-java-pr-fast-follow-gson-3112-landed-tes-1f4bfb91"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "4m",
+        "timeout": "14m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Compare the frozen public histories on the original runtimes",
+          "phase": "proof",
+          "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/google/gson/3112/115bcc7e1136f50eb89c9f7ae579e340fd27d117-698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f bff650363027609296bad533de22e910e2f2ee71006999e5413c92a28c90a4d0"
+        }
+      ],
+      "outputs": [
+        "verification/projects/google/gson/3112/115bcc7e1136f50eb89c9f7ae579e340fd27d117-698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f/runs"
+      ]
+    }
+  },
+  "sourceCommit": "5a952827d0e84abd7b9210e11cd5ff56fd2e08d9",
+  "startedAt": "2026-12-01T08:05:58+00:00",
+  "finishedAt": "2026-12-01T08:07:09+00:00",
+  "wallSeconds": 71.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2819340,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 840.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 172105728,
+    "wallSeconds": 27.0,
+    "cpuSeconds": 36.6,
+    "memoryOfEstimate": 0.04,
+    "durationOfEstimate": 0.11
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Compare the frozen public histories on the original runtimes",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/google/gson/3112/115bcc7e1136f50eb89c9f7ae579e340fd27d117-698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f bff650363027609296bad533de22e910e2f2ee71006999e5413c92a28c90a4d0",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 840.0,
+      "cancelled": false,
+      "wallSeconds": 27.029,
+      "cpuSeconds": 36.612,
+      "cpuThrottledSeconds": 4.104,
+      "peakMemoryBytes": 172105728,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-compare-the-frozen-public-hist.log",
+        "lines": 11,
+        "bytes": 498,
+        "sha256": "5f7627ce1f9033ac1f9377db2c43d3f67f488a3ee527c7e71cb7d7df1da224ad",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pins parent q1 {'return': '[{},{}]'}",
+        "pins parent q2 {'return': '[{},{}]'}",
+        "pins parent q3 {'return': '[\"s\",\"t\"]'}",
+        "pins parent q4 {'return': '1,null'}",
+        "pins parent q5 {'return': '\"custom\",true'}",
+        "pins fix q1 {'return': '[\"s\",\"t\"]'}",
+        "pins fix q2 {'return': '[\"t\",\"s\"]'}",
+        "pins fix q3 {'return': '[\"s\",\"t\"]'}",
+        "pins fix q4 {'return': '1,2'}",
+        "pins fix q5 {'return': '\"custom\",true'}",
+        "change-plan [('q1', 'established'), ('q2', 'established'), ('q3', 'established'), ('q4', 'established'), ('q5', 'established')]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/google/gson/3112/115bcc7e1136f50eb89c9f7ae579e340fd27d117-698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f/runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/change-plan/receipts/0a76e14c04b0b0ebc77d206adb6bdc689fe269be6af38e7eebb9ea494680e7c2.json",
+      "change": "added",
+      "bytes": 24957,
+      "sha256": "e87367aa8d83542e1b460caf812989745b3355a4ae574f7d06237b6df451cfdd",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/gson/3112/115bcc7e1136f50eb89c9f7ae579e340fd27d117-698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f/runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/change-plan/receipts/12f66df58b014655e3d60ae6853592678aa6dfdfbad931967c3df627f11bfe18.json",
+      "change": "added",
+      "bytes": 24449,
+      "sha256": "d2d7ad624407fa1cc6830c06535ddfb1ef76876ebeb819432f32248c6d99dccb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/gson/3112/115bcc7e1136f50eb89c9f7ae579e340fd27d117-698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f/runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/change-plan/receipts/9df01a5a81dda9dccaf439eaef487bf9fdc0c7418608a7502843753186958e1b.json",
+      "change": "added",
+      "bytes": 25330,
+      "sha256": "c8bc99542ac2dc664fb8142d8428c04597c5a79155c3b5ccf821849a8f9519d6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/gson/3112/115bcc7e1136f50eb89c9f7ae579e340fd27d117-698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f/runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/change-plan/receipts/bbe43314bd5b2e359fbfdb24a3bfed87aa100dac3012b82263d684b55ec748fb.json",
+      "change": "added",
+      "bytes": 24884,
+      "sha256": "239977b1cc80dc50e70a9974d7f6ca06aade1464c836d1353ef97bdb683af178",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/gson/3112/115bcc7e1136f50eb89c9f7ae579e340fd27d117-698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f/runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/change-plan/receipts/c883d8beee54b8507f2b6745266b3d55dfda5ec1100d76eb9c2272bfe03520a1.json",
+      "change": "added",
+      "bytes": 24809,
+      "sha256": "e6c3405ef13052ed3c08c4d54aaa489f6433d536f3c5780dac3bd209c9aeaa09",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/gson/3112/115bcc7e1136f50eb89c9f7ae579e340fd27d117-698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f/runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/change-plan/result.json",
+      "change": "added",
+      "bytes": 53735,
+      "sha256": "70d26e4d8588110b04eee998c2b18cedeb5e928bab087cdc3a8d90951df03ce6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/gson/3112/115bcc7e1136f50eb89c9f7ae579e340fd27d117-698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f/runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/change-plan/result.preservation.md",
+      "change": "added",
+      "bytes": 5726,
+      "sha256": "dc3e3a433732853ca606cc92657d473f724ff4f6d58f89d1ccdd6ef24fa4e552",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/gson/3112/115bcc7e1136f50eb89c9f7ae579e340fd27d117-698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f/runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/execution.json",
+      "change": "added",
+      "bytes": 2318,
+      "sha256": "69e780a796b471b5d1f5a81ba00fc6ceb1b48bbac690d232a85a9bb6c945f17a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/gson/3112/115bcc7e1136f50eb89c9f7ae579e340fd27d117-698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f/runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/observations.json",
+      "change": "added",
+      "bytes": 3289,
+      "sha256": "ecfbdef5df7cd3cfbeddec02398a5193780a942064cff29bcdc3d9aff9836ede",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/gson/3112/115bcc7e1136f50eb89c9f7ae579e340fd27d117-698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f/runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/runtime.json",
+      "change": "added",
+      "bytes": 659,
+      "sha256": "def621b0de3c4b26225f33e8210667dcd15fd71603c0a2de0bd360d1cc9dede4",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T08:11:24+00:00",
+    "applied": [
+      "verification/projects/google/gson/3112/115bcc7e1136f50eb89c9f7ae579e340fd27d117-698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f/runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/change-plan/receipts/0a76e14c04b0b0ebc77d206adb6bdc689fe269be6af38e7eebb9ea494680e7c2.json",
+      "verification/projects/google/gson/3112/115bcc7e1136f50eb89c9f7ae579e340fd27d117-698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f/runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/change-plan/receipts/12f66df58b014655e3d60ae6853592678aa6dfdfbad931967c3df627f11bfe18.json",
+      "verification/projects/google/gson/3112/115bcc7e1136f50eb89c9f7ae579e340fd27d117-698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f/runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/change-plan/receipts/9df01a5a81dda9dccaf439eaef487bf9fdc0c7418608a7502843753186958e1b.json",
+      "verification/projects/google/gson/3112/115bcc7e1136f50eb89c9f7ae579e340fd27d117-698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f/runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/change-plan/receipts/bbe43314bd5b2e359fbfdb24a3bfed87aa100dac3012b82263d684b55ec748fb.json",
+      "verification/projects/google/gson/3112/115bcc7e1136f50eb89c9f7ae579e340fd27d117-698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f/runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/change-plan/receipts/c883d8beee54b8507f2b6745266b3d55dfda5ec1100d76eb9c2272bfe03520a1.json",
+      "verification/projects/google/gson/3112/115bcc7e1136f50eb89c9f7ae579e340fd27d117-698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f/runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/change-plan/result.json",
+      "verification/projects/google/gson/3112/115bcc7e1136f50eb89c9f7ae579e340fd27d117-698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f/runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/change-plan/result.preservation.md",
+      "verification/projects/google/gson/3112/115bcc7e1136f50eb89c9f7ae579e340fd27d117-698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f/runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/execution.json",
+      "verification/projects/google/gson/3112/115bcc7e1136f50eb89c9f7ae579e340fd27d117-698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f/runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/observations.json",
+      "verification/projects/google/gson/3112/115bcc7e1136f50eb89c9f7ae579e340fd27d117-698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f/runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "1689a5ca318563a464209393d255809761e07e53722fd6f5ecc62d8bf523ba06"
+  },
+  "attempt": {
+    "id": "20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae.001.0fa505",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/001-0fa505",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "3d940ac919ee185daf1cfe0e8a76b7690875fa34",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/3d940ac919ee185daf1cfe0e8a76b7690875fa34/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 43.4,
+  "declared": [
+    {
+      "path": "verification/projects/google/gson/3112/115bcc7e1136f50eb89c9f7ae579e340fd27d117-698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 10
+      },
+      "producer": "20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae.001.0fa505"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1558.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 71.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 43.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 27.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 36.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 27.0
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T080709Z-544975b7debf9ac3",
+      "outputs": "20261201T080709Z-67971889df19b18b",
+      "diff": "20261201T080709Z-7301449f104c7ac3"
+    }
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "b564bda429f28c72cd740386943c0b8932360db009dec591cc15ecb2d66fb231",
+  "runtimeSha256": "d601b86ba7787d240e590e9fc5ef74bcb89ed1ad5845140e16e9819b61eb5fa1",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "9e6949c42a9ddae0e405ef742831ea95bd15eae406d8b6b3f42f633827910db9"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "f79c5a159dbc25b925fe82ab39517dcfa592a85956489403bdc44671e61c25a6",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "true,3fb99999a0000000"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "true,3fb999999999999a"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "BIG_INTEGER,true,123456789012345678901234567890"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "true,3fb99999a0000000,80000000,8000000000000000,END_ARRAY"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q5",
+          "outcome": {
+            "return": "NumberFormatException,0,0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q6",
+          "outcome": {
+            "return": "true,9007199254740993"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q7",
+          "outcome": {
+            "return": "true,overflow"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "true,3fb999999999999a"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "true,3fb999999999999a"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "BIG_INTEGER,true,123456789012345678901234567890"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "true,3fb999999999999a,80000000,8000000000000000,END_ARRAY"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q5",
+          "outcome": {
+            "return": "NumberFormatException,0,0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q6",
+          "outcome": {
+            "return": "true,9007199254740992"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q7",
+          "outcome": {
+            "return": "true,9223372036854775807"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

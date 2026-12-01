@@ -1,0 +1,94 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/google/gson/pull/3130",
+  "revisions": {
+    "parent": "6c06cbc679fc088fbc36117c9e45244b6b1fe9c4",
+    "fix": "c616243d1d78c0466b53be39f893094ebb7c6918"
+  },
+  "job": "20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a",
+  "planSha256": "fcd9f45e479f19246cf636e4099f6f46523cf02ad37d09a740589e8cf1b08446",
+  "handoffSha256": "9859ba3d9f187355fd4b9c74f156f9c77a514a0698a9c604b37bd3a0e37de96e",
+  "rows": [
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "JsonIOException/sentinel,0"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "JsonIOException/sentinel,0"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "JsonSyntaxException/EOFException,0"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "callback,1"
+      }
+    },
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "sentinel,0"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "sentinel,0"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "JsonSyntaxException/EOFException,0"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "callback,1"
+      }
+    }
+  ],
+  "classpath": {
+    "pins": {
+      "parent": [
+        {
+          "file": "parent/gson-2.15.1-SNAPSHOT.jar",
+          "sha256": "70b8152442f05d878475e7130d987cfd437405f8c4b15a028b58d36321da73fb"
+        }
+      ],
+      "fix": [
+        {
+          "file": "fix/gson-2.15.1-SNAPSHOT.jar",
+          "sha256": "aa629add97a204c8890a07bd4d14a422c478763228965f6a89afe0eb6a048bc0"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json"
+}

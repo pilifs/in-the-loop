@@ -1,0 +1,3998 @@
+--- /dev/null
++++ b/verification/projects/assertj/assertj/4423/01230a16a2812f8596974c09b4fee9a128c556c0-ef7ca9655ec8200a072cc4bc2f81a1e1944927f3/runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/change-plan/receipts/07ad8079c945cde4bc53cf487050546574b2b947d9a571c5e41c8ae940984fbf.json
+@@ -0,0 +1,472 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Reverse only the order of those two assertions on a fresh equivalent receiver.",
++  "domainBasis": "Sequential assertion chains stop on their first failure.",
++  "cases": [
++    {
++      "args": [
++        "2"
++      ],
++      "expected": {
++        "return": "absence,false"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "25.0.5",
++    "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "01230a16a2812f8596974c09b4fee9a128c556c0",
++      "sourceSha256": "1e221f5d9122b42e9c52c00ae3cbc4ab2faaec857326fd717f01dc4d4bcb58ef",
++      "callerClassSha256": "8de0bae3c9e44142739545c722ce0933932cfb06fe1aac0e5b0a9319042f4051",
++      "classpath": [
++        "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++        "51e99ee7f17bbcc6a2a5e4c704e99753c118acb445e1a9d71a1d6b32ce9a8283",
++        "d78396e3c5bce3f2865c9186647481e5589d34cacc632484715b686108d17c66"
++      ],
++      "dependency": "51e99ee7f17bbcc6a2a5e4c704e99753c118acb445e1a9d71a1d6b32ce9a8283",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++      "clientArtifactSha256": "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "37fc1535e6549cb22bf5dadffbf33d001383209de6b180cb194b784525408d7f",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "absence,false"
++            },
++            {
++              "return": "absence,false"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.assertj.core.api.AbstractArrayAssert",
++        "org.assertj.core.api.AbstractAssert",
++        "org.assertj.core.api.AbstractBigDecimalAssert",
++        "org.assertj.core.api.AbstractBigIntegerAssert",
++        "org.assertj.core.api.AbstractBooleanArrayAssert",
++        "org.assertj.core.api.AbstractBooleanAssert",
++        "org.assertj.core.api.AbstractByteArrayAssert",
++        "org.assertj.core.api.AbstractByteAssert",
++        "org.assertj.core.api.AbstractCharArrayAssert",
++        "org.assertj.core.api.AbstractCharSequenceAssert",
++        "org.assertj.core.api.AbstractCharacterAssert",
++        "org.assertj.core.api.AbstractCollectionAssert",
++        "org.assertj.core.api.AbstractComparableAssert",
++        "org.assertj.core.api.AbstractDateAssert",
++        "org.assertj.core.api.AbstractDoubleArrayAssert",
++        "org.assertj.core.api.AbstractDoubleAssert",
++        "org.assertj.core.api.AbstractDurationAssert",
++        "org.assertj.core.api.AbstractEnumerableAssert",
++        "org.assertj.core.api.AbstractFileAssert",
++        "org.assertj.core.api.AbstractFloatArrayAssert",
++        "org.assertj.core.api.AbstractFloatAssert",
++        "org.assertj.core.api.AbstractInputStreamAssert",
++        "org.assertj.core.api.AbstractInstantAssert",
++        "org.assertj.core.api.AbstractIntArrayAssert",
++        "org.assertj.core.api.AbstractIntegerAssert",
++        "org.assertj.core.api.AbstractIterableAssert",
++        "org.assertj.core.api.AbstractListAssert",
++        "org.assertj.core.api.AbstractLocalDateAssert",
++        "org.assertj.core.api.AbstractLocalDateTimeAssert",
++        "org.assertj.core.api.AbstractLocalTimeAssert",
++        "org.assertj.core.api.AbstractLongArrayAssert",
++        "org.assertj.core.api.AbstractLongAssert",
++        "org.assertj.core.api.AbstractObjectAssert",
++        "org.assertj.core.api.AbstractOffsetDateTimeAssert",
++        "org.assertj.core.api.AbstractOffsetTimeAssert",
++        "org.assertj.core.api.AbstractPeriodAssert",
++        "org.assertj.core.api.AbstractShortArrayAssert",
++        "org.assertj.core.api.AbstractShortAssert",
++        "org.assertj.core.api.AbstractStringAssert",
++        "org.assertj.core.api.AbstractTemporalAssert",
++        "org.assertj.core.api.AbstractThrowableAssert",
++        "org.assertj.core.api.AbstractUniversalComparableAssert",
++        "org.assertj.core.api.AbstractUriAssert",
++        "org.assertj.core.api.AbstractUrlAssert",
++        "org.assertj.core.api.AbstractYearMonthAssert",
++        "org.assertj.core.api.AbstractZonedDateTimeAssert",
++        "org.assertj.core.api.ArraySortedAssert",
++        "org.assertj.core.api.Assert",
++        "org.assertj.core.api.AssertionInfo",
++        "org.assertj.core.api.Assertions",
++        "org.assertj.core.api.BigDecimalAssert",
++        "org.assertj.core.api.BigIntegerAssert",
++        "org.assertj.core.api.BooleanArrayAssert",
++        "org.assertj.core.api.BooleanAssert",
++        "org.assertj.core.api.ByteArrayAssert",
++        "org.assertj.core.api.ByteAssert",
++        "org.assertj.core.api.CharArrayAssert",
++        "org.assertj.core.api.CharSequenceAssert",
++        "org.assertj.core.api.CharacterAssert",
++        "org.assertj.core.api.ComparableAssert",
++        "org.assertj.core.api.DateAssert",
++        "org.assertj.core.api.Descriptable",
++        "org.assertj.core.api.DoubleArrayAssert",
++        "org.assertj.core.api.DoubleAssert",
++        "org.assertj.core.api.DurationAssert",
++        "org.assertj.core.api.EnumerableAssert",
++        "org.assertj.core.api.ExtensionPoints",
++        "org.assertj.core.api.FactoryBasedNavigableListAssert",
++        "org.assertj.core.api.FileAssert",
++        "org.assertj.core.api.FloatArrayAssert",
++        "org.assertj.core.api.FloatAssert",
++        "org.assertj.core.api.FloatingPointNumberAssert",
++        "org.assertj.core.api.GenericComparableAssert",
++        "org.assertj.core.api.IndexedObjectEnumerableAssert",
++        "org.assertj.core.api.InputStreamAssert",
++        "org.assertj.core.api.InstanceOfAssertFactories",
++        "org.assertj.core.api.InstantAssert",
++        "org.assertj.core.api.IntArrayAssert",
++        "org.assertj.core.api.IntegerAssert",
++        "org.assertj.core.api.ListAssert",
++        "org.assertj.core.api.LocalDateAssert",
++        "org.assertj.core.api.LocalDateTimeAssert",
++        "org.assertj.core.api.LocalTimeAssert",
++        "org.assertj.core.api.LongArrayAssert",
++        "org.assertj.core.api.LongAssert",
++        "org.assertj.core.api.NumberAssert",
++        "org.assertj.core.api.ObjectAssert",
++        "org.assertj.core.api.ObjectEnumerableAssert",
++        "org.assertj.core.api.OffsetDateTimeAssert",
++        "org.assertj.core.api.OffsetTimeAssert",
++        "org.assertj.core.api.PeriodAssert",
++        "org.assertj.core.api.ShortArrayAssert",
++        "org.assertj.core.api.ShortAssert",
++        "org.assertj.core.api.StringAssert",
++        "org.assertj.core.api.ThrowableAssert",
++        "org.assertj.core.api.UniversalComparableAssert",
++        "org.assertj.core.api.UriAssert",
++        "org.assertj.core.api.UrlAssert",
++        "org.assertj.core.api.WritableAssertionInfo",
++        "org.assertj.core.api.YearMonthAssert",
++        "org.assertj.core.api.ZonedDateTimeAssert",
++        "org.assertj.core.configuration.Configuration",
++        "org.assertj.core.configuration.ConfigurationProvider",
++        "org.assertj.core.configuration.PreferredAssumptionException",
++        "org.assertj.core.configuration.PreferredAssumptionException$1",
++        "org.assertj.core.configuration.Services",
++        "org.assertj.core.data.TemporalOffset",
++        "org.assertj.core.data.TemporalUnitLessThanOffset",
++        "org.assertj.core.data.TemporalUnitOffset",
++        "org.assertj.core.data.TemporalUnitWithinOffset",
++        "org.assertj.core.description.Description",
++        "org.assertj.core.description.LazyTextDescription",
++        "org.assertj.core.description.TextDescription",
++        "org.assertj.core.error.AssertionErrorCreator",
++        "org.assertj.core.error.BasicErrorMessageFactory",
++        "org.assertj.core.error.ConstructorInvoker",
++        "org.assertj.core.error.DescriptionFormatter",
++        "org.assertj.core.error.ErrorMessageFactory",
++        "org.assertj.core.error.GroupTypeDescription",
++        "org.assertj.core.error.MessageFormatter",
++        "org.assertj.core.error.uri.ShouldHaveFragment",
++        "org.assertj.core.groups.Tuple",
++        "org.assertj.core.internal.AbstractComparisonStrategy",
++        "org.assertj.core.internal.Comparables",
++        "org.assertj.core.internal.ComparatorBasedComparisonStrategy",
++        "org.assertj.core.internal.ComparisonStrategy",
++        "org.assertj.core.internal.Conditions",
++        "org.assertj.core.internal.Failures",
++        "org.assertj.core.internal.Objects",
++        "org.assertj.core.internal.StandardComparisonStrategy",
++        "org.assertj.core.internal.Uris",
++        "org.assertj.core.presentation.CompositeRepresentation",
++        "org.assertj.core.presentation.PredicateDescription",
++        "org.assertj.core.presentation.Representation",
++        "org.assertj.core.presentation.StandardRepresentation",
++        "org.assertj.core.util.Arrays",
++        "org.assertj.core.util.Lists",
++        "org.assertj.core.util.Streams",
++        "org.assertj.core.util.Strings",
++        "org.assertj.core.util.Throwables",
++        "org.assertj.core.util.diff.ChangeDelta",
++        "org.assertj.core.util.diff.DeleteDelta",
++        "org.assertj.core.util.diff.Delta",
++        "org.assertj.core.util.diff.InsertDelta",
++        "org.assertj.core.util.introspection.FieldSupport",
++        "org.assertj.core.util.introspection.IntrospectionError",
++        "org.assertj.core.util.introspection.PropertySupport"
++      ]
++    },
++    "new": {
++      "commit": "ef7ca9655ec8200a072cc4bc2f81a1e1944927f3",
++      "sourceSha256": "1e221f5d9122b42e9c52c00ae3cbc4ab2faaec857326fd717f01dc4d4bcb58ef",
++      "callerClassSha256": "8de0bae3c9e44142739545c722ce0933932cfb06fe1aac0e5b0a9319042f4051",
++      "classpath": [
++        "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++        "16e3296490711ccd1ce1a92775cd83a3f51734a6b41a4cfcc03c4a20c4a1dfeb",
++        "d78396e3c5bce3f2865c9186647481e5589d34cacc632484715b686108d17c66"
++      ],
++      "dependency": "16e3296490711ccd1ce1a92775cd83a3f51734a6b41a4cfcc03c4a20c4a1dfeb",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++      "clientArtifactSha256": "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "80f8dbf2d310d515cc828847c42e3168d6e093fb31b66cbcd09396a472974ca0",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "absence,false"
++            },
++            {
++              "return": "absence,false"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.assertj.core.api.AbstractArrayAssert",
++        "org.assertj.core.api.AbstractAssert",
++        "org.assertj.core.api.AbstractBigDecimalAssert",
++        "org.assertj.core.api.AbstractBigIntegerAssert",
++        "org.assertj.core.api.AbstractBooleanArrayAssert",
++        "org.assertj.core.api.AbstractBooleanAssert",
++        "org.assertj.core.api.AbstractByteArrayAssert",
++        "org.assertj.core.api.AbstractByteAssert",
++        "org.assertj.core.api.AbstractCharArrayAssert",
++        "org.assertj.core.api.AbstractCharSequenceAssert",
++        "org.assertj.core.api.AbstractCharacterAssert",
++        "org.assertj.core.api.AbstractCollectionAssert",
++        "org.assertj.core.api.AbstractComparableAssert",
++        "org.assertj.core.api.AbstractDateAssert",
++        "org.assertj.core.api.AbstractDoubleArrayAssert",
++        "org.assertj.core.api.AbstractDoubleAssert",
++        "org.assertj.core.api.AbstractDurationAssert",
++        "org.assertj.core.api.AbstractEnumerableAssert",
++        "org.assertj.core.api.AbstractFileAssert",
++        "org.assertj.core.api.AbstractFloatArrayAssert",
++        "org.assertj.core.api.AbstractFloatAssert",
++        "org.assertj.core.api.AbstractInputStreamAssert",
++        "org.assertj.core.api.AbstractInstantAssert",
++        "org.assertj.core.api.AbstractIntArrayAssert",
++        "org.assertj.core.api.AbstractIntegerAssert",
++        "org.assertj.core.api.AbstractIterableAssert",
++        "org.assertj.core.api.AbstractListAssert",
++        "org.assertj.core.api.AbstractLocalDateAssert",
++        "org.assertj.core.api.AbstractLocalDateTimeAssert",
++        "org.assertj.core.api.AbstractLocalTimeAssert",
++        "org.assertj.core.api.AbstractLongArrayAssert",
++        "org.assertj.core.api.AbstractLongAssert",
++        "org.assertj.core.api.AbstractObjectAssert",
++        "org.assertj.core.api.AbstractOffsetDateTimeAssert",
++        "org.assertj.core.api.AbstractOffsetTimeAssert",
++        "org.assertj.core.api.AbstractPeriodAssert",
++        "org.assertj.core.api.AbstractShortArrayAssert",
++        "org.assertj.core.api.AbstractShortAssert",
++        "org.assertj.core.api.AbstractStringAssert",
++        "org.assertj.core.api.AbstractTemporalAssert",
++        "org.assertj.core.api.AbstractThrowableAssert",
++        "org.assertj.core.api.AbstractUniversalComparableAssert",
++        "org.assertj.core.api.AbstractUriAssert",
++        "org.assertj.core.api.AbstractUrlAssert",
++        "org.assertj.core.api.AbstractYearMonthAssert",
++        "org.assertj.core.api.AbstractZonedDateTimeAssert",
++        "org.assertj.core.api.ArraySortedAssert",
++        "org.assertj.core.api.Assert",
++        "org.assertj.core.api.AssertionInfo",
++        "org.assertj.core.api.Assertions",
++        "org.assertj.core.api.BigDecimalAssert",
++        "org.assertj.core.api.BigIntegerAssert",
++        "org.assertj.core.api.BooleanArrayAssert",
++        "org.assertj.core.api.BooleanAssert",
++        "org.assertj.core.api.ByteArrayAssert",
++        "org.assertj.core.api.ByteAssert",
++        "org.assertj.core.api.CharArrayAssert",
++        "org.assertj.core.api.CharSequenceAssert",
++        "org.assertj.core.api.CharacterAssert",
++        "org.assertj.core.api.ComparableAssert",
++        "org.assertj.core.api.DateAssert",
++        "org.assertj.core.api.Descriptable",
++        "org.assertj.core.api.DoubleArrayAssert",
++        "org.assertj.core.api.DoubleAssert",
++        "org.assertj.core.api.DurationAssert",
++        "org.assertj.core.api.EnumerableAssert",
++        "org.assertj.core.api.ExtensionPoints",
++        "org.assertj.core.api.FactoryBasedNavigableListAssert",
++        "org.assertj.core.api.FileAssert",
++        "org.assertj.core.api.FloatArrayAssert",
++        "org.assertj.core.api.FloatAssert",
++        "org.assertj.core.api.FloatingPointNumberAssert",
++        "org.assertj.core.api.GenericComparableAssert",
++        "org.assertj.core.api.IndexedObjectEnumerableAssert",
++        "org.assertj.core.api.InputStreamAssert",
++        "org.assertj.core.api.InstanceOfAssertFactories",
++        "org.assertj.core.api.InstantAssert",
++        "org.assertj.core.api.IntArrayAssert",
++        "org.assertj.core.api.IntegerAssert",
++        "org.assertj.core.api.ListAssert",
++        "org.assertj.core.api.LocalDateAssert",
++        "org.assertj.core.api.LocalDateTimeAssert",
++        "org.assertj.core.api.LocalTimeAssert",
++        "org.assertj.core.api.LongArrayAssert",
++        "org.assertj.core.api.LongAssert",
++        "org.assertj.core.api.NumberAssert",
++        "org.assertj.core.api.ObjectAssert",
++        "org.assertj.core.api.ObjectEnumerableAssert",
++        "org.assertj.core.api.OffsetDateTimeAssert",
++        "org.assertj.core.api.OffsetTimeAssert",
++        "org.assertj.core.api.PeriodAssert",
++        "org.assertj.core.api.ShortArrayAssert",
++        "org.assertj.core.api.ShortAssert",
++        "org.assertj.core.api.StringAssert",
++        "org.assertj.core.api.ThrowableAssert",
++        "org.assertj.core.api.UniversalComparableAssert",
++        "org.assertj.core.api.UriAssert",
++        "org.assertj.core.api.UrlAssert",
++        "org.assertj.core.api.WritableAssertionInfo",
++        "org.assertj.core.api.YearMonthAssert",
++        "org.assertj.core.api.ZonedDateTimeAssert",
++        "org.assertj.core.configuration.Configuration",
++        "org.assertj.core.configuration.ConfigurationProvider",
++        "org.assertj.core.configuration.PreferredAssumptionException",
++        "org.assertj.core.configuration.PreferredAssumptionException$1",
++        "org.assertj.core.configuration.Services",
++        "org.assertj.core.data.TemporalOffset",
++        "org.assertj.core.data.TemporalUnitLessThanOffset",
++        "org.assertj.core.data.TemporalUnitOffset",
++        "org.assertj.core.data.TemporalUnitWithinOffset",
++        "org.assertj.core.description.Description",
++        "org.assertj.core.description.LazyTextDescription",
++        "org.assertj.core.description.TextDescription",
++        "org.assertj.core.error.AssertionErrorCreator",
++        "org.assertj.core.error.BasicErrorMessageFactory",
++        "org.assertj.core.error.ConstructorInvoker",
++        "org.assertj.core.error.DescriptionFormatter",
++        "org.assertj.core.error.ErrorMessageFactory",
++        "org.assertj.core.error.GroupTypeDescription",
++        "org.assertj.core.error.MessageFormatter",
++        "org.assertj.core.error.uri.ShouldHaveFragment",
++        "org.assertj.core.groups.Tuple",
++        "org.assertj.core.internal.AbstractComparisonStrategy",
++        "org.assertj.core.internal.Comparables",
++        "org.assertj.core.internal.ComparatorBasedComparisonStrategy",
++        "org.assertj.core.internal.ComparisonStrategy",
++        "org.assertj.core.internal.Conditions",
++        "org.assertj.core.internal.Failures",
++        "org.assertj.core.internal.Objects",
++        "org.assertj.core.internal.StandardComparisonStrategy",
++        "org.assertj.core.presentation.CompositeRepresentation",
++        "org.assertj.core.presentation.PredicateDescription",
++        "org.assertj.core.presentation.Representation",
++        "org.assertj.core.presentation.StandardRepresentation",
++        "org.assertj.core.util.Arrays",
++        "org.assertj.core.util.Lists",
++        "org.assertj.core.util.Streams",
++        "org.assertj.core.util.Strings",
++        "org.assertj.core.util.Throwables",
++        "org.assertj.core.util.diff.ChangeDelta",
++        "org.assertj.core.util.diff.DeleteDelta",
++        "org.assertj.core.util.diff.Delta",
++        "org.assertj.core.util.diff.InsertDelta",
++        "org.assertj.core.util.introspection.FieldSupport",
++        "org.assertj.core.util.introspection.IntrospectionError",
++        "org.assertj.core.util.introspection.PropertySupport"
++      ]
++    }
++  },
++  "status": "preserved",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "dfbdb3627849d2286d6e8a30bd358e13585b9bd8160e6bffa9ddd44004062bda",
++    "UpgradeObservation": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37",
++    "UpgradeProbe": "86a8b8efa938619c5a800de67dbfe2798664f0979aed66d6e3bfd09ecdbc0c39",
++    "UpgradeTrace$CheckedReplay": "3e7148a51d62b2c9788dc9139dc719da45d74ccf02225c3154b6b550c1b1c4d2",
++    "UpgradeTrace$NumericInputs": "fe12d7f7522574fb5b19b437b1d9bb2481aeb9f843daebfcfe3a3beed329e1a8",
++    "UpgradeTrace$PublicActions": "f1a5f396d83380eeee2a50d1361ee71d86eadceb68c90907add98a0693a5dea0",
++    "UpgradeTrace": "3b2c41894d0f80e48fe3cc3a3452028690f9e07a7af9909dbb8b95b035fd5aff"
++  },
++  "differences": [],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 4.592
++}
+--- /dev/null
++++ b/verification/projects/assertj/assertj/4423/01230a16a2812f8596974c09b4fee9a128c556c0-ef7ca9655ec8200a072cc4bc2f81a1e1944927f3/runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/change-plan/receipts/3afa673eafacfffb05e62531f953af1e2ca55abfa414838d3de5e5f1a861ff87.json
+@@ -0,0 +1,472 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Hold the decoded fragment fixed and encode its p as %70. Call hasFragment(\"part\") and hasFragment(\"%70art\") independently.",
++  "domainBasis": "URI.getFragment() decodes escaped octets, while getRawFragment() exposes the spelling.",
++  "cases": [
++    {
++      "args": [
++        "4"
++      ],
++      "expected": {
++        "return": "decoded=true,raw rejected"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "25.0.5",
++    "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "01230a16a2812f8596974c09b4fee9a128c556c0",
++      "sourceSha256": "1e221f5d9122b42e9c52c00ae3cbc4ab2faaec857326fd717f01dc4d4bcb58ef",
++      "callerClassSha256": "8de0bae3c9e44142739545c722ce0933932cfb06fe1aac0e5b0a9319042f4051",
++      "classpath": [
++        "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++        "51e99ee7f17bbcc6a2a5e4c704e99753c118acb445e1a9d71a1d6b32ce9a8283",
++        "d78396e3c5bce3f2865c9186647481e5589d34cacc632484715b686108d17c66"
++      ],
++      "dependency": "51e99ee7f17bbcc6a2a5e4c704e99753c118acb445e1a9d71a1d6b32ce9a8283",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++      "clientArtifactSha256": "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "37fc1535e6549cb22bf5dadffbf33d001383209de6b180cb194b784525408d7f",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "decoded=true,raw rejected"
++            },
++            {
++              "return": "decoded=true,raw rejected"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.assertj.core.api.AbstractArrayAssert",
++        "org.assertj.core.api.AbstractAssert",
++        "org.assertj.core.api.AbstractBigDecimalAssert",
++        "org.assertj.core.api.AbstractBigIntegerAssert",
++        "org.assertj.core.api.AbstractBooleanArrayAssert",
++        "org.assertj.core.api.AbstractBooleanAssert",
++        "org.assertj.core.api.AbstractByteArrayAssert",
++        "org.assertj.core.api.AbstractByteAssert",
++        "org.assertj.core.api.AbstractCharArrayAssert",
++        "org.assertj.core.api.AbstractCharSequenceAssert",
++        "org.assertj.core.api.AbstractCharacterAssert",
++        "org.assertj.core.api.AbstractCollectionAssert",
++        "org.assertj.core.api.AbstractComparableAssert",
++        "org.assertj.core.api.AbstractDateAssert",
++        "org.assertj.core.api.AbstractDoubleArrayAssert",
++        "org.assertj.core.api.AbstractDoubleAssert",
++        "org.assertj.core.api.AbstractDurationAssert",
++        "org.assertj.core.api.AbstractEnumerableAssert",
++        "org.assertj.core.api.AbstractFileAssert",
++        "org.assertj.core.api.AbstractFloatArrayAssert",
++        "org.assertj.core.api.AbstractFloatAssert",
++        "org.assertj.core.api.AbstractInputStreamAssert",
++        "org.assertj.core.api.AbstractInstantAssert",
++        "org.assertj.core.api.AbstractIntArrayAssert",
++        "org.assertj.core.api.AbstractIntegerAssert",
++        "org.assertj.core.api.AbstractIterableAssert",
++        "org.assertj.core.api.AbstractListAssert",
++        "org.assertj.core.api.AbstractLocalDateAssert",
++        "org.assertj.core.api.AbstractLocalDateTimeAssert",
++        "org.assertj.core.api.AbstractLocalTimeAssert",
++        "org.assertj.core.api.AbstractLongArrayAssert",
++        "org.assertj.core.api.AbstractLongAssert",
++        "org.assertj.core.api.AbstractObjectAssert",
++        "org.assertj.core.api.AbstractOffsetDateTimeAssert",
++        "org.assertj.core.api.AbstractOffsetTimeAssert",
++        "org.assertj.core.api.AbstractPeriodAssert",
++        "org.assertj.core.api.AbstractShortArrayAssert",
++        "org.assertj.core.api.AbstractShortAssert",
++        "org.assertj.core.api.AbstractStringAssert",
++        "org.assertj.core.api.AbstractTemporalAssert",
++        "org.assertj.core.api.AbstractThrowableAssert",
++        "org.assertj.core.api.AbstractUniversalComparableAssert",
++        "org.assertj.core.api.AbstractUriAssert",
++        "org.assertj.core.api.AbstractUrlAssert",
++        "org.assertj.core.api.AbstractYearMonthAssert",
++        "org.assertj.core.api.AbstractZonedDateTimeAssert",
++        "org.assertj.core.api.ArraySortedAssert",
++        "org.assertj.core.api.Assert",
++        "org.assertj.core.api.AssertionInfo",
++        "org.assertj.core.api.Assertions",
++        "org.assertj.core.api.BigDecimalAssert",
++        "org.assertj.core.api.BigIntegerAssert",
++        "org.assertj.core.api.BooleanArrayAssert",
++        "org.assertj.core.api.BooleanAssert",
++        "org.assertj.core.api.ByteArrayAssert",
++        "org.assertj.core.api.ByteAssert",
++        "org.assertj.core.api.CharArrayAssert",
++        "org.assertj.core.api.CharSequenceAssert",
++        "org.assertj.core.api.CharacterAssert",
++        "org.assertj.core.api.ComparableAssert",
++        "org.assertj.core.api.DateAssert",
++        "org.assertj.core.api.Descriptable",
++        "org.assertj.core.api.DoubleArrayAssert",
++        "org.assertj.core.api.DoubleAssert",
++        "org.assertj.core.api.DurationAssert",
++        "org.assertj.core.api.EnumerableAssert",
++        "org.assertj.core.api.ExtensionPoints",
++        "org.assertj.core.api.FactoryBasedNavigableListAssert",
++        "org.assertj.core.api.FileAssert",
++        "org.assertj.core.api.FloatArrayAssert",
++        "org.assertj.core.api.FloatAssert",
++        "org.assertj.core.api.FloatingPointNumberAssert",
++        "org.assertj.core.api.GenericComparableAssert",
++        "org.assertj.core.api.IndexedObjectEnumerableAssert",
++        "org.assertj.core.api.InputStreamAssert",
++        "org.assertj.core.api.InstanceOfAssertFactories",
++        "org.assertj.core.api.InstantAssert",
++        "org.assertj.core.api.IntArrayAssert",
++        "org.assertj.core.api.IntegerAssert",
++        "org.assertj.core.api.ListAssert",
++        "org.assertj.core.api.LocalDateAssert",
++        "org.assertj.core.api.LocalDateTimeAssert",
++        "org.assertj.core.api.LocalTimeAssert",
++        "org.assertj.core.api.LongArrayAssert",
++        "org.assertj.core.api.LongAssert",
++        "org.assertj.core.api.NumberAssert",
++        "org.assertj.core.api.ObjectAssert",
++        "org.assertj.core.api.ObjectEnumerableAssert",
++        "org.assertj.core.api.OffsetDateTimeAssert",
++        "org.assertj.core.api.OffsetTimeAssert",
++        "org.assertj.core.api.PeriodAssert",
++        "org.assertj.core.api.ShortArrayAssert",
++        "org.assertj.core.api.ShortAssert",
++        "org.assertj.core.api.StringAssert",
++        "org.assertj.core.api.ThrowableAssert",
++        "org.assertj.core.api.UniversalComparableAssert",
++        "org.assertj.core.api.UriAssert",
++        "org.assertj.core.api.UrlAssert",
++        "org.assertj.core.api.WritableAssertionInfo",
++        "org.assertj.core.api.YearMonthAssert",
++        "org.assertj.core.api.ZonedDateTimeAssert",
++        "org.assertj.core.configuration.Configuration",
++        "org.assertj.core.configuration.ConfigurationProvider",
++        "org.assertj.core.configuration.PreferredAssumptionException",
++        "org.assertj.core.configuration.PreferredAssumptionException$1",
++        "org.assertj.core.configuration.Services",
++        "org.assertj.core.data.TemporalOffset",
++        "org.assertj.core.data.TemporalUnitLessThanOffset",
++        "org.assertj.core.data.TemporalUnitOffset",
++        "org.assertj.core.data.TemporalUnitWithinOffset",
++        "org.assertj.core.description.Description",
++        "org.assertj.core.description.LazyTextDescription",
++        "org.assertj.core.description.TextDescription",
++        "org.assertj.core.error.AssertionErrorCreator",
++        "org.assertj.core.error.BasicErrorMessageFactory",
++        "org.assertj.core.error.ConstructorInvoker",
++        "org.assertj.core.error.DescriptionFormatter",
++        "org.assertj.core.error.ErrorMessageFactory",
++        "org.assertj.core.error.GroupTypeDescription",
++        "org.assertj.core.error.MessageFormatter",
++        "org.assertj.core.error.uri.ShouldHaveFragment",
++        "org.assertj.core.groups.Tuple",
++        "org.assertj.core.internal.AbstractComparisonStrategy",
++        "org.assertj.core.internal.Comparables",
++        "org.assertj.core.internal.ComparatorBasedComparisonStrategy",
++        "org.assertj.core.internal.ComparisonStrategy",
++        "org.assertj.core.internal.Conditions",
++        "org.assertj.core.internal.Failures",
++        "org.assertj.core.internal.Objects",
++        "org.assertj.core.internal.StandardComparisonStrategy",
++        "org.assertj.core.internal.Uris",
++        "org.assertj.core.presentation.CompositeRepresentation",
++        "org.assertj.core.presentation.PredicateDescription",
++        "org.assertj.core.presentation.Representation",
++        "org.assertj.core.presentation.StandardRepresentation",
++        "org.assertj.core.util.Arrays",
++        "org.assertj.core.util.Lists",
++        "org.assertj.core.util.Streams",
++        "org.assertj.core.util.Strings",
++        "org.assertj.core.util.Throwables",
++        "org.assertj.core.util.diff.ChangeDelta",
++        "org.assertj.core.util.diff.DeleteDelta",
++        "org.assertj.core.util.diff.Delta",
++        "org.assertj.core.util.diff.InsertDelta",
++        "org.assertj.core.util.introspection.FieldSupport",
++        "org.assertj.core.util.introspection.IntrospectionError",
++        "org.assertj.core.util.introspection.PropertySupport"
++      ]
++    },
++    "new": {
++      "commit": "ef7ca9655ec8200a072cc4bc2f81a1e1944927f3",
++      "sourceSha256": "1e221f5d9122b42e9c52c00ae3cbc4ab2faaec857326fd717f01dc4d4bcb58ef",
++      "callerClassSha256": "8de0bae3c9e44142739545c722ce0933932cfb06fe1aac0e5b0a9319042f4051",
++      "classpath": [
++        "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++        "16e3296490711ccd1ce1a92775cd83a3f51734a6b41a4cfcc03c4a20c4a1dfeb",
++        "d78396e3c5bce3f2865c9186647481e5589d34cacc632484715b686108d17c66"
++      ],
++      "dependency": "16e3296490711ccd1ce1a92775cd83a3f51734a6b41a4cfcc03c4a20c4a1dfeb",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++      "clientArtifactSha256": "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "80f8dbf2d310d515cc828847c42e3168d6e093fb31b66cbcd09396a472974ca0",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "decoded=true,raw rejected"
++            },
++            {
++              "return": "decoded=true,raw rejected"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.assertj.core.api.AbstractArrayAssert",
++        "org.assertj.core.api.AbstractAssert",
++        "org.assertj.core.api.AbstractBigDecimalAssert",
++        "org.assertj.core.api.AbstractBigIntegerAssert",
++        "org.assertj.core.api.AbstractBooleanArrayAssert",
++        "org.assertj.core.api.AbstractBooleanAssert",
++        "org.assertj.core.api.AbstractByteArrayAssert",
++        "org.assertj.core.api.AbstractByteAssert",
++        "org.assertj.core.api.AbstractCharArrayAssert",
++        "org.assertj.core.api.AbstractCharSequenceAssert",
++        "org.assertj.core.api.AbstractCharacterAssert",
++        "org.assertj.core.api.AbstractCollectionAssert",
++        "org.assertj.core.api.AbstractComparableAssert",
++        "org.assertj.core.api.AbstractDateAssert",
++        "org.assertj.core.api.AbstractDoubleArrayAssert",
++        "org.assertj.core.api.AbstractDoubleAssert",
++        "org.assertj.core.api.AbstractDurationAssert",
++        "org.assertj.core.api.AbstractEnumerableAssert",
++        "org.assertj.core.api.AbstractFileAssert",
++        "org.assertj.core.api.AbstractFloatArrayAssert",
++        "org.assertj.core.api.AbstractFloatAssert",
++        "org.assertj.core.api.AbstractInputStreamAssert",
++        "org.assertj.core.api.AbstractInstantAssert",
++        "org.assertj.core.api.AbstractIntArrayAssert",
++        "org.assertj.core.api.AbstractIntegerAssert",
++        "org.assertj.core.api.AbstractIterableAssert",
++        "org.assertj.core.api.AbstractListAssert",
++        "org.assertj.core.api.AbstractLocalDateAssert",
++        "org.assertj.core.api.AbstractLocalDateTimeAssert",
++        "org.assertj.core.api.AbstractLocalTimeAssert",
++        "org.assertj.core.api.AbstractLongArrayAssert",
++        "org.assertj.core.api.AbstractLongAssert",
++        "org.assertj.core.api.AbstractObjectAssert",
++        "org.assertj.core.api.AbstractOffsetDateTimeAssert",
++        "org.assertj.core.api.AbstractOffsetTimeAssert",
++        "org.assertj.core.api.AbstractPeriodAssert",
++        "org.assertj.core.api.AbstractShortArrayAssert",
++        "org.assertj.core.api.AbstractShortAssert",
++        "org.assertj.core.api.AbstractStringAssert",
++        "org.assertj.core.api.AbstractTemporalAssert",
++        "org.assertj.core.api.AbstractThrowableAssert",
++        "org.assertj.core.api.AbstractUniversalComparableAssert",
++        "org.assertj.core.api.AbstractUriAssert",
++        "org.assertj.core.api.AbstractUrlAssert",
++        "org.assertj.core.api.AbstractYearMonthAssert",
++        "org.assertj.core.api.AbstractZonedDateTimeAssert",
++        "org.assertj.core.api.ArraySortedAssert",
++        "org.assertj.core.api.Assert",
++        "org.assertj.core.api.AssertionInfo",
++        "org.assertj.core.api.Assertions",
++        "org.assertj.core.api.BigDecimalAssert",
++        "org.assertj.core.api.BigIntegerAssert",
++        "org.assertj.core.api.BooleanArrayAssert",
++        "org.assertj.core.api.BooleanAssert",
++        "org.assertj.core.api.ByteArrayAssert",
++        "org.assertj.core.api.ByteAssert",
++        "org.assertj.core.api.CharArrayAssert",
++        "org.assertj.core.api.CharSequenceAssert",
++        "org.assertj.core.api.CharacterAssert",
++        "org.assertj.core.api.ComparableAssert",
++        "org.assertj.core.api.DateAssert",
++        "org.assertj.core.api.Descriptable",
++        "org.assertj.core.api.DoubleArrayAssert",
++        "org.assertj.core.api.DoubleAssert",
++        "org.assertj.core.api.DurationAssert",
++        "org.assertj.core.api.EnumerableAssert",
++        "org.assertj.core.api.ExtensionPoints",
++        "org.assertj.core.api.FactoryBasedNavigableListAssert",
++        "org.assertj.core.api.FileAssert",
++        "org.assertj.core.api.FloatArrayAssert",
++        "org.assertj.core.api.FloatAssert",
++        "org.assertj.core.api.FloatingPointNumberAssert",
++        "org.assertj.core.api.GenericComparableAssert",
++        "org.assertj.core.api.IndexedObjectEnumerableAssert",
++        "org.assertj.core.api.InputStreamAssert",
++        "org.assertj.core.api.InstanceOfAssertFactories",
++        "org.assertj.core.api.InstantAssert",
++        "org.assertj.core.api.IntArrayAssert",
++        "org.assertj.core.api.IntegerAssert",
++        "org.assertj.core.api.ListAssert",
++        "org.assertj.core.api.LocalDateAssert",
++        "org.assertj.core.api.LocalDateTimeAssert",
++        "org.assertj.core.api.LocalTimeAssert",
++        "org.assertj.core.api.LongArrayAssert",
++        "org.assertj.core.api.LongAssert",
++        "org.assertj.core.api.NumberAssert",
++        "org.assertj.core.api.ObjectAssert",
++        "org.assertj.core.api.ObjectEnumerableAssert",
++        "org.assertj.core.api.OffsetDateTimeAssert",
++        "org.assertj.core.api.OffsetTimeAssert",
++        "org.assertj.core.api.PeriodAssert",
++        "org.assertj.core.api.ShortArrayAssert",
++        "org.assertj.core.api.ShortAssert",
++        "org.assertj.core.api.StringAssert",
++        "org.assertj.core.api.ThrowableAssert",
++        "org.assertj.core.api.UniversalComparableAssert",
++        "org.assertj.core.api.UriAssert",
++        "org.assertj.core.api.UrlAssert",
++        "org.assertj.core.api.WritableAssertionInfo",
++        "org.assertj.core.api.YearMonthAssert",
++        "org.assertj.core.api.ZonedDateTimeAssert",
++        "org.assertj.core.configuration.Configuration",
++        "org.assertj.core.configuration.ConfigurationProvider",
++        "org.assertj.core.configuration.PreferredAssumptionException",
++        "org.assertj.core.configuration.PreferredAssumptionException$1",
++        "org.assertj.core.configuration.Services",
++        "org.assertj.core.data.TemporalOffset",
++        "org.assertj.core.data.TemporalUnitLessThanOffset",
++        "org.assertj.core.data.TemporalUnitOffset",
++        "org.assertj.core.data.TemporalUnitWithinOffset",
++        "org.assertj.core.description.Description",
++        "org.assertj.core.description.LazyTextDescription",
++        "org.assertj.core.description.TextDescription",
++        "org.assertj.core.error.AssertionErrorCreator",
++        "org.assertj.core.error.BasicErrorMessageFactory",
++        "org.assertj.core.error.ConstructorInvoker",
++        "org.assertj.core.error.DescriptionFormatter",
++        "org.assertj.core.error.ErrorMessageFactory",
++        "org.assertj.core.error.GroupTypeDescription",
++        "org.assertj.core.error.MessageFormatter",
++        "org.assertj.core.error.uri.ShouldHaveFragment",
++        "org.assertj.core.groups.Tuple",
++        "org.assertj.core.internal.AbstractComparisonStrategy",
++        "org.assertj.core.internal.Comparables",
++        "org.assertj.core.internal.ComparatorBasedComparisonStrategy",
++        "org.assertj.core.internal.ComparisonStrategy",
++        "org.assertj.core.internal.Conditions",
++        "org.assertj.core.internal.Failures",
++        "org.assertj.core.internal.Objects",
++        "org.assertj.core.internal.StandardComparisonStrategy",
++        "org.assertj.core.presentation.CompositeRepresentation",
++        "org.assertj.core.presentation.PredicateDescription",
++        "org.assertj.core.presentation.Representation",
++        "org.assertj.core.presentation.StandardRepresentation",
++        "org.assertj.core.util.Arrays",
++        "org.assertj.core.util.Lists",
++        "org.assertj.core.util.Streams",
++        "org.assertj.core.util.Strings",
++        "org.assertj.core.util.Throwables",
++        "org.assertj.core.util.diff.ChangeDelta",
++        "org.assertj.core.util.diff.DeleteDelta",
++        "org.assertj.core.util.diff.Delta",
++        "org.assertj.core.util.diff.InsertDelta",
++        "org.assertj.core.util.introspection.FieldSupport",
++        "org.assertj.core.util.introspection.IntrospectionError",
++        "org.assertj.core.util.introspection.PropertySupport"
++      ]
++    }
++  },
++  "status": "preserved",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "dfbdb3627849d2286d6e8a30bd358e13585b9bd8160e6bffa9ddd44004062bda",
++    "UpgradeObservation": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37",
++    "UpgradeProbe": "86a8b8efa938619c5a800de67dbfe2798664f0979aed66d6e3bfd09ecdbc0c39",
++    "UpgradeTrace$CheckedReplay": "3e7148a51d62b2c9788dc9139dc719da45d74ccf02225c3154b6b550c1b1c4d2",
++    "UpgradeTrace$NumericInputs": "fe12d7f7522574fb5b19b437b1d9bb2481aeb9f843daebfcfe3a3beed329e1a8",
++    "UpgradeTrace$PublicActions": "f1a5f396d83380eeee2a50d1361ee71d86eadceb68c90907add98a0693a5dea0",
++    "UpgradeTrace": "3b2c41894d0f80e48fe3cc3a3452028690f9e07a7af9909dbb8b95b035fd5aff"
++  },
++  "differences": [],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 4.662
++}
+--- /dev/null
++++ b/verification/projects/assertj/assertj/4423/01230a16a2812f8596974c09b4fee9a128c556c0-ef7ca9655ec8200a072cc4bc2f81a1e1944927f3/runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/change-plan/receipts/d0a9b5e450143c988500d708b7e7aa46538491017a64f63716f98bbe06d92ca3.json
+@@ -0,0 +1,472 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Call hasFragment(\"part\") followed by hasNoFragment() on the returned receiver.",
++  "domainBasis": "The JDK URI reports fragment \"part\"; successful fluent assertions continue with the same object.",
++  "cases": [
++    {
++      "args": [
++        "1"
++      ],
++      "expected": {
++        "return": "absence,true"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "25.0.5",
++    "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "01230a16a2812f8596974c09b4fee9a128c556c0",
++      "sourceSha256": "1e221f5d9122b42e9c52c00ae3cbc4ab2faaec857326fd717f01dc4d4bcb58ef",
++      "callerClassSha256": "8de0bae3c9e44142739545c722ce0933932cfb06fe1aac0e5b0a9319042f4051",
++      "classpath": [
++        "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++        "51e99ee7f17bbcc6a2a5e4c704e99753c118acb445e1a9d71a1d6b32ce9a8283",
++        "d78396e3c5bce3f2865c9186647481e5589d34cacc632484715b686108d17c66"
++      ],
++      "dependency": "51e99ee7f17bbcc6a2a5e4c704e99753c118acb445e1a9d71a1d6b32ce9a8283",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++      "clientArtifactSha256": "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "37fc1535e6549cb22bf5dadffbf33d001383209de6b180cb194b784525408d7f",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "absence,true"
++            },
++            {
++              "return": "absence,true"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.assertj.core.api.AbstractArrayAssert",
++        "org.assertj.core.api.AbstractAssert",
++        "org.assertj.core.api.AbstractBigDecimalAssert",
++        "org.assertj.core.api.AbstractBigIntegerAssert",
++        "org.assertj.core.api.AbstractBooleanArrayAssert",
++        "org.assertj.core.api.AbstractBooleanAssert",
++        "org.assertj.core.api.AbstractByteArrayAssert",
++        "org.assertj.core.api.AbstractByteAssert",
++        "org.assertj.core.api.AbstractCharArrayAssert",
++        "org.assertj.core.api.AbstractCharSequenceAssert",
++        "org.assertj.core.api.AbstractCharacterAssert",
++        "org.assertj.core.api.AbstractCollectionAssert",
++        "org.assertj.core.api.AbstractComparableAssert",
++        "org.assertj.core.api.AbstractDateAssert",
++        "org.assertj.core.api.AbstractDoubleArrayAssert",
++        "org.assertj.core.api.AbstractDoubleAssert",
++        "org.assertj.core.api.AbstractDurationAssert",
++        "org.assertj.core.api.AbstractEnumerableAssert",
++        "org.assertj.core.api.AbstractFileAssert",
++        "org.assertj.core.api.AbstractFloatArrayAssert",
++        "org.assertj.core.api.AbstractFloatAssert",
++        "org.assertj.core.api.AbstractInputStreamAssert",
++        "org.assertj.core.api.AbstractInstantAssert",
++        "org.assertj.core.api.AbstractIntArrayAssert",
++        "org.assertj.core.api.AbstractIntegerAssert",
++        "org.assertj.core.api.AbstractIterableAssert",
++        "org.assertj.core.api.AbstractListAssert",
++        "org.assertj.core.api.AbstractLocalDateAssert",
++        "org.assertj.core.api.AbstractLocalDateTimeAssert",
++        "org.assertj.core.api.AbstractLocalTimeAssert",
++        "org.assertj.core.api.AbstractLongArrayAssert",
++        "org.assertj.core.api.AbstractLongAssert",
++        "org.assertj.core.api.AbstractObjectAssert",
++        "org.assertj.core.api.AbstractOffsetDateTimeAssert",
++        "org.assertj.core.api.AbstractOffsetTimeAssert",
++        "org.assertj.core.api.AbstractPeriodAssert",
++        "org.assertj.core.api.AbstractShortArrayAssert",
++        "org.assertj.core.api.AbstractShortAssert",
++        "org.assertj.core.api.AbstractStringAssert",
++        "org.assertj.core.api.AbstractTemporalAssert",
++        "org.assertj.core.api.AbstractThrowableAssert",
++        "org.assertj.core.api.AbstractUniversalComparableAssert",
++        "org.assertj.core.api.AbstractUriAssert",
++        "org.assertj.core.api.AbstractUrlAssert",
++        "org.assertj.core.api.AbstractYearMonthAssert",
++        "org.assertj.core.api.AbstractZonedDateTimeAssert",
++        "org.assertj.core.api.ArraySortedAssert",
++        "org.assertj.core.api.Assert",
++        "org.assertj.core.api.AssertionInfo",
++        "org.assertj.core.api.Assertions",
++        "org.assertj.core.api.BigDecimalAssert",
++        "org.assertj.core.api.BigIntegerAssert",
++        "org.assertj.core.api.BooleanArrayAssert",
++        "org.assertj.core.api.BooleanAssert",
++        "org.assertj.core.api.ByteArrayAssert",
++        "org.assertj.core.api.ByteAssert",
++        "org.assertj.core.api.CharArrayAssert",
++        "org.assertj.core.api.CharSequenceAssert",
++        "org.assertj.core.api.CharacterAssert",
++        "org.assertj.core.api.ComparableAssert",
++        "org.assertj.core.api.DateAssert",
++        "org.assertj.core.api.Descriptable",
++        "org.assertj.core.api.DoubleArrayAssert",
++        "org.assertj.core.api.DoubleAssert",
++        "org.assertj.core.api.DurationAssert",
++        "org.assertj.core.api.EnumerableAssert",
++        "org.assertj.core.api.ExtensionPoints",
++        "org.assertj.core.api.FactoryBasedNavigableListAssert",
++        "org.assertj.core.api.FileAssert",
++        "org.assertj.core.api.FloatArrayAssert",
++        "org.assertj.core.api.FloatAssert",
++        "org.assertj.core.api.FloatingPointNumberAssert",
++        "org.assertj.core.api.GenericComparableAssert",
++        "org.assertj.core.api.IndexedObjectEnumerableAssert",
++        "org.assertj.core.api.InputStreamAssert",
++        "org.assertj.core.api.InstanceOfAssertFactories",
++        "org.assertj.core.api.InstantAssert",
++        "org.assertj.core.api.IntArrayAssert",
++        "org.assertj.core.api.IntegerAssert",
++        "org.assertj.core.api.ListAssert",
++        "org.assertj.core.api.LocalDateAssert",
++        "org.assertj.core.api.LocalDateTimeAssert",
++        "org.assertj.core.api.LocalTimeAssert",
++        "org.assertj.core.api.LongArrayAssert",
++        "org.assertj.core.api.LongAssert",
++        "org.assertj.core.api.NumberAssert",
++        "org.assertj.core.api.ObjectAssert",
++        "org.assertj.core.api.ObjectEnumerableAssert",
++        "org.assertj.core.api.OffsetDateTimeAssert",
++        "org.assertj.core.api.OffsetTimeAssert",
++        "org.assertj.core.api.PeriodAssert",
++        "org.assertj.core.api.ShortArrayAssert",
++        "org.assertj.core.api.ShortAssert",
++        "org.assertj.core.api.StringAssert",
++        "org.assertj.core.api.ThrowableAssert",
++        "org.assertj.core.api.UniversalComparableAssert",
++        "org.assertj.core.api.UriAssert",
++        "org.assertj.core.api.UrlAssert",
++        "org.assertj.core.api.WritableAssertionInfo",
++        "org.assertj.core.api.YearMonthAssert",
++        "org.assertj.core.api.ZonedDateTimeAssert",
++        "org.assertj.core.configuration.Configuration",
++        "org.assertj.core.configuration.ConfigurationProvider",
++        "org.assertj.core.configuration.PreferredAssumptionException",
++        "org.assertj.core.configuration.PreferredAssumptionException$1",
++        "org.assertj.core.configuration.Services",
++        "org.assertj.core.data.TemporalOffset",
++        "org.assertj.core.data.TemporalUnitLessThanOffset",
++        "org.assertj.core.data.TemporalUnitOffset",
++        "org.assertj.core.data.TemporalUnitWithinOffset",
++        "org.assertj.core.description.Description",
++        "org.assertj.core.description.LazyTextDescription",
++        "org.assertj.core.description.TextDescription",
++        "org.assertj.core.error.AssertionErrorCreator",
++        "org.assertj.core.error.BasicErrorMessageFactory",
++        "org.assertj.core.error.ConstructorInvoker",
++        "org.assertj.core.error.DescriptionFormatter",
++        "org.assertj.core.error.ErrorMessageFactory",
++        "org.assertj.core.error.GroupTypeDescription",
++        "org.assertj.core.error.MessageFormatter",
++        "org.assertj.core.error.uri.ShouldHaveFragment",
++        "org.assertj.core.groups.Tuple",
++        "org.assertj.core.internal.AbstractComparisonStrategy",
++        "org.assertj.core.internal.Comparables",
++        "org.assertj.core.internal.ComparatorBasedComparisonStrategy",
++        "org.assertj.core.internal.ComparisonStrategy",
++        "org.assertj.core.internal.Conditions",
++        "org.assertj.core.internal.Failures",
++        "org.assertj.core.internal.Objects",
++        "org.assertj.core.internal.StandardComparisonStrategy",
++        "org.assertj.core.internal.Uris",
++        "org.assertj.core.presentation.CompositeRepresentation",
++        "org.assertj.core.presentation.PredicateDescription",
++        "org.assertj.core.presentation.Representation",
++        "org.assertj.core.presentation.StandardRepresentation",
++        "org.assertj.core.util.Arrays",
++        "org.assertj.core.util.Lists",
++        "org.assertj.core.util.Streams",
++        "org.assertj.core.util.Strings",
++        "org.assertj.core.util.Throwables",
++        "org.assertj.core.util.diff.ChangeDelta",
++        "org.assertj.core.util.diff.DeleteDelta",
++        "org.assertj.core.util.diff.Delta",
++        "org.assertj.core.util.diff.InsertDelta",
++        "org.assertj.core.util.introspection.FieldSupport",
++        "org.assertj.core.util.introspection.IntrospectionError",
++        "org.assertj.core.util.introspection.PropertySupport"
++      ]
++    },
++    "new": {
++      "commit": "ef7ca9655ec8200a072cc4bc2f81a1e1944927f3",
++      "sourceSha256": "1e221f5d9122b42e9c52c00ae3cbc4ab2faaec857326fd717f01dc4d4bcb58ef",
++      "callerClassSha256": "8de0bae3c9e44142739545c722ce0933932cfb06fe1aac0e5b0a9319042f4051",
++      "classpath": [
++        "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++        "16e3296490711ccd1ce1a92775cd83a3f51734a6b41a4cfcc03c4a20c4a1dfeb",
++        "d78396e3c5bce3f2865c9186647481e5589d34cacc632484715b686108d17c66"
++      ],
++      "dependency": "16e3296490711ccd1ce1a92775cd83a3f51734a6b41a4cfcc03c4a20c4a1dfeb",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++      "clientArtifactSha256": "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "80f8dbf2d310d515cc828847c42e3168d6e093fb31b66cbcd09396a472974ca0",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "absence,true"
++            },
++            {
++              "return": "absence,true"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.assertj.core.api.AbstractArrayAssert",
++        "org.assertj.core.api.AbstractAssert",
++        "org.assertj.core.api.AbstractBigDecimalAssert",
++        "org.assertj.core.api.AbstractBigIntegerAssert",
++        "org.assertj.core.api.AbstractBooleanArrayAssert",
++        "org.assertj.core.api.AbstractBooleanAssert",
++        "org.assertj.core.api.AbstractByteArrayAssert",
++        "org.assertj.core.api.AbstractByteAssert",
++        "org.assertj.core.api.AbstractCharArrayAssert",
++        "org.assertj.core.api.AbstractCharSequenceAssert",
++        "org.assertj.core.api.AbstractCharacterAssert",
++        "org.assertj.core.api.AbstractCollectionAssert",
++        "org.assertj.core.api.AbstractComparableAssert",
++        "org.assertj.core.api.AbstractDateAssert",
++        "org.assertj.core.api.AbstractDoubleArrayAssert",
++        "org.assertj.core.api.AbstractDoubleAssert",
++        "org.assertj.core.api.AbstractDurationAssert",
++        "org.assertj.core.api.AbstractEnumerableAssert",
++        "org.assertj.core.api.AbstractFileAssert",
++        "org.assertj.core.api.AbstractFloatArrayAssert",
++        "org.assertj.core.api.AbstractFloatAssert",
++        "org.assertj.core.api.AbstractInputStreamAssert",
++        "org.assertj.core.api.AbstractInstantAssert",
++        "org.assertj.core.api.AbstractIntArrayAssert",
++        "org.assertj.core.api.AbstractIntegerAssert",
++        "org.assertj.core.api.AbstractIterableAssert",
++        "org.assertj.core.api.AbstractListAssert",
++        "org.assertj.core.api.AbstractLocalDateAssert",
++        "org.assertj.core.api.AbstractLocalDateTimeAssert",
++        "org.assertj.core.api.AbstractLocalTimeAssert",
++        "org.assertj.core.api.AbstractLongArrayAssert",
++        "org.assertj.core.api.AbstractLongAssert",
++        "org.assertj.core.api.AbstractObjectAssert",
++        "org.assertj.core.api.AbstractOffsetDateTimeAssert",
++        "org.assertj.core.api.AbstractOffsetTimeAssert",
++        "org.assertj.core.api.AbstractPeriodAssert",
++        "org.assertj.core.api.AbstractShortArrayAssert",
++        "org.assertj.core.api.AbstractShortAssert",
++        "org.assertj.core.api.AbstractStringAssert",
++        "org.assertj.core.api.AbstractTemporalAssert",
++        "org.assertj.core.api.AbstractThrowableAssert",
++        "org.assertj.core.api.AbstractUniversalComparableAssert",
++        "org.assertj.core.api.AbstractUriAssert",
++        "org.assertj.core.api.AbstractUrlAssert",
++        "org.assertj.core.api.AbstractYearMonthAssert",
++        "org.assertj.core.api.AbstractZonedDateTimeAssert",
++        "org.assertj.core.api.ArraySortedAssert",
++        "org.assertj.core.api.Assert",
++        "org.assertj.core.api.AssertionInfo",
++        "org.assertj.core.api.Assertions",
++        "org.assertj.core.api.BigDecimalAssert",
++        "org.assertj.core.api.BigIntegerAssert",
++        "org.assertj.core.api.BooleanArrayAssert",
++        "org.assertj.core.api.BooleanAssert",
++        "org.assertj.core.api.ByteArrayAssert",
++        "org.assertj.core.api.ByteAssert",
++        "org.assertj.core.api.CharArrayAssert",
++        "org.assertj.core.api.CharSequenceAssert",
++        "org.assertj.core.api.CharacterAssert",
++        "org.assertj.core.api.ComparableAssert",
++        "org.assertj.core.api.DateAssert",
++        "org.assertj.core.api.Descriptable",
++        "org.assertj.core.api.DoubleArrayAssert",
++        "org.assertj.core.api.DoubleAssert",
++        "org.assertj.core.api.DurationAssert",
++        "org.assertj.core.api.EnumerableAssert",
++        "org.assertj.core.api.ExtensionPoints",
++        "org.assertj.core.api.FactoryBasedNavigableListAssert",
++        "org.assertj.core.api.FileAssert",
++        "org.assertj.core.api.FloatArrayAssert",
++        "org.assertj.core.api.FloatAssert",
++        "org.assertj.core.api.FloatingPointNumberAssert",
++        "org.assertj.core.api.GenericComparableAssert",
++        "org.assertj.core.api.IndexedObjectEnumerableAssert",
++        "org.assertj.core.api.InputStreamAssert",
++        "org.assertj.core.api.InstanceOfAssertFactories",
++        "org.assertj.core.api.InstantAssert",
++        "org.assertj.core.api.IntArrayAssert",
++        "org.assertj.core.api.IntegerAssert",
++        "org.assertj.core.api.ListAssert",
++        "org.assertj.core.api.LocalDateAssert",
++        "org.assertj.core.api.LocalDateTimeAssert",
++        "org.assertj.core.api.LocalTimeAssert",
++        "org.assertj.core.api.LongArrayAssert",
++        "org.assertj.core.api.LongAssert",
++        "org.assertj.core.api.NumberAssert",
++        "org.assertj.core.api.ObjectAssert",
++        "org.assertj.core.api.ObjectEnumerableAssert",
++        "org.assertj.core.api.OffsetDateTimeAssert",
++        "org.assertj.core.api.OffsetTimeAssert",
++        "org.assertj.core.api.PeriodAssert",
++        "org.assertj.core.api.ShortArrayAssert",
++        "org.assertj.core.api.ShortAssert",
++        "org.assertj.core.api.StringAssert",
++        "org.assertj.core.api.ThrowableAssert",
++        "org.assertj.core.api.UniversalComparableAssert",
++        "org.assertj.core.api.UriAssert",
++        "org.assertj.core.api.UrlAssert",
++        "org.assertj.core.api.WritableAssertionInfo",
++        "org.assertj.core.api.YearMonthAssert",
++        "org.assertj.core.api.ZonedDateTimeAssert",
++        "org.assertj.core.configuration.Configuration",
++        "org.assertj.core.configuration.ConfigurationProvider",
++        "org.assertj.core.configuration.PreferredAssumptionException",
++        "org.assertj.core.configuration.PreferredAssumptionException$1",
++        "org.assertj.core.configuration.Services",
++        "org.assertj.core.data.TemporalOffset",
++        "org.assertj.core.data.TemporalUnitLessThanOffset",
++        "org.assertj.core.data.TemporalUnitOffset",
++        "org.assertj.core.data.TemporalUnitWithinOffset",
++        "org.assertj.core.description.Description",
++        "org.assertj.core.description.LazyTextDescription",
++        "org.assertj.core.description.TextDescription",
++        "org.assertj.core.error.AssertionErrorCreator",
++        "org.assertj.core.error.BasicErrorMessageFactory",
++        "org.assertj.core.error.ConstructorInvoker",
++        "org.assertj.core.error.DescriptionFormatter",
++        "org.assertj.core.error.ErrorMessageFactory",
++        "org.assertj.core.error.GroupTypeDescription",
++        "org.assertj.core.error.MessageFormatter",
++        "org.assertj.core.error.uri.ShouldHaveFragment",
++        "org.assertj.core.groups.Tuple",
++        "org.assertj.core.internal.AbstractComparisonStrategy",
++        "org.assertj.core.internal.Comparables",
++        "org.assertj.core.internal.ComparatorBasedComparisonStrategy",
++        "org.assertj.core.internal.ComparisonStrategy",
++        "org.assertj.core.internal.Conditions",
++        "org.assertj.core.internal.Failures",
++        "org.assertj.core.internal.Objects",
++        "org.assertj.core.internal.StandardComparisonStrategy",
++        "org.assertj.core.presentation.CompositeRepresentation",
++        "org.assertj.core.presentation.PredicateDescription",
++        "org.assertj.core.presentation.Representation",
++        "org.assertj.core.presentation.StandardRepresentation",
++        "org.assertj.core.util.Arrays",
++        "org.assertj.core.util.Lists",
++        "org.assertj.core.util.Streams",
++        "org.assertj.core.util.Strings",
++        "org.assertj.core.util.Throwables",
++        "org.assertj.core.util.diff.ChangeDelta",
++        "org.assertj.core.util.diff.DeleteDelta",
++        "org.assertj.core.util.diff.Delta",
++        "org.assertj.core.util.diff.InsertDelta",
++        "org.assertj.core.util.introspection.FieldSupport",
++        "org.assertj.core.util.introspection.IntrospectionError",
++        "org.assertj.core.util.introspection.PropertySupport"
++      ]
++    }
++  },
++  "status": "preserved",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "dfbdb3627849d2286d6e8a30bd358e13585b9bd8160e6bffa9ddd44004062bda",
++    "UpgradeObservation": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37",
++    "UpgradeProbe": "86a8b8efa938619c5a800de67dbfe2798664f0979aed66d6e3bfd09ecdbc0c39",
++    "UpgradeTrace$CheckedReplay": "3e7148a51d62b2c9788dc9139dc719da45d74ccf02225c3154b6b550c1b1c4d2",
++    "UpgradeTrace$NumericInputs": "fe12d7f7522574fb5b19b437b1d9bb2481aeb9f843daebfcfe3a3beed329e1a8",
++    "UpgradeTrace$PublicActions": "f1a5f396d83380eeee2a50d1361ee71d86eadceb68c90907add98a0693a5dea0",
++    "UpgradeTrace": "3b2c41894d0f80e48fe3cc3a3452028690f9e07a7af9909dbb8b95b035fd5aff"
++  },
++  "differences": [],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 5.2
++}
+--- /dev/null
++++ b/verification/projects/assertj/assertj/4423/01230a16a2812f8596974c09b4fee9a128c556c0-ef7ca9655ec8200a072cc4bc2f81a1e1944927f3/runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/change-plan/receipts/d9e946c17a0b3037c8d73a80f526637422fe2c4f3c4b53134d0774365a82f899.json
+@@ -0,0 +1,446 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Use the same URI without the #part suffix and call hasNoFragment().",
++  "domainBasis": "URI.getFragment() is null for an omitted fragment.",
++  "cases": [
++    {
++      "args": [
++        "3"
++      ],
++      "expected": {
++        "return": "same=true"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "25.0.5",
++    "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "01230a16a2812f8596974c09b4fee9a128c556c0",
++      "sourceSha256": "1e221f5d9122b42e9c52c00ae3cbc4ab2faaec857326fd717f01dc4d4bcb58ef",
++      "callerClassSha256": "8de0bae3c9e44142739545c722ce0933932cfb06fe1aac0e5b0a9319042f4051",
++      "classpath": [
++        "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++        "51e99ee7f17bbcc6a2a5e4c704e99753c118acb445e1a9d71a1d6b32ce9a8283",
++        "d78396e3c5bce3f2865c9186647481e5589d34cacc632484715b686108d17c66"
++      ],
++      "dependency": "51e99ee7f17bbcc6a2a5e4c704e99753c118acb445e1a9d71a1d6b32ce9a8283",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++      "clientArtifactSha256": "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "37fc1535e6549cb22bf5dadffbf33d001383209de6b180cb194b784525408d7f",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "same=true"
++            },
++            {
++              "return": "same=true"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.assertj.core.api.AbstractArrayAssert",
++        "org.assertj.core.api.AbstractAssert",
++        "org.assertj.core.api.AbstractBigDecimalAssert",
++        "org.assertj.core.api.AbstractBigIntegerAssert",
++        "org.assertj.core.api.AbstractBooleanArrayAssert",
++        "org.assertj.core.api.AbstractBooleanAssert",
++        "org.assertj.core.api.AbstractByteArrayAssert",
++        "org.assertj.core.api.AbstractByteAssert",
++        "org.assertj.core.api.AbstractCharArrayAssert",
++        "org.assertj.core.api.AbstractCharSequenceAssert",
++        "org.assertj.core.api.AbstractCharacterAssert",
++        "org.assertj.core.api.AbstractCollectionAssert",
++        "org.assertj.core.api.AbstractComparableAssert",
++        "org.assertj.core.api.AbstractDateAssert",
++        "org.assertj.core.api.AbstractDoubleArrayAssert",
++        "org.assertj.core.api.AbstractDoubleAssert",
++        "org.assertj.core.api.AbstractDurationAssert",
++        "org.assertj.core.api.AbstractEnumerableAssert",
++        "org.assertj.core.api.AbstractFileAssert",
++        "org.assertj.core.api.AbstractFloatArrayAssert",
++        "org.assertj.core.api.AbstractFloatAssert",
++        "org.assertj.core.api.AbstractInputStreamAssert",
++        "org.assertj.core.api.AbstractInstantAssert",
++        "org.assertj.core.api.AbstractIntArrayAssert",
++        "org.assertj.core.api.AbstractIntegerAssert",
++        "org.assertj.core.api.AbstractIterableAssert",
++        "org.assertj.core.api.AbstractListAssert",
++        "org.assertj.core.api.AbstractLocalDateAssert",
++        "org.assertj.core.api.AbstractLocalDateTimeAssert",
++        "org.assertj.core.api.AbstractLocalTimeAssert",
++        "org.assertj.core.api.AbstractLongArrayAssert",
++        "org.assertj.core.api.AbstractLongAssert",
++        "org.assertj.core.api.AbstractObjectAssert",
++        "org.assertj.core.api.AbstractOffsetDateTimeAssert",
++        "org.assertj.core.api.AbstractOffsetTimeAssert",
++        "org.assertj.core.api.AbstractPeriodAssert",
++        "org.assertj.core.api.AbstractShortArrayAssert",
++        "org.assertj.core.api.AbstractShortAssert",
++        "org.assertj.core.api.AbstractStringAssert",
++        "org.assertj.core.api.AbstractTemporalAssert",
++        "org.assertj.core.api.AbstractThrowableAssert",
++        "org.assertj.core.api.AbstractUniversalComparableAssert",
++        "org.assertj.core.api.AbstractUriAssert",
++        "org.assertj.core.api.AbstractUrlAssert",
++        "org.assertj.core.api.AbstractYearMonthAssert",
++        "org.assertj.core.api.AbstractZonedDateTimeAssert",
++        "org.assertj.core.api.ArraySortedAssert",
++        "org.assertj.core.api.Assert",
++        "org.assertj.core.api.AssertionInfo",
++        "org.assertj.core.api.Assertions",
++        "org.assertj.core.api.BigDecimalAssert",
++        "org.assertj.core.api.BigIntegerAssert",
++        "org.assertj.core.api.BooleanArrayAssert",
++        "org.assertj.core.api.BooleanAssert",
++        "org.assertj.core.api.ByteArrayAssert",
++        "org.assertj.core.api.ByteAssert",
++        "org.assertj.core.api.CharArrayAssert",
++        "org.assertj.core.api.CharSequenceAssert",
++        "org.assertj.core.api.CharacterAssert",
++        "org.assertj.core.api.ComparableAssert",
++        "org.assertj.core.api.DateAssert",
++        "org.assertj.core.api.Descriptable",
++        "org.assertj.core.api.DoubleArrayAssert",
++        "org.assertj.core.api.DoubleAssert",
++        "org.assertj.core.api.DurationAssert",
++        "org.assertj.core.api.EnumerableAssert",
++        "org.assertj.core.api.ExtensionPoints",
++        "org.assertj.core.api.FactoryBasedNavigableListAssert",
++        "org.assertj.core.api.FileAssert",
++        "org.assertj.core.api.FloatArrayAssert",
++        "org.assertj.core.api.FloatAssert",
++        "org.assertj.core.api.FloatingPointNumberAssert",
++        "org.assertj.core.api.GenericComparableAssert",
++        "org.assertj.core.api.IndexedObjectEnumerableAssert",
++        "org.assertj.core.api.InputStreamAssert",
++        "org.assertj.core.api.InstanceOfAssertFactories",
++        "org.assertj.core.api.InstantAssert",
++        "org.assertj.core.api.IntArrayAssert",
++        "org.assertj.core.api.IntegerAssert",
++        "org.assertj.core.api.ListAssert",
++        "org.assertj.core.api.LocalDateAssert",
++        "org.assertj.core.api.LocalDateTimeAssert",
++        "org.assertj.core.api.LocalTimeAssert",
++        "org.assertj.core.api.LongArrayAssert",
++        "org.assertj.core.api.LongAssert",
++        "org.assertj.core.api.NumberAssert",
++        "org.assertj.core.api.ObjectAssert",
++        "org.assertj.core.api.ObjectEnumerableAssert",
++        "org.assertj.core.api.OffsetDateTimeAssert",
++        "org.assertj.core.api.OffsetTimeAssert",
++        "org.assertj.core.api.PeriodAssert",
++        "org.assertj.core.api.ShortArrayAssert",
++        "org.assertj.core.api.ShortAssert",
++        "org.assertj.core.api.StringAssert",
++        "org.assertj.core.api.ThrowableAssert",
++        "org.assertj.core.api.UniversalComparableAssert",
++        "org.assertj.core.api.UriAssert",
++        "org.assertj.core.api.UrlAssert",
++        "org.assertj.core.api.WritableAssertionInfo",
++        "org.assertj.core.api.YearMonthAssert",
++        "org.assertj.core.api.ZonedDateTimeAssert",
++        "org.assertj.core.configuration.Configuration",
++        "org.assertj.core.configuration.ConfigurationProvider",
++        "org.assertj.core.configuration.PreferredAssumptionException",
++        "org.assertj.core.configuration.PreferredAssumptionException$1",
++        "org.assertj.core.configuration.Services",
++        "org.assertj.core.data.TemporalOffset",
++        "org.assertj.core.data.TemporalUnitLessThanOffset",
++        "org.assertj.core.data.TemporalUnitOffset",
++        "org.assertj.core.data.TemporalUnitWithinOffset",
++        "org.assertj.core.description.Description",
++        "org.assertj.core.description.LazyTextDescription",
++        "org.assertj.core.description.TextDescription",
++        "org.assertj.core.error.AssertionErrorCreator",
++        "org.assertj.core.error.ConstructorInvoker",
++        "org.assertj.core.error.ErrorMessageFactory",
++        "org.assertj.core.error.GroupTypeDescription",
++        "org.assertj.core.internal.AbstractComparisonStrategy",
++        "org.assertj.core.internal.Comparables",
++        "org.assertj.core.internal.ComparisonStrategy",
++        "org.assertj.core.internal.Conditions",
++        "org.assertj.core.internal.Failures",
++        "org.assertj.core.internal.Objects",
++        "org.assertj.core.internal.StandardComparisonStrategy",
++        "org.assertj.core.internal.Uris",
++        "org.assertj.core.presentation.CompositeRepresentation",
++        "org.assertj.core.presentation.Representation",
++        "org.assertj.core.presentation.StandardRepresentation",
++        "org.assertj.core.util.Arrays",
++        "org.assertj.core.util.Lists",
++        "org.assertj.core.util.Streams",
++        "org.assertj.core.util.introspection.FieldSupport",
++        "org.assertj.core.util.introspection.IntrospectionError",
++        "org.assertj.core.util.introspection.PropertySupport"
++      ]
++    },
++    "new": {
++      "commit": "ef7ca9655ec8200a072cc4bc2f81a1e1944927f3",
++      "sourceSha256": "1e221f5d9122b42e9c52c00ae3cbc4ab2faaec857326fd717f01dc4d4bcb58ef",
++      "callerClassSha256": "8de0bae3c9e44142739545c722ce0933932cfb06fe1aac0e5b0a9319042f4051",
++      "classpath": [
++        "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++        "16e3296490711ccd1ce1a92775cd83a3f51734a6b41a4cfcc03c4a20c4a1dfeb",
++        "d78396e3c5bce3f2865c9186647481e5589d34cacc632484715b686108d17c66"
++      ],
++      "dependency": "16e3296490711ccd1ce1a92775cd83a3f51734a6b41a4cfcc03c4a20c4a1dfeb",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++      "clientArtifactSha256": "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "80f8dbf2d310d515cc828847c42e3168d6e093fb31b66cbcd09396a472974ca0",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "same=true"
++            },
++            {
++              "return": "same=true"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.assertj.core.api.AbstractArrayAssert",
++        "org.assertj.core.api.AbstractAssert",
++        "org.assertj.core.api.AbstractBigDecimalAssert",
++        "org.assertj.core.api.AbstractBigIntegerAssert",
++        "org.assertj.core.api.AbstractBooleanArrayAssert",
++        "org.assertj.core.api.AbstractBooleanAssert",
++        "org.assertj.core.api.AbstractByteArrayAssert",
++        "org.assertj.core.api.AbstractByteAssert",
++        "org.assertj.core.api.AbstractCharArrayAssert",
++        "org.assertj.core.api.AbstractCharSequenceAssert",
++        "org.assertj.core.api.AbstractCharacterAssert",
++        "org.assertj.core.api.AbstractCollectionAssert",
++        "org.assertj.core.api.AbstractComparableAssert",
++        "org.assertj.core.api.AbstractDateAssert",
++        "org.assertj.core.api.AbstractDoubleArrayAssert",
++        "org.assertj.core.api.AbstractDoubleAssert",
++        "org.assertj.core.api.AbstractDurationAssert",
++        "org.assertj.core.api.AbstractEnumerableAssert",
++        "org.assertj.core.api.AbstractFileAssert",
++        "org.assertj.core.api.AbstractFloatArrayAssert",
++        "org.assertj.core.api.AbstractFloatAssert",
++        "org.assertj.core.api.AbstractInputStreamAssert",
++        "org.assertj.core.api.AbstractInstantAssert",
++        "org.assertj.core.api.AbstractIntArrayAssert",
++        "org.assertj.core.api.AbstractIntegerAssert",
++        "org.assertj.core.api.AbstractIterableAssert",
++        "org.assertj.core.api.AbstractListAssert",
++        "org.assertj.core.api.AbstractLocalDateAssert",
++        "org.assertj.core.api.AbstractLocalDateTimeAssert",
++        "org.assertj.core.api.AbstractLocalTimeAssert",
++        "org.assertj.core.api.AbstractLongArrayAssert",
++        "org.assertj.core.api.AbstractLongAssert",
++        "org.assertj.core.api.AbstractObjectAssert",
++        "org.assertj.core.api.AbstractOffsetDateTimeAssert",
++        "org.assertj.core.api.AbstractOffsetTimeAssert",
++        "org.assertj.core.api.AbstractPeriodAssert",
++        "org.assertj.core.api.AbstractShortArrayAssert",
++        "org.assertj.core.api.AbstractShortAssert",
++        "org.assertj.core.api.AbstractStringAssert",
++        "org.assertj.core.api.AbstractTemporalAssert",
++        "org.assertj.core.api.AbstractThrowableAssert",
++        "org.assertj.core.api.AbstractUniversalComparableAssert",
++        "org.assertj.core.api.AbstractUriAssert",
++        "org.assertj.core.api.AbstractUrlAssert",
++        "org.assertj.core.api.AbstractYearMonthAssert",
++        "org.assertj.core.api.AbstractZonedDateTimeAssert",
++        "org.assertj.core.api.ArraySortedAssert",
++        "org.assertj.core.api.Assert",
++        "org.assertj.core.api.AssertionInfo",
++        "org.assertj.core.api.Assertions",
++        "org.assertj.core.api.BigDecimalAssert",
++        "org.assertj.core.api.BigIntegerAssert",
++        "org.assertj.core.api.BooleanArrayAssert",
++        "org.assertj.core.api.BooleanAssert",
++        "org.assertj.core.api.ByteArrayAssert",
++        "org.assertj.core.api.ByteAssert",
++        "org.assertj.core.api.CharArrayAssert",
++        "org.assertj.core.api.CharSequenceAssert",
++        "org.assertj.core.api.CharacterAssert",
++        "org.assertj.core.api.ComparableAssert",
++        "org.assertj.core.api.DateAssert",
++        "org.assertj.core.api.Descriptable",
++        "org.assertj.core.api.DoubleArrayAssert",
++        "org.assertj.core.api.DoubleAssert",
++        "org.assertj.core.api.DurationAssert",
++        "org.assertj.core.api.EnumerableAssert",
++        "org.assertj.core.api.ExtensionPoints",
++        "org.assertj.core.api.FactoryBasedNavigableListAssert",
++        "org.assertj.core.api.FileAssert",
++        "org.assertj.core.api.FloatArrayAssert",
++        "org.assertj.core.api.FloatAssert",
++        "org.assertj.core.api.FloatingPointNumberAssert",
++        "org.assertj.core.api.GenericComparableAssert",
++        "org.assertj.core.api.IndexedObjectEnumerableAssert",
++        "org.assertj.core.api.InputStreamAssert",
++        "org.assertj.core.api.InstanceOfAssertFactories",
++        "org.assertj.core.api.InstantAssert",
++        "org.assertj.core.api.IntArrayAssert",
++        "org.assertj.core.api.IntegerAssert",
++        "org.assertj.core.api.ListAssert",
++        "org.assertj.core.api.LocalDateAssert",
++        "org.assertj.core.api.LocalDateTimeAssert",
++        "org.assertj.core.api.LocalTimeAssert",
++        "org.assertj.core.api.LongArrayAssert",
++        "org.assertj.core.api.LongAssert",
++        "org.assertj.core.api.NumberAssert",
++        "org.assertj.core.api.ObjectAssert",
++        "org.assertj.core.api.ObjectEnumerableAssert",
++        "org.assertj.core.api.OffsetDateTimeAssert",
++        "org.assertj.core.api.OffsetTimeAssert",
++        "org.assertj.core.api.PeriodAssert",
++        "org.assertj.core.api.ShortArrayAssert",
++        "org.assertj.core.api.ShortAssert",
++        "org.assertj.core.api.StringAssert",
++        "org.assertj.core.api.ThrowableAssert",
++        "org.assertj.core.api.UniversalComparableAssert",
++        "org.assertj.core.api.UriAssert",
++        "org.assertj.core.api.UrlAssert",
++        "org.assertj.core.api.WritableAssertionInfo",
++        "org.assertj.core.api.YearMonthAssert",
++        "org.assertj.core.api.ZonedDateTimeAssert",
++        "org.assertj.core.configuration.Configuration",
++        "org.assertj.core.configuration.ConfigurationProvider",
++        "org.assertj.core.configuration.PreferredAssumptionException",
++        "org.assertj.core.configuration.PreferredAssumptionException$1",
++        "org.assertj.core.configuration.Services",
++        "org.assertj.core.data.TemporalOffset",
++        "org.assertj.core.data.TemporalUnitLessThanOffset",
++        "org.assertj.core.data.TemporalUnitOffset",
++        "org.assertj.core.data.TemporalUnitWithinOffset",
++        "org.assertj.core.description.Description",
++        "org.assertj.core.description.LazyTextDescription",
++        "org.assertj.core.description.TextDescription",
++        "org.assertj.core.error.AssertionErrorCreator",
++        "org.assertj.core.error.ConstructorInvoker",
++        "org.assertj.core.error.ErrorMessageFactory",
++        "org.assertj.core.error.GroupTypeDescription",
++        "org.assertj.core.internal.AbstractComparisonStrategy",
++        "org.assertj.core.internal.Comparables",
++        "org.assertj.core.internal.ComparisonStrategy",
++        "org.assertj.core.internal.Conditions",
++        "org.assertj.core.internal.Failures",
++        "org.assertj.core.internal.Objects",
++        "org.assertj.core.internal.StandardComparisonStrategy",
++        "org.assertj.core.presentation.CompositeRepresentation",
++        "org.assertj.core.presentation.Representation",
++        "org.assertj.core.presentation.StandardRepresentation",
++        "org.assertj.core.util.Arrays",
++        "org.assertj.core.util.Lists",
++        "org.assertj.core.util.Streams",
++        "org.assertj.core.util.introspection.FieldSupport",
++        "org.assertj.core.util.introspection.IntrospectionError",
++        "org.assertj.core.util.introspection.PropertySupport"
++      ]
++    }
++  },
++  "status": "preserved",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "dfbdb3627849d2286d6e8a30bd358e13585b9bd8160e6bffa9ddd44004062bda",
++    "UpgradeObservation": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37",
++    "UpgradeProbe": "86a8b8efa938619c5a800de67dbfe2798664f0979aed66d6e3bfd09ecdbc0c39",
++    "UpgradeTrace$CheckedReplay": "3e7148a51d62b2c9788dc9139dc719da45d74ccf02225c3154b6b550c1b1c4d2",
++    "UpgradeTrace$NumericInputs": "fe12d7f7522574fb5b19b437b1d9bb2481aeb9f843daebfcfe3a3beed329e1a8",
++    "UpgradeTrace$PublicActions": "f1a5f396d83380eeee2a50d1361ee71d86eadceb68c90907add98a0693a5dea0",
++    "UpgradeTrace": "3b2c41894d0f80e48fe3cc3a3452028690f9e07a7af9909dbb8b95b035fd5aff"
++  },
++  "differences": [],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 4.608
++}
+--- /dev/null
++++ b/verification/projects/assertj/assertj/4423/01230a16a2812f8596974c09b4fee9a128c556c0-ef7ca9655ec8200a072cc4bc2f81a1e1944927f3/runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/change-plan/receipts/ea90aff88ba30e9d685308b0d3a6800aa6b9ac5b832ecfaa9b3942b5be32ed1b.json
+@@ -0,0 +1,230 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Read AbstractUriAssert.class.getDeclaredField(\"uris\") and inspect its modifiers and declared type when it exists.",
++  "domainBasis": "The move removes the field and its internal support class. The parent marked the field VisibleForTesting. This is a subclass compatibility risk outside the supported fluent-method claim.",
++  "cases": [
++    {
++      "args": [
++        "5"
++      ],
++      "expected": {
++        "return": "true,org.assertj.core.internal.Uris"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "25.0.5",
++    "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "01230a16a2812f8596974c09b4fee9a128c556c0",
++      "sourceSha256": "1e221f5d9122b42e9c52c00ae3cbc4ab2faaec857326fd717f01dc4d4bcb58ef",
++      "callerClassSha256": "8de0bae3c9e44142739545c722ce0933932cfb06fe1aac0e5b0a9319042f4051",
++      "classpath": [
++        "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++        "51e99ee7f17bbcc6a2a5e4c704e99753c118acb445e1a9d71a1d6b32ce9a8283",
++        "d78396e3c5bce3f2865c9186647481e5589d34cacc632484715b686108d17c66"
++      ],
++      "dependency": "51e99ee7f17bbcc6a2a5e4c704e99753c118acb445e1a9d71a1d6b32ce9a8283",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++      "clientArtifactSha256": "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "37fc1535e6549cb22bf5dadffbf33d001383209de6b180cb194b784525408d7f",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "true,org.assertj.core.internal.Uris"
++            },
++            {
++              "return": "true,org.assertj.core.internal.Uris"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.assertj.core.api.AbstractAssert",
++        "org.assertj.core.api.AbstractCharSequenceAssert",
++        "org.assertj.core.api.AbstractCollectionAssert",
++        "org.assertj.core.api.AbstractComparableAssert",
++        "org.assertj.core.api.AbstractIterableAssert",
++        "org.assertj.core.api.AbstractListAssert",
++        "org.assertj.core.api.AbstractObjectAssert",
++        "org.assertj.core.api.AbstractStringAssert",
++        "org.assertj.core.api.AbstractUriAssert",
++        "org.assertj.core.api.Assert",
++        "org.assertj.core.api.AssertionInfo",
++        "org.assertj.core.api.ComparableAssert",
++        "org.assertj.core.api.Descriptable",
++        "org.assertj.core.api.EnumerableAssert",
++        "org.assertj.core.api.ExtensionPoints",
++        "org.assertj.core.api.FactoryBasedNavigableListAssert",
++        "org.assertj.core.api.IndexedObjectEnumerableAssert",
++        "org.assertj.core.api.ListAssert",
++        "org.assertj.core.api.ObjectAssert",
++        "org.assertj.core.api.ObjectEnumerableAssert",
++        "org.assertj.core.description.Description",
++        "org.assertj.core.description.LazyTextDescription",
++        "org.assertj.core.description.TextDescription",
++        "org.assertj.core.internal.ComparisonStrategy",
++        "org.assertj.core.internal.Uris"
++      ]
++    },
++    "new": {
++      "commit": "ef7ca9655ec8200a072cc4bc2f81a1e1944927f3",
++      "sourceSha256": "1e221f5d9122b42e9c52c00ae3cbc4ab2faaec857326fd717f01dc4d4bcb58ef",
++      "callerClassSha256": "8de0bae3c9e44142739545c722ce0933932cfb06fe1aac0e5b0a9319042f4051",
++      "classpath": [
++        "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++        "16e3296490711ccd1ce1a92775cd83a3f51734a6b41a4cfcc03c4a20c4a1dfeb",
++        "d78396e3c5bce3f2865c9186647481e5589d34cacc632484715b686108d17c66"
++      ],
++      "dependency": "16e3296490711ccd1ce1a92775cd83a3f51734a6b41a4cfcc03c4a20c4a1dfeb",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++      "clientArtifactSha256": "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "80f8dbf2d310d515cc828847c42e3168d6e093fb31b66cbcd09396a472974ca0",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "absent"
++            },
++            {
++              "return": "absent"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.assertj.core.api.AbstractAssert",
++        "org.assertj.core.api.AbstractCharSequenceAssert",
++        "org.assertj.core.api.AbstractCollectionAssert",
++        "org.assertj.core.api.AbstractComparableAssert",
++        "org.assertj.core.api.AbstractIterableAssert",
++        "org.assertj.core.api.AbstractListAssert",
++        "org.assertj.core.api.AbstractObjectAssert",
++        "org.assertj.core.api.AbstractStringAssert",
++        "org.assertj.core.api.AbstractUriAssert",
++        "org.assertj.core.api.Assert",
++        "org.assertj.core.api.AssertionInfo",
++        "org.assertj.core.api.ComparableAssert",
++        "org.assertj.core.api.Descriptable",
++        "org.assertj.core.api.EnumerableAssert",
++        "org.assertj.core.api.ExtensionPoints",
++        "org.assertj.core.api.FactoryBasedNavigableListAssert",
++        "org.assertj.core.api.IndexedObjectEnumerableAssert",
++        "org.assertj.core.api.ListAssert",
++        "org.assertj.core.api.ObjectAssert",
++        "org.assertj.core.api.ObjectEnumerableAssert",
++        "org.assertj.core.description.Description",
++        "org.assertj.core.description.LazyTextDescription",
++        "org.assertj.core.description.TextDescription",
++        "org.assertj.core.internal.ComparisonStrategy"
++      ]
++    }
++  },
++  "status": "changed",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "dfbdb3627849d2286d6e8a30bd358e13585b9bd8160e6bffa9ddd44004062bda",
++    "UpgradeObservation": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37",
++    "UpgradeProbe": "86a8b8efa938619c5a800de67dbfe2798664f0979aed66d6e3bfd09ecdbc0c39",
++    "UpgradeTrace$CheckedReplay": "3e7148a51d62b2c9788dc9139dc719da45d74ccf02225c3154b6b550c1b1c4d2",
++    "UpgradeTrace$NumericInputs": "fe12d7f7522574fb5b19b437b1d9bb2481aeb9f843daebfcfe3a3beed329e1a8",
++    "UpgradeTrace$PublicActions": "f1a5f396d83380eeee2a50d1361ee71d86eadceb68c90907add98a0693a5dea0",
++    "UpgradeTrace": "3b2c41894d0f80e48fe3cc3a3452028690f9e07a7af9909dbb8b95b035fd5aff"
++  },
++  "differences": [
++    0
++  ],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 3.884
++}
+--- /dev/null
++++ b/verification/projects/assertj/assertj/4423/01230a16a2812f8596974c09b4fee9a128c556c0-ef7ca9655ec8200a072cc4bc2f81a1e1944927f3/runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/change-plan/result.json
+@@ -0,0 +1,1554 @@
++{
++  "schema": "java-change-plan/v1",
++  "change": "https://github.com/assertj/assertj/pull/4423",
++  "launches": {
++    "old": {
++      "production": {
++        "kind": "production",
++        "jdk": {
++          "release": {
++            "JAVA_VERSION": "25.0.5",
++            "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
++            "IMPLEMENTOR": "Eclipse Adoptium",
++            "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
++            "OS_ARCH": "x86_64"
++          },
++          "image": "32454b4efa43c32a5ba4fc0efeadf3814da31bdbb510f29722c31a98fd5b445d"
++        },
++        "classpath": [
++          {
++            "name": "client.jar",
++            "file": "/tmp/fast-follow-job-j2vgz4fa/client.jar",
++            "originalFile": "/tmp/fast-follow-job-j2vgz4fa/client.jar",
++            "deploymentPath": "/tmp/fast-follow-job-j2vgz4fa/client.jar",
++            "sha256": "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++            "introducedBy": {
++              "root": 0
++            }
++          },
++          {
++            "name": "assertj-core-3.27.8-SNAPSHOT.jar",
++            "file": "/tmp/fast-follow-job-j2vgz4fa/runtime/parent/assertj-core-3.27.8-SNAPSHOT.jar",
++            "originalFile": "/tmp/fast-follow-job-j2vgz4fa/runtime/parent/assertj-core-3.27.8-SNAPSHOT.jar",
++            "deploymentPath": "/tmp/fast-follow-job-j2vgz4fa/runtime/parent/assertj-core-3.27.8-SNAPSHOT.jar",
++            "sha256": "51e99ee7f17bbcc6a2a5e4c704e99753c118acb445e1a9d71a1d6b32ce9a8283",
++            "introducedBy": {
++              "root": 1
++            }
++          },
++          {
++            "name": "byte-buddy-1.18.3.jar",
++            "file": "/tmp/fast-follow-job-j2vgz4fa/runtime/parent/byte-buddy-1.18.3.jar",
++            "originalFile": "/tmp/fast-follow-job-j2vgz4fa/runtime/parent/byte-buddy-1.18.3.jar",
++            "deploymentPath": "/tmp/fast-follow-job-j2vgz4fa/runtime/parent/byte-buddy-1.18.3.jar",
++            "sha256": "d78396e3c5bce3f2865c9186647481e5589d34cacc632484715b686108d17c66",
++            "introducedBy": {
++              "root": 2
++            }
++          }
++        ],
++        "environment": {
++          "locale": "C.UTF-8",
++          "timezone": "UTC",
++          "home": "fresh trial",
++          "inputs": []
++        },
++        "orderedRoots": [
++          "/tmp/fast-follow-job-j2vgz4fa/client.jar",
++          "/tmp/fast-follow-job-j2vgz4fa/runtime/parent/assertj-core-3.27.8-SNAPSHOT.jar",
++          "/tmp/fast-follow-job-j2vgz4fa/runtime/parent/byte-buddy-1.18.3.jar"
++        ],
++        "loader": {
++          "scope": "application",
++          "delegation": "parent-first"
++        },
++        "clientIndex": 0,
++        "manifestClassPath": {
++          "declarations": [],
++          "bound": [],
++          "absent": [],
++          "unresolved": [],
++          "edges": []
++        },
++        "key": "0da9eeba1a8000d9b41e1948ce3a88b34e87d505d325b5305ac81e6005b127c3",
++        "commit": "01230a16a2812f8596974c09b4fee9a128c556c0",
++        "sourceSha256": "1e221f5d9122b42e9c52c00ae3cbc4ab2faaec857326fd717f01dc4d4bcb58ef",
++        "preparation": "Same compiled project caller and the registered original runtime for this revision."
++      },
++      "classes": [
++        {
++          "bound_release": 25,
++          "candidates": [
++            {
++              "entry": "PublicCaller.class",
++              "provider": "/tmp/fast-follow-job-j2vgz4fa/client.jar",
++              "sha256": "8de0bae3c9e44142739545c722ce0933932cfb06fe1aac0e5b0a9319042f4051"
++            }
++          ],
++          "class": "PublicCaller",
++          "entry": "PublicCaller.class",
++          "index": 0,
++          "manifest": "disabled",
++          "method": {
++            "access": 9,
++            "declared": true,
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "name": "observe",
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "static": true
++          },
++          "provider": "/tmp/fast-follow-job-j2vgz4fa/client.jar",
++          "selected_by": "rule",
++          "sha256": "8de0bae3c9e44142739545c722ce0933932cfb06fe1aac0e5b0a9319042f4051",
++          "shadowed": []
++        }
++      ]
++    },
++    "new": {
++      "production": {
++        "kind": "production",
++        "jdk": {
++          "release": {
++            "JAVA_VERSION": "25.0.5",
++            "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
++            "IMPLEMENTOR": "Eclipse Adoptium",
++            "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
++            "OS_ARCH": "x86_64"
++          },
++          "image": "32454b4efa43c32a5ba4fc0efeadf3814da31bdbb510f29722c31a98fd5b445d"
++        },
++        "classpath": [
++          {
++            "name": "client.jar",
++            "file": "/tmp/fast-follow-job-j2vgz4fa/client.jar",
++            "originalFile": "/tmp/fast-follow-job-j2vgz4fa/client.jar",
++            "deploymentPath": "/tmp/fast-follow-job-j2vgz4fa/client.jar",
++            "sha256": "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++            "introducedBy": {
++              "root": 0
++            }
++          },
++          {
++            "name": "assertj-core-3.27.8-SNAPSHOT.jar",
++            "file": "/tmp/fast-follow-job-j2vgz4fa/runtime/fix/assertj-core-3.27.8-SNAPSHOT.jar",
++            "originalFile": "/tmp/fast-follow-job-j2vgz4fa/runtime/fix/assertj-core-3.27.8-SNAPSHOT.jar",
++            "deploymentPath": "/tmp/fast-follow-job-j2vgz4fa/runtime/fix/assertj-core-3.27.8-SNAPSHOT.jar",
++            "sha256": "16e3296490711ccd1ce1a92775cd83a3f51734a6b41a4cfcc03c4a20c4a1dfeb",
++            "introducedBy": {
++              "root": 1
++            }
++          },
++          {
++            "name": "byte-buddy-1.18.3.jar",
++            "file": "/tmp/fast-follow-job-j2vgz4fa/runtime/fix/byte-buddy-1.18.3.jar",
++            "originalFile": "/tmp/fast-follow-job-j2vgz4fa/runtime/fix/byte-buddy-1.18.3.jar",
++            "deploymentPath": "/tmp/fast-follow-job-j2vgz4fa/runtime/fix/byte-buddy-1.18.3.jar",
++            "sha256": "d78396e3c5bce3f2865c9186647481e5589d34cacc632484715b686108d17c66",
++            "introducedBy": {
++              "root": 2
++            }
++          }
++        ],
++        "environment": {
++          "locale": "C.UTF-8",
++          "timezone": "UTC",
++          "home": "fresh trial",
++          "inputs": []
++        },
++        "orderedRoots": [
++          "/tmp/fast-follow-job-j2vgz4fa/client.jar",
++          "/tmp/fast-follow-job-j2vgz4fa/runtime/fix/assertj-core-3.27.8-SNAPSHOT.jar",
++          "/tmp/fast-follow-job-j2vgz4fa/runtime/fix/byte-buddy-1.18.3.jar"
++        ],
++        "loader": {
++          "scope": "application",
++          "delegation": "parent-first"
++        },
++        "clientIndex": 0,
++        "manifestClassPath": {
++          "declarations": [],
++          "bound": [],
++          "absent": [],
++          "unresolved": [],
++          "edges": []
++        },
++        "key": "240812ec998fd34e844add546ced635c02c3e9b742302d07e620e486c00f6fcb",
++        "commit": "ef7ca9655ec8200a072cc4bc2f81a1e1944927f3",
++        "sourceSha256": "1e221f5d9122b42e9c52c00ae3cbc4ab2faaec857326fd717f01dc4d4bcb58ef",
++        "preparation": "Same compiled project caller and the registered original runtime for this revision."
++      },
++      "classes": [
++        {
++          "bound_release": 25,
++          "candidates": [
++            {
++              "entry": "PublicCaller.class",
++              "provider": "/tmp/fast-follow-job-j2vgz4fa/client.jar",
++              "sha256": "8de0bae3c9e44142739545c722ce0933932cfb06fe1aac0e5b0a9319042f4051"
++            }
++          ],
++          "class": "PublicCaller",
++          "entry": "PublicCaller.class",
++          "index": 0,
++          "manifest": "disabled",
++          "method": {
++            "access": 9,
++            "declared": true,
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "name": "observe",
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "static": true
++          },
++          "provider": "/tmp/fast-follow-job-j2vgz4fa/client.jar",
++          "selected_by": "rule",
++          "sha256": "8de0bae3c9e44142739545c722ce0933932cfb06fe1aac0e5b0a9319042f4051",
++          "shadowed": []
++        }
++      ]
++    }
++  },
++  "inventory": {
++    "inputMode": "supplied only",
++    "candidateCount": 1,
++    "candidates": [
++      {
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "independentlyDiscovered": false
++      }
++    ],
++    "coverage": {
++      "archiveScans": 4,
++      "artifacts": {
++        "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9": {
++          "classes": 1,
++          "physicalDefinitions": 1,
++          "skipped": []
++        },
++        "51e99ee7f17bbcc6a2a5e4c704e99753c118acb445e1a9d71a1d6b32ce9a8283": {
++          "classes": 854,
++          "physicalDefinitions": 854,
++          "skipped": [
++            [
++              "META-INF/versions/9/module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "d78396e3c5bce3f2865c9186647481e5589d34cacc632484715b686108d17c66": {
++          "classes": 3071,
++          "physicalDefinitions": 6117,
++          "skipped": [
++            [
++              "META-INF/versions/9/module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "16e3296490711ccd1ce1a92775cd83a3f51734a6b41a4cfcc03c4a20c4a1dfeb": {
++          "classes": 853,
++          "physicalDefinitions": 853,
++          "skipped": [
++            [
++              "META-INF/versions/9/module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        }
++      }
++    }
++  },
++  "entryBindings": {
++    "37fc1535e6549cb22bf5dadffbf33d001383209de6b180cb194b784525408d7f": {
++      "schema": "java-entry-binding/v1",
++      "revision": "01230a16a2812f8596974c09b4fee9a128c556c0",
++      "side": "old",
++      "profile": "production",
++      "graph": "0da9eeba1a8000d9b41e1948ce3a88b34e87d505d325b5305ac81e6005b127c3",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "status": "bound",
++      "jvm": {
++        "owner": "PublicCaller",
++        "method": "observe",
++        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++        "status": "bound",
++        "codeSource": "file:/tmp/fast-follow-job-j2vgz4fa/client.jar",
++        "physicalEntry": "PublicCaller.class",
++        "sha256": "8de0bae3c9e44142739545c722ce0933932cfb06fe1aac0e5b0a9319042f4051",
++        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
++        "declaringClass": "PublicCaller",
++        "invocation": "invokestatic",
++        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
++      },
++      "checker": {
++        "bound_release": 25,
++        "candidates": [
++          {
++            "entry": "PublicCaller.class",
++            "provider": "/tmp/fast-follow-job-j2vgz4fa/client.jar",
++            "sha256": "8de0bae3c9e44142739545c722ce0933932cfb06fe1aac0e5b0a9319042f4051"
++          }
++        ],
++        "class": "PublicCaller",
++        "entry": "PublicCaller.class",
++        "index": 0,
++        "manifest": "disabled",
++        "method": {
++          "access": 9,
++          "declared": true,
++          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++          "name": "observe",
++          "overloads": [
++            "([Ljava/lang/String;)Ljava/lang/String;"
++          ],
++          "static": true
++        },
++        "provider": "/tmp/fast-follow-job-j2vgz4fa/client.jar",
++        "selected_by": "rule",
++        "sha256": "8de0bae3c9e44142739545c722ce0933932cfb06fe1aac0e5b0a9319042f4051",
++        "shadowed": []
++      },
++      "stockClassPath": {
++        "reason": "stock JBMC has no qualified multi-release class binding for net/bytebuddy/ByteBuddy$EnumerationImplementation$InitializationAppender.class in provider 2 (/tmp/fast-follow-job-j2vgz4fa/runtime/parent/byte-buddy-1.18.3.jar, JDK 25): the deployed class may be META-INF/versions/9/net/bytebuddy/ByteBuddy$EnumerationImplementation$InitializationAppender.class while the stock command can inspect the base member",
++        "status": "unqualified"
++      },
++      "declarationFlags": {
++        "access": 9,
++        "public": true,
++        "static": true,
++        "synthetic": false,
++        "bridge": false
++      },
++      "providerIndex": 0,
++      "provider": "/tmp/fast-follow-job-j2vgz4fa/client.jar",
++      "artifactSha256": "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++      "physicalEntry": "PublicCaller.class",
++      "classSha256": "8de0bae3c9e44142739545c722ce0933932cfb06fe1aac0e5b0a9319042f4051",
++      "candidateOrigins": [
++        {
++          "index": 0,
++          "provider": "/tmp/fast-follow-job-j2vgz4fa/client.jar",
++          "artifactSha256": "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++          "entry": "PublicCaller.class",
++          "classSha256": "8de0bae3c9e44142739545c722ce0933932cfb06fe1aac0e5b0a9319042f4051",
++          "release": null,
++          "selected": true,
++          "reason": "effective class in the first provider",
++          "member": {
++            "name": "observe",
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "declared": true,
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "access": 9,
++            "public": true,
++            "static": true,
++            "synthetic": false,
++            "bridge": false
++          }
++        }
++      ]
++    },
++    "80f8dbf2d310d515cc828847c42e3168d6e093fb31b66cbcd09396a472974ca0": {
++      "schema": "java-entry-binding/v1",
++      "revision": "ef7ca9655ec8200a072cc4bc2f81a1e1944927f3",
++      "side": "new",
++      "profile": "production",
++      "graph": "240812ec998fd34e844add546ced635c02c3e9b742302d07e620e486c00f6fcb",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "status": "bound",
++      "jvm": {
++        "owner": "PublicCaller",
++        "method": "observe",
++        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++        "status": "bound",
++        "codeSource": "file:/tmp/fast-follow-job-j2vgz4fa/client.jar",
++        "physicalEntry": "PublicCaller.class",
++        "sha256": "8de0bae3c9e44142739545c722ce0933932cfb06fe1aac0e5b0a9319042f4051",
++        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
++        "declaringClass": "PublicCaller",
++        "invocation": "invokestatic",
++        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
++      },
++      "checker": {
++        "bound_release": 25,
++        "candidates": [
++          {
++            "entry": "PublicCaller.class",
++            "provider": "/tmp/fast-follow-job-j2vgz4fa/client.jar",
++            "sha256": "8de0bae3c9e44142739545c722ce0933932cfb06fe1aac0e5b0a9319042f4051"
++          }
++        ],
++        "class": "PublicCaller",
++        "entry": "PublicCaller.class",
++        "index": 0,
++        "manifest": "disabled",
++        "method": {
++          "access": 9,
++          "declared": true,
++          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++          "name": "observe",
++          "overloads": [
++            "([Ljava/lang/String;)Ljava/lang/String;"
++          ],
++          "static": true
++        },
++        "provider": "/tmp/fast-follow-job-j2vgz4fa/client.jar",
++        "selected_by": "rule",
++        "sha256": "8de0bae3c9e44142739545c722ce0933932cfb06fe1aac0e5b0a9319042f4051",
++        "shadowed": []
++      },
++      "stockClassPath": {
++        "reason": "stock JBMC has no qualified multi-release class binding for net/bytebuddy/ByteBuddy$EnumerationImplementation$InitializationAppender.class in provider 2 (/tmp/fast-follow-job-j2vgz4fa/runtime/fix/byte-buddy-1.18.3.jar, JDK 25): the deployed class may be META-INF/versions/9/net/bytebuddy/ByteBuddy$EnumerationImplementation$InitializationAppender.class while the stock command can inspect the base member",
++        "status": "unqualified"
++      },
++      "declarationFlags": {
++        "access": 9,
++        "public": true,
++        "static": true,
++        "synthetic": false,
++        "bridge": false
++      },
++      "providerIndex": 0,
++      "provider": "/tmp/fast-follow-job-j2vgz4fa/client.jar",
++      "artifactSha256": "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++      "physicalEntry": "PublicCaller.class",
++      "classSha256": "8de0bae3c9e44142739545c722ce0933932cfb06fe1aac0e5b0a9319042f4051",
++      "candidateOrigins": [
++        {
++          "index": 0,
++          "provider": "/tmp/fast-follow-job-j2vgz4fa/client.jar",
++          "artifactSha256": "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++          "entry": "PublicCaller.class",
++          "classSha256": "8de0bae3c9e44142739545c722ce0933932cfb06fe1aac0e5b0a9319042f4051",
++          "release": null,
++          "selected": true,
++          "reason": "effective class in the first provider",
++          "member": {
++            "name": "observe",
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "declared": true,
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "access": 9,
++            "public": true,
++            "static": true,
++            "synthetic": false,
++            "bridge": false
++          }
++        }
++      ]
++    }
++  },
++  "bindingWitnesses": {
++    "37fc1535e6549cb22bf5dadffbf33d001383209de6b180cb194b784525408d7f": [
++      {
++        "claim": "q1",
++        "receipt": {
++          "path": "receipts/d0a9b5e450143c988500d708b7e7aa46538491017a64f63716f98bbe06d92ca3.json",
++          "sha256": "a371986641fc8b1b2bb9b6b785ce69cab82979b75016bcf63622570dc9ebfa24"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q2",
++        "receipt": {
++          "path": "receipts/07ad8079c945cde4bc53cf487050546574b2b947d9a571c5e41c8ae940984fbf.json",
++          "sha256": "c08a4541b679eb9ba721d669439464b4551d82dc2a9d67166b7bd0426a284fe1"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q3",
++        "receipt": {
++          "path": "receipts/d9e946c17a0b3037c8d73a80f526637422fe2c4f3c4b53134d0774365a82f899.json",
++          "sha256": "ab3e3d868c5561d38944fc2fe03a097b02762093ce1d1cb1152ae97969fa6d45"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q4",
++        "receipt": {
++          "path": "receipts/3afa673eafacfffb05e62531f953af1e2ca55abfa414838d3de5e5f1a861ff87.json",
++          "sha256": "448a6641e3dd71f0cf97b035d615374335280f85bb67b3a0f0de8d0c186e8da3"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q5",
++        "receipt": {
++          "path": "receipts/ea90aff88ba30e9d685308b0d3a6800aa6b9ac5b832ecfaa9b3942b5be32ed1b.json",
++          "sha256": "4934e9e007bc40001f308af70b003ca3edef9f5284fa4d458c959bb53a2add03"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      }
++    ],
++    "80f8dbf2d310d515cc828847c42e3168d6e093fb31b66cbcd09396a472974ca0": [
++      {
++        "claim": "q1",
++        "receipt": {
++          "path": "receipts/d0a9b5e450143c988500d708b7e7aa46538491017a64f63716f98bbe06d92ca3.json",
++          "sha256": "a371986641fc8b1b2bb9b6b785ce69cab82979b75016bcf63622570dc9ebfa24"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q2",
++        "receipt": {
++          "path": "receipts/07ad8079c945cde4bc53cf487050546574b2b947d9a571c5e41c8ae940984fbf.json",
++          "sha256": "c08a4541b679eb9ba721d669439464b4551d82dc2a9d67166b7bd0426a284fe1"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q3",
++        "receipt": {
++          "path": "receipts/d9e946c17a0b3037c8d73a80f526637422fe2c4f3c4b53134d0774365a82f899.json",
++          "sha256": "ab3e3d868c5561d38944fc2fe03a097b02762093ce1d1cb1152ae97969fa6d45"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q4",
++        "receipt": {
++          "path": "receipts/3afa673eafacfffb05e62531f953af1e2ca55abfa414838d3de5e5f1a861ff87.json",
++          "sha256": "448a6641e3dd71f0cf97b035d615374335280f85bb67b3a0f0de8d0c186e8da3"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q5",
++        "receipt": {
++          "path": "receipts/ea90aff88ba30e9d685308b0d3a6800aa6b9ac5b832ecfaa9b3942b5be32ed1b.json",
++          "sha256": "4934e9e007bc40001f308af70b003ca3edef9f5284fa4d458c959bb53a2add03"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      }
++    ]
++  },
++  "graphs": {
++    "0da9eeba1a8000d9b41e1948ce3a88b34e87d505d325b5305ac81e6005b127c3": {
++      "kind": "production",
++      "jdk": {
++        "release": {
++          "JAVA_VERSION": "25.0.5",
++          "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
++          "OS_ARCH": "x86_64"
++        },
++        "image": "32454b4efa43c32a5ba4fc0efeadf3814da31bdbb510f29722c31a98fd5b445d"
++      },
++      "classpath": [
++        {
++          "name": "client.jar",
++          "file": "/tmp/fast-follow-job-j2vgz4fa/client.jar",
++          "originalFile": "/tmp/fast-follow-job-j2vgz4fa/client.jar",
++          "deploymentPath": "/tmp/fast-follow-job-j2vgz4fa/client.jar",
++          "sha256": "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++          "introducedBy": {
++            "root": 0
++          }
++        },
++        {
++          "name": "assertj-core-3.27.8-SNAPSHOT.jar",
++          "file": "/tmp/fast-follow-job-j2vgz4fa/runtime/parent/assertj-core-3.27.8-SNAPSHOT.jar",
++          "originalFile": "/tmp/fast-follow-job-j2vgz4fa/runtime/parent/assertj-core-3.27.8-SNAPSHOT.jar",
++          "deploymentPath": "/tmp/fast-follow-job-j2vgz4fa/runtime/parent/assertj-core-3.27.8-SNAPSHOT.jar",
++          "sha256": "51e99ee7f17bbcc6a2a5e4c704e99753c118acb445e1a9d71a1d6b32ce9a8283",
++          "introducedBy": {
++            "root": 1
++          }
++        },
++        {
++          "name": "byte-buddy-1.18.3.jar",
++          "file": "/tmp/fast-follow-job-j2vgz4fa/runtime/parent/byte-buddy-1.18.3.jar",
++          "originalFile": "/tmp/fast-follow-job-j2vgz4fa/runtime/parent/byte-buddy-1.18.3.jar",
++          "deploymentPath": "/tmp/fast-follow-job-j2vgz4fa/runtime/parent/byte-buddy-1.18.3.jar",
++          "sha256": "d78396e3c5bce3f2865c9186647481e5589d34cacc632484715b686108d17c66",
++          "introducedBy": {
++            "root": 2
++          }
++        }
++      ],
++      "environment": {
++        "locale": "C.UTF-8",
++        "timezone": "UTC",
++        "home": "fresh trial",
++        "inputs": []
++      },
++      "orderedRoots": [
++        "/tmp/fast-follow-job-j2vgz4fa/client.jar",
++        "/tmp/fast-follow-job-j2vgz4fa/runtime/parent/assertj-core-3.27.8-SNAPSHOT.jar",
++        "/tmp/fast-follow-job-j2vgz4fa/runtime/parent/byte-buddy-1.18.3.jar"
++      ],
++      "loader": {
++        "scope": "application",
++        "delegation": "parent-first"
++      },
++      "clientIndex": 0,
++      "manifestClassPath": {
++        "declarations": [],
++        "bound": [],
++        "absent": [],
++        "unresolved": [],
++        "edges": []
++      },
++      "key": "0da9eeba1a8000d9b41e1948ce3a88b34e87d505d325b5305ac81e6005b127c3",
++      "commit": "01230a16a2812f8596974c09b4fee9a128c556c0",
++      "sourceSha256": "1e221f5d9122b42e9c52c00ae3cbc4ab2faaec857326fd717f01dc4d4bcb58ef",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision."
++    },
++    "240812ec998fd34e844add546ced635c02c3e9b742302d07e620e486c00f6fcb": {
++      "kind": "production",
++      "jdk": {
++        "release": {
++          "JAVA_VERSION": "25.0.5",
++          "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
++          "OS_ARCH": "x86_64"
++        },
++        "image": "32454b4efa43c32a5ba4fc0efeadf3814da31bdbb510f29722c31a98fd5b445d"
++      },
++      "classpath": [
++        {
++          "name": "client.jar",
++          "file": "/tmp/fast-follow-job-j2vgz4fa/client.jar",
++          "originalFile": "/tmp/fast-follow-job-j2vgz4fa/client.jar",
++          "deploymentPath": "/tmp/fast-follow-job-j2vgz4fa/client.jar",
++          "sha256": "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
++          "introducedBy": {
++            "root": 0
++          }
++        },
++        {
++          "name": "assertj-core-3.27.8-SNAPSHOT.jar",
++          "file": "/tmp/fast-follow-job-j2vgz4fa/runtime/fix/assertj-core-3.27.8-SNAPSHOT.jar",
++          "originalFile": "/tmp/fast-follow-job-j2vgz4fa/runtime/fix/assertj-core-3.27.8-SNAPSHOT.jar",
++          "deploymentPath": "/tmp/fast-follow-job-j2vgz4fa/runtime/fix/assertj-core-3.27.8-SNAPSHOT.jar",
++          "sha256": "16e3296490711ccd1ce1a92775cd83a3f51734a6b41a4cfcc03c4a20c4a1dfeb",
++          "introducedBy": {
++            "root": 1
++          }
++        },
++        {
++          "name": "byte-buddy-1.18.3.jar",
++          "file": "/tmp/fast-follow-job-j2vgz4fa/runtime/fix/byte-buddy-1.18.3.jar",
++          "originalFile": "/tmp/fast-follow-job-j2vgz4fa/runtime/fix/byte-buddy-1.18.3.jar",
++          "deploymentPath": "/tmp/fast-follow-job-j2vgz4fa/runtime/fix/byte-buddy-1.18.3.jar",
++          "sha256": "d78396e3c5bce3f2865c9186647481e5589d34cacc632484715b686108d17c66",
++          "introducedBy": {
++            "root": 2
++          }
++        }
++      ],
++      "environment": {
++        "locale": "C.UTF-8",
++        "timezone": "UTC",
++        "home": "fresh trial",
++        "inputs": []
++      },
++      "orderedRoots": [
++        "/tmp/fast-follow-job-j2vgz4fa/client.jar",
++        "/tmp/fast-follow-job-j2vgz4fa/runtime/fix/assertj-core-3.27.8-SNAPSHOT.jar",
++        "/tmp/fast-follow-job-j2vgz4fa/runtime/fix/byte-buddy-1.18.3.jar"
++      ],
++      "loader": {
++        "scope": "application",
++        "delegation": "parent-first"
++      },
++      "clientIndex": 0,
++      "manifestClassPath": {
++        "declarations": [],
++        "bound": [],
++        "absent": [],
++        "unresolved": [],
++        "edges": []
++      },
++      "key": "240812ec998fd34e844add546ced635c02c3e9b742302d07e620e486c00f6fcb",
++      "commit": "ef7ca9655ec8200a072cc4bc2f81a1e1944927f3",
++      "sourceSha256": "1e221f5d9122b42e9c52c00ae3cbc4ab2faaec857326fd717f01dc4d4bcb58ef",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision."
++    }
++  },
++  "tools": {
++    "comparator": "935d4dbb817f2900637f9066676dd4abd8f34edac86b0be1fb1baa8980fc37b0",
++    "jvmRunner": "1724f3ac67c633ad76a767ed13d8d430d588f53dfe625d58acc8fbb9670d2bae"
++  },
++  "deploymentQuestions": {
++    "originalBinary": "same client JAR on both deployments",
++    "unchangedSourceBuild": "both supplied preparations record matching source digests",
++    "adaptedApplication": "compare the supplied client and runtime on each side"
++  },
++  "claims": [
++    {
++      "id": "q1",
++      "claimKey": "73e226ae505d3385bf72cac715ce3f0a103405765757d6932087521b8d07cbcb",
++      "executionKey": "e28c108e2fc8c157362b402237b7be3b2be370379deeeaa1cd0bfb3d84270394",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Call hasFragment(\"part\") followed by hasNoFragment() on the returned receiver.",
++      "domain": [
++        {
++          "args": [
++            "1"
++          ],
++          "expected": {
++            "return": "absence,true"
++          }
++        }
++      ],
++      "scope": "The JDK URI reports fragment \"part\"; successful fluent assertions continue with the same object.",
++      "cohort": "registered",
++      "intent": "preserve",
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Call hasFragment(\"part\") followed by hasNoFragment() on the returned receiver."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "37fc1535e6549cb22bf5dadffbf33d001383209de6b180cb194b784525408d7f",
++        "new": "80f8dbf2d310d515cc828847c42e3168d6e093fb31b66cbcd09396a472974ca0"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "1"
++          ],
++          "expected": {
++            "return": "absence,true"
++          },
++          "old": {
++            "return": "absence,true"
++          },
++          "new": {
++            "return": "absence,true"
++          },
++          "status": "established",
++          "id": "7b6844d975df86f780b784b0e183e408bd1fb2c880d58633cfb70bf67af11c33"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "7b6844d975df86f780b784b0e183e408bd1fb2c880d58633cfb70bf67af11c33",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/d0a9b5e450143c988500d708b7e7aa46538491017a64f63716f98bbe06d92ca3.json",
++        "sha256": "a371986641fc8b1b2bb9b6b785ce69cab82979b75016bcf63622570dc9ebfa24"
++      },
++      "observerAndReplaySeconds": 5.2
++    },
++    {
++      "id": "q2",
++      "claimKey": "52a93a6001eefa4c7b64719c256fef2bddc47b0a2d4534eaf50b52d7ef0e2a69",
++      "executionKey": "507f87da97bc27bb02de7df1016d23ac5b38de845c5103445c3b2877f05dc3ad",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Reverse only the order of those two assertions on a fresh equivalent receiver.",
++      "domain": [
++        {
++          "args": [
++            "2"
++          ],
++          "expected": {
++            "return": "absence,false"
++          }
++        }
++      ],
++      "scope": "Sequential assertion chains stop on their first failure.",
++      "cohort": "registered",
++      "intent": "preserve",
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Reverse only the order of those two assertions on a fresh equivalent receiver."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "37fc1535e6549cb22bf5dadffbf33d001383209de6b180cb194b784525408d7f",
++        "new": "80f8dbf2d310d515cc828847c42e3168d6e093fb31b66cbcd09396a472974ca0"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "2"
++          ],
++          "expected": {
++            "return": "absence,false"
++          },
++          "old": {
++            "return": "absence,false"
++          },
++          "new": {
++            "return": "absence,false"
++          },
++          "status": "established",
++          "id": "386639fc24fd919f4cd53168bce28c4c5e1f195e659dda381f748c8cfe77ebbe"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "386639fc24fd919f4cd53168bce28c4c5e1f195e659dda381f748c8cfe77ebbe",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/07ad8079c945cde4bc53cf487050546574b2b947d9a571c5e41c8ae940984fbf.json",
++        "sha256": "c08a4541b679eb9ba721d669439464b4551d82dc2a9d67166b7bd0426a284fe1"
++      },
++      "observerAndReplaySeconds": 4.592
++    },
++    {
++      "id": "q3",
++      "claimKey": "fb50152dbca19c4954289a6d0eff4dcff0eb254b057edacf48726601a1022e22",
++      "executionKey": "fb9da1631e0895a9fdeccfdec46ec49bc837435da4a7943dfad4fb600f6e35b0",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Use the same URI without the #part suffix and call hasNoFragment().",
++      "domain": [
++        {
++          "args": [
++            "3"
++          ],
++          "expected": {
++            "return": "same=true"
++          }
++        }
++      ],
++      "scope": "URI.getFragment() is null for an omitted fragment.",
++      "cohort": "control",
++      "intent": "preserve",
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Use the same URI without the #part suffix and call hasNoFragment()."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "37fc1535e6549cb22bf5dadffbf33d001383209de6b180cb194b784525408d7f",
++        "new": "80f8dbf2d310d515cc828847c42e3168d6e093fb31b66cbcd09396a472974ca0"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "3"
++          ],
++          "expected": {
++            "return": "same=true"
++          },
++          "old": {
++            "return": "same=true"
++          },
++          "new": {
++            "return": "same=true"
++          },
++          "status": "established",
++          "id": "8891d92892d8f5f8e67f68c85390b427d3ec52cace83569735c10b9a37544090"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "8891d92892d8f5f8e67f68c85390b427d3ec52cace83569735c10b9a37544090",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/d9e946c17a0b3037c8d73a80f526637422fe2c4f3c4b53134d0774365a82f899.json",
++        "sha256": "ab3e3d868c5561d38944fc2fe03a097b02762093ce1d1cb1152ae97969fa6d45"
++      },
++      "observerAndReplaySeconds": 4.608
++    },
++    {
++      "id": "q4",
++      "claimKey": "656a14ad8ab1a363d3693bf644e69546e098424f0aca90dc3ac9f672dece9573",
++      "executionKey": "77a9cb7a456fdd01861f4547fcd9188f2fc9cd256c24fe43f975b3e0e1e56335",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Hold the decoded fragment fixed and encode its p as %70. Call hasFragment(\"part\") and hasFragment(\"%70art\") independently.",
++      "domain": [
++        {
++          "args": [
++            "4"
++          ],
++          "expected": {
++            "return": "decoded=true,raw rejected"
++          }
++        }
++      ],
++      "scope": "URI.getFragment() decodes escaped octets, while getRawFragment() exposes the spelling.",
++      "cohort": "registered",
++      "intent": "preserve",
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Hold the decoded fragment fixed and encode its p as %70. Call hasFragment(\"part\") and hasFragment(\"%70art\") independently."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "37fc1535e6549cb22bf5dadffbf33d001383209de6b180cb194b784525408d7f",
++        "new": "80f8dbf2d310d515cc828847c42e3168d6e093fb31b66cbcd09396a472974ca0"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "4"
++          ],
++          "expected": {
++            "return": "decoded=true,raw rejected"
++          },
++          "old": {
++            "return": "decoded=true,raw rejected"
++          },
++          "new": {
++            "return": "decoded=true,raw rejected"
++          },
++          "status": "established",
++          "id": "ac45932243ca085c7c2a941f49dfbd8337b8cd89844d47e1b33dae3b577005e7"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "ac45932243ca085c7c2a941f49dfbd8337b8cd89844d47e1b33dae3b577005e7",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/3afa673eafacfffb05e62531f953af1e2ca55abfa414838d3de5e5f1a861ff87.json",
++        "sha256": "448a6641e3dd71f0cf97b035d615374335280f85bb67b3a0f0de8d0c186e8da3"
++      },
++      "observerAndReplaySeconds": 4.662
++    },
++    {
++      "id": "q5",
++      "claimKey": "d3b01cb3fd1637b8829c8a581da76e8f14a69aed09e72653b67f46ad4e9c0cce",
++      "executionKey": "a840fdef26fb4300335e6d47e2aa499b2612e38f2f39e8d17d98bc9b90ea6104",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Read AbstractUriAssert.class.getDeclaredField(\"uris\") and inspect its modifiers and declared type when it exists.",
++      "domain": [
++        {
++          "args": [
++            "5"
++          ],
++          "expected": {
++            "return": "true,org.assertj.core.internal.Uris"
++          }
++        }
++      ],
++      "scope": "The move removes the field and its internal support class. The parent marked the field VisibleForTesting. This is a subclass compatibility risk outside the supported fluent-method claim.",
++      "cohort": "registered",
++      "intent": {
++        "allowedChanges": [
++          {
++            "input": 0,
++            "expectedNew": {
++              "return": "absent"
++            }
++          }
++        ]
++      },
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Read AbstractUriAssert.class.getDeclaredField(\"uris\") and inspect its modifiers and declared type when it exists."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "37fc1535e6549cb22bf5dadffbf33d001383209de6b180cb194b784525408d7f",
++        "new": "80f8dbf2d310d515cc828847c42e3168d6e093fb31b66cbcd09396a472974ca0"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "5"
++          ],
++          "expected": {
++            "return": "true,org.assertj.core.internal.Uris"
++          },
++          "old": {
++            "return": "true,org.assertj.core.internal.Uris"
++          },
++          "new": {
++            "return": "absent"
++          },
++          "intendedChange": {
++            "return": "absent"
++          },
++          "status": "established",
++          "id": "5ec161969a35874d04578a1dd1bb8d04e6665cb6b0f8f356af923cbfe5ed105c"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "5ec161969a35874d04578a1dd1bb8d04e6665cb6b0f8f356af923cbfe5ed105c",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/ea90aff88ba30e9d685308b0d3a6800aa6b9ac5b832ecfaa9b3942b5be32ed1b.json",
++        "sha256": "4934e9e007bc40001f308af70b003ca3edef9f5284fa4d458c959bb53a2add03"
++      },
++      "observerAndReplaySeconds": 3.884
++    }
++  ],
++  "preparationSeconds": 1.7578,
++  "discovery": {
++    "mode": "supplied entry",
++    "probed": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ],
++    "totalCandidates": 1,
++    "manualProviderIndices": 0,
++    "jvmProbes": 2,
++    "checkerBatches": 1,
++    "boundOnBothRevisions": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ],
++    "selectedEntries": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ]
++  },
++  "executionState": "complete",
++  "counts": {
++    "registered": {
++      "established": 4
++    },
++    "additional": {},
++    "control": {
++      "established": 1
++    }
++  },
++  "wallSeconds": 24.9553,
++  "preservation": {
++    "schema": "preservation-review/v1",
++    "change": "https://github.com/assertj/assertj/pull/4423",
++    "pair": "pair-bceb87995fa7904e29c65bdc",
++    "phase": "complete",
++    "claims": [
++      {
++        "id": "claim-2e0269a8e1c3511f6e062c22",
++        "name": "q1",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "73e226ae505d3385bf72cac715ce3f0a103405765757d6932087521b8d07cbcb"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-bceb87995fa7904e29c65bdc",
++        "claimKey": "73e226ae505d3385bf72cac715ce3f0a103405765757d6932087521b8d07cbcb",
++        "executionKey": "e28c108e2fc8c157362b402237b7be3b2be370379deeeaa1cd0bfb3d84270394",
++        "domain": [
++          {
++            "args": [
++              "1"
++            ],
++            "expected": {
++              "return": "absence,true"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Call hasFragment(\"part\") followed by hasNoFragment() on the returned receiver."
++        ],
++        "observation": "Call hasFragment(\"part\") followed by hasNoFragment() on the returned receiver.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": "preserve",
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/d0a9b5e450143c988500d708b7e7aa46538491017a64f63716f98bbe06d92ca3.json",
++          "sha256": "a371986641fc8b1b2bb9b6b785ce69cab82979b75016bcf63622570dc9ebfa24"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "1"
++            ],
++            "expected": {
++              "return": "absence,true"
++            },
++            "old": {
++              "return": "absence,true"
++            },
++            "new": {
++              "return": "absence,true"
++            },
++            "status": "established",
++            "id": "7b6844d975df86f780b784b0e183e408bd1fb2c880d58633cfb70bf67af11c33"
++          }
++        ]
++      },
++      {
++        "id": "claim-d331f97dbe9a446191998b96",
++        "name": "q2",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "52a93a6001eefa4c7b64719c256fef2bddc47b0a2d4534eaf50b52d7ef0e2a69"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-bceb87995fa7904e29c65bdc",
++        "claimKey": "52a93a6001eefa4c7b64719c256fef2bddc47b0a2d4534eaf50b52d7ef0e2a69",
++        "executionKey": "507f87da97bc27bb02de7df1016d23ac5b38de845c5103445c3b2877f05dc3ad",
++        "domain": [
++          {
++            "args": [
++              "2"
++            ],
++            "expected": {
++              "return": "absence,false"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Reverse only the order of those two assertions on a fresh equivalent receiver."
++        ],
++        "observation": "Reverse only the order of those two assertions on a fresh equivalent receiver.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": "preserve",
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/07ad8079c945cde4bc53cf487050546574b2b947d9a571c5e41c8ae940984fbf.json",
++          "sha256": "c08a4541b679eb9ba721d669439464b4551d82dc2a9d67166b7bd0426a284fe1"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "2"
++            ],
++            "expected": {
++              "return": "absence,false"
++            },
++            "old": {
++              "return": "absence,false"
++            },
++            "new": {
++              "return": "absence,false"
++            },
++            "status": "established",
++            "id": "386639fc24fd919f4cd53168bce28c4c5e1f195e659dda381f748c8cfe77ebbe"
++          }
++        ]
++      },
++      {
++        "id": "claim-c012ac0a0c04b48b7de05c08",
++        "name": "q3",
++        "cohort": "control",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "control",
++          "record": "fb50152dbca19c4954289a6d0eff4dcff0eb254b057edacf48726601a1022e22"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-bceb87995fa7904e29c65bdc",
++        "claimKey": "fb50152dbca19c4954289a6d0eff4dcff0eb254b057edacf48726601a1022e22",
++        "executionKey": "fb9da1631e0895a9fdeccfdec46ec49bc837435da4a7943dfad4fb600f6e35b0",
++        "domain": [
++          {
++            "args": [
++              "3"
++            ],
++            "expected": {
++              "return": "same=true"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Use the same URI without the #part suffix and call hasNoFragment()."
++        ],
++        "observation": "Use the same URI without the #part suffix and call hasNoFragment().",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": "preserve",
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/d9e946c17a0b3037c8d73a80f526637422fe2c4f3c4b53134d0774365a82f899.json",
++          "sha256": "ab3e3d868c5561d38944fc2fe03a097b02762093ce1d1cb1152ae97969fa6d45"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "3"
++            ],
++            "expected": {
++              "return": "same=true"
++            },
++            "old": {
++              "return": "same=true"
++            },
++            "new": {
++              "return": "same=true"
++            },
++            "status": "established",
++            "id": "8891d92892d8f5f8e67f68c85390b427d3ec52cace83569735c10b9a37544090"
++          }
++        ]
++      },
++      {
++        "id": "claim-f01746d9b7a8ef0019bac3b7",
++        "name": "q4",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "656a14ad8ab1a363d3693bf644e69546e098424f0aca90dc3ac9f672dece9573"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-bceb87995fa7904e29c65bdc",
++        "claimKey": "656a14ad8ab1a363d3693bf644e69546e098424f0aca90dc3ac9f672dece9573",
++        "executionKey": "77a9cb7a456fdd01861f4547fcd9188f2fc9cd256c24fe43f975b3e0e1e56335",
++        "domain": [
++          {
++            "args": [
++              "4"
++            ],
++            "expected": {
++              "return": "decoded=true,raw rejected"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Hold the decoded fragment fixed and encode its p as %70. Call hasFragment(\"part\") and hasFragment(\"%70art\") independently."
++        ],
++        "observation": "Hold the decoded fragment fixed and encode its p as %70. Call hasFragment(\"part\") and hasFragment(\"%70art\") independently.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": "preserve",
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/3afa673eafacfffb05e62531f953af1e2ca55abfa414838d3de5e5f1a861ff87.json",
++          "sha256": "448a6641e3dd71f0cf97b035d615374335280f85bb67b3a0f0de8d0c186e8da3"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "4"
++            ],
++            "expected": {
++              "return": "decoded=true,raw rejected"
++            },
++            "old": {
++              "return": "decoded=true,raw rejected"
++            },
++            "new": {
++              "return": "decoded=true,raw rejected"
++            },
++            "status": "established",
++            "id": "ac45932243ca085c7c2a941f49dfbd8337b8cd89844d47e1b33dae3b577005e7"
++          }
++        ]
++      },
++      {
++        "id": "claim-93536b8cc889ac1a1b3e968c",
++        "name": "q5",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "d3b01cb3fd1637b8829c8a581da76e8f14a69aed09e72653b67f46ad4e9c0cce"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-bceb87995fa7904e29c65bdc",
++        "claimKey": "d3b01cb3fd1637b8829c8a581da76e8f14a69aed09e72653b67f46ad4e9c0cce",
++        "executionKey": "a840fdef26fb4300335e6d47e2aa499b2612e38f2f39e8d17d98bc9b90ea6104",
++        "domain": [
++          {
++            "args": [
++              "5"
++            ],
++            "expected": {
++              "return": "true,org.assertj.core.internal.Uris"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Read AbstractUriAssert.class.getDeclaredField(\"uris\") and inspect its modifiers and declared type when it exists."
++        ],
++        "observation": "Read AbstractUriAssert.class.getDeclaredField(\"uris\") and inspect its modifiers and declared type when it exists.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": {
++          "allowedChanges": [
++            {
++              "input": 0,
++              "expectedNew": {
++                "return": "absent"
++              }
++            }
++          ]
++        },
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/ea90aff88ba30e9d685308b0d3a6800aa6b9ac5b832ecfaa9b3942b5be32ed1b.json",
++          "sha256": "4934e9e007bc40001f308af70b003ca3edef9f5284fa4d458c959bb53a2add03"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "5"
++            ],
++            "expected": {
++              "return": "true,org.assertj.core.internal.Uris"
++            },
++            "old": {
++              "return": "true,org.assertj.core.internal.Uris"
++            },
++            "new": {
++              "return": "absent"
++            },
++            "intendedChange": {
++              "return": "absent"
++            },
++            "status": "established",
++            "id": "5ec161969a35874d04578a1dd1bb8d04e6665cb6b0f8f356af923cbfe5ed105c"
++          }
++        ]
++      }
++    ],
++    "frameworkObligations": [],
++    "entries": [
++      {
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "workflows": [
++          "claim-2e0269a8e1c3511f6e062c22",
++          "claim-d331f97dbe9a446191998b96",
++          "claim-c012ac0a0c04b48b7de05c08",
++          "claim-f01746d9b7a8ef0019bac3b7",
++          "claim-93536b8cc889ac1a1b3e968c"
++        ],
++        "selected": true,
++        "reason": "public workflow",
++        "openFrameworkObligations": [],
++        "status": "in scope",
++        "id": "entry-e9a6753882f5abbcb4e37342"
++      }
++    ],
++    "rankedEntries": 1,
++    "candidates": null,
++    "disputes": [],
++    "bytecode": {
++      "status": "unavailable",
++      "scope": "pair-bceb87995fa7904e29c65bdc",
++      "methods": [],
++      "byRole": null,
++      "localized": null,
++      "unexamined": null,
++      "onlyStaticOrExecuted": null,
++      "noEvidence": null,
++      "changedClasses": null,
++      "uncertainClasses": null,
++      "changedResources": null,
++      "providerMoves": null,
++      "otherPhysicalChanges": null,
++      "unknown": {},
++      "limitations": []
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/assertj/assertj/4423/01230a16a2812f8596974c09b4fee9a128c556c0-ef7ca9655ec8200a072cc4bc2f81a1e1944927f3/runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/change-plan/result.preservation.md
+@@ -0,0 +1,77 @@
++## Preservation review
++
++- Registered checks [4 established](#claim-2e0269a8e1c3511f6e062c22).
++- Control checks [1 established](#claim-c012ac0a0c04b48b7de05c08).
++- Allowed differences [q5](#claim-93536b8cc889ac1a1b3e968c).
++  [q5](#claim-93536b8cc889ac1a1b3e968c) applies {"allowedChanges": [{"expectedNew": {"return": "absent"}, "input": 0}]}. Source {"kind": "selected claim", "record": "d3b01cb3fd1637b8829c8a581da76e8f14a69aed09e72653b67f46ad4e9c0cce"}.
++- Established [q1](#claim-2e0269a8e1c3511f6e062c22). Call hasFragment("part") followed by hasNoFragment() on the returned receiver.
++- Public entries [1 of 1 in scope](#entries), [0 outside](#entries).
++- Changed-method denominator **unavailable from this run**.
++
++<a id="claims"></a>
++### Claims and observations
++
++<a id="claim-2e0269a8e1c3511f6e062c22"></a>
++**q1** · supplied deployments · established
++
++The observation is Call hasFragment("part") followed by hasNoFragment() on the returned receiver..
++The recorded intent is preserve, supplied by {"kind": "selected claim", "record": "73e226ae505d3385bf72cac715ce3f0a103405765757d6932087521b8d07cbcb"}.
++The domain is [{"args": ["1"], "expected": {"return": "absence,true"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Call hasFragment(\"part\") followed by hasNoFragment() on the returned receiver."].
++
++[Original evidence](<receipts/d0a9b5e450143c988500d708b7e7aa46538491017a64f63716f98bbe06d92ca3.json>).
++
++<a id="claim-d331f97dbe9a446191998b96"></a>
++**q2** · supplied deployments · established
++
++The observation is Reverse only the order of those two assertions on a fresh equivalent receiver..
++The recorded intent is preserve, supplied by {"kind": "selected claim", "record": "52a93a6001eefa4c7b64719c256fef2bddc47b0a2d4534eaf50b52d7ef0e2a69"}.
++The domain is [{"args": ["2"], "expected": {"return": "absence,false"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Reverse only the order of those two assertions on a fresh equivalent receiver."].
++
++[Original evidence](<receipts/07ad8079c945cde4bc53cf487050546574b2b947d9a571c5e41c8ae940984fbf.json>).
++
++<a id="claim-c012ac0a0c04b48b7de05c08"></a>
++**q3** · supplied deployments · established
++
++The observation is Use the same URI without the #part suffix and call hasNoFragment()..
++The recorded intent is preserve, supplied by {"kind": "control", "record": "fb50152dbca19c4954289a6d0eff4dcff0eb254b057edacf48726601a1022e22"}.
++The domain is [{"args": ["3"], "expected": {"return": "same=true"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Use the same URI without the #part suffix and call hasNoFragment()."].
++
++[Original evidence](<receipts/d9e946c17a0b3037c8d73a80f526637422fe2c4f3c4b53134d0774365a82f899.json>).
++
++<a id="claim-f01746d9b7a8ef0019bac3b7"></a>
++**q4** · supplied deployments · established
++
++The observation is Hold the decoded fragment fixed and encode its p as %70. Call hasFragment("part") and hasFragment("%70art") independently..
++The recorded intent is preserve, supplied by {"kind": "selected claim", "record": "656a14ad8ab1a363d3693bf644e69546e098424f0aca90dc3ac9f672dece9573"}.
++The domain is [{"args": ["4"], "expected": {"return": "decoded=true,raw rejected"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Hold the decoded fragment fixed and encode its p as %70. Call hasFragment(\"part\") and hasFragment(\"%70art\") independently."].
++
++[Original evidence](<receipts/3afa673eafacfffb05e62531f953af1e2ca55abfa414838d3de5e5f1a861ff87.json>).
++
++<a id="claim-93536b8cc889ac1a1b3e968c"></a>
++**q5** · supplied deployments · established
++
++The observation is Read AbstractUriAssert.class.getDeclaredField("uris") and inspect its modifiers and declared type when it exists..
++The recorded intent is {"allowedChanges": [{"expectedNew": {"return": "absent"}, "input": 0}]}, supplied by {"kind": "selected claim", "record": "d3b01cb3fd1637b8829c8a581da76e8f14a69aed09e72653b67f46ad4e9c0cce"}.
++The domain is [{"args": ["5"], "expected": {"return": "true,org.assertj.core.internal.Uris"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Read AbstractUriAssert.class.getDeclaredField(\"uris\") and inspect its modifiers and declared type when it exists."].
++
++[Original evidence](<receipts/ea90aff88ba30e9d685308b0d3a6800aa6b9ac5b832ecfaa9b3942b5be32ed1b.json>).
++
++
++<a id="entries"></a>
++### Public entries
++
++<a id="entry-e9a6753882f5abbcb4e37342"></a>
++- `PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;` · in scope. public workflow.
++
++
++<a id="framework"></a>
++### Framework obligations
++
++
++<a id="bytecode"></a>
++### Changed bytecode
++
++
++<a id="candidates"></a>
++### Additional candidates
++
+--- /dev/null
++++ b/verification/projects/assertj/assertj/4423/01230a16a2812f8596974c09b4fee9a128c556c0-ef7ca9655ec8200a072cc4bc2f81a1e1944927f3/runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/execution.json
+@@ -0,0 +1,118 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/assertj/assertj/pull/4423",
++  "revisions": {
++    "parent": "01230a16a2812f8596974c09b4fee9a128c556c0",
++    "fix": "ef7ca9655ec8200a072cc4bc2f81a1e1944927f3"
++  },
++  "job": "20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22",
++  "planSha256": "3cb85096a19a483a37b8e3b32ce51288e2996ffab37985174078d63e32cbddfd",
++  "handoffSha256": "2ac917861479828c6779f8fd5c1f7dc1528cc6baab1172b80b7ec8abeb6c91d6",
++  "rows": [
++    {
++      "claim": "q1",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "absence,true"
++      }
++    },
++    {
++      "claim": "q2",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "absence,false"
++      }
++    },
++    {
++      "claim": "q3",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "same=true"
++      }
++    },
++    {
++      "claim": "q4",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "decoded=true,raw rejected"
++      }
++    },
++    {
++      "claim": "q5",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "true,org.assertj.core.internal.Uris"
++      }
++    },
++    {
++      "claim": "q1",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "absence,true"
++      }
++    },
++    {
++      "claim": "q2",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "absence,false"
++      }
++    },
++    {
++      "claim": "q3",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "same=true"
++      }
++    },
++    {
++      "claim": "q4",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "decoded=true,raw rejected"
++      }
++    },
++    {
++      "claim": "q5",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "absent"
++      }
++    }
++  ],
++  "classpath": {
++    "pins": {
++      "parent": [
++        {
++          "file": "parent/assertj-core-3.27.8-SNAPSHOT.jar",
++          "sha256": "51e99ee7f17bbcc6a2a5e4c704e99753c118acb445e1a9d71a1d6b32ce9a8283"
++        },
++        {
++          "file": "parent/byte-buddy-1.18.3.jar",
++          "sha256": "d78396e3c5bce3f2865c9186647481e5589d34cacc632484715b686108d17c66"
++        }
++      ],
++      "fix": [
++        {
++          "file": "fix/assertj-core-3.27.8-SNAPSHOT.jar",
++          "sha256": "16e3296490711ccd1ce1a92775cd83a3f51734a6b41a4cfcc03c4a20c4a1dfeb"
++        },
++        {
++          "file": "fix/byte-buddy-1.18.3.jar",
++          "sha256": "d78396e3c5bce3f2865c9186647481e5589d34cacc632484715b686108d17c66"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json"
++}
+--- /dev/null
++++ b/verification/projects/assertj/assertj/4423/01230a16a2812f8596974c09b4fee9a128c556c0-ef7ca9655ec8200a072cc4bc2f81a1e1944927f3/runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/observations.json
+@@ -0,0 +1,99 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "f0b8ff247c4feb6b5690dd0d563ac03b7b676bcbfa8267a703da0967506bc59c",
++  "runtimeSha256": "2b11969b4601ad6d6149dc3ce35a1de326460d433a99f142b33b47559480a7dc",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "1e221f5d9122b42e9c52c00ae3cbc4ab2faaec857326fd717f01dc4d4bcb58ef"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "PublicCaller.class": "514ff4cccf878fa797028b794a4f2fe89358895529ce8d0d5691a8ac588cb129",
++        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "q1",
++          "outcome": {
++            "return": "absence,true"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q2",
++          "outcome": {
++            "return": "absence,false"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q3",
++          "outcome": {
++            "return": "same=true"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q4",
++          "outcome": {
++            "return": "decoded=true,raw rejected"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q5",
++          "outcome": {
++            "return": "true,org.assertj.core.internal.Uris"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q1",
++          "outcome": {
++            "return": "absence,true"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q2",
++          "outcome": {
++            "return": "absence,false"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q3",
++          "outcome": {
++            "return": "same=true"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q4",
++          "outcome": {
++            "return": "decoded=true,raw rejected"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q5",
++          "outcome": {
++            "return": "absent"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/assertj/assertj/4423/01230a16a2812f8596974c09b4fee9a128c556c0-ef7ca9655ec8200a072cc4bc2f81a1e1944927f3/runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/runtime.json
+@@ -0,0 +1,28 @@
++{
++  "cache": "receipt-inputs",
++  "jdk": "25.0.5.0+8-tem",
++  "jdkReleaseSha256": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
++  "sha256": {
++    "parent/assertj-core-3.27.8-SNAPSHOT.jar": "51e99ee7f17bbcc6a2a5e4c704e99753c118acb445e1a9d71a1d6b32ce9a8283",
++    "parent/byte-buddy-1.18.3.jar": "d78396e3c5bce3f2865c9186647481e5589d34cacc632484715b686108d17c66",
++    "fix/assertj-core-3.27.8-SNAPSHOT.jar": "16e3296490711ccd1ce1a92775cd83a3f51734a6b41a4cfcc03c4a20c4a1dfeb",
++    "fix/byte-buddy-1.18.3.jar": "d78396e3c5bce3f2865c9186647481e5589d34cacc632484715b686108d17c66"
++  },
++  "deployments": {
++    "pins": {
++      "classpath": {
++        "parent": [
++          "parent/assertj-core-3.27.8-SNAPSHOT.jar",
++          "parent/byte-buddy-1.18.3.jar"
++        ],
++        "fix": [
++          "fix/assertj-core-3.27.8-SNAPSHOT.jar",
++          "fix/byte-buddy-1.18.3.jar"
++        ]
++      },
++      "providers": {
++        "org.assertj.core.api.AbstractUriAssert": 0
++      }
++    }
++  }
++}

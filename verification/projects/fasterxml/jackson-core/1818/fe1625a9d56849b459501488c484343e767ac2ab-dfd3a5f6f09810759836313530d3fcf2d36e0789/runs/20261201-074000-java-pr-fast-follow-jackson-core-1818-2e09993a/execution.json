@@ -1,0 +1,150 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1818",
+  "revisions": {
+    "parent": "fe1625a9d56849b459501488c484343e767ac2ab",
+    "fix": "dfd3a5f6f09810759836313530d3fcf2d36e0789"
+  },
+  "job": "20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a",
+  "planSha256": "d5ad5dceb7a7609980baeb5e0b5611762ea47c014f6fdc07ed8f2aa03d637522",
+  "handoffSha256": "0bc8020507084c37493141a47a2cc3808c756ad5533b5ccce28ee86c49464ea1",
+  "rows": [
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "true,3fb99999a0000000"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "true,3fb999999999999a"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "BIG_INTEGER,true,123456789012345678901234567890"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "true,3fb99999a0000000,80000000,8000000000000000,END_ARRAY"
+      }
+    },
+    {
+      "claim": "q5",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "NumberFormatException,0,0"
+      }
+    },
+    {
+      "claim": "q6",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "true,9007199254740993"
+      }
+    },
+    {
+      "claim": "q7",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "true,overflow"
+      }
+    },
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "true,3fb999999999999a"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "true,3fb999999999999a"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "BIG_INTEGER,true,123456789012345678901234567890"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "true,3fb999999999999a,80000000,8000000000000000,END_ARRAY"
+      }
+    },
+    {
+      "claim": "q5",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "NumberFormatException,0,0"
+      }
+    },
+    {
+      "claim": "q6",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "true,9007199254740992"
+      }
+    },
+    {
+      "claim": "q7",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "true,9223372036854775807"
+      }
+    }
+  ],
+  "classpath": {
+    "pins": {
+      "parent": [
+        {
+          "file": "parent/jackson-core-2.23.0-SNAPSHOT.jar",
+          "sha256": "0ceb4638fb6e8ed0d49afc24119c62d0757ffe3e49bab04d1ddab672560b055b"
+        },
+        {
+          "file": "parent/fastdoubleparser-2.0.1.jar",
+          "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+        }
+      ],
+      "fix": [
+        {
+          "file": "fix/jackson-core-2.23.0-SNAPSHOT.jar",
+          "sha256": "ad8f0910af82ce1ad425c2ce237da2ed82cefbfe4833474244e472cf656ce7db"
+        },
+        {
+          "file": "fix/fastdoubleparser-2.0.1.jar",
+          "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json"
+}
