@@ -1,0 +1,484 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed",
+  "title": "logging-log4j2-4420: caller-runtime on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 1m56s, peak 1.1 GiB (estimated 12m00s, 6.0 GiB); 2 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed.json",
+    "sha256": "0c1e4841207a5e0a26c8e01ae073871088f3e2c6b4cb181b4c724b878d45e5c8",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed",
+      "title": "logging-log4j2-4420: caller-runtime on the prepared inputs",
+      "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/bccc2bfee30468c474b3ec9e53794b3e7f66cfc11c565b00567a07facf96d488.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "java-pr-project-depth"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "logging-log4j2-4420",
+      "batch": {
+        "id": "java-pr-project-depth",
+        "row": "logging-log4j2-4420-caller-runtime",
+        "work": "8d45a5edb4ecda1415a94bac3061360fef2e98ac6f04251caceca898699b4349"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-01T10:00:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "bccc2bfee30468c474b3ec9e53794b3e7f66cfc11c565b00567a07facf96d488"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 3,
+        "memory": "6G",
+        "duration": "12m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "mkdir -p verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime\" && CASE_CAPTURE_RUNTIME=log4j-core CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=0abfa7ded449895129656ad80b946b3bb2869606 CASE_PARENT=5077b39cefdd83aaddff50d01a4d737ccb318e07 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4420 fix \"$ITL_READINESS_OUT\"",
+          "phase": "build"
+        },
+        {
+          "name": "parent",
+          "run": "mkdir -p verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime\" && CASE_CAPTURE_RUNTIME=log4j-core CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=0abfa7ded449895129656ad80b946b3bb2869606 CASE_PARENT=5077b39cefdd83aaddff50d01a4d737ccb318e07 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4420 parent \"$ITL_READINESS_OUT\"",
+          "phase": "build"
+        }
+      ],
+      "outputs": [
+        "verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/artifacts-parent.json",
+        "verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/artifacts-fix.json"
+      ]
+    }
+  },
+  "sourceCommit": "c2fa6126a443707316c2d5989429abde3b71f29b",
+  "startedAt": "2026-12-01T14:35:25+00:00",
+  "finishedAt": "2026-12-01T14:37:49+00:00",
+  "wallSeconds": 144.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1445387,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 2880.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 720.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1192165376,
+    "wallSeconds": 117.0,
+    "cpuSeconds": 185.8,
+    "memoryOfEstimate": 0.19,
+    "durationOfEstimate": 0.16
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "mkdir -p verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime\" && CASE_CAPTURE_RUNTIME=log4j-core CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=0abfa7ded449895129656ad80b946b3bb2869606 CASE_PARENT=5077b39cefdd83aaddff50d01a4d737ccb318e07 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4420 fix \"$ITL_READINESS_OUT\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2880.0,
+      "cancelled": false,
+      "wallSeconds": 58.171,
+      "cpuSeconds": 91.657,
+      "cpuThrottledSeconds": 0.428,
+      "peakMemoryBytes": 1192165376,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 584,
+        "bytes": 122279,
+        "sha256": "3ef664956b62e04ef43938d98419a0363b7b52d9b9812b9eaade3068c001d8e2",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] --- compiler:3.14.0:compile (compile-java9) @ log4j-core ---",
+        "[INFO] Recompiling the module because of changed dependency.",
+        "[INFO] Compiling 5 source files with javac [debug parameters release 9] to target/classes/META-INF/versions/9",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed/001-1386c0/work/verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/.build-logging-log4j2-4420-fix-KduyZv/tree/log4j-core/src/main/java9/",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed/001-1386c0/work/verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/.build-logging-log4j2-4420-fix-KduyZv/tree/log4j-core/src/main/java9/",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed/001-1386c0/work/verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/.build-logging-log4j2-4420-fix-KduyZv/tree/log4j-core/src/main/java9/",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed/001-1386c0/work/verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/.build-logging-log4j2-4420-fix-KduyZv/tree/log4j-core/src/main/java9/",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed/001-1386c0/work/verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/.build-logging-log4j2-4420-fix-KduyZv/tree/log4j-core/src/main/java9/",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed/001-1386c0/work/verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/.build-logging-log4j2-4420-fix-KduyZv/tree/log4j-core/src/main/java9/",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed/001-1386c0/work/verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/.build-logging-log4j2-4420-fix-KduyZv/tree/log4j-core/src/main/java9/",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed/001-1386c0/work/verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/.build-logging-log4j2-4420-fix-KduyZv/tree/log4j-core/src/main/java9/",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed/001-1386c0/work/verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/.build-logging-log4j2-4420-fix-KduyZv/tree/log4j-core/src/main/java9/",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed/001-1386c0/work/verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/.build-logging-log4j2-4420-fix-KduyZv/tree/log4j-core/src/main/java9/",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed/001-1386c0/work/verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/.build-logging-log4j2-4420-fix-KduyZv/tree/log4j-core/src/main/java9/",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed/001-1386c0/work/verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/.build-logging-log4j2-4420-fix-KduyZv/tree/log4j-core/src/main/java9/",
+        "[INFO] ",
+        "[INFO] --- jar:3.4.2:jar (default-jar) @ log4j-core ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed/001-1386c0/work/verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/.build-logging-log4j2-4420-fix-KduyZv/tree/log4j-core/targ",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.1:makeAggregateBom (generate-sbom) @ log4j-core ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- gradle-module-metadata:1.2:gmm (default) @ log4j-core ---",
+        "[INFO] ",
+        "[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ log4j-core ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed/001-1386c0/work/verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/.build-logging-log4j2-4420-fix-KduyZv/tree/log4j-c",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Apache Log4j BOM 2.27.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Apache Log4j BOM ................................... SUCCESS [ 12.305 s]",
+        "[INFO] Apache Log4j Parent ................................ SUCCESS [  0.969 s]",
+        "[INFO] Apache Log4j API ................................... SUCCESS [ 18.332 s]",
+        "[INFO] Apache Log4j Core .................................. SUCCESS [ 21.758 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  55.521 s",
+        "[INFO] Finished at: 2026-12-01T14:36:48Z",
+        "[INFO] ------------------------------------------------------------------------"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "mkdir -p verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime\" && CASE_CAPTURE_RUNTIME=log4j-core CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=0abfa7ded449895129656ad80b946b3bb2869606 CASE_PARENT=5077b39cefdd83aaddff50d01a4d737ccb318e07 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4420 parent \"$ITL_READINESS_OUT\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2880.0,
+      "cancelled": false,
+      "wallSeconds": 58.801,
+      "cpuSeconds": 94.191,
+      "cpuThrottledSeconds": 0.273,
+      "peakMemoryBytes": 1164939264,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 584,
+        "bytes": 122942,
+        "sha256": "3c81c235181a76cda93a46a461e2a5b43beedd5a50a81cfc75f043971b1b7589",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] --- compiler:3.14.0:compile (compile-java9) @ log4j-core ---",
+        "[INFO] Recompiling the module because of changed dependency.",
+        "[INFO] Compiling 5 source files with javac [debug parameters release 9] to target/classes/META-INF/versions/9",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed/001-1386c0/work/verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/.build-logging-log4j2-4420-parent-hXkkP7/tree/log4j-core/src/main/jav",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed/001-1386c0/work/verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/.build-logging-log4j2-4420-parent-hXkkP7/tree/log4j-core/src/main/jav",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed/001-1386c0/work/verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/.build-logging-log4j2-4420-parent-hXkkP7/tree/log4j-core/src/main/jav",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed/001-1386c0/work/verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/.build-logging-log4j2-4420-parent-hXkkP7/tree/log4j-core/src/main/jav",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed/001-1386c0/work/verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/.build-logging-log4j2-4420-parent-hXkkP7/tree/log4j-core/src/main/jav",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed/001-1386c0/work/verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/.build-logging-log4j2-4420-parent-hXkkP7/tree/log4j-core/src/main/jav",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed/001-1386c0/work/verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/.build-logging-log4j2-4420-parent-hXkkP7/tree/log4j-core/src/main/jav",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed/001-1386c0/work/verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/.build-logging-log4j2-4420-parent-hXkkP7/tree/log4j-core/src/main/jav",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed/001-1386c0/work/verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/.build-logging-log4j2-4420-parent-hXkkP7/tree/log4j-core/src/main/jav",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed/001-1386c0/work/verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/.build-logging-log4j2-4420-parent-hXkkP7/tree/log4j-core/src/main/jav",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed/001-1386c0/work/verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/.build-logging-log4j2-4420-parent-hXkkP7/tree/log4j-core/src/main/jav",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed/001-1386c0/work/verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/.build-logging-log4j2-4420-parent-hXkkP7/tree/log4j-core/src/main/jav",
+        "[INFO] ",
+        "[INFO] --- jar:3.4.2:jar (default-jar) @ log4j-core ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed/001-1386c0/work/verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/.build-logging-log4j2-4420-parent-hXkkP7/tree/log4j-core/t",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.1:makeAggregateBom (generate-sbom) @ log4j-core ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- gradle-module-metadata:1.2:gmm (default) @ log4j-core ---",
+        "[INFO] ",
+        "[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ log4j-core ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed/001-1386c0/work/verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/.build-logging-log4j2-4420-parent-hXkkP7/tree/log4",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Apache Log4j BOM 2.27.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Apache Log4j BOM ................................... SUCCESS [ 12.211 s]",
+        "[INFO] Apache Log4j Parent ................................ SUCCESS [  0.979 s]",
+        "[INFO] Apache Log4j API ................................... SUCCESS [ 18.283 s]",
+        "[INFO] Apache Log4j Core .................................. SUCCESS [ 22.730 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  56.491 s",
+        "[INFO] Finished at: 2026-12-01T14:37:48Z",
+        "[INFO] ------------------------------------------------------------------------"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/artifacts-parent.json",
+      "change": "added",
+      "bytes": 5102,
+      "sha256": "f438e6e58dd6f417196b6665a718465670458ccc5b7db75abfd3d190d98fbeb8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/artifacts-fix.json",
+      "change": "added",
+      "bytes": 5099,
+      "sha256": "a80f4f26d9e86db5e10174793fe13481f84e94e87517a3a9341409f96950e79e",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T14:39:42+00:00",
+    "applied": [
+      "verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/artifacts-parent.json",
+      "verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/artifacts-fix.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "49f2d8e36fff955bc15ba6970397eeb8ba200f5ceea556933aeb7db12252de7b"
+  },
+  "attempt": {
+    "id": "20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed.001.1386c0",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed/001-1386c0",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "bccc2bfee30468c474b3ec9e53794b3e7f66cfc11c565b00567a07facf96d488",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed/001-1386c0/readiness/bccc2bfee30468c4",
+      "env": "JPPD_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed/001-1386c0/readiness/bccc2bfee30468c4/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed/001-1386c0/readiness/bccc2bfee30468c4/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed/001-1386c0/readiness/bccc2bfee30468c4/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "fa1da63174b669877177cbd2a50912044b0c18deb9e14b24ab97ba7148107823",
+      "receiptAt": "2026-12-01T14:34:36+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/logging-log4j2.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261201-142400-resolve-bccc2bfee304-logging-log4j2-4420",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 25.4,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed.001.1386c0"
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-100000-java-pr-project-dept-logging-log4j2-4420-8d45a5ed.001.1386c0"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 16525.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 144.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 25.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 117.0,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 185.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 117.0
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T143749Z-8964417634ee4761",
+      "outputs": "20261201T143749Z-931972e0ed357e90",
+      "diff": "20261201T143749Z-984103b84b90fe6c"
+    }
+  }
+}
