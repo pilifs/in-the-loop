@@ -1,0 +1,380 @@
+--- /dev/null
++++ b/verification/readiness/receipts/f8cd85c3c3e311240e92eac2bd6f7cf5997f43c8fccc7be011586fdae995dbd2.json
+@@ -0,0 +1,377 @@
++{
++  "schema": "itl-readiness-receipt/v1",
++  "key": "f8cd85c3c3e311240e92eac2bd6f7cf5997f43c8fccc7be011586fdae995dbd2",
++  "operation": {
++    "base": {
++      "path": "/usr/share/base-files",
++      "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
++    },
++    "view": {
++      "env": "JPFF_VIEW"
++    },
++    "rounds": 6,
++    "door": {
++      "tools": [
++        "gradle"
++      ]
++    },
++    "schema": "itl-readiness-operation/v1",
++    "title": "junit-framework-6281 (junit-team/junit-framework#6281): build the jars and run the landed test classes, at the fix and at the parent",
++    "consumer": "junit-framework-6281",
++    "describes": {
++      "batch": "java-pr-fast-follow",
++      "case": "junit-framework-6281",
++      "project": "https://github.com/junit-team/junit-framework.git",
++      "pullRequest": "https://github.com/junit-team/junit-framework/pull/6281",
++      "revisions": {
++        "fix": "7d2f611ee153f8cf031ef03093c393c26520ad6d",
++        "parent": "d5bb51782c9c66addfdecb22b9cd7cdd1609f57b"
++      },
++      "task": "landed-tests",
++      "jdk": "jdk-25",
++      "platform": "linux-x86_64",
++      "start": "empty dependency caches, the S batch's mirror first",
++      "build": "gradle on jdk-25, gradle-9.9.2",
++      "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
++      "parentHasLandedTests": true
++    },
++    "level": "tests-run",
++    "repositories": [
++      "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
++      "https://repo.maven.apache.org/maven2/",
++      "https://plugins.gradle.org/m2/"
++    ],
++    "reads": [
++      "~/.cache/in-the-loop/git-mirrors/junit-framework.git",
++      {
++        "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
++        "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++      },
++      {
++        "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
++        "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
++      },
++      {
++        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++      },
++      {
++        "path": "~/.cache/in-the-loop/merged-pr-links/tools/jdk-24.0.2+12",
++        "sha256": "edba122561645bff05eb9cc52e6627d45ee7676500a9f9b651a455fb7e50dfe6"
++      }
++    ],
++    "pinned": [
++      {
++        "path": "downloads/gradle-9.9.2-bin.zip",
++        "url": "https://services.gradle.org/distributions/gradle-9.9.2-bin.zip",
++        "sha256": "971fcd7150ca4ba04852c0b2ca0d2d0ab9468e14b03473eab19528809914c76b"
++      }
++    ],
++    "lock": {
++      "file": "verification/setups/java-pr-fast-follow/input-lock.json",
++      "entries": [
++        "revision:junit-framework@7d2f611ee153f8cf031ef03093c393c26520ad6d",
++        "revision:junit-framework@d5bb51782c9c66addfdecb22b9cd7cdd1609f57b",
++        "tool:gradle-9.9.2",
++        "tool:jdk-17",
++        "tool:jdk-21",
++        "tool:jdk-24",
++        "tool:jdk-25"
++      ]
++    },
++    "task": {
++      "steps": [
++        {
++          "name": "fix",
++          "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=7d2f611ee153f8cf031ef03093c393c26520ad6d CASE_PARENT=d5bb51782c9c66addfdecb22b9cd7cdd1609f57b bash verification/setups/java-pr-fast-follow/case_task.sh junit-framework-6281 fix \"$ITL_READINESS_OUT\""
++        },
++        {
++          "name": "parent",
++          "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=7d2f611ee153f8cf031ef03093c393c26520ad6d CASE_PARENT=d5bb51782c9c66addfdecb22b9cd7cdd1609f57b bash verification/setups/java-pr-fast-follow/case_task.sh junit-framework-6281 parent \"$ITL_READINESS_OUT\""
++        }
++      ],
++      "timeout": 5400,
++      "tests": {
++        "reports": [
++          "reports/**/TEST-*.xml"
++        ],
++        "min": 1
++      },
++      "independent": true
++    },
++    "outputs": [
++      {
++        "path": "tests-fix.json"
++      },
++      {
++        "path": "artifacts-fix.json"
++      },
++      {
++        "path": "tests-parent.json"
++      },
++      {
++        "path": "artifacts-parent.json"
++      }
++    ],
++    "resources": {
++      "cpus": 4,
++      "memory": "6G",
++      "duration": "60m"
++    }
++  },
++  "level": "tests-run",
++  "state": "failed",
++  "stage": "consumer",
++  "outcome": "undiagnosed",
++  "why": "step fix exited 2 offline and named nothing it lacks: warning: You appear to have cloned an empty repository. fatal: unable to read tree (7d2f611ee153f8cf031ef03093c393c26520ad6d) checkout of 7d2f611ee153f8cf031ef03093c393c26520ad6d failed --- parent warning: You appear to have cloned an empty repository. fatal: unable to read tree (d5bb51782c9c66addfdecb22b9cd7cdd1609f57b) checkout of d5bb51782c9c66addfdecb22b9cd7cdd1609f57b failed",
++  "bundle": null,
++  "offline": {
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/f8cd85c3c3e31124-338ec402",
++          "/home/filip/.cache/in-the-loop/git-mirrors/junit-framework.git",
++          "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
++          "/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem",
++          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++          "/home/filip/.cache/in-the-loop/merged-pr-links/tools/jdk-24.0.2+12"
++        ],
++        "workTree": "the task's own, as each round leaves it for the next"
++      },
++      "door": {
++        "state": "closed",
++        "address": "http://127.0.0.1:18480/",
++        "probe": {
++          "interfaces": [
++            "lo"
++          ],
++          "door": "closed",
++          "connect": "OSError: Network is unreachable"
++        },
++        "enforced": true
++      }
++    },
++    "steps": [
++      {
++        "name": "fix",
++        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=7d2f611ee153f8cf031ef03093c393c26520ad6d CASE_PARENT=d5bb51782c9c66addfdecb22b9cd7cdd1609f57b bash verification/setups/java-pr-fast-follow/case_task.sh junit-framework-6281 fix \"$ITL_READINESS_OUT\"",
++        "exitCode": 2,
++        "seconds": 0.1
++      },
++      {
++        "name": "parent",
++        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=7d2f611ee153f8cf031ef03093c393c26520ad6d CASE_PARENT=d5bb51782c9c66addfdecb22b9cd7cdd1609f57b bash verification/setups/java-pr-fast-follow/case_task.sh junit-framework-6281 parent \"$ITL_READINESS_OUT\"",
++        "exitCode": 2,
++        "seconds": 0.1
++      }
++    ],
++    "round": 1,
++    "log": "/home/filip/.cache/in-the-loop/readiness/work/f8cd85c3c3e31124-09fa80d3/consumer-1.log"
++  },
++  "rounds": [
++    {
++      "n": 1,
++      "fetched": [],
++      "missing": [],
++      "result": "failed",
++      "offlineSeconds": 0.4,
++      "door": {
++        "paths": 0,
++        "held": 0,
++        "staged": 0,
++        "notFound": 0
++      }
++    }
++  ],
++  "fetch": {
++    "files": 1,
++    "bytes": 134970550,
++    "seconds": 0.289,
++    "reused": 1,
++    "reusedBytes": 134970550,
++    "outside": {
++      "files": 0,
++      "bytes": 0
++    },
++    "doorAsked": {
++      "questions": 0,
++      "outside": 0
++    },
++    "unlistedMode": "warn",
++    "unlisted": [],
++    "redirects": []
++  },
++  "base": {
++    "path": "/usr/share/base-files",
++    "without": [],
++    "reconstructed": false,
++    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
++  },
++  "reads": [
++    {
++      "path": "~/.cache/in-the-loop/git-mirrors/junit-framework.git",
++      "verified": false
++    },
++    {
++      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
++      "verified": true,
++      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
++      "files": 399,
++      "bytes": 316636509
++    },
++    {
++      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
++      "verified": true,
++      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
++      "files": 454,
++      "bytes": 332654293
++    },
++    {
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "verified": true,
++      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++      "files": 454,
++      "bytes": 361757417
++    },
++    {
++      "path": "~/.cache/in-the-loop/merged-pr-links/tools/jdk-24.0.2+12",
++      "verified": true,
++      "sha256": "edba122561645bff05eb9cc52e6627d45ee7676500a9f9b651a455fb7e50dfe6",
++      "files": 369,
++      "bytes": 310934554
++    }
++  ],
++  "resolvedBy": {
++    "job": "20261201-045120-resolve-f8cd85c3c3e3-junit-framework-628",
++    "host": "claude-vm"
++  },
++  "startedAt": "2026-12-01T05:11:17+00:00",
++  "at": "2026-12-01T05:11:19+00:00",
++  "attempts": [],
++  "lock": {
++    "file": "verification/setups/java-pr-fast-follow/input-lock.json",
++    "entries": [
++      "revision:junit-framework@7d2f611ee153f8cf031ef03093c393c26520ad6d",
++      "revision:junit-framework@d5bb51782c9c66addfdecb22b9cd7cdd1609f57b",
++      "tool:gradle-9.9.2",
++      "tool:jdk-17",
++      "tool:jdk-21",
++      "tool:jdk-24",
++      "tool:jdk-25"
++    ]
++  },
++  "fetchRun": {
++    "exitedZero": false,
++    "seconds": 0.6,
++    "slot": {
++      "slot": 1,
++      "of": 10,
++      "waitedSeconds": 0.0
++    },
++    "steps": [
++      {
++        "name": "fix",
++        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=7d2f611ee153f8cf031ef03093c393c26520ad6d CASE_PARENT=d5bb51782c9c66addfdecb22b9cd7cdd1609f57b bash verification/setups/java-pr-fast-follow/case_task.sh junit-framework-6281 fix \"$ITL_READINESS_OUT\"",
++        "exitCode": 2,
++        "seconds": 0.2
++      },
++      {
++        "name": "parent",
++        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=7d2f611ee153f8cf031ef03093c393c26520ad6d CASE_PARENT=d5bb51782c9c66addfdecb22b9cd7cdd1609f57b bash verification/setups/java-pr-fast-follow/case_task.sh junit-framework-6281 parent \"$ITL_READINESS_OUT\"",
++        "exitCode": 2,
++        "seconds": 0.2
++      }
++    ],
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/f8cd85c3c3e31124-338ec402",
++          "/home/filip/.cache/in-the-loop/git-mirrors/junit-framework.git",
++          "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
++          "/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem",
++          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++          "/home/filip/.cache/in-the-loop/merged-pr-links/tools/jdk-24.0.2+12"
++        ],
++        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away"
++      },
++      "door": {
++        "state": "open",
++        "address": "http://127.0.0.1:18480/",
++        "probe": {
++          "interfaces": [
++            "lo"
++          ],
++          "door": "open",
++          "connect": "OSError: Network is unreachable"
++        },
++        "enforced": true
++      }
++    },
++    "log": "/home/filip/.cache/in-the-loop/readiness/work/f8cd85c3c3e31124-09fa80d3/consumer-fetch.log",
++    "door": {
++      "requests": 0,
++      "paths": 0,
++      "served": {
++        "held": 0,
++        "staged": 0,
++        "upstream": 0,
++        "unverified": 0
++      },
++      "unverifiable": [],
++      "refused": [],
++      "notFound": 0
++    },
++    "upstream": {
++      "asked": 0,
++      "fetched": 0,
++      "reused": 0,
++      "absent": 0,
++      "outside": []
++    },
++    "fetched": [
++      {
++        "path": "downloads/gradle-9.9.2-bin.zip",
++        "source": "https://services.gradle.org/distributions/gradle-9.9.2-bin.zip",
++        "bytes": 134970550,
++        "verifiedBy": "the operation's sha256",
++        "reused": true,
++        "seconds": 0.289,
++        "phase": "pinned"
++      }
++    ]
++  },
++  "starts": {
++    "fetchRun": 1,
++    "offline": 1
++  }
++}

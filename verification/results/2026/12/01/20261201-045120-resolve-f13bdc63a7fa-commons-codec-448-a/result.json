@@ -1,0 +1,302 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-045120-resolve-f13bdc63a7fa-commons-codec-448-a",
+  "title": "Resolve readiness f13bdc63a7fa: commons-codec-448 (apache/commons-codec#448): build the jars and run the landed test classes, at the fix and at the parent",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 1.8s, peak 57.2 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-045120-resolve-f13bdc63a7fa-commons-codec-448-a.json",
+    "sha256": "381716da3dd5c1bf9afcfbb55cdebde747463c681cf824236dcaf80fd40d751d",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-045120-resolve-f13bdc63a7fa-commons-codec-448-a",
+      "title": "Resolve readiness f13bdc63a7fa: commons-codec-448 (apache/commons-codec#448): build the jars and run the landed test classes, at the fix and at the parent",
+      "description": "Makes the operation in verification/readiness/f13bdc63a7fafd1c854ea98e4ba53a43d9273eb53be1b8b9e161f7d1a3c22681.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261201-043000-java-pr-fast-follow-commons-codec-448-la-e53adf1a.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "f13bdc63a7fafd1c854ea98e4ba53a43d9273eb53be1b8b9e161f7d1a3c22681"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261201-043000-java-pr-fast-follow-commons-codec-448-la-e53adf1a"
+        ],
+        "paths": [
+          "verification/readiness/f13bdc63a7fafd1c854ea98e4ba53a43d9273eb53be1b8b9e161f7d1a3c22681.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "commons-codec-448",
+      "submitted": {
+        "at": "2026-12-01T04:51:20+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the java-pr-fast-follow-brief-setup run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "fc0451ec09545e1713ae18c89aa61c78ab9aef0c"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/f13bdc63a7fafd1c854ea98e4ba53a43d9273eb53be1b8b9e161f7d1a3c22681.json --receipt verification/readiness/receipts/f13bdc63a7fafd1c854ea98e4ba53a43d9273eb53be1b8b9e161f7d1a3c22681.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/f13bdc63a7fafd1c854ea98e4ba53a43d9273eb53be1b8b9e161f7d1a3c22681.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "fc0451ec09545e1713ae18c89aa61c78ab9aef0c",
+  "startedAt": "2026-12-01T05:10:09+00:00",
+  "finishedAt": "2026-12-01T05:10:44+00:00",
+  "wallSeconds": 35.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1556004,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 59944960,
+    "wallSeconds": 1.8,
+    "cpuSeconds": 1.3,
+    "memoryOfEstimate": 0.01,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/f13bdc63a7fafd1c854ea98e4ba53a43d9273eb53be1b8b9e161f7d1a3c22681.json --receipt verification/readiness/receipts/f13bdc63a7fafd1c854ea98e4ba53a43d9273eb53be1b8b9e161f7d1a3c22681.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 1.824,
+      "cpuSeconds": 1.298,
+      "cpuThrottledSeconds": 0.002,
+      "peakMemoryBytes": 59944960,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 463,
+        "sha256": "53c7e494d206e46db64fa98d4fee4bf5e4b3c4a7e4b53b06acad1070c0e3d35e",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness f13bdc63a7fa: failed after a fetch run and 1 round(s), 0 file(s) fetched; withheld at the consumer stage (undiagnosed): step fix exited 2 offline and named nothing it lacks: --- fix fatal: unable to read tree (38087c0fc5233120a60c23de5318a4fb12ba648a) checkout of 38087c0fc5233120a60c23de53"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/f13bdc63a7fafd1c854ea98e4ba53a43d9273eb53be1b8b9e161f7d1a3c22681.json",
+      "change": "added",
+      "bytes": 11244,
+      "sha256": "090df1177448421b61d0fb279b3d2498807f75715d4db990729ae01c54f62aa8",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T05:14:53+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/readiness/receipts/f13bdc63a7fafd1c854ea98e4ba53a43d9273eb53be1b8b9e161f7d1a3c22681.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "0e8abc648f04995fe5c33bc01e0b0411c9ba7207a6ec0c133533b45ad77f5cb7"
+  },
+  "attempt": {
+    "id": "20261201-045120-resolve-f13bdc63a7fa-commons-codec-448-a.001.a129fa",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-045120-resolve-f13bdc63a7fa-commons-codec-448-a/001-a129fa",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 32.8,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/f13bdc63a7fafd1c854ea98e4ba53a43d9273eb53be1b8b9e161f7d1a3c22681.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-045120-resolve-f13bdc63a7fa-commons-codec-448-a.001.a129fa"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1129.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 35.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 32.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 1.8
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "f13bdc63a7fafd1c854ea98e4ba53a43d9273eb53be1b8b9e161f7d1a3c22681",
+        "verdict": "withheld",
+        "stage": "consumer",
+        "outcome": "undiagnosed",
+        "why": "step fix exited 2 offline and named nothing it lacks: --- fix fatal: unable to read tree (38087c0fc5233120a60c23de5318a4fb12ba648a) checkout of 38087c0fc5233120a60c23de5318a4fb12ba648a failed --- parent fatal: unable to read tree (98eead1dcb3c469210f04832cfd309be46f680be) checkout of 98eead1dcb3c469210f04832cfd309be46f680be failed",
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 0,
+          "bytes": 0,
+          "seconds": 0,
+          "reused": 0,
+          "reusedBytes": 0,
+          "outside": {
+            "files": 0,
+            "bytes": 0
+          },
+          "doorAsked": {
+            "questions": 0,
+            "outside": 0
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": []
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T051044Z-71400156ae17e64e",
+      "outputs": "20261201T051044Z-764418994e1324a5",
+      "diff": "20261201T051044Z-801319bfc9efc6d8",
+      "workdir": "20261201T051314Z-65475388db1ccb3e"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-045120-resolve-f13bdc63a7fa-commons-codec-448-a/001-a129fa/work"
+}
