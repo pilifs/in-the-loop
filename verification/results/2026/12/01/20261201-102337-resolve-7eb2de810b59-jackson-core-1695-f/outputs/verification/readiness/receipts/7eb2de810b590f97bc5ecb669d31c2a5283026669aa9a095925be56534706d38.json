@@ -1,0 +1,399 @@
+{
+  "schema": "itl-readiness-receipt/v1",
+  "key": "7eb2de810b590f97bc5ecb669d31c2a5283026669aa9a095925be56534706d38",
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
+    },
+    "view": {
+      "env": "JPPD_VIEW"
+    },
+    "rounds": 6,
+    "door": {
+      "tools": [
+        "maven"
+      ]
+    },
+    "repositories": [
+      "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+      "https://repo.maven.apache.org/maven2/",
+      "https://plugins.gradle.org/m2/",
+      "https://central.sonatype.com/repository/maven-snapshots/"
+    ],
+    "schema": "itl-readiness-operation/v1",
+    "title": "jackson-core-1695 (FasterXML/jackson-core#1695): build the jars and run the landed test classes, at the fix and at the parent",
+    "consumer": "jackson-core-1695",
+    "describes": {
+      "batch": "java-pr-project-depth",
+      "case": "jackson-core-1695",
+      "project": "https://github.com/FasterXML/jackson-core.git",
+      "pullRequest": "https://github.com/FasterXML/jackson-core/pull/1695",
+      "revisions": {
+        "fix": "05ad83b681e60f5724c1a72094065d28a2069f74",
+        "parent": "bed91e176ec56a132c08bf55e8377954fdd79670"
+      },
+      "task": "landed-tests",
+      "jdk": "jdk-21",
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first",
+      "build": "maven on jdk-21",
+      "landedTests": "every changed test file under a src/test (Lucene) or src/test/java whose name Surefire's default includes take (Test*, *Test, *Tests, *TestCase); an abstract one through its concrete subclasses",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+      "parentHasLandedTests": true
+    },
+    "level": "tests-run",
+    "reads": [
+      "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+      {
+        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+      },
+      {
+        "path": "~/.sdkman/candidates/maven/3.10.0",
+        "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+      }
+    ],
+    "lock": {
+      "file": "verification/setups/java-pr-project-depth/input-lock.json",
+      "entries": [
+        "revision:jackson-core@05ad83b681e60f5724c1a72094065d28a2069f74",
+        "revision:jackson-core@bed91e176ec56a132c08bf55e8377954fdd79670",
+        "tool:jdk-21",
+        "tool:maven-3.10.0"
+      ]
+    },
+    "task": {
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=05ad83b681e60f5724c1a72094065d28a2069f74 CASE_PARENT=bed91e176ec56a132c08bf55e8377954fdd79670 bash verification/setups/java-pr-project-depth/case_task.sh jackson-core-1695 fix \"$ITL_READINESS_OUT\""
+        },
+        {
+          "name": "parent",
+          "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=05ad83b681e60f5724c1a72094065d28a2069f74 CASE_PARENT=bed91e176ec56a132c08bf55e8377954fdd79670 bash verification/setups/java-pr-project-depth/case_task.sh jackson-core-1695 parent \"$ITL_READINESS_OUT\""
+        }
+      ],
+      "timeout": 3600,
+      "tests": {
+        "reports": [
+          "reports/**/TEST-*.xml"
+        ],
+        "min": 1
+      },
+      "independent": true
+    },
+    "outputs": [
+      {
+        "path": "tests-fix.json"
+      },
+      {
+        "path": "artifacts-fix.json"
+      },
+      {
+        "path": "tests-parent.json"
+      },
+      {
+        "path": "artifacts-parent.json"
+      }
+    ],
+    "resources": {
+      "cpus": 2,
+      "memory": "4G",
+      "duration": "30m"
+    }
+  },
+  "level": "tests-run",
+  "state": "failed",
+  "stage": "fetch",
+  "outcome": "absent",
+  "why": "tools.jackson:jackson-base:3.1.7-SNAPSHOT: file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/tools/jackson/jackson-base/3.1.7-SNAPSHOT/jackson-base-3.1.7-SNAPSHOT.pom: no such file; https://repo.maven.apache.org/maven2/tools/jackson/jackson-base/3.1.7-SNAPSHOT/jackson-base-3.1.7-SNAPSHOT.pom: HTTP 404; https://plugins.gradle.org/m2/tools/jackson/jackson-base/3.1.7-SNAPSHOT/jackson-base-3.1.7-SNAPSHOT.pom: HTTP 404; https://central.sonatype.com/repository/maven-snapshots/tools/jackson/jackson-base/3.1.7-SNAPSHOT/jackson-base-3.1.7-SNAPSHOT.pom: HTTP 404",
+  "bundle": null,
+  "offline": {
+    "network": {
+      "mode": "none",
+      "enforced": true,
+      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+      "probe": {
+        "interfaces": [
+          "lo"
+        ],
+        "connect": "OSError: Network is unreachable",
+        "lookup": "gaierror: Temporary failure in name resolution",
+        "processes": 2,
+        "sockets": []
+      },
+      "alone": {
+        "home": "empty, of this run",
+        "tmp": "empty, of this run",
+        "reads": [
+          "/usr/share/base-files",
+          "/home/filip/.cache/in-the-loop/readiness/staging/7eb2de810b590f97-ba73c63d",
+          "/home/filip/.cache/in-the-loop/git-mirrors/jackson-core.git",
+          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "/home/filip/.sdkman/candidates/maven/3.10.0"
+        ],
+        "workTree": "the task's own, as each round leaves it for the next"
+      },
+      "door": {
+        "state": "closed",
+        "address": "http://127.0.0.1:18480/",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "door": "closed",
+          "connect": "OSError: Network is unreachable"
+        },
+        "enforced": true
+      }
+    },
+    "steps": [
+      {
+        "name": "fix",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=05ad83b681e60f5724c1a72094065d28a2069f74 CASE_PARENT=bed91e176ec56a132c08bf55e8377954fdd79670 bash verification/setups/java-pr-project-depth/case_task.sh jackson-core-1695 fix \"$ITL_READINESS_OUT\"",
+        "exitCode": 1,
+        "seconds": 2.0
+      },
+      {
+        "name": "parent",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=05ad83b681e60f5724c1a72094065d28a2069f74 CASE_PARENT=bed91e176ec56a132c08bf55e8377954fdd79670 bash verification/setups/java-pr-project-depth/case_task.sh jackson-core-1695 parent \"$ITL_READINESS_OUT\"",
+        "exitCode": 1,
+        "seconds": 1.8
+      }
+    ],
+    "round": 1,
+    "log": "/home/filip/.cache/in-the-loop/readiness/work/7eb2de810b590f97-97688ef1/consumer-1.log"
+  },
+  "rounds": [
+    {
+      "n": 1,
+      "fetched": [],
+      "missing": [
+        "tools.jackson:jackson-base:3.1.7-SNAPSHOT"
+      ],
+      "result": "failed",
+      "offlineSeconds": 3.9,
+      "door": {
+        "paths": 2,
+        "held": 0,
+        "staged": 0,
+        "notFound": 2
+      },
+      "upstream": {
+        "asked": 0,
+        "fetched": 0,
+        "reused": 0,
+        "absent": 0,
+        "outside": []
+      }
+    },
+    {
+      "n": 2,
+      "fetched": [],
+      "missing": [],
+      "result": null,
+      "offlineSeconds": null,
+      "absent": [
+        "tools.jackson:jackson-base:3.1.7-SNAPSHOT: file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/tools/jackson/jackson-base/3.1.7-SNAPSHOT/jackson-base-3.1.7-SNAPSHOT.pom: no such file; https://repo.maven.apache.org/maven2/tools/jackson/jackson-base/3.1.7-SNAPSHOT/jackson-base-3.1.7-SNAPSHOT.pom: HTTP 404; https://plugins.gradle.org/m2/tools/jackson/jackson-base/3.1.7-SNAPSHOT/jackson-base-3.1.7-SNAPSHOT.pom: HTTP 404; https://central.sonatype.com/repository/maven-snapshots/tools/jackson/jackson-base/3.1.7-SNAPSHOT/jackson-base-3.1.7-SNAPSHOT.pom: HTTP 404"
+      ]
+    }
+  ],
+  "fetch": {
+    "files": 0,
+    "bytes": 0,
+    "seconds": 0,
+    "reused": 0,
+    "reusedBytes": 0,
+    "outside": {
+      "files": 0,
+      "bytes": 0
+    },
+    "doorAsked": {
+      "questions": 8,
+      "outside": 6
+    },
+    "unlistedMode": "warn",
+    "unlisted": [
+      {
+        "folder": "https://central.sonatype.com/repository/",
+        "first": "https://central.sonatype.com/repository/maven-snapshots/tools/jackson/jackson-base/3.1.7-SNAPSHOT/maven-metadata.xml",
+        "requests": 3
+      }
+    ],
+    "redirects": [
+      {
+        "from": "https://plugins.gradle.org/m2/tools/jackson/jackson-base/3.1.7-SNAPSHOT/maven-metadata.xml",
+        "to": "https://repo.maven.apache.org/maven2/tools/jackson/jackson-base/3.1.7-SNAPSHOT/maven-metadata.xml",
+        "code": 303
+      },
+      {
+        "from": "https://plugins.gradle.org/m2/tools/jackson/jackson-base/3.1.7-SNAPSHOT/jackson-base-3.1.7-SNAPSHOT.pom",
+        "to": "https://repo.maven.apache.org/maven2/tools/jackson/jackson-base/3.1.7-SNAPSHOT/jackson-base-3.1.7-SNAPSHOT.pom",
+        "code": 303
+      },
+      {
+        "from": "https://plugins.gradle.org/m2/tools/jackson/jackson-base/3.1.7-SNAPSHOT/jackson-base-3.1.7-SNAPSHOT.pom",
+        "to": "https://repo.maven.apache.org/maven2/tools/jackson/jackson-base/3.1.7-SNAPSHOT/jackson-base-3.1.7-SNAPSHOT.pom",
+        "code": 303
+      }
+    ]
+  },
+  "base": {
+    "path": "/usr/share/base-files",
+    "without": [],
+    "reconstructed": false,
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
+  },
+  "reads": [
+    {
+      "path": "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+      "verified": false
+    },
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "verified": true,
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "files": 454,
+      "bytes": 361757417
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "verified": true,
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+      "files": 113,
+      "bytes": 11784219
+    }
+  ],
+  "resolvedBy": {
+    "job": "20261201-102337-resolve-7eb2de810b59-jackson-core-1695-f",
+    "host": "claude-vm"
+  },
+  "startedAt": "2026-12-01T10:41:41+00:00",
+  "at": "2026-12-01T10:41:57+00:00",
+  "attempts": [],
+  "lock": {
+    "file": "verification/setups/java-pr-project-depth/input-lock.json",
+    "entries": [
+      "revision:jackson-core@05ad83b681e60f5724c1a72094065d28a2069f74",
+      "revision:jackson-core@bed91e176ec56a132c08bf55e8377954fdd79670",
+      "tool:jdk-21",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "fetchRun": {
+    "exitedZero": false,
+    "seconds": 10.1,
+    "slot": {
+      "slot": 5,
+      "of": 10,
+      "waitedSeconds": 0.0
+    },
+    "steps": [
+      {
+        "name": "fix",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=05ad83b681e60f5724c1a72094065d28a2069f74 CASE_PARENT=bed91e176ec56a132c08bf55e8377954fdd79670 bash verification/setups/java-pr-project-depth/case_task.sh jackson-core-1695 fix \"$ITL_READINESS_OUT\"",
+        "exitCode": 1,
+        "seconds": 8.0
+      },
+      {
+        "name": "parent",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=05ad83b681e60f5724c1a72094065d28a2069f74 CASE_PARENT=bed91e176ec56a132c08bf55e8377954fdd79670 bash verification/setups/java-pr-project-depth/case_task.sh jackson-core-1695 parent \"$ITL_READINESS_OUT\"",
+        "exitCode": 1,
+        "seconds": 1.9
+      }
+    ],
+    "network": {
+      "mode": "none",
+      "enforced": true,
+      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+      "probe": {
+        "interfaces": [
+          "lo"
+        ],
+        "connect": "OSError: Network is unreachable",
+        "lookup": "gaierror: Temporary failure in name resolution",
+        "processes": 2,
+        "sockets": []
+      },
+      "alone": {
+        "home": "empty, of this run",
+        "tmp": "empty, of this run",
+        "reads": [
+          "/usr/share/base-files",
+          "/home/filip/.cache/in-the-loop/readiness/staging/7eb2de810b590f97-ba73c63d",
+          "/home/filip/.cache/in-the-loop/git-mirrors/jackson-core.git",
+          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "/home/filip/.sdkman/candidates/maven/3.10.0"
+        ],
+        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away"
+      },
+      "door": {
+        "state": "open",
+        "address": "http://127.0.0.1:18480/",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "door": "open",
+          "connect": "OSError: Network is unreachable"
+        },
+        "enforced": true
+      }
+    },
+    "log": "/home/filip/.cache/in-the-loop/readiness/work/7eb2de810b590f97-97688ef1/consumer-fetch.log",
+    "door": {
+      "requests": 2,
+      "paths": 2,
+      "served": {
+        "held": 0,
+        "staged": 0,
+        "upstream": 0,
+        "unverified": 0
+      },
+      "unverifiable": [],
+      "refused": [],
+      "notFound": 2
+    },
+    "upstream": {
+      "asked": 8,
+      "fetched": 0,
+      "reused": 0,
+      "absent": 8,
+      "outside": [
+        {
+          "url": "https://repo.maven.apache.org/maven2/tools/jackson/jackson-base/3.1.7-SNAPSHOT/maven-metadata.xml",
+          "outcome": "absent"
+        },
+        {
+          "url": "https://plugins.gradle.org/m2/tools/jackson/jackson-base/3.1.7-SNAPSHOT/maven-metadata.xml",
+          "outcome": "absent"
+        },
+        {
+          "url": "https://central.sonatype.com/repository/maven-snapshots/tools/jackson/jackson-base/3.1.7-SNAPSHOT/maven-metadata.xml",
+          "outcome": "absent"
+        },
+        {
+          "url": "https://repo.maven.apache.org/maven2/tools/jackson/jackson-base/3.1.7-SNAPSHOT/jackson-base-3.1.7-SNAPSHOT.pom",
+          "outcome": "absent"
+        },
+        {
+          "url": "https://plugins.gradle.org/m2/tools/jackson/jackson-base/3.1.7-SNAPSHOT/jackson-base-3.1.7-SNAPSHOT.pom",
+          "outcome": "absent"
+        },
+        {
+          "url": "https://central.sonatype.com/repository/maven-snapshots/tools/jackson/jackson-base/3.1.7-SNAPSHOT/jackson-base-3.1.7-SNAPSHOT.pom",
+          "outcome": "absent"
+        }
+      ]
+    },
+    "fetched": []
+  },
+  "starts": {
+    "fetchRun": 1,
+    "offline": 2
+  },
+  "warnings": [
+    "this resolution fetched from https://central.sonatype.com/repository/ (3 request(s), first https://central.sonatype.com/repository/maven-snapshots/tools/jackson/jackson-base/3.1.7-SNAPSHOT/maven-metadata.xml): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+  ]
+}
