@@ -12,26 +12,26 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-01T09:57:22.985Z",
-  "ended": "2026-12-01T12:52:36.789Z",
-  "duration_seconds": 10514,
+  "ended": "2026-12-01T13:01:34.145Z",
+  "duration_seconds": 11051,
   "stats": {
-    "turns": 11,
-    "api_calls": 148,
-    "tool_calls": 159,
-    "tool_errors": 2,
+    "turns": 12,
+    "api_calls": 160,
+    "tool_calls": 175,
+    "tool_errors": 3,
     "compactions": 2,
-    "peak_context_tokens": 278485,
+    "peak_context_tokens": 290487,
     "usage": {
-      "input_tokens": 300,
-      "output_tokens": 123406,
-      "cache_read_input_tokens": 28247000,
-      "cache_creation_input_tokens": 725482
+      "input_tokens": 326,
+      "output_tokens": 130569,
+      "cache_read_input_tokens": 31663173,
+      "cache_creation_input_tokens": 738432
     }
   },
   "tools": {
-    "Bash": 137,
-    "Read": 10,
-    "Edit": 9,
+    "Bash": 145,
+    "Edit": 15,
+    "Read": 12,
     "Write": 3
   },
   "files_touched": [
@@ -71,24 +71,24 @@
     {
       "index": 2,
       "started": "2026-12-01T10:25:46.012Z",
-      "ended": "2026-12-01T12:52:36.789Z",
-      "turns": 5,
-      "api_calls": 78,
+      "ended": "2026-12-01T13:01:34.145Z",
+      "turns": 6,
+      "api_calls": 90,
       "usage": {
-        "input_tokens": 158,
-        "output_tokens": 45700,
-        "cache_read_input_tokens": 16033301,
-        "cache_creation_input_tokens": 305774
+        "input_tokens": 184,
+        "output_tokens": 52863,
+        "cache_read_input_tokens": 19449474,
+        "cache_creation_input_tokens": 318724
       },
-      "peak_context_tokens": 277535
+      "peak_context_tokens": 290487
     }
   ],
   "log": {
-    "sha256": "a616cb096ef6530877c91e8408921c1ec5755d56bba03a08f2ba68f6bbe5875a",
-    "bytes": 5632142,
-    "lines": 1386,
-    "gzip_bytes": 1194638,
-    "path": "llm-dlc/traces/1837b380-a6f3-4171-9728-5795d53b9195/logs/a616cb096ef6530877c91e8408921c1ec5755d56bba03a08f2ba68f6bbe5875a.jsonl.gz"
+    "sha256": "f6ba397d6096e0ca53d9811374065d62063f22c52796e93a7c792a2db6870228",
+    "bytes": 5879364,
+    "lines": 1509,
+    "gzip_bytes": 1221463,
+    "path": "llm-dlc/traces/1837b380-a6f3-4171-9728-5795d53b9195/logs/f6ba397d6096e0ca53d9811374065d62063f22c52796e93a7c792a2db6870228.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -147,6 +147,14 @@
       "summary": "Ask again for 18 Java project-depth tasks with the settings their first resolution showed (verification pending)",
       "body": "Of the 44 landed-test tasks of the java-pr-project-depth setup, 23 came back ready at tests-run and 21 withheld. Their offline logs show: all ten Lucene tasks ran their landed tests clean, then failed because Lucene's temp-cleanup service lists .gradle/tmp, which only its gradlew makes; the five Log4j 2 tasks failed on logging-parent's validate-changelog, which reads an XSD from logging.apache.org; jackson-databind #6241's POM runs the whole suite and seven Mockito tests could not self-attach Byte Buddy 1.15.10 in the sandbox; jackson-core #1636 and Avro #3822's parent copies of the landed class run nothing as the landing meant. case_task.sh gains two settings (CASE_GRADLE_TMPDIR=project, CASE_PARENT_TESTS=none) and make_request.py sets them, -Dxml.skip=true, or -Djdk.attach.allowAttachSelf=true per case, so exactly those 18 tasks get new readiness operations; the 23 ready ones keep theirs. Judgments J12 to J15 record why; the setup record and its page are rewritten (56 asked, 29 ready, 30 withheld for now, 15 judgments).",
       "log_sha256": "a616cb096ef6530877c91e8408921c1ec5755d56bba03a08f2ba68f6bbe5875a"
+    },
+    {
+      "change_id": "rsolrywyptvtsxsnntzzrxnrwxmpomqw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set three Jackson 3.1 cases of the Java project-depth setup up from released inputs, and pin again (verification pending)",
+      "body": "jackson-core #1619 and #1695 and jackson-databind #6048 were withheld at the fetch stage: their parent tools.jackson:jackson-base 3.1.5-SNAPSHOT or 3.1.7-SNAPSHOT is gone from Sonatype's snapshots (HTTP 404) and no source this machine may use holds it. By the user's standing decision of 2026-11-26 they get released candidates on both sides (jackson-core 3.1.4-3.1.6 and 3.1.6-3.1.8, jackson-databind 3.1.4-3.1.6, matched by git blob id of the changed files), beside their withheld tasks; judgment J16 says why. The request's inputs changed, so the pin job and every released-input job run again (19 jobs). The setup record is left as written before J16 until the lock composes again.",
+      "log_sha256": "f6ba397d6096e0ca53d9811374065d62063f22c52796e93a7c792a2db6870228"
     }
   ],
   "logs": {
@@ -190,6 +198,12 @@
       "bytes": 2162182,
       "lines": 423,
       "gzip_bytes": 470619,
+      "url": null
+    },
+    "f6ba397d6096e0ca53d9811374065d62063f22c52796e93a7c792a2db6870228": {
+      "bytes": 5879364,
+      "lines": 1509,
+      "gzip_bytes": 1221463,
       "url": null
     }
   },

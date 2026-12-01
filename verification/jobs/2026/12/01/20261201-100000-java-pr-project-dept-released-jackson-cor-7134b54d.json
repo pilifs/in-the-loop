@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-100000-java-pr-project-dept-released-jackson-cor-7134b54d",
+  "title": "Match released inputs for jackson-core-1619-parent-release of the setup java-pr-project-depth",
+  "description": "A released-input job of the setup request verification/setups/java-pr-project-depth/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "java-pr-project-depth"
+    ]
+  },
+  "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin",
+  "case": "jackson-core-1619-parent-release",
+  "batch": {
+    "id": "java-pr-project-depth-pin",
+    "row": "released-jackson-core-1619-parent-release",
+    "work": "7134b54d273af263b07a3fbe0072ac4c09e0b939c01afbef9d779000df197c7e"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T10:00:00+00:00"
+  },
+  "needs": [
+    {
+      "job": "20261201-100000-java-pr-project-dept-pin-54d8b76a"
+    }
+  ],
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "90m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "match",
+      "phase": "prepare",
+      "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case jackson-core-1619-parent-release --run --out verification/setups/java-pr-project-depth/released-jackson-core-1619-parent-release.json --inputs c7c44f0c5ebccae7c7bff0616f03676aeff62075fa3e982a5830b416d4f74a70"
+    }
+  ],
+  "outputs": [
+    "verification/setups/java-pr-project-depth/released-jackson-core-1619-parent-release.json"
+  ]
+}

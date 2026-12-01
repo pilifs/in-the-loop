@@ -66,7 +66,11 @@ The judgment calls are numbered in the record below; in short:
     (J15).
   - jackson-core #1619 and #1695, jackson-databind #6048: `tools.jackson:jackson-base` 3.1.5-SNAPSHOT and
     3.1.7-SNAPSHOT are gone from Sonatype's snapshots (HTTP 404), and no source this machine may use has them.
-- Stage 4: the 18 tasks of J12 to J15 asked again with their settings (18 new operations, the same batch).
+- Stage 4: the 18 tasks of J12 to J15 asked again with their settings (18 new operations, the same batch). The
+  three Jackson cases whose SNAPSHOT parent is gone gain released candidates on both sides (J16), and the request
+  is pinned again (batch `java-pr-project-depth-pin`: the pin job, the 12 parquet released-input jobs again and 6
+  new Jackson ones). Until that pin job is back the lock is stale, so the setup record below is the one written
+  before J16 (it lists 15 judgments).
 
 ## Setup record
 

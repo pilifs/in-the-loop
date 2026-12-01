@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-100000-java-pr-project-dept-released-parquet-jav-016e988c",
+  "title": "Match released inputs for parquet-java-3915 of the setup java-pr-project-depth",
+  "description": "A released-input job of the setup request verification/setups/java-pr-project-depth/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "java-pr-project-depth"
+    ]
+  },
+  "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin",
+  "case": "parquet-java-3915",
+  "batch": {
+    "id": "java-pr-project-depth-pin",
+    "row": "released-parquet-java-3915",
+    "work": "016e988ce9787226e64870cf8ad19e7cc8e481d1c3dbbfe7d0a8bbc3a97515a5"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T10:00:00+00:00"
+  },
+  "needs": [
+    {
+      "job": "20261201-100000-java-pr-project-dept-pin-54d8b76a"
+    }
+  ],
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "90m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "match",
+      "phase": "prepare",
+      "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3915 --run --out verification/setups/java-pr-project-depth/released-parquet-java-3915.json --inputs c7c44f0c5ebccae7c7bff0616f03676aeff62075fa3e982a5830b416d4f74a70"
+    }
+  ],
+  "outputs": [
+    "verification/setups/java-pr-project-depth/released-parquet-java-3915.json"
+  ],
+  "supersedes": "20261201-100000-java-pr-project-dept-released-parquet-jav-493338b7"
+}

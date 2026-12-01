@@ -35,7 +35,7 @@
           {
             "name": "pin",
             "phase": "fetch",
-            "run": "python3 jobs/setup.py pin verification/setups/java-pr-project-depth/request.json --run --out verification/setups/java-pr-project-depth/pins.json --inputs 5bfb7f20583311b2f354d2216c3ddfa7b890763458cf1c4567bccd465d352e75"
+            "run": "python3 jobs/setup.py pin verification/setups/java-pr-project-depth/request.json --run --out verification/setups/java-pr-project-depth/pins.json --inputs c7c44f0c5ebccae7c7bff0616f03676aeff62075fa3e982a5830b416d4f74a70"
           }
         ],
         "outputs": [
@@ -62,7 +62,7 @@
           {
             "name": "match",
             "phase": "prepare",
-            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3870 --run --out verification/setups/java-pr-project-depth/released-parquet-java-3870.json --inputs 5bfb7f20583311b2f354d2216c3ddfa7b890763458cf1c4567bccd465d352e75"
+            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3870 --run --out verification/setups/java-pr-project-depth/released-parquet-java-3870.json --inputs c7c44f0c5ebccae7c7bff0616f03676aeff62075fa3e982a5830b416d4f74a70"
           }
         ],
         "outputs": [
@@ -89,11 +89,65 @@
           {
             "name": "match",
             "phase": "prepare",
-            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3870-parent-release --run --out verification/setups/java-pr-project-depth/released-parquet-java-3870-parent-release.json --inputs 5bfb7f20583311b2f354d2216c3ddfa7b890763458cf1c4567bccd465d352e75"
+            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3870-parent-release --run --out verification/setups/java-pr-project-depth/released-parquet-java-3870-parent-release.json --inputs c7c44f0c5ebccae7c7bff0616f03676aeff62075fa3e982a5830b416d4f74a70"
           }
         ],
         "outputs": [
           "verification/setups/java-pr-project-depth/released-parquet-java-3870-parent-release.json"
+        ],
+        "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin"
+      }
+    },
+    {
+      "row": "released-jackson-databind-6048",
+      "override": {
+        "title": "Match released inputs for jackson-databind-6048 of the setup java-pr-project-depth",
+        "case": "jackson-databind-6048",
+        "description": "A released-input job of the setup request verification/setups/java-pr-project-depth/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+        "needs": [
+          {
+            "row": "pin"
+          }
+        ],
+        "environment": {
+          "network": "fetch"
+        },
+        "steps": [
+          {
+            "name": "match",
+            "phase": "prepare",
+            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case jackson-databind-6048 --run --out verification/setups/java-pr-project-depth/released-jackson-databind-6048.json --inputs c7c44f0c5ebccae7c7bff0616f03676aeff62075fa3e982a5830b416d4f74a70"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/released-jackson-databind-6048.json"
+        ],
+        "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin"
+      }
+    },
+    {
+      "row": "released-jackson-databind-6048-parent-release",
+      "override": {
+        "title": "Match released inputs for jackson-databind-6048-parent-release of the setup java-pr-project-depth",
+        "case": "jackson-databind-6048-parent-release",
+        "description": "A released-input job of the setup request verification/setups/java-pr-project-depth/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+        "needs": [
+          {
+            "row": "pin"
+          }
+        ],
+        "environment": {
+          "network": "fetch"
+        },
+        "steps": [
+          {
+            "name": "match",
+            "phase": "prepare",
+            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case jackson-databind-6048-parent-release --run --out verification/setups/java-pr-project-depth/released-jackson-databind-6048-parent-release.json --inputs c7c44f0c5ebccae7c7bff0616f03676aeff62075fa3e982a5830b416d4f74a70"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/released-jackson-databind-6048-parent-release.json"
         ],
         "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin"
       }
@@ -116,7 +170,7 @@
           {
             "name": "match",
             "phase": "prepare",
-            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3886 --run --out verification/setups/java-pr-project-depth/released-parquet-java-3886.json --inputs 5bfb7f20583311b2f354d2216c3ddfa7b890763458cf1c4567bccd465d352e75"
+            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3886 --run --out verification/setups/java-pr-project-depth/released-parquet-java-3886.json --inputs c7c44f0c5ebccae7c7bff0616f03676aeff62075fa3e982a5830b416d4f74a70"
           }
         ],
         "outputs": [
@@ -143,7 +197,7 @@
           {
             "name": "match",
             "phase": "prepare",
-            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3886-parent-release --run --out verification/setups/java-pr-project-depth/released-parquet-java-3886-parent-release.json --inputs 5bfb7f20583311b2f354d2216c3ddfa7b890763458cf1c4567bccd465d352e75"
+            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3886-parent-release --run --out verification/setups/java-pr-project-depth/released-parquet-java-3886-parent-release.json --inputs c7c44f0c5ebccae7c7bff0616f03676aeff62075fa3e982a5830b416d4f74a70"
           }
         ],
         "outputs": [
@@ -170,7 +224,7 @@
           {
             "name": "match",
             "phase": "prepare",
-            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3915 --run --out verification/setups/java-pr-project-depth/released-parquet-java-3915.json --inputs 5bfb7f20583311b2f354d2216c3ddfa7b890763458cf1c4567bccd465d352e75"
+            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3915 --run --out verification/setups/java-pr-project-depth/released-parquet-java-3915.json --inputs c7c44f0c5ebccae7c7bff0616f03676aeff62075fa3e982a5830b416d4f74a70"
           }
         ],
         "outputs": [
@@ -197,11 +251,65 @@
           {
             "name": "match",
             "phase": "prepare",
-            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3915-parent-release --run --out verification/setups/java-pr-project-depth/released-parquet-java-3915-parent-release.json --inputs 5bfb7f20583311b2f354d2216c3ddfa7b890763458cf1c4567bccd465d352e75"
+            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3915-parent-release --run --out verification/setups/java-pr-project-depth/released-parquet-java-3915-parent-release.json --inputs c7c44f0c5ebccae7c7bff0616f03676aeff62075fa3e982a5830b416d4f74a70"
           }
         ],
         "outputs": [
           "verification/setups/java-pr-project-depth/released-parquet-java-3915-parent-release.json"
+        ],
+        "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin"
+      }
+    },
+    {
+      "row": "released-jackson-core-1695",
+      "override": {
+        "title": "Match released inputs for jackson-core-1695 of the setup java-pr-project-depth",
+        "case": "jackson-core-1695",
+        "description": "A released-input job of the setup request verification/setups/java-pr-project-depth/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+        "needs": [
+          {
+            "row": "pin"
+          }
+        ],
+        "environment": {
+          "network": "fetch"
+        },
+        "steps": [
+          {
+            "name": "match",
+            "phase": "prepare",
+            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case jackson-core-1695 --run --out verification/setups/java-pr-project-depth/released-jackson-core-1695.json --inputs c7c44f0c5ebccae7c7bff0616f03676aeff62075fa3e982a5830b416d4f74a70"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/released-jackson-core-1695.json"
+        ],
+        "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin"
+      }
+    },
+    {
+      "row": "released-jackson-core-1695-parent-release",
+      "override": {
+        "title": "Match released inputs for jackson-core-1695-parent-release of the setup java-pr-project-depth",
+        "case": "jackson-core-1695-parent-release",
+        "description": "A released-input job of the setup request verification/setups/java-pr-project-depth/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+        "needs": [
+          {
+            "row": "pin"
+          }
+        ],
+        "environment": {
+          "network": "fetch"
+        },
+        "steps": [
+          {
+            "name": "match",
+            "phase": "prepare",
+            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case jackson-core-1695-parent-release --run --out verification/setups/java-pr-project-depth/released-jackson-core-1695-parent-release.json --inputs c7c44f0c5ebccae7c7bff0616f03676aeff62075fa3e982a5830b416d4f74a70"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/released-jackson-core-1695-parent-release.json"
         ],
         "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin"
       }
@@ -224,7 +332,7 @@
           {
             "name": "match",
             "phase": "prepare",
-            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3950 --run --out verification/setups/java-pr-project-depth/released-parquet-java-3950.json --inputs 5bfb7f20583311b2f354d2216c3ddfa7b890763458cf1c4567bccd465d352e75"
+            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3950 --run --out verification/setups/java-pr-project-depth/released-parquet-java-3950.json --inputs c7c44f0c5ebccae7c7bff0616f03676aeff62075fa3e982a5830b416d4f74a70"
           }
         ],
         "outputs": [
@@ -251,11 +359,65 @@
           {
             "name": "match",
             "phase": "prepare",
-            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3950-parent-release --run --out verification/setups/java-pr-project-depth/released-parquet-java-3950-parent-release.json --inputs 5bfb7f20583311b2f354d2216c3ddfa7b890763458cf1c4567bccd465d352e75"
+            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3950-parent-release --run --out verification/setups/java-pr-project-depth/released-parquet-java-3950-parent-release.json --inputs c7c44f0c5ebccae7c7bff0616f03676aeff62075fa3e982a5830b416d4f74a70"
           }
         ],
         "outputs": [
           "verification/setups/java-pr-project-depth/released-parquet-java-3950-parent-release.json"
+        ],
+        "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin"
+      }
+    },
+    {
+      "row": "released-jackson-core-1619",
+      "override": {
+        "title": "Match released inputs for jackson-core-1619 of the setup java-pr-project-depth",
+        "case": "jackson-core-1619",
+        "description": "A released-input job of the setup request verification/setups/java-pr-project-depth/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+        "needs": [
+          {
+            "row": "pin"
+          }
+        ],
+        "environment": {
+          "network": "fetch"
+        },
+        "steps": [
+          {
+            "name": "match",
+            "phase": "prepare",
+            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case jackson-core-1619 --run --out verification/setups/java-pr-project-depth/released-jackson-core-1619.json --inputs c7c44f0c5ebccae7c7bff0616f03676aeff62075fa3e982a5830b416d4f74a70"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/released-jackson-core-1619.json"
+        ],
+        "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin"
+      }
+    },
+    {
+      "row": "released-jackson-core-1619-parent-release",
+      "override": {
+        "title": "Match released inputs for jackson-core-1619-parent-release of the setup java-pr-project-depth",
+        "case": "jackson-core-1619-parent-release",
+        "description": "A released-input job of the setup request verification/setups/java-pr-project-depth/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+        "needs": [
+          {
+            "row": "pin"
+          }
+        ],
+        "environment": {
+          "network": "fetch"
+        },
+        "steps": [
+          {
+            "name": "match",
+            "phase": "prepare",
+            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case jackson-core-1619-parent-release --run --out verification/setups/java-pr-project-depth/released-jackson-core-1619-parent-release.json --inputs c7c44f0c5ebccae7c7bff0616f03676aeff62075fa3e982a5830b416d4f74a70"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/released-jackson-core-1619-parent-release.json"
         ],
         "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin"
       }
@@ -278,7 +440,7 @@
           {
             "name": "match",
             "phase": "prepare",
-            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3867 --run --out verification/setups/java-pr-project-depth/released-parquet-java-3867.json --inputs 5bfb7f20583311b2f354d2216c3ddfa7b890763458cf1c4567bccd465d352e75"
+            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3867 --run --out verification/setups/java-pr-project-depth/released-parquet-java-3867.json --inputs c7c44f0c5ebccae7c7bff0616f03676aeff62075fa3e982a5830b416d4f74a70"
           }
         ],
         "outputs": [
@@ -305,7 +467,7 @@
           {
             "name": "match",
             "phase": "prepare",
-            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3867-parent-release --run --out verification/setups/java-pr-project-depth/released-parquet-java-3867-parent-release.json --inputs 5bfb7f20583311b2f354d2216c3ddfa7b890763458cf1c4567bccd465d352e75"
+            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3867-parent-release --run --out verification/setups/java-pr-project-depth/released-parquet-java-3867-parent-release.json --inputs c7c44f0c5ebccae7c7bff0616f03676aeff62075fa3e982a5830b416d4f74a70"
           }
         ],
         "outputs": [
@@ -332,7 +494,7 @@
           {
             "name": "match",
             "phase": "prepare",
-            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3805 --run --out verification/setups/java-pr-project-depth/released-parquet-java-3805.json --inputs 5bfb7f20583311b2f354d2216c3ddfa7b890763458cf1c4567bccd465d352e75"
+            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3805 --run --out verification/setups/java-pr-project-depth/released-parquet-java-3805.json --inputs c7c44f0c5ebccae7c7bff0616f03676aeff62075fa3e982a5830b416d4f74a70"
           }
         ],
         "outputs": [
@@ -359,7 +521,7 @@
           {
             "name": "match",
             "phase": "prepare",
-            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3805-parent-release --run --out verification/setups/java-pr-project-depth/released-parquet-java-3805-parent-release.json --inputs 5bfb7f20583311b2f354d2216c3ddfa7b890763458cf1c4567bccd465d352e75"
+            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3805-parent-release --run --out verification/setups/java-pr-project-depth/released-parquet-java-3805-parent-release.json --inputs c7c44f0c5ebccae7c7bff0616f03676aeff62075fa3e982a5830b416d4f74a70"
           }
         ],
         "outputs": [

@@ -19,6 +19,10 @@ milestone modules (Jackson: Sonatype's Central snapshots; Spring: repo.spring.io
 built from what this machine may use (parquet-format-structures, on which every module depends, runs a `thrift`
 0.25.0 executable this machine does not hold, and the pins' 1.19.0-SNAPSHOT siblings are not published): its six
 cases are set up from released inputs, each side against the releases that may hold its files.
+
+Stage 4 (after the first resolution of the tasks): per-case settings for the 18 tasks it withheld for reasons of the
+build's own (CASE_ENV), and released inputs, beside their withheld tasks, for the three Jackson 3.1 cases whose
+SNAPSHOT parent has gone from Sonatype's snapshots (JACKSON_RELEASED).
 """
 import glob
 import json
@@ -73,6 +77,13 @@ CASE_ENV = {**{f"lucene-{n}": "CASE_GRADLE_TMPDIR=project" for n in (16382, 1704
             "jackson-core-1636": "CASE_PARENT_TESTS=none",
             "avro-3822": "CASE_PARENT_TESTS=none"}
 PARENT_RUNS_NONE = {"jackson-core-1636", "avro-3822"}
+# Jackson 3.1 pins whose build can no longer be configured: their parent tools.jackson:jackson-base at 3.1.5-SNAPSHOT
+# (#1619, #6048) or 3.1.7-SNAPSHOT (#1695) is gone from Sonatype's snapshots (HTTP 404 in the first resolution) and
+# no source this machine may use holds it. By the user's standing decision of 2026-11-26 they are set up from released
+# inputs as well (their task stays, withheld): each side against the release of its SNAPSHOT and the ones beside it.
+JACKSON_RELEASED = {"jackson-core-1619": ("tools.jackson.core", "jackson-core", ["3.1.4", "3.1.5", "3.1.6"]),
+                    "jackson-core-1695": ("tools.jackson.core", "jackson-core", ["3.1.6", "3.1.7", "3.1.8"]),
+                    "jackson-databind-6048": ("tools.jackson.core", "jackson-databind", ["3.1.4", "3.1.5", "3.1.6"])}
 RESOLVE = ["file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
            "https://repo.maven.apache.org/maven2/",
            "https://plugins.gradle.org/m2/"]
@@ -115,6 +126,12 @@ def parquet_candidates(modules: list[str]) -> list[dict]:
     return [{"coordinates": ", ".join(f"org.apache.parquet:{m}:{v}" for m in modules),
              "sources": [f"{base}/{m}/{v}/{m}-{v}-sources.jar" for m in modules],
              "jar": [f"{base}/{m}/{v}/{m}-{v}.jar" for m in modules]} for v in PARQUET_RELEASES]
+
+
+def jackson_candidates(group: str, artifact: str, versions: list[str]) -> list[dict]:
+    base = f"{CENTRAL}{group.replace('.', '/')}/{artifact}"
+    return [{"coordinates": f"{group}:{artifact}:{v}", "sources": [f"{base}/{v}/{artifact}-{v}-sources.jar"],
+             "jar": [f"{base}/{v}/{artifact}-{v}.jar"]} for v in versions]
 
 
 def gradle_tool(v: str, repo: str, commit: str) -> dict:
@@ -167,6 +184,12 @@ def main() -> None:
                           "revisions": dict(case["revisions"]), "tasks": [],
                           "released": {"candidates": parquet_candidates(modules), "revision": "parent", "against": "fix"}})
             continue
+        if name in JACKSON_RELEASED:
+            candidates = jackson_candidates(*JACKSON_RELEASED[name])
+            case["released"] = {"candidates": candidates, "revision": "fix", "against": "parent"}
+            cases.append({"case": f"{name}-parent-release", "source": repo, "pullRequest": case["pullRequest"],
+                          "revisions": dict(case["revisions"]), "tasks": [],
+                          "released": {"candidates": [dict(c_) for c_ in candidates], "revision": "parent", "against": "fix"}})
         tool = "gradle" if repo in GRADLE else "maven"
         if tool == "maven":
             jdk = "jdk-21"
