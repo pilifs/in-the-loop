@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-01T16:03:34.688Z",
-  "duration_seconds": 1377368,
+  "ended": "2026-12-01T16:08:23.197Z",
+  "duration_seconds": 1377656,
   "stats": {
     "turns": 2350,
-    "api_calls": 9811,
-    "tool_calls": 8539,
+    "api_calls": 9814,
+    "tool_calls": 8544,
     "tool_errors": 95,
     "compactions": 21,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 24542,
-      "output_tokens": 3888942,
-      "cache_read_input_tokens": 3260523084,
-      "cache_creation_input_tokens": 13490233
+      "input_tokens": 24548,
+      "output_tokens": 3890457,
+      "cache_read_input_tokens": 3262174574,
+      "cache_creation_input_tokens": 13492589
     }
   },
   "tools": {
-    "Bash": 8163,
+    "Bash": 8168,
     "SendMessage": 173,
     "Edit": 59,
     "ToolSearch": 31,
@@ -385,24 +385,24 @@
     {
       "index": 21,
       "started": "2026-12-01T04:00:00.690Z",
-      "ended": "2026-12-01T16:03:34.688Z",
+      "ended": "2026-12-01T16:08:23.197Z",
       "turns": 176,
-      "api_calls": 601,
+      "api_calls": 604,
       "usage": {
-        "input_tokens": 1572,
-        "output_tokens": 196298,
-        "cache_read_input_tokens": 221367445,
-        "cache_creation_input_tokens": 520750
+        "input_tokens": 1578,
+        "output_tokens": 197813,
+        "cache_read_input_tokens": 223018935,
+        "cache_creation_input_tokens": 523106
       },
-      "peak_context_tokens": 549667
+      "peak_context_tokens": 552023
     }
   ],
   "log": {
-    "sha256": "2a66a2804e0bfbdeb26982352f0306db5b8b801c7c296071fda4e59c34c0cad4",
-    "bytes": 146913134,
-    "lines": 87431,
-    "gzip_bytes": 22448672,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/2a66a2804e0bfbdeb26982352f0306db5b8b801c7c296071fda4e59c34c0cad4.jsonl.gz"
+    "sha256": "bcd68a5d6579373c213cb4f263ff911c63084314aee0348c06b16800933aebed",
+    "bytes": 146978124,
+    "lines": 87465,
+    "gzip_bytes": 22459617,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/bcd68a5d6579373c213cb4f263ff911c63084314aee0348c06b16800933aebed.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -23357,6 +23357,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
       "log_sha256": "2a66a2804e0bfbdeb26982352f0306db5b8b801c7c296071fda4e59c34c0cad4"
+    },
+    {
+      "change_id": "uywywvmunpoplntmzkqtpruumtrkskvx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the script inventory up to date after entry 38's landing",
+      "body": "Entry 38's domain run brought new experiment scripts (java-pr-project-depth audit.py, export_runtime.py and others); verification/scripts.md and scripts.json were regenerated with jobs/script_inventory.py --write (148 scripts, up from 145). jobs/test_script_inventory.py failed after the landing and passes after the regeneration.",
+      "log_sha256": "bcd68a5d6579373c213cb4f263ff911c63084314aee0348c06b16800933aebed"
     }
   ],
   "logs": {
@@ -29966,6 +29974,12 @@
       "bytes": 134900379,
       "lines": 79640,
       "gzip_bytes": 20702229,
+      "url": null
+    },
+    "bcd68a5d6579373c213cb4f263ff911c63084314aee0348c06b16800933aebed": {
+      "bytes": 146978124,
+      "lines": 87465,
+      "gzip_bytes": 22459617,
       "url": null
     },
     "bcf06cae283442aa7ca94efda522530d0e4d4e397a25fd8372eb998b1c7c6ce8": {
