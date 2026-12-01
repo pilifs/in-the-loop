@@ -1,0 +1,99 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "bc5c6a9e6fe2bce4b7d16397b2d2696a296e5a1fabe469f5df915881ba9e77ec",
+  "runtimeSha256": "0e25d8646a642d46245743b6090e0b9c94788b02c713751f5ed786ab06d65398",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "5ea9fdff71bb0d505de3e3502146c73536885556e20e5d10672f4b0f78f3a8b7"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "7e026873d0cdc5e2618bc9c8dff707fa2c26e81139b5c2368795ffed4fd1b634",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "NullPointerException"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "NullPointerException"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "[Transfer@32473 A=\"x\" Key=\"one\"]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "UnsupportedOperationException|true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q5",
+          "outcome": {
+            "return": "NullPointerException"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "[Transfer@32473 A=\"x\" B=\"y\" Key=\"two\"]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "[Transfer@32473 A=\"x\" B=\"y\" Key=\"one\"]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "[Transfer@32473 A=\"x\" Key=\"one\"]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "[Transfer@32473 A=\"x\" B=\"y\" Key=\"two\"]|true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q5",
+          "outcome": {
+            "return": "ctx.Amount=\"1\" ctx.login=\"joe\""
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

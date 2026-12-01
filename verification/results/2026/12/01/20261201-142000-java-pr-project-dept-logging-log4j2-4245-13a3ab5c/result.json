@@ -1,0 +1,362 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c",
+  "title": "Review https://github.com/apache/logging-log4j2/pull/4245 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 28.1s, peak 368.5 MiB (estimated 4m00s, 4.0 GiB); 9 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c.json",
+    "sha256": "924db121e3e5ff5ce8c9ba17f9df69b5df11babb86a131f7ea0dc9aecf4866ec",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c",
+      "title": "Review https://github.com/apache/logging-log4j2/pull/4245 on the pinned landed change",
+      "description": "Render an empty CSV row for a message with null parameters",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "target:change-plan",
+          "public:jvm"
+        ]
+      },
+      "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+      "case": "pr-logging-log4j2-4245-7d028bc1fee0",
+      "batch": {
+        "id": "java-pr-project-depth-proofs",
+        "row": "logging-log4j2-4245",
+        "work": "13a3ab5c95acd72f6f23af7048162f535d95c9245d799f21e800818133b0b8c7"
+      },
+      "submitted": {
+        "at": "2026-12-01T14:20:00Z"
+      },
+      "needs": [
+        {
+          "job": "20261201-100000-java-pr-project-dept-logging-log4j2-4245-e0e89998"
+        },
+        {
+          "job": "20261201-142400-resolve-4549534d361f-logging-log4j2-4245"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "4m",
+        "timeout": "14m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Compare the frozen public histories on the original runtimes",
+          "phase": "proof",
+          "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/logging-log4j2/4245/668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c-abcb38f9ccbe52542b660f939cef4066b6012c66 fb18d3e58054d0ce244b909dbc4018d41db718803d3ec6c34806deca3068aff4"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/logging-log4j2/4245/668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c-abcb38f9ccbe52542b660f939cef4066b6012c66/runs"
+      ]
+    }
+  },
+  "sourceCommit": "accba30d7cacfb6984e58bf4c00621ff2a0b94b8",
+  "startedAt": "2026-12-01T14:51:48+00:00",
+  "finishedAt": "2026-12-01T14:52:59+00:00",
+  "wallSeconds": 71.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1445387,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 840.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 386351104,
+    "wallSeconds": 28.1,
+    "cpuSeconds": 37.7,
+    "memoryOfEstimate": 0.09,
+    "durationOfEstimate": 0.12
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Compare the frozen public histories on the original runtimes",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/logging-log4j2/4245/668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c-abcb38f9ccbe52542b660f939cef4066b6012c66 fb18d3e58054d0ce244b909dbc4018d41db718803d3ec6c34806deca3068aff4",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 840.0,
+      "cancelled": false,
+      "wallSeconds": 28.15,
+      "cpuSeconds": 37.715,
+      "cpuThrottledSeconds": 4.525,
+      "peakMemoryBytes": 386351104,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-compare-the-frozen-public-hist.log",
+        "lines": 13,
+        "bytes": 990,
+        "sha256": "1413fb6b071bb0ea8e3073eec0ab2d3b4366a9903c9fb4a317ff43a79edf7234",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "Note: /tmp/fast-follow-job-zr01v6s1/registered/caller/PublicCaller.java uses or overrides a deprecated API.",
+        "Note: Recompile with -Xlint:deprecation for details.",
+        "pins parent q1 {'return': 'NullPointerException'}",
+        "pins parent q2 {'return': 'true|0d0a'}",
+        "pins parent q3 {'return': 'true|412c420d0a'}",
+        "pins parent q4 {'return': 'NullPointerException'}",
+        "pins fix q1 {'return': 'true|0d0a'}",
+        "pins fix q2 {'return': 'true|0d0a'}",
+        "pins fix q3 {'return': 'true|412c420d0a'}",
+        "pins fix q4 {'return': '~'}",
+        "Note: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/001-e22a63/work/verification/projects/apache/logging-log4j2/4245/668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c-abcb38f9ccbe52542b660f939cef4066b6012c66/public/caller/PublicCal",
+        "Note: Recompile with -Xlint:deprecation for details.",
+        "change-plan [('q1', 'established'), ('q2', 'established'), ('q3', 'established'), ('q4', 'established')]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/logging-log4j2/4245/668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c-abcb38f9ccbe52542b660f939cef4066b6012c66/runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/change-plan/receipts/49637b259d8723dd2b8037d1dce8a27664359623b68dab73d32563fdd4cc3a64.json",
+      "change": "added",
+      "bytes": 16668,
+      "sha256": "68a91a988e3a97ce582b6dcfd37217b4e47f4f576bb23b9d147f23ea209d2fd8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/logging-log4j2/4245/668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c-abcb38f9ccbe52542b660f939cef4066b6012c66/runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/change-plan/receipts/6f7e7f7acf9628ecf4b1b4cc0580ea2e280d5dd5fb4aad61eb859a6a6e2f872b.json",
+      "change": "added",
+      "bytes": 16613,
+      "sha256": "327d405a74c3909be1a6faa9969d25cfe91b55d5f1815e513039a38869166a20",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/logging-log4j2/4245/668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c-abcb38f9ccbe52542b660f939cef4066b6012c66/runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/change-plan/receipts/b305ed69774af42d1c1562b415677754df149546ef70a3020a26a1530cc056f5.json",
+      "change": "added",
+      "bytes": 16582,
+      "sha256": "46e65b5c5e78f0739894f5727f54db6d93996b2ba910bc392dbace2d60857a5f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/logging-log4j2/4245/668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c-abcb38f9ccbe52542b660f939cef4066b6012c66/runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/change-plan/receipts/f7cb013a6f2ea0e655028df109a7d7f67d2796f33c23eae27a8ee32da83d70b1.json",
+      "change": "added",
+      "bytes": 16663,
+      "sha256": "3cb54a27fd73673efce1442bb9584d7e8c3f3d79493a68a69a6148bff2cb4d31",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/logging-log4j2/4245/668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c-abcb38f9ccbe52542b660f939cef4066b6012c66/runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/change-plan/result.json",
+      "change": "added",
+      "bytes": 115574,
+      "sha256": "96ad8f858638f6fdb8476861817fd0d2efd3395a2ba9429fff5a7c8b5e708d73",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/logging-log4j2/4245/668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c-abcb38f9ccbe52542b660f939cef4066b6012c66/runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/change-plan/result.preservation.md",
+      "change": "added",
+      "bytes": 4269,
+      "sha256": "0b0a180fbb34ace3dd23dbe40641d5b50bf751e77a4947ff93fd1d861f76cbcd",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/logging-log4j2/4245/668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c-abcb38f9ccbe52542b660f939cef4066b6012c66/runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/execution.json",
+      "change": "added",
+      "bytes": 10307,
+      "sha256": "e4c046880b42f6f47561376d9a0a92b4b9dd9f9ba078cf13fa6d047bb1267502",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/logging-log4j2/4245/668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c-abcb38f9ccbe52542b660f939cef4066b6012c66/runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/observations.json",
+      "change": "added",
+      "bytes": 2248,
+      "sha256": "bd52b26bdd945a2c018dd2cc30f0abce999a10b880c3dfbb7286dd66f5844697",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/logging-log4j2/4245/668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c-abcb38f9ccbe52542b660f939cef4066b6012c66/runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/runtime.json",
+      "change": "added",
+      "bytes": 8318,
+      "sha256": "8961f86460d9db2211f299a68d382987c399744d8c94837faf6ec12706be027a",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T14:58:24+00:00",
+    "applied": [
+      "verification/projects/apache/logging-log4j2/4245/668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c-abcb38f9ccbe52542b660f939cef4066b6012c66/runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/change-plan/receipts/49637b259d8723dd2b8037d1dce8a27664359623b68dab73d32563fdd4cc3a64.json",
+      "verification/projects/apache/logging-log4j2/4245/668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c-abcb38f9ccbe52542b660f939cef4066b6012c66/runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/change-plan/receipts/6f7e7f7acf9628ecf4b1b4cc0580ea2e280d5dd5fb4aad61eb859a6a6e2f872b.json",
+      "verification/projects/apache/logging-log4j2/4245/668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c-abcb38f9ccbe52542b660f939cef4066b6012c66/runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/change-plan/receipts/b305ed69774af42d1c1562b415677754df149546ef70a3020a26a1530cc056f5.json",
+      "verification/projects/apache/logging-log4j2/4245/668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c-abcb38f9ccbe52542b660f939cef4066b6012c66/runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/change-plan/receipts/f7cb013a6f2ea0e655028df109a7d7f67d2796f33c23eae27a8ee32da83d70b1.json",
+      "verification/projects/apache/logging-log4j2/4245/668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c-abcb38f9ccbe52542b660f939cef4066b6012c66/runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/change-plan/result.json",
+      "verification/projects/apache/logging-log4j2/4245/668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c-abcb38f9ccbe52542b660f939cef4066b6012c66/runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/change-plan/result.preservation.md",
+      "verification/projects/apache/logging-log4j2/4245/668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c-abcb38f9ccbe52542b660f939cef4066b6012c66/runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/execution.json",
+      "verification/projects/apache/logging-log4j2/4245/668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c-abcb38f9ccbe52542b660f939cef4066b6012c66/runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/observations.json",
+      "verification/projects/apache/logging-log4j2/4245/668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c-abcb38f9ccbe52542b660f939cef4066b6012c66/runs/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "e3cba663c21c277546456a754ae44943d41ec836fc4641cf8269f50ddca47afe"
+  },
+  "attempt": {
+    "id": "20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c.001.e22a63",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c/001-e22a63",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "881651250c39ce4d012459eb423010508c9ab130",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/881651250c39ce4d012459eb423010508c9ab130/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 41.8,
+  "declared": [
+    {
+      "path": "verification/projects/apache/logging-log4j2/4245/668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c-abcb38f9ccbe52542b660f939cef4066b6012c66/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 9
+      },
+      "producer": "20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c.001.e22a63"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1908.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 71.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 41.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 28.1,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 37.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 28.1
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T145259Z-112132a56cee252a",
+      "outputs": "20261201T145259Z-189361e083c64765",
+      "diff": "20261201T145259Z-240576ef778ebf69"
+    }
+  }
+}

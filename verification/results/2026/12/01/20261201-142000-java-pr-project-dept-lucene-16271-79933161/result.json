@@ -1,0 +1,365 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-142000-java-pr-project-dept-lucene-16271-79933161",
+  "title": "Review https://github.com/apache/lucene/pull/16271 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 35.4s, peak 210.3 MiB (estimated 4m00s, 4.0 GiB); 10 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-142000-java-pr-project-dept-lucene-16271-79933161.json",
+    "sha256": "90036ea7c3a9ce75c1082a37b558a261eeba71b685f2697a59a3c697a8917753",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-142000-java-pr-project-dept-lucene-16271-79933161",
+      "title": "Review https://github.com/apache/lucene/pull/16271 on the pinned landed change",
+      "description": "Explain filtered and missing-vector documents without changing top-K hits",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "target:change-plan",
+          "public:jvm"
+        ]
+      },
+      "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+      "case": "pr-lucene-16271-c9b800b1da85",
+      "batch": {
+        "id": "java-pr-project-depth-proofs",
+        "row": "lucene-16271",
+        "work": "79933161c6ce04c00132f89d7ae1274ba1ff73b1b5f09cd8f1c0d0484f32239a"
+      },
+      "submitted": {
+        "at": "2026-12-01T14:20:00Z"
+      },
+      "needs": [
+        {
+          "job": "20261201-100000-java-pr-project-dept-lucene-16271-landed-21ee93c8"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "4m",
+        "timeout": "14m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Compare the frozen public histories on the original runtimes",
+          "phase": "proof",
+          "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/lucene/16271/8f47440d629058ae1ed85a033eeee702f2e83475-4b982fffe24f06aed4228645e705afdb1a7b2c80 f2bceec819a0e6f772a6a8c2813f229cc3ad54cf6dbd515c64281c2690d8b56c"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/lucene/16271/8f47440d629058ae1ed85a033eeee702f2e83475-4b982fffe24f06aed4228645e705afdb1a7b2c80/runs"
+      ]
+    }
+  },
+  "sourceCommit": "accba30d7cacfb6984e58bf4c00621ff2a0b94b8",
+  "startedAt": "2026-12-01T14:52:43+00:00",
+  "finishedAt": "2026-12-01T14:53:31+00:00",
+  "wallSeconds": 48.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1445387,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 840.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 220471296,
+    "wallSeconds": 35.4,
+    "cpuSeconds": 53.9,
+    "memoryOfEstimate": 0.05,
+    "durationOfEstimate": 0.15
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Compare the frozen public histories on the original runtimes",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/lucene/16271/8f47440d629058ae1ed85a033eeee702f2e83475-4b982fffe24f06aed4228645e705afdb1a7b2c80 f2bceec819a0e6f772a6a8c2813f229cc3ad54cf6dbd515c64281c2690d8b56c",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 840.0,
+      "cancelled": false,
+      "wallSeconds": 35.433,
+      "cpuSeconds": 53.929,
+      "cpuThrottledSeconds": 8.655,
+      "peakMemoryBytes": 220471296,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-compare-the-frozen-public-hist.log",
+        "lines": 11,
+        "bytes": 885,
+        "sha256": "62917e4478a5424df5357295ec2e18044126b028c5caeae8cb1c5fb55348ec3c",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pins parent q1 {'return': '[false:0:not in top 3 docs, false:0:not in top 3 docs]'}",
+        "pins parent q2 {'return': '[false:0:not in top 3 docs, false:0:not in top 3 docs]'}",
+        "pins parent q3 {'return': '[true:1:within top 3 docs]'}",
+        "pins parent q4 {'return': '[2, 1, 0]|true|true'}",
+        "pins parent q5 {'return': '[false:0:not in top 3 docs]'}",
+        "pins fix q1 {'return': '[false:0:Not in top 3 doc(s): excluded by filter, false:0:Not in top 3 doc(s): no vector value in field \"f\"]'}",
+        "pins fix q2 {'return': '[false:0:Not in top 3 doc(s): no vector value in field \"f\", false:0:Not in top 3 doc(s): excluded by filter]'}",
+        "pins fix q3 {'return': '[true:1:Within top 3 doc(s)]'}",
+        "pins fix q4 {'return': '[2, 1, 0]|true|true'}",
+        "pins fix q5 {'return': '[false:0:Not in top 3 doc(s)]'}",
+        "change-plan [('q1', 'established'), ('q2', 'established'), ('q3', 'established'), ('q4', 'established'), ('q5', 'established')]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/lucene/16271/8f47440d629058ae1ed85a033eeee702f2e83475-4b982fffe24f06aed4228645e705afdb1a7b2c80/runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/change-plan/receipts/4eddf7d39df0ad071fdf35371ef50e720c7ee1d5ab0bff07b6052bb2176b7c01.json",
+      "change": "added",
+      "bytes": 95068,
+      "sha256": "12402961a2f7fa2e94ba3d58e8274b5186fefaa99bb3e48c5c56e2d1939414f8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/16271/8f47440d629058ae1ed85a033eeee702f2e83475-4b982fffe24f06aed4228645e705afdb1a7b2c80/runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/change-plan/receipts/4ffa4c0721015057b751aed3291c7f1b988ef7bdd8a8a6d103ff8ae0a6da9917.json",
+      "change": "added",
+      "bytes": 95035,
+      "sha256": "1e3cdea380d0021e0d501b1f0d4f1ae8ae0e896f82ddefb7c8b899d21fc81181",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/16271/8f47440d629058ae1ed85a033eeee702f2e83475-4b982fffe24f06aed4228645e705afdb1a7b2c80/runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/change-plan/receipts/89fe2c460c7e0e1b6cf41d00a36405d3528bdc39bae81779582cfa6d33688554.json",
+      "change": "added",
+      "bytes": 94649,
+      "sha256": "0fb6f299d6f2c8b4d852a2a775dfc0f9e46b7cc901745381a15868fad8437de3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/16271/8f47440d629058ae1ed85a033eeee702f2e83475-4b982fffe24f06aed4228645e705afdb1a7b2c80/runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/change-plan/receipts/be3773e137086cd1090b03970a70d86121f54478330830113aeef49b728ad994.json",
+      "change": "added",
+      "bytes": 96666,
+      "sha256": "dfd5c7f9673d17da4a020dc2a523884afc6d9cea4e595d1c96a2ca0784dbe212",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/16271/8f47440d629058ae1ed85a033eeee702f2e83475-4b982fffe24f06aed4228645e705afdb1a7b2c80/runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/change-plan/receipts/fcb2c9c13d042b8ece80708695c2d58e0df2f644261828557c73d936e6cbf202.json",
+      "change": "added",
+      "bytes": 94764,
+      "sha256": "4f6a96f4b6e03d94649b76325d64266b5a8ca5ab9e961443649f54d1c9dd4911",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/16271/8f47440d629058ae1ed85a033eeee702f2e83475-4b982fffe24f06aed4228645e705afdb1a7b2c80/runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/change-plan/result.json",
+      "change": "added",
+      "bytes": 55945,
+      "sha256": "c4411633c46a076797064ed7991f3cbf416d2db0a54e3dfdcba946540bfa7d8e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/16271/8f47440d629058ae1ed85a033eeee702f2e83475-4b982fffe24f06aed4228645e705afdb1a7b2c80/runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/change-plan/result.preservation.md",
+      "change": "added",
+      "bytes": 6407,
+      "sha256": "81218f2da1d99b85921b5193a411ea10bb166f5a014230e198f5d91f3851b096",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/16271/8f47440d629058ae1ed85a033eeee702f2e83475-4b982fffe24f06aed4228645e705afdb1a7b2c80/runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/execution.json",
+      "change": "added",
+      "bytes": 2710,
+      "sha256": "1b131c7abf4a9d1b0f2917d0a5693869eddaf382aa695ea3a076ab3624a34163",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/16271/8f47440d629058ae1ed85a033eeee702f2e83475-4b982fffe24f06aed4228645e705afdb1a7b2c80/runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/observations.json",
+      "change": "added",
+      "bytes": 2855,
+      "sha256": "0ac50b468ae26f7fe56a729d25ed7801ae46c402c31a042ab13c80547ce50f3c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/16271/8f47440d629058ae1ed85a033eeee702f2e83475-4b982fffe24f06aed4228645e705afdb1a7b2c80/runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/runtime.json",
+      "change": "added",
+      "bytes": 704,
+      "sha256": "9027875c9072eabad9a58a6fe25869bafd4662581d4687bd57c5a6db55381481",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T14:58:24+00:00",
+    "applied": [
+      "verification/projects/apache/lucene/16271/8f47440d629058ae1ed85a033eeee702f2e83475-4b982fffe24f06aed4228645e705afdb1a7b2c80/runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/change-plan/receipts/4eddf7d39df0ad071fdf35371ef50e720c7ee1d5ab0bff07b6052bb2176b7c01.json",
+      "verification/projects/apache/lucene/16271/8f47440d629058ae1ed85a033eeee702f2e83475-4b982fffe24f06aed4228645e705afdb1a7b2c80/runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/change-plan/receipts/4ffa4c0721015057b751aed3291c7f1b988ef7bdd8a8a6d103ff8ae0a6da9917.json",
+      "verification/projects/apache/lucene/16271/8f47440d629058ae1ed85a033eeee702f2e83475-4b982fffe24f06aed4228645e705afdb1a7b2c80/runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/change-plan/receipts/89fe2c460c7e0e1b6cf41d00a36405d3528bdc39bae81779582cfa6d33688554.json",
+      "verification/projects/apache/lucene/16271/8f47440d629058ae1ed85a033eeee702f2e83475-4b982fffe24f06aed4228645e705afdb1a7b2c80/runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/change-plan/receipts/be3773e137086cd1090b03970a70d86121f54478330830113aeef49b728ad994.json",
+      "verification/projects/apache/lucene/16271/8f47440d629058ae1ed85a033eeee702f2e83475-4b982fffe24f06aed4228645e705afdb1a7b2c80/runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/change-plan/receipts/fcb2c9c13d042b8ece80708695c2d58e0df2f644261828557c73d936e6cbf202.json",
+      "verification/projects/apache/lucene/16271/8f47440d629058ae1ed85a033eeee702f2e83475-4b982fffe24f06aed4228645e705afdb1a7b2c80/runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/change-plan/result.json",
+      "verification/projects/apache/lucene/16271/8f47440d629058ae1ed85a033eeee702f2e83475-4b982fffe24f06aed4228645e705afdb1a7b2c80/runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/change-plan/result.preservation.md",
+      "verification/projects/apache/lucene/16271/8f47440d629058ae1ed85a033eeee702f2e83475-4b982fffe24f06aed4228645e705afdb1a7b2c80/runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/execution.json",
+      "verification/projects/apache/lucene/16271/8f47440d629058ae1ed85a033eeee702f2e83475-4b982fffe24f06aed4228645e705afdb1a7b2c80/runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/observations.json",
+      "verification/projects/apache/lucene/16271/8f47440d629058ae1ed85a033eeee702f2e83475-4b982fffe24f06aed4228645e705afdb1a7b2c80/runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "357ce2d8abc82e15b3edb82d7276a87d2b7837c467897d74b3b22253ff943c0c"
+  },
+  "attempt": {
+    "id": "20261201-142000-java-pr-project-dept-lucene-16271-79933161.001.a865a8",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-142000-java-pr-project-dept-lucene-16271-79933161/001-a865a8",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "881651250c39ce4d012459eb423010508c9ab130",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/881651250c39ce4d012459eb423010508c9ab130/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 12.6,
+  "declared": [
+    {
+      "path": "verification/projects/apache/lucene/16271/8f47440d629058ae1ed85a033eeee702f2e83475-4b982fffe24f06aed4228645e705afdb1a7b2c80/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 10
+      },
+      "producer": "20261201-142000-java-pr-project-dept-lucene-16271-79933161.001.a865a8"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1963.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 48.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 12.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 35.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 53.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 35.4
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T145331Z-652321145dde822a",
+      "outputs": "20261201T145331Z-828018e6c459db5f",
+      "diff": "20261201T145331Z-92567351c85d07f6"
+    }
+  }
+}

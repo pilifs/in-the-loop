@@ -1,0 +1,11 @@
+pins parent q1 {'return': '["A","A","B"]|[A, A, B]'}
+pins parent q2 {'return': '["B","A","A"]|[B, A, A]'}
+pins parent q3 {'return': '[null,"A",null]|[A]'}
+pins parent q4 {'return': '[{"first":"A","second":"A"},{"first":"A","second":"A"}]|[A:first, A:second, A:first, A:second]'}
+pins parent q5 {'return': '{"stamp":"00:00"}|{"stamp":"02:00"}'}
+pins fix q1 {'return': '["A","A","B"]|[A, B]'}
+pins fix q2 {'return': '["B","A","A"]|[B, A]'}
+pins fix q3 {'return': '[null,"A",null]|[A]'}
+pins fix q4 {'return': '[{"first":"A","second":"A"},{"first":"A","second":"A"}]|[A:first, A:second]'}
+pins fix q5 {'return': '{"stamp":"00:00"}|{"stamp":"00:00"}'}
+change-plan [('q1', 'established'), ('q2', 'established'), ('q3', 'established'), ('q4', 'established'), ('q5', 'established')]

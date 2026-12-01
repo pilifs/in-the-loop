@@ -1,0 +1,85 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "fb6e26b313e9ddcb54b879733673034e7f070366c8156707954a0bbb6cee5e14",
+  "runtimeSha256": "a0aaf33a81fe5b81da852ade42aabb4d03498be515bb8df342e549b49a026997",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "b3a400d5bef23de22f5bda750f1aa0830864f3d55ead324707b7838c6d908eb2"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$1$1.class": "047f8da7b04e82e7b2e32c2e47a24d39ad242060b4213cb36f1e949ceadb6afd",
+        "PublicCaller$1.class": "ace13ae46fceb917743b14fa23c2cf32de286e71db7136e2aa6d3589c1ccbaa6",
+        "PublicCaller.class": "ea30caaca1b104b7c5635390e8357d36c6ed0ad1ebbe1e0169e95364f36e0016",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "[0,11]|[JANUARY, DECEMBER]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "[11,0]|[DECEMBER, JANUARY]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "[0,11]|[JANUARY, DECEMBER]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "[date-time]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "[\"JANUARY\",\"DECEMBER\"]|[JANUARY, DECEMBER]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "[\"DECEMBER\",\"JANUARY\"]|[DECEMBER, JANUARY]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "[0,11]|[JANUARY, DECEMBER]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "[JANUARY, FEBRUARY, MARCH, APRIL, MAY, JUNE, JULY, AUGUST, SEPTEMBER, OCTOBER, NOVEMBER, DECEMBER]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
