@@ -132,17 +132,17 @@
       "basis": "The PR reports a wrapping CacheException through CacheManager.getCache and a CREATED event after the fix. The public configurator itself catches ConfigException and wraps it in CacheException. Counting configured caches alone cannot detect wrong flags.",
       "control": "q3",
       "falsifier": "One in-domain caller history that contradicts the public contract.",
-      "blocker": "The registered finite histories do not exhaust the public input and startup domain.",
+      "blocker": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain. Matching the landed TypesafeConfigurator to released JCache also stopped at no-match (3.3.2 and 3.3.3 unavailable). The public-input obligation remains open.",
       "sides": {
         "parent": {
           "kind": "open",
           "conclusion": "open",
-          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+          "blocker": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain. Matching the landed TypesafeConfigurator to released JCache also stopped at no-match (3.3.2 and 3.3.3 unavailable). The public-input obligation remains open."
         },
         "fix": {
           "kind": "open",
           "conclusion": "open",
-          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+          "blocker": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain. Matching the landed TypesafeConfigurator to released JCache also stopped at no-match (3.3.2 and 3.3.3 unavailable). The public-input obligation remains open."
         }
       }
     }
@@ -170,5 +170,25 @@
     "openFormalSides": 2
   },
   "questions": [],
-  "priorWork": null
+  "priorWork": null,
+  "setupLimitation": {
+    "operation": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain. Matching the landed TypesafeConfigurator to released JCache also stopped at no-match (3.3.2 and 3.3.3 unavailable).",
+    "receipts": [
+      {
+        "title": "Input lock",
+        "path": "../../../../../setups/java-pr-fast-follow/input-lock.json",
+        "sha256": "59fe643619c5a1da0f085f55db40942d07dd9322bcfa1fdcd7ab370275514b2f"
+      },
+      {
+        "title": "Setup decisions and withheld inputs",
+        "path": "../../../../../setups/java-pr-fast-follow/setup-record.json",
+        "sha256": "8ba68af35d313726729af72fff96c6eb952b80f47d495e90ff7ce2b5269b892c"
+      },
+      {
+        "title": "Original release-match failure",
+        "path": "../../../../../results/2026/12/01/20261201-043000-java-pr-fast-follow-released-caffeine-20-faf22d08/result.json",
+        "sha256": "98336094d1416f442503d902f1d0388520612c7571c5a6c524bbfd017a8f3e0f"
+      }
+    ]
+  }
 }

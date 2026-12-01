@@ -110,17 +110,17 @@
       "basis": "The PR names the later simulator timing line as lost output. Its second submitted commit explicitly adds println before flush, which accounts for the extra separator. TextReporterTest records stream closure. The first report can render successfully on both revisions, so it alone cannot establish continued ownership.",
       "control": "q3",
       "falsifier": "One in-domain caller history that contradicts the public contract.",
-      "blocker": "The registered finite histories do not exhaust the public input and startup domain.",
+      "blocker": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain. The public-input obligation remains open.",
       "sides": {
         "parent": {
           "kind": "open",
           "conclusion": "open",
-          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+          "blocker": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain. The public-input obligation remains open."
         },
         "fix": {
           "kind": "open",
           "conclusion": "open",
-          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+          "blocker": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain. The public-input obligation remains open."
         }
       }
     }
@@ -148,5 +148,20 @@
     "openFormalSides": 2
   },
   "questions": [],
-  "priorWork": null
+  "priorWork": null,
+  "setupLimitation": {
+    "operation": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain.",
+    "receipts": [
+      {
+        "title": "Input lock",
+        "path": "../../../../../setups/java-pr-fast-follow/input-lock.json",
+        "sha256": "59fe643619c5a1da0f085f55db40942d07dd9322bcfa1fdcd7ab370275514b2f"
+      },
+      {
+        "title": "Setup decisions and withheld inputs",
+        "path": "../../../../../setups/java-pr-fast-follow/setup-record.json",
+        "sha256": "8ba68af35d313726729af72fff96c6eb952b80f47d495e90ff7ce2b5269b892c"
+      }
+    ]
+  }
 }

@@ -1,0 +1,340 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37593",
+  "kind": "landed",
+  "summary": "Profile expressions missing an operand or an operator should fail during construction, before they can select a component.",
+  "revisions": {
+    "parent": "4b0880ef1b639c24cee7e27663d6a62af73df031",
+    "fix": "02ae0d4790499ae81c66020f1fbaa1a5855234c4"
+  },
+  "compare": "https://github.com/spring-projects/spring-framework/compare/4b0880ef1b639c24cee7e27663d6a62af73df031...02ae0d4790499ae81c66020f1fbaa1a5855234c4",
+  "submittedHead": "72eec43b2db78f8f3a1b2eb72c7ff2b471a4e436",
+  "targetTip": "62c0f6f59e6be8cd4f20046cceceb5b31f56f63c",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "spring-projects/spring-framework#37593.1",
+      "role": "Intent",
+      "statement": "Parent constructs a predicate with results [true,false]. Landed rejects the expression during construction.",
+      "domain": "Use `\"dev &\"`.",
+      "basis": "A binary conjunction requires a right operand. The parent merges a single parsed predicate unchanged.",
+      "falsifier": "A landed predicate, or a parent predicate with a different truth table.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,false"
+        },
+        "fix": {
+          "return": "rejected,0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,false"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-4c53b2dd/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "rejected,0"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-4c53b2dd/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-spring-framework-375-4c53b2dd",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-4c53b2dd/change-plan/receipts/1d3a8865391c10bc4af2c93b1e6e02ae8f5c40e7957a9a4df4e56ec3d012b16d.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-4c53b2dd/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "spring-projects/spring-framework#37593.2",
+      "role": "Variation",
+      "statement": "Parent again yields [true,false]. Landed rejects the missing left operand at construction.",
+      "domain": "Reverse only the token order to `\"& dev\"`.",
+      "basis": "Moving the same operator exchanges the missing operand’s side.",
+      "falsifier": "Either revision treats the reversed case differently from this prediction.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,false"
+        },
+        "fix": {
+          "return": "rejected,0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,false"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-4c53b2dd/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "rejected,0"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-4c53b2dd/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-spring-framework-375-4c53b2dd",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-4c53b2dd/change-plan/receipts/1397a554ea1309c8762acb579247c53b5f62fb942ec151050a490641e2e379af.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-4c53b2dd/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "spring-projects/spring-framework#37593.3",
+      "role": "Control",
+      "statement": "Both construct a predicate and yield [true,false]. With dev and prod both active it returns false.",
+      "domain": "Use `\"dev & !prod\"`.",
+      "basis": "The truth table follows conjunction and negation.",
+      "falsifier": "Rejection or any different truth value.",
+      "control": "Independent expected readback: The truth table follows conjunction and negation.",
+      "expected": {
+        "parent": {
+          "return": "true,false,false"
+        },
+        "fix": {
+          "return": "true,false,false"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,false,false"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-4c53b2dd/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,false,false"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-4c53b2dd/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-spring-framework-375-4c53b2dd",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-4c53b2dd/change-plan/receipts/78e64d607183aad8f587207ffc823ea7183b461e9b309825f81bd8b10464ebd8.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-4c53b2dd/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "spring-projects/spring-framework#37593.4",
+      "role": "Challenge",
+      "statement": "Parent returns true because it implicitly combines alternatives. Landed rejects before the supplied predicate can be called.",
+      "domain": "Use `\"dev !prod\"`, then, if constructed, pass a predicate that never reports an active profile.",
+      "basis": "With both names false, dev OR NOT prod is true. An explicit operator is required between operands.",
+      "falsifier": "The merged expression participates in selection or the parent yields false.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true"
+        },
+        "fix": {
+          "return": "rejected,0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-4c53b2dd/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "rejected,0"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-4c53b2dd/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-spring-framework-375-4c53b2dd",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-4c53b2dd/change-plan/receipts/315e00fe6ab1bb5d8955938301ef3203f9d77587179bf748c97a513184284891.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-4c53b2dd/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "spring-projects/spring-framework#37593.5",
+      "role": "Remaining defect",
+      "statement": "Predict both accept and match. The landed parser deliberately accepts the doubled operator, but the same branch also admits a third adjacent operator.",
+      "domain": "Use `\"dev &&& prod\"`, with both names active.",
+      "basis": "Three ampersands exceed both the documented single operator and the doubled spelling covered by the test.",
+      "falsifier": "A construction-time rejection on the merge refutes this residual grammar prediction.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true"
+        },
+        "fix": {
+          "return": "true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-4c53b2dd/observations.json"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-4c53b2dd/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-spring-framework-375-4c53b2dd",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-4c53b2dd/change-plan/receipts/e271011ab6c0a3d1a1458771a6d251e2f9614a168e54979069c03d9696717514.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-4c53b2dd/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Profile expressions missing an operand or an operator should fail during construction, before they can select a component.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "ProfilesTests records malformed leading, trailing and adjacent terms, and covers doubled operators. The triple-operator outcome is inferred from the repeated AND branch. A valid profile fixture alone cannot distinguish the parsers.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-074000-java-pr-fast-follow-spring-framework-375-4c53b2dd",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "678a2a17491441fd9ee6631ff0df795d9fd99b61",
+      "finishedAt": "2026-12-01T08:19:27+00:00",
+      "receiptSha256": "57cb888a128c71d89e1e3e1f3e405c8d69f3ba67649bb18ab6040a685c6f6e5f",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-spring-framework-375-4c53b2dd.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-4c53b2dd/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-4c53b2dd/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/1e4bcb726765065b7bdc35787ee7c94e46e4b866dd4e25c80588ec829f25389e.json",
+        "job": "20261201-043000-java-pr-fast-follow-spring-framework-375-1d298b9f",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 10,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2033.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

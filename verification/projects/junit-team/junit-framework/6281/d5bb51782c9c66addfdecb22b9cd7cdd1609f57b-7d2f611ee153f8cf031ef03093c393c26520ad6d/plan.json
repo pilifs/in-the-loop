@@ -16,7 +16,15 @@
       "domain": "Register A then B.",
       "basis": "Cancellation is cooperative. The callback already executing can finish. The next before callback and test body should be skipped while cleanup still runs.",
       "falsifier": "The merge cuts off A, enters B or the test, or omits cleanup.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[A-in, A-out, B, test, after]"
+        },
+        "fix": {
+          "return": "[A-in, A-out, after]"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Reverse only the @ExtendWith registration order to B then A.",
       "basis": "Declarative registration fixes extension order; B is already complete when A cancels.",
       "falsifier": "The merge drops the earlier B, admits the test, or puts cleanup before A-out.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[B, A-in, A-out, test, after]"
+        },
+        "fix": {
+          "return": "[B, A-in, A-out, after]"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "Use the A-then-B registration with A recording the same two markers but leaving the token untouched.",
       "basis": "Normal lifecycle order supplies the baseline and checks the fixture can execute the body.",
       "falsifier": "Missing or reordered events on either pin.",
-      "control": "Independent expected readback: Normal lifecycle order supplies the baseline and checks the fixture can execute the body."
+      "control": "Independent expected readback: Normal lifecycle order supplies the baseline and checks the fixture can execute the body.",
+      "expected": {
+        "parent": {
+          "return": "[A-in, A-out, B, test, after]"
+        },
+        "fix": {
+          "return": "[A-in, A-out, B, test, after]"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "Move the cancellation into the test body between markers T-in and T-out. Keep both before callbacks non-cancelling and the same cleanup.",
       "basis": "A late request cannot roll back completed setup or interrupt a running method. Cleanup is still owed.",
       "falsifier": "A skipped marker or cleanup on either pin.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[A-in, A-out, B, T-in, T-out, after]"
+        },
+        "fix": {
+          "return": "[A-in, A-out, B, T-in, T-out, after]"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/public",
-    "setupTask": "landed-tests"
+    "setupTask": "caller-runtime",
+    "provider": "org.junit.jupiter.engine.JupiterTestEngine",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "junit-framework-6281"
   }
 }

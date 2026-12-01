@@ -1,0 +1,294 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37718",
+  "kind": "landed",
+  "summary": "Copying a file onto itself should return zero without truncating the source, including when the two paths name the same file.",
+  "revisions": {
+    "parent": "ef3426f033060917e38d519c43dc47f30c036774",
+    "fix": "797dd5bcd6d38e77cfdba3fbfcc884dd03b5efe1"
+  },
+  "compare": "https://github.com/spring-projects/spring-framework/compare/ef3426f033060917e38d519c43dc47f30c036774...797dd5bcd6d38e77cfdba3fbfcc884dd03b5efe1",
+  "submittedHead": "6f60ca09d64e0f960d888dca9970b2b068a8380a",
+  "targetTip": "4cb62d893e09e23791d661e8d9b35aedee7006d0",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "spring-projects/spring-framework#37718.1",
+      "role": "Intent",
+      "statement": "Both return 0. The parent leaves `src` empty. The merge preserves all three original bytes.",
+      "domain": "Set destination to `src` itself.",
+      "basis": "An output stream opened on the input truncates the underlying file. The landed Javadoc defines self-copy as doing no work.",
+      "falsifier": "Either return differs from 0, or the parent retains or the merge loses any original byte.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "0,[],[]"
+        },
+        "fix": {
+          "return": "0,[65, 0, 66],[65, 0, 66]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "0,[],[]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-df47d13d/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "0,[65, 0, 66],[65, 0, 66]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-df47d13d/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-spring-framework-377-df47d13d",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-df47d13d/change-plan/receipts/d75aef8ab554674fe2fa57ecaaeb07ff0861e995904f24733e2eeefcfd6eeed8.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-df47d13d/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "spring-projects/spring-framework#37718.2",
+      "role": "Variation",
+      "statement": "Parent returns 0 and empties the file. Merge returns 0 and both spellings still read `41 00 42`.",
+      "domain": "Change only the destination spelling to `sub/../src`, with `sub` already present.",
+      "basis": "Traversing an existing directory then its parent resolves to the original file.",
+      "falsifier": "The result or final bytes depend on the alias on the merge.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "0,[],[]"
+        },
+        "fix": {
+          "return": "0,[65, 0, 66],[65, 0, 66]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "0,[],[]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-df47d13d/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "0,[65, 0, 66],[65, 0, 66]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-df47d13d/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-spring-framework-377-df47d13d",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-df47d13d/change-plan/receipts/563d003172cb65206f3beec1b236d085b7db1a14424e2446b0da6907e09e8218.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-df47d13d/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "spring-projects/spring-framework#37718.3",
+      "role": "Control",
+      "statement": "Both return 3 and both paths read `41 00 42`.",
+      "domain": "Set destination to a distinct, initially absent `dst`.",
+      "basis": "A normal copy transfers exactly the independently known three-byte payload.",
+      "falsifier": "Either destination is absent or different, the source changes, or the count is wrong.",
+      "control": "Independent expected readback: A normal copy transfers exactly the independently known three-byte payload.",
+      "expected": {
+        "parent": {
+          "return": "3,[65, 0, 66],[65, 0, 66]"
+        },
+        "fix": {
+          "return": "3,[65, 0, 66],[65, 0, 66]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "3,[65, 0, 66],[65, 0, 66]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-df47d13d/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "3,[65, 0, 66],[65, 0, 66]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-df47d13d/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-spring-framework-377-df47d13d",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-df47d13d/change-plan/receipts/137e824774a50a75901d0748fb7aa3da82bd2556a49f728a95bae47a01766e6d.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-df47d13d/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "spring-projects/spring-framework#37718.4",
+      "role": "Challenge",
+      "statement": "Parent returns 0 and both names become empty. Merge returns 0 and both retain the original bytes.",
+      "domain": "Set destination to a separate hard link to `src` in the same temporary filesystem. Verify identity with `Files.isSameFile` before calling.",
+      "basis": "The two names identify one underlying file even though normalizing their paths leaves two different strings.",
+      "falsifier": "On a filesystem supporting hard links, the merge changes either name’s contents.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "0,[],[]"
+        },
+        "fix": {
+          "return": "0,[65, 0, 66],[65, 0, 66]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "0,[],[]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-df47d13d/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "0,[65, 0, 66],[65, 0, 66]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-df47d13d/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-spring-framework-377-df47d13d",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-df47d13d/change-plan/receipts/329cfe6daf6a5b13a6ab8ba001c443de2306537b858c701c5db3c8794ce12812.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-df47d13d/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Copying a file onto itself should return zero without truncating the source, including when the two paths name the same file.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The PR reports a 17-byte file truncated to zero. The landed `FileCopyUtilsTests` asserts both count and content for the identical and `sub/../src` paths. A count of zero alone fits both the bug and its fix. The hard-link outcome is a prediction.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-074000-java-pr-fast-follow-spring-framework-377-df47d13d",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "bfe1e311a1a05fa6cd27c2a8e7bbc62b71ddf7bc",
+      "finishedAt": "2026-12-01T08:19:24+00:00",
+      "receiptSha256": "1943fcb472abc29a80a354fde4d5dd1f85d1019fdab19948e2a1262449f53e8c",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-spring-framework-377-df47d13d.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-df47d13d/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-df47d13d/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/81cfa42f1b0a6f0c4ced366cfcb3ed1bd41ddbf0937e0b44cac16f95382dd3e9.json",
+        "job": "20261201-043000-java-pr-fast-follow-spring-framework-377-efc8d0ce",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2015.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

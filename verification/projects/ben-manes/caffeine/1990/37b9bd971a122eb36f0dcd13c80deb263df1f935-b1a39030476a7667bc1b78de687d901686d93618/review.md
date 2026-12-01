@@ -82,8 +82,8 @@ Falsifier — One in-domain caller history that contradicts the public contract.
 
 Independent control — q3
 
-- **parent** · open · open. The registered finite histories do not exhaust the public input and startup domain.
-- **fix** · open · open. The registered finite histories do not exhaust the public input and startup domain.
+- **parent** · open · open. Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain. The public-input obligation remains open.
+- **fix** · open · open. Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain. The public-input obligation remains open.
 
 ## Preservation and coverage
 
@@ -96,5 +96,12 @@ The changed-method denominator is unknown.
 ## Execution
 
 0 job attempt(s). 0 maintainer question(s).
+
+## Setup limitation
+
+Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain.
+
+- [Input lock](../../../../../setups/java-pr-fast-follow/input-lock.json)
+- [Setup decisions and withheld inputs](../../../../../setups/java-pr-fast-follow/setup-record.json)
 
 [Job states, qualified conclusions and reproduction details](review.json)

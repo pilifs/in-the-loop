@@ -16,7 +16,15 @@
       "domain": "Supply 0.5 for the maximum factor.",
       "basis": "0.5 is the supplied value below 1. The independent dynamic.factor is positive and valid.",
       "falsifier": "The merge names 2, omits the offending key/value, or accepts the settings.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "2,key,bound"
+        },
+        "fix": {
+          "return": "0.5,key,bound"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Change only the maximum factor to 0.25.",
       "basis": "Only the invalid argument changed. Its diagnostic must follow that change.",
       "falsifier": "A constant or stale offending factor on the merge.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "2,key,bound"
+        },
+        "fix": {
+          "return": "0.25,key,bound"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "Change the maximum factor to exactly 1.",
       "basis": "The maximum multiplier has an inclusive lower bound and multiplication by one leaves parallelism unchanged.",
       "falsifier": "Boundary rejection or different max and parallel values.",
-      "control": "Independent expected readback: The maximum multiplier has an inclusive lower bound and multiplication by one leaves parallelism unchanged."
+      "control": "Independent expected readback: The maximum multiplier has an inclusive lower bound and multiplication by one leaves parallelism unchanged.",
+      "expected": {
+        "parent": {
+          "return": "equal,true"
+        },
+        "fix": {
+          "return": "equal,true"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "Hold the rejected 0.5 maximum fixed while changing the valid dynamic.factor from 2 to 3.",
       "basis": "An otherwise valid factor cannot change which maximum multiplier was rejected.",
       "falsifier": "The merged diagnostic varies with the unrelated valid input.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "2,key,bound|3,key,bound"
+        },
+        "fix": {
+          "return": "0.5,key,bound|0.5,key,bound"
+        }
+      }
     },
     {
       "id": "q5",
@@ -56,7 +88,15 @@
       "domain": "Set dynamic.factor to 2 and supply 4294967296 for the maximum factor. Call the same configuration factory and compare getMaxPoolSize() with getParallelism().",
       "basis": "Multiplying 2³² by a positive integer gives a multiple of 2³². BigDecimal.intValue() returns its low 32 bits. A positive requested maximum factor must not produce a maximum smaller than parallelism.",
       "falsifier": "The merge rejects the unrepresentable product or returns a maximum at least equal to parallelism.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "0,true"
+        },
+        "fix": {
+          "return": "0,true"
+        }
+      }
     },
     {
       "id": "general",
@@ -75,6 +115,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/junit-team/junit-framework/6111/6c686ef812a7830217bbd8b75e9213aa78880352-eb84c3c12895b8346f6a9f2faa0f703720e199d7/public",
-    "setupTask": "landed-tests"
+    "setupTask": "caller-runtime",
+    "provider": "org.junit.platform.engine.support.hierarchical.DefaultParallelExecutionConfigurationStrategy",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "junit-framework-6111"
   }
 }

@@ -22,10 +22,10 @@ Falsifier — The merge returns null, raises an exception or changes the URI tex
 
 Independent control — q3
 
-The change plan reports **open** for this enumerated pair of caller histories. First unresolved operation — the JVM did not load the declared caller from the bound entry provider. [Qualification receipt](runs/20261201-074000-java-pr-fast-follow-gson-3144-7e2f789c/change-plan/receipts/69600be7d2359c46b68cbd6a79150c97178669455fc6987a8747ad4d61caafd2.json) · [Change plan](runs/20261201-074000-java-pr-fast-follow-gson-3144-7e2f789c/change-plan/result.json)
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-074000-java-pr-fast-follow-gson-3144-c0de1eaf/change-plan/receipts/a720db9f27ae9121e83d547fb7008ce303cd23f4fa0919c1c979a83fd4a3f15c.json) · [Change plan](runs/20261201-074000-java-pr-fast-follow-gson-3144-c0de1eaf/change-plan/result.json)
 
-- **parent** · finite original JVM · matched. {"return": "absent"} [Evidence](runs/20261201-074000-java-pr-fast-follow-gson-3144-7e2f789c/observations.json)
-- **fix** · finite original JVM · matched. {"return": "false:null"} [Evidence](runs/20261201-074000-java-pr-fast-follow-gson-3144-7e2f789c/observations.json)
+- **parent** · finite original JVM · matched. {"return": "absent"} [Evidence](runs/20261201-074000-java-pr-fast-follow-gson-3144-c0de1eaf/observations.json)
+- **fix** · finite original JVM · matched. {"return": "false:null"} [Evidence](runs/20261201-074000-java-pr-fast-follow-gson-3144-c0de1eaf/observations.json)
 
 ### Variation · q2
 
@@ -39,10 +39,10 @@ Falsifier — The bare token becomes a URI on either revision.
 
 Independent control — q3
 
-The change plan reports **open** for this enumerated pair of caller histories. First unresolved operation — the JVM did not load the declared caller from the bound entry provider. [Qualification receipt](runs/20261201-074000-java-pr-fast-follow-gson-3144-7e2f789c/change-plan/receipts/c8c2521062a9c919cc82eb4ebf998a9b1a621d74010a87523f6c95c313e05f8b.json) · [Change plan](runs/20261201-074000-java-pr-fast-follow-gson-3144-7e2f789c/change-plan/result.json)
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-074000-java-pr-fast-follow-gson-3144-c0de1eaf/change-plan/receipts/245030ef2aac3ba4831a479647b4154d62e48af6088343d29031aec43227fe36.json) · [Change plan](runs/20261201-074000-java-pr-fast-follow-gson-3144-c0de1eaf/change-plan/result.json)
 
-- **parent** · finite original JVM · matched. {"return": "absent"} [Evidence](runs/20261201-074000-java-pr-fast-follow-gson-3144-7e2f789c/observations.json)
-- **fix** · finite original JVM · matched. {"return": "absent"} [Evidence](runs/20261201-074000-java-pr-fast-follow-gson-3144-7e2f789c/observations.json)
+- **parent** · finite original JVM · matched. {"return": "absent"} [Evidence](runs/20261201-074000-java-pr-fast-follow-gson-3144-c0de1eaf/observations.json)
+- **fix** · finite original JVM · matched. {"return": "absent"} [Evidence](runs/20261201-074000-java-pr-fast-follow-gson-3144-c0de1eaf/observations.json)
 
 ### Control · q3
 
@@ -58,8 +58,8 @@ Independent control — Independent expected readback: The JDK accepts that rela
 
 The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-074000-java-pr-fast-follow-gson-3144-7e2f789c/change-plan/receipts/3388bf3dc52ebb4bb95cb81fae2c1dfe2d297f6b50223935981d6a9d2d2023ad.json) · [Change plan](runs/20261201-074000-java-pr-fast-follow-gson-3144-7e2f789c/change-plan/result.json)
 
-- **parent** · finite original JVM · matched. {"return": "false:other"} [Evidence](runs/20261201-074000-java-pr-fast-follow-gson-3144-7e2f789c/observations.json)
-- **fix** · finite original JVM · matched. {"return": "false:other"} [Evidence](runs/20261201-074000-java-pr-fast-follow-gson-3144-7e2f789c/observations.json)
+- **parent** · finite original JVM · matched. {"return": "false:other"} [Evidence](runs/20261201-074000-java-pr-fast-follow-gson-3144-c0de1eaf/observations.json)
+- **fix** · finite original JVM · matched. {"return": "false:other"} [Evidence](runs/20261201-074000-java-pr-fast-follow-gson-3144-c0de1eaf/observations.json)
 
 ### Challenge · q4
 
@@ -75,8 +75,8 @@ Independent control — q3
 
 The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-074000-java-pr-fast-follow-gson-3144-7e2f789c/change-plan/receipts/fa1de7f683e91d492dce9272c97af92d304589232fa39dc90172adb91a52540a.json) · [Change plan](runs/20261201-074000-java-pr-fast-follow-gson-3144-7e2f789c/change-plan/result.json)
 
-- **parent** · finite original JVM · matched. {"return": "absent"} [Evidence](runs/20261201-074000-java-pr-fast-follow-gson-3144-7e2f789c/observations.json)
-- **fix** · finite original JVM · matched. {"return": "JsonSyntaxException"} [Evidence](runs/20261201-074000-java-pr-fast-follow-gson-3144-7e2f789c/observations.json)
+- **parent** · finite original JVM · matched. {"return": "absent"} [Evidence](runs/20261201-074000-java-pr-fast-follow-gson-3144-c0de1eaf/observations.json)
+- **fix** · finite original JVM · matched. {"return": "JsonSyntaxException"} [Evidence](runs/20261201-074000-java-pr-fast-follow-gson-3144-c0de1eaf/observations.json)
 
 ### Formal obligation · general
 
@@ -103,7 +103,7 @@ The changed-method denominator is unknown.
 
 ## Execution
 
-1 job attempt(s). 0 maintainer question(s).
+2 job attempt(s). 0 maintainer question(s).
 
 [Setup-bound original artifacts in launch order, JDK and task receipt](original-deployment.json)
 The first useful job result arrived 21.2 minutes after submission.
@@ -112,6 +112,10 @@ The change-plan attempt `20261201-074000-java-pr-fast-follow-gson-3144-7e2f789c`
 
 [`20261201-074000-java-pr-fast-follow-gson-3144-7e2f789c` job specification](../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-gson-3144-7e2f789c.json)
 
-[Execution record and original classpath](runs/20261201-074000-java-pr-fast-follow-gson-3144-7e2f789c/execution.json)
+[Change-plan attempt 20261201-074000-java-pr-fast-follow-gson-3144-c0de1eaf](runs/20261201-074000-java-pr-fast-follow-gson-3144-c0de1eaf/change-plan/result.json)
+
+[`20261201-074000-java-pr-fast-follow-gson-3144-c0de1eaf` job specification](../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-gson-3144-c0de1eaf.json)
+
+[Execution record and original classpath](runs/20261201-074000-java-pr-fast-follow-gson-3144-c0de1eaf/execution.json)
 
 [Job states, qualified conclusions and reproduction details](review.json)

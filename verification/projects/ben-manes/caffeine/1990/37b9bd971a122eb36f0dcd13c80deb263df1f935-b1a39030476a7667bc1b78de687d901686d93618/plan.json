@@ -56,7 +56,7 @@
       "basis": "The PR names the later simulator timing line as lost output. Its second submitted commit explicitly adds println before flush, which accounts for the extra separator. TextReporterTest records stream closure. The first report can render successfully on both revisions, so it alone cannot establish continued ownership.",
       "control": "q3",
       "falsifier": "One in-domain caller history that contradicts the public contract.",
-      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+      "blocker": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain. The public-input obligation remains open."
     }
   ],
   "questions": [],
@@ -74,6 +74,16 @@
     "judgments": [
       "J11",
       "J20"
+    ],
+    "receipts": [
+      {
+        "title": "Input lock",
+        "path": "verification/setups/java-pr-fast-follow/input-lock.json"
+      },
+      {
+        "title": "Setup decisions and withheld inputs",
+        "path": "verification/setups/java-pr-fast-follow/setup-record.json"
+      }
     ]
   }
 }

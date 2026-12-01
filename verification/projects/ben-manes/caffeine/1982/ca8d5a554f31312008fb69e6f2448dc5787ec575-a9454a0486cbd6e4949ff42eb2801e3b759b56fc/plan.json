@@ -66,7 +66,7 @@
       "basis": "`WeightedSizeOverflowTest` checks that both policies evict at least once. The PR reports CAMP’s shutdown failure and GD-Wheel’s silent over-retention. The exact counter sequence and small growing-hit trace are independent predictions.",
       "control": "q3",
       "falsifier": "One in-domain caller history that contradicts the public contract.",
-      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+      "blocker": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain. The public-input obligation remains open."
     }
   ],
   "questions": [],
@@ -84,6 +84,16 @@
     "judgments": [
       "J11",
       "J20"
+    ],
+    "receipts": [
+      {
+        "title": "Input lock",
+        "path": "verification/setups/java-pr-fast-follow/input-lock.json"
+      },
+      {
+        "title": "Setup decisions and withheld inputs",
+        "path": "verification/setups/java-pr-fast-follow/setup-record.json"
+      }
     ]
   }
 }

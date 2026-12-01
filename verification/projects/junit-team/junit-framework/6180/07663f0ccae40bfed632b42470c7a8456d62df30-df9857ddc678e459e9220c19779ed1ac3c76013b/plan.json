@@ -16,7 +16,15 @@
       "domain": "Use the baseline-setting order described above.",
       "basis": "Setting an ordinary default overwrites both categories, whereas category-specific setters can make the three defaults differ.",
       "falsifier": "The merge loses either category or leaves the annotated locale installed.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "de-DE,de-DE,de-DE|en-US,en-US,en-US|0"
+        },
+        "fix": {
+          "return": "de-DE,de-DE,de-DE|en-US,fr-FR,ja-JP|0"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Reverse only the order of setDefault(US) and setDefault(DISPLAY,FRANCE), keeping the FORMAT call last.",
       "basis": "The later ordinary setter supersedes the earlier DISPLAY setter; FORMAT remains distinct.",
       "falsifier": "The fix restores FRANCE here or loses JAPAN.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "de-DE,de-DE,de-DE|en-US,en-US,en-US|0"
+        },
+        "fix": {
+          "return": "de-DE,de-DE,de-DE|en-US,en-US,ja-JP|0"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "Start with all defaults US and apply the same annotation.",
       "basis": "When all defaults coincide, saving the ordinary default suffices.",
       "falsifier": "A category diverges after an otherwise successful test.",
-      "control": "Independent expected readback: When all defaults coincide, saving the ordinary default suffices."
+      "control": "Independent expected readback: When all defaults coincide, saving the ordinary default suffices.",
+      "expected": {
+        "parent": {
+          "return": "de-DE,de-DE,de-DE|en-US,en-US,en-US|0"
+        },
+        "fix": {
+          "return": "de-DE,de-DE,de-DE|en-US,en-US,en-US|0"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "Keep the original three distinct defaults, but make the annotated test fail intentionally after recording all three. Observe the launcher summary and process state.",
       "basis": "Teardown must restore shared process state even after a test assertion fails.",
       "falsifier": "The failure disappears or any landed locale leaks after execute returns.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "de-DE,de-DE,de-DE|en-US,en-US,en-US|1"
+        },
+        "fix": {
+          "return": "de-DE,de-DE,de-DE|en-US,fr-FR,ja-JP|1"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/junit-team/junit-framework/6180/07663f0ccae40bfed632b42470c7a8456d62df30-df9857ddc678e459e9220c19779ed1ac3c76013b/public",
-    "setupTask": "landed-tests"
+    "setupTask": "caller-runtime",
+    "provider": "org.junit.jupiter.api.util.DefaultLocale",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "junit-framework-6180"
   }
 }

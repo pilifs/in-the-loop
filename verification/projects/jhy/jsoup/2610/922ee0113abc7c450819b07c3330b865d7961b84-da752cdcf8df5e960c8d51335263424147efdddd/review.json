@@ -1,0 +1,351 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/jhy/jsoup/pull/2610",
+  "kind": "landed",
+  "summary": "A relative :has() selector should find a descendant of a following sibling and preserve document order in the selection.",
+  "revisions": {
+    "parent": "922ee0113abc7c450819b07c3330b865d7961b84",
+    "fix": "da752cdcf8df5e960c8d51335263424147efdddd"
+  },
+  "compare": "https://github.com/jhy/jsoup/compare/922ee0113abc7c450819b07c3330b865d7961b84...da752cdcf8df5e960c8d51335263424147efdddd",
+  "submittedHead": "e0aab95149621992ce73e65cc7fcfc8d936751db",
+  "targetTip": "922ee0113abc7c450819b07c3330b865d7961b84",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "jhy/jsoup#2610.1",
+      "role": "Intent",
+      "statement": "Parent returns `[]`. Merge returns `[a]`.",
+      "domain": "Use the fixture in the stated sibling order.",
+      "basis": "`+ div` chooses the next element sibling of `a`. Its descendant `span` satisfies the rest of the relative selector.",
+      "falsifier": "The parent selects `a`, or the merge misses or duplicates it.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[]"
+        },
+        "fix": {
+          "return": "[a]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2610-6e832c5b/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[a]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2610-6e832c5b/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jsoup-2610-6e832c5b",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2610-6e832c5b/change-plan/receipts/b7fb6c2e95ef9b018db62bd6dc588dbef4aae9c062837c1291c6887f39d9a31d.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jsoup-2610-6e832c5b/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "jhy/jsoup#2610.2",
+      "role": "Variation",
+      "statement": "Both return `[]`.",
+      "domain": "Reverse only the two top-level elements.",
+      "basis": "The only `div` is now a preceding sibling.",
+      "falsifier": "Either revision selects `a`.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[]"
+        },
+        "fix": {
+          "return": "[]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2610-6e832c5b/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2610-6e832c5b/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jsoup-2610-6e832c5b",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2610-6e832c5b/change-plan/receipts/e20db361009ff8692c34c3ad0f0d0b2469992c1b425a6678b4b29fa56590c125.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jsoup-2610-6e832c5b/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "jhy/jsoup#2610.3",
+      "role": "Control",
+      "statement": "Both return `[a]`.",
+      "domain": "On the original DOM remove only the descendant term from the query and select `article:has(+ div)`.",
+      "basis": "The adjacent sibling itself satisfies the existing simple relative selector.",
+      "falsifier": "The simple selector misses `a` on either revision.",
+      "control": "Independent expected readback: The adjacent sibling itself satisfies the existing simple relative selector.",
+      "expected": {
+        "parent": {
+          "return": "[a]"
+        },
+        "fix": {
+          "return": "[a]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[a]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2610-6e832c5b/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[a]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2610-6e832c5b/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jsoup-2610-6e832c5b",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2610-6e832c5b/change-plan/receipts/607d377c44cbe0f32bffcd79fd21f7a69d38e168d84e23fdd69fbd439e99bbe1.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jsoup-2610-6e832c5b/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "jhy/jsoup#2610.4",
+      "role": "Challenge",
+      "statement": "Parent is predicted to return `[]` for both queries. Merge must return `[a,b]` for both in document order.",
+      "domain": "Append another identical pair with anchor ID `b`. Select using `article:has(> missing, + div span)`, then reuse the query with its two alternatives exchanged.",
+      "basis": "A disjunction gains no witness from `> missing`. The matching article precedes its own neighbor in each pair. Reversing selector alternatives cannot reorder results.",
+      "falsifier": "Either merged result loses a branch match, orders IDs differently, or emits a duplicate.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[]|[]"
+        },
+        "fix": {
+          "return": "[a, b]|[a, b]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[]|[]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2610-6e832c5b/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[a, b]|[a, b]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2610-6e832c5b/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jsoup-2610-6e832c5b",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2610-6e832c5b/change-plan/receipts/562cfd858b74b0b6744b803044c4e09a7ac92612ae442f8b053975428a806716.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jsoup-2610-6e832c5b/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "A relative :has() selector should find a descendant of a following sibling and preserve document order in the selection.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "`SelectorTest` includes an adjacent-sibling descendant, reversed selector alternatives, and false witnesses in preceding siblings. The old `StructuralEvaluator.Has` visits siblings and the target’s descendants without traversing each sibling subtree. A descendant entirely inside the article would miss the change. The brief makes no timing prediction.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-074000-java-pr-fast-follow-jsoup-2610-a448763b",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "5a952827d0e84abd7b9210e11cd5ff56fd2e08d9",
+      "finishedAt": "2026-12-01T08:12:15+00:00",
+      "receiptSha256": "7f677cf765261870012990f62aaa968938cbbc5f0419aad8830d8d75b3b6fe77",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-jsoup-2610-a448763b.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-jsoup-2610-a448763b/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-jsoup-2610-a448763b/execution.json",
+      "openPairedClaims": {
+        "q1": {
+          "status": "open",
+          "job": "20261201-074000-java-pr-fast-follow-jsoup-2610-a448763b",
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2610-a448763b/change-plan/receipts/0987eb363b7c2a66b466218774cde5f2a65fb1bfad6fc2ece41e8e7a9117f56e.json",
+          "changePlan": "runs/20261201-074000-java-pr-fast-follow-jsoup-2610-a448763b/change-plan/result.json",
+          "firstOperation": "the JVM did not load the declared caller from the bound entry provider"
+        },
+        "q2": {
+          "status": "open",
+          "job": "20261201-074000-java-pr-fast-follow-jsoup-2610-a448763b",
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2610-a448763b/change-plan/receipts/ca0ac261f483b72bce7aadfb1127e2e1de3b93ddb1c325f00129abf7bf0523d6.json",
+          "changePlan": "runs/20261201-074000-java-pr-fast-follow-jsoup-2610-a448763b/change-plan/result.json",
+          "firstOperation": "the JVM did not load the declared caller from the bound entry provider"
+        },
+        "q3": {
+          "status": "open",
+          "job": "20261201-074000-java-pr-fast-follow-jsoup-2610-a448763b",
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2610-a448763b/change-plan/receipts/c15c7863a0f65636d97353880801bacd68603257184bdd218b8d3c65fa3b7e53.json",
+          "changePlan": "runs/20261201-074000-java-pr-fast-follow-jsoup-2610-a448763b/change-plan/result.json",
+          "firstOperation": "the JVM did not load the declared caller from the bound entry provider"
+        },
+        "q4": {
+          "status": "open",
+          "job": "20261201-074000-java-pr-fast-follow-jsoup-2610-a448763b",
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2610-a448763b/change-plan/receipts/759175617967a3d2c0d45be1ba5968ab9acd47b7eaa993abe75c1c2f27e46a06.json",
+          "changePlan": "runs/20261201-074000-java-pr-fast-follow-jsoup-2610-a448763b/change-plan/result.json",
+          "firstOperation": "the JVM did not load the declared caller from the bound entry provider"
+        }
+      }
+    },
+    {
+      "job": "20261201-074000-java-pr-fast-follow-jsoup-2610-6e832c5b",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "0be626cc568da34e0e2f242a899541a78a785d64",
+      "finishedAt": "2026-12-01T08:30:06+00:00",
+      "receiptSha256": "663eba163162730e413e22e754834dde56f6308ecba2fa0c8c1c601c6d23aa00",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-jsoup-2610-6e832c5b.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-jsoup-2610-6e832c5b/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-jsoup-2610-6e832c5b/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/5503e8d00b1abb73c54d7597330a9e1429fd824a72ea314efda3919f55a2ee29.json",
+        "job": "20261201-043000-java-pr-fast-follow-jsoup-2610-landed-te-69dfbb98",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 1586.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

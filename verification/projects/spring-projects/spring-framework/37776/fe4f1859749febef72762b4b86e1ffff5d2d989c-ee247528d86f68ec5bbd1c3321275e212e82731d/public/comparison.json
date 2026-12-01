@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-framework/pull/37776",
+  "revisions": {
+    "parent": "fe4f1859749febef72762b4b86e1ffff5d2d989c",
+    "fix": "ee247528d86f68ec5bbd1c3321275e212e82731d"
+  },
+  "entry": "org.springframework.aop.support.AopUtils",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Compose A then B.",
+      "prediction": "Both return false. The parent’s class-filter trace is [A] followed by m repetitions of [A,B], with m at least four. The merged trace is exactly [A,A,B].",
+      "basis": "The disjunction of two false method matches is false. Class eligibility is constant for the target; the outer union may also check class eligibility.",
+      "refutation": "Any true result, or either merged filter called once per declared method.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "false,per-method"
+        },
+        "fix": {
+          "return": "false,[A, A, B]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the operands to `Pointcuts.union(B,A)`.",
+      "prediction": "Both return false. The parent’s trace is [B] followed by m repetitions of [B,A]; the merged trace is [B,B,A].",
+      "basis": "Exchanging pure branches preserves disjunction. The outer class-filter short circuit now starts with B.",
+      "refutation": "Order changes applicability, or per-method class checks return in the reversed union.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "false,per-method"
+        },
+        "fix": {
+          "return": "false,[B, B, A]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Use A alone with its original class and method predicates.",
+      "prediction": "Both return false and query A’s class filter once.",
+      "basis": "A single pointcut first admits the class and then tests its methods.",
+      "refutation": "A false method predicate yields true, or A’s class filter runs more than once.",
+      "control": "Independent expected readback: A single pointcut first admits the class and then tests its methods.",
+      "expected": {
+        "parent": {
+          "return": "false,[A]"
+        },
+        "fix": {
+          "return": "false,[A]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Keep both method predicates rejecting except A matches method `hit`; compare a call with A’s class filter false to a second call with it true, on the same target declaring `hit`. B stays eligible and never matches.",
+      "prediction": "For both revisions the two results, in order, are false then true.",
+      "basis": "A method contributes only when its own branch’s class filter accepts. B’s class admission cannot lend eligibility to A.",
+      "refutation": "A false positive with A ineligible or failure to find `hit` with A eligible.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "false,true"
+        },
+        "fix": {
+          "return": "false,true"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "ea8397d2e60a5b318385886c9b87e7325899bdc7bf3e3f7da5b24ab692e8d76e",
+  "runtimeSha256": "8585ceb563239fe0ac17d7d7a651f8e922ed7d5d64a4b11ee1825f2bf14b3f01",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "5a3bde6877bf2d6c63859e14d7e75a3fb3ad88d83550555009a28646fd137000"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$1.class": "89858daf6cdf01fdf70924866ed903c5ba9c31b617bf17672e52f6a9ed881fae",
+        "PublicCaller$Marker.class": "df643e3ecf46d13953938101e3f33d6565405551863a04e0e0e85932b952f2b7",
+        "PublicCaller.class": "30e7152298c8c390dfd76bb3198e7d69d9ecc953f6d23aeacd11720f2b2f5d26",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "JsonIOException/sentinel,0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "JsonIOException/sentinel,0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "JsonSyntaxException/EOFException,0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "callback,1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "sentinel,0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "sentinel,0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "JsonSyntaxException/EOFException,0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "callback,1"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

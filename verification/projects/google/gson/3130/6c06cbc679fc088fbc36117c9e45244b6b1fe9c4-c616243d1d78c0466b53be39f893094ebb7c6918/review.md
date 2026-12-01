@@ -22,10 +22,10 @@ Falsifier — Any replacement exception, dropped cause, or invocation of the des
 
 Independent control — q3
 
-The change plan reports **open** for this enumerated pair of caller histories. First unresolved operation — the JVM did not load the declared caller from the bound entry provider. [Qualification receipt](runs/20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a/change-plan/receipts/8c42cea86ba6ea5053b157c6a42fe8f9c921e1427c925b7e095c3886799b2a55.json) · [Change plan](runs/20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a/change-plan/result.json)
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/change-plan/receipts/2f8beb3b8a8fdd713db4806689b4fe13cb4a8654d003c73e778e0cb7df8f1b69.json) · [Change plan](runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/change-plan/result.json)
 
-- **parent** · finite original JVM · matched. {"return": "JsonIOException/sentinel,0"} [Evidence](runs/20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a/observations.json)
-- **fix** · finite original JVM · matched. {"return": "sentinel,0"} [Evidence](runs/20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a/observations.json)
+- **parent** · finite original JVM · matched. {"return": "JsonIOException/sentinel,0"} [Evidence](runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/observations.json)
+- **fix** · finite original JVM · matched. {"return": "sentinel,0"} [Evidence](runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/observations.json)
 
 ### Variation · q2
 
@@ -39,10 +39,10 @@ Falsifier — The merge returns null as if the Reader had reached normal EOF.
 
 Independent control — q3
 
-The change plan reports **open** for this enumerated pair of caller histories. First unresolved operation — the JVM did not load the declared caller from the bound entry provider. [Qualification receipt](runs/20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a/change-plan/receipts/f6b59f9de212e97d95d8581143d11ebfc791a87f4a6758ca36478b0b12f12041.json) · [Change plan](runs/20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a/change-plan/result.json)
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/change-plan/receipts/922e49468f94dd5e1b525ad06c9ddf0db97e4e25db3c0be24928b50df50c5c41.json) · [Change plan](runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/change-plan/result.json)
 
-- **parent** · finite original JVM · matched. {"return": "JsonIOException/sentinel,0"} [Evidence](runs/20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a/observations.json)
-- **fix** · finite original JVM · matched. {"return": "sentinel,0"} [Evidence](runs/20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a/observations.json)
+- **parent** · finite original JVM · matched. {"return": "JsonIOException/sentinel,0"} [Evidence](runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/observations.json)
+- **fix** · finite original JVM · matched. {"return": "sentinel,0"} [Evidence](runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/observations.json)
 
 ### Control · q3
 
@@ -56,10 +56,10 @@ Falsifier — Either returns a tree, or the merged adapter leaks the raw EOFExce
 
 Independent control — Independent expected readback: Truncated syntax is classified separately from the stream’s sentinel failure.
 
-The change plan reports **open** for this enumerated pair of caller histories. First unresolved operation — the JVM did not load the declared caller from the bound entry provider. [Qualification receipt](runs/20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a/change-plan/receipts/d9afff279ccc2f80c1c807380ca1f9b57e5accd5e311f5f7c6d883b1256b4887.json) · [Change plan](runs/20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a/change-plan/result.json)
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/change-plan/receipts/9ec4cc9c4a43d31f66f5c7fa3c4759542661288edbca7f4dc755d5c561563041.json) · [Change plan](runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/change-plan/result.json)
 
-- **parent** · finite original JVM · matched. {"return": "JsonSyntaxException/EOFException,0"} [Evidence](runs/20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a/observations.json)
-- **fix** · finite original JVM · matched. {"return": "JsonSyntaxException/EOFException,0"} [Evidence](runs/20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a/observations.json)
+- **parent** · finite original JVM · matched. {"return": "JsonSyntaxException/EOFException,0"} [Evidence](runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/observations.json)
+- **fix** · finite original JVM · matched. {"return": "JsonSyntaxException/EOFException,0"} [Evidence](runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/observations.json)
 
 ### Challenge · q4
 
@@ -73,10 +73,10 @@ Falsifier — The merge unwraps or replaces this exception as well.
 
 Independent control — q3
 
-The change plan reports **open** for this enumerated pair of caller histories. First unresolved operation — the JVM did not load the declared caller from the bound entry provider. [Qualification receipt](runs/20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a/change-plan/receipts/c6f650d54f0aa99135287e3aa66a9ae1e234489940aea8b363c6f14e83d3ceed.json) · [Change plan](runs/20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a/change-plan/result.json)
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/change-plan/receipts/a7b99583102df9afe0053158dce1087aef796d23a1756318a5ebf58868d4f605.json) · [Change plan](runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/change-plan/result.json)
 
-- **parent** · finite original JVM · matched. {"return": "callback,1"} [Evidence](runs/20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a/observations.json)
-- **fix** · finite original JVM · matched. {"return": "callback,1"} [Evidence](runs/20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a/observations.json)
+- **parent** · finite original JVM · matched. {"return": "callback,1"} [Evidence](runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/observations.json)
+- **fix** · finite original JVM · matched. {"return": "callback,1"} [Evidence](runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/observations.json)
 
 ### Formal obligation · general
 
@@ -103,7 +103,7 @@ The changed-method denominator is unknown.
 
 ## Execution
 
-1 job attempt(s). 0 maintainer question(s).
+2 job attempt(s). 0 maintainer question(s).
 
 [Setup-bound original artifacts in launch order, JDK and task receipt](original-deployment.json)
 The first useful job result arrived 21.1 minutes after submission.
@@ -112,6 +112,10 @@ The change-plan attempt `20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a`
 
 [`20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a` job specification](../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a.json)
 
-[Execution record and original classpath](runs/20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a/execution.json)
+[Change-plan attempt 20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3](runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/change-plan/result.json)
+
+[`20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3` job specification](../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3.json)
+
+[Execution record and original classpath](runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/execution.json)
 
 [Job states, qualified conclusions and reproduction details](review.json)

@@ -22,10 +22,10 @@ Falsifier — The merge uses the pre-quoted form for this custom delimiter or di
 
 Independent control — q3
 
-The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-4a8d0de8/change-plan/receipts/3d2a81fd5ce1e594e08a7b571033254f9ab53bf33c3bb0da04b33274ddd7cf04.json) · [Change plan](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-4a8d0de8/change-plan/result.json)
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/change-plan/receipts/e7ddbdb148cde04776c32a94eb2882b8b55907272d61a0ccc0e95bdf2a3d154e.json) · [Change plan](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/change-plan/result.json)
 
-- **parent** · finite original JVM · matched. {"return": "'green'|true|none,quoted"} [Evidence](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-4a8d0de8/observations.json)
-- **fix** · finite original JVM · matched. {"return": "'green'|true|none,raw"} [Evidence](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-4a8d0de8/observations.json)
+- **parent** · finite original JVM · matched. {"return": "'green'|true|none,quoted"} [Evidence](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/observations.json)
+- **fix** · finite original JVM · matched. {"return": "'green'|true|none,raw"} [Evidence](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/observations.json)
 
 ### Variation · q2
 
@@ -39,10 +39,10 @@ Falsifier — The ordinary writer loses the fast path or either output differs f
 
 Independent control — q3
 
-The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-4a8d0de8/change-plan/receipts/2473db8499a392810e950302a1df09f749ad60e6292e9a7ca028f9f4ba619781.json) · [Change plan](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-4a8d0de8/change-plan/result.json)
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/change-plan/receipts/95cc8934675c3280912874672ed5fa6814c107a1966a91ac15ffbf1629152116.json) · [Change plan](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/change-plan/result.json)
 
-- **parent** · finite original JVM · matched. {"return": "\"green\"|true|none,quoted"} [Evidence](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-4a8d0de8/observations.json)
-- **fix** · finite original JVM · matched. {"return": "\"green\"|true|none,quoted"} [Evidence](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-4a8d0de8/observations.json)
+- **parent** · finite original JVM · matched. {"return": "\"green\"|true|none,quoted"} [Evidence](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/observations.json)
+- **fix** · finite original JVM · matched. {"return": "\"green\"|true|none,quoted"} [Evidence](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/observations.json)
 
 ### Control · q3
 
@@ -56,10 +56,10 @@ Falsifier — Letters, delimiters or resulting length differ.
 
 Independent control — Independent expected readback: The value contains no characters needing escapes and supplies an independent byte-for-character oracle.
 
-The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-4a8d0de8/change-plan/receipts/8dac42ebe78d571506046b26baa1f5cd99cb064a4e80b56b0cff77bab3e01bee.json) · [Change plan](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-4a8d0de8/change-plan/result.json)
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/change-plan/receipts/d829fdaadd9a0aaa419bb3f95dbb4f701f9116a7db8983a29478c41a195a6aa9.json) · [Change plan](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/change-plan/result.json)
 
-- **parent** · finite original JVM · matched. {"return": "'green'|true|none,none"} [Evidence](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-4a8d0de8/observations.json)
-- **fix** · finite original JVM · matched. {"return": "'green'|true|none,none"} [Evidence](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-4a8d0de8/observations.json)
+- **parent** · finite original JVM · matched. {"return": "'green'|true|none,none"} [Evidence](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/observations.json)
+- **fix** · finite original JVM · matched. {"return": "'green'|true|none,none"} [Evidence](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/observations.json)
 
 ### Challenge · q4
 
@@ -73,10 +73,27 @@ Falsifier — Only one slot honors the raw-text route after the fix, the field/v
 
 Independent control — q3
 
-The change plan reports **open** for this enumerated pair of caller histories. First unresolved operation — qualify both original JVM readbacks. [Qualification receipt](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-4a8d0de8/change-plan/receipts/9dcac204f687ab99608bdfde4142a0ed69da59f35207fc290c8a5af5b0b98f2c.json) · [Change plan](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-4a8d0de8/change-plan/result.json)
+The change plan reports **open** for this enumerated pair of caller histories. First unresolved operation — qualify both original JVM readbacks. [Qualification receipt](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/change-plan/receipts/221d4a332f4f848ecc8bd9478e4123b456edc32fec73705be03610f2272f5ea6.json) · [Change plan](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/change-plan/result.json)
 
-- **parent** · finite original JVM · unexpected difference. {"return": "{'green':'green'}|true|both,quoted"} [Evidence](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-4a8d0de8/observations.json)
-- **fix** · finite original JVM · matched. {"return": "{'green':'green'}|true|raw,raw"} [Evidence](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-4a8d0de8/observations.json)
+- **parent** · finite original JVM · unexpected difference. {"return": "{'green':'green'}|true|both,quoted"} [Evidence](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/observations.json)
+- **fix** · finite original JVM · matched. {"return": "{'green':'green'}|true|raw,raw"} [Evidence](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/observations.json)
+
+### Narrower obligation · q5
+
+On the UTF-8 object history both wrappers receive a pre-quoted request on the parent, and both use raw text alone on the fix, yielding the same ordinary-string output.
+
+Keep the same benign text and custom delimiter. In a ByteArrayOutputStream generator, write an object with separate recording wrappers for the name green and value green. Compare to both ordinary String overloads and decode as UTF-8.
+
+Receiving a pre-quoted request allows the parent to consult the raw field name for context bookkeeping as well. The original exact-trace prediction is retained separately.
+
+Falsifier — A wrapper sees no pre-quoted request on the parent, a pre-quoted request on the fix, or the object differs from its ordinary-string control.
+
+Independent control — q3
+
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/change-plan/receipts/d114dc2c2f7dbe31a4a7479f238ae888c2b1335562cdc8eba774f4ab38dbfcf7.json) · [Change plan](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/change-plan/result.json)
+
+- **parent** · finite original JVM · matched. {"return": "{'green':'green'}|true|quoted,quoted"} [Evidence](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/observations.json)
+- **fix** · finite original JVM · matched. {"return": "{'green':'green'}|true|raw,raw"} [Evidence](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/observations.json)
 
 ### Formal obligation · general
 
@@ -103,15 +120,19 @@ The changed-method denominator is unknown.
 
 ## Execution
 
-1 job attempt(s). 0 maintainer question(s).
+2 job attempt(s). 0 maintainer question(s).
 
 [Setup-bound original artifacts in launch order, JDK and task receipt](original-deployment.json)
 The first useful job result arrived 25.9 minutes after submission.
 
-The change-plan attempt `20261201-074000-java-pr-fast-follow-jackson-core-1838-4a8d0de8` first stopped at qualify both original JVM readbacks. [Original receipt](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-4a8d0de8/change-plan/receipts/9dcac204f687ab99608bdfde4142a0ed69da59f35207fc290c8a5af5b0b98f2c.json)
+[Change-plan attempt 20261201-074000-java-pr-fast-follow-jackson-core-1838-4a8d0de8](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-4a8d0de8/change-plan/result.json)
 
 [`20261201-074000-java-pr-fast-follow-jackson-core-1838-4a8d0de8` job specification](../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-jackson-core-1838-4a8d0de8.json)
 
-[Execution record and original classpath](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-4a8d0de8/execution.json)
+The change-plan attempt `20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692` first stopped at qualify both original JVM readbacks. [Original receipt](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/change-plan/receipts/221d4a332f4f848ecc8bd9478e4123b456edc32fec73705be03610f2272f5ea6.json)
+
+[`20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692` job specification](../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692.json)
+
+[Execution record and original classpath](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/execution.json)
 
 [Job states, qualified conclusions and reproduction details](review.json)

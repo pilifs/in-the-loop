@@ -16,7 +16,15 @@
       "domain": "Supply `@CsvSource({\"a, 'b\", \"c', d\"})`.",
       "basis": "The parent joins the source strings with LF. A parser reset between documents ends the unterminated quote after `b`. The quote after unquoted `c` is literal.",
       "falsifier": "The merge combines invocations, drops a field, changes its text, or reports a different order.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "1/0|[[a, b\nc, d]]"
+        },
+        "fix": {
+          "return": "2/0|[[a, b], [c', d]]"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Reverse only the two `value[]` elements.",
       "basis": "The trailing unmatched opening quote is now at the end of the aggregate input as well as at the end of its own document.",
       "falsifier": "Either revision produces a cross-record newline or changes row order.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "2/0|[[c', d], [a, b]]"
+        },
+        "fix": {
+          "return": "2/0|[[c', d], [a, b]]"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "Use two balanced values `\"a, 'b'\"` and `\"c, d\"`.",
       "basis": "A closed quote ends before the boundary under either scope rule.",
       "falsifier": "Rows combine, reorder or retain quote delimiters.",
-      "control": "Independent expected readback: A closed quote ends before the boundary under either scope rule."
+      "control": "Independent expected readback: A closed quote ends before the boundary under either scope rule.",
+      "expected": {
+        "parent": {
+          "return": "2/0|[[a, b], [c, d]]"
+        },
+        "fix": {
+          "return": "2/0|[[a, b], [c, d]]"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "Place the original character sequence in a single `value[]` element `\"a, 'b\\nc', d\"`.",
       "basis": "Here the newline is inside one quoted field in one document. No annotation-element boundary interrupts it.",
       "falsifier": "The merge splits at LF inside a single quoted value, rejects it, or loses a column.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "1/0|[[a, b\nc, d]]"
+        },
+        "fix": {
+          "return": "1/0|[[a, b\nc, d]]"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/junit-team/junit-framework/5852/4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f-9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441/public",
-    "setupTask": "landed-tests"
+    "setupTask": "caller-runtime",
+    "provider": "org.junit.jupiter.params.provider.CsvArgumentsProvider",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "junit-framework-5852"
   }
 }

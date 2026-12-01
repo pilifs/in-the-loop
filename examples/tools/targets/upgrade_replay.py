@@ -26,7 +26,8 @@ from targets import class_binding, runtime_jar, runtime_jdk, upgrade_claims, upg
 LAUNCHER = Path(__file__).with_name("java") / "UpgradeObservation.java"
 TRACER = LAUNCHER.with_name("UpgradeTrace.java")
 LOOKUP = LAUNCHER.with_name("UpgradeClassLookup.java")
-LOAD = re.compile(r"^(?:\[Loaded (\S+) from (file:[^\]]+)\]|.*?\[class,load\]\s+(\S+) source: (file:\S+))$")
+# Unified logging pads the tag column when a longer tag has already been printed.
+LOAD = re.compile(r"^(?:\[Loaded (\S+) from (file:[^\]]+)\]|.*?\[class,load[ \t]*\]\s+(\S+) source: (file:\S+))$")
 MARK = "UPGRADE-OBSERVATION "
 
 

@@ -1,0 +1,1354 @@
+{
+  "schema": "java-change-plan/v1",
+  "change": "https://github.com/jhy/jsoup/pull/2610",
+  "launches": {
+    "old": {
+      "production": {
+        "kind": "production",
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "21.0.13",
+            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
+        },
+        "classpath": [
+          {
+            "name": "client.jar",
+            "file": "/tmp/fast-follow-job-i7eb7fjh/client.jar",
+            "originalFile": "/tmp/fast-follow-job-i7eb7fjh/client.jar",
+            "deploymentPath": "/tmp/fast-follow-job-i7eb7fjh/client.jar",
+            "sha256": "4a41aad832478ab03da4671f739f73fe547727d46e351596e260f92b34a60e7d",
+            "introducedBy": {
+              "root": 0
+            }
+          },
+          {
+            "name": "jsoup-1.24.1-SNAPSHOT.jar",
+            "file": "/tmp/fast-follow-job-i7eb7fjh/runtime/parent/jsoup-1.24.1-SNAPSHOT.jar",
+            "originalFile": "/tmp/fast-follow-job-i7eb7fjh/runtime/parent/jsoup-1.24.1-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/fast-follow-job-i7eb7fjh/runtime/parent/jsoup-1.24.1-SNAPSHOT.jar",
+            "sha256": "3c65c44c8e77281c5f8ec33d3eca7b509d0b4775b640526104ab4a72b6027fa8",
+            "introducedBy": {
+              "root": 1
+            }
+          }
+        ],
+        "environment": {
+          "locale": "C.UTF-8",
+          "timezone": "UTC",
+          "home": "fresh trial",
+          "inputs": []
+        },
+        "orderedRoots": [
+          "/tmp/fast-follow-job-i7eb7fjh/client.jar",
+          "/tmp/fast-follow-job-i7eb7fjh/runtime/parent/jsoup-1.24.1-SNAPSHOT.jar"
+        ],
+        "loader": {
+          "scope": "application",
+          "delegation": "parent-first"
+        },
+        "clientIndex": 0,
+        "manifestClassPath": {
+          "declarations": [],
+          "bound": [],
+          "absent": [],
+          "unresolved": [],
+          "edges": []
+        },
+        "key": "85e5c5729fa3852ad8b95981e4336a25a0866c606dc8ee44665aaeda7fe156fd",
+        "commit": "922ee0113abc7c450819b07c3330b865d7961b84",
+        "sourceSha256": "1a425d7beb66bacbe9da15ac52dffcf9c9658bd1fcb87e80f04bfdb234fa7b7e",
+        "preparation": "Same compiled project caller and the registered original runtime for this revision."
+      },
+      "classes": [
+        {
+          "bound_release": 21,
+          "candidates": [
+            {
+              "entry": "PublicCaller.class",
+              "provider": "/tmp/fast-follow-job-i7eb7fjh/client.jar",
+              "sha256": "17590a8e121edf4eb1b84d8c29a25a7d658fe913953331960447241ed14e01f1"
+            }
+          ],
+          "class": "PublicCaller",
+          "entry": "PublicCaller.class",
+          "index": 0,
+          "manifest": "disabled",
+          "method": {
+            "access": 9,
+            "declared": true,
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "name": "observe",
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "static": true
+          },
+          "provider": "/tmp/fast-follow-job-i7eb7fjh/client.jar",
+          "selected_by": "rule",
+          "sha256": "17590a8e121edf4eb1b84d8c29a25a7d658fe913953331960447241ed14e01f1",
+          "shadowed": []
+        }
+      ]
+    },
+    "new": {
+      "production": {
+        "kind": "production",
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "21.0.13",
+            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
+        },
+        "classpath": [
+          {
+            "name": "client.jar",
+            "file": "/tmp/fast-follow-job-i7eb7fjh/client.jar",
+            "originalFile": "/tmp/fast-follow-job-i7eb7fjh/client.jar",
+            "deploymentPath": "/tmp/fast-follow-job-i7eb7fjh/client.jar",
+            "sha256": "4a41aad832478ab03da4671f739f73fe547727d46e351596e260f92b34a60e7d",
+            "introducedBy": {
+              "root": 0
+            }
+          },
+          {
+            "name": "jsoup-1.24.1-SNAPSHOT.jar",
+            "file": "/tmp/fast-follow-job-i7eb7fjh/runtime/fix/jsoup-1.24.1-SNAPSHOT.jar",
+            "originalFile": "/tmp/fast-follow-job-i7eb7fjh/runtime/fix/jsoup-1.24.1-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/fast-follow-job-i7eb7fjh/runtime/fix/jsoup-1.24.1-SNAPSHOT.jar",
+            "sha256": "bdf0e91c335f794709f5df25190dfe603c105f366dd91e9811638eddd5577ac0",
+            "introducedBy": {
+              "root": 1
+            }
+          }
+        ],
+        "environment": {
+          "locale": "C.UTF-8",
+          "timezone": "UTC",
+          "home": "fresh trial",
+          "inputs": []
+        },
+        "orderedRoots": [
+          "/tmp/fast-follow-job-i7eb7fjh/client.jar",
+          "/tmp/fast-follow-job-i7eb7fjh/runtime/fix/jsoup-1.24.1-SNAPSHOT.jar"
+        ],
+        "loader": {
+          "scope": "application",
+          "delegation": "parent-first"
+        },
+        "clientIndex": 0,
+        "manifestClassPath": {
+          "declarations": [],
+          "bound": [],
+          "absent": [],
+          "unresolved": [],
+          "edges": []
+        },
+        "key": "ca0bc611c6127943dd56f76114af746f436c8e8b6cde05c15c67173de429c63b",
+        "commit": "da752cdcf8df5e960c8d51335263424147efdddd",
+        "sourceSha256": "1a425d7beb66bacbe9da15ac52dffcf9c9658bd1fcb87e80f04bfdb234fa7b7e",
+        "preparation": "Same compiled project caller and the registered original runtime for this revision."
+      },
+      "classes": [
+        {
+          "bound_release": 21,
+          "candidates": [
+            {
+              "entry": "PublicCaller.class",
+              "provider": "/tmp/fast-follow-job-i7eb7fjh/client.jar",
+              "sha256": "17590a8e121edf4eb1b84d8c29a25a7d658fe913953331960447241ed14e01f1"
+            }
+          ],
+          "class": "PublicCaller",
+          "entry": "PublicCaller.class",
+          "index": 0,
+          "manifest": "disabled",
+          "method": {
+            "access": 9,
+            "declared": true,
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "name": "observe",
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "static": true
+          },
+          "provider": "/tmp/fast-follow-job-i7eb7fjh/client.jar",
+          "selected_by": "rule",
+          "sha256": "17590a8e121edf4eb1b84d8c29a25a7d658fe913953331960447241ed14e01f1",
+          "shadowed": []
+        }
+      ]
+    }
+  },
+  "inventory": {
+    "inputMode": "supplied only",
+    "candidateCount": 1,
+    "candidates": [
+      {
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "independentlyDiscovered": false
+      }
+    ],
+    "coverage": {
+      "archiveScans": 3,
+      "artifacts": {
+        "4a41aad832478ab03da4671f739f73fe547727d46e351596e260f92b34a60e7d": {
+          "classes": 1,
+          "physicalDefinitions": 1,
+          "skipped": []
+        },
+        "3c65c44c8e77281c5f8ec33d3eca7b509d0b4775b640526104ab4a72b6027fa8": {
+          "classes": 313,
+          "physicalDefinitions": 313,
+          "skipped": [
+            [
+              "META-INF/versions/11/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "bdf0e91c335f794709f5df25190dfe603c105f366dd91e9811638eddd5577ac0": {
+          "classes": 317,
+          "physicalDefinitions": 317,
+          "skipped": [
+            [
+              "META-INF/versions/11/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "entryBindings": {
+    "808692787330ec5cf6874d2403d8502570317a4e5297a59c9b35354bd986b322": {
+      "schema": "java-entry-binding/v1",
+      "revision": "922ee0113abc7c450819b07c3330b865d7961b84",
+      "side": "old",
+      "profile": "production",
+      "graph": "85e5c5729fa3852ad8b95981e4336a25a0866c606dc8ee44665aaeda7fe156fd",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "status": "bound",
+      "jvm": {
+        "owner": "PublicCaller",
+        "method": "observe",
+        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+        "status": "bound",
+        "codeSource": "file:/tmp/fast-follow-job-i7eb7fjh/client.jar",
+        "physicalEntry": "PublicCaller.class",
+        "sha256": "17590a8e121edf4eb1b84d8c29a25a7d658fe913953331960447241ed14e01f1",
+        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
+        "declaringClass": "PublicCaller",
+        "invocation": "invokestatic",
+        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
+      },
+      "checker": {
+        "bound_release": 21,
+        "candidates": [
+          {
+            "entry": "PublicCaller.class",
+            "provider": "/tmp/fast-follow-job-i7eb7fjh/client.jar",
+            "sha256": "17590a8e121edf4eb1b84d8c29a25a7d658fe913953331960447241ed14e01f1"
+          }
+        ],
+        "class": "PublicCaller",
+        "entry": "PublicCaller.class",
+        "index": 0,
+        "manifest": "disabled",
+        "method": {
+          "access": 9,
+          "declared": true,
+          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+          "name": "observe",
+          "overloads": [
+            "([Ljava/lang/String;)Ljava/lang/String;"
+          ],
+          "static": true
+        },
+        "provider": "/tmp/fast-follow-job-i7eb7fjh/client.jar",
+        "selected_by": "rule",
+        "sha256": "17590a8e121edf4eb1b84d8c29a25a7d658fe913953331960447241ed14e01f1",
+        "shadowed": []
+      },
+      "stockClassPath": {
+        "reason": "stock JBMC has no qualified multi-release class binding for org/jsoup/helper/HttpClientExecutor$ClientState.class in provider 1 (/tmp/fast-follow-job-i7eb7fjh/runtime/parent/jsoup-1.24.1-SNAPSHOT.jar, JDK 21): the deployed class may be META-INF/versions/11/org/jsoup/helper/HttpClientExecutor$ClientState.class while the stock command can inspect the base member",
+        "status": "unqualified"
+      },
+      "declarationFlags": {
+        "access": 9,
+        "public": true,
+        "static": true,
+        "synthetic": false,
+        "bridge": false
+      },
+      "providerIndex": 0,
+      "provider": "/tmp/fast-follow-job-i7eb7fjh/client.jar",
+      "artifactSha256": "4a41aad832478ab03da4671f739f73fe547727d46e351596e260f92b34a60e7d",
+      "physicalEntry": "PublicCaller.class",
+      "classSha256": "17590a8e121edf4eb1b84d8c29a25a7d658fe913953331960447241ed14e01f1",
+      "candidateOrigins": [
+        {
+          "index": 0,
+          "provider": "/tmp/fast-follow-job-i7eb7fjh/client.jar",
+          "artifactSha256": "4a41aad832478ab03da4671f739f73fe547727d46e351596e260f92b34a60e7d",
+          "entry": "PublicCaller.class",
+          "classSha256": "17590a8e121edf4eb1b84d8c29a25a7d658fe913953331960447241ed14e01f1",
+          "release": null,
+          "selected": true,
+          "reason": "effective class in the first provider",
+          "member": {
+            "name": "observe",
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "declared": true,
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "access": 9,
+            "public": true,
+            "static": true,
+            "synthetic": false,
+            "bridge": false
+          }
+        }
+      ]
+    },
+    "078125c1b4cc13e5f723a50b9a5e1582e2defa60acbf7d52f14eb18c3e337bc8": {
+      "schema": "java-entry-binding/v1",
+      "revision": "da752cdcf8df5e960c8d51335263424147efdddd",
+      "side": "new",
+      "profile": "production",
+      "graph": "ca0bc611c6127943dd56f76114af746f436c8e8b6cde05c15c67173de429c63b",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "status": "bound",
+      "jvm": {
+        "owner": "PublicCaller",
+        "method": "observe",
+        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+        "status": "bound",
+        "codeSource": "file:/tmp/fast-follow-job-i7eb7fjh/client.jar",
+        "physicalEntry": "PublicCaller.class",
+        "sha256": "17590a8e121edf4eb1b84d8c29a25a7d658fe913953331960447241ed14e01f1",
+        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
+        "declaringClass": "PublicCaller",
+        "invocation": "invokestatic",
+        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
+      },
+      "checker": {
+        "bound_release": 21,
+        "candidates": [
+          {
+            "entry": "PublicCaller.class",
+            "provider": "/tmp/fast-follow-job-i7eb7fjh/client.jar",
+            "sha256": "17590a8e121edf4eb1b84d8c29a25a7d658fe913953331960447241ed14e01f1"
+          }
+        ],
+        "class": "PublicCaller",
+        "entry": "PublicCaller.class",
+        "index": 0,
+        "manifest": "disabled",
+        "method": {
+          "access": 9,
+          "declared": true,
+          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+          "name": "observe",
+          "overloads": [
+            "([Ljava/lang/String;)Ljava/lang/String;"
+          ],
+          "static": true
+        },
+        "provider": "/tmp/fast-follow-job-i7eb7fjh/client.jar",
+        "selected_by": "rule",
+        "sha256": "17590a8e121edf4eb1b84d8c29a25a7d658fe913953331960447241ed14e01f1",
+        "shadowed": []
+      },
+      "stockClassPath": {
+        "reason": "stock JBMC has no qualified multi-release class binding for org/jsoup/helper/HttpClientExecutor$ClientState.class in provider 1 (/tmp/fast-follow-job-i7eb7fjh/runtime/fix/jsoup-1.24.1-SNAPSHOT.jar, JDK 21): the deployed class may be META-INF/versions/11/org/jsoup/helper/HttpClientExecutor$ClientState.class while the stock command can inspect the base member",
+        "status": "unqualified"
+      },
+      "declarationFlags": {
+        "access": 9,
+        "public": true,
+        "static": true,
+        "synthetic": false,
+        "bridge": false
+      },
+      "providerIndex": 0,
+      "provider": "/tmp/fast-follow-job-i7eb7fjh/client.jar",
+      "artifactSha256": "4a41aad832478ab03da4671f739f73fe547727d46e351596e260f92b34a60e7d",
+      "physicalEntry": "PublicCaller.class",
+      "classSha256": "17590a8e121edf4eb1b84d8c29a25a7d658fe913953331960447241ed14e01f1",
+      "candidateOrigins": [
+        {
+          "index": 0,
+          "provider": "/tmp/fast-follow-job-i7eb7fjh/client.jar",
+          "artifactSha256": "4a41aad832478ab03da4671f739f73fe547727d46e351596e260f92b34a60e7d",
+          "entry": "PublicCaller.class",
+          "classSha256": "17590a8e121edf4eb1b84d8c29a25a7d658fe913953331960447241ed14e01f1",
+          "release": null,
+          "selected": true,
+          "reason": "effective class in the first provider",
+          "member": {
+            "name": "observe",
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "declared": true,
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "access": 9,
+            "public": true,
+            "static": true,
+            "synthetic": false,
+            "bridge": false
+          }
+        }
+      ]
+    }
+  },
+  "bindingWitnesses": {
+    "808692787330ec5cf6874d2403d8502570317a4e5297a59c9b35354bd986b322": [
+      {
+        "claim": "q1",
+        "receipt": {
+          "path": "receipts/b7fb6c2e95ef9b018db62bd6dc588dbef4aae9c062837c1291c6887f39d9a31d.json",
+          "sha256": "34dbcff552f2ae35d3f85356a8a7a90b518c0a37f59977690ae5506eaabaaa3f"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q2",
+        "receipt": {
+          "path": "receipts/e20db361009ff8692c34c3ad0f0d0b2469992c1b425a6678b4b29fa56590c125.json",
+          "sha256": "e48a4452bd1e8e1e56ed905e21b3e435417874bbc1324ec84a8c11d9dd4c78c0"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q3",
+        "receipt": {
+          "path": "receipts/607d377c44cbe0f32bffcd79fd21f7a69d38e168d84e23fdd69fbd439e99bbe1.json",
+          "sha256": "aea24e5ffb14a01702226d4d1c631202c35bb73f2d3a6b1d28249c148ce51e9b"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q4",
+        "receipt": {
+          "path": "receipts/562cfd858b74b0b6744b803044c4e09a7ac92612ae442f8b053975428a806716.json",
+          "sha256": "c93dde1dce5a899f697d7c0892999264ad225fe2ed1bdecb150091a7921c1421"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      }
+    ],
+    "078125c1b4cc13e5f723a50b9a5e1582e2defa60acbf7d52f14eb18c3e337bc8": [
+      {
+        "claim": "q1",
+        "receipt": {
+          "path": "receipts/b7fb6c2e95ef9b018db62bd6dc588dbef4aae9c062837c1291c6887f39d9a31d.json",
+          "sha256": "34dbcff552f2ae35d3f85356a8a7a90b518c0a37f59977690ae5506eaabaaa3f"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q2",
+        "receipt": {
+          "path": "receipts/e20db361009ff8692c34c3ad0f0d0b2469992c1b425a6678b4b29fa56590c125.json",
+          "sha256": "e48a4452bd1e8e1e56ed905e21b3e435417874bbc1324ec84a8c11d9dd4c78c0"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q3",
+        "receipt": {
+          "path": "receipts/607d377c44cbe0f32bffcd79fd21f7a69d38e168d84e23fdd69fbd439e99bbe1.json",
+          "sha256": "aea24e5ffb14a01702226d4d1c631202c35bb73f2d3a6b1d28249c148ce51e9b"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "q4",
+        "receipt": {
+          "path": "receipts/562cfd858b74b0b6744b803044c4e09a7ac92612ae442f8b053975428a806716.json",
+          "sha256": "c93dde1dce5a899f697d7c0892999264ad225fe2ed1bdecb150091a7921c1421"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      }
+    ]
+  },
+  "graphs": {
+    "85e5c5729fa3852ad8b95981e4336a25a0866c606dc8ee44665aaeda7fe156fd": {
+      "kind": "production",
+      "jdk": {
+        "release": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        },
+        "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
+      },
+      "classpath": [
+        {
+          "name": "client.jar",
+          "file": "/tmp/fast-follow-job-i7eb7fjh/client.jar",
+          "originalFile": "/tmp/fast-follow-job-i7eb7fjh/client.jar",
+          "deploymentPath": "/tmp/fast-follow-job-i7eb7fjh/client.jar",
+          "sha256": "4a41aad832478ab03da4671f739f73fe547727d46e351596e260f92b34a60e7d",
+          "introducedBy": {
+            "root": 0
+          }
+        },
+        {
+          "name": "jsoup-1.24.1-SNAPSHOT.jar",
+          "file": "/tmp/fast-follow-job-i7eb7fjh/runtime/parent/jsoup-1.24.1-SNAPSHOT.jar",
+          "originalFile": "/tmp/fast-follow-job-i7eb7fjh/runtime/parent/jsoup-1.24.1-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/fast-follow-job-i7eb7fjh/runtime/parent/jsoup-1.24.1-SNAPSHOT.jar",
+          "sha256": "3c65c44c8e77281c5f8ec33d3eca7b509d0b4775b640526104ab4a72b6027fa8",
+          "introducedBy": {
+            "root": 1
+          }
+        }
+      ],
+      "environment": {
+        "locale": "C.UTF-8",
+        "timezone": "UTC",
+        "home": "fresh trial",
+        "inputs": []
+      },
+      "orderedRoots": [
+        "/tmp/fast-follow-job-i7eb7fjh/client.jar",
+        "/tmp/fast-follow-job-i7eb7fjh/runtime/parent/jsoup-1.24.1-SNAPSHOT.jar"
+      ],
+      "loader": {
+        "scope": "application",
+        "delegation": "parent-first"
+      },
+      "clientIndex": 0,
+      "manifestClassPath": {
+        "declarations": [],
+        "bound": [],
+        "absent": [],
+        "unresolved": [],
+        "edges": []
+      },
+      "key": "85e5c5729fa3852ad8b95981e4336a25a0866c606dc8ee44665aaeda7fe156fd",
+      "commit": "922ee0113abc7c450819b07c3330b865d7961b84",
+      "sourceSha256": "1a425d7beb66bacbe9da15ac52dffcf9c9658bd1fcb87e80f04bfdb234fa7b7e",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision."
+    },
+    "ca0bc611c6127943dd56f76114af746f436c8e8b6cde05c15c67173de429c63b": {
+      "kind": "production",
+      "jdk": {
+        "release": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        },
+        "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
+      },
+      "classpath": [
+        {
+          "name": "client.jar",
+          "file": "/tmp/fast-follow-job-i7eb7fjh/client.jar",
+          "originalFile": "/tmp/fast-follow-job-i7eb7fjh/client.jar",
+          "deploymentPath": "/tmp/fast-follow-job-i7eb7fjh/client.jar",
+          "sha256": "4a41aad832478ab03da4671f739f73fe547727d46e351596e260f92b34a60e7d",
+          "introducedBy": {
+            "root": 0
+          }
+        },
+        {
+          "name": "jsoup-1.24.1-SNAPSHOT.jar",
+          "file": "/tmp/fast-follow-job-i7eb7fjh/runtime/fix/jsoup-1.24.1-SNAPSHOT.jar",
+          "originalFile": "/tmp/fast-follow-job-i7eb7fjh/runtime/fix/jsoup-1.24.1-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/fast-follow-job-i7eb7fjh/runtime/fix/jsoup-1.24.1-SNAPSHOT.jar",
+          "sha256": "bdf0e91c335f794709f5df25190dfe603c105f366dd91e9811638eddd5577ac0",
+          "introducedBy": {
+            "root": 1
+          }
+        }
+      ],
+      "environment": {
+        "locale": "C.UTF-8",
+        "timezone": "UTC",
+        "home": "fresh trial",
+        "inputs": []
+      },
+      "orderedRoots": [
+        "/tmp/fast-follow-job-i7eb7fjh/client.jar",
+        "/tmp/fast-follow-job-i7eb7fjh/runtime/fix/jsoup-1.24.1-SNAPSHOT.jar"
+      ],
+      "loader": {
+        "scope": "application",
+        "delegation": "parent-first"
+      },
+      "clientIndex": 0,
+      "manifestClassPath": {
+        "declarations": [],
+        "bound": [],
+        "absent": [],
+        "unresolved": [],
+        "edges": []
+      },
+      "key": "ca0bc611c6127943dd56f76114af746f436c8e8b6cde05c15c67173de429c63b",
+      "commit": "da752cdcf8df5e960c8d51335263424147efdddd",
+      "sourceSha256": "1a425d7beb66bacbe9da15ac52dffcf9c9658bd1fcb87e80f04bfdb234fa7b7e",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision."
+    }
+  },
+  "tools": {
+    "comparator": "935d4dbb817f2900637f9066676dd4abd8f34edac86b0be1fb1baa8980fc37b0",
+    "jvmRunner": "bc7a822a7054aed893b26471a4c2e4e90eea354556a572bb7a60402277c094fe"
+  },
+  "deploymentQuestions": {
+    "originalBinary": "same client JAR on both deployments",
+    "unchangedSourceBuild": "both supplied preparations record matching source digests",
+    "adaptedApplication": "compare the supplied client and runtime on each side"
+  },
+  "claims": [
+    {
+      "id": "q1",
+      "claimKey": "9d250693385ce563bd00a2a6900dc985756daf85b01b9997a66a9acdd4ab9462",
+      "executionKey": "f890f7f78c0d4692744d7879a6e1d654da0c775840762efcb0601b332609f0c7",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "Use the fixture in the stated sibling order.",
+      "domain": [
+        {
+          "args": [
+            "1"
+          ],
+          "expected": {
+            "return": "[]"
+          }
+        }
+      ],
+      "scope": "`+ div` chooses the next element sibling of `a`. Its descendant `span` satisfies the rest of the relative selector.",
+      "cohort": "registered",
+      "intent": {
+        "allowedChanges": [
+          {
+            "input": 0,
+            "expectedNew": {
+              "return": "[a]"
+            }
+          }
+        ]
+      },
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "Use the fixture in the stated sibling order."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "808692787330ec5cf6874d2403d8502570317a4e5297a59c9b35354bd986b322",
+        "new": "078125c1b4cc13e5f723a50b9a5e1582e2defa60acbf7d52f14eb18c3e337bc8"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "1"
+          ],
+          "expected": {
+            "return": "[]"
+          },
+          "old": {
+            "return": "[]"
+          },
+          "new": {
+            "return": "[a]"
+          },
+          "intendedChange": {
+            "return": "[a]"
+          },
+          "status": "established",
+          "id": "34bb7d7d00626b22bf3f06a0f0fe42009583ab07de7490864849ed885f4e1144"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "34bb7d7d00626b22bf3f06a0f0fe42009583ab07de7490864849ed885f4e1144",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/b7fb6c2e95ef9b018db62bd6dc588dbef4aae9c062837c1291c6887f39d9a31d.json",
+        "sha256": "34dbcff552f2ae35d3f85356a8a7a90b518c0a37f59977690ae5506eaabaaa3f"
+      },
+      "observerAndReplaySeconds": 4.632
+    },
+    {
+      "id": "q2",
+      "claimKey": "2726ceb3ccf658e7ea8808eff2ed5a1e1a0b28a5c4ec8a48823b3226e20d2f42",
+      "executionKey": "53c3cf89e5f970841b10ac503e725fd36e921da8b294ed4579cad2f9fe95202e",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "Reverse only the two top-level elements.",
+      "domain": [
+        {
+          "args": [
+            "2"
+          ],
+          "expected": {
+            "return": "[]"
+          }
+        }
+      ],
+      "scope": "The only `div` is now a preceding sibling.",
+      "cohort": "registered",
+      "intent": "preserve",
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "Reverse only the two top-level elements."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "808692787330ec5cf6874d2403d8502570317a4e5297a59c9b35354bd986b322",
+        "new": "078125c1b4cc13e5f723a50b9a5e1582e2defa60acbf7d52f14eb18c3e337bc8"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "2"
+          ],
+          "expected": {
+            "return": "[]"
+          },
+          "old": {
+            "return": "[]"
+          },
+          "new": {
+            "return": "[]"
+          },
+          "status": "established",
+          "id": "899ed1b2ba3de30da916bf914cbd071b02da519c326f228f5479d4e6f916087a"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "899ed1b2ba3de30da916bf914cbd071b02da519c326f228f5479d4e6f916087a",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/e20db361009ff8692c34c3ad0f0d0b2469992c1b425a6678b4b29fa56590c125.json",
+        "sha256": "e48a4452bd1e8e1e56ed905e21b3e435417874bbc1324ec84a8c11d9dd4c78c0"
+      },
+      "observerAndReplaySeconds": 4.524
+    },
+    {
+      "id": "q3",
+      "claimKey": "b12adf26cb348f79eeb586cf5f35638d90fbc99d6ad1c5e03baa0b09dcdc7394",
+      "executionKey": "ffcd1c5f81d59dd34230ae5847825b6ccdf9881774fa860747fea403f52bd9ef",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "On the original DOM remove only the descendant term from the query and select `article:has(+ div)`.",
+      "domain": [
+        {
+          "args": [
+            "3"
+          ],
+          "expected": {
+            "return": "[a]"
+          }
+        }
+      ],
+      "scope": "The adjacent sibling itself satisfies the existing simple relative selector.",
+      "cohort": "control",
+      "intent": "preserve",
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "On the original DOM remove only the descendant term from the query and select `article:has(+ div)`."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "808692787330ec5cf6874d2403d8502570317a4e5297a59c9b35354bd986b322",
+        "new": "078125c1b4cc13e5f723a50b9a5e1582e2defa60acbf7d52f14eb18c3e337bc8"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "3"
+          ],
+          "expected": {
+            "return": "[a]"
+          },
+          "old": {
+            "return": "[a]"
+          },
+          "new": {
+            "return": "[a]"
+          },
+          "status": "established",
+          "id": "de40e7b885024ea909dd5c96b642dcc0e0fe744528efaa86b9748afcdb49f1c3"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "de40e7b885024ea909dd5c96b642dcc0e0fe744528efaa86b9748afcdb49f1c3",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/607d377c44cbe0f32bffcd79fd21f7a69d38e168d84e23fdd69fbd439e99bbe1.json",
+        "sha256": "aea24e5ffb14a01702226d4d1c631202c35bb73f2d3a6b1d28249c148ce51e9b"
+      },
+      "observerAndReplaySeconds": 4.609
+    },
+    {
+      "id": "q4",
+      "claimKey": "98b825e368b10088b251c551da8f0fa172942b00ea237796148f1892b35d6bd3",
+      "executionKey": "32fe21fb6e75904883b5d4796fcb4b856406189cc7c3113ada68901d4b8e4fb4",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "Append another identical pair with anchor ID `b`. Select using `article:has(> missing, + div span)`, then reuse the query with its two alternatives exchanged.",
+      "domain": [
+        {
+          "args": [
+            "4"
+          ],
+          "expected": {
+            "return": "[]|[]"
+          }
+        }
+      ],
+      "scope": "A disjunction gains no witness from `> missing`. The matching article precedes its own neighbor in each pair. Reversing selector alternatives cannot reorder results.",
+      "cohort": "registered",
+      "intent": {
+        "allowedChanges": [
+          {
+            "input": 0,
+            "expectedNew": {
+              "return": "[a, b]|[a, b]"
+            }
+          }
+        ]
+      },
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "Append another identical pair with anchor ID `b`. Select using `article:has(> missing, + div span)`, then reuse the query with its two alternatives exchanged."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "808692787330ec5cf6874d2403d8502570317a4e5297a59c9b35354bd986b322",
+        "new": "078125c1b4cc13e5f723a50b9a5e1582e2defa60acbf7d52f14eb18c3e337bc8"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "4"
+          ],
+          "expected": {
+            "return": "[]|[]"
+          },
+          "old": {
+            "return": "[]|[]"
+          },
+          "new": {
+            "return": "[a, b]|[a, b]"
+          },
+          "intendedChange": {
+            "return": "[a, b]|[a, b]"
+          },
+          "status": "established",
+          "id": "9b2d63e9c13ea8e281d8272e4a43567d67a0f1ba75e7b498f51400ebc31773ae"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "9b2d63e9c13ea8e281d8272e4a43567d67a0f1ba75e7b498f51400ebc31773ae",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/562cfd858b74b0b6744b803044c4e09a7ac92612ae442f8b053975428a806716.json",
+        "sha256": "c93dde1dce5a899f697d7c0892999264ad225fe2ed1bdecb150091a7921c1421"
+      },
+      "observerAndReplaySeconds": 4.985
+    }
+  ],
+  "preparationSeconds": 1.1891,
+  "discovery": {
+    "mode": "supplied entry",
+    "probed": [
+      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+    ],
+    "totalCandidates": 1,
+    "manualProviderIndices": 0,
+    "jvmProbes": 2,
+    "checkerBatches": 1,
+    "boundOnBothRevisions": [
+      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+    ],
+    "selectedEntries": [
+      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+    ]
+  },
+  "executionState": "complete",
+  "counts": {
+    "registered": {
+      "established": 3
+    },
+    "additional": {},
+    "control": {
+      "established": 1
+    }
+  },
+  "wallSeconds": 19.9749,
+  "preservation": {
+    "schema": "preservation-review/v1",
+    "change": "https://github.com/jhy/jsoup/pull/2610",
+    "pair": "pair-53e4289b44eb813d32cd9f8d",
+    "phase": "complete",
+    "claims": [
+      {
+        "id": "claim-05b93a0e3777848d7d2c630e",
+        "name": "q1",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "9d250693385ce563bd00a2a6900dc985756daf85b01b9997a66a9acdd4ab9462"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-53e4289b44eb813d32cd9f8d",
+        "claimKey": "9d250693385ce563bd00a2a6900dc985756daf85b01b9997a66a9acdd4ab9462",
+        "executionKey": "f890f7f78c0d4692744d7879a6e1d654da0c775840762efcb0601b332609f0c7",
+        "domain": [
+          {
+            "args": [
+              "1"
+            ],
+            "expected": {
+              "return": "[]"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "Use the fixture in the stated sibling order."
+        ],
+        "observation": "Use the fixture in the stated sibling order.",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": {
+          "allowedChanges": [
+            {
+              "input": 0,
+              "expectedNew": {
+                "return": "[a]"
+              }
+            }
+          ]
+        },
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/b7fb6c2e95ef9b018db62bd6dc588dbef4aae9c062837c1291c6887f39d9a31d.json",
+          "sha256": "34dbcff552f2ae35d3f85356a8a7a90b518c0a37f59977690ae5506eaabaaa3f"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "1"
+            ],
+            "expected": {
+              "return": "[]"
+            },
+            "old": {
+              "return": "[]"
+            },
+            "new": {
+              "return": "[a]"
+            },
+            "intendedChange": {
+              "return": "[a]"
+            },
+            "status": "established",
+            "id": "34bb7d7d00626b22bf3f06a0f0fe42009583ab07de7490864849ed885f4e1144"
+          }
+        ]
+      },
+      {
+        "id": "claim-d7f8e1503553a2b377b19a7e",
+        "name": "q2",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "2726ceb3ccf658e7ea8808eff2ed5a1e1a0b28a5c4ec8a48823b3226e20d2f42"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-53e4289b44eb813d32cd9f8d",
+        "claimKey": "2726ceb3ccf658e7ea8808eff2ed5a1e1a0b28a5c4ec8a48823b3226e20d2f42",
+        "executionKey": "53c3cf89e5f970841b10ac503e725fd36e921da8b294ed4579cad2f9fe95202e",
+        "domain": [
+          {
+            "args": [
+              "2"
+            ],
+            "expected": {
+              "return": "[]"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "Reverse only the two top-level elements."
+        ],
+        "observation": "Reverse only the two top-level elements.",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": "preserve",
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/e20db361009ff8692c34c3ad0f0d0b2469992c1b425a6678b4b29fa56590c125.json",
+          "sha256": "e48a4452bd1e8e1e56ed905e21b3e435417874bbc1324ec84a8c11d9dd4c78c0"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "2"
+            ],
+            "expected": {
+              "return": "[]"
+            },
+            "old": {
+              "return": "[]"
+            },
+            "new": {
+              "return": "[]"
+            },
+            "status": "established",
+            "id": "899ed1b2ba3de30da916bf914cbd071b02da519c326f228f5479d4e6f916087a"
+          }
+        ]
+      },
+      {
+        "id": "claim-2fcddb200a3dd70aecac880a",
+        "name": "q3",
+        "cohort": "control",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "control",
+          "record": "b12adf26cb348f79eeb586cf5f35638d90fbc99d6ad1c5e03baa0b09dcdc7394"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-53e4289b44eb813d32cd9f8d",
+        "claimKey": "b12adf26cb348f79eeb586cf5f35638d90fbc99d6ad1c5e03baa0b09dcdc7394",
+        "executionKey": "ffcd1c5f81d59dd34230ae5847825b6ccdf9881774fa860747fea403f52bd9ef",
+        "domain": [
+          {
+            "args": [
+              "3"
+            ],
+            "expected": {
+              "return": "[a]"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "On the original DOM remove only the descendant term from the query and select `article:has(+ div)`."
+        ],
+        "observation": "On the original DOM remove only the descendant term from the query and select `article:has(+ div)`.",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": "preserve",
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/607d377c44cbe0f32bffcd79fd21f7a69d38e168d84e23fdd69fbd439e99bbe1.json",
+          "sha256": "aea24e5ffb14a01702226d4d1c631202c35bb73f2d3a6b1d28249c148ce51e9b"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "3"
+            ],
+            "expected": {
+              "return": "[a]"
+            },
+            "old": {
+              "return": "[a]"
+            },
+            "new": {
+              "return": "[a]"
+            },
+            "status": "established",
+            "id": "de40e7b885024ea909dd5c96b642dcc0e0fe744528efaa86b9748afcdb49f1c3"
+          }
+        ]
+      },
+      {
+        "id": "claim-d0f93d0f249b43566b4ed4dc",
+        "name": "q4",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "98b825e368b10088b251c551da8f0fa172942b00ea237796148f1892b35d6bd3"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-53e4289b44eb813d32cd9f8d",
+        "claimKey": "98b825e368b10088b251c551da8f0fa172942b00ea237796148f1892b35d6bd3",
+        "executionKey": "32fe21fb6e75904883b5d4796fcb4b856406189cc7c3113ada68901d4b8e4fb4",
+        "domain": [
+          {
+            "args": [
+              "4"
+            ],
+            "expected": {
+              "return": "[]|[]"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "Append another identical pair with anchor ID `b`. Select using `article:has(> missing, + div span)`, then reuse the query with its two alternatives exchanged."
+        ],
+        "observation": "Append another identical pair with anchor ID `b`. Select using `article:has(> missing, + div span)`, then reuse the query with its two alternatives exchanged.",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": {
+          "allowedChanges": [
+            {
+              "input": 0,
+              "expectedNew": {
+                "return": "[a, b]|[a, b]"
+              }
+            }
+          ]
+        },
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/562cfd858b74b0b6744b803044c4e09a7ac92612ae442f8b053975428a806716.json",
+          "sha256": "c93dde1dce5a899f697d7c0892999264ad225fe2ed1bdecb150091a7921c1421"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "4"
+            ],
+            "expected": {
+              "return": "[]|[]"
+            },
+            "old": {
+              "return": "[]|[]"
+            },
+            "new": {
+              "return": "[a, b]|[a, b]"
+            },
+            "intendedChange": {
+              "return": "[a, b]|[a, b]"
+            },
+            "status": "established",
+            "id": "9b2d63e9c13ea8e281d8272e4a43567d67a0f1ba75e7b498f51400ebc31773ae"
+          }
+        ]
+      }
+    ],
+    "frameworkObligations": [],
+    "entries": [
+      {
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "workflows": [
+          "claim-05b93a0e3777848d7d2c630e",
+          "claim-d7f8e1503553a2b377b19a7e",
+          "claim-2fcddb200a3dd70aecac880a",
+          "claim-d0f93d0f249b43566b4ed4dc"
+        ],
+        "selected": true,
+        "reason": "public workflow",
+        "openFrameworkObligations": [],
+        "status": "in scope",
+        "id": "entry-0b765f6a42e5699e3651d303"
+      }
+    ],
+    "rankedEntries": 1,
+    "candidates": null,
+    "disputes": [],
+    "bytecode": {
+      "status": "unavailable",
+      "scope": "pair-53e4289b44eb813d32cd9f8d",
+      "methods": [],
+      "byRole": null,
+      "localized": null,
+      "unexamined": null,
+      "onlyStaticOrExecuted": null,
+      "noEvidence": null,
+      "changedClasses": null,
+      "uncertainClasses": null,
+      "changedResources": null,
+      "providerMoves": null,
+      "otherPhysicalChanges": null,
+      "unknown": {},
+      "limitations": []
+    }
+  }
+}

@@ -418,6 +418,9 @@ def render(review):
             lines += ["", f"[`{attempt['job']}` job specification]({attempt['specification']})"]
     for path in review.get("freshBuilds", []):
         lines += ["", f"The rerun recorded the exact rebuilt archives used by the caller and checked their changed classes. [Build differences]({path})"]
+    if limitation := review.get("setupLimitation"):
+        lines += ["", "## Setup limitation", "", limitation["operation"], ""]
+        lines.extend(f"- [{item['title']}]({item['path']})" for item in limitation["receipts"])
     for attempt in reversed(review["attempts"]):
         if attempt.get("status") == "passed" and attempt.get("evidence"):
             lines += ["", f"[Execution record and original classpath]({attempt['evidence']})"]
@@ -432,6 +435,14 @@ def publish(root, pair, view):
     directory = root / folder(pair)
     review = collect(root, pair, view)
     plan = load(directory / "plan.json")
+    if limitation := plan.get("setupLimitation"):
+        refs = []
+        for item in limitation.get("receipts", []):
+            path = within(root, item["path"])
+            if not path.is_file():
+                raise Problem("the setup limitation references a missing receipt")
+            refs.append({"title": item["title"], "path": relative(path, directory), "sha256": digest(path.read_bytes())})
+        review["setupLimitation"] = {"operation": limitation["operation"], "receipts": refs}
     if review["setup"] and plan.get("route"):
         try:
             order = ordered_inputs(root, pair, plan, load(directory / "handoff.json"))

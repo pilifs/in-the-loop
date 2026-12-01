@@ -66,7 +66,7 @@
       "basis": "The PR reports a wrapping CacheException through CacheManager.getCache and a CREATED event after the fix. The public configurator itself catches ConfigException and wraps it in CacheException. Counting configured caches alone cannot detect wrong flags.",
       "control": "q3",
       "falsifier": "One in-domain caller history that contradicts the public contract.",
-      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+      "blocker": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain. Matching the landed TypesafeConfigurator to released JCache also stopped at no-match (3.3.2 and 3.3.3 unavailable). The public-input obligation remains open."
     }
   ],
   "questions": [],
@@ -85,6 +85,20 @@
       "J11",
       "J13",
       "J20"
+    ],
+    "receipts": [
+      {
+        "title": "Input lock",
+        "path": "verification/setups/java-pr-fast-follow/input-lock.json"
+      },
+      {
+        "title": "Setup decisions and withheld inputs",
+        "path": "verification/setups/java-pr-fast-follow/setup-record.json"
+      },
+      {
+        "title": "Original release-match failure",
+        "path": "verification/results/2026/12/01/20261201-043000-java-pr-fast-follow-released-caffeine-20-faf22d08/result.json"
+      }
     ]
   }
 }

@@ -1,0 +1,118 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/assertj/assertj/pull/4280",
+  "revisions": {
+    "parent": "74383c3c521fca354d3f2913d9e47b6b717f7a94",
+    "fix": "c7c7e93047ce934f3daf575f53a4ecb47d02946d"
+  },
+  "job": "20261201-074000-java-pr-fast-follow-assertj-4280-98cf839b",
+  "planSha256": "6e1eb7fbaf5269215881ad860071a407a388b5a515b1708abb23c44bdf65bf9a",
+  "handoffSha256": "522766fb9304eca2233b6be4be24cc38409d565b1fc0d854fa01a1793c95d979",
+  "rows": [
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "passed,[]"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "passed,[]"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "items.[1],[good, bad]"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "items,[]"
+      }
+    },
+    {
+      "claim": "q5",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "both methods"
+      }
+    },
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "items.[1],[good, bad]"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "items.[0],[bad, good]"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "items.[1],[good, bad]"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "passed,[good, bad]"
+      }
+    },
+    {
+      "claim": "q5",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "ClassNotFoundException"
+      }
+    }
+  ],
+  "classpath": {
+    "pins": {
+      "parent": [
+        {
+          "file": "parent/assertj-core-4.0.0-SNAPSHOT.jar",
+          "sha256": "ebadf3c14b8f603fa00c06e3e21478709a48c0afd865598301164b18174b1a6c"
+        },
+        {
+          "file": "parent/byte-buddy-1.18.5.jar",
+          "sha256": "e50ba78d8fd22e832c7a87bfa84cbdf93476ff4901b6e985ff66ebbde83f7f8a"
+        }
+      ],
+      "fix": [
+        {
+          "file": "fix/assertj-core-4.0.0-SNAPSHOT.jar",
+          "sha256": "a5f36f202a1c9abc65e05bb7a14ea55a7315b3dca48f0c3783326f6c0033ee62"
+        },
+        {
+          "file": "fix/byte-buddy-1.18.5.jar",
+          "sha256": "e50ba78d8fd22e832c7a87bfa84cbdf93476ff4901b6e985ff66ebbde83f7f8a"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json"
+}

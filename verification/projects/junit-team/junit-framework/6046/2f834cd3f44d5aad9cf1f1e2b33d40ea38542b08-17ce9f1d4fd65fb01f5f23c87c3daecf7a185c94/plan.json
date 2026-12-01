@@ -16,7 +16,15 @@
       "domain": "Use the two draws in the order `17,29`.",
       "basis": "The first path placeholder consumes the first draw. The second consumes the next. `$literal` belongs to the path.",
       "falsifier": "Both draws appear but in different components, a literal changes, or the returned directory is missing.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "left-17/right-29-$literal,true,2"
+        },
+        "fix": {
+          "return": "left-17/right-29-$literal,true,2"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Reverse only the supplied draw sequence to `29,17`.",
       "basis": "Independent left-to-right draws change labels when the input stream reverses.",
       "falsifier": "Only one component changes, or the first draw reaches the second placeholder.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "left-29/right-17-$literal,true,2"
+        },
+        "fix": {
+          "return": "left-29/right-17-$literal,true,2"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "Use literal `left/right-$literal` with the same recording source.",
       "basis": "There is no match for the placeholder pattern.",
       "falsifier": "An expansion draw occurs or `$literal` is interpreted.",
-      "control": "Independent expected readback: There is no match for the placeholder pattern."
+      "control": "Independent expected readback: There is no match for the placeholder pattern.",
+      "expected": {
+        "parent": {
+          "return": "left/right-$literal,true,0"
+        },
+        "fix": {
+          "return": "left/right-$literal,true,0"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "Within one built request ask the same creator for its root a second time. Read a marker file created under the first returned path through the second.",
       "basis": "One request’s reporting root must remain usable by successive consumers.",
       "falsifier": "A new root, new expansion, or missing marker on the repeated lookup.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "left-17/right-29-$literal,true,2,true,owned fixture,2"
+        },
+        "fix": {
+          "return": "left-17/right-29-$literal,true,2,true,owned fixture,2"
+        }
+      }
     },
     {
       "id": "q5",
@@ -56,7 +88,8 @@
       "domain": "Use two fresh discovery requests with the same one-placeholder template and deliberately repeat the first draw. Leave a marker file in the first returned directory.",
       "basis": "No exclusive reservation or collision retry appears in the creator. Reuse of an existing path is directly observable without waiting for a random collision.",
       "falsifier": "The second request picks a distinct directory or refuses the collision.",
-      "control": "q3"
+      "control": "q3",
+      "blocker": "The independent-request directory-isolation claim is open. The retained fixture verifies expansion and repeated reads by one owning request."
     },
     {
       "id": "general",
@@ -75,6 +108,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/public",
-    "setupTask": "landed-tests"
+    "setupTask": "caller-runtime",
+    "provider": "org.junit.platform.launcher.core.LauncherDiscoveryRequestBuilder",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "junit-framework-6046"
   }
 }
