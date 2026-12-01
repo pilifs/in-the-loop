@@ -1,0 +1,837 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-015531-pr-commons-lang-1635-review-ed72bfcb",
+  "title": "Review https://github.com/apache/commons-lang/pull/1635 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 4.2s, peak 148.0 MiB (estimated 10m00s, 6.0 GiB); 62 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-015531-pr-commons-lang-1635-review-ed72bfcb.json",
+    "sha256": "45a98a278aed8cacdc702e94608aed202d625abd8095a751119abd0b7f4e2828",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-015531-pr-commons-lang-1635-review-ed72bfcb",
+      "title": "Review https://github.com/apache/commons-lang/pull/1635 on the pinned landed change",
+      "description": "NumberUtils.createNumber(String): Float shortcut can bypass exact decimal parsing",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove",
+          "target:replay"
+        ],
+        "proof-line": [
+          "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1"
+        ],
+        "proof-generation": [
+          "50a539dc4c4941f4cd95a917603a9d4c2d364a6ad4246657da366da6534d1145"
+        ],
+        "proof-producer": [
+          "pr-commons-lang-1635-6840590087fe-brief"
+        ],
+        "proof-setup": [
+          "verification/setups/assembly-commons-lang-1635"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-commons-lang-1635-6840590087fe",
+      "batch": {
+        "id": "pr-commons-lang-1635-6840590087fe-proof",
+        "row": "review",
+        "work": "ed72bfcb0dc76ed4688ad13f8a9cf74eea97d8222e57aa7f8f77f9261e8db9a2"
+      },
+      "submitted": {
+        "at": "2026-12-01T01:55:31+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "4323475354e29bc1f813431af9474bf38c2f0f8b1b9d567a8bc7a2ec5b55676b"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "6G",
+        "duration": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1 d57ebe32631db9106dda0a64bbbf85811037866f92fdd6ea2544d2e20a7f2111",
+          "phase": "proof"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs"
+      ],
+      "supersedes": "20261201-015531-pr-commons-lang-1635-review-77ccc2e3"
+    }
+  },
+  "sourceCommit": "5b5775c68cbe735c52045a2bc950b3455ef380f1",
+  "startedAt": "2026-12-01T02:49:28+00:00",
+  "finishedAt": "2026-12-01T02:49:43+00:00",
+  "wallSeconds": 15.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 504475,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 2400.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 155205632,
+    "wallSeconds": 4.2,
+    "cpuSeconds": 6.9,
+    "memoryOfEstimate": 0.02,
+    "durationOfEstimate": 0.01
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1 d57ebe32631db9106dda0a64bbbf85811037866f92fdd6ea2544d2e20a7f2111",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2400.0,
+      "cancelled": false,
+      "wallSeconds": 4.209,
+      "cpuSeconds": 6.857,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 155205632,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 4,
+        "bytes": 612,
+        "sha256": "f54ae9dc3e4b5967a318fe75d89cb9ce4aff9583d61afad3a756d36d3ba2d83d",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "375-commons-lang-decimal-precision: task precise-parent: refuted (completed), receipt receipts/precise-parent/20261201T024939Z-272b8a42/result.json",
+        "375-commons-lang-decimal-precision: task precise-landed: established (completed), receipt receipts/precise-landed/20261201T024941Z-0c271836/result.json",
+        "375-commons-lang-decimal-precision: task preserved-parent: established (completed), receipt receipts/preserved-parent/20261201T024942Z-70ab1d94/result.json",
+        "375-commons-lang-decimal-precision: task preserved-landed: established (completed), receipt receipts/preserved-landed/20261201T024942Z-b9391126/result.json"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/execution.json",
+      "change": "added",
+      "bytes": 1484,
+      "sha256": "b0711daea69e8eaec644116f4c4eef5aa4590855f6a6c17e9e0840fb33a93db5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-landed/20261201T024941Z-0c271836/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "b09f83f29b6dc9dbb402eaea5efde3e13a3c2da9bf46661c0ea86f71019dcefc",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-landed/20261201T024941Z-0c271836/plan.json",
+      "change": "added",
+      "bytes": 6728,
+      "sha256": "0cb5fd5776e0f01b2d49552acc04e3181a095834784ecc755baf8bfa1c8410c0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-landed/20261201T024941Z-0c271836/records/control-landed-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-landed/20261201T024941Z-0c271836/records/control-landed-jdk21.stdout",
+      "change": "added",
+      "bytes": 658,
+      "sha256": "17a6e91bf60da9d57d8b0e2555624eb09d72fd0528d18bcf046c541f19228fb1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-landed/20261201T024941Z-0c271836/records/controls.json",
+      "change": "added",
+      "bytes": 4648,
+      "sha256": "cc1c179db00183d78fff3ce33b8f51261ff8e4a1915932989f0bca40833d2112",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-landed/20261201T024941Z-0c271836/records/execution.json",
+      "change": "added",
+      "bytes": 29764,
+      "sha256": "6b9be9bb24c76b1e8fba778c64dcb7fdb991ce385aa70450602da875f93e7c06",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-landed/20261201T024941Z-0c271836/records/streams.json",
+      "change": "added",
+      "bytes": 1965,
+      "sha256": "21df6797c9427b6e22b5bc4bc8dd6fbad26bc49c108bc6e681e2318437b365e7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-landed/20261201T024941Z-0c271836/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 285,
+      "sha256": "dd5691ccdf7bc014e2f75c640bfe538bb847bfa46001ae4a599b12751bdcdd5d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-landed/20261201T024941Z-0c271836/records/verifier.json",
+      "change": "added",
+      "bytes": 24064,
+      "sha256": "cfcb7f072c931d0a34570edf3bf77fdf75db83e5a6a3615cbe0bed4daeaa19cd",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-landed/20261201T024941Z-0c271836/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-landed/20261201T024941Z-0c271836/records/verifier.stdout",
+      "change": "added",
+      "bytes": 5254,
+      "sha256": "68461ef9bdbed5630a6a1aeefd4f68f1a1172e03f80a135e4690fbc95ec0ce9f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-landed/20261201T024941Z-0c271836/result.json",
+      "change": "added",
+      "bytes": 16460,
+      "sha256": "7f63b167c95f107d2792dc7122fe871eaf382aa64da1474cf5a178b50dbb9952",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-landed/executions/20261201T024941Z-0c271836/attempt.json",
+      "change": "added",
+      "bytes": 20543,
+      "sha256": "d54038aab8793b3cdb8fcb9faa0008e92ab28fecdf3b09de51205c05dd6fb954",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-landed/executions/20261201T024941Z-0c271836/checker.json",
+      "change": "added",
+      "bytes": 6600,
+      "sha256": "b7285258485a4e0b8dca9a62308f3fb27aa2a3178d7a15ebfa3b030ed2a7ffce",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-landed/executions/20261201T024941Z-0c271836/correspondence.json",
+      "change": "added",
+      "bytes": 1151,
+      "sha256": "2a2660962f15e11fd49a2e7f2e6029ffdb7205dcf7770f8401815c6c4749c3eb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-parent/20261201T024939Z-272b8a42/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "8212723b47a30181e10db216017ebdb7b2bc8c4af4f12d54085364169fa526c6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-parent/20261201T024939Z-272b8a42/plan.json",
+      "change": "added",
+      "bytes": 6600,
+      "sha256": "55face2eec88fb0a0cf78f9fb67d45cd8ef8b73211b63cc176ff42a5b16afca1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-parent/20261201T024939Z-272b8a42/records/control-parent-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-parent/20261201T024939Z-272b8a42/records/control-parent-jdk21.stdout",
+      "change": "added",
+      "bytes": 604,
+      "sha256": "3e890e8f9aa51209f2c7034b4dd9a2686b507bab3a9b84391505e4de57cd154d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-parent/20261201T024939Z-272b8a42/records/controls.json",
+      "change": "added",
+      "bytes": 4549,
+      "sha256": "ecb6e32a5d4f2faabe523016c1ebc4b98e1870f986a4f1bf3d8df3f518038efb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-parent/20261201T024939Z-272b8a42/records/execution.json",
+      "change": "added",
+      "bytes": 33147,
+      "sha256": "ab11ba8eab93da0071009a9d504aabfc378731bcd6492880b78d1d4019e84712",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-parent/20261201T024939Z-272b8a42/records/streams.json",
+      "change": "added",
+      "bytes": 1965,
+      "sha256": "0115e2c6c76d9b99e403f408891126d1d61af7456a8a1884a13c7edaf28bfe55",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-parent/20261201T024939Z-272b8a42/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 578,
+      "sha256": "911aaf038b73d377bbf8a08b15899ed1a18b31ea5ce4f409ff174a52a2e3abb5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-parent/20261201T024939Z-272b8a42/records/verifier.json",
+      "change": "added",
+      "bytes": 24844,
+      "sha256": "6dce5f5967044905c1657ff646676e970f1da0ca1a3ee7277e87da2f2437c5a4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-parent/20261201T024939Z-272b8a42/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-parent/20261201T024939Z-272b8a42/records/verifier.stdout",
+      "change": "added",
+      "bytes": 5951,
+      "sha256": "5bf4e85d26426ec07464002a05829d0f0232f709155c7e5884aa617f2b21cc74",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-parent/20261201T024939Z-272b8a42/result.json",
+      "change": "added",
+      "bytes": 17712,
+      "sha256": "d3a3d15e0d5e7f25762fa4dcc787cf83f418dcb84aff63360a35a2e3f69a9958",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-parent/executions/20261201T024939Z-272b8a42/attempt.json",
+      "change": "added",
+      "bytes": 20664,
+      "sha256": "7f3e7239d198790a08fc9350fbafd2a6d086de59b1929c8315d4dc755383dc00",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-parent/executions/20261201T024939Z-272b8a42/checker.json",
+      "change": "added",
+      "bytes": 7338,
+      "sha256": "4a996c1923d39a5454cf8ebbaa182156bb37b3fd3957f7bb500a1824e46dad30",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-parent/executions/20261201T024939Z-272b8a42/correspondence.json",
+      "change": "added",
+      "bytes": 1151,
+      "sha256": "76cfa4c72afffe2c61cf45260e18f60edd5a917b3e0c95a8568737707db49f4b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-parent/executions/20261201T024939Z-272b8a42/replay.json",
+      "change": "added",
+      "bytes": 2102,
+      "sha256": "34859a02f52e54a6639d2033075bf6c67125f0b8327ac27c00e67bf1b08eb168",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-landed/20261201T024942Z-b9391126/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "7ac01bb63d14bfff08217205108cc31bddd3e8ecfe6590c41a99e76a4e9ab723",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-landed/20261201T024942Z-b9391126/plan.json",
+      "change": "added",
+      "bytes": 6802,
+      "sha256": "f0fc9f97f9373b957361af5d72bc409f2cd878cf5ec8ef1d6e6595ef51af2b2c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-landed/20261201T024942Z-b9391126/records/control-landed-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-landed/20261201T024942Z-b9391126/records/control-landed-jdk21.stdout",
+      "change": "added",
+      "bytes": 658,
+      "sha256": "17a6e91bf60da9d57d8b0e2555624eb09d72fd0528d18bcf046c541f19228fb1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-landed/20261201T024942Z-b9391126/records/controls.json",
+      "change": "added",
+      "bytes": 4650,
+      "sha256": "240a2fe3e61d5b9eb54babd03c70f46f4a34a0cc87b4ea234b1d7a1ab5d96ed9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-landed/20261201T024942Z-b9391126/records/execution.json",
+      "change": "added",
+      "bytes": 28761,
+      "sha256": "71e07a36350cc2bbc33d8e48ee9d73cbfad9a92a68c09c95d5cddcb1eac5fd07",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-landed/20261201T024942Z-b9391126/records/streams.json",
+      "change": "added",
+      "bytes": 1965,
+      "sha256": "77d3f4b795bbfd3a8fa1de114b5de00ad5cdfb66e344f7e5f994da3c2bc7933e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-landed/20261201T024942Z-b9391126/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 289,
+      "sha256": "9847e187bdb7170427f504b6a1a6c78de83158b53384a0fee60d3ae56f4b0b2b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-landed/20261201T024942Z-b9391126/records/verifier.json",
+      "change": "added",
+      "bytes": 23109,
+      "sha256": "d4535e44110147a839038dc4ae00d730d285fb639bc29d8244fb31fcb52bb78d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-landed/20261201T024942Z-b9391126/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-landed/20261201T024942Z-b9391126/records/verifier.stdout",
+      "change": "added",
+      "bytes": 5265,
+      "sha256": "02a556ec99181350ed34a3601cad725e26f4b14a63cc1516a0df16de6cc83d5d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-landed/20261201T024942Z-b9391126/result.json",
+      "change": "added",
+      "bytes": 16511,
+      "sha256": "88fbda772e5852bc541370135dced6c239791784dc45791a5d0fac0f5e9bc39f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-landed/executions/20261201T024942Z-b9391126/attempt.json",
+      "change": "added",
+      "bytes": 19628,
+      "sha256": "2c81339aafc74012fa10b1801d3d1f9a35e49e3064a4cb1ee05f74e0b82d0af0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-landed/executions/20261201T024942Z-b9391126/checker.json",
+      "change": "added",
+      "bytes": 6613,
+      "sha256": "3945ea332e50270c09d00e6f0a0b4a9b7dc3544da76cdddd100b1739c9a174f7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-landed/executions/20261201T024942Z-b9391126/correspondence.json",
+      "change": "added",
+      "bytes": 1153,
+      "sha256": "08225c2d98c6531cfcf75b86e7885a50322cc17e43e6f02e4811ac0d24edc5b2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-parent/20261201T024942Z-70ab1d94/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "649cd9237e63349bc986e7ccf639a17e0c33626db4dcb23f761269bd41671c94",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-parent/20261201T024942Z-70ab1d94/plan.json",
+      "change": "added",
+      "bytes": 6678,
+      "sha256": "562f92c835ff3f998dbe85e373cb371481a4f1c089163f4c5108c2c1ba3af7dd",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-parent/20261201T024942Z-70ab1d94/records/control-parent-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-parent/20261201T024942Z-70ab1d94/records/control-parent-jdk21.stdout",
+      "change": "added",
+      "bytes": 604,
+      "sha256": "3e890e8f9aa51209f2c7034b4dd9a2686b507bab3a9b84391505e4de57cd154d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-parent/20261201T024942Z-70ab1d94/records/controls.json",
+      "change": "added",
+      "bytes": 4551,
+      "sha256": "6c75fe246856119ee579533b90c2b7f7d6b4eb39485fe9eb93c7729c970ee676",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-parent/20261201T024942Z-70ab1d94/records/execution.json",
+      "change": "added",
+      "bytes": 28660,
+      "sha256": "6bf33c3cba38ff68cd029620f912bf4ae47e31de3129458c489a2bc439ae783a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-parent/20261201T024942Z-70ab1d94/records/streams.json",
+      "change": "added",
+      "bytes": 1965,
+      "sha256": "c17db3d9f7dcac94a4491646abbcd5f4402b34f9fb2ae8340b4cd6acde0414ee",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-parent/20261201T024942Z-70ab1d94/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 289,
+      "sha256": "9847e187bdb7170427f504b6a1a6c78de83158b53384a0fee60d3ae56f4b0b2b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-parent/20261201T024942Z-70ab1d94/records/verifier.json",
+      "change": "added",
+      "bytes": 23107,
+      "sha256": "fa5ba64cf4df05b738a2d2f0b88e185b4497c69332639e0a5d95d7ba50067df7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-parent/20261201T024942Z-70ab1d94/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-parent/20261201T024942Z-70ab1d94/records/verifier.stdout",
+      "change": "added",
+      "bytes": 5263,
+      "sha256": "d7460e6386ae271b1ed57855c150bd7ee3283cabfbad736584b2ea2eedf6c407",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-parent/20261201T024942Z-70ab1d94/result.json",
+      "change": "added",
+      "bytes": 16510,
+      "sha256": "07f851b3435e3a12d3525fce680e57e552214166543ae177d169951ae456481f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-parent/executions/20261201T024942Z-70ab1d94/attempt.json",
+      "change": "added",
+      "bytes": 19628,
+      "sha256": "4bf02e219b07d6c4859df43de62b1893cfac88df1464b212deaed8cd7eccca38",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-parent/executions/20261201T024942Z-70ab1d94/checker.json",
+      "change": "added",
+      "bytes": 6611,
+      "sha256": "58f7070a20e34c346a07ceb79d314987ee7846cf45d4b1ec31ade0fd7e5d02c2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-parent/executions/20261201T024942Z-70ab1d94/correspondence.json",
+      "change": "added",
+      "bytes": 1153,
+      "sha256": "422e2466a03c4502339324054d6f61a349282e1d5069833b9989b97c163931de",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T02:50:08+00:00",
+    "applied": [
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/execution.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-landed/20261201T024941Z-0c271836/completion.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-landed/20261201T024941Z-0c271836/plan.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-landed/20261201T024941Z-0c271836/records/control-landed-jdk21.stderr",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-landed/20261201T024941Z-0c271836/records/control-landed-jdk21.stdout",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-landed/20261201T024941Z-0c271836/records/controls.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-landed/20261201T024941Z-0c271836/records/execution.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-landed/20261201T024941Z-0c271836/records/streams.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-landed/20261201T024941Z-0c271836/records/verifier-output.txt",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-landed/20261201T024941Z-0c271836/records/verifier.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-landed/20261201T024941Z-0c271836/records/verifier.stderr",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-landed/20261201T024941Z-0c271836/records/verifier.stdout",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-landed/20261201T024941Z-0c271836/result.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-landed/executions/20261201T024941Z-0c271836/attempt.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-landed/executions/20261201T024941Z-0c271836/checker.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-landed/executions/20261201T024941Z-0c271836/correspondence.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-parent/20261201T024939Z-272b8a42/completion.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-parent/20261201T024939Z-272b8a42/plan.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-parent/20261201T024939Z-272b8a42/records/control-parent-jdk21.stderr",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-parent/20261201T024939Z-272b8a42/records/control-parent-jdk21.stdout",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-parent/20261201T024939Z-272b8a42/records/controls.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-parent/20261201T024939Z-272b8a42/records/execution.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-parent/20261201T024939Z-272b8a42/records/streams.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-parent/20261201T024939Z-272b8a42/records/verifier-output.txt",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-parent/20261201T024939Z-272b8a42/records/verifier.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-parent/20261201T024939Z-272b8a42/records/verifier.stderr",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-parent/20261201T024939Z-272b8a42/records/verifier.stdout",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-parent/20261201T024939Z-272b8a42/result.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-parent/executions/20261201T024939Z-272b8a42/attempt.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-parent/executions/20261201T024939Z-272b8a42/checker.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-parent/executions/20261201T024939Z-272b8a42/correspondence.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/precise-parent/executions/20261201T024939Z-272b8a42/replay.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-landed/20261201T024942Z-b9391126/completion.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-landed/20261201T024942Z-b9391126/plan.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-landed/20261201T024942Z-b9391126/records/control-landed-jdk21.stderr",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-landed/20261201T024942Z-b9391126/records/control-landed-jdk21.stdout",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-landed/20261201T024942Z-b9391126/records/controls.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-landed/20261201T024942Z-b9391126/records/execution.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-landed/20261201T024942Z-b9391126/records/streams.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-landed/20261201T024942Z-b9391126/records/verifier-output.txt",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-landed/20261201T024942Z-b9391126/records/verifier.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-landed/20261201T024942Z-b9391126/records/verifier.stderr",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-landed/20261201T024942Z-b9391126/records/verifier.stdout",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-landed/20261201T024942Z-b9391126/result.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-landed/executions/20261201T024942Z-b9391126/attempt.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-landed/executions/20261201T024942Z-b9391126/checker.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-landed/executions/20261201T024942Z-b9391126/correspondence.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-parent/20261201T024942Z-70ab1d94/completion.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-parent/20261201T024942Z-70ab1d94/plan.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-parent/20261201T024942Z-70ab1d94/records/control-parent-jdk21.stderr",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-parent/20261201T024942Z-70ab1d94/records/control-parent-jdk21.stdout",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-parent/20261201T024942Z-70ab1d94/records/controls.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-parent/20261201T024942Z-70ab1d94/records/execution.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-parent/20261201T024942Z-70ab1d94/records/streams.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-parent/20261201T024942Z-70ab1d94/records/verifier-output.txt",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-parent/20261201T024942Z-70ab1d94/records/verifier.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-parent/20261201T024942Z-70ab1d94/records/verifier.stderr",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-parent/20261201T024942Z-70ab1d94/records/verifier.stdout",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-parent/20261201T024942Z-70ab1d94/result.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-parent/executions/20261201T024942Z-70ab1d94/attempt.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-parent/executions/20261201T024942Z-70ab1d94/checker.json",
+      "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/receipts/preserved-parent/executions/20261201T024942Z-70ab1d94/correspondence.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "804241b8213f77c49f82db0ece39433b01371726f72cb1e11ec84c9af5fce1f7"
+  },
+  "attempt": {
+    "id": "20261201-015531-pr-commons-lang-1635-review-ed72bfcb.001.4a9150",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/001-4a9150",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "4323475354e29bc1f813431af9474bf38c2f0f8b1b9d567a8bc7a2ec5b55676b",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/001-4a9150/readiness/4323475354e29bc1",
+      "env": "ASSEMBLY_INPUTS",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/001-4a9150/readiness/4323475354e29bc1/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/001-4a9150/readiness/4323475354e29bc1/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-015531-pr-commons-lang-1635-review-ed72bfcb/001-4a9150/readiness/4323475354e29bc1/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-01T02:28:23+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "/home/filip/.cache/in-the-loop/targets/sha256/e8/e83aa9d86adf5d0c613f107c54faedd5f9e57f12cdb4ec308f554537c35e2f38",
+          "verified": true,
+          "sha256": "e83aa9d86adf5d0c613f107c54faedd5f9e57f12cdb4ec308f554537c35e2f38",
+          "files": 1,
+          "bytes": 719184
+        },
+        {
+          "path": "/home/filip/.cache/in-the-loop/targets/sha256/4f/4f6b509b49e10b69de68d29cd4c7c0f378a6ee5f9e97f22778e24290de675d1c",
+          "verified": true,
+          "sha256": "4f6b509b49e10b69de68d29cd4c7c0f378a6ee5f9e97f22778e24290de675d1c",
+          "files": 1,
+          "bytes": 719164
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-lang.git",
+          "verified": false
+        },
+        {
+          "path": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261201-022528-resolve-4323475354e2-compile-one-public",
+        "host": "claude-vm"
+      }
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "39301a96f0e79a68e84ea72af8c559a7a6d71432",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/39301a96f0e79a68e84ea72af8c559a7a6d71432/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 10.6,
+  "declared": [
+    {
+      "path": "verification/projects/apache/commons-lang/1635/1dd7cb14c233140a8e76ba5441b6360a239a98dc-5904c573ffacaa5d8836ffc2b346f400c8901ed1/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 62,
+        "unchanged": 5
+      },
+      "producer": "20261201-015531-pr-commons-lang-1635-review-ed72bfcb.001.4a9150"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 3237.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 15.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 10.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 4.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 6.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 4.2
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T024943Z-32410276883d04f1",
+      "outputs": "20261201T024943Z-398759eac6f07bbc",
+      "diff": "20261201T024943Z-47093743989f8540"
+    }
+  }
+}
