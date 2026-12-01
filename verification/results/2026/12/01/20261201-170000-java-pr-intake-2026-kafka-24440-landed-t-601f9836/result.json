@@ -1,0 +1,719 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-170000-java-pr-intake-2026-kafka-24440-landed-t-601f9836",
+  "title": "kafka-24440: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 5m21s, peak 6.6 GiB (estimated 1h30m, 8.0 GiB); 5 output file(s) changed",
+  "attention": [
+    "step 1 (fix) was held back 1m32s by its 4-CPU quota in 1m55s: it would run faster with more CPUs (a JVM needs 2)",
+    "step 2 (parent) was held back 1m15s by its 4-CPU quota in 1m52s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-170000-java-pr-intake-2026-kafka-24440-landed-t-601f9836.json",
+    "sha256": "41120ea0c6a76dddcf04fa11e7062c5a4385ed793cbdc7ba1eb179731b7565d4",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-170000-java-pr-intake-2026-kafka-24440-landed-t-601f9836",
+      "title": "kafka-24440: landed-tests on the prepared inputs",
+      "description": "A task of the setup java-pr-intake-2026-11-30 (request verification/setups/java-pr-intake-2026-11-30/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/c55f0ef138dfeadcaf6c8eeee59c5475c99bc2591598901d2a682b8d087aaa7e.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "java-pr-intake-2026-11-30"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "kafka-24440",
+      "batch": {
+        "id": "java-pr-intake-2026-11-30",
+        "row": "kafka-24440-landed-tests",
+        "work": "601f9836454eecc99462eebbe5f33b7bdbdd890fbdc64fa61d4205c853b6d697"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/java-pr-intake-2026-11-30-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-01T17:00:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "c55f0ef138dfeadcaf6c8eeee59c5475c99bc2591598901d2a682b8d087aaa7e"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "8G",
+        "duration": "90m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=b96f096fb2a355c57f1cb978b357f2e1f917d48e CASE_PARENT=8cdab7aace97151927a14ad99899979bf418cb02 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24440 fix verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=b96f096fb2a355c57f1cb978b357f2e1f917d48e CASE_PARENT=8cdab7aace97151927a14ad99899979bf418cb02 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24440 parent verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/reports/parent/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=b96f096fb2a355c57f1cb978b357f2e1f917d48e CASE_PARENT=8cdab7aace97151927a14ad99899979bf418cb02 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24440 transplant verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/tests-fix.json",
+        "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/artifacts-fix.json",
+        "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/tests-parent.json",
+        "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/artifacts-parent.json",
+        "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "dc1647e270932ab0f709414ca9dd74963b0f624e",
+  "startedAt": "2026-12-01T17:19:19+00:00",
+  "finishedAt": "2026-12-01T17:24:56+00:00",
+  "wallSeconds": 337.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3553886,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 12884901888,
+    "timeoutSeconds": 21600.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 8589934592,
+    "durationSeconds": 5400.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 7033761792,
+    "wallSeconds": 321.6,
+    "cpuSeconds": 932.0,
+    "memoryOfEstimate": 0.82,
+    "durationOfEstimate": 0.06
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=b96f096fb2a355c57f1cb978b357f2e1f917d48e CASE_PARENT=8cdab7aace97151927a14ad99899979bf418cb02 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24440 fix verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 21600.0,
+      "cancelled": false,
+      "wallSeconds": 115.018,
+      "cpuSeconds": 340.337,
+      "cpuThrottledSeconds": 92.816,
+      "peakMemoryBytes": 7033761792,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 411,
+        "bytes": 37758,
+        "sha256": "60fe915c15ef794d89afb216bc22572934409680a4cb8720de5e1518a74d0529",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "",
+        "Gradle Test Run :group-coordinator:test > Gradle Test Executor 3 > ConsumerGroupTest > testAllMembersUseClassicProtocolExcept(int, int, int, int, boolean) > \"testAllMembersUseClassicProtocolExcept(int, int, int, int, boolean).numClassicProtocolMembers=5, numConsumerProtocolMembers=5, numRemovedClass",
+        "",
+        "Gradle Test Run :group-coordinator:test > Gradle Test Executor 3 > ConsumerGroupTest > testAllMembersUseClassicProtocolExcept(int, int, int, int, boolean) > \"testAllMembersUseClassicProtocolExcept(int, int, int, int, boolean).numClassicProtocolMembers=5, numConsumerProtocolMembers=5, numRemovedClass",
+        "",
+        "Gradle Test Run :group-coordinator:test > Gradle Test Executor 3 > ConsumerGroupTest > testAllMembersUseClassicProtocolExcept(int, int, int, int, boolean) > \"testAllMembersUseClassicProtocolExcept(int, int, int, int, boolean).numClassicProtocolMembers=5, numConsumerProtocolMembers=5, numRemovedClass",
+        "",
+        "Gradle Test Run :group-coordinator:test > Gradle Test Executor 3 > ConsumerGroupTest > testAllMembersUseClassicProtocolExcept(int, int, int, int, boolean) > \"testAllMembersUseClassicProtocolExcept(int, int, int, int, boolean).numClassicProtocolMembers=5, numConsumerProtocolMembers=5, numRemovedClass",
+        "",
+        "Gradle Test Run :group-coordinator:test > Gradle Test Executor 3 > ConsumerGroupTest > testAllMembersUseClassicProtocolExcept(int, int, int, int, boolean) > \"testAllMembersUseClassicProtocolExcept(int, int, int, int, boolean).numClassicProtocolMembers=5, numConsumerProtocolMembers=5, numRemovedClass",
+        "",
+        "Gradle Test Run :group-coordinator:test > Gradle Test Executor 3 > ConsumerGroupTest > testAllMembersUseClassicProtocolExcept(int, int, int, int, boolean) > \"testAllMembersUseClassicProtocolExcept(int, int, int, int, boolean).numClassicProtocolMembers=5, numConsumerProtocolMembers=0, numRemovedClass",
+        "",
+        "Gradle Test Run :group-coordinator:test > Gradle Test Executor 3 > ConsumerGroupTest > testAllMembersUseClassicProtocolExcept(int, int, int, int, boolean) > \"testAllMembersUseClassicProtocolExcept(int, int, int, int, boolean).numClassicProtocolMembers=5, numConsumerProtocolMembers=0, numRemovedClass",
+        "",
+        "Gradle Test Run :group-coordinator:test > Gradle Test Executor 3 > ConsumerGroupTest > testComputeSubscribedRegularExpressions() PASSED",
+        "",
+        "Gradle Test Run :group-coordinator:test > Gradle Test Executor 3 > ConsumerGroupTest > testComputeMetadataHashIgnoreTopicHashIfItIsNotInMetadataImage() PASSED",
+        "",
+        "Gradle Test Run :group-coordinator:test > Gradle Test Executor 3 > ConsumerGroupTest > testOffsetExpirationCondition() PASSED",
+        "",
+        "Gradle Test Run :group-coordinator:test > Gradle Test Executor 3 > ConsumerGroupTest > testRemoveStaticMember() PASSED",
+        "",
+        "Gradle Test Run :group-coordinator:test > Gradle Test Executor 3 > ConsumerGroupTest > testNoStaticMember() PASSED",
+        "",
+        "> Task :group-coordinator:copyTestXml SKIPPED",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24440-landed-t-601f9836/001-1659e1/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/.build-kafka-24440-fix-djICuP/tr",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 1m 50s",
+        "59 actionable tasks: 59 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"kafka-24440\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"failuresAllowed\": false, \"reports\": 2, \"revision\": \"b96f096fb2a355c57f1cb978b357f2e1f917d48e\", \"skipped\": 0, \"step\": \"fix\", \"testClasses\": [\"org.apache.kafka.coordinator.group.modern.consumer.ClassicGroupConverterTes",
+        "1 jar(s) kept; changed classes found: 12"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 2,
+          "suites": [
+            "org.apache.kafka.coordinator.group.modern.consumer.ClassicGroupConverterTest",
+            "org.apache.kafka.coordinator.group.modern.consumer.ConsumerGroupTest"
+          ],
+          "executed": 135,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=b96f096fb2a355c57f1cb978b357f2e1f917d48e CASE_PARENT=8cdab7aace97151927a14ad99899979bf418cb02 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24440 parent verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 21600.0,
+      "cancelled": false,
+      "wallSeconds": 112.79,
+      "cpuSeconds": 328.806,
+      "cpuThrottledSeconds": 75.421,
+      "peakMemoryBytes": 7004336128,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 411,
+        "bytes": 37616,
+        "sha256": "4b834f0a0167a5b0aa06bf9fe5c50c0b251bd454a872ec15f3d2e0b80df749a6",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "",
+        "Gradle Test Run :group-coordinator:test > Gradle Test Executor 3 > ConsumerGroupTest > testAllMembersUseClassicProtocolExcept(int, int, int, int, boolean) > \"testAllMembersUseClassicProtocolExcept(int, int, int, int, boolean).numClassicProtocolMembers=5, numConsumerProtocolMembers=5, numRemovedClass",
+        "",
+        "Gradle Test Run :group-coordinator:test > Gradle Test Executor 3 > ConsumerGroupTest > testAllMembersUseClassicProtocolExcept(int, int, int, int, boolean) > \"testAllMembersUseClassicProtocolExcept(int, int, int, int, boolean).numClassicProtocolMembers=5, numConsumerProtocolMembers=5, numRemovedClass",
+        "",
+        "Gradle Test Run :group-coordinator:test > Gradle Test Executor 3 > ConsumerGroupTest > testAllMembersUseClassicProtocolExcept(int, int, int, int, boolean) > \"testAllMembersUseClassicProtocolExcept(int, int, int, int, boolean).numClassicProtocolMembers=5, numConsumerProtocolMembers=5, numRemovedClass",
+        "",
+        "Gradle Test Run :group-coordinator:test > Gradle Test Executor 3 > ConsumerGroupTest > testAllMembersUseClassicProtocolExcept(int, int, int, int, boolean) > \"testAllMembersUseClassicProtocolExcept(int, int, int, int, boolean).numClassicProtocolMembers=5, numConsumerProtocolMembers=5, numRemovedClass",
+        "",
+        "Gradle Test Run :group-coordinator:test > Gradle Test Executor 3 > ConsumerGroupTest > testAllMembersUseClassicProtocolExcept(int, int, int, int, boolean) > \"testAllMembersUseClassicProtocolExcept(int, int, int, int, boolean).numClassicProtocolMembers=5, numConsumerProtocolMembers=5, numRemovedClass",
+        "",
+        "Gradle Test Run :group-coordinator:test > Gradle Test Executor 3 > ConsumerGroupTest > testAllMembersUseClassicProtocolExcept(int, int, int, int, boolean) > \"testAllMembersUseClassicProtocolExcept(int, int, int, int, boolean).numClassicProtocolMembers=5, numConsumerProtocolMembers=0, numRemovedClass",
+        "",
+        "Gradle Test Run :group-coordinator:test > Gradle Test Executor 3 > ConsumerGroupTest > testAllMembersUseClassicProtocolExcept(int, int, int, int, boolean) > \"testAllMembersUseClassicProtocolExcept(int, int, int, int, boolean).numClassicProtocolMembers=5, numConsumerProtocolMembers=0, numRemovedClass",
+        "",
+        "Gradle Test Run :group-coordinator:test > Gradle Test Executor 3 > ConsumerGroupTest > testComputeSubscribedRegularExpressions() PASSED",
+        "",
+        "Gradle Test Run :group-coordinator:test > Gradle Test Executor 3 > ConsumerGroupTest > testComputeMetadataHashIgnoreTopicHashIfItIsNotInMetadataImage() PASSED",
+        "",
+        "Gradle Test Run :group-coordinator:test > Gradle Test Executor 3 > ConsumerGroupTest > testOffsetExpirationCondition() PASSED",
+        "",
+        "Gradle Test Run :group-coordinator:test > Gradle Test Executor 3 > ConsumerGroupTest > testRemoveStaticMember() PASSED",
+        "",
+        "Gradle Test Run :group-coordinator:test > Gradle Test Executor 3 > ConsumerGroupTest > testNoStaticMember() PASSED",
+        "",
+        "> Task :group-coordinator:copyTestXml SKIPPED",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24440-landed-t-601f9836/001-1659e1/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/.build-kafka-24440-parent-WQDeS4",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 1m 48s",
+        "59 actionable tasks: 59 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"kafka-24440\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"failuresAllowed\": false, \"reports\": 1, \"revision\": \"8cdab7aace97151927a14ad99899979bf418cb02\", \"skipped\": 0, \"step\": \"parent\", \"testClasses\": [\"org.apache.kafka.coordinator.group.modern.consumer.ConsumerGroupTest\"], ",
+        "1 jar(s) kept; changed classes found: 11"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.apache.kafka.coordinator.group.modern.consumer.ConsumerGroupTest"
+          ],
+          "executed": 135,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=b96f096fb2a355c57f1cb978b357f2e1f917d48e CASE_PARENT=8cdab7aace97151927a14ad99899979bf418cb02 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24440 transplant verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 21600.0,
+      "cancelled": false,
+      "wallSeconds": 93.811,
+      "cpuSeconds": 262.822,
+      "cpuThrottledSeconds": 31.284,
+      "peakMemoryBytes": 6051692544,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 170,
+        "bytes": 9436,
+        "sha256": "c8220b811595d88e6a5970c40e40c00d1800691413543d6b622550a66f90f437",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "  symbol:   class ClassicGroupConverter",
+        "  location: class ClassicGroupConverterTest",
+        "2 errors",
+        "",
+        "> Task :group-coordinator:compileTestJava FAILED",
+        "> Task :group-coordinator:checkstyleMain",
+        "> Task :group-coordinator:spotbugsMain",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24440-landed-t-601f9836/001-1659e1/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/.build-kafka-24440-transplant-mt",
+        "",
+        "FAILURE: Build failed with an exception.",
+        "",
+        "* What went wrong:",
+        "Execution failed for task ':group-coordinator:compileTestJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').",
+        "> Compilation failed; see the compiler output below.",
+        "  /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24440-landed-t-601f9836/001-1659e1/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/.build-kafka-24440-transplant-mtYRJk/tree/group-coordinator/src/test/java/org/apach",
+        "          ConsumerGroup consumerGroup = new ClassicGroupConverter(logContext, new SnapshotRegistry(logContext))",
+        "                                            ^",
+        "    symbol:   class ClassicGroupConverter",
+        "    location: class ClassicGroupConverterTest",
+        "  /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24440-landed-t-601f9836/001-1659e1/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/.build-kafka-24440-transplant-mtYRJk/tree/group-coordinator/src/test/java/org/apach",
+        "          ConsumerGroup consumerGroup = new ClassicGroupConverter(logContext, new SnapshotRegistry(logContext))",
+        "                                            ^",
+        "    symbol:   class ClassicGroupConverter",
+        "    location: class ClassicGroupConverterTest",
+        "  2 errors",
+        "",
+        "* Try:",
+        "> Check your code and dependencies to fix the compilation error(s)",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD FAILED in 1m 29s",
+        "57 actionable tasks: 57 executed",
+        "build-exit=1",
+        "{\"buildExit\": 1, \"case\": \"kafka-24440\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"failuresAllowed\": false, \"reports\": 0, \"revision\": \"8cdab7aace97151927a14ad99899979bf418cb02\", \"skipped\": 0, \"step\": \"transplant\", \"testClasses\": [\"org.apache.kafka.coordinator.group.modern.consumer.ClassicGroupConve"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 391,
+      "sha256": "85a889327f8a1312f04d9a88653bc5cfa96227943d811fff839717ee7b1ea158",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 2409,
+      "sha256": "29a9dc144f73325c2a72bcddc878ad99839dc2a8576103a6fc6667446b74f414",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 314,
+      "sha256": "0cd3346ea43513e756970b2b6c6b1573275f34c4001eeea631de03b443fecb0e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 2250,
+      "sha256": "7eba388272f25629d8007211d7aa6e60188c879a8ed0baf0f9032415fbc261e7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 425,
+      "sha256": "a1eb88e2f37397bedc2362019459827a76a0daa30bfa3304651868128747b4d0",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T17:25:15+00:00",
+    "applied": [
+      "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/tests-fix.json",
+      "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/artifacts-fix.json",
+      "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/tests-parent.json",
+      "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/artifacts-parent.json",
+      "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "ce757ce7805fabc236b9fb64d1e382136de93747e096d671aa8b3fa306aa9f68"
+  },
+  "attempt": {
+    "id": "20261201-170000-java-pr-intake-2026-kafka-24440-landed-t-601f9836.001.1659e1",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24440-landed-t-601f9836/001-1659e1",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "c55f0ef138dfeadcaf6c8eeee59c5475c99bc2591598901d2a682b8d087aaa7e",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24440-landed-t-601f9836/001-1659e1/readiness/c55f0ef138dfeadc",
+      "env": "JPI_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24440-landed-t-601f9836/001-1659e1/readiness/c55f0ef138dfeadc/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24440-landed-t-601f9836/001-1659e1/readiness/c55f0ef138dfeadc/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24440-landed-t-601f9836/001-1659e1/readiness/c55f0ef138dfeadc/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "eb549cbd8f6fdaa99406d2b758d1962fafdd1cdf3420d6af0009127dc6b45e3d",
+      "receiptAt": "2026-12-01T17:18:33+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/kafka.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261201-165831-resolve-c55f0ef138df-kafka-24440-apache",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 14.4,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-170000-java-pr-intake-2026-kafka-24440-landed-t-601f9836.001.1659e1"
+    },
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-170000-java-pr-intake-2026-kafka-24440-landed-t-601f9836.001.1659e1"
+    },
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-170000-java-pr-intake-2026-kafka-24440-landed-t-601f9836.001.1659e1"
+    },
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-170000-java-pr-intake-2026-kafka-24440-landed-t-601f9836.001.1659e1"
+    },
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-170000-java-pr-intake-2026-kafka-24440-landed-t-601f9836.001.1659e1"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1159.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 337.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 14.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 321.6,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 932.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 321.6
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T172456Z-301332fe882dc830",
+      "outputs": "20261201T172456Z-3317726902da4ee1",
+      "diff": "20261201T172456Z-34976077f46cae7c"
+    }
+  }
+}

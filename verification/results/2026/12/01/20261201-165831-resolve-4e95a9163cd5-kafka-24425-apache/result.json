@@ -1,0 +1,444 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-165831-resolve-4e95a9163cd5-kafka-24425-apache",
+  "title": "Resolve readiness 4e95a9163cd5: kafka-24425 (apache/kafka#24425): build the jars and run its test classes, at the fix and at the parent",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 22m36s, peak 9.5 GiB (estimated 2h00m, 10.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) was held back 16m33s by its 4-CPU quota in 22m36s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-165831-resolve-4e95a9163cd5-kafka-24425-apache.json",
+    "sha256": "f5960f2f800e47be4363ee1ac6bc8b3914e7849fbd2c7936428c0edc85555a67",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-165831-resolve-4e95a9163cd5-kafka-24425-apache",
+      "title": "Resolve readiness 4e95a9163cd5: kafka-24425 (apache/kafka#24425): build the jars and run its test classes, at the fix and at the parent",
+      "description": "Makes the operation in verification/readiness/4e95a9163cd517557c4e53805ad8615a86d5623145eb2442a6aba712fa7e9559.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "4e95a9163cd517557c4e53805ad8615a86d5623145eb2442a6aba712fa7e9559"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf"
+        ],
+        "paths": [
+          "verification/readiness/4e95a9163cd517557c4e53805ad8615a86d5623145eb2442a6aba712fa7e9559.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "kafka-24425",
+      "submitted": {
+        "at": "2026-12-01T16:58:31+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the java-pr-intake-2026-11-30-brief-setup run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "dc1647e270932ab0f709414ca9dd74963b0f624e"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "10G",
+        "duration": "120m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/4e95a9163cd517557c4e53805ad8615a86d5623145eb2442a6aba712fa7e9559.json --receipt verification/readiness/receipts/4e95a9163cd517557c4e53805ad8615a86d5623145eb2442a6aba712fa7e9559.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/4e95a9163cd517557c4e53805ad8615a86d5623145eb2442a6aba712fa7e9559.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "dc1647e270932ab0f709414ca9dd74963b0f624e",
+  "startedAt": "2026-12-01T17:00:44+00:00",
+  "finishedAt": "2026-12-01T17:23:44+00:00",
+  "wallSeconds": 1380.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3553886,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 16106127360,
+    "timeoutSeconds": 28800.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 10737418240,
+    "durationSeconds": 7200.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 10245210112,
+    "wallSeconds": 1356.1,
+    "cpuSeconds": 2348.5,
+    "memoryOfEstimate": 0.95,
+    "durationOfEstimate": 0.19
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/4e95a9163cd517557c4e53805ad8615a86d5623145eb2442a6aba712fa7e9559.json --receipt verification/readiness/receipts/4e95a9163cd517557c4e53805ad8615a86d5623145eb2442a6aba712fa7e9559.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 28800.0,
+      "cancelled": false,
+      "wallSeconds": 1356.109,
+      "cpuSeconds": 2348.491,
+      "cpuThrottledSeconds": 993.269,
+      "peakMemoryBytes": 10245210112,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 175,
+        "bytes": 9067,
+        "sha256": "dfd98e8b2350185cdcf40014fb11a0072797c94fac0cf729d75b4bc1c4cc636d",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "    self.reply(True)",
+        "    ~~~~~~~~~~^^^^^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261201-165831-resolve-4e95a9163cd5-kafka-24425-apache/001-110933/work/jobs/door.py\", line 239, in reply",
+        "    self.wfile.write(block)",
+        "    ~~~~~~~~~~~~~~~~^^^^^^^",
+        "  File \"/usr/lib/python3.14/socketserver.py\", line 845, in write",
+        "    self._sock.sendall(b)",
+        "    ~~~~~~~~~~~~~~~~~~^^^",
+        "BrokenPipeError: [Errno 32] Broken pipe",
+        "----------------------------------------",
+        "----------------------------------------",
+        "Exception occurred during processing of request from ('127.0.0.1', 43966)",
+        "Traceback (most recent call last):",
+        "  File \"/usr/lib/python3.14/socketserver.py\", line 697, in process_request_thread",
+        "    self.finish_request(request, client_address)",
+        "    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/usr/lib/python3.14/socketserver.py\", line 362, in finish_request",
+        "    self.RequestHandlerClass(request, client_address, self)",
+        "    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/usr/lib/python3.14/socketserver.py\", line 766, in __init__",
+        "    self.handle()",
+        "    ~~~~~~~~~~~^^",
+        "  File \"/usr/lib/python3.14/http/server.py\", line 498, in handle",
+        "    self.handle_one_request()",
+        "    ~~~~~~~~~~~~~~~~~~~~~~~^^",
+        "  File \"/usr/lib/python3.14/http/server.py\", line 484, in handle_one_request",
+        "    method()",
+        "    ~~~~~~^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261201-165831-resolve-4e95a9163cd5-kafka-24425-apache/001-110933/work/jobs/door.py\", line 244, in do_GET",
+        "    self.reply(True)",
+        "    ~~~~~~~~~~^^^^^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261201-165831-resolve-4e95a9163cd5-kafka-24425-apache/001-110933/work/jobs/door.py\", line 239, in reply",
+        "    self.wfile.write(block)",
+        "    ~~~~~~~~~~~~~~~~^^^^^^^",
+        "  File \"/usr/lib/python3.14/socketserver.py\", line 845, in write",
+        "    self._sock.sendall(b)",
+        "    ~~~~~~~~~~~~~~~~~~^^^",
+        "BrokenPipeError: [Errno 32] Broken pipe",
+        "----------------------------------------",
+        "readiness 4e95a9163cd5: ready after a fetch run and 1 round(s), 1035 file(s) fetched"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/4e95a9163cd517557c4e53805ad8615a86d5623145eb2442a6aba712fa7e9559.json",
+      "change": "added",
+      "bytes": 1267824,
+      "sha256": "4bada039191b8db053395341b5b69b17134ebad159be8b1c718f5da36708465f",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T17:25:14+00:00",
+    "applied": [
+      "verification/readiness/receipts/4e95a9163cd517557c4e53805ad8615a86d5623145eb2442a6aba712fa7e9559.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "231ce56b8ef68efac19c55ce245f0c9d2554338433590a5e699102e9a4388d3f"
+  },
+  "attempt": {
+    "id": "20261201-165831-resolve-4e95a9163cd5-kafka-24425-apache.001.110933",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-165831-resolve-4e95a9163cd5-kafka-24425-apache/001-110933",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 22.8,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/4e95a9163cd517557c4e53805ad8615a86d5623145eb2442a6aba712fa7e9559.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-165831-resolve-4e95a9163cd5-kafka-24425-apache.001.110933"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 133.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 1380.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 22.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1356.1,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 2348.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 1356.1
+    }
+  },
+  "conclusion": {
+    "verdict": "ready",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "4e95a9163cd517557c4e53805ad8615a86d5623145eb2442a6aba712fa7e9559",
+        "verdict": "ready",
+        "stage": null,
+        "outcome": "ready",
+        "why": null,
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 1035,
+          "bytes": 458398778,
+          "seconds": 631.205,
+          "reused": 589,
+          "reusedBytes": 136279073,
+          "outside": {
+            "files": 409,
+            "bytes": 316254769
+          },
+          "doorAsked": {
+            "questions": 1757,
+            "outside": 713
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [
+            {
+              "from": "https://services.gradle.org/distributions/gradle-9.9.3-bin.zip",
+              "to": "https://github.com/gradle/gradle-distributions/releases/download/v9.9.3/gradle-9.9.3-bin.zip",
+              "code": 307
+            },
+            {
+              "from": "https://github.com/gradle/gradle-distributions/releases/download/v9.9.3/gradle-9.9.3-bin.zip",
+              "to": "https://release-assets.githubusercontent.com/github-production-release-asset/696192900/8575ce53-cd91-45f4-b073-ad007ee298cd?…",
+              "code": 302
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradle/develocity-gradle-plugin/3.19/develocity-gradle-plugin-3.19.pom",
+              "to": "https://plugins-artifacts.gradle.org/com.gradle/develocity-gradle-plugin/3.19/cc84dada6c1b4c80d6f9b3d9ed453422771d7109967f127aa93abd421d947ce3/develocity-gradle-plugin-3.19.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradle/develocity-gradle-plugin/3.19/develocity-gradle-plugin-3.19.module",
+              "to": "https://plugins-artifacts.gradle.org/com.gradle/develocity-gradle-plugin/3.19/ac2318c8250f4dda48e71fe329bf7e59f6230df4ba95f697a9a868dd978a09b3/develocity-gradle-plugin-3.19.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradle/common-custom-user-data-gradle-plugin/2.0.2/common-custom-user-data-gradle-plugin-2.0.2.pom",
+              "to": "https://plugins-artifacts.gradle.org/com.gradle/common-custom-user-data-gradle-plugin/2.0.2/93b69d989d4fc3c25d95483b09cc1cee3ff7f0a0451501bb38b5729c1bdd4bcc/common-custom-user-data-gradle-plugin-2.0.2.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradle/common-custom-user-data-gradle-plugin/2.0.2/common-custom-user-data-gradle-plugin-2.0.2.module",
+              "to": "https://plugins-artifacts.gradle.org/com.gradle/common-custom-user-data-gradle-plugin/2.0.2/373579928def5742c0f234ac5503ce86dcee1c0819fec1129550e3c9bc075da6/common-custom-user-data-gradle-plugin-2.0.2.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/github/ben-manes/gradle-versions-plugin/0.64.0/gradle-versions-plugin-0.64.0.pom",
+              "to": "https://plugins-artifacts.gradle.org/io.github.ben-manes/gradle-versions-plugin/0.64.0/809b209082a2c249879f258f04fc465717b926ae25a8ea54243923d141bda323/gradle-versions-plugin-0.64.0.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/github/ben-manes/gradle-versions-plugin/0.64.0/gradle-versions-plugin-0.64.0.module",
+              "to": "https://plugins-artifacts.gradle.org/io.github.ben-manes/gradle-versions-plugin/0.64.0/65c692c67d26c3a04aa5c8107b57dc0535a74a8bba47a0484c4aa7195c8a6cc2/gradle-versions-plugin-0.64.0.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/github/ben-manes/gradle-versions-plugin/0.64.0/gradle-versions-plugin-0.64.0.jar",
+              "to": "https://plugins-artifacts.gradle.org/io.github.ben-manes/gradle-versions-plugin/0.64.0/b641b2e7e99a22791a9ab493d5e41b2fac9558c27d2cbe25673da3c40424aa12/gradle-versions-plugin-0.64.0.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradle/develocity-gradle-plugin/3.19/develocity-gradle-plugin-3.19.jar",
+              "to": "https://plugins-artifacts.gradle.org/com.gradle/develocity-gradle-plugin/3.19/2d4cddc4cb19dba6badc669e22f01b225ab30022fc9b8238d5ad86f308c8bb91/develocity-gradle-plugin-3.19.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradle/common-custom-user-data-gradle-plugin/2.0.2/common-custom-user-data-gradle-plugin-2.0.2.jar",
+              "to": "https://plugins-artifacts.gradle.org/com.gradle/common-custom-user-data-gradle-plugin/2.0.2/1eefa516932eb306189fe0534db0bc06e423705f33ff664650efd58d50ea1f21/common-custom-user-data-gradle-plugin-2.0.2.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/owasp/dependency-check-gradle/12.2.2/dependency-check-gradle-12.2.2.pom",
+              "to": "https://plugins-artifacts.gradle.org/org.owasp/dependency-check-gradle/12.2.2/9dc805853dfe93e41447e8f8c606f3c1fedd5ad2ad919fea4948f1c797eeb86f/dependency-check-gradle-12.2.2.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/owasp/dependency-check-gradle/12.2.2/dependency-check-gradle-12.2.2.module",
+              "to": "https://plugins-artifacts.gradle.org/org.owasp/dependency-check-gradle/12.2.2/d3ee9627bac792667a5c26e2a3d2cb64f0c632a1e7554af103f7303c7451ccd7/dependency-check-gradle-12.2.2.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/nosphere/apache/creadur-rat-gradle/0.11.0/creadur-rat-gradle-0.11.0.pom",
+              "to": "https://plugins-artifacts.gradle.org/org.nosphere.apache/creadur-rat-gradle/0.11.0/0f0fb7250d55e4f5b1a1477dea0ce297f72a1fa798a2412b148e97c8fb0ebb12/creadur-rat-gradle-0.11.0.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/nosphere/apache/creadur-rat-gradle/0.11.0/creadur-rat-gradle-0.11.0.module",
+              "to": "https://plugins-artifacts.gradle.org/org.nosphere.apache/creadur-rat-gradle/0.11.0/326850cbedaa1dd4858ac2e173965d363421008d28970aa5131a7a0abff68340/creadur-rat-gradle-0.11.0.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/swagger/core/v3/swagger-gradle-plugin/2.2.55/swagger-gradle-plugin-2.2.55.pom",
+              "to": "https://plugins-artifacts.gradle.org/io.swagger.core.v3/swagger-gradle-plugin/2.2.55/e4dec43c32bcab2e8c5f5cbd1068f4e28ea55f537895760f0028168742e142f6/swagger-gradle-plugin-2.2.55.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/swagger/core/v3/swagger-gradle-plugin/2.2.55/swagger-gradle-plugin-2.2.55.module",
+              "to": "https://plugins-artifacts.gradle.org/io.swagger.core.v3/swagger-gradle-plugin/2.2.55/88c9fc649ff04754f9769ce4a6f3186f6f5de1a917b06f64a2c707b3841ad994/swagger-gradle-plugin-2.2.55.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/github/spotbugs/snom/spotbugs-gradle-plugin/6.5.12/spotbugs-gradle-plugin-6.5.12.pom",
+              "to": "https://plugins-artifacts.gradle.org/com.github.spotbugs.snom/spotbugs-gradle-plugin/6.5.12/756eaa30bfbdefffa4f1700eeabe4d9879905d1cafee1c1ce8f01db9ac645205/spotbugs-gradle-plugin-6.5.12.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/github/spotbugs/snom/spotbugs-gradle-plugin/6.5.12/spotbugs-gradle-plugin-6.5.12.module",
+              "to": "https://plugins-artifacts.gradle.org/com.github.spotbugs.snom/spotbugs-gradle-plugin/6.5.12/5607bbf4749438573e64ed707054c5d3db2eb9d43fd2341846db888c8bf34a89/spotbugs-gradle-plugin-6.5.12.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/nosphere/apache/creadur-rat-gradle/0.11.0/creadur-rat-gradle-0.11.0.jar",
+              "to": "https://plugins-artifacts.gradle.org/org.nosphere.apache/creadur-rat-gradle/0.11.0/f58d28d83e3ce63cb25ea349f53cf97521da699f14a28622cce1b6f8994cb3f7/creadur-rat-gradle-0.11.0.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/owasp/dependency-check-gradle/12.2.2/dependency-check-gradle-12.2.2.jar",
+              "to": "https://plugins-artifacts.gradle.org/org.owasp/dependency-check-gradle/12.2.2/0d7155874a52c4680d44fba0341f3bdeada42fab7172bc74719dbf01fb5ee85e/dependency-check-gradle-12.2.2.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/swagger/core/v3/swagger-gradle-plugin/2.2.55/swagger-gradle-plugin-2.2.55.jar",
+              "to": "https://plugins-artifacts.gradle.org/io.swagger.core.v3/swagger-gradle-plugin/2.2.55/4e716f2791b9290d9ea9df1489e9436ddd5e97a14da8e0a3e56c480e6a8aa0dc/swagger-gradle-plugin-2.2.55.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/github/spotbugs/snom/spotbugs-gradle-plugin/6.5.12/spotbugs-gradle-plugin-6.5.12.jar",
+              "to": "https://plugins-artifacts.gradle.org/com.github.spotbugs.snom/spotbugs-gradle-plugin/6.5.12/c907a45cefc6971ede93027b03e99812c952539ee2c1addab2d67fed311dd750/spotbugs-gradle-plugin-6.5.12.jar",
+              "code": 303
+            }
+          ]
+        },
+        "reused": false,
+        "bundleDigest": "a8a4644d8c8be9af5bc43b1ead833ab568aa047abd0c03be91d1ce926c8137e2",
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T172344Z-2145590209fa3b39",
+      "outputs": "20261201T172344Z-24814186bf559ce0",
+      "diff": "20261201T172344Z-268178476d1e08af"
+    }
+  }
+}
