@@ -1,0 +1,100 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "bdfa420d1a290d1d12926fac471f52b477732339b77d967f3c7477632edb0886",
+  "runtimeSha256": "887cc849c7f683adf865af4024d42a061da7bdbdf0d9ff260f3461479737e14a",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "a30e67446353e9560474c51c397f315b72fe76f5164a4d0d6a60d1e3d1e8c395"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$Counter.class": "8ab1a5fb26747884c023d537bed427301ca0eb9184b198ce90709df2beaa49d8",
+        "PublicCaller.class": "4d122d387455015609bbeccbb6760beac5e06ad17cf4ec892acc9b287da8061c",
+        "UpgradeObservation.class": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "root=true@1|lazy=false@0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "lazy=false@1|root=true@0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "same=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "A,B|B,A|A,B|UnsupportedOperationException"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q5",
+          "outcome": {
+            "return": "0=true,1=true,2=true,3=true,4=true,5=true,6=true,7=true,8=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "root=true@0|lazy=false@1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "lazy=false@1|root=true@0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "same=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "A,B|B,A|A,B|UnsupportedOperationException"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q5",
+          "outcome": {
+            "return": "0=true,1=true,2=true,3=true,4=true,5=true,6=true,7=true,8=true"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
