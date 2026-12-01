@@ -1,0 +1,11 @@
+pins parent q101 {'return': 'absent|amount|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17'}
+pins parent q102 {'return': 'absent|amount|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17'}
+pins parent q103 {'return': 'amount|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17'}
+pins parent q104 {'return': '[t, n]|null|hi|7|true'}
+pins parent q105 {'return': 'absent|group'}
+pins fix q101 {'return': 'total|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17|amount'}
+pins fix q102 {'return': 'gross|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17|amount'}
+pins fix q103 {'return': 'amount|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17'}
+pins fix q104 {'return': '[t, n]|STRING|hi|7|true'}
+pins fix q105 {'return': '2|[a, b]|false'}
+change-plan [('q101', 'established'), ('q102', 'established'), ('q103', 'established'), ('q104', 'established'), ('q105', 'established')]

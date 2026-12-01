@@ -1,0 +1,83 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "eef61ea164a4b92268fbfbe2e8281c79b00682ff513e76fc19fd600296044f3c",
+  "runtimeSha256": "80f61e5ebf10f8cc7a6a3eb97d7df8fa965f24d31a65055426e4d4fbab64508a",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "1631e47254fa0d71ee81d91263fe3eebb828cd98299add2bc6afe431f48393ec"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "aae98fc1c4c8f69b72eeccff9d01b24f8076a7c41d09961cae0b77c577fa67cb",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q101",
+          "outcome": {
+            "return": "IncompatibleSchemaModificationException"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q102",
+          "outcome": {
+            "return": "IncompatibleSchemaModificationException"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q103",
+          "outcome": {
+            "return": "IncompatibleSchemaModificationException"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q104",
+          "outcome": {
+            "return": "IncompatibleSchemaModificationException|true|true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q101",
+          "outcome": {
+            "return": "L:[g1, b]:BINARY:BINARY"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q102",
+          "outcome": {
+            "return": "R:[g1, b]:INT32:BINARY"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q103",
+          "outcome": {
+            "return": "IncompatibleSchemaModificationException"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q104",
+          "outcome": {
+            "return": "L:[g1, b]:BINARY:BINARY|true|OPTIONAL|true|true"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
