@@ -7,11 +7,11 @@ The list contains 50 bare URLs. Searches of the case directories in the availabl
 | apache/commons-io#874 | written | Compared encode/flush, compact/flip and both read loops with testCodingError. Prefix order, exception subtype and the single post-error read remain open. |
 | apache/lucene#16382 | written | Read both wildcard parsers and TestWildcardQuery. The landed code reuses the wildcard segment and preserves literal escapes. Membership vectors and public raw graph comparisons remain unmeasured. |
 | apache/avro#3813 | written | Checked the negative adjustment and inverse against TestTimeConversions at the landed pair. Calculated the positive-side and composed readback values. Runtime results remain open. |
-| apache/parquet-java#3870 | not yet | Await the two-revision source review. |
-| FasterXML/jackson-databind#6048 | not yet | Await the two-revision source review. |
-| spring-projects/spring-framework#37394 | not yet | Await the two-revision source review. |
-| FasterXML/jackson-core#1674 | not yet | Await the two-revision source review. |
-| apache/logging-log4j2#4474 | not yet | Await the two-revision source review. |
+| apache/parquet-java#3870 | written | Read public cursor contract, both single-buffer bodies and the two-layout regression matrix. Derived the post-put/flip byte sequences; runtime readback remains open. |
+| FasterXML/jackson-databind#6048 | written | Read the pinned contextualization branch and both landed list regressions. They distinguish a converter alone from a converter combined with contentUsing. Public two-element callback and ordering checks remain open. |
+| spring-projects/spring-framework#37394 | written | Compared the two CompositeSet removal paths with CompositeMapTests and the PR’s reported shadow mapping. Factory histories and differently valued entry removal remain open. |
+| FasterXML/jackson-core#1674 | written | Read exact-length arithmetic, full and partial chunk writes, constructor and old StringBuilder path. Derived the sextets and the empty-input null difference; runtime and performance remain open. |
+| apache/logging-log4j2#4474 | written | Read KeyValuePair and DefaultConfigurationBuilder on both pins and the landed test assertions. Constructor and component-factory rejection remain runtime predictions. |
 | apache/commons-io#905 | not yet | Await the two-revision source review. |
 | apache/lucene#17045 | not yet | Await the two-revision source review. |
 | apache/parquet-java#3886 | not yet | Await the two-revision source review. |
