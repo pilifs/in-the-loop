@@ -1,0 +1,174 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/parquet-java/pull/3867",
+  "revisions": {
+    "parent": "a415da956ff6c2ff072338dd1c683c95dc20d040",
+    "fix": "1193f42ac4391705f142e4879f80c04c08f786c8"
+  },
+  "summary": "Read V1 double values when their level streams are absent",
+  "entry": "Use the public ColumnReaderImpl with the descriptor for `message test { required double foo; }`, an in-memory PageReader, an empty PrimitiveConverter, and the parsed library version. Supply two DataPageV1 pages containing the little-endian PLAIN doubles [12.5,13.5] and [14.5,15.5] respectively, 16 value bytes apiece, two values per page, no dictionary. Set the repetition-level header to PLAIN and the definition-level header to RLE. Omit both level streams, as required by the zero maxima. For each entry read repetition level, definition level and getDouble, then consume.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/parquet-java#3867.1",
+      "role": "Intent",
+      "domain": "Read the two pages in the given order.",
+      "statement": "The parent is predicted to fail reading the absent level before producing the first value. The merge yields (0,0,12.5), (0,0,13.5), (0,0,14.5), (0,0,15.5) in order.",
+      "basis": "The two reader levels are identically zero. At eight bytes per double all 16 bytes on each page belong to values. The original report identifies an unsupported level read.",
+      "falsifier": "Either pin disagrees, including a merge that reads four values with any wrong level or switched byte boundary.",
+      "control": "q3",
+      "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/parquet-java#3867.2",
+      "role": "Variation",
+      "domain": "Reverse only the order of the two complete pages.",
+      "statement": "The parent still fails at its first omitted level. Merge returns (0,0) with each value 14.5, 15.5, 12.5, 13.5 in that order.",
+      "basis": "Reordering whole pages preserves internal order and their metadata but changes which two doubles lead the column.",
+      "falsifier": "A page is skipped, read twice, or retains its original position.",
+      "control": "q3",
+      "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/parquet-java#3867.3",
+      "role": "Control",
+      "domain": "Change only the original pages’ unused repetition-level header from PLAIN to RLE.",
+      "statement": "Both return the original four triples exactly.",
+      "basis": "The pinned regression uses the conventional RLE/RLE header as the required-column control.",
+      "falsifier": "Either reader consumes a byte from a value to find a zero level.",
+      "control": "Independent expected readback: The pinned regression uses the conventional RLE/RLE header as the required-column control.",
+      "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/parquet-java#3867.4",
+      "role": "Challenge",
+      "domain": "Use a repeated double column and two V1 pages written in memory with RLE repetition and definition levels. Store the original four doubles with repetition levels 0,1,0,1 and definition level 1 throughout.",
+      "statement": "Both must return [(0,1,12.5),(1,1,13.5),(0,1,14.5),(1,1,15.5)] in page order.",
+      "basis": "Both maxima are now positive, so the encoded level streams carry real structure that the reader must honor.",
+      "falsifier": "A value is recovered but its row/definition level is zeroed or the second page is misaligned.",
+      "control": "q3",
+      "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+    },
+    {
+      "id": "q101",
+      "role": "Narrower obligation",
+      "projectionOf": "q1",
+      "statement": "The parent is predicted to fail reading the absent level before producing the first value. The merge yields (0,0,12.5), (0,0,13.5), (0,0,14.5), (0,0,15.5) in order.",
+      "domain": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Read the two pages in the given order.",
+      "basis": "The two reader levels are identically zero. At eight bytes per double all 16 bytes on each page belong to values. The original report identifies an unsupported level read.",
+      "falsifier": "Either pin disagrees, including a merge that reads four values with any wrong level or switched byte boundary.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "level-read|[]"
+        },
+        "fix": {
+          "return": "[0,0,12.5, 0,0,13.5, 0,0,14.5, 0,0,15.5]"
+        }
+      }
+    },
+    {
+      "id": "q102",
+      "role": "Narrower obligation",
+      "projectionOf": "q2",
+      "statement": "The parent still fails at its first omitted level. Merge returns (0,0) with each value 14.5, 15.5, 12.5, 13.5 in that order.",
+      "domain": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Reverse only the order of the two complete pages.",
+      "basis": "Reordering whole pages preserves internal order and their metadata but changes which two doubles lead the column.",
+      "falsifier": "A page is skipped, read twice, or retains its original position.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "level-read|[]"
+        },
+        "fix": {
+          "return": "[0,0,14.5, 0,0,15.5, 0,0,12.5, 0,0,13.5]"
+        }
+      }
+    },
+    {
+      "id": "q103",
+      "role": "Control",
+      "projectionOf": "q3",
+      "statement": "Both return the original four triples exactly.",
+      "domain": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Change only the original pages’ unused repetition-level header from PLAIN to RLE.",
+      "basis": "The pinned regression uses the conventional RLE/RLE header as the required-column control.",
+      "falsifier": "Either reader consumes a byte from a value to find a zero level.",
+      "control": "Independent expected readback: The pinned regression uses the conventional RLE/RLE header as the required-column control.",
+      "expected": {
+        "parent": {
+          "return": "[0,0,12.5, 0,0,13.5, 0,0,14.5, 0,0,15.5]"
+        },
+        "fix": {
+          "return": "[0,0,12.5, 0,0,13.5, 0,0,14.5, 0,0,15.5]"
+        }
+      }
+    },
+    {
+      "id": "q104",
+      "role": "Narrower obligation",
+      "projectionOf": "q4",
+      "statement": "Both must return [(0,1,12.5),(1,1,13.5),(0,1,14.5),(1,1,15.5)] in page order.",
+      "domain": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Use a repeated double column and two V1 pages written in memory with RLE repetition and definition levels. Store the original four doubles with repetition levels 0,1,0,1 and definition level 1 throughout.",
+      "basis": "Both maxima are now positive, so the encoded level streams carry real structure that the reader must honor.",
+      "falsifier": "A value is recovered but its row/definition level is zeroed or the second page is misaligned.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "[0,1,12.5, 1,1,13.5, 0,1,14.5, 1,1,15.5]"
+        },
+        "fix": {
+          "return": "[0,1,12.5, 1,1,13.5, 0,1,14.5, 1,1,15.5]"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Read V1 double values when their level streams are absent",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR reports four failures on the unchanged code in its parameterized suite and all 13 tests passing after the fix. The attached nanoparquet file was a separate upstream check. Counting rows alone would miss value-byte consumption or flattened repeated fields. The reversed-page trace is a prediction.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[ColumnReaderBase.java](https://github.com/apache/parquet-java/blob/1193f42ac4391705f142e4879f80c04c08f786c8/parquet-column/src/main/java/org/apache/parquet/column/impl/ColumnReaderBase.java) · [TestColumnReaderImpl.java](https://github.com/apache/parquet-java/blob/1193f42ac4391705f142e4879f80c04c08f786c8/parquet-column/src/test/java/org/apache/parquet/column/impl/TestColumnReaderImpl.java) · [Issue #3043](https://github.com/apache/parquet-java/issues/3043) · [Parquet format, definition and repetition levels](https://github.com/apache/parquet-format/blob/53b8bd8576827080d4382fa457003f45b41cda6e/README.md#L193-L200)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/parquet-java/3867/a415da956ff6c2ff072338dd1c683c95dc20d040-1193f42ac4391705f142e4879f80c04c08f786c8/public",
+    "setupTask": "source-runtime",
+    "provider": "org.apache.parquet.column.impl.ColumnReaderImpl",
+    "sourceOnly": true,
+    "qualification": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs."
+  },
+  "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file.",
+  "setupLimitation": {
+    "operation": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file.",
+    "receipts": [
+      {
+        "title": "First setup stop and release matches",
+        "path": "verification/projects/apache/parquet-java/3867/a415da956ff6c2ff072338dd1c683c95dc20d040-1193f42ac4391705f142e4879f80c04c08f786c8/setup-stop.json"
+      },
+      {
+        "title": "match all changed production source files and their binary release",
+        "path": "verification/results/2026/12/01/20261201-100000-java-pr-project-dept-released-parquet-jav-6b0d345f/result.json"
+      }
+    ]
+  },
+  "priorWork": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. The original setup stop and its receipts are retained below. The original-build questions remain separate from the qualified projection.",
+  "sourceSetup": {
+    "request": "verification/setups/java-pr-project-depth-sources/request.json",
+    "case": "parquet-java-3867",
+    "record": "verification/setups/java-pr-project-depth-sources/setup-record.json",
+    "created": false
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "parquet-java-3867"
+  }
+}

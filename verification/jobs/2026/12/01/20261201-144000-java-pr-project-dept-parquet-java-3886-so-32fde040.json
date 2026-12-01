@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-144000-java-pr-project-dept-parquet-java-3886-so-32fde040",
+  "title": "parquet-java-3886: source-runtime on the prepared inputs",
+  "description": "A task of the setup java-pr-project-depth-sources (request verification/setups/java-pr-project-depth-sources/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/e85a1a702d6aa9bbbcd3d881391b7553bd0a65670e58cf15cc2c87f91c85394f.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "java-pr-project-depth-sources"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "parquet-java-3886",
+  "batch": {
+    "id": "java-pr-project-depth-sources",
+    "row": "parquet-java-3886-source-runtime",
+    "work": "32fde04004b4977604809621e95e30cc4dde2dc8a1f5a4ec766d0ba322c2716e"
+  },
+  "submitted": {
+    "by": "Project depth Proof Workflow",
+    "at": "2026-12-01T14:40:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "e85a1a702d6aa9bbbcd3d881391b7553bd0a65670e58cf15cc2c87f91c85394f"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "4m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "parent",
+      "phase": "build",
+      "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3886 parent 89e01ee32ade7add1a7202e84772b3a831a9904b 0902b0105b62fdc43d80abe3d3a059b0e8369010"
+    },
+    {
+      "name": "fix",
+      "phase": "build",
+      "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3886 fix 89e01ee32ade7add1a7202e84772b3a831a9904b 0902b0105b62fdc43d80abe3d3a059b0e8369010"
+    }
+  ],
+  "outputs": [
+    "verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime/artifacts-parent.json",
+    "verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime/artifacts-fix.json"
+  ]
+}

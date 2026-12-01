@@ -1,0 +1,82 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37599",
+  "revisions": {
+    "parent": "b34ac80089f828a65a86a8453eb95d2e206fee5e",
+    "fix": "a5e9021c0c1b0814f6e56f36a79d7169895cc29c"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-project-depth/request.json",
+    "case": "spring-framework-37599",
+    "record": "verification/setups/java-pr-project-depth/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+  "lockSha256": "ca147183391381f4535ecb3a02455407b6ae37bffc85df39f63d7c14e4b43671",
+  "jdk": {
+    "id": "tool:jdk-25",
+    "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+    "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/45e1f74ed3b39497db253a3fa0ddeca9ec4fa25e00e3205aa8540709c11d0a20.json",
+      "receipt": "verification/readiness/receipts/45e1f74ed3b39497db253a3fa0ddeca9ec4fa25e00e3205aa8540709c11d0a20.json",
+      "receiptKey": "45e1f74ed3b39497db253a3fa0ddeca9ec4fa25e00e3205aa8540709c11d0a20",
+      "job": "20261201-100000-java-pr-project-dept-spring-framework-375-d76fe645",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "2171d1a6460c21ce3e82cbf55df0b6a8bdf23c51f5a42d7d797682dcc55c6ed2",
+      "testsExecuted": 13,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-project-depth/out/spring-framework-37599/landed-tests/artifacts-fix.json",
+          "sha256": "7adff3055c3d7ec5ca47ceec07e2f9385f92057c5d869bc86d57fb1b8e2bed64",
+          "contents": {
+            "case": "spring-framework-37599",
+            "changedSources": [
+              "org/springframework/web/method/HandlerTypePredicate"
+            ],
+            "jars": [
+              {
+                "bytes": 2303721,
+                "changedClasses": {
+                  "org/springframework/web/method/HandlerTypePredicate$Builder.class": "0c27db5196eeb196ed2e0bc88ff02462ddab0df972a0a0fea934fe13e49f729e",
+                  "org/springframework/web/method/HandlerTypePredicate.class": "6705528d62bfe7b8445d65bfa7dbfb7f420aa22aef030641a369a55d2c4ace67"
+                },
+                "name": "spring-web-7.1.1-SNAPSHOT.jar",
+                "sha256": "37a930e5298ac96c6cdbf462f229b8d06d24abc90f268ef18a97af270f0fe3bf"
+              }
+            ],
+            "revision": "a5e9021c0c1b0814f6e56f36a79d7169895cc29c",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-project-depth/out/spring-framework-37599/landed-tests/artifacts-parent.json",
+          "sha256": "c6bfda357aacb8356b87bd3246f3357b3cb29bf46b7301b7d8e73a1bc0382820",
+          "contents": {
+            "case": "spring-framework-37599",
+            "changedSources": [
+              "org/springframework/web/method/HandlerTypePredicate"
+            ],
+            "jars": [
+              {
+                "bytes": 2303660,
+                "changedClasses": {
+                  "org/springframework/web/method/HandlerTypePredicate$Builder.class": "f362bca1c20b29c2f453841d6538e7852f077a81651673a057d2e0454d53f6b2",
+                  "org/springframework/web/method/HandlerTypePredicate.class": "a5a41b2a89ea23479244def86866bdc4199f35c448dde45eb4ce1cdec1ccf67b"
+                },
+                "name": "spring-web-7.1.1-SNAPSHOT.jar",
+                "sha256": "33d2512a1eb504bcaf59393194850126fb06d5814a26ff47949486bcf9c72ed2"
+              }
+            ],
+            "revision": "b34ac80089f828a65a86a8453eb95d2e206fee5e",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

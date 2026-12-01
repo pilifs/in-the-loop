@@ -470,6 +470,46 @@
       }
     },
     {
+      "row": "logging-log4j2-4474-caller-runtime",
+      "override": {
+        "title": "logging-log4j2-4474: caller-runtime on the prepared inputs",
+        "case": "logging-log4j2-4474",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/1b212c82f63b3d457a94381dcc897c83c696c023ee776c25c2bf5c24c412312f.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "1b212c82f63b3d457a94381dcc897c83c696c023ee776c25c2bf5c24c412312f"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/java-pr-project-depth/out/logging-log4j2-4474/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/logging-log4j2-4474/caller-runtime\" && CASE_CAPTURE_RUNTIME=log4j-core CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=140ff0af9c1b56268bf42af2e48503fe1a6ae99a CASE_PARENT=a2ff4fa45e29be1df3fd25b8bb4bd866825fec4c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4474 fix \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/java-pr-project-depth/out/logging-log4j2-4474/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/logging-log4j2-4474/caller-runtime\" && CASE_CAPTURE_RUNTIME=log4j-core CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=140ff0af9c1b56268bf42af2e48503fe1a6ae99a CASE_PARENT=a2ff4fa45e29be1df3fd25b8bb4bd866825fec4c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4474 parent \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4474/caller-runtime/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4474/caller-runtime/artifacts-fix.json"
+        ],
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "12m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
       "row": "commons-io-905-landed-tests",
       "override": {
         "title": "commons-io-905: landed-tests on the prepared inputs",
@@ -844,6 +884,46 @@
       }
     },
     {
+      "row": "logging-log4j2-4245-caller-runtime",
+      "override": {
+        "title": "logging-log4j2-4245: caller-runtime on the prepared inputs",
+        "case": "logging-log4j2-4245",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/4549534d361f7236440f4d8b001e428fe439009095e86229429cbdf39a9f5a83.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "4549534d361f7236440f4d8b001e428fe439009095e86229429cbdf39a9f5a83"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/java-pr-project-depth/out/logging-log4j2-4245/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/logging-log4j2-4245/caller-runtime\" && CASE_CAPTURE_RUNTIME=log4j-core CASE_MAVEN_FLAGS='-Dxml.skip=true -pl log4j-api-java9,log4j-core-java9' CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=abcb38f9ccbe52542b660f939cef4066b6012c66 CASE_PARENT=668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4245 fix \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/java-pr-project-depth/out/logging-log4j2-4245/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/logging-log4j2-4245/caller-runtime\" && CASE_CAPTURE_RUNTIME=log4j-core CASE_MAVEN_FLAGS='-Dxml.skip=true -pl log4j-api-java9,log4j-core-java9' CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=abcb38f9ccbe52542b660f939cef4066b6012c66 CASE_PARENT=668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4245 parent \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4245/caller-runtime/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4245/caller-runtime/artifacts-fix.json"
+        ],
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "12m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
       "row": "avro-3908-landed-tests",
       "override": {
         "title": "avro-3908: landed-tests on the prepared inputs",
@@ -1169,6 +1249,46 @@
       }
     },
     {
+      "row": "spring-framework-37599-caller-runtime",
+      "override": {
+        "title": "spring-framework-37599: caller-runtime on the prepared inputs",
+        "case": "spring-framework-37599",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/adea63d2be91f62b1cbb8ec6df7a7235d6fd27ee855364fe2db166fc18a85c91.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "adea63d2be91f62b1cbb8ec6df7a7235d6fd27ee855364fe2db166fc18a85c91"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/java-pr-project-depth/out/spring-framework-37599/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/spring-framework-37599/caller-runtime\" && CASE_CAPTURE_RUNTIME=spring-web CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=a5e9021c0c1b0814f6e56f36a79d7169895cc29c CASE_PARENT=b34ac80089f828a65a86a8453eb95d2e206fee5e bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37599 fix \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/java-pr-project-depth/out/spring-framework-37599/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/spring-framework-37599/caller-runtime\" && CASE_CAPTURE_RUNTIME=spring-web CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=a5e9021c0c1b0814f6e56f36a79d7169895cc29c CASE_PARENT=b34ac80089f828a65a86a8453eb95d2e206fee5e bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37599 parent \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/spring-framework-37599/caller-runtime/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/spring-framework-37599/caller-runtime/artifacts-fix.json"
+        ],
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "12m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
       "row": "lucene-16593-landed-tests",
       "override": {
         "title": "lucene-16593: landed-tests on the prepared inputs",
@@ -1299,6 +1419,46 @@
       }
     },
     {
+      "row": "logging-log4j2-4420-caller-runtime",
+      "override": {
+        "title": "logging-log4j2-4420: caller-runtime on the prepared inputs",
+        "case": "logging-log4j2-4420",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/bccc2bfee30468c474b3ec9e53794b3e7f66cfc11c565b00567a07facf96d488.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "bccc2bfee30468c474b3ec9e53794b3e7f66cfc11c565b00567a07facf96d488"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime\" && CASE_CAPTURE_RUNTIME=log4j-core CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=0abfa7ded449895129656ad80b946b3bb2869606 CASE_PARENT=5077b39cefdd83aaddff50d01a4d737ccb318e07 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4420 fix \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime\" && CASE_CAPTURE_RUNTIME=log4j-core CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=0abfa7ded449895129656ad80b946b3bb2869606 CASE_PARENT=5077b39cefdd83aaddff50d01a4d737ccb318e07 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4420 parent \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4420/caller-runtime/artifacts-fix.json"
+        ],
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "12m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
       "row": "avro-3822-landed-tests",
       "override": {
         "title": "avro-3822: landed-tests on the prepared inputs",
@@ -1353,6 +1513,46 @@
         "requires": [],
         "stopOnFailure": false,
         "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "avro-3822-caller-runtime",
+      "override": {
+        "title": "avro-3822: caller-runtime on the prepared inputs",
+        "case": "avro-3822",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/091f2727f27ece9122dc2538b95ae01b76c0966717e9ebe3c0ae97c4eeb4a2d2.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "091f2727f27ece9122dc2538b95ae01b76c0966717e9ebe3c0ae97c4eeb4a2d2"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/java-pr-project-depth/out/avro-3822/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/avro-3822/caller-runtime\" && CASE_CAPTURE_RUNTIME=lang/java/idl CASE_PARENT_TESTS=none CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=326950f40c1172f7564c757b0e51c39883721083 CASE_PARENT=87212a6d47247a30dff247d16386d722c56d4390 bash verification/setups/java-pr-project-depth/case_task.sh avro-3822 fix \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/java-pr-project-depth/out/avro-3822/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/avro-3822/caller-runtime\" && CASE_CAPTURE_RUNTIME=lang/java/idl CASE_PARENT_TESTS=none CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=326950f40c1172f7564c757b0e51c39883721083 CASE_PARENT=87212a6d47247a30dff247d16386d722c56d4390 bash verification/setups/java-pr-project-depth/case_task.sh avro-3822 parent \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/avro-3822/caller-runtime/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/avro-3822/caller-runtime/artifacts-fix.json"
+        ],
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "12m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
       }
     },
     {
@@ -1616,6 +1816,46 @@
       }
     },
     {
+      "row": "lucene-17001-caller-runtime",
+      "override": {
+        "title": "lucene-17001: caller-runtime on the prepared inputs",
+        "case": "lucene-17001",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/0b207e4cfecfe326149701cfc4e7f81466757c656fe90aa09707258d4747e633.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "0b207e4cfecfe326149701cfc4e7f81466757c656fe90aa09707258d4747e633"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/java-pr-project-depth/out/lucene-17001/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/lucene-17001/caller-runtime\" && CASE_CAPTURE_RUNTIME=lucene/analysis/common CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a20960887bdb3fd760e04e7d60da5ce18251ae9a CASE_PARENT=cebd99d6c9455d186023f1b6824028b69a355a51 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17001 fix \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/java-pr-project-depth/out/lucene-17001/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/lucene-17001/caller-runtime\" && CASE_CAPTURE_RUNTIME=lucene/analysis/common CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a20960887bdb3fd760e04e7d60da5ce18251ae9a CASE_PARENT=cebd99d6c9455d186023f1b6824028b69a355a51 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17001 parent \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/lucene-17001/caller-runtime/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/lucene-17001/caller-runtime/artifacts-fix.json"
+        ],
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "12m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
       "row": "spring-framework-37081-landed-tests",
       "override": {
         "title": "spring-framework-37081: landed-tests on the prepared inputs",
@@ -1681,6 +1921,46 @@
       }
     },
     {
+      "row": "spring-framework-37081-caller-runtime",
+      "override": {
+        "title": "spring-framework-37081: caller-runtime on the prepared inputs",
+        "case": "spring-framework-37081",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/1eeff053f4d1e321fcdfc88f5ef8efcebb5726f2f6b42ed190c791f50c3f6afb.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "1eeff053f4d1e321fcdfc88f5ef8efcebb5726f2f6b42ed190c791f50c3f6afb"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/java-pr-project-depth/out/spring-framework-37081/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/spring-framework-37081/caller-runtime\" && CASE_CAPTURE_RUNTIME=spring-beans CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=badddeb0dcda388b661886134f5ceb56c89e7e6b CASE_PARENT=50f923ace4f49ad31dac77016fad83d3d60e6351 bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37081 fix \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/java-pr-project-depth/out/spring-framework-37081/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/spring-framework-37081/caller-runtime\" && CASE_CAPTURE_RUNTIME=spring-beans CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=badddeb0dcda388b661886134f5ceb56c89e7e6b CASE_PARENT=50f923ace4f49ad31dac77016fad83d3d60e6351 bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37081 parent \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/spring-framework-37081/caller-runtime/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/spring-framework-37081/caller-runtime/artifacts-fix.json"
+        ],
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "12m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
       "row": "logging-log4j2-4469-landed-tests",
       "override": {
         "title": "logging-log4j2-4469: landed-tests on the prepared inputs",
@@ -1743,6 +2023,46 @@
         "requires": [],
         "stopOnFailure": false,
         "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "logging-log4j2-4469-caller-runtime",
+      "override": {
+        "title": "logging-log4j2-4469: caller-runtime on the prepared inputs",
+        "case": "logging-log4j2-4469",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/b79bcaeddc6a33571df7be7b08855925fc2f1878f4dfa1a6177db7c464b54113.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "b79bcaeddc6a33571df7be7b08855925fc2f1878f4dfa1a6177db7c464b54113"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/java-pr-project-depth/out/logging-log4j2-4469/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/logging-log4j2-4469/caller-runtime\" && CASE_CAPTURE_RUNTIME=log4j-core CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=ea28f5a78b22c342fa11087adec1d34f356f7f8d CASE_PARENT=df88b41665bdd92287dbf203eb40fb5139992fb2 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4469 fix \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/java-pr-project-depth/out/logging-log4j2-4469/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/logging-log4j2-4469/caller-runtime\" && CASE_CAPTURE_RUNTIME=log4j-core CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=ea28f5a78b22c342fa11087adec1d34f356f7f8d CASE_PARENT=df88b41665bdd92287dbf203eb40fb5139992fb2 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4469 parent \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4469/caller-runtime/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4469/caller-runtime/artifacts-fix.json"
+        ],
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "12m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
       }
     },
     {
@@ -2518,6 +2838,46 @@
       }
     },
     {
+      "row": "spring-framework-37445-caller-runtime",
+      "override": {
+        "title": "spring-framework-37445: caller-runtime on the prepared inputs",
+        "case": "spring-framework-37445",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/1107e11c82b4e20d321f1bd9dff12c1d7cc5f3d25e79f2ba92d7834db1ff1b27.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "1107e11c82b4e20d321f1bd9dff12c1d7cc5f3d25e79f2ba92d7834db1ff1b27"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/java-pr-project-depth/out/spring-framework-37445/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/spring-framework-37445/caller-runtime\" && CASE_CAPTURE_RUNTIME=spring-web DEPTH_SERVLET=1 CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=ab937eebd11aca7d9561b643e81900d233bd49ca CASE_PARENT=b29f36d1da6b6d52874396547593b35aa34526f0 bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37445 fix \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/java-pr-project-depth/out/spring-framework-37445/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/spring-framework-37445/caller-runtime\" && CASE_CAPTURE_RUNTIME=spring-web DEPTH_SERVLET=1 CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=ab937eebd11aca7d9561b643e81900d233bd49ca CASE_PARENT=b29f36d1da6b6d52874396547593b35aa34526f0 bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37445 parent \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/spring-framework-37445/caller-runtime/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/spring-framework-37445/caller-runtime/artifacts-fix.json"
+        ],
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "12m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
       "row": "jackson-core-1821-landed-tests",
       "override": {
         "title": "jackson-core-1821: landed-tests on the prepared inputs",
@@ -2648,6 +3008,46 @@
       }
     },
     {
+      "row": "logging-log4j2-4419-caller-runtime",
+      "override": {
+        "title": "logging-log4j2-4419: caller-runtime on the prepared inputs",
+        "case": "logging-log4j2-4419",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/8a7e518019679bce9dacc2b430c731ada649a8b2ebc324813f1185bf10d8ce45.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "8a7e518019679bce9dacc2b430c731ada649a8b2ebc324813f1185bf10d8ce45"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/java-pr-project-depth/out/logging-log4j2-4419/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/logging-log4j2-4419/caller-runtime\" && CASE_CAPTURE_RUNTIME=log4j-core CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=37374d9facd9460a7c3eb0954fa9dbee3942572b CASE_PARENT=3b80d405578ac732cbc28aca3cc21491acc07fe7 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4419 fix \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/java-pr-project-depth/out/logging-log4j2-4419/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/logging-log4j2-4419/caller-runtime\" && CASE_CAPTURE_RUNTIME=log4j-core CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=37374d9facd9460a7c3eb0954fa9dbee3942572b CASE_PARENT=3b80d405578ac732cbc28aca3cc21491acc07fe7 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4419 parent \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4419/caller-runtime/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/logging-log4j2-4419/caller-runtime/artifacts-fix.json"
+        ],
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "12m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
       "row": "lucene-17067-landed-tests",
       "override": {
         "title": "lucene-17067: landed-tests on the prepared inputs",
@@ -2775,6 +3175,46 @@
         "requires": [],
         "stopOnFailure": false,
         "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "spring-framework-37192-caller-runtime",
+      "override": {
+        "title": "spring-framework-37192: caller-runtime on the prepared inputs",
+        "case": "spring-framework-37192",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/d7f322fa2b2281e694c566cddc1e945530fedbb82bef06575d7728b751faafe1.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "d7f322fa2b2281e694c566cddc1e945530fedbb82bef06575d7728b751faafe1"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/java-pr-project-depth/out/spring-framework-37192/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/spring-framework-37192/caller-runtime\" && CASE_CAPTURE_RUNTIME=spring-core,spring-web CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=2028eb3694babca20cbcb95a966b50b3e6fe71ca CASE_PARENT=ee19b96ee9a6ba9264194268e28ebaf9705ff59d bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37192 fix \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/java-pr-project-depth/out/spring-framework-37192/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/spring-framework-37192/caller-runtime\" && CASE_CAPTURE_RUNTIME=spring-core,spring-web CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=2028eb3694babca20cbcb95a966b50b3e6fe71ca CASE_PARENT=ee19b96ee9a6ba9264194268e28ebaf9705ff59d bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37192 parent \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/out/spring-framework-37192/caller-runtime/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth/out/spring-framework-37192/caller-runtime/artifacts-fix.json"
+        ],
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "12m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
       }
     },
     {

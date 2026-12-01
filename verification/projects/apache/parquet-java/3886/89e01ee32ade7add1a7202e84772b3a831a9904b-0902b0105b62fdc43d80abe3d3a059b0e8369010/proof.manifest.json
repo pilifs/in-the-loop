@@ -1,0 +1,55 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-parquet-java-3886-973ddba3e322-proof",
+  "created": "2026-12-01T14:14:05+00:00",
+  "title": "Review https://github.com/apache/parquet-java/pull/3886 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/apache/parquet-java/pull/3886 on the pinned landed change",
+        "description": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Propagate non-strict merging into nested Parquet groups",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-parquet-java-3886-973ddba3e322",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-144000-java-pr-project-dept-parquet-java-3886-so-2e649538"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "5m",
+          "timeout": "18m"
+        },
+        "steps": [
+          {
+            "name": "Compare the exact-source public histories on the registered support runtime",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/parquet-java/3886/89e01ee32ade7add1a7202e84772b3a831a9904b-0902b0105b62fdc43d80abe3d3a059b0e8369010 765985d317b6898a1b7809994657874e3fbdd4ca17366a5e4d7a8a9b396dd30d"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/parquet-java/3886/89e01ee32ade7add1a7202e84772b3a831a9904b-0902b0105b62fdc43d80abe3d3a059b0e8369010/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    }
+  ]
+}

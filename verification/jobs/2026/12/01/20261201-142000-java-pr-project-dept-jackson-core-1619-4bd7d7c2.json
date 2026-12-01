@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-142000-java-pr-project-dept-jackson-core-1619-4bd7d7c2",
+  "title": "Review https://github.com/fasterxml/jackson-core/pull/1619 on the pinned landed change",
+  "description": "Complete classpath build from this exact Jackson Core revision, its original resources and version template, and the FastDoubleParser 2.0.1 dependency named in its own POM. Route tree and typed reads through every parser in a sequence",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-jackson-core-1619-cca3fcd1e365",
+  "batch": {
+    "id": "java-pr-project-depth-proofs",
+    "row": "jackson-core-1619",
+    "work": "4bd7d7c25bf35f9ab69d68cb9b8c3d62a371b9ed8a3119bb770c091e897dc9c0"
+  },
+  "submitted": {
+    "at": "2026-12-01T14:20:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-144000-java-pr-project-dept-jackson-core-1619-so-988df263"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "5m",
+    "timeout": "18m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the exact-source public histories on the registered support runtime",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/fasterxml/jackson-core/1619/0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca-479765ba7abd52c283e81ed7a47aee0f09ba3032 7c85d2579a86f0ea49942cbde4bea9ecdb4907a24f9344e8ac13ba601d51d51f"
+    }
+  ],
+  "outputs": [
+    "verification/projects/fasterxml/jackson-core/1619/0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca-479765ba7abd52c283e81ed7a47aee0f09ba3032/runs"
+  ]
+}

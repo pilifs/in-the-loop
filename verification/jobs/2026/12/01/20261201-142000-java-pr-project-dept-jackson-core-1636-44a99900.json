@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-142000-java-pr-project-dept-jackson-core-1636-44a99900",
+  "title": "Review https://github.com/fasterxml/jackson-core/pull/1636 on the pinned landed change",
+  "description": "Compare decoded JSON Pointer prefixes in their direction of travel",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-jackson-core-1636-5ec45698cfb6",
+  "batch": {
+    "id": "java-pr-project-depth-proofs",
+    "row": "jackson-core-1636",
+    "work": "44a99900f06aa8c61173b3f1c969cdd3dbe7440451537a52af924f600e09c147"
+  },
+  "submitted": {
+    "at": "2026-12-01T14:20:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-100000-java-pr-project-dept-jackson-core-1636-la-7b9adc47"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/fasterxml/jackson-core/1636/a599dc31b38fb1d7764661df2b36459244e96c64-a983197a26f9279f64bbafcc6d26799ff5a008b3 d0b314004dc6eb4f80fe7d999d283d21dd69abe59c33b801af16aa5ef380764e"
+    }
+  ],
+  "outputs": [
+    "verification/projects/fasterxml/jackson-core/1636/a599dc31b38fb1d7764661df2b36459244e96c64-a983197a26f9279f64bbafcc6d26799ff5a008b3/runs"
+  ]
+}

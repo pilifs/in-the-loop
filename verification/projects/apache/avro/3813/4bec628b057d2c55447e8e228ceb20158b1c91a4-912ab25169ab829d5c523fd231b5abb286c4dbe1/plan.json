@@ -1,0 +1,109 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/avro/pull/3813",
+  "revisions": {
+    "parent": "4bec628b057d2c55447e8e228ceb20158b1c91a4",
+    "fix": "912ab25169ab829d5c523fd231b5abb286c4dbe1"
+  },
+  "summary": "Count nanoseconds on the negative side of the epoch",
+  "entry": "Use a new TimeConversions.TimestampNanosConversion, its getRecommendedSchema() and LogicalTypes.timestampNanos(). Call toLong on an Instant and use the same schema and logical type for readback.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/avro#3813.1",
+      "role": "Intent",
+      "domain": "Instant.EPOCH.minusNanos(1)",
+      "statement": "Parent 998999999L → landed −1L.",
+      "basis": "The instant is exactly one nanosecond before zero. The PR gives the historical value.",
+      "falsifier": "A different signed long on either pin.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "998999999"
+        },
+        "fix": {
+          "return": "-1"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/avro#3813.2",
+      "role": "Variation",
+      "domain": "Change only the offset from −1 ns to +1 ns.",
+      "statement": "Both return 1L.",
+      "basis": "Positive epoch seconds plus the nanosecond field need no negative adjustment.",
+      "falsifier": "Either returns zero, a negative value, or a different scale.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "1"
+        },
+        "fix": {
+          "return": "1"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/avro#3813.3",
+      "role": "Control",
+      "domain": "Use Instant.ofEpochSecond(-1) with no fractional part.",
+      "statement": "Both return −1000000000L.",
+      "basis": "One whole second contains one billion nanoseconds.",
+      "falsifier": "A microsecond count or a value of the wrong sign.",
+      "control": "Independent expected readback: One whole second contains one billion nanoseconds.",
+      "expected": {
+        "parent": {
+          "return": "-1000000000"
+        },
+        "fix": {
+          "return": "-1000000000"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/avro#3813.4",
+      "role": "Challenge",
+      "domain": "Pass the intent result to fromLong.",
+      "statement": "Parent returns EPOCH + 998999999 ns. Landed returns the original EPOCH − 1 ns exactly.",
+      "basis": "The decoder takes a quotient and remainder in nanoseconds and Instant normalizes the remainder.",
+      "falsifier": "The written number looks correct but its decoded Instant differs.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "998999999|0|998999999"
+        },
+        "fix": {
+          "return": "-1|-1|999999999"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Count nanoseconds on the negative side of the epoch",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR reports the parent result. TestTimeConversions asserts the two directions separately. Constructing only a Java Instant never exercises Avro’s conversion. The proposed round trip remains unmeasured.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[TimeConversions.java](https://github.com/apache/avro/blob/912ab25169ab829d5c523fd231b5abb286c4dbe1/lang/java/avro/src/main/java/org/apache/avro/data/TimeConversions.java) · [TimeConversions.java (parent)](https://github.com/apache/avro/blob/4bec628b057d2c55447e8e228ceb20158b1c91a4/lang/java/avro/src/main/java/org/apache/avro/data/TimeConversions.java) · [TestTimeConversions.java](https://github.com/apache/avro/blob/912ab25169ab829d5c523fd231b5abb286c4dbe1/lang/java/avro/src/test/java/org/apache/avro/data/TestTimeConversions.java) · [pom.xml](https://github.com/apache/avro/blob/912ab25169ab829d5c523fd231b5abb286c4dbe1/lang/java/avro/pom.xml) · [AVRO-4269](https://issues.apache.org/jira/browse/AVRO-4269).",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/avro/3813/4bec628b057d2c55447e8e228ceb20158b1c91a4-912ab25169ab829d5c523fd231b5abb286c4dbe1/public",
+    "setupTask": "landed-tests",
+    "provider": "org.apache.avro.data.TimeConversions$TimestampNanosConversion",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "avro-3813"
+  }
+}

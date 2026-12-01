@@ -1,0 +1,295 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/avro/pull/3813",
+  "kind": "landed",
+  "summary": "Count nanoseconds on the negative side of the epoch",
+  "revisions": {
+    "parent": "4bec628b057d2c55447e8e228ceb20158b1c91a4",
+    "fix": "912ab25169ab829d5c523fd231b5abb286c4dbe1"
+  },
+  "compare": "https://github.com/apache/avro/compare/4bec628b057d2c55447e8e228ceb20158b1c91a4...912ab25169ab829d5c523fd231b5abb286c4dbe1",
+  "submittedHead": "89c2201718ac028b957cb440d2c152e8617e42bd",
+  "targetTip": "d77446e5d05cd68c28d09c1af800a428dea34e03",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/avro#3813.1",
+      "role": "Intent",
+      "domain": "Instant.EPOCH.minusNanos(1)",
+      "statement": "Parent 998999999L → landed −1L.",
+      "basis": "The instant is exactly one nanosecond before zero. The PR gives the historical value.",
+      "falsifier": "A different signed long on either pin.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "998999999"
+        },
+        "fix": {
+          "return": "-1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "998999999"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3813-40cd7c34/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "-1"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3813-40cd7c34/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-avro-3813-40cd7c34",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3813-40cd7c34/change-plan/receipts/23a24141e3fa1fcfdb9edf20e6abf899c398a6d9a97e60a78bb5b83b21a6cc65.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-avro-3813-40cd7c34/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/avro#3813.2",
+      "role": "Variation",
+      "domain": "Change only the offset from −1 ns to +1 ns.",
+      "statement": "Both return 1L.",
+      "basis": "Positive epoch seconds plus the nanosecond field need no negative adjustment.",
+      "falsifier": "Either returns zero, a negative value, or a different scale.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "1"
+        },
+        "fix": {
+          "return": "1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3813-40cd7c34/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3813-40cd7c34/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-avro-3813-40cd7c34",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3813-40cd7c34/change-plan/receipts/50a42dd59d8f5a04e89b8abec32de7b6b6f95f78db87523d065de6fdbfb3265e.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-avro-3813-40cd7c34/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/avro#3813.3",
+      "role": "Control",
+      "domain": "Use Instant.ofEpochSecond(-1) with no fractional part.",
+      "statement": "Both return −1000000000L.",
+      "basis": "One whole second contains one billion nanoseconds.",
+      "falsifier": "A microsecond count or a value of the wrong sign.",
+      "control": "Independent expected readback: One whole second contains one billion nanoseconds.",
+      "expected": {
+        "parent": {
+          "return": "-1000000000"
+        },
+        "fix": {
+          "return": "-1000000000"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "-1000000000"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3813-40cd7c34/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "-1000000000"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3813-40cd7c34/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-avro-3813-40cd7c34",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3813-40cd7c34/change-plan/receipts/4fa2f690f1a29969a7eca4af0eb7d24885e01ab2b63509a5e47489392c700050.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-avro-3813-40cd7c34/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/avro#3813.4",
+      "role": "Challenge",
+      "domain": "Pass the intent result to fromLong.",
+      "statement": "Parent returns EPOCH + 998999999 ns. Landed returns the original EPOCH − 1 ns exactly.",
+      "basis": "The decoder takes a quotient and remainder in nanoseconds and Instant normalizes the remainder.",
+      "falsifier": "The written number looks correct but its decoded Instant differs.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "998999999|0|998999999"
+        },
+        "fix": {
+          "return": "-1|-1|999999999"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "998999999|0|998999999"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3813-40cd7c34/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "-1|-1|999999999"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3813-40cd7c34/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-avro-3813-40cd7c34",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3813-40cd7c34/change-plan/receipts/f78a7d60bbcab90eb44796ae3cbafb6bdfab99d134a214289177981311d70e0f.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-avro-3813-40cd7c34/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Count nanoseconds on the negative side of the epoch",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR reports the parent result. TestTimeConversions asserts the two directions separately. Constructing only a Java Instant never exercises Avro’s conversion. The proposed round trip remains unmeasured.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-avro-3813-40cd7c34",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "7fd725e744471ca9fd3829fdab3f688e34c89f99",
+      "finishedAt": "2026-12-01T14:44:31+00:00",
+      "receiptSha256": "79ab46b23afee70d6f92f90f0036167208d5c6e9670f19f75b687704af661674",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-avro-3813-40cd7c34.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-avro-3813-40cd7c34/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-avro-3813-40cd7c34/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/11a2013e9a34fba4b171ae44426778f83045b632054dcf926618809cb4b1d86d.json",
+        "job": "20261201-100000-java-pr-project-dept-avro-3813-landed-tes-b6cfa7e4",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 1826.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-142000-java-pr-project-dept-logging-log4j2-4245-13a3ab5c",
+  "title": "Review https://github.com/apache/logging-log4j2/pull/4245 on the pinned landed change",
+  "description": "Render an empty CSV row for a message with null parameters",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-logging-log4j2-4245-7d028bc1fee0",
+  "batch": {
+    "id": "java-pr-project-depth-proofs",
+    "row": "logging-log4j2-4245",
+    "work": "13a3ab5c95acd72f6f23af7048162f535d95c9245d799f21e800818133b0b8c7"
+  },
+  "submitted": {
+    "at": "2026-12-01T14:20:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-100000-java-pr-project-dept-logging-log4j2-4245-e0e89998"
+    },
+    {
+      "job": "20261201-142400-resolve-4549534d361f-logging-log4j2-4245"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/logging-log4j2/4245/668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c-abcb38f9ccbe52542b660f939cef4066b6012c66 fb18d3e58054d0ce244b909dbc4018d41db718803d3ec6c34806deca3068aff4"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/logging-log4j2/4245/668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c-abcb38f9ccbe52542b660f939cef4066b6012c66/runs"
+  ]
+}

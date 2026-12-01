@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/avro/pull/3822",
+  "revisions": {
+    "parent": "87212a6d47247a30dff247d16386d722c56d4390",
+    "fix": "326950f40c1172f7564c757b0e51c39883721083"
+  },
+  "entry": "org.apache.avro.idl.IdlUtils",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Use symbols [ACTIVE,INACTIVE].",
+      "prediction": "Both retain that symbol order. Parent default null → landed ACTIVE. The landed declaration ends with `} = ACTIVE;`.",
+      "basis": "Symbol position and default are independent parts of an Avro enum schema.",
+      "refutation": "Default lost or changed, or ordered symbols change after parsing.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[ACTIVE, INACTIVE]|null|false"
+        },
+        "fix": {
+          "return": "[ACTIVE, INACTIVE]|ACTIVE|true"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the symbol list to [INACTIVE,ACTIVE].",
+      "prediction": "Both read that reversed order. Parent still gives null, landed still gives ACTIVE, now the second symbol.",
+      "basis": "A default is selected by declared symbol, not inferred from ordinal zero.",
+      "refutation": "Landed picks INACTIVE or normalizes the symbols into a different order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[INACTIVE, ACTIVE]|null|false"
+        },
+        "fix": {
+          "return": "[INACTIVE, ACTIVE]|ACTIVE|true"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Use the no-default createEnum overload with the original symbols.",
+      "prediction": "Both yield [ACTIVE,INACTIVE] and a null default, with no default suffix.",
+      "basis": "Omitting a default in the schema must not invent one.",
+      "refutation": "A synthesized default or reordered declaration.",
+      "control": "Independent expected readback: Omitting a default in the schema must not invent one.",
+      "expected": {
+        "parent": {
+          "return": "[ACTIVE, INACTIVE]|null|false"
+        },
+        "fix": {
+          "return": "[ACTIVE, INACTIVE]|null|false"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "On the original input use IdlUtils.writeIdlSchema, parse the result, then inspect getMainSchema().",
+      "prediction": "Both retain [ACTIVE,INACTIVE]. Parent again loses the default; landed returns ACTIVE.",
+      "basis": "Standalone schema output must carry the same enum metadata as a protocol declaration.",
+      "refutation": "One output form preserves the fallback and the other loses it.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[ACTIVE, INACTIVE]|null|false"
+        },
+        "fix": {
+          "return": "[ACTIVE, INACTIVE]|ACTIVE|true"
+        }
+      }
+    }
+  ]
+}

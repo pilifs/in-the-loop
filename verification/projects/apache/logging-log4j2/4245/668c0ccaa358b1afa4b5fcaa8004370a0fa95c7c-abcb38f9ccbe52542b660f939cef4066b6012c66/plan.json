@@ -1,0 +1,116 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/logging-log4j2/pull/4245",
+  "revisions": {
+    "parent": "668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c",
+    "fix": "abcb38f9ccbe52542b660f939cef4066b6012c66"
+  },
+  "summary": "Render an empty CSV row for a message with null parameters",
+  "entry": "Use CsvParameterLayout.createDefaultLayout() and Log4jLogEvent.newBuilder().setMessage(message).build(). Read layout.toSerializable(event). Denote the layout’s configured record separator by R. A message fixture can return fixed text and vary only getParameters().",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/logging-log4j2#4245.1",
+      "role": "Intent",
+      "domain": "Message returns null parameters and text plain.",
+      "statement": "Parent throws NullPointerException. Landed returns exactly R.",
+      "basis": "A parameter layout emits fields from the parameters. With none, only the record terminator remains.",
+      "falsifier": "Empty output, a literal null field, formatted message text, or an exception on the landed revision.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException"
+        },
+        "fix": {
+          "return": "true|0d0a"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/logging-log4j2#4245.2",
+      "role": "Variation",
+      "domain": "Change only the parameters result from null to new Object[0].",
+      "statement": "Both return exactly R.",
+      "basis": "The empty array denotes the same arity through a different representation.",
+      "falsifier": "Different record terminators or an added field.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true|0d0a"
+        },
+        "fix": {
+          "return": "true|0d0a"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/logging-log4j2#4245.3",
+      "role": "Control",
+      "domain": "Return a two-element array [A,B].",
+      "statement": "Both return A,B followed by R, with A first.",
+      "basis": "Commons CSV writes fields in input order.",
+      "falsifier": "Reversal, dropped field, or unquoted additional delimiter.",
+      "control": "Independent expected readback: Commons CSV writes fields in input order.",
+      "expected": {
+        "parent": {
+          "return": "true|412c420d0a"
+        },
+        "fix": {
+          "return": "true|412c420d0a"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/logging-log4j2#4245.4",
+      "role": "Challenge",
+      "domain": "Use the intent event with CsvParameterLayout.createLayout(CSVFormat.DEFAULT.withRecordSeparator(\"~\")).",
+      "statement": "Parent throws NullPointerException. Landed returns the single character ~.",
+      "basis": "Empty rows must honor the caller’s configured terminator.",
+      "falsifier": "A hard-coded newline, dropped row, or an escaped terminator.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException"
+        },
+        "fix": {
+          "return": "~"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Render an empty CSV row for a message with null parameters",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "Issue #4243 reports the exception and missing appender output. The landed test asserts the plain SimpleMessage result directly. Merely checking for successful logging can hide an omitted row.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[CsvParameterLayout.java](https://github.com/apache/logging-log4j2/blob/abcb38f9ccbe52542b660f939cef4066b6012c66/log4j-core/src/main/java/org/apache/logging/log4j/core/layout/CsvParameterLayout.java) · [CsvParameterLayout.java (parent)](https://github.com/apache/logging-log4j2/blob/668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c/log4j-core/src/main/java/org/apache/logging/log4j/core/layout/CsvParameterLayout.java) · [CsvParameterLayoutTest.java](https://github.com/apache/logging-log4j2/blob/abcb38f9ccbe52542b660f939cef4066b6012c66/log4j-core-test/src/test/java/org/apache/logging/log4j/core/layout/CsvParameterLayoutTest.java) · [Issue 4243](https://github.com/apache/logging-log4j2/issues/4243).",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/logging-log4j2/4245/668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c-abcb38f9ccbe52542b660f939cef4066b6012c66/public",
+    "setupTask": "landed-tests",
+    "provider": "org.apache.logging.log4j.core.layout.CsvParameterLayout",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories",
+    "companionTask": "caller-runtime",
+    "runtimeReceipt": {
+      "key": "4549534d361f7236440f4d8b001e428fe439009095e86229429cbdf39a9f5a83",
+      "job": "20261201-142400-resolve-4549534d361f-logging-log4j2-4245",
+      "receipt": "verification/readiness/receipts/4549534d361f7236440f4d8b001e428fe439009095e86229429cbdf39a9f5a83.json",
+      "sha256": "7e7f73e480d976c12273196199f2e1a7b190ae59358c3f8dc848f7188a1d899f"
+    }
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "logging-log4j2-4245"
+  }
+}

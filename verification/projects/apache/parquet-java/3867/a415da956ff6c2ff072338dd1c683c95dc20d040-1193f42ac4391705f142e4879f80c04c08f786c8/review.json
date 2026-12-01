@@ -1,0 +1,410 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/parquet-java/pull/3867",
+  "kind": "landed",
+  "summary": "Read V1 double values when their level streams are absent",
+  "revisions": {
+    "parent": "a415da956ff6c2ff072338dd1c683c95dc20d040",
+    "fix": "1193f42ac4391705f142e4879f80c04c08f786c8"
+  },
+  "compare": "https://github.com/apache/parquet-java/compare/a415da956ff6c2ff072338dd1c683c95dc20d040...1193f42ac4391705f142e4879f80c04c08f786c8",
+  "submittedHead": "b1c13e25f1af7fb120864359a36f41fc7e9dc590",
+  "targetTip": "bca2eaeac0afc88197c622f0f27c8a55739a5be9",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/parquet-java#3867.1",
+      "role": "Intent",
+      "domain": "Read the two pages in the given order.",
+      "statement": "The parent is predicted to fail reading the absent level before producing the first value. The merge yields (0,0,12.5), (0,0,13.5), (0,0,14.5), (0,0,15.5) in order.",
+      "basis": "The two reader levels are identically zero. At eight bytes per double all 16 bytes on each page belong to values. The original report identifies an unsupported level read.",
+      "falsifier": "Either pin disagrees, including a merge that reads four values with any wrong level or switched byte boundary.",
+      "control": "q3",
+      "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/parquet-java#3867.2",
+      "role": "Variation",
+      "domain": "Reverse only the order of the two complete pages.",
+      "statement": "The parent still fails at its first omitted level. Merge returns (0,0) with each value 14.5, 15.5, 12.5, 13.5 in that order.",
+      "basis": "Reordering whole pages preserves internal order and their metadata but changes which two doubles lead the column.",
+      "falsifier": "A page is skipped, read twice, or retains its original position.",
+      "control": "q3",
+      "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/parquet-java#3867.3",
+      "role": "Control",
+      "domain": "Change only the original pages’ unused repetition-level header from PLAIN to RLE.",
+      "statement": "Both return the original four triples exactly.",
+      "basis": "The pinned regression uses the conventional RLE/RLE header as the required-column control.",
+      "falsifier": "Either reader consumes a byte from a value to find a zero level.",
+      "control": "Independent expected readback: The pinned regression uses the conventional RLE/RLE header as the required-column control.",
+      "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/parquet-java#3867.4",
+      "role": "Challenge",
+      "domain": "Use a repeated double column and two V1 pages written in memory with RLE repetition and definition levels. Store the original four doubles with repetition levels 0,1,0,1 and definition level 1 throughout.",
+      "statement": "Both must return [(0,1,12.5),(1,1,13.5),(0,1,14.5),(1,1,15.5)] in page order.",
+      "basis": "Both maxima are now positive, so the encoded level streams carry real structure that the reader must honor.",
+      "falsifier": "A value is recovered but its row/definition level is zeroed or the second page is misaligned.",
+      "control": "q3",
+      "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+        }
+      }
+    },
+    {
+      "id": "q101",
+      "role": "Narrower obligation",
+      "projectionOf": "q1",
+      "statement": "The parent is predicted to fail reading the absent level before producing the first value. The merge yields (0,0,12.5), (0,0,13.5), (0,0,14.5), (0,0,15.5) in order.",
+      "domain": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Read the two pages in the given order.",
+      "basis": "The two reader levels are identically zero. At eight bytes per double all 16 bytes on each page belong to values. The original report identifies an unsupported level read.",
+      "falsifier": "Either pin disagrees, including a merge that reads four values with any wrong level or switched byte boundary.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "level-read|[]"
+        },
+        "fix": {
+          "return": "[0,0,12.5, 0,0,13.5, 0,0,14.5, 0,0,15.5]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q101",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "level-read|[]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3867-d34e9957/observations.json"
+        },
+        "fix": {
+          "claim": "q101",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0,0,12.5, 0,0,13.5, 0,0,14.5, 0,0,15.5]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3867-d34e9957/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-parquet-java-3867-d34e9957",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3867-d34e9957/change-plan/receipts/2ae96cf0b873435346f0c20eb18896d90b3c5be93e5ea38f5a47b76899ba0d9d.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-parquet-java-3867-d34e9957/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q102",
+      "role": "Narrower obligation",
+      "projectionOf": "q2",
+      "statement": "The parent still fails at its first omitted level. Merge returns (0,0) with each value 14.5, 15.5, 12.5, 13.5 in that order.",
+      "domain": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Reverse only the order of the two complete pages.",
+      "basis": "Reordering whole pages preserves internal order and their metadata but changes which two doubles lead the column.",
+      "falsifier": "A page is skipped, read twice, or retains its original position.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "level-read|[]"
+        },
+        "fix": {
+          "return": "[0,0,14.5, 0,0,15.5, 0,0,12.5, 0,0,13.5]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q102",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "level-read|[]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3867-d34e9957/observations.json"
+        },
+        "fix": {
+          "claim": "q102",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0,0,14.5, 0,0,15.5, 0,0,12.5, 0,0,13.5]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3867-d34e9957/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-parquet-java-3867-d34e9957",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3867-d34e9957/change-plan/receipts/d2b930c1ba49e3c11ef75fc9b118f4a1ea181b3ed9d507163f1282fb17744b4e.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-parquet-java-3867-d34e9957/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q103",
+      "role": "Control",
+      "projectionOf": "q3",
+      "statement": "Both return the original four triples exactly.",
+      "domain": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Change only the original pages’ unused repetition-level header from PLAIN to RLE.",
+      "basis": "The pinned regression uses the conventional RLE/RLE header as the required-column control.",
+      "falsifier": "Either reader consumes a byte from a value to find a zero level.",
+      "control": "Independent expected readback: The pinned regression uses the conventional RLE/RLE header as the required-column control.",
+      "expected": {
+        "parent": {
+          "return": "[0,0,12.5, 0,0,13.5, 0,0,14.5, 0,0,15.5]"
+        },
+        "fix": {
+          "return": "[0,0,12.5, 0,0,13.5, 0,0,14.5, 0,0,15.5]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q103",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0,0,12.5, 0,0,13.5, 0,0,14.5, 0,0,15.5]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3867-d34e9957/observations.json"
+        },
+        "fix": {
+          "claim": "q103",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0,0,12.5, 0,0,13.5, 0,0,14.5, 0,0,15.5]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3867-d34e9957/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-parquet-java-3867-d34e9957",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3867-d34e9957/change-plan/receipts/df528765c1e57e93c18a64abb76575349901445f544c8f9cb0605b2fa0f93117.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-parquet-java-3867-d34e9957/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q104",
+      "role": "Narrower obligation",
+      "projectionOf": "q4",
+      "statement": "Both must return [(0,1,12.5),(1,1,13.5),(0,1,14.5),(1,1,15.5)] in page order.",
+      "domain": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Use a repeated double column and two V1 pages written in memory with RLE repetition and definition levels. Store the original four doubles with repetition levels 0,1,0,1 and definition level 1 throughout.",
+      "basis": "Both maxima are now positive, so the encoded level streams carry real structure that the reader must honor.",
+      "falsifier": "A value is recovered but its row/definition level is zeroed or the second page is misaligned.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "[0,1,12.5, 1,1,13.5, 0,1,14.5, 1,1,15.5]"
+        },
+        "fix": {
+          "return": "[0,1,12.5, 1,1,13.5, 0,1,14.5, 1,1,15.5]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q104",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0,1,12.5, 1,1,13.5, 0,1,14.5, 1,1,15.5]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3867-d34e9957/observations.json"
+        },
+        "fix": {
+          "claim": "q104",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0,1,12.5, 1,1,13.5, 0,1,14.5, 1,1,15.5]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3867-d34e9957/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-parquet-java-3867-d34e9957",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3867-d34e9957/change-plan/receipts/7a37397c9e8a88a9a286d3d78fa2a2e5aa476767a596c5b78245a4a6164171c6.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-parquet-java-3867-d34e9957/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Read V1 double values when their level streams are absent",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR reports four failures on the unchanged code in its parameterized suite and all 13 tests passing after the fix. The attached nanoparquet file was a separate upstream check. Counting rows alone would miss value-byte consumption or flattened repeated fields. The reversed-page trace is a prediction.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-parquet-java-3867-d34e9957",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "eceae15f965a60f76cb0a157f5f9d0a19a738820",
+      "finishedAt": "2026-12-01T15:35:51+00:00",
+      "receiptSha256": "83fba9ef4d92b2eae784e355a6f641409267058f1f090abb90ad058f2e3558e5",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-parquet-java-3867-d34e9957.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-parquet-java-3867-d34e9957/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-parquet-java-3867-d34e9957/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth-sources/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "source-runtime",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/2f3c64e1571dabcc4544be2147114c18a42a6454f057a92a6d69dd858d343e8e.json",
+        "job": "20261201-144000-java-pr-project-dept-parquet-java-3867-so-6fe071b4",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3",
+      "q103"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "open": 10,
+      "finite original JVM": 8
+    },
+    "timeToFirstUsefulSeconds": 4892.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. The original setup stop and its receipts are retained below. The original-build questions remain separate from the qualified projection.",
+  "originalSetup": {
+    "request": "verification/setups/java-pr-project-depth/request.json",
+    "case": "parquet-java-3867",
+    "record": "../../../../../setups/java-pr-project-depth/setup-record.json",
+    "lock": "../../../../../setups/java-pr-project-depth/input-lock.json",
+    "lockSha256": "ca147183391381f4535ecb3a02455407b6ae37bffc85df39f63d7c14e4b43671"
+  },
+  "setupLimitation": {
+    "operation": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file.",
+    "receipts": [
+      {
+        "title": "First setup stop and release matches",
+        "path": "setup-stop.json",
+        "sha256": "2597b1c878f9b70345fdf82d86abd7fe7132232f546bdedc1f0e3a8d108438c8"
+      },
+      {
+        "title": "match all changed production source files and their binary release",
+        "path": "../../../../../results/2026/12/01/20261201-100000-java-pr-project-dept-released-parquet-jav-6b0d345f/result.json",
+        "sha256": "a5f5e0b863a7401adb2869da568dae5a28a4790b9db6887cb4055e8582b1c364"
+      }
+    ]
+  },
+  "originalDeployment": "original-deployment.json"
+}

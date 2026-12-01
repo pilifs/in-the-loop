@@ -1,0 +1,120 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/lucene/pull/16989",
+  "revisions": {
+    "parent": "fb76d84770a876284d8b722764e18620a1f01d6d",
+    "fix": "fa859ba65f605856c39991bbb37016cf37110448"
+  },
+  "summary": "Publish a segment's field metadata only when the update is eligible",
+  "entry": "Observe the FieldInfosFormat.write callbacks for the target segment in the pinned Lucene regression through a recording codec that delegates unchanged. Copy the segment name, suffix and FieldInfo names/types from each callback. The fixture has an existing numeric field num and a binary field tag which initially exists elsewhere. Select the metadata generation in which num=7 is eligible. Compare the two possible orders of that generation's publication and the new tag becoming eligible. This observation ends at the metadata callback. A separate ordinary completed-update case reads the actual values through DirectoryReader.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/lucene#16989.1",
+      "role": "Intent",
+      "domain": "Order [publish metadata generation, tag becomes eligible]. Inspect only that publication for presence and advertised type of tag.",
+      "statement": "Parent is predicted to advertise tag as BINARY while writing the eligible numeric change. Landed must omit tag in that generation and retain num as NUMERIC.",
+      "basis": "The only queued tag change belongs to a later generation. The codec's metadata callback exposes what the writer advertises before a subsequent reader consumes it.",
+      "falsifier": "The landed metadata lists tag already, or drops num.",
+      "control": "q3",
+      "blocker": "The ordinary completed-update fixture can observe each FieldInfosFormat publication but cannot identify a still-ineligible field update at the target generation. The broader overlap claim remains open."
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/lucene#16989.2",
+      "role": "Variation",
+      "domain": "Reverse only that relative order to [tag becomes eligible, publish metadata generation]. Keep the target segment, field names and values fixed.",
+      "statement": "Both must now include tag as BINARY alongside num as NUMERIC.",
+      "basis": "Reversing the cutoff relationship makes the first tag update eligible for this publication.",
+      "falsifier": "Landed permanently suppresses the field, or a pin records the wrong type.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[NUMERIC,BINARY]"
+        },
+        "fix": {
+          "return": "[NUMERIC,BINARY]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/lucene#16989.3",
+      "role": "Control",
+      "domain": "Publish only the numeric change in a segment where tag has never been requested. Use a separate seed segment with tag=\"c\".",
+      "statement": "Both advertise num as NUMERIC and omit tag from the target's field metadata.",
+      "basis": "A field in a different segment cannot establish a local column.",
+      "falsifier": "Target metadata registers tag merely because it exists elsewhere in the index.",
+      "control": "Independent expected readback: A field in a different segment cannot establish a local column.",
+      "expected": {
+        "parent": {
+          "return": "[NUMERIC,absent]"
+        },
+        "fix": {
+          "return": "[NUMERIC,absent]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/lucene#16989.4",
+      "role": "Challenge",
+      "domain": "On a completed update history, capture a DirectoryReader before changing target A.tag, then update it to a, commit and open an independent reader. Read A and seed C by unique term and map the hit to its leaf before each advanceExact.",
+      "statement": "Both pins should expose A.tag absent in the old snapshot, a in the new, and C.tag=c in both. The new A.num must still be 7.",
+      "basis": "An advertised field must have usable stored values while the old reader retains its original generation.",
+      "falsifier": "The old reader changes, or the new reader advertises tag but cannot retrieve its bytes.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "absent,1|c,absent|a,7|c,absent"
+        },
+        "fix": {
+          "return": "absent,1|c,absent|a,7|c,absent"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Narrower obligation",
+      "domain": "Inspect the public FieldInfosFormat.write signature and the target segment’s numeric-only metadata publication on the registered serial history.",
+      "statement": "Both revisions supply directory, segment, suffix, FieldInfos and IOContext. The observed publication includes the numeric field and omits the unapplied binary field.",
+      "basis": "The public codec signature defines the observer inputs. An independent completed update and its snapshot readback establish the two exposed boundaries.",
+      "falsifier": "An extra cutoff parameter or a binary tag in the numeric-only publication.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[Directory, SegmentInfo, String, FieldInfos, IOContext]|[NUMERIC,absent]"
+        },
+        "fix": {
+          "return": "[Directory, SegmentInfo, String, FieldInfos, IOContext]|[NUMERIC,absent]"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Publish a segment's field metadata only when the update is eligible",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR reports the older writer could close at a subsequent merge. The landed regression checks a usable writer and exact numeric/binary values after overlap. Capturing metadata at its first public codec boundary tests the preceding inconsistency directly. Only the finished case needs to consume the resulting values.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[ReadersAndUpdates.java](https://github.com/apache/lucene/blob/fa859ba65f605856c39991bbb37016cf37110448/lucene/core/src/java/org/apache/lucene/index/ReadersAndUpdates.java) · [TestMergeDuringUnfinishedDocValuesUpdate.java](https://github.com/apache/lucene/blob/fa859ba65f605856c39991bbb37016cf37110448/lucene/core/src/test/org/apache/lucene/index/TestMergeDuringUnfinishedDocValuesUpdate.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/lucene/16989/fb76d84770a876284d8b722764e18620a1f01d6d-fa859ba65f605856c39991bbb37016cf37110448/public",
+    "setupTask": "landed-tests",
+    "provider": "org.apache.lucene.index.IndexWriter",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "lucene-16989"
+  },
+  "priorWork": "**First unbound operation for q1.** Associate the pending packet’s eligibility cutoff with a particular FieldInfosFormat.write callback. The public codec supplied the segment, suffix and field metadata. The serial observations establish the numeric-only and completed-update boundaries. The receipt carries no corresponding pending-packet cutoff. [First independent caller output](runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/observations.json) · [Numeric-only publication receipt](runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/change-plan/receipts/3e5d2a24e3d010c59749cc3268a149816e27012184a087e9fc3eaf6a2a37d06c.json)"
+}

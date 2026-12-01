@@ -1,0 +1,111 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/commons-io/pull/874",
+  "revisions": {
+    "parent": "1902a0836dd358e95aab9c043c58b42572e65153",
+    "fix": "a49c6036ee0eff901238c117712d860ede36df60"
+  },
+  "entry": "org.apache.commons.io.input.ReaderInputStream",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "A then U+D800, single-byte reads",
+      "prediction": "Parent returns 65 then −1. Landed returns 65 then throws MalformedInputException (a CharacterCodingException).",
+      "basis": "A encodes as 0x41. The unfinished surrogate becomes malformed when the reader reaches EOF. IO-780 describes a discarded encoder result.",
+      "refutation": "A missing prefix byte, normal EOF on landed, or an error before 65.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "65|-1"
+        },
+        "fix": {
+          "return": "65|MalformedInputException"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the order of the two code units",
+      "prediction": "Both throw MalformedInputException on the first read.",
+      "basis": "The non-low-surrogate following the high surrogate establishes the error before flush.",
+      "refutation": "Either returns a byte or EOF.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "MalformedInputException"
+        },
+        "fix": {
+          "return": "MalformedInputException"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Use the valid pair U+D800 U+DC00",
+      "prediction": "Both return F0 90 80 80 in that order, then −1.",
+      "basis": "The pair is U+10000 under UTF-16 and has that four-byte UTF-8 encoding.",
+      "refutation": "A replacement byte, exception, or different length.",
+      "control": "Independent expected readback: The pair is U+10000 under UTF-16 and has that four-byte UTF-8 encoding.",
+      "expected": {
+        "parent": {
+          "return": "240|144|128|128|-1"
+        },
+        "fix": {
+          "return": "240|144|128|128|-1"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Keep the intent input. Use read(byte[],1,1) into a three-byte array initially [7,7,7], twice",
+      "prediction": "Both first return 1 with [7,65,7]. The second read returns −1 on the parent and throws on landed. The sentinels remain 7.",
+      "basis": "Reading a one-byte slice observes the same stream through the offset/count API and isolates the prefix from the next fill.",
+      "refutation": "The slice or its neighbors disagree, or the landed bulk read silently ends.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "1|[7, 65, 7]|-1|[7, 65, 7]"
+        },
+        "fix": {
+          "return": "1|[7, 65, 7]|MalformedInputException|[7, 65, 7]"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "args": [
+        "5"
+      ],
+      "history": "After the intent's terminal outcome call read() once more on the same receiver",
+      "prediction": "Parent stays at −1. With the ordinary OpenJDK heap ByteBuffer implementation, landed is predicted to return 65 a second time after the exception, although no input remains.",
+      "basis": "The failed fill throws after compact() and before flip(). OpenJDK's heap compact with zero remaining does not overwrite index zero. ByteBuffer does not specify that unused storage, and the reader does not promise recovery after an encoding error.",
+      "refutation": "Landed throws again or returns EOF without repeating the byte.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "65|-1|-1"
+        },
+        "fix": {
+          "return": "65|MalformedInputException|65"
+        }
+      }
+    }
+  ]
+}

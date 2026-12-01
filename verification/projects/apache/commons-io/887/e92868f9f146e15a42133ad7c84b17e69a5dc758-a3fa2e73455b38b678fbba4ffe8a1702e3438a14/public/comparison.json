@@ -1,0 +1,111 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/commons-io/pull/887",
+  "revisions": {
+    "parent": "e92868f9f146e15a42133ad7c84b17e69a5dc758",
+    "fix": "a3fa2e73455b38b678fbba4ffe8a1702e3438a14"
+  },
+  "entry": "org.apache.commons.io.channels.ByteArraySeekableByteChannel",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Options [WRITE,NOFOLLOW_LINKS], using StandardOpenOption and LinkOption.",
+      "prediction": "Parent fails to construct with ClassCastException. Landed writes one byte and reads [30,20].",
+      "basis": "Java enum constants from unrelated enum classes cannot be sorted by their natural comparison. Only WRITE affects writability here.",
+      "refutation": "Failure on either landed write or readback, or changed length.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "ClassCastException"
+        },
+        "fix": {
+          "return": "1|1|2|2|[30, 20]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the options to [NOFOLLOW_LINKS,WRITE].",
+      "prediction": "Parent still fails construction with ClassCastException. Landed again reads [30,20].",
+      "basis": "Option membership is invariant under reversal.",
+      "refutation": "The writable result depends on enumeration order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "ClassCastException"
+        },
+        "fix": {
+          "return": "1|1|2|2|[30, 20]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Use READ alone. Attempt a write, then read.",
+      "prediction": "Both throw NonWritableChannelException, leave position zero, and read [10,20].",
+      "basis": "A read-only channel must reject writes without modifying bytes.",
+      "refutation": "Successful write or changed position/content.",
+      "control": "Independent expected readback: A read-only channel must reject writes without modifying bytes.",
+      "expected": {
+        "parent": {
+          "return": "NonWritableChannelException|0|2|2|[10, 20]"
+        },
+        "fix": {
+          "return": "NonWritableChannelException|0|2|2|[10, 20]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "With [NOFOLLOW_LINKS,READ], observe the same read-only post-failure state.",
+      "prediction": "Parent throws ClassCastException before yielding a channel. Landed constructs, rejects the write and reads [10,20].",
+      "basis": "An unrelated option must not grant write access.",
+      "refutation": "A writable mixed read-only channel or loss of the original bytes.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "ClassCastException"
+        },
+        "fix": {
+          "return": "NonWritableChannelException|0|2|2|[10, 20]"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "args": [
+        "5"
+      ],
+      "history": "Use APPEND alone and write [30] immediately to the existing two-byte array.",
+      "prediction": "Both are predicted to read back [30,20] at length 2. Reading APPEND in its standard end-of-content sense would produce [10,20,30].",
+      "basis": "The constructor only sets a writable flag and positional writes start at zero. This tests the meaning of APPEND beyond accepting that option.",
+      "refutation": "The landed channel appends without an explicit seek and has length 3.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "1|1|2|2|[30, 20]"
+        },
+        "fix": {
+          "return": "1|1|2|2|[30, 20]"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/fasterxml/jackson-databind/pull/6048",
+  "revisions": {
+    "parent": "93a315d523ce8e065595984bad86e9547658245a",
+    "fix": "f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625"
+  },
+  "entry": "tools.jackson.databind.deser.jdk.StringCollectionDeserializer",
+  "questions": [
+    {
+      "id": "q101",
+      "role": "Narrower obligation",
+      "args": [
+        "1"
+      ],
+      "history": "All Jackson Databind Java sources and runtime resources from this exact revision on the sealed release versions of Jackson Core and Annotations. The subject release JAR is excluded. JSON texts array [\"ab\",\"cd\"]",
+      "prediction": "Parent [\"AB!\",\"CD!\"] → landed [\"ab!\",\"cd!\"].",
+      "basis": "Uppercase plus punctuation records the first callback and lowercase records the second.",
+      "refutation": "Either revision gives another list, including plain lowercase without the exclamation marks.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "[AB!, CD!]"
+        },
+        "fix": {
+          "return": "[ab!, cd!]"
+        }
+      }
+    },
+    {
+      "id": "q102",
+      "role": "Narrower obligation",
+      "args": [
+        "2"
+      ],
+      "history": "All Jackson Databind Java sources and runtime resources from this exact revision on the sealed release versions of Jackson Core and Annotations. The subject release JAR is excluded. Reverse only the JSON array order to [\"cd\",\"ab\"].",
+      "prediction": "Parent [\"CD!\",\"AB!\"] → landed [\"cd!\",\"ab!\"].",
+      "basis": "A content converter acts independently on each element, without reordering the collection.",
+      "refutation": "The returned list has different values or order.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "[CD!, AB!]"
+        },
+        "fix": {
+          "return": "[cd!, ab!]"
+        }
+      }
+    },
+    {
+      "id": "q103",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "All Jackson Databind Java sources and runtime resources from this exact revision on the sealed release versions of Jackson Core and Annotations. The subject release JAR is excluded. Remove contentUsing, keeping Lower and the input [\"AB\",\"CD\"].",
+      "prediction": "Both return [\"ab\",\"cd\"].",
+      "basis": "The converter alone operates on ordinary strings.",
+      "refutation": "A revision leaves an uppercase element.",
+      "control": "Independent expected readback: The converter alone operates on ordinary strings.",
+      "expected": {
+        "parent": {
+          "return": "[ab, cd]"
+        },
+        "fix": {
+          "return": "[ab, cd]"
+        }
+      }
+    },
+    {
+      "id": "q104",
+      "role": "Narrower obligation",
+      "args": [
+        "4"
+      ],
+      "history": "All Jackson Databind Java sources and runtime resources from this exact revision on the sealed release versions of Jackson Core and Annotations. The subject release JAR is excluded. On the original input give the two callback objects one shared recording sink.",
+      "prediction": "Parent records [D(ab),D(cd)]. Landed records [D(ab),C(AB!),D(cd),C(CD!)]. Check both the event order and the returned list.",
+      "basis": "Each list position consumes one scalar, and the converter receives that scalar's deserialized result.",
+      "refutation": "Combined output appears right but a callback is repeated, skipped, or receives the raw value.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "[AB!, CD!]|[D(ab), D(cd)]"
+        },
+        "fix": {
+          "return": "[ab!, cd!]|[D(ab), C(AB!), D(cd), C(CD!)]"
+        }
+      }
+    }
+  ]
+}

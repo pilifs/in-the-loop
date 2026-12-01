@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-144000-java-pr-project-dept-jackson-core-1695-so-bea312c2",
+  "title": "jackson-core-1695: source-runtime on the prepared inputs",
+  "description": "A task of the setup java-pr-project-depth-sources (request verification/setups/java-pr-project-depth-sources/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/f787fc7e80029bfeee20f10cb57b8c38bb7f63aaf614e39c92fc41fbe25cf454.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "java-pr-project-depth-sources"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "jackson-core-1695",
+  "batch": {
+    "id": "java-pr-project-depth-sources",
+    "row": "jackson-core-1695-source-runtime",
+    "work": "bea312c28057efa730c989c6342e6b1dd84929e9a912c7d6c79c3aeb1a0fb489"
+  },
+  "submitted": {
+    "by": "Project depth Proof Workflow",
+    "at": "2026-12-01T14:40:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "f787fc7e80029bfeee20f10cb57b8c38bb7f63aaf614e39c92fc41fbe25cf454"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "4m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "parent",
+      "phase": "build",
+      "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py jackson-core-1695 parent bed91e176ec56a132c08bf55e8377954fdd79670 05ad83b681e60f5724c1a72094065d28a2069f74"
+    },
+    {
+      "name": "fix",
+      "phase": "build",
+      "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py jackson-core-1695 fix bed91e176ec56a132c08bf55e8377954fdd79670 05ad83b681e60f5724c1a72094065d28a2069f74"
+    }
+  ],
+  "outputs": [
+    "verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime/artifacts-parent.json",
+    "verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime/artifacts-fix.json"
+  ]
+}

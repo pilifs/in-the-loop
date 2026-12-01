@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-144000-java-pr-project-dept-pin-6b0d4b76",
+  "title": "Pin the inputs of the setup java-pr-project-depth-sources",
+  "description": "The pin job of the setup request verification/setups/java-pr-project-depth-sources/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. It reads what this machine holds and has no network.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "java-pr-project-depth-sources"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "java-pr-project-depth-sources-pin",
+    "row": "pin",
+    "work": "6b0d4b769e93e5fbb6b6e9c37ecb82569f2b3ed1b0ccab5404ff711dd41dccf3"
+  },
+  "submitted": {
+    "by": "Project depth Proof Workflow",
+    "at": "2026-12-01T14:40:00Z"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "2G",
+    "duration": "4m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "prepare",
+      "run": "python3 jobs/setup.py pin verification/setups/java-pr-project-depth-sources/request.json --run --out verification/setups/java-pr-project-depth-sources/pins.json --inputs 747f76b54593ac257193c867186a68868cd61440dc4c3cd89ff28fcbdd2ac80c"
+    }
+  ],
+  "outputs": [
+    "verification/setups/java-pr-project-depth-sources/pins.json"
+  ]
+}

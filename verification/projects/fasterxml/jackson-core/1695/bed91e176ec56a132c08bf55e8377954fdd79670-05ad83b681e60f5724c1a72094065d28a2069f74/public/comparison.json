@@ -1,0 +1,131 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/fasterxml/jackson-core/pull/1695",
+  "revisions": {
+    "parent": "bed91e176ec56a132c08bf55e8377954fdd79670",
+    "fix": "05ad83b681e60f5724c1a72094065d28a2069f74"
+  },
+  "entry": "tools.jackson.core.io.UTF8Writer",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Buffered a,b, stream refuses writes",
+      "prediction": "Parent throws W on both closes, records write[61,62] twice (hex), no C or release. Landed throws W then returns normally, records write[61,62], C, release in order.",
+      "basis": "The output bytes follow UTF-8. A close that unwinds must still release ownership once.",
+      "refutation": "Missing cleanup on landed, a retried write or different first exception.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[write6162, write6162]|[W[], W[]]"
+        },
+        "fix": {
+          "return": "[write6162, close, release]|[W[], ok]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the input characters to b,a",
+      "prediction": "Each revision has its intent trace with bytes [62,61] on every attempted write.",
+      "basis": "Reversal changes encoding order without changing ownership or the failure.",
+      "refutation": "Cleanup order changes or the prefix is reordered.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[write6261, write6261]|[W[], W[]]"
+        },
+        "fix": {
+          "return": "[write6261, close, release]|[W[], ok]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Allow writes and closes to succeed",
+      "prediction": "Both write [61,62] once and close once. Parent records write, release, C. Landed records write, C, release. Second close succeeds on both.",
+      "basis": "The two implementations place the recycler callback on opposite sides of the underlying close on the success path.",
+      "refutation": "Duplicate output, wrong callback order, or failure after successful close.",
+      "control": "Independent expected readback: The two implementations place the recycler callback on opposite sides of the underlying close on the success path.",
+      "expected": {
+        "parent": {
+          "return": "[write6162, release, close]|[ok, ok]"
+        },
+        "fix": {
+          "return": "[write6162, close, release]|[ok, ok]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Make close of the underlying stream throw a distinct IOException K as well as write throwing W",
+      "prediction": "Parent reports W alone and never calls C. Landed reports the original W with exactly [K] in getSuppressed(), then releases the buffer.",
+      "basis": "Java try-with-resources preserves the primary failure and attaches the close failure in order.",
+      "refutation": "W is replaced by K, or K vanishes or appears twice.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[write6162]|[W[]]"
+        },
+        "fix": {
+          "return": "[write6162, close, release]|[W[K]]"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "args": [
+        "5"
+      ],
+      "history": "Retain write failure W and successful stream close. In the recording recycler throw a distinct unchecked R when releasing BYTE_WRITE_ENCODING_BUFFER.",
+      "prediction": "Parent exposes W and never reaches release. Landed closes the stream, invokes the recycler and is predicted to expose R with W absent from its suppressed exceptions.",
+      "basis": "The public recycler override runs in a plain finally. A new cleanup failure can replace the primary write failure even though try-with-resources preserves the separate stream-close failure.",
+      "refutation": "Landed reports W as primary or retains W on R.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[write6162]|[W[]]"
+        },
+        "fix": {
+          "return": "[write6162, close, release]|[R[]]"
+        }
+      }
+    },
+    {
+      "id": "q6",
+      "role": "Remaining defect",
+      "args": [
+        "6"
+      ],
+      "history": "Let both stream.write and stream.close throw the very same IOException W. Keep the recycler successful.",
+      "prediction": "Parent exposes W and never calls stream.close. Landed attempts the close and is predicted to expose IllegalArgumentException from self-suppression, despite the original buffered write failure. Its buffer is still released once.",
+      "basis": "The generated try-with-resources cleanup calls addSuppressed on the primary failure when close also fails. Throwable rejects adding itself. The distinct-W-and-K Challenge cannot expose this case.",
+      "refutation": "Landed exposes W itself, or fails to release the buffer.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[write6162]|[W[]]"
+        },
+        "fix": {
+          "return": "[write6162, close, release]|[IllegalArgumentException[]]"
+        }
+      }
+    }
+  ]
+}

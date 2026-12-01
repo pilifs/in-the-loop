@@ -1,0 +1,111 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/logging-log4j2/pull/4420",
+  "revisions": {
+    "parent": "5077b39cefdd83aaddff50d01a4d737ccb318e07",
+    "fix": "0abfa7ded449895129656ad80b946b3bb2869606"
+  },
+  "entry": "org.apache.logging.log4j.core.layout.Rfc5424Layout",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Messages [A,B].",
+      "prediction": "Parent fails at merge with NullPointerException. Landed emits [Transfer@32473 A=\"x\" B=\"y\" Key=\"two\"] once.",
+      "basis": "The later map overwrites Key, the default enterprise number qualifies the ID, and serialization sorts parameter names.",
+      "refutation": "Two elements, wrong final Key, changed order or an exception on the landed pin.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException"
+        },
+        "fix": {
+          "return": "[Transfer@32473 A=\"x\" B=\"y\" Key=\"two\"]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the message order to [B,A].",
+      "prediction": "Parent again fails. Landed emits [Transfer@32473 A=\"x\" B=\"y\" Key=\"one\"] once.",
+      "basis": "Reversal changes key precedence while preserving alphabetical parameter order.",
+      "refutation": "Key remains two or the parameters are emitted in insertion order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException"
+        },
+        "fix": {
+          "return": "[Transfer@32473 A=\"x\" B=\"y\" Key=\"one\"]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Use A alone.",
+      "prediction": "Both emit [Transfer@32473 A=\"x\" Key=\"one\"] once.",
+      "basis": "A single element requires formatting but no union.",
+      "refutation": "Either revision loses a field or changes its output order.",
+      "control": "Independent expected readback: A single element requires formatting but no union.",
+      "expected": {
+        "parent": {
+          "return": "[Transfer@32473 A=\"x\" Key=\"one\"]"
+        },
+        "fix": {
+          "return": "[Transfer@32473 A=\"x\" Key=\"one\"]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "On the original history use explicit ID Transfer@32473 for both messages. Read both input maps again after formatting.",
+      "prediction": "Parent raises UnsupportedOperationException. Landed emits the original expected element and leaves both inputs unchanged.",
+      "basis": "The spelling now already contains the enterprise number. An immutable message map must be copied before union.",
+      "refutation": "The landed string depends on ID spelling, or formatting mutates either source.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "UnsupportedOperationException|true"
+        },
+        "fix": {
+          "return": "[Transfer@32473 A=\"x\" B=\"y\" Key=\"two\"]|true"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "args": [
+        "5"
+      ],
+      "history": "Put login=joe into event context data, use message ID mdc with Amount=1, and set mdcPrefix=\"ctx.\" and eventPrefix=\"evt.\".",
+      "prediction": "Parent fails merging that bare ID. Landed is predicted to emit ctx.Amount followed by ctx.login, losing the event-specific prefix.",
+      "basis": "The builder documents distinct sources for those two prefixes. The merged element retains a single prefix from its MDC predecessor.",
+      "refutation": "The merged output uses evt.Amount and ctx.login exactly once each.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException"
+        },
+        "fix": {
+          "return": "ctx.Amount=\"1\" ctx.login=\"joe\""
+        }
+      }
+    }
+  ]
+}

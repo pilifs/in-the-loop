@@ -1,0 +1,299 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37081",
+  "kind": "landed",
+  "summary": "Exclude static getter methods from instance property discovery",
+  "revisions": {
+    "parent": "50f923ace4f49ad31dac77016fad83d3d60e6351",
+    "fix": "badddeb0dcda388b661886134f5ceb56c89e7e6b"
+  },
+  "compare": "https://github.com/spring-projects/spring-framework/compare/50f923ace4f49ad31dac77016fad83d3d60e6351...badddeb0dcda388b661886134f5ceb56c89e7e6b",
+  "submittedHead": "be473c2cc8da66291614a81508d3946d9ee33e1d",
+  "targetTip": "1502ab0b20bf6ac048fd818a4c15935eb60c19aa",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "spring-projects/spring-framework#37081.1",
+      "role": "Intent",
+      "domain": "Look up id.",
+      "statement": "Parent returns a descriptor whose read method is the static getId. Landed returns null.",
+      "basis": "An instance property read method in JDK beans introspection belongs to the instance.",
+      "falsifier": "The landed descriptor still invokes the static method or the parent lacks it.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "getId|true|42"
+        },
+        "fix": {
+          "return": "absent"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "getId|true|42"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-370-290779a2/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "absent"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-370-290779a2/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-spring-framework-370-290779a2",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-370-290779a2/change-plan/receipts/99be7eb451306fa14b29706b9ebf73dd524149638dd008ec20391d37e8ab74a3.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-370-290779a2/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "spring-projects/spring-framework#37081.2",
+      "role": "Variation",
+      "domain": "Change only the lookup name from id to active.",
+      "statement": "Parent returns a descriptor reading the static isActive; landed returns null.",
+      "basis": "The boolean is-prefix should have the same static exclusion as the get-prefix.",
+      "falsifier": "A readable static boolean property survives.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "isActive|true|true"
+        },
+        "fix": {
+          "return": "absent"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "isActive|true|true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-370-290779a2/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "absent"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-370-290779a2/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-spring-framework-370-290779a2",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-370-290779a2/change-plan/receipts/94eb3ec6a0fdc224ac66f60d6140cd9203c1666b4bd3d86fb90216331ce9a658.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-370-290779a2/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "spring-projects/spring-framework#37081.3",
+      "role": "Control",
+      "domain": "Look up label and invoke its read method on a new Bean.",
+      "statement": "Both return the instance method getLabel and the string L.",
+      "basis": "The getter is a valid nonstatic zero-argument accessor.",
+      "falsifier": "Loss of label or a different receiver/result.",
+      "control": "Independent expected readback: The getter is a valid nonstatic zero-argument accessor.",
+      "expected": {
+        "parent": {
+          "return": "getLabel|false|L"
+        },
+        "fix": {
+          "return": "getLabel|false|L"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "getLabel|false|L"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-370-290779a2/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "getLabel|false|L"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-370-290779a2/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-spring-framework-370-290779a2",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-370-290779a2/change-plan/receipts/3b24f9145e3f68ba4b26f2f866700e01daf60a77840358e79ffd6e9d6df25faf.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-370-290779a2/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "spring-projects/spring-framework#37081.4",
+      "role": "Challenge",
+      "domain": "Enumerate BeanUtils.getPropertyDescriptors on the same class, retaining just active,id,label in encounter order.",
+      "statement": "Parent [active,id,label] → landed [label].",
+      "basis": "The basic resolver collects property names in a TreeMap. This tests agreement of enumeration and individual lookup.",
+      "falsifier": "A named lookup disappears but its descriptor survives enumeration, or the filtered order changes.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[active, id, label]"
+        },
+        "fix": {
+          "return": "[label]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[active, id, label]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-370-290779a2/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[label]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-370-290779a2/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-spring-framework-370-290779a2",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-370-290779a2/change-plan/receipts/746e62f84f1084d704fe160373013a1cbab0783c24efc8d594b7a7305b422d26.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-370-290779a2/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Exclude static getter methods from instance property discovery",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The landed test compares the package-level resolver with JDK Introspector. The PR reports that the full spring-beans tests passed. Calling the JDK introspector alone would miss whether Spring’s public descriptor cache uses the new behavior.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-spring-framework-370-290779a2",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "accba30d7cacfb6984e58bf4c00621ff2a0b94b8",
+      "finishedAt": "2026-12-01T14:58:39+00:00",
+      "receiptSha256": "7419b29f20dac37ef39bd93ff038c9e52d23a2577d8d2029a0a06a5e78aebba5",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-spring-framework-370-290779a2.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-370-290779a2/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-spring-framework-370-290779a2/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/6a01c1a5c304ebbf97ad363a78fb73548fe81360f62c36399100f88778b30436.json",
+        "job": "20261201-100000-java-pr-project-dept-spring-framework-370-c811d051",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2660.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "runtimeSetup": {
+    "key": "1eeff053f4d1e321fcdfc88f5ef8efcebb5726f2f6b42ed190c791f50c3f6afb",
+    "record": "runtime-setup.json"
+  },
+  "originalDeployment": "original-deployment.json"
+}

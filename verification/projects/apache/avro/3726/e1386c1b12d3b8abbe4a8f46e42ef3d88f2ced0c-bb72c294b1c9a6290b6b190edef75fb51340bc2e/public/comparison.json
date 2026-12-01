@@ -1,0 +1,111 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/avro/pull/3726",
+  "revisions": {
+    "parent": "e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c",
+    "fix": "bb72c294b1c9a6290b6b190edef75fb51340bc2e"
+  },
+  "entry": "org.apache.avro.file.DataFileStream",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "For the schema view return a JSON enum named E with duplicate symbols X,X.",
+      "prediction": "Parent propagates a SchemaParseException from enum validation. Landed throws IOException with message \"Invalid schema in metadata: avro.schema\" and that SchemaParseException as cause.",
+      "basis": "Enum symbols must be unique. The change moves a normal schema validation error into the reader's checked I/O contract and preserves the cause.",
+      "refutation": "Landed swallows the schema error, leaks its unchecked class, or loses the cause.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "SchemaParseException"
+        },
+        "fix": {
+          "return": "IOException|Invalid schema in metadata: avro.schema|SchemaParseException"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Change only the schema view to the valid JSON schema string \"int\" (including JSON quotes).",
+      "prediction": "Both readers construct, expose Schema.Type.INT, decode [4,9] in append order and reach EOF.",
+      "basis": "The same valid header and payload describe those two integers.",
+      "refutation": "A reader now rejects valid schema metadata or consumes data out of order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "INT|[4, 9]|false"
+        },
+        "fix": {
+          "return": "INT|[4, 9]|false"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Use the ordinary DataFileStream on the original bytes.",
+      "prediction": "Both expose the same INT schema and return [4,9] then hasNext=false.",
+      "basis": "This removes only the metadata-view seam.",
+      "refutation": "The ordinary reader cannot decode the writer's output.",
+      "control": "Independent expected readback: This removes only the metadata-view seam.",
+      "expected": {
+        "parent": {
+          "return": "INT|[4, 9]|false"
+        },
+        "fix": {
+          "return": "INT|[4, 9]|false"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Apply the missing-value case in the landed reader's metadata view. Compare the reported diagnostic to the historical parent result in AVRO-4242.",
+      "prediction": "Upstream reports a parent NullPointerException. Landed should throw IOException with message \"Missing required metadata: avro.schema\" and no parse cause.",
+      "basis": "Absence precedes parsing and differs from an existing but invalid schema in both message and cause.",
+      "refutation": "The landed error has the invalid-schema message, a parse cause, or a different class.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException"
+        },
+        "fix": {
+          "return": "IOException|Missing required metadata: avro.schema|null"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Narrower obligation",
+      "args": [
+        "5"
+      ],
+      "history": "The valid two-record container with only the schema metadata view returning null. Classify checked I/O versus unchecked failures and inspect the landed diagnostic and cause.",
+      "prediction": "The parent exposes an unchecked failure. The landing reports the missing-metadata IOException, with no parse cause.",
+      "basis": "The explicit absent-value branch is before parsing in the landed reader. The paired forecast of a specific parent exception remains separate.",
+      "refutation": "The parent accepts the missing value, or the landed checked message or immediate cause differs.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "unchecked"
+        },
+        "fix": {
+          "return": "checked|Missing required metadata: avro.schema|true"
+        }
+      }
+    }
+  ]
+}

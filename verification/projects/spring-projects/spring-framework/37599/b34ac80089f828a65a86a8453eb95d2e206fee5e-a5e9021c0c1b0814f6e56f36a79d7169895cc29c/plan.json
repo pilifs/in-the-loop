@@ -1,0 +1,116 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37599",
+  "revisions": {
+    "parent": "b34ac80089f828a65a86a8453eb95d2e206fee5e",
+    "fix": "a5e9021c0c1b0814f6e56f36a79d7169895cc29c"
+  },
+  "summary": "Freeze handler selectors when a predicate is built",
+  "entry": "Initialize HandlerTypePredicate.builder().basePackage(\"org.example.api\"). Let B mean build and retain p, and M mean add basePackage(\"java.lang\") to that builder. After both operations test String.class against p and against a fresh build q.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "spring-projects/spring-framework#37599.1",
+      "role": "Intent",
+      "domain": "Perform B then M.",
+      "statement": "Parent [p(String),q(String)] = [true,true] → landed [false,true].",
+      "basis": "Only the later predicate was built with a package matching java.lang.String.",
+      "falsifier": "Both landed predicates change together or the newly built one cannot see the added package.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true|true"
+        },
+        "fix": {
+          "return": "false|true"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "spring-projects/spring-framework#37599.2",
+      "role": "Variation",
+      "domain": "Reverse only the operations to M then B.",
+      "statement": "Both give [true,true].",
+      "basis": "Both builds now follow the builder mutation.",
+      "falsifier": "The retained predicate fails to include a selector present at its construction.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true|true"
+        },
+        "fix": {
+          "return": "true|true"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "spring-projects/spring-framework#37599.3",
+      "role": "Control",
+      "domain": "Perform B then M but test a concrete org.example.api.Controller fixture.",
+      "statement": "Both p and q match on both revisions.",
+      "basis": "The original package was included throughout.",
+      "falsifier": "Earlier selectors disappear when the builder gains a package.",
+      "control": "Independent expected readback: The original package was included throughout.",
+      "expected": {
+        "parent": {
+          "return": "true|true"
+        },
+        "fix": {
+          "return": "true|true"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "spring-projects/spring-framework#37599.4",
+      "role": "Challenge",
+      "domain": "With B then M use a fresh second builder mutation assignableType(Runnable.class). Test a fixture outside both packages implementing Runnable against the same p and a new build.",
+      "statement": "Parent gives [true,true], landed [false,true].",
+      "basis": "Selector sources are disjunctive and share the same snapshot boundary.",
+      "falsifier": "A package-only defensive copy leaves the earlier predicate matching the added type.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true|true"
+        },
+        "fix": {
+          "return": "false|true"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Freeze handler selectors when a predicate is built",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR reports a failing assertion before the change. HandlerTypePredicateTests exercises all three collections. Testing only the newest build misses mutation of predicates already in use.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[HandlerTypePredicate.java](https://github.com/spring-projects/spring-framework/blob/a5e9021c0c1b0814f6e56f36a79d7169895cc29c/spring-web/src/main/java/org/springframework/web/method/HandlerTypePredicate.java) · [HandlerTypePredicate.java (parent)](https://github.com/spring-projects/spring-framework/blob/b34ac80089f828a65a86a8453eb95d2e206fee5e/spring-web/src/main/java/org/springframework/web/method/HandlerTypePredicate.java) · [HandlerTypePredicateTests.java](https://github.com/spring-projects/spring-framework/blob/a5e9021c0c1b0814f6e56f36a79d7169895cc29c/spring-web/src/test/java/org/springframework/web/method/HandlerTypePredicateTests.java) · [spring-web.gradle](https://github.com/spring-projects/spring-framework/blob/a5e9021c0c1b0814f6e56f36a79d7169895cc29c/spring-web/spring-web.gradle).",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-framework/37599/b34ac80089f828a65a86a8453eb95d2e206fee5e-a5e9021c0c1b0814f6e56f36a79d7169895cc29c/public",
+    "setupTask": "landed-tests",
+    "provider": "org.springframework.web.method.HandlerTypePredicate",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories",
+    "companionTask": "caller-runtime",
+    "runtimeReceipt": {
+      "key": "adea63d2be91f62b1cbb8ec6df7a7235d6fd27ee855364fe2db166fc18a85c91",
+      "job": "20261201-142400-resolve-adea63d2be91-spring-framework-37",
+      "receipt": "verification/readiness/receipts/adea63d2be91f62b1cbb8ec6df7a7235d6fd27ee855364fe2db166fc18a85c91.json",
+      "sha256": "730b3508063312632b4b5f8ebbab77727f585e2010dfb813278dc60a724236a5"
+    }
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "spring-framework-37599"
+  }
+}

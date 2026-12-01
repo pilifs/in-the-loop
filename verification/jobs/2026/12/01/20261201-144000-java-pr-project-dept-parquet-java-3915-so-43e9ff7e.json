@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-144000-java-pr-project-dept-parquet-java-3915-so-43e9ff7e",
+  "title": "parquet-java-3915: source-runtime on the prepared inputs",
+  "description": "A task of the setup java-pr-project-depth-sources (request verification/setups/java-pr-project-depth-sources/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/d223ffd9a02c21854e0a50982faae71e8cf7a34c0164c4a7f3744dde555b9f3a.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "java-pr-project-depth-sources"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "parquet-java-3915",
+  "batch": {
+    "id": "java-pr-project-depth-sources",
+    "row": "parquet-java-3915-source-runtime",
+    "work": "43e9ff7e1e89deb953a253dade1767e59f75240973e6a78fe5157d7a4851355e"
+  },
+  "submitted": {
+    "by": "Project depth Proof Workflow",
+    "at": "2026-12-01T14:40:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "d223ffd9a02c21854e0a50982faae71e8cf7a34c0164c4a7f3744dde555b9f3a"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "4m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "parent",
+      "phase": "build",
+      "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3915 parent e6079db9ab9cded591550b9d5953043b41872061 7b7840097ea5d26332d4290a07479d2c23c1ce54"
+    },
+    {
+      "name": "fix",
+      "phase": "build",
+      "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3915 fix e6079db9ab9cded591550b9d5953043b41872061 7b7840097ea5d26332d4290a07479d2c23c1ce54"
+    }
+  ],
+  "outputs": [
+    "verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime/artifacts-parent.json",
+    "verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime/artifacts-fix.json"
+  ]
+}

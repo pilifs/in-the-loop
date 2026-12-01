@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-142000-java-pr-project-dept-spring-framework-374-1fff1f6e",
+  "title": "Review https://github.com/spring-projects/spring-framework/pull/37445 on the pinned landed change",
+  "description": "Destroy filters in reverse registration order and preserve the first failure",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-spring-framewor-37445-63e774ea5a19",
+  "batch": {
+    "id": "java-pr-project-depth-proofs",
+    "row": "spring-framework-37445",
+    "work": "1fff1f6e5223aa5b9659f7be25ea5f7a0ee1a7b7ec71683c5a60d84f089fa30d"
+  },
+  "submitted": {
+    "at": "2026-12-01T14:20:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-100000-java-pr-project-dept-spring-framework-374-99ceadd7"
+    },
+    {
+      "job": "20261201-142400-resolve-1107e11c82b4-spring-framework-37"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/spring-projects/spring-framework/37445/b29f36d1da6b6d52874396547593b35aa34526f0-ab937eebd11aca7d9561b643e81900d233bd49ca 09673fef69164d9592ca987afc9be6a7414a487359edc77f7c3de469819a5000"
+    }
+  ],
+  "outputs": [
+    "verification/projects/spring-projects/spring-framework/37445/b29f36d1da6b6d52874396547593b35aa34526f0-ab937eebd11aca7d9561b643e81900d233bd49ca/runs"
+  ]
+}

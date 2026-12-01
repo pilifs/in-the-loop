@@ -1,0 +1,140 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/lucene/pull/16530",
+  "revisions": {
+    "parent": "e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60",
+    "fix": "7fbd268187fbac24853291acb098f03e65233ba1"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-project-depth/request.json",
+    "case": "lucene-16530",
+    "record": "verification/setups/java-pr-project-depth/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+  "lockSha256": "ca147183391381f4535ecb3a02455407b6ae37bffc85df39f63d7c14e4b43671",
+  "jdk": {
+    "id": "tool:jdk-25",
+    "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+    "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/95dc1dc707a69171cf1db9bd3a78c3000557aad5061855a2435eda92664ba634.json",
+      "receipt": "verification/readiness/receipts/95dc1dc707a69171cf1db9bd3a78c3000557aad5061855a2435eda92664ba634.json",
+      "receiptKey": "95dc1dc707a69171cf1db9bd3a78c3000557aad5061855a2435eda92664ba634",
+      "job": "20261201-100000-java-pr-project-dept-lucene-16530-landed-b1219401",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "e17410ff65fc8e0d12c4cda61885d99ea773b099562e41fa9ddb56fb836fcb68",
+      "testsExecuted": 236,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-project-depth/out/lucene-16530/landed-tests/artifacts-fix.json",
+          "sha256": "e2bb85b8a097e05290d970741e61a9fd34539807b3e4fa05a3c88a817d023ac3",
+          "contents": {
+            "case": "lucene-16530",
+            "changedSources": [
+              "org/apache/lucene/codecs/CompoundDirectory",
+              "org/apache/lucene/index/TrackingTmpOutputDirectoryWrapper",
+              "org/apache/lucene/store/BaseDirectory",
+              "org/apache/lucene/store/Directory",
+              "org/apache/lucene/store/FileSwitchDirectory",
+              "org/apache/lucene/store/FilterDirectory",
+              "org/apache/lucene/tests/index/BaseMergePolicyTestCase",
+              "org/apache/lucene/tests/store/MockDirectoryWrapper"
+            ],
+            "jars": [
+              {
+                "bytes": 4845826,
+                "changedClasses": {
+                  "org/apache/lucene/codecs/CompoundDirectory.class": "aa53d36dc68279bee4f23e69f0d4a5cf99460557fac35eadbd31ce1d0de0b123",
+                  "org/apache/lucene/index/TrackingTmpOutputDirectoryWrapper.class": "7b411421f2316f0e65e59a344d8ca3965c890d22961ae00780b2995507338148",
+                  "org/apache/lucene/store/BaseDirectory.class": "1dfcda64679318d852cffc13857c011e4e57d38dc009f9a537e45cc317c09ca7",
+                  "org/apache/lucene/store/Directory.class": "962c267b8a72ef2cf311a7952a8dc6c2558ef4f4ec030fd9f3a92fd2585d53d4",
+                  "org/apache/lucene/store/FileSwitchDirectory.class": "f2e03dae6348fd5c5f1ea715f78d4aced61e2a2c3cf782e4d7455807eb6154ff",
+                  "org/apache/lucene/store/FilterDirectory.class": "8bef616ce151f20340baea71eb36299be294545f29542929fba823cacf6a3c47"
+                },
+                "name": "lucene-core-11.0.0-SNAPSHOT.jar",
+                "sha256": "5112242150f2047684b28f4465472b4ab020b6acf0f0adf1f8d49cb6ebd205c9"
+              },
+              {
+                "bytes": 11493738,
+                "changedClasses": {
+                  "org/apache/lucene/tests/index/BaseMergePolicyTestCase$1.class": "9ff837bf4a30483d0de5edb6b4c72798daeaa8f04da09cb94cb8d2777b5bddd1",
+                  "org/apache/lucene/tests/index/BaseMergePolicyTestCase$2.class": "3e3958d863b3c11fe8b6355da7a2018dc8e039bf39ecbce56cf510b097e3f560",
+                  "org/apache/lucene/tests/index/BaseMergePolicyTestCase$IOStats.class": "cdeb374db71549b80155ddc6b199b0ed255ad098ba377768e54992f2cb7c3ce8",
+                  "org/apache/lucene/tests/index/BaseMergePolicyTestCase$MockMergeContext$1.class": "8af684f2cb33c0966fc3e620e1ead280125b6a83a2ddd9ff026b1e4eaa46febb",
+                  "org/apache/lucene/tests/index/BaseMergePolicyTestCase$MockMergeContext.class": "3f5e09858166cd155e32bfb77cc37423b4b9362ddd99e07d25a30b905a1b13c7",
+                  "org/apache/lucene/tests/index/BaseMergePolicyTestCase.class": "12918a4e82b1a036bea8f6e18b2b0154af964ad5b3bac6c9399f413dd7f5e25e",
+                  "org/apache/lucene/tests/store/MockDirectoryWrapper$Failure.class": "b1ce6b798eec26a5172477a35a3f849fe508acf0ea8257b9446488a06f35f5c9",
+                  "org/apache/lucene/tests/store/MockDirectoryWrapper$FakeIOException.class": "5cbbb6eb088038b0bdcdcf732edf8b96f4414249007b2f3428e7dee91cc0d060",
+                  "org/apache/lucene/tests/store/MockDirectoryWrapper$Handle.class": "f3ea7a8c1aaee8cd832ac01ec96f5b91cbe185a5926ac021515a88045ff58719",
+                  "org/apache/lucene/tests/store/MockDirectoryWrapper$Throttling.class": "cca5f76e9d8f7713d10a3d6972b3c8ceec46b198229d68a3d7f5c741e072acb9",
+                  "org/apache/lucene/tests/store/MockDirectoryWrapper.class": "ba8d380726981133683e5d05f26675f447f6abd8e56ade43b4ecc638872220e0"
+                },
+                "name": "lucene-test-framework-11.0.0-SNAPSHOT.jar",
+                "sha256": "e4b2b51d2a1b4af076ce36d46be92bd445a597af2fe7bac58cbd6d0008864a00"
+              }
+            ],
+            "revision": "7fbd268187fbac24853291acb098f03e65233ba1",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-project-depth/out/lucene-16530/landed-tests/artifacts-parent.json",
+          "sha256": "eeb2e839e67814ba09964ba08488db90c72aa5535a378ebab922dfbaa39d799f",
+          "contents": {
+            "case": "lucene-16530",
+            "changedSources": [
+              "org/apache/lucene/codecs/CompoundDirectory",
+              "org/apache/lucene/index/TrackingTmpOutputDirectoryWrapper",
+              "org/apache/lucene/store/BaseDirectory",
+              "org/apache/lucene/store/Directory",
+              "org/apache/lucene/store/FileSwitchDirectory",
+              "org/apache/lucene/store/FilterDirectory",
+              "org/apache/lucene/tests/index/BaseMergePolicyTestCase",
+              "org/apache/lucene/tests/store/MockDirectoryWrapper"
+            ],
+            "jars": [
+              {
+                "bytes": 4844891,
+                "changedClasses": {
+                  "org/apache/lucene/codecs/CompoundDirectory.class": "73f737cc326225b073c5c0b81dbb81595322ca7591f2ec3c404d2bb4b5f41440",
+                  "org/apache/lucene/index/TrackingTmpOutputDirectoryWrapper.class": "d493c530df40ea2283720b7d0ca32f8574525241faef73c369d6a883166f62f5",
+                  "org/apache/lucene/store/BaseDirectory.class": "be97b0e05c173dfc14a560ec7d233e7a5cda90e12e63ef1e6b2bfbacb492c6fc",
+                  "org/apache/lucene/store/Directory.class": "dd837a54a63f628c1f730b1d05f266032b9d0b0b5cb24a5ade38177dc278f27a",
+                  "org/apache/lucene/store/FileSwitchDirectory.class": "19c66c85fe9d6d1f64be9e426b148ae6b75944587dbcb46e06ba7d21e877710f",
+                  "org/apache/lucene/store/FilterDirectory.class": "d6d939ac5a74a4fa92b9a421ddb486183c04566c00328d4251931ed103f8484f"
+                },
+                "name": "lucene-core-11.0.0-SNAPSHOT.jar",
+                "sha256": "e387244ad8fa00c9141458818d5327fedc6e07deaa7cb37b138bd8678b8fc7ee"
+              },
+              {
+                "bytes": 11493662,
+                "changedClasses": {
+                  "org/apache/lucene/tests/index/BaseMergePolicyTestCase$1.class": "9ff837bf4a30483d0de5edb6b4c72798daeaa8f04da09cb94cb8d2777b5bddd1",
+                  "org/apache/lucene/tests/index/BaseMergePolicyTestCase$2.class": "b3cd993bb9409384cb4f262b5f3d65a6105a025391768e733d728ddbbf331ef5",
+                  "org/apache/lucene/tests/index/BaseMergePolicyTestCase$IOStats.class": "faadc19285983d4e7f7c44fd7f3805b75caa5a23aa782164f28f487824d4e048",
+                  "org/apache/lucene/tests/index/BaseMergePolicyTestCase$MockMergeContext$1.class": "8af684f2cb33c0966fc3e620e1ead280125b6a83a2ddd9ff026b1e4eaa46febb",
+                  "org/apache/lucene/tests/index/BaseMergePolicyTestCase$MockMergeContext.class": "3f5e09858166cd155e32bfb77cc37423b4b9362ddd99e07d25a30b905a1b13c7",
+                  "org/apache/lucene/tests/index/BaseMergePolicyTestCase.class": "f89b001e94ec83e85fdec28759cb5953f4f6289e59dfb055c3f41b48b01a3f64",
+                  "org/apache/lucene/tests/store/MockDirectoryWrapper$Failure.class": "b1ce6b798eec26a5172477a35a3f849fe508acf0ea8257b9446488a06f35f5c9",
+                  "org/apache/lucene/tests/store/MockDirectoryWrapper$FakeIOException.class": "5cbbb6eb088038b0bdcdcf732edf8b96f4414249007b2f3428e7dee91cc0d060",
+                  "org/apache/lucene/tests/store/MockDirectoryWrapper$Handle.class": "f3ea7a8c1aaee8cd832ac01ec96f5b91cbe185a5926ac021515a88045ff58719",
+                  "org/apache/lucene/tests/store/MockDirectoryWrapper$Throttling.class": "cca5f76e9d8f7713d10a3d6972b3c8ceec46b198229d68a3d7f5c741e072acb9",
+                  "org/apache/lucene/tests/store/MockDirectoryWrapper.class": "ba8d380726981133683e5d05f26675f447f6abd8e56ade43b4ecc638872220e0"
+                },
+                "name": "lucene-test-framework-11.0.0-SNAPSHOT.jar",
+                "sha256": "5242354347714184b55646a5ca56eaa98adaacf6c4db73225a1a359b10f90627"
+              }
+            ],
+            "revision": "e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

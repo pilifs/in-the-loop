@@ -1,0 +1,109 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/fasterxml/jackson-databind/pull/6235",
+  "revisions": {
+    "parent": "c59ce26302bb9cfdc8084ffee1e1318ad1db3d99",
+    "fix": "3bd91d4aa031b4e610156aee9d116fea0a3b3023"
+  },
+  "summary": "Emit enum names for string-shaped Month values",
+  "entry": "Build a JsonMapper with default locale French, DateTimeFeature.ONE_BASED_MONTHS disabled and a Month.class format override of JsonFormat.Value.forShape(STRING). Serialize a Month array, examine token types and values, and read it back as Month[].",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "FasterXML/jackson-databind#6235.1",
+      "role": "Intent",
+      "domain": "Write [JANUARY,DECEMBER].",
+      "statement": "Parent writes integer tokens [0,11]. Landed writes strings [\"JANUARY\",\"DECEMBER\"] and reads those months in order.",
+      "basis": "The explicit shape requests text, and Month.name() is independent of locale and numeric indexing.",
+      "falsifier": "Numeric output, localized labels, or a readback with different months.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[0,11]|[JANUARY, DECEMBER]"
+        },
+        "fix": {
+          "return": "[\"JANUARY\",\"DECEMBER\"]|[JANUARY, DECEMBER]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "FasterXML/jackson-databind#6235.2",
+      "role": "Variation",
+      "domain": "Reverse only the input array.",
+      "statement": "Parent [11,0] → landed [\"DECEMBER\",\"JANUARY\"], with that same readback order.",
+      "basis": "Array serialization preserves encounter order.",
+      "falsifier": "Reversal is ignored or enum names become their ordinals.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[11,0]|[DECEMBER, JANUARY]"
+        },
+        "fix": {
+          "return": "[\"DECEMBER\",\"JANUARY\"]|[DECEMBER, JANUARY]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "FasterXML/jackson-databind#6235.3",
+      "role": "Control",
+      "domain": "Remove the string override, keep ONE_BASED_MONTHS disabled.",
+      "statement": "Both emit [0,11] for the original two months.",
+      "basis": "The default Month representation at these pins is a numeric index.",
+      "falsifier": "A string leaks into default output or the origin changes to one.",
+      "control": "Independent expected readback: The default Month representation at these pins is a numeric index.",
+      "expected": {
+        "parent": {
+          "return": "[0,11]|[JANUARY, DECEMBER]"
+        },
+        "fix": {
+          "return": "[0,11]|[JANUARY, DECEMBER]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "FasterXML/jackson-databind#6235.4",
+      "role": "Challenge",
+      "domain": "Keep the STRING override and use acceptJsonFormatVisitor on Month.class with a recording JsonStringFormatVisitor.",
+      "statement": "Parent advertises the date-time string format and supplies no enum list. Landed calls enumTypes with names in Month.values() order, JANUARY through DECEMBER, each exactly once.",
+      "basis": "Every listed spelling can be compared with the serializer’s public output for the corresponding month.",
+      "falsifier": "A misleading format marker or any missing, duplicated, or reordered advertised name.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[date-time]"
+        },
+        "fix": {
+          "return": "[JANUARY, FEBRUARY, MARCH, APRIL, MAY, JUNE, JULY, AUGUST, SEPTEMBER, OCTOBER, NOVEMBER, DECEMBER]"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Emit enum names for string-shaped Month values",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "MonthSerializerTest covers annotated and configuration overrides across all months and index settings. DateTimeSchemasTest observes the visitor. Token-only parsing as text can hide a numeric representation.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[MonthSerializer.java](https://github.com/FasterXML/jackson-databind/blob/3bd91d4aa031b4e610156aee9d116fea0a3b3023/src/main/java/tools/jackson/databind/ext/javatime/ser/MonthSerializer.java) · [MonthSerializer.java (parent)](https://github.com/FasterXML/jackson-databind/blob/c59ce26302bb9cfdc8084ffee1e1318ad1db3d99/src/main/java/tools/jackson/databind/ext/javatime/ser/MonthSerializer.java) · [DateTimeSchemasTest.java](https://github.com/FasterXML/jackson-databind/blob/3bd91d4aa031b4e610156aee9d116fea0a3b3023/src/test/java/tools/jackson/databind/ext/javatime/misc/DateTimeSchemasTest.java) · [MonthSerializerTest.java](https://github.com/FasterXML/jackson-databind/blob/3bd91d4aa031b4e610156aee9d116fea0a3b3023/src/test/java/tools/jackson/databind/ext/javatime/ser/MonthSerializerTest.java) · [Issue 6233](https://github.com/FasterXML/jackson-databind/issues/6233).",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/fasterxml/jackson-databind/6235/c59ce26302bb9cfdc8084ffee1e1318ad1db3d99-3bd91d4aa031b4e610156aee9d116fea0a3b3023/public",
+    "setupTask": "landed-tests",
+    "provider": "tools.jackson.databind.json.JsonMapper",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "jackson-databind-6235"
+  }
+}

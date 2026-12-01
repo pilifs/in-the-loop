@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-framework/pull/37599",
+  "revisions": {
+    "parent": "b34ac80089f828a65a86a8453eb95d2e206fee5e",
+    "fix": "a5e9021c0c1b0814f6e56f36a79d7169895cc29c"
+  },
+  "entry": "org.springframework.web.method.HandlerTypePredicate",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Perform B then M.",
+      "prediction": "Parent [p(String),q(String)] = [true,true] → landed [false,true].",
+      "basis": "Only the later predicate was built with a package matching java.lang.String.",
+      "refutation": "Both landed predicates change together or the newly built one cannot see the added package.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true|true"
+        },
+        "fix": {
+          "return": "false|true"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the operations to M then B.",
+      "prediction": "Both give [true,true].",
+      "basis": "Both builds now follow the builder mutation.",
+      "refutation": "The retained predicate fails to include a selector present at its construction.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true|true"
+        },
+        "fix": {
+          "return": "true|true"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Perform B then M but test a concrete org.example.api.Controller fixture.",
+      "prediction": "Both p and q match on both revisions.",
+      "basis": "The original package was included throughout.",
+      "refutation": "Earlier selectors disappear when the builder gains a package.",
+      "control": "Independent expected readback: The original package was included throughout.",
+      "expected": {
+        "parent": {
+          "return": "true|true"
+        },
+        "fix": {
+          "return": "true|true"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "With B then M use a fresh second builder mutation assignableType(Runnable.class). Test a fixture outside both packages implementing Runnable against the same p and a new build.",
+      "prediction": "Parent gives [true,true], landed [false,true].",
+      "basis": "Selector sources are disjunctive and share the same snapshot boundary.",
+      "refutation": "A package-only defensive copy leaves the earlier predicate matching the added type.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true|true"
+        },
+        "fix": {
+          "return": "false|true"
+        }
+      }
+    }
+  ]
+}

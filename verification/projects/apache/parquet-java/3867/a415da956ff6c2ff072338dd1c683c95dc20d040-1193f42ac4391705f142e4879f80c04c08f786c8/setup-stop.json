@@ -1,0 +1,53 @@
+{
+  "schema": "project-setup-stop/v1",
+  "url": "https://github.com/apache/parquet-java/pull/3867",
+  "revisions": {
+    "parent": "a415da956ff6c2ff072338dd1c683c95dc20d040",
+    "fix": "1193f42ac4391705f142e4879f80c04c08f786c8"
+  },
+  "firstOperation": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file.",
+  "evidence": [
+    {
+      "operation": "match all changed production source files and their binary release",
+      "receipt": "verification/results/2026/12/01/20261201-100000-java-pr-project-dept-released-parquet-jav-6b0d345f/result.json"
+    }
+  ],
+  "releasedInputs": [
+    {
+      "case": "parquet-java-3867-parent-release",
+      "task": "released inputs",
+      "level": "released-input",
+      "lockEntry": "released:parquet-java-3867-parent-release:org.apache.parquet:parquet-column:1.18.2",
+      "coordinates": "org.apache.parquet:parquet-column:1.18.2",
+      "evidence": {
+        "revision": {
+          "as": "parent",
+          "commit": "a415da956ff6c2ff072338dd1c683c95dc20d040"
+        },
+        "matched": 1,
+        "of": 1,
+        "chosen": {
+          "by": "the revision's own diff against fix (1193f42ac4391705f142e4879f80c04c08f786c8)"
+        }
+      }
+    },
+    {
+      "case": "parquet-java-3867-parent-release",
+      "task": "released inputs",
+      "level": "released-input",
+      "lockEntry": "released:parquet-java-3867-parent-release:org.apache.parquet:parquet-column:1.18.1",
+      "coordinates": "org.apache.parquet:parquet-column:1.18.1",
+      "evidence": {
+        "revision": {
+          "as": "parent",
+          "commit": "a415da956ff6c2ff072338dd1c683c95dc20d040"
+        },
+        "matched": 1,
+        "of": 1,
+        "chosen": {
+          "by": "the revision's own diff against fix (1193f42ac4391705f142e4879f80c04c08f786c8)"
+        }
+      }
+    }
+  ]
+}

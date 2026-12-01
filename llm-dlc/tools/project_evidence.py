@@ -208,12 +208,10 @@ class JobOutput:
         raise project_pr.Problem(f"{self.receipt['id']}: recover the original output {name} at its recorded digest")
 
 
-def handoff(root, pair, view):
-    source = pair["setup"]
-    request = job_setup.load(root / source["request"])
+def pinned_setup(root, pair, source, view):
+    request = job_setup.load(within(root, source["request"]))
     lock = job_setup.read_lock(request, source["request"], view)
     folder = Path(job_setup.folder_of(request))
-    record = load(root / folder / "setup-record.json")
     if lock["state"] != "pinned":
         raise project_pr.Problem("setup must resolve its blocked input lock")
     case = next((c for c in request["cases"] if c["case"] == source["case"]), None)
@@ -224,6 +222,27 @@ def handoff(root, pair, view):
               and entry["source"] == case["source"] for c in entry["cases"] if c["case"] == case["case"]}
     if locked != revisions or case.get("revisions") != revisions or case.get("pullRequest", "").lower() != pair["url"]:
         raise project_pr.Problem("the setup case, input lock and PR must identify the same two revisions")
+    return request, lock, case, folder
+
+
+def handoff(root, pair, view):
+    source = pair["setup"]
+    request, lock, case, folder = pinned_setup(root, pair, source, view)
+    revisions = {"parent": pair["before"], "fix": pair["after"]}
+    directory = root / project_pr.folder(pair)
+    plan_path = directory / "plan.json"
+    alternative = load(plan_path).get("sourceSetup") if plan_path.is_file() else None
+    original = {}
+    if alternative and alternative != source:
+        registered_plan(directory, pair)
+        if alternative.get("case") != source["case"]:
+            raise project_pr.Problem("the supplemental setup must identify the same project case")
+        original = {"originalSetup": {"request": source["request"], "case": source["case"],
+                    "record": str(folder / "setup-record.json"), "lock": str(folder / "input-lock.json"),
+                    "lockSha256": digest(within(root, folder / "input-lock.json").read_bytes())}}
+        source = alternative
+        request, lock, case, folder = pinned_setup(root, pair, source, view)
+    record = load(within(root, folder / "setup-record.json"))
     tools = {entry["id"]: entry for entry in lock["entries"] if entry["kind"] == "jdk"}
     jdk = tools.get("tool:" + case.get("jdk", ""))
     if not jdk:
@@ -232,7 +251,7 @@ def handoff(root, pair, view):
     operations = {r["task"]: r["key"] for r in job_setup.planned(request, lock) if r["case"] == case["case"]}
     ready = []
     for row in record["ready"]:
-        if row["case"] != case["case"]:
+        if row["case"] != case["case"] or row.get("level") == "released-input":
             continue
         if operations.get(row["task"]) != row["key"]:
             raise project_pr.Problem(f"{row['task']}: the receipt belongs to another pinned operation")
@@ -252,7 +271,7 @@ def handoff(root, pair, view):
                       "jobReceiptSha256": digest(result.raw), "testsExecuted": row.get("testsExecuted"), "outputs": inputs})
     if not ready:
         raise project_pr.Problem(f"prepare the original build for {case['case']} with jobs/setup.py add")
-    return {"schema": "project-setup-handoff/v1", "url": pair["url"], "revisions": revisions, "setup": source,
+    return {"schema": "project-setup-handoff/v1", "url": pair["url"], "revisions": revisions, "setup": source, **original,
             "lock": str(folder / "input-lock.json"), "lockSha256": digest((root / folder / "input-lock.json").read_bytes()),
             "jdk": {"id": jdk["id"], "path": jdk["path"], "treeSha256": jdk["tree"]["sha256"]}, "tasks": ready}
 

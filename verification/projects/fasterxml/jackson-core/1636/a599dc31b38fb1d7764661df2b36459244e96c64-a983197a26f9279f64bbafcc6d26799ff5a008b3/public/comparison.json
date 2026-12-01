@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/fasterxml/jackson-core/pull/1636",
+  "revisions": {
+    "parent": "a599dc31b38fb1d7764661df2b36459244e96c64",
+    "fix": "a983197a26f9279f64bbafcc6d26799ff5a008b3"
+  },
+  "entry": "tools.jackson.core.JsonPointer",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Long pointer startsWith short pointer",
+      "prediction": "Parent lacks the member (NoSuchMethodException at lookup). The common traversal returns true. Landed member returns true.",
+      "basis": "The decoded segments are [\"a/b\",\"0\"] and [\"a/b\"].",
+      "refutation": "The new member rejects this prefix or exposes a different segment sequence.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[a/b, 0]|[a/b]|true|absent"
+        },
+        "fix": {
+          "return": "[a/b, 0]|[a/b]|true|true"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the receiver and argument pointers.",
+      "prediction": "Lookup is still absent on the parent and traversal returns false. Landed returns false.",
+      "basis": "A one-segment pointer cannot start with a two-segment pointer.",
+      "refutation": "True for the reversal on the landed API.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[a/b]|[a/b, 0]|false|absent"
+        },
+        "fix": {
+          "return": "[a/b]|[a/b, 0]|false|false"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "On both revisions compile /abc and /ab and read the first matching property of each.",
+      "prediction": "Getters return abc and ab. The common prefix oracle rejects the pair. The landed member also returns false.",
+      "basis": "Prefixes match entire segments.",
+      "refutation": "Either decoded value is damaged or the new API accepts a partial segment.",
+      "control": "Independent expected readback: Prefixes match entire segments.",
+      "expected": {
+        "parent": {
+          "return": "[abc]|[ab]|false|absent"
+        },
+        "fix": {
+          "return": "[abc]|[ab]|false|false"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "On the landed pin compare /~0x and /~x in both directions. On both pins first read their property strings and their equals result.",
+      "prediction": "Both strings decode to ~x and equals is false on both. The landed member returns true in both directions.",
+      "basis": "The documented permissive treatment of an unrecognized escape lets different spellings denote the same property.",
+      "refutation": "Representation equality and logical-prefix comparison become indistinguishable.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[~x]|[~x]|true|absent|false"
+        },
+        "fix": {
+          "return": "[~x]|[~x]|true|true,true|false"
+        }
+      }
+    }
+  ]
+}

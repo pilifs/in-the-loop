@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/fasterxml/jackson-databind/pull/6241",
+  "revisions": {
+    "parent": "b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44",
+    "fix": "a95ad4fc2e30708bfae411e4b313129852d47c51"
+  },
+  "entry": "com.fasterxml.jackson.databind.ObjectMapper",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "List [A,B] as ordinary values",
+      "prediction": "Parent fails with InvalidDefinitionException on the first outer value. Landed emits the JSON array of strings [\"va\",\"vb\"] in order.",
+      "basis": "@JsonValue selects the nested value accessor and List order is contractual. The PR identifies the getter being registered only for keys.",
+      "refutation": "Empty objects, key strings, a reversed list or rejection on landed.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "InvalidDefinitionException|0"
+        },
+        "fix": {
+          "return": "[\"va\",\"vb\"]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the list order to [B,A]",
+      "prediction": "Parent fails on B. Landed yields [\"vb\",\"va\"].",
+      "basis": "The selected scalar belongs to the current instance, including after a serializer has been cached.",
+      "refutation": "Landed repeats the first scalar or retains the original order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "InvalidDefinitionException|0"
+        },
+        "fix": {
+          "return": "[\"vb\",\"va\"]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Serialize a singleton map mapping A to the literal string ok",
+      "prediction": "Both yield the one property ka with string value ok.",
+      "basis": "@JsonKey already governed the key path before the change.",
+      "refutation": "A field called va or an empty key.",
+      "control": "Independent expected readback: @JsonKey already governed the key path before the change.",
+      "expected": {
+        "parent": {
+          "return": "{\"ka\":\"ok\"}"
+        },
+        "fix": {
+          "return": "{\"ka\":\"ok\"}"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Serialize a LinkedHashMap mapping A→B then B→A. Read its output with an independent streaming parser and record field names and text values in sequence",
+      "prediction": "Parent fails on the first map value. Landed gives (ka,vb) then (kb,va) and the object ends.",
+      "basis": "One graph uses both key and value accessors on both objects. Field order follows LinkedHashMap with key sorting disabled by default.",
+      "refutation": "Correct root-list result but wrong field/value pairing or an extra property.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "InvalidDefinitionException|-1"
+        },
+        "fix": {
+          "return": "[START_OBJECT, FIELD_NAME=ka, VALUE_STRING=vb, FIELD_NAME=kb, VALUE_STRING=va, END_OBJECT]"
+        }
+      }
+    }
+  ]
+}

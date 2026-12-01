@@ -1,0 +1,111 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/logging-log4j2/pull/4469",
+  "revisions": {
+    "parent": "df88b41665bdd92287dbf203eb40fb5139992fb2",
+    "fix": "ea28f5a78b22c342fa11087adec1d34f356f7f8d"
+  },
+  "entry": "org.apache.logging.log4j.core.layout.PatternLayout",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Create a previously nonexistent file, write A then B",
+      "prediction": "Parent file has lines [A,B]. Landed has [H,A,B]. Every line ends in one LF.",
+      "basis": "The factory requests a header at creation. The issue and test describe the first header being sent to a null output stream.",
+      "refutation": "Wrong, duplicate or misplaced header, lost line or different bytes.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "A\nB\n"
+        },
+        "fix": {
+          "return": "H\nA\nB\n"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the two data writes to B then A",
+      "prediction": "Parent lines [B,A], landed [H,B,A], with the same line terminators.",
+      "basis": "Header delivery precedes all data writes. Caller order controls the body.",
+      "refutation": "Data reversal also reorders the header or either line is missing.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "B\nA\n"
+        },
+        "fix": {
+          "return": "H\nB\nA\n"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Prepopulate the path with X followed by LF; leave append=true",
+      "prediction": "Both have [X,A,B].",
+      "basis": "Reopening an existing nonempty append target must preserve its existing header/body.",
+      "refutation": "A second header, truncation or reordered data.",
+      "control": "Independent expected readback: Reopening an existing nonempty append target must preserve its existing header/body.",
+      "expected": {
+        "parent": {
+          "return": "X\nA\nB\n"
+        },
+        "fix": {
+          "return": "X\nA\nB\n"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Keep the intent fixture and read the released output of MemoryMappedFileManager.getFileManager instead",
+      "prediction": "Parent [A,B], landed [H,A,B]. No bytes follow the final LF.",
+      "basis": "Both managers implement the same layout contract through different physical write paths. Closing a mapping should leave the logical byte length.",
+      "refutation": "The opening bytes or post-close length differ between the two managers on landed.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "A\nB\n"
+        },
+        "fix": {
+          "return": "H\nA\nB\n"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "args": [
+        "5"
+      ],
+      "history": "Append to a previously created zero-length file with the same layout",
+      "prediction": "Both are predicted to produce [A,B] with no header. The landed change still leaves an empty pre-created log without the header required for a self-contained layout.",
+      "basis": "The factory tests file existence, not whether any bytes have been written. The tests prepopulate their existing-file case with nonempty content.",
+      "refutation": "Landed writes H before A on an existing empty path.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "A\nB\n"
+        },
+        "fix": {
+          "return": "A\nB\n"
+        }
+      }
+    }
+  ]
+}

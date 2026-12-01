@@ -1,0 +1,55 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-commons-io-877-41bf743cba6a-proof",
+  "created": "2026-12-01T14:14:19+00:00",
+  "title": "Review https://github.com/apache/commons-io/pull/877 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/apache/commons-io/pull/877 on the pinned landed change",
+        "description": "Keep a writer builder’s charset and encoder in agreement",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-commons-io-877-41bf743cba6a",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-100000-java-pr-project-dept-commons-io-877-lande-dd706d9f"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/commons-io/877/ef5024aea7b37c8ee5044d6e74b0cf3b623c5d89-065ae5a56fc30d92caeae2d938f7cd34cc598a99 bf7973eb2c3ce52b063248643f08a708897a8805e1088c874d3f580853db2a94"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/commons-io/877/ef5024aea7b37c8ee5044d6e74b0cf3b623c5d89-065ae5a56fc30d92caeae2d938f7cd34cc598a99/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    }
+  ]
+}

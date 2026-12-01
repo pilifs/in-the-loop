@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07",
+  "title": "Review https://github.com/spring-projects/spring-framework/pull/37394 on the pinned landed change",
+  "description": "Remove a colliding key through the map’s live key set",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-spring-framewor-37394-022bc3821aaf",
+  "batch": {
+    "id": "java-pr-project-depth-proofs",
+    "row": "spring-framework-37394",
+    "work": "4380cc0748a347daa01e44db1b30a38fa7f699abb9c1499622fddc557a34c247"
+  },
+  "submitted": {
+    "at": "2026-12-01T14:20:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-100000-java-pr-project-dept-spring-framework-373-907cd4f4"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/spring-projects/spring-framework/37394/055766eb50bb8aef0f92f8a274840134047ffb58-891f9f94dbd6dd4edcc8c6a86fd5907f0262b206 6f15733af9c20cfdedd111a7076a87ffadfe8b65455b2f01db13881a13ba2c6b"
+    }
+  ],
+  "outputs": [
+    "verification/projects/spring-projects/spring-framework/37394/055766eb50bb8aef0f92f8a274840134047ffb58-891f9f94dbd6dd4edcc8c6a86fd5907f0262b206/runs"
+  ]
+}

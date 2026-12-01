@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-142000-java-pr-project-dept-commons-io-905-ff3e6f73",
+  "title": "Review https://github.com/apache/commons-io/pull/905 on the pinned landed change",
+  "description": "Count delegate reads once during BOM detection and single-byte reads",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-commons-io-905-8bfe96979b16",
+  "batch": {
+    "id": "java-pr-project-depth-proofs",
+    "row": "commons-io-905",
+    "work": "ff3e6f73dfa35914113200c53adb9a2cfdb2c3409df57fe2f634a37e75e7f530"
+  },
+  "submitted": {
+    "at": "2026-12-01T14:20:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-100000-java-pr-project-dept-commons-io-905-lande-c0a17953"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/commons-io/905/b35bb9a9a4079fde3eafd9f87965c759e9de6bc8-c2114db0c6abc7a6454787653291d3576317a265 dc76ac5be790edf0a56823c25078b0140ef259f44990c238c60ccbb5d72ff5bb"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/commons-io/905/b35bb9a9a4079fde3eafd9f87965c759e9de6bc8-c2114db0c6abc7a6454787653291d3576317a265/runs"
+  ]
+}

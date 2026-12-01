@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-100000-java-pr-project-dept-logging-log4j2-4469-f499f146",
+  "title": "logging-log4j2-4469: caller-runtime on the prepared inputs",
+  "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/b79bcaeddc6a33571df7be7b08855925fc2f1878f4dfa1a6177db7c464b54113.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "java-pr-project-depth"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "logging-log4j2-4469",
+  "batch": {
+    "id": "java-pr-project-depth",
+    "row": "logging-log4j2-4469-caller-runtime",
+    "work": "f499f14638100811a49d0c50cc39b18227726b1a7267ddfa63a913e8da18fecc"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T10:00:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "b79bcaeddc6a33571df7be7b08855925fc2f1878f4dfa1a6177db7c464b54113"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "12m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "mkdir -p verification/setups/java-pr-project-depth/out/logging-log4j2-4469/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/logging-log4j2-4469/caller-runtime\" && CASE_CAPTURE_RUNTIME=log4j-core CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=ea28f5a78b22c342fa11087adec1d34f356f7f8d CASE_PARENT=df88b41665bdd92287dbf203eb40fb5139992fb2 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4469 fix \"$ITL_READINESS_OUT\"",
+      "phase": "build"
+    },
+    {
+      "name": "parent",
+      "run": "mkdir -p verification/setups/java-pr-project-depth/out/logging-log4j2-4469/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/logging-log4j2-4469/caller-runtime\" && CASE_CAPTURE_RUNTIME=log4j-core CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=ea28f5a78b22c342fa11087adec1d34f356f7f8d CASE_PARENT=df88b41665bdd92287dbf203eb40fb5139992fb2 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4469 parent \"$ITL_READINESS_OUT\"",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/java-pr-project-depth/out/logging-log4j2-4469/caller-runtime/artifacts-parent.json",
+    "verification/setups/java-pr-project-depth/out/logging-log4j2-4469/caller-runtime/artifacts-fix.json"
+  ]
+}

@@ -1,0 +1,341 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/commons-io/pull/874",
+  "kind": "landed",
+  "summary": "Report a trailing UTF-16 encoding error at the read boundary",
+  "revisions": {
+    "parent": "1902a0836dd358e95aab9c043c58b42572e65153",
+    "fix": "a49c6036ee0eff901238c117712d860ede36df60"
+  },
+  "compare": "https://github.com/apache/commons-io/compare/1902a0836dd358e95aab9c043c58b42572e65153...a49c6036ee0eff901238c117712d860ede36df60",
+  "submittedHead": "6df255f1271501d447bdbf89e62a339c9c50915a",
+  "targetTip": "a7011276ed44394c5ca40a3dc6779e436a719038",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/commons-io#874.1",
+      "role": "Intent",
+      "domain": "A then U+D800, single-byte reads",
+      "statement": "Parent returns 65 then −1. Landed returns 65 then throws MalformedInputException (a CharacterCodingException).",
+      "basis": "A encodes as 0x41. The unfinished surrogate becomes malformed when the reader reaches EOF. IO-780 describes a discarded encoder result.",
+      "falsifier": "A missing prefix byte, normal EOF on landed, or an error before 65.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "65|-1"
+        },
+        "fix": {
+          "return": "65|MalformedInputException"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "65|-1"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-874-2cd5deaf/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "65|MalformedInputException"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-874-2cd5deaf/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-commons-io-874-2cd5deaf",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-874-2cd5deaf/change-plan/receipts/15d2a521757ac56403e447d2d13cf5e83fe92c534f97f2e45a7e9006b3f787bf.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-commons-io-874-2cd5deaf/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/commons-io#874.2",
+      "role": "Variation",
+      "domain": "Reverse only the order of the two code units",
+      "statement": "Both throw MalformedInputException on the first read.",
+      "basis": "The non-low-surrogate following the high surrogate establishes the error before flush.",
+      "falsifier": "Either returns a byte or EOF.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "MalformedInputException"
+        },
+        "fix": {
+          "return": "MalformedInputException"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "MalformedInputException"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-874-2cd5deaf/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "MalformedInputException"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-874-2cd5deaf/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-commons-io-874-2cd5deaf",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-874-2cd5deaf/change-plan/receipts/4e9749ed56ee4f3ae3eaad39a7886ade1f6fc20658235532ac3813a1ae438115.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-commons-io-874-2cd5deaf/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/commons-io#874.3",
+      "role": "Control",
+      "domain": "Use the valid pair U+D800 U+DC00",
+      "statement": "Both return F0 90 80 80 in that order, then −1.",
+      "basis": "The pair is U+10000 under UTF-16 and has that four-byte UTF-8 encoding.",
+      "falsifier": "A replacement byte, exception, or different length.",
+      "control": "Independent expected readback: The pair is U+10000 under UTF-16 and has that four-byte UTF-8 encoding.",
+      "expected": {
+        "parent": {
+          "return": "240|144|128|128|-1"
+        },
+        "fix": {
+          "return": "240|144|128|128|-1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "240|144|128|128|-1"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-874-2cd5deaf/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "240|144|128|128|-1"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-874-2cd5deaf/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-commons-io-874-2cd5deaf",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-874-2cd5deaf/change-plan/receipts/c081b4b358f0ebd38dc20d2e9647108ff5042e56f768672e01309edcf4e950a1.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-commons-io-874-2cd5deaf/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/commons-io#874.4",
+      "role": "Challenge",
+      "domain": "Keep the intent input. Use read(byte[],1,1) into a three-byte array initially [7,7,7], twice",
+      "statement": "Both first return 1 with [7,65,7]. The second read returns −1 on the parent and throws on landed. The sentinels remain 7.",
+      "basis": "Reading a one-byte slice observes the same stream through the offset/count API and isolates the prefix from the next fill.",
+      "falsifier": "The slice or its neighbors disagree, or the landed bulk read silently ends.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "1|[7, 65, 7]|-1|[7, 65, 7]"
+        },
+        "fix": {
+          "return": "1|[7, 65, 7]|MalformedInputException|[7, 65, 7]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1|[7, 65, 7]|-1|[7, 65, 7]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-874-2cd5deaf/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1|[7, 65, 7]|MalformedInputException|[7, 65, 7]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-874-2cd5deaf/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-commons-io-874-2cd5deaf",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-874-2cd5deaf/change-plan/receipts/209fc118f209123f9f2c667f5ea79bace73265820b436b714f360f8f00bd5086.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-commons-io-874-2cd5deaf/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "apache/commons-io#874.5",
+      "role": "Remaining defect",
+      "domain": "After the intent's terminal outcome call read() once more on the same receiver",
+      "statement": "Parent stays at −1. With the ordinary OpenJDK heap ByteBuffer implementation, landed is predicted to return 65 a second time after the exception, although no input remains.",
+      "basis": "The failed fill throws after compact() and before flip(). OpenJDK's heap compact with zero remaining does not overwrite index zero. ByteBuffer does not specify that unused storage, and the reader does not promise recovery after an encoding error.",
+      "falsifier": "Landed throws again or returns EOF without repeating the byte.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "65|-1|-1"
+        },
+        "fix": {
+          "return": "65|MalformedInputException|65"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "65|-1|-1"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-874-2cd5deaf/observations.json"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "65|MalformedInputException|65"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-874-2cd5deaf/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-commons-io-874-2cd5deaf",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-874-2cd5deaf/change-plan/receipts/99dda67262db2a1a7348c66d491fbfbf2de65a080e47ef7dc12a6a19026f45f7.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-commons-io-874-2cd5deaf/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Report a trailing UTF-16 encoding error at the read boundary",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR reports silent EOF for a lone high surrogate. The landed test checks the exception through the constructor, builder and bulk read. It does not check delivery of the preceding valid byte or the post-error cursor. Those histories are predictions.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-commons-io-874-2cd5deaf",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "7fd725e744471ca9fd3829fdab3f688e34c89f99",
+      "finishedAt": "2026-12-01T14:44:28+00:00",
+      "receiptSha256": "050504a9b47cad3c2b74970785fb5ffb12c5e8be1a62dbe752978f5fad6161ce",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-commons-io-874-2cd5deaf.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-commons-io-874-2cd5deaf/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-commons-io-874-2cd5deaf/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/1e196a4429f7228f1d3c5f260ab428be01edaddf004eefadf8ccf97ce37f21ec.json",
+        "job": "20261201-100000-java-pr-project-dept-commons-io-874-lande-932db25e",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 10,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 1823.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

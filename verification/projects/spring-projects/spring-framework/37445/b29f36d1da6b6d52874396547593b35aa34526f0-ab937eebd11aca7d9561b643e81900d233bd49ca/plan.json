@@ -1,0 +1,116 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37445",
+  "revisions": {
+    "parent": "b29f36d1da6b6d52874396547593b35aa34526f0",
+    "fix": "ab937eebd11aca7d9561b643e81900d233bd49ca"
+  },
+  "summary": "Destroy filters in reverse registration order and preserve the first failure",
+  "entry": "Make three in-process servlet Filter instances A, B, C whose destroy appends its label to a fresh list. A throws a designated RuntimeException a, B succeeds, C throws a designated Error c. Use CompositeFilter.setFilters and call destroy once. Inspect the identity of the thrown object, getSuppressed() in order and the callback list. Start each observation with new throwables.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "spring-projects/spring-framework#37445.1",
+      "role": "Intent",
+      "domain": "Register [A,B,C].",
+      "statement": "Parent calls [C], throws c with no suppressed exceptions. Landed calls [C,B,A], throws the same c with suppressed [a].",
+      "basis": "Destruction is reverse registration order. First failure remains primary and subsequent failures retain encounter order.",
+      "falsifier": "Missing B, a new wrapper, a different primary or missing suppressed a.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[C]|c|[]"
+        },
+        "fix": {
+          "return": "[C, B, A]|c|[a]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "spring-projects/spring-framework#37445.2",
+      "role": "Variation",
+      "domain": "Reverse only registration to [C,B,A].",
+      "statement": "Parent [A], throws a alone. Landed [A,B,C], throws a with suppressed [c].",
+      "basis": "The first failing callback is now A.",
+      "falsifier": "The landed primary stays c or B is skipped.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[A]|a|[]"
+        },
+        "fix": {
+          "return": "[A, B, C]|a|[c]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "spring-projects/spring-framework#37445.3",
+      "role": "Control",
+      "domain": "All three destroy callbacks succeed, registered [A,B,C].",
+      "statement": "Both call [C,B,A] exactly once and return normally.",
+      "basis": "Previous lifecycle order is preserved on the success path.",
+      "falsifier": "Changed order, duplicate callback or thrown exception.",
+      "control": "Independent expected readback: Previous lifecycle order is preserved on the success path.",
+      "expected": {
+        "parent": {
+          "return": "[C, B, A]|ok"
+        },
+        "fix": {
+          "return": "[C, B, A]|ok"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "spring-projects/spring-framework#37445.4",
+      "role": "Challenge",
+      "domain": "For [A,B,C] let all three throw distinct exceptions a,b,c. Also check the actual suppression array's object identities.",
+      "statement": "Parent calls only C, rethrows c alone. Landed calls [C,B,A], rethrows c and exposes suppressed [b,a].",
+      "basis": "The secondary failure order is observable independently of mere callback completion.",
+      "falsifier": "Suppressed order is swapped, contains c, or contains wrapper objects.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[C]|c|[]"
+        },
+        "fix": {
+          "return": "[C, B, A]|c|[b, a]"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Destroy filters in reverse registration order and preserve the first failure",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The pinned tests assert reverse destruction, propagation across RuntimeException and Error, suppression ordering, and skipping self-suppression for the same throwable. Merely catching the first error cannot establish that B released its resources.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[CompositeFilter.java](https://github.com/spring-projects/spring-framework/blob/ab937eebd11aca7d9561b643e81900d233bd49ca/spring-web/src/main/java/org/springframework/web/filter/CompositeFilter.java) · [CompositeFilterTests.java](https://github.com/spring-projects/spring-framework/blob/ab937eebd11aca7d9561b643e81900d233bd49ca/spring-web/src/test/java/org/springframework/web/filter/CompositeFilterTests.java) · [Issue #37430](https://github.com/spring-projects/spring-framework/issues/37430)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-framework/37445/b29f36d1da6b6d52874396547593b35aa34526f0-ab937eebd11aca7d9561b643e81900d233bd49ca/public",
+    "setupTask": "landed-tests",
+    "provider": "org.springframework.web.filter.CompositeFilter",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories",
+    "companionTask": "caller-runtime",
+    "runtimeReceipt": {
+      "key": "1107e11c82b4e20d321f1bd9dff12c1d7cc5f3d25e79f2ba92d7834db1ff1b27",
+      "job": "20261201-142400-resolve-1107e11c82b4-spring-framework-37",
+      "receipt": "verification/readiness/receipts/1107e11c82b4e20d321f1bd9dff12c1d7cc5f3d25e79f2ba92d7834db1ff1b27.json",
+      "sha256": "b399116996abb4e03a6ed1f3811c74e71ead730ff152c0fe738e3e9f24cfc24b"
+    }
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "spring-framework-37445"
+  }
+}

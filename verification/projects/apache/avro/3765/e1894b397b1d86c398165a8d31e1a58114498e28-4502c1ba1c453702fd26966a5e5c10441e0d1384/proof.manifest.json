@@ -1,0 +1,55 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-avro-3765-76b03aa87d53-proof",
+  "created": "2026-12-01T14:14:19+00:00",
+  "title": "Review https://github.com/apache/avro/pull/3765 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/apache/avro/pull/3765 on the pinned landed change",
+        "description": "Register a record before resolving its fields while keeping dependency order",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-avro-3765-76b03aa87d53",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-100000-java-pr-project-dept-avro-3765-landed-tes-8f323df0"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/avro/3765/e1894b397b1d86c398165a8d31e1a58114498e28-4502c1ba1c453702fd26966a5e5c10441e0d1384 984ddf247ba26458c9d63ff710f21903a537e4468da49ab361a6b84e9255f9ef"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/avro/3765/e1894b397b1d86c398165a8d31e1a58114498e28-4502c1ba1c453702fd26966a5e5c10441e0d1384/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37394",
+  "revisions": {
+    "parent": "055766eb50bb8aef0f92f8a274840134047ffb58",
+    "fix": "891f9f94dbd6dd4edcc8c6a86fd5907f0262b206"
+  },
+  "summary": "Remove a colliding key through the map’s live key set",
+  "entry": "Create two mutable LinkedHashMaps, each containing only k, with values A and B respectively. Obtain m = CollectionUtils.compositeMap(first, second). Read m.get(k), remove k via m.keySet(), then inspect m and both maps. Use fresh maps for each history.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "spring-projects/spring-framework#37394.1",
+      "role": "Intent",
+      "domain": "Compose (A, B) and remove k.",
+      "statement": "Both initially show A and return true from removal. Parent then shows B, with only the second map retaining k. Landed has no k in any map.",
+      "basis": "Map.keySet is backed by the map. Removal of the key removes its mapping.",
+      "falsifier": "A false removal flag, wrong initial value, or a surviving landed mapping.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "A|true|B|null|B"
+        },
+        "fix": {
+          "return": "A|true|null|null|null"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "spring-projects/spring-framework#37394.2",
+      "role": "Variation",
+      "domain": "Reverse only the order in which the two maps are passed to compositeMap.",
+      "statement": "Both initially show B. Parent returns true and reveals A. Landed returns true and removes k from both.",
+      "basis": "The first map supplies the visible mapping at a collision.",
+      "falsifier": "Reversal picks A initially or removal exposes A on the landed code.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "B|true|A|A|null"
+        },
+        "fix": {
+          "return": "B|true|null|null|null"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "spring-projects/spring-framework#37394.3",
+      "role": "Control",
+      "domain": "Remove absent key z using the same live view.",
+      "statement": "Both return false and keep k mapped to A, with B still hidden.",
+      "basis": "Neither backing set contains z.",
+      "falsifier": "A mutation to either backing map or a true return.",
+      "control": "Independent expected readback: Neither backing set contains z.",
+      "expected": {
+        "parent": {
+          "return": "A|false|A|A|B"
+        },
+        "fix": {
+          "return": "A|false|A|A|B"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "spring-projects/spring-framework#37394.4",
+      "role": "Challenge",
+      "domain": "On fresh maps, keep the original key view and remove k twice.",
+      "statement": "Parent returns [true,true] and finally lacks k. Landed returns [true,false] and finally lacks k.",
+      "basis": "A live view must reflect the first removal when called again.",
+      "falsifier": "An incorrect second boolean or k still present after both removals.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "A|true|true|null|null|null"
+        },
+        "fix": {
+          "return": "A|true|false|null|null|null"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "spring-projects/spring-framework#37394.5",
+      "role": "Remaining defect",
+      "domain": "Remove Map.entry(k,A) through m.entrySet() on the original colliding maps, then inspect m.get(k).",
+      "statement": "Both are predicted to return true and expose B. A removal through the entry view that removes the corresponding mapping should leave k absent.",
+      "basis": "The two Map.Entry objects differ in value. Removing the visible entry by equality does not match the hidden one.",
+      "falsifier": "Landed also removes the differently valued hidden mapping.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "A|true|B|null|B"
+        },
+        "fix": {
+          "return": "A|true|B|null|B"
+        }
+      }
+    },
+    {
+      "id": "q6",
+      "briefId": "spring-projects/spring-framework#37394.6",
+      "role": "Remaining defect",
+      "domain": "Remove Map.entry(k,B) from the composite entry set while A hides it. Inspect the second backing map.",
+      "statement": "Both are predicted to return false and leave A visible, yet erase the hidden B from the second map. Removing an absent view element should leave its backing state intact.",
+      "basis": "FilteredCollection.remove removes from its delegate before testing visibility.",
+      "falsifier": "The hidden B survives the failed removal on the landed revision.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "A|false|A|A|null"
+        },
+        "fix": {
+          "return": "A|false|A|A|null"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Remove a colliding key through the map’s live key set",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR reports the hidden value becoming visible through keySet. The regression calls the package-private CompositeMap constructor. The public factory reaches that same implementation. Checking only the removal boolean misses the bug. The entry-view prediction remains open.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[CompositeSet.java](https://github.com/spring-projects/spring-framework/blob/891f9f94dbd6dd4edcc8c6a86fd5907f0262b206/spring-core/src/main/java/org/springframework/util/CompositeSet.java) · [CompositeSet.java (parent)](https://github.com/spring-projects/spring-framework/blob/055766eb50bb8aef0f92f8a274840134047ffb58/spring-core/src/main/java/org/springframework/util/CompositeSet.java) · [CompositeMapTests.java](https://github.com/spring-projects/spring-framework/blob/891f9f94dbd6dd4edcc8c6a86fd5907f0262b206/spring-core/src/test/java/org/springframework/util/CompositeMapTests.java) · [CompositeMap.java](https://github.com/spring-projects/spring-framework/blob/891f9f94dbd6dd4edcc8c6a86fd5907f0262b206/spring-core/src/main/java/org/springframework/util/CompositeMap.java) · [FilteredMap.java](https://github.com/spring-projects/spring-framework/blob/891f9f94dbd6dd4edcc8c6a86fd5907f0262b206/spring-core/src/main/java/org/springframework/util/FilteredMap.java) · [FilteredCollection.java](https://github.com/spring-projects/spring-framework/blob/891f9f94dbd6dd4edcc8c6a86fd5907f0262b206/spring-core/src/main/java/org/springframework/util/FilteredCollection.java) · [spring-core.gradle](https://github.com/spring-projects/spring-framework/blob/891f9f94dbd6dd4edcc8c6a86fd5907f0262b206/spring-core/spring-core.gradle).",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-framework/37394/055766eb50bb8aef0f92f8a274840134047ffb58-891f9f94dbd6dd4edcc8c6a86fd5907f0262b206/public",
+    "setupTask": "landed-tests",
+    "provider": "org.springframework.util.CollectionUtils",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "spring-framework-37394"
+  }
+}

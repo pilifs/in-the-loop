@@ -1,0 +1,504 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/parquet-java/pull/3950",
+  "kind": "landed",
+  "summary": "Keep column metadata when a Parquet field changes name",
+  "revisions": {
+    "parent": "0902b0105b62fdc43d80abe3d3a059b0e8369010",
+    "fix": "14475eb186aff42b9f2154d86e74587c82d2f0f3"
+  },
+  "compare": "https://github.com/apache/parquet-java/compare/0902b0105b62fdc43d80abe3d3a059b0e8369010...14475eb186aff42b9f2154d86e74587c82d2f0f3",
+  "submittedHead": "86c05216b2da73cc390f9d64216c7b7f84c09c07",
+  "targetTip": "ee88e9c3d0fcd78ac59b58261ef617ff620c6b3f",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/parquet-java#3950.1",
+      "role": "Intent",
+      "domain": "Request the name total.",
+      "statement": "Parent lookup of withName(String) fails with NoSuchMethodException. Landed returns a PrimitiveType named total with repetition OPTIONAL, length 4, DECIMAL(8,2), undefined column order and ID 17. Original remains amount.",
+      "basis": "A rename changes exactly the caller-supplied name.",
+      "falsifier": "Missing attributes, different original name or a changed concrete type.",
+      "control": "q3",
+      "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/parquet-java#3950.2",
+      "role": "Variation",
+      "domain": "Change only the new-name argument to gross.",
+      "statement": "Parent still lacks the member. Landed yields the same metadata tuple under gross.",
+      "basis": "Metadata describes the values independently of the spelling of their column.",
+      "falsifier": "A second name changes length, annotation, order or ID.",
+      "control": "q3",
+      "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/parquet-java#3950.3",
+      "role": "Control",
+      "domain": "Read the source field on both revisions with no rename.",
+      "statement": "Both expose the initial tuple and the name amount.",
+      "basis": "The builder explicitly set each attribute.",
+      "falsifier": "A difference in the control would invalidate a rename comparison.",
+      "control": "Independent expected readback: The builder explicitly set each attribute.",
+      "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/parquet-java#3950.4",
+      "role": "Challenge",
+      "domain": "Through RewriteOptions.renameColumns and ParquetRewriter rename a top-level optional BINARY(STRING) field s to t, leaving a second int field n in place. Write one row (\"hi\",7) and reopen the output with ParquetFileReader.",
+      "statement": "Parent is predicted to expose [t,n] with t unannotated BINARY. Landed must expose [t,n] with t annotated STRING. Read the two physical values in order as hi and 7.",
+      "basis": "This uses the pre-existing consumer API and an independent footer reader, where #3949 reports the loss.",
+      "falsifier": "Landed loses STRING, moves n or changes either value.",
+      "control": "q3",
+      "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "apache/parquet-java#3950.5",
+      "role": "Remaining defect",
+      "domain": "Construct a plain GroupType using a mutable ArrayList with child a. Rename the group and append a new child b to that caller-owned list. Read the renamed group's field count, names and containsField(\"b\").",
+      "statement": "Parent lacks withName. Landed is predicted to report count 2 and names [a,b] while containsField(\"b\") is false.",
+      "basis": "The landed copy shares the original list and name index. A field visible by position should also be visible by name.",
+      "falsifier": "The renamed group has a consistent snapshot, or lookup agrees with its enumerated names.",
+      "control": "q3",
+      "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+        }
+      }
+    },
+    {
+      "id": "q101",
+      "role": "Narrower obligation",
+      "projectionOf": "q1",
+      "statement": "Parent lookup of withName(String) fails with NoSuchMethodException. Landed returns a PrimitiveType named total with repetition OPTIONAL, length 4, DECIMAL(8,2), undefined column order and ID 17. Original remains amount.",
+      "domain": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Request the name total.",
+      "basis": "A rename changes exactly the caller-supplied name.",
+      "falsifier": "Missing attributes, different original name or a changed concrete type.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "absent|amount|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17"
+        },
+        "fix": {
+          "return": "total|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17|amount"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q101",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "absent|amount|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3950-eca8eca7/observations.json"
+        },
+        "fix": {
+          "claim": "q101",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "total|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17|amount"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3950-eca8eca7/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-parquet-java-3950-eca8eca7",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3950-eca8eca7/change-plan/receipts/d52cb453b01b94b0cfcb4a14384e772cb3fd1ed17578fb253173d896e1e43337.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-parquet-java-3950-eca8eca7/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q102",
+      "role": "Narrower obligation",
+      "projectionOf": "q2",
+      "statement": "Parent still lacks the member. Landed yields the same metadata tuple under gross.",
+      "domain": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Change only the new-name argument to gross.",
+      "basis": "Metadata describes the values independently of the spelling of their column.",
+      "falsifier": "A second name changes length, annotation, order or ID.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "absent|amount|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17"
+        },
+        "fix": {
+          "return": "gross|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17|amount"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q102",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "absent|amount|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3950-eca8eca7/observations.json"
+        },
+        "fix": {
+          "claim": "q102",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "gross|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17|amount"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3950-eca8eca7/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-parquet-java-3950-eca8eca7",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3950-eca8eca7/change-plan/receipts/73fd3b61f67f08f5e1edc8915171f815234946042bef6391edceb3046827ebfc.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-parquet-java-3950-eca8eca7/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q103",
+      "role": "Control",
+      "projectionOf": "q3",
+      "statement": "Both expose the initial tuple and the name amount.",
+      "domain": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Read the source field on both revisions with no rename.",
+      "basis": "The builder explicitly set each attribute.",
+      "falsifier": "A difference in the control would invalidate a rename comparison.",
+      "control": "Independent expected readback: The builder explicitly set each attribute.",
+      "expected": {
+        "parent": {
+          "return": "amount|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17"
+        },
+        "fix": {
+          "return": "amount|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q103",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "amount|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3950-eca8eca7/observations.json"
+        },
+        "fix": {
+          "claim": "q103",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "amount|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3950-eca8eca7/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-parquet-java-3950-eca8eca7",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3950-eca8eca7/change-plan/receipts/2ec89923af74d7d52cdcf7c22be5ba4bee9f0b7f0715aa1ac59accd90701d0eb.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-parquet-java-3950-eca8eca7/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q104",
+      "role": "Narrower obligation",
+      "projectionOf": "q4",
+      "statement": "Parent is predicted to expose [t,n] with t unannotated BINARY. Landed must expose [t,n] with t annotated STRING. Read the two physical values in order as hi and 7.",
+      "domain": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Through RewriteOptions.renameColumns and ParquetRewriter rename a top-level optional BINARY(STRING) field s to t, leaving a second int field n in place. Write one row (\"hi\",7) and reopen the output with ParquetFileReader.",
+      "basis": "This uses the pre-existing consumer API and an independent footer reader, where #3949 reports the loss.",
+      "falsifier": "Landed loses STRING, moves n or changes either value.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "[t, n]|null|hi|7|true"
+        },
+        "fix": {
+          "return": "[t, n]|STRING|hi|7|true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q104",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[t, n]|null|hi|7|true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3950-eca8eca7/observations.json"
+        },
+        "fix": {
+          "claim": "q104",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[t, n]|STRING|hi|7|true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3950-eca8eca7/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-parquet-java-3950-eca8eca7",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3950-eca8eca7/change-plan/receipts/77b589a45da0f43aca99f70b5ded181f5443caf30be1609959b2e2bf49b7402d.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-parquet-java-3950-eca8eca7/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q105",
+      "role": "Narrower obligation",
+      "projectionOf": "q5",
+      "statement": "Parent lacks withName. Landed is predicted to report count 2 and names [a,b] while containsField(\"b\") is false.",
+      "domain": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Construct a plain GroupType using a mutable ArrayList with child a. Rename the group and append a new child b to that caller-owned list. Read the renamed group's field count, names and containsField(\"b\").",
+      "basis": "The landed copy shares the original list and name index. A field visible by position should also be visible by name.",
+      "falsifier": "The renamed group has a consistent snapshot, or lookup agrees with its enumerated names.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "absent|group"
+        },
+        "fix": {
+          "return": "2|[a, b]|false"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q105",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "absent|group"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3950-eca8eca7/observations.json"
+        },
+        "fix": {
+          "claim": "q105",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "2|[a, b]|false"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3950-eca8eca7/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-parquet-java-3950-eca8eca7",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3950-eca8eca7/change-plan/receipts/e241d570d0533faf097ec7a24536801a28ced14d90bc25bd7372f2a50c7abcbd.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-parquet-java-3950-eca8eca7/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Keep column metadata when a Parquet field changes name",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "TestTypeWithName asserts schema equality for primitive, group and message types. The Hadoop regression reads both the footer and data. Calling the newly added method alone cannot determine how files written via the old public entry changed.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-parquet-java-3950-eca8eca7",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "9b99795e03ba02cec8c57af681daf68c109f24ff",
+      "finishedAt": "2026-12-01T15:46:25+00:00",
+      "receiptSha256": "12821ef06a359772e72176f60b817b16b39dccac7782b119cd6eefcb79a8e386",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-parquet-java-3950-eca8eca7.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-parquet-java-3950-eca8eca7/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-parquet-java-3950-eca8eca7/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth-sources/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "source-runtime",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/e2423441d91db163d372313ce44becf75e5a6fa2e72b3790366fc9caa91975e8.json",
+        "job": "20261201-144000-java-pr-project-dept-parquet-java-3950-so-b83b9cbc",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3",
+      "q103"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "open": 12,
+      "finite original JVM": 10
+    },
+    "timeToFirstUsefulSeconds": 5526.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. The original setup stop and its receipts are retained below. The original-build questions remain separate from the qualified projection.",
+  "originalSetup": {
+    "request": "verification/setups/java-pr-project-depth/request.json",
+    "case": "parquet-java-3950",
+    "record": "../../../../../setups/java-pr-project-depth/setup-record.json",
+    "lock": "../../../../../setups/java-pr-project-depth/input-lock.json",
+    "lockSha256": "ca147183391381f4535ecb3a02455407b6ae37bffc85df39f63d7c14e4b43671"
+  },
+  "setupLimitation": {
+    "operation": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file.",
+    "receipts": [
+      {
+        "title": "First setup stop and release matches",
+        "path": "setup-stop.json",
+        "sha256": "48a4971365b477925ebbbb8e54706b26ba4662600041e0fddf2b1ccca218a8b4"
+      },
+      {
+        "title": "match all changed production source files and their binary release",
+        "path": "../../../../../results/2026/12/01/20261201-100000-java-pr-project-dept-released-parquet-jav-b9c0b4e0/result.json",
+        "sha256": "72d3392ff919118538da475184dcf46e5f51cde9a7df6b6cb4959ca30f6e10ae"
+      },
+      {
+        "title": "match all changed production source files and their binary release",
+        "path": "../../../../../results/2026/12/01/20261201-100000-java-pr-project-dept-released-parquet-jav-7937f45f/result.json",
+        "sha256": "d2d83a74ec5955a12d5ad826aa796f4867e1977f7d18f264834f9894dbc50678"
+      },
+      {
+        "title": "First source compilation at consumer in 20261201-150619-resolve-02429a788c91-parquet-java-3950-c",
+        "path": "source-attempts/02429a788c91584c16ce3d79f76ff04fec14c2d833e514020cc6cc619a50be0d.json",
+        "sha256": "379cff6cd04950b9099709741b496dbb03d6662e8d61e17a2138da6b97f3b5d2"
+      },
+      {
+        "title": "First source compilation at consumer in 20261201-150619-resolve-f68fc3e031c8-parquet-java-3950-c",
+        "path": "source-attempts/f68fc3e031c8ca00df03f7913121e520ee750b819005f3a80ecedda5c5d63e09.json",
+        "sha256": "6fba6110b5bc728443a3bde99c41701c5fed46cd9184ca770fd18334cfc55a2f"
+      },
+      {
+        "title": "Source setup attempts and their original resolver IDs",
+        "path": "source-setup-attempts.json",
+        "sha256": "57f6010862dd14a26897b7ef4f909d03cfe47e95c41b1d9553cc8c815ad654fa"
+      },
+      {
+        "title": "First source compilation at consumer in 20261201-152934-resolve-3ef5cd91a2ce-parquet-java-3950-c",
+        "path": "source-attempts/3ef5cd91a2cea5fe820500506b27c8aa43ed339ac16d8774a9e1a45b3b4e6c7d.json",
+        "sha256": "4709e45bb429cddaea7cfd6d1af284fd4d00e026705aaff4d10c145ecb3a8384"
+      }
+    ]
+  },
+  "originalDeployment": "original-deployment.json"
+}

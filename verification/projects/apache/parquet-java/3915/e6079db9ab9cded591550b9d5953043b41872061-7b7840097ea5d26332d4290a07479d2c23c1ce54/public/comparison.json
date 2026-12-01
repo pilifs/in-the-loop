@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/parquet-java/pull/3915",
+  "revisions": {
+    "parent": "e6079db9ab9cded591550b9d5953043b41872061",
+    "fix": "7b7840097ea5d26332d4290a07479d2c23c1ce54"
+  },
+  "entry": "org.apache.parquet.column.statistics.BinaryStatistics",
+  "questions": [
+    {
+      "id": "q101",
+      "role": "Narrower obligation",
+      "args": [
+        "1"
+      ],
+      "history": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Update the already-established bounds in order L, H.",
+      "prediction": "Parent calls into the value spies during comparison. Merge records zero calls during these two updates. Both retain the exact L and H objects as min and max with bytes [10] and [30].",
+      "basis": "Reusing the identical bound cannot improve either extremum. The regression checks no interactions before readback.",
+      "refutation": "A call on the merge, no calls on the parent, or a changed bound identity or value.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "true|true|true|10,30"
+        },
+        "fix": {
+          "return": "false|true|true|10,30"
+        }
+      }
+    },
+    {
+      "id": "q102",
+      "role": "Narrower obligation",
+      "args": [
+        "2"
+      ],
+      "history": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Reverse only the two measured updates to H, L.",
+      "prediction": "Both retain the same ordered min/max pair (L,H); positive comparison interactions before become zero after.",
+      "basis": "The extrema of the fixed values do not depend on which bound was repeated first.",
+      "refutation": "Either order changes a bound or only one ordering eliminates calls.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "true|true|true|10,30"
+        },
+        "fix": {
+          "return": "false|true|true|10,30"
+        }
+      }
+    },
+    {
+      "id": "q103",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Pass one new constant Binary instance with content [10], distinct from L.",
+      "prediction": "Both retain L and H by identity and continue to examine value bytes through the comparison path.",
+      "basis": "Byte equality does not replace an existing equal extremum under the strict comparison.",
+      "refutation": "The new equal instance displaces L, or the equal bytes produce a higher maximum.",
+      "control": "Independent expected readback: Byte equality does not replace an existing equal extremum under the strict comparison.",
+      "expected": {
+        "parent": {
+          "return": "true|true|true|10,30"
+        },
+        "fix": {
+          "return": "true|true|true|10,30"
+        }
+      }
+    },
+    {
+      "id": "q104",
+      "role": "Narrower obligation",
+      "args": [
+        "4"
+      ],
+      "history": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. On fresh statistics use a reused one-byte backing array holding 10, update once, mutate its storage to 30 and update the same reused Binary again. Read min/max, then mutate the array to 20 without another update and read again.",
+      "prediction": "Both read [10]/[30] in that order on both reads.",
+      "basis": "Reusable storage is copied into the bounds. The second update represents a new value and subsequent caller writes cannot alter either snapshot.",
+      "refutation": "One bound tracks a later caller write or the second maximum stays at 10.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "10,30|10,30"
+        },
+        "fix": {
+          "return": "10,30|10,30"
+        }
+      }
+    }
+  ]
+}

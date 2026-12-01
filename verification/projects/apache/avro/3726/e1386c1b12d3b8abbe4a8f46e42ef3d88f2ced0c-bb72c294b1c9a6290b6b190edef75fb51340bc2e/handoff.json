@@ -1,0 +1,88 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/avro/pull/3726",
+  "revisions": {
+    "parent": "e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c",
+    "fix": "bb72c294b1c9a6290b6b190edef75fb51340bc2e"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-project-depth/request.json",
+    "case": "avro-3726",
+    "record": "verification/setups/java-pr-project-depth/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+  "lockSha256": "ca147183391381f4535ecb3a02455407b6ae37bffc85df39f63d7c14e4b43671",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/9581b2d9e711c722546d42536dfae047ee34bdacc80226f6e8f90f8eb70bea1d.json",
+      "receipt": "verification/readiness/receipts/9581b2d9e711c722546d42536dfae047ee34bdacc80226f6e8f90f8eb70bea1d.json",
+      "receiptKey": "9581b2d9e711c722546d42536dfae047ee34bdacc80226f6e8f90f8eb70bea1d",
+      "job": "20261201-100000-java-pr-project-dept-avro-3726-landed-tes-206cfa92",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "0a7ee459b9e3f88ad8142d02c619d10cc43382c1fd39dad1287c35b535f7fd42",
+      "testsExecuted": 14,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/artifacts-fix.json",
+          "sha256": "bab44d5776579c0ac084459f3ed10f6f82942eac38d8335d1f8ecbac78963947",
+          "contents": {
+            "case": "avro-3726",
+            "changedSources": [
+              "org/apache/avro/file/DataFileReader12",
+              "org/apache/avro/file/DataFileStream"
+            ],
+            "jars": [
+              {
+                "bytes": 732983,
+                "changedClasses": {
+                  "org/apache/avro/file/DataFileReader12.class": "52e721c3c8c9396c158937d6d1fbbb14220baedfd7b0017c2864c593538ddf66",
+                  "org/apache/avro/file/DataFileStream$DataBlock.class": "6c9e719c1b152590a0d7a72b4133a0f9fa5fcc6ed7f2de101875fe7de55f029a",
+                  "org/apache/avro/file/DataFileStream$Header.class": "015d16edbc9a9c83d1fda6b5f3bf25dcd1d7383153bc9a31439a8a6744c0bded",
+                  "org/apache/avro/file/DataFileStream.class": "c07b9cbb95c3995916274d81c54ac9deae0dd9e1f8eba7a956f1dbb80d7d5698"
+                },
+                "name": "avro-1.13.0-SNAPSHOT.jar",
+                "sha256": "774bc9a07b4eba96b2d8a307f26380f44dcd2675b65727172e4601d89dc1ed22"
+              }
+            ],
+            "revision": "bb72c294b1c9a6290b6b190edef75fb51340bc2e",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/artifacts-parent.json",
+          "sha256": "5ca0d35d22753bc899c7d2034050e4961e26f81f4045366fb73a3b3805805ab2",
+          "contents": {
+            "case": "avro-3726",
+            "changedSources": [
+              "org/apache/avro/file/DataFileReader12",
+              "org/apache/avro/file/DataFileStream"
+            ],
+            "jars": [
+              {
+                "bytes": 732691,
+                "changedClasses": {
+                  "org/apache/avro/file/DataFileReader12.class": "6553481139fa97d81cab6cbeb30a80358c6daad9c0bf1eca6fcce3687a91f89f",
+                  "org/apache/avro/file/DataFileStream$DataBlock.class": "850b8e56eca27ba41428aeac939a9ae166f27e34c7a3a3258283e527e2243cce",
+                  "org/apache/avro/file/DataFileStream$Header.class": "015d16edbc9a9c83d1fda6b5f3bf25dcd1d7383153bc9a31439a8a6744c0bded",
+                  "org/apache/avro/file/DataFileStream.class": "63d0e8056e262cb274ce18d904183457f982c58991d68c9c4ab02d0935e24eaa"
+                },
+                "name": "avro-1.13.0-SNAPSHOT.jar",
+                "sha256": "abc3963df4ce33bce5e7336b9f5f138a4f98d8ee7875726acd9f26c250ee8e05"
+              }
+            ],
+            "revision": "e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

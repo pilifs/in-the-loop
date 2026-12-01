@@ -1,0 +1,55 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-jackson-core-1674-de0d87dbaab6-proof",
+  "created": "2026-12-01T14:14:05+00:00",
+  "title": "Review https://github.com/fasterxml/jackson-core/pull/1674 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/fasterxml/jackson-core/pull/1674 on the pinned landed change",
+        "description": "Preserve Base64 text, padding and separator position at a line boundary",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-jackson-core-1674-de0d87dbaab6",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-100000-java-pr-project-dept-jackson-core-1674-la-4d0efe11"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/fasterxml/jackson-core/1674/1c360ab05ec5bd851961419e7b69cd87a47ec660-b3dcdf6352b5955b46f9df743d76182a9cf1b407 cafd602472264e7970654747bebf9d60f1a5c78ed1fb697ed35dce7183b24cb2"
+          }
+        ],
+        "outputs": [
+          "verification/projects/fasterxml/jackson-core/1674/1c360ab05ec5bd851961419e7b69cd87a47ec660-b3dcdf6352b5955b46f9df743d76182a9cf1b407/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    }
+  ]
+}

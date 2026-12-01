@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/lucene/pull/16593",
+  "revisions": {
+    "parent": "8e3801b7655a01b4b47653e0e9c264a0f67cfeca",
+    "fix": "25c489a9babe1e08b76dd2a10b6d3609b0d34f39"
+  },
+  "entry": "org.apache.lucene.util.FixedBitSet",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "A then B, window based at 64",
+      "prediction": "Both give [0,2,3] then [0,3].",
+      "basis": "Each surviving local index i requires both a candidate bit and a live bit at 64+i. A clears local 1 and B clears local 2.",
+      "refutation": "A cleared local bit survives or a previously cleared one reappears.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[0, 2, 3]|[0, 3]"
+        },
+        "fix": {
+          "return": "[0, 2, 3]|[0, 3]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the sequence of masks to B then A",
+      "prediction": "Both give [0,1,3] then [0,3].",
+      "basis": "The intermediate state records which deletion applied first. Intersections commute in the final state.",
+      "refutation": "A reversed intermediate sequence or a different final membership.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[0, 1, 3]|[0, 3]"
+        },
+        "fix": {
+          "return": "[0, 1, 3]|[0, 3]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Use a mask with no deletions on the original four candidates",
+      "prediction": "Both retain [0,1,2,3].",
+      "basis": "Applying a true mask is the identity even in the last window.",
+      "refutation": "A trailing document is dropped or an index outside the window appears.",
+      "control": "Independent expected readback: Applying a true mask is the identity even in the last window.",
+      "expected": {
+        "parent": {
+          "return": "[0, 1, 2, 3]"
+        },
+        "fix": {
+          "return": "[0, 1, 2, 3]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Replace the backing representation for A and B with SparseLiveDocs.builder(deletedBits,68).build(), each with only its respective deleted bit; retain A then B",
+      "prediction": "Both give the two intent sequences. For each of 64..67 check get(doc) against the known deletion before applying either mask.",
+      "basis": "The sparse representation stores deleted bits and the dense representation stores live bits, so a mistaken complement changes individual readback.",
+      "refutation": "Sparse get or the resulting ordered window differs from the explicit oracle.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[true, false, true, true]|[true, true, false, true]|[0, 2, 3]|[0, 3]"
+        },
+        "fix": {
+          "return": "[true, false, true, true]|[true, true, false, true]|[0, 2, 3]|[0, 3]"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-framework/pull/37445",
+  "revisions": {
+    "parent": "b29f36d1da6b6d52874396547593b35aa34526f0",
+    "fix": "ab937eebd11aca7d9561b643e81900d233bd49ca"
+  },
+  "entry": "org.springframework.web.filter.CompositeFilter",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Register [A,B,C].",
+      "prediction": "Parent calls [C], throws c with no suppressed exceptions. Landed calls [C,B,A], throws the same c with suppressed [a].",
+      "basis": "Destruction is reverse registration order. First failure remains primary and subsequent failures retain encounter order.",
+      "refutation": "Missing B, a new wrapper, a different primary or missing suppressed a.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[C]|c|[]"
+        },
+        "fix": {
+          "return": "[C, B, A]|c|[a]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only registration to [C,B,A].",
+      "prediction": "Parent [A], throws a alone. Landed [A,B,C], throws a with suppressed [c].",
+      "basis": "The first failing callback is now A.",
+      "refutation": "The landed primary stays c or B is skipped.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[A]|a|[]"
+        },
+        "fix": {
+          "return": "[A, B, C]|a|[c]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "All three destroy callbacks succeed, registered [A,B,C].",
+      "prediction": "Both call [C,B,A] exactly once and return normally.",
+      "basis": "Previous lifecycle order is preserved on the success path.",
+      "refutation": "Changed order, duplicate callback or thrown exception.",
+      "control": "Independent expected readback: Previous lifecycle order is preserved on the success path.",
+      "expected": {
+        "parent": {
+          "return": "[C, B, A]|ok"
+        },
+        "fix": {
+          "return": "[C, B, A]|ok"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "For [A,B,C] let all three throw distinct exceptions a,b,c. Also check the actual suppression array's object identities.",
+      "prediction": "Parent calls only C, rethrows c alone. Landed calls [C,B,A], rethrows c and exposes suppressed [b,a].",
+      "basis": "The secondary failure order is observable independently of mere callback completion.",
+      "refutation": "Suppressed order is swapped, contains c, or contains wrapper objects.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[C]|c|[]"
+        },
+        "fix": {
+          "return": "[C, B, A]|c|[b, a]"
+        }
+      }
+    }
+  ]
+}

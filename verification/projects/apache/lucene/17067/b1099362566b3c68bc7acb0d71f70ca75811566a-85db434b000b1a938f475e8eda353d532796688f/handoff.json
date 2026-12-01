@@ -1,0 +1,86 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/lucene/pull/17067",
+  "revisions": {
+    "parent": "b1099362566b3c68bc7acb0d71f70ca75811566a",
+    "fix": "85db434b000b1a938f475e8eda353d532796688f"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-project-depth/request.json",
+    "case": "lucene-17067",
+    "record": "verification/setups/java-pr-project-depth/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+  "lockSha256": "ca147183391381f4535ecb3a02455407b6ae37bffc85df39f63d7c14e4b43671",
+  "jdk": {
+    "id": "tool:jdk-25",
+    "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+    "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/19db64a67fc56d5f7e08e640dd1b8ceb803f878920c31fbd830327f612b3e0bc.json",
+      "receipt": "verification/readiness/receipts/19db64a67fc56d5f7e08e640dd1b8ceb803f878920c31fbd830327f612b3e0bc.json",
+      "receiptKey": "19db64a67fc56d5f7e08e640dd1b8ceb803f878920c31fbd830327f612b3e0bc",
+      "job": "20261201-100000-java-pr-project-dept-lucene-17067-landed-bce2468d",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "b9f981ba386a90713d1ce8b8755b2283346b4a05891432a0c46717368e5fbda6",
+      "testsExecuted": 3,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-project-depth/out/lucene-17067/landed-tests/artifacts-fix.json",
+          "sha256": "5c897893c2c466758a50c0f21e5e1878820f756b96ca5763f4ba36d8f97c25af",
+          "contents": {
+            "case": "lucene-17067",
+            "changedSources": [
+              "org/apache/lucene/codecs/hnsw/PrefetchableFlatVectorScorer"
+            ],
+            "jars": [
+              {
+                "bytes": 4962888,
+                "changedClasses": {
+                  "org/apache/lucene/codecs/hnsw/PrefetchableFlatVectorScorer$PrefetchableRandomVectorScorer.class": "8e7c5f4a56e709c78b7e5264327f54cfd250e603ef7972162277e574960a58c5",
+                  "org/apache/lucene/codecs/hnsw/PrefetchableFlatVectorScorer$PrefetchableRandomVectorScorerSupplier.class": "06bbdc044f2cfd01235dd1a9f377107f526816f3b17cde096fe871e4ded17806",
+                  "org/apache/lucene/codecs/hnsw/PrefetchableFlatVectorScorer$PrefetchableUpdatableRandomVectorScorer.class": "a9e89c34360780636e6fdbb10b4e912713825412c4ea743811f1a3ca5e946e10",
+                  "org/apache/lucene/codecs/hnsw/PrefetchableFlatVectorScorer.class": "956cbba25c0d449a2c41d54bf038fb6c6d2e6558203b2e33f8f511f0ff641466"
+                },
+                "name": "lucene-core-12.0.0-SNAPSHOT.jar",
+                "sha256": "4595724dcfea283af157171af400084d5312ad1c1a4f4cc5b369576e2367313c"
+              }
+            ],
+            "revision": "85db434b000b1a938f475e8eda353d532796688f",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-project-depth/out/lucene-17067/landed-tests/artifacts-parent.json",
+          "sha256": "27a5033d4a916c594f1eedc11f541105042556246b0918c2437f5f16a21e04f6",
+          "contents": {
+            "case": "lucene-17067",
+            "changedSources": [
+              "org/apache/lucene/codecs/hnsw/PrefetchableFlatVectorScorer"
+            ],
+            "jars": [
+              {
+                "bytes": 4962887,
+                "changedClasses": {
+                  "org/apache/lucene/codecs/hnsw/PrefetchableFlatVectorScorer$PrefetchableRandomVectorScorer.class": "8e7c5f4a56e709c78b7e5264327f54cfd250e603ef7972162277e574960a58c5",
+                  "org/apache/lucene/codecs/hnsw/PrefetchableFlatVectorScorer$PrefetchableRandomVectorScorerSupplier.class": "06bbdc044f2cfd01235dd1a9f377107f526816f3b17cde096fe871e4ded17806",
+                  "org/apache/lucene/codecs/hnsw/PrefetchableFlatVectorScorer$PrefetchableUpdatableRandomVectorScorer.class": "97f68a113de3328f16115e54df4b78c98c1735511bdc8bf7eaaf14211777bfc5",
+                  "org/apache/lucene/codecs/hnsw/PrefetchableFlatVectorScorer.class": "956cbba25c0d449a2c41d54bf038fb6c6d2e6558203b2e33f8f511f0ff641466"
+                },
+                "name": "lucene-core-12.0.0-SNAPSHOT.jar",
+                "sha256": "861aa636adaf5666b5b0c6958f45ec65f39c11a7ec7795cf1d312acf92401cdc"
+              }
+            ],
+            "revision": "b1099362566b3c68bc7acb0d71f70ca75811566a",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

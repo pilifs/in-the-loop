@@ -1,0 +1,415 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/fasterxml/jackson-databind/pull/6048",
+  "kind": "landed",
+  "summary": "Apply the content deserializer before the string-list converter",
+  "revisions": {
+    "parent": "93a315d523ce8e065595984bad86e9547658245a",
+    "fix": "f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625"
+  },
+  "compare": "https://github.com/FasterXML/jackson-databind/compare/93a315d523ce8e065595984bad86e9547658245a...f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625",
+  "submittedHead": "f177c3a13591aa6217c911ba034cfa64d7ee9f8b",
+  "targetTip": "93a315d523ce8e065595984bad86e9547658245a",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "FasterXML/jackson-databind#6048.1",
+      "role": "Intent",
+      "domain": "JSON texts array [\"ab\",\"cd\"]",
+      "statement": "Parent [\"AB!\",\"CD!\"] → landed [\"ab!\",\"cd!\"].",
+      "basis": "Uppercase plus punctuation records the first callback and lowercase records the second.",
+      "falsifier": "Either revision gives another list, including plain lowercase without the exclamation marks.",
+      "control": "q3",
+      "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent. The exact-source projection has separately registered support dependencies.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent. The exact-source projection has separately registered support dependencies."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent. The exact-source projection has separately registered support dependencies."
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "FasterXML/jackson-databind#6048.2",
+      "role": "Variation",
+      "domain": "Reverse only the JSON array order to [\"cd\",\"ab\"].",
+      "statement": "Parent [\"CD!\",\"AB!\"] → landed [\"cd!\",\"ab!\"].",
+      "basis": "A content converter acts independently on each element, without reordering the collection.",
+      "falsifier": "The returned list has different values or order.",
+      "control": "q3",
+      "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent. The exact-source projection has separately registered support dependencies.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent. The exact-source projection has separately registered support dependencies."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent. The exact-source projection has separately registered support dependencies."
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "FasterXML/jackson-databind#6048.3",
+      "role": "Control",
+      "domain": "Remove contentUsing, keeping Lower and the input [\"AB\",\"CD\"].",
+      "statement": "Both return [\"ab\",\"cd\"].",
+      "basis": "The converter alone operates on ordinary strings.",
+      "falsifier": "A revision leaves an uppercase element.",
+      "control": "Independent expected readback: The converter alone operates on ordinary strings.",
+      "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent. The exact-source projection has separately registered support dependencies.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent. The exact-source projection has separately registered support dependencies."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent. The exact-source projection has separately registered support dependencies."
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "FasterXML/jackson-databind#6048.4",
+      "role": "Challenge",
+      "domain": "On the original input give the two callback objects one shared recording sink.",
+      "statement": "Parent records [D(ab),D(cd)]. Landed records [D(ab),C(AB!),D(cd),C(CD!)]. Check both the event order and the returned list.",
+      "basis": "Each list position consumes one scalar, and the converter receives that scalar's deserialized result.",
+      "falsifier": "Combined output appears right but a callback is repeated, skipped, or receives the raw value.",
+      "control": "q3",
+      "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent. The exact-source projection has separately registered support dependencies.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent. The exact-source projection has separately registered support dependencies."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent. The exact-source projection has separately registered support dependencies."
+        }
+      }
+    },
+    {
+      "id": "q101",
+      "role": "Narrower obligation",
+      "projectionOf": "q1",
+      "statement": "Parent [\"AB!\",\"CD!\"] → landed [\"ab!\",\"cd!\"].",
+      "domain": "All Jackson Databind Java sources and runtime resources from this exact revision on the sealed release versions of Jackson Core and Annotations. The subject release JAR is excluded. JSON texts array [\"ab\",\"cd\"]",
+      "basis": "Uppercase plus punctuation records the first callback and lowercase records the second.",
+      "falsifier": "Either revision gives another list, including plain lowercase without the exclamation marks.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "[AB!, CD!]"
+        },
+        "fix": {
+          "return": "[ab!, cd!]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q101",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[AB!, CD!]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-604-29f9dda5/observations.json"
+        },
+        "fix": {
+          "claim": "q101",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[ab!, cd!]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-604-29f9dda5/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-databind-604-29f9dda5",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-604-29f9dda5/change-plan/receipts/cfb7d7e2871c2dbc0d745e8bd686c986a320ae81c4203d8fea9f8faf599df009.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-databind-604-29f9dda5/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q102",
+      "role": "Narrower obligation",
+      "projectionOf": "q2",
+      "statement": "Parent [\"CD!\",\"AB!\"] → landed [\"cd!\",\"ab!\"].",
+      "domain": "All Jackson Databind Java sources and runtime resources from this exact revision on the sealed release versions of Jackson Core and Annotations. The subject release JAR is excluded. Reverse only the JSON array order to [\"cd\",\"ab\"].",
+      "basis": "A content converter acts independently on each element, without reordering the collection.",
+      "falsifier": "The returned list has different values or order.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "[CD!, AB!]"
+        },
+        "fix": {
+          "return": "[cd!, ab!]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q102",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[CD!, AB!]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-604-29f9dda5/observations.json"
+        },
+        "fix": {
+          "claim": "q102",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[cd!, ab!]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-604-29f9dda5/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-databind-604-29f9dda5",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-604-29f9dda5/change-plan/receipts/6746977c458e24b2ac131e49be22212059cb0de5bdb7391efa4a3921b9fa4647.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-databind-604-29f9dda5/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q103",
+      "role": "Control",
+      "projectionOf": "q3",
+      "statement": "Both return [\"ab\",\"cd\"].",
+      "domain": "All Jackson Databind Java sources and runtime resources from this exact revision on the sealed release versions of Jackson Core and Annotations. The subject release JAR is excluded. Remove contentUsing, keeping Lower and the input [\"AB\",\"CD\"].",
+      "basis": "The converter alone operates on ordinary strings.",
+      "falsifier": "A revision leaves an uppercase element.",
+      "control": "Independent expected readback: The converter alone operates on ordinary strings.",
+      "expected": {
+        "parent": {
+          "return": "[ab, cd]"
+        },
+        "fix": {
+          "return": "[ab, cd]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q103",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[ab, cd]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-604-29f9dda5/observations.json"
+        },
+        "fix": {
+          "claim": "q103",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[ab, cd]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-604-29f9dda5/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-databind-604-29f9dda5",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-604-29f9dda5/change-plan/receipts/303fcb1301be5076d31d358c7751361193369d2c62fd85d8d16b015d3dd597f8.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-databind-604-29f9dda5/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q104",
+      "role": "Narrower obligation",
+      "projectionOf": "q4",
+      "statement": "Parent records [D(ab),D(cd)]. Landed records [D(ab),C(AB!),D(cd),C(CD!)]. Check both the event order and the returned list.",
+      "domain": "All Jackson Databind Java sources and runtime resources from this exact revision on the sealed release versions of Jackson Core and Annotations. The subject release JAR is excluded. On the original input give the two callback objects one shared recording sink.",
+      "basis": "Each list position consumes one scalar, and the converter receives that scalar's deserialized result.",
+      "falsifier": "Combined output appears right but a callback is repeated, skipped, or receives the raw value.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "[AB!, CD!]|[D(ab), D(cd)]"
+        },
+        "fix": {
+          "return": "[ab!, cd!]|[D(ab), C(AB!), D(cd), C(CD!)]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q104",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[AB!, CD!]|[D(ab), D(cd)]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-604-29f9dda5/observations.json"
+        },
+        "fix": {
+          "claim": "q104",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[ab!, cd!]|[D(ab), C(AB!), D(cd), C(CD!)]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-604-29f9dda5/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-databind-604-29f9dda5",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-databind-604-29f9dda5/change-plan/receipts/f652ba09f6f9571725ba532e1363dc3777b39c239e97cf2bcf4c8ba869137e20.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-databind-604-29f9dda5/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Apply the content deserializer before the string-list converter",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The landed ConvertingDeserializerTest asserts the combined path on one element. The parent only looks for the converter in its unresolved-deserializer branch. The two-element callback history is a prediction beyond the singleton regression.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-jackson-databind-604-29f9dda5",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "eceae15f965a60f76cb0a157f5f9d0a19a738820",
+      "finishedAt": "2026-12-01T15:35:56+00:00",
+      "receiptSha256": "85fe4d40c0f37d72fc64a2f36a320643619f5a00d573e98a2a760b6d02200682",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-jackson-databind-604-29f9dda5.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-databind-604-29f9dda5/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-jackson-databind-604-29f9dda5/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth-sources/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "source-runtime",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/b25d63d41586af2cc698b09e4ea009dbc073cf904d18a318c731c54df51163c6.json",
+        "job": "20261201-144000-java-pr-project-dept-jackson-databind-604-4dca412c",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3",
+      "q103"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "open": 10,
+      "finite original JVM": 8
+    },
+    "timeToFirstUsefulSeconds": 4911.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": "All Jackson Databind Java sources and runtime resources from this exact revision on the sealed release versions of Jackson Core and Annotations. The subject release JAR is excluded. The original setup stop and its receipts are retained below. The original-build questions remain separate from the qualified projection.",
+  "originalSetup": {
+    "request": "verification/setups/java-pr-project-depth/request.json",
+    "case": "jackson-databind-6048",
+    "record": "../../../../../setups/java-pr-project-depth/setup-record.json",
+    "lock": "../../../../../setups/java-pr-project-depth/input-lock.json",
+    "lockSha256": "ca147183391381f4535ecb3a02455407b6ae37bffc85df39f63d7c14e4b43671"
+  },
+  "setupLimitation": {
+    "operation": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent.",
+    "receipts": [
+      {
+        "title": "First setup stop and release matches",
+        "path": "setup-stop.json",
+        "sha256": "c40159c6ba708cf9be5a8eff8d949026e6bede258f515ef0e4eadedcbbe67d11"
+      },
+      {
+        "title": "fetch absent",
+        "path": "../../../../../results/2026/12/01/20261201-102337-resolve-8ea4418a6362-jackson-databind-60/result.json",
+        "sha256": "08220839f363cd5cd626e6e5f938971324e38eaefa9220f74fdd3fb3d5314cb6"
+      },
+      {
+        "title": "match all changed production source files and their binary release",
+        "path": "../../../../../results/2026/12/01/20261201-100000-java-pr-project-dept-released-jackson-dat-ec670e8e/result.json",
+        "sha256": "89a60621cc6cbc445d4888da313192cc563c787d694a21174bc6e611ac24fe79"
+      }
+    ]
+  },
+  "originalDeployment": "original-deployment.json"
+}

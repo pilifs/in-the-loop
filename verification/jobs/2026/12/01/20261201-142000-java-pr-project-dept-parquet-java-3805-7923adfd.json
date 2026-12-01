@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-142000-java-pr-project-dept-parquet-java-3805-7923adfd",
+  "title": "Review https://github.com/apache/parquet-java/pull/3805 on the pinned landed change",
+  "description": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Read the finalized Parquet size after its output stream closes",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-parquet-java-3805-37626485ddda",
+  "batch": {
+    "id": "java-pr-project-depth-proofs",
+    "row": "parquet-java-3805",
+    "work": "7923adfd9224bd195d41886363773dfb4a20ee69980d3404b17bb967e3d381f1"
+  },
+  "submitted": {
+    "at": "2026-12-01T14:20:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-144000-java-pr-project-dept-parquet-java-3805-so-58340ace"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "5m",
+    "timeout": "18m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the exact-source public histories on the registered support runtime",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/parquet-java/3805/f045e39bcf7c5f36ee63b20c367b4b101f8734d4-b8cd05b7a83200b9412ca87bf94463a47e57b6bb 9fb4e7417900caa3096ec0af401b93a04902887368647f5fe509deebdf5cc3fe"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/parquet-java/3805/f045e39bcf7c5f36ee63b20c367b4b101f8734d4-b8cd05b7a83200b9412ca87bf94463a47e57b6bb/runs"
+  ]
+}

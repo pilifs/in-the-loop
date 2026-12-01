@@ -1,0 +1,126 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/lucene/pull/16582",
+  "revisions": {
+    "parent": "bc9adc96cc58d1e20761d961a2ab865eaede3962",
+    "fix": "a4d32c044e06430dd9ad452cc41ff4f6550073ef"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-project-depth/request.json",
+    "case": "lucene-16582",
+    "record": "verification/setups/java-pr-project-depth/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+  "lockSha256": "ca147183391381f4535ecb3a02455407b6ae37bffc85df39f63d7c14e4b43671",
+  "jdk": {
+    "id": "tool:jdk-25",
+    "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+    "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/4627640dae80fdae31027b2b134054f4328d6febcb15bf22c607957399da2c0e.json",
+      "receipt": "verification/readiness/receipts/4627640dae80fdae31027b2b134054f4328d6febcb15bf22c607957399da2c0e.json",
+      "receiptKey": "4627640dae80fdae31027b2b134054f4328d6febcb15bf22c607957399da2c0e",
+      "job": "20261201-100000-java-pr-project-dept-lucene-16582-landed-7abf4bcd",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "771c7731b998aa0b2bc71f89828658164f4d5ae3a653b05a835515c492fd8fe7",
+      "testsExecuted": 131,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-project-depth/out/lucene-16582/landed-tests/artifacts-fix.json",
+          "sha256": "906b12a227da8cacbbbd98f2c26d7b1964cc56445e9ec5bb4b11bc0e3905af12",
+          "contents": {
+            "case": "lucene-16582",
+            "changedSources": [
+              "org/apache/lucene/document/SortedNumericDocValuesRangeQuery",
+              "org/apache/lucene/search/IndexOrDocValuesQuery",
+              "org/apache/lucene/search/IndexSortSortedNumericDocValuesRangeQuery",
+              "org/apache/lucene/search/PointRangeQuery"
+            ],
+            "jars": [
+              {
+                "bytes": 4879817,
+                "changedClasses": {
+                  "org/apache/lucene/document/SortedNumericDocValuesRangeQuery$1$1.class": "330540ed8013ded169570a6b883d031db0a906f9282cb9074ae89fd6fb427bf5",
+                  "org/apache/lucene/document/SortedNumericDocValuesRangeQuery$1.class": "a73764ff259d3c44219b2270aab14e22547121e6d0cb37d5d3f7677af0d2f0ee",
+                  "org/apache/lucene/document/SortedNumericDocValuesRangeQuery.class": "39bf3aac47a392f3088e1f4d129208aedb3472b661fb64b3a583844a0ae93a45",
+                  "org/apache/lucene/search/IndexOrDocValuesQuery$1$1.class": "06d0d7caeef8c65cc7356a8690153be7c8d94b4b238b57097180d011b320232d",
+                  "org/apache/lucene/search/IndexOrDocValuesQuery$1.class": "2b5ca2164d3524935c4c16dafc73f359b0b8357053c0206fdadbd455899e6a13",
+                  "org/apache/lucene/search/IndexOrDocValuesQuery.class": "1cb520c1ef1ee76dc142b5dedd8e7f1cef6f61074cd571c59c92346b0385baa6",
+                  "org/apache/lucene/search/IndexSortSortedNumericDocValuesRangeQuery$1.class": "2aa5815d95c55e7599d3e73a7413a39632a88d872d155a9a28882c10d2783287",
+                  "org/apache/lucene/search/IndexSortSortedNumericDocValuesRangeQuery$2.class": "a3ff1401c7331a4985db2f37af338a8938a09f76d022aa261c3b2a6abca6e7e0",
+                  "org/apache/lucene/search/IndexSortSortedNumericDocValuesRangeQuery$3.class": "65c1c3c3795bbef8a078295e99d650b542f270f21017bf90673d46524bd8795c",
+                  "org/apache/lucene/search/IndexSortSortedNumericDocValuesRangeQuery$BoundedDocIdSetIterator.class": "04cbd50a8e52c2da3a4d5f4325f1c26ffa80c63d6c271483d57ecad3bda5c5ab",
+                  "org/apache/lucene/search/IndexSortSortedNumericDocValuesRangeQuery$IteratorAndCount.class": "890d843e2540cd1e3fd4584be8cdfae4648afd5e630f8fe2734f4ac551e078e9",
+                  "org/apache/lucene/search/IndexSortSortedNumericDocValuesRangeQuery$ValueAndDoc.class": "2abb79b1fcd665e4c94a10856c0169b86673401bb0478a5654a0a281db2152ab",
+                  "org/apache/lucene/search/IndexSortSortedNumericDocValuesRangeQuery$ValueComparator.class": "d3df64dbef7d91082bc56e36ab069f801d6c3fe6a0be15228497af097e10bf15",
+                  "org/apache/lucene/search/IndexSortSortedNumericDocValuesRangeQuery.class": "6a325ceed0373c44084ba075a13f9f10c6845b47b20330b583d9c6e87a35ec95",
+                  "org/apache/lucene/search/PointRangeQuery$1$1.class": "2554d11ee7263d6ef9e10fcfd7e053fbeda4e75c1083667f84f0702b27ecbb77",
+                  "org/apache/lucene/search/PointRangeQuery$1$2.class": "a34992f91811ca78986e36991ce1d81ab90dbdf79b5f22d3d5867bfb0341fe82",
+                  "org/apache/lucene/search/PointRangeQuery$1$3.class": "ea4b1938aea8c9fb13d7705d1884d0a42e952dc6ae8903adb3f7b1cfa89a263a",
+                  "org/apache/lucene/search/PointRangeQuery$1$4.class": "e6843274e600db84e5e146d5b5b08614726d391f550a8c81182a6acebb7f7721",
+                  "org/apache/lucene/search/PointRangeQuery$1.class": "fcbb9bc5cb51b731c2ace106b5871c58b575e7c87010e29376ab627d296e73b1",
+                  "org/apache/lucene/search/PointRangeQuery$2.class": "a955085f39a43b07616b7fea82bac89f3611230e179078a77dede1ed41a00639",
+                  "org/apache/lucene/search/PointRangeQuery.class": "d0ad052ceefa213d7a21441e9d3c531b80364d0a1d26f0718adfe739981a71d9"
+                },
+                "name": "lucene-core-11.0.0-SNAPSHOT.jar",
+                "sha256": "c9a2caf8074182a3d40ef412a24724449f4486759a2027984cfac03a0ccad59a"
+              }
+            ],
+            "revision": "a4d32c044e06430dd9ad452cc41ff4f6550073ef",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-project-depth/out/lucene-16582/landed-tests/artifacts-parent.json",
+          "sha256": "dd876fad99c25e089796b669d7bce76ea28f34468082dd697dc6564b085b0495",
+          "contents": {
+            "case": "lucene-16582",
+            "changedSources": [
+              "org/apache/lucene/document/SortedNumericDocValuesRangeQuery",
+              "org/apache/lucene/search/IndexOrDocValuesQuery",
+              "org/apache/lucene/search/IndexSortSortedNumericDocValuesRangeQuery",
+              "org/apache/lucene/search/PointRangeQuery"
+            ],
+            "jars": [
+              {
+                "bytes": 4879833,
+                "changedClasses": {
+                  "org/apache/lucene/document/SortedNumericDocValuesRangeQuery$1$1.class": "18227724b96b223b64399d97a626182f745de5e98535c15bf12304ac0295c8a4",
+                  "org/apache/lucene/document/SortedNumericDocValuesRangeQuery$1.class": "42c1a781719d62dc4bd54df745303b6a505191f732c50b5f4688e4a2fdfbba31",
+                  "org/apache/lucene/document/SortedNumericDocValuesRangeQuery.class": "55390828ee609d9a72dccd69a733fc49bf69f13fb87d6e7f723fa452854039d5",
+                  "org/apache/lucene/search/IndexOrDocValuesQuery$1$1.class": "c7aaffc151fd7765aa2116a7eb357ca9e6fbf583d31f1358f86aaf6f9e37587e",
+                  "org/apache/lucene/search/IndexOrDocValuesQuery$1.class": "f6958025c515c00297cb56445da4a3be38f4f9687e5d48e40c29b09e979f190d",
+                  "org/apache/lucene/search/IndexOrDocValuesQuery.class": "06a7bdb1dd5782707e152cee17d0c820c8b88880d3a12336a50c24c8e36309b7",
+                  "org/apache/lucene/search/IndexSortSortedNumericDocValuesRangeQuery$1.class": "77e13b692053f4d921da6206ae77bc63ff0d0652135e6f49be9f6d915db5138d",
+                  "org/apache/lucene/search/IndexSortSortedNumericDocValuesRangeQuery$2.class": "5be35547ecd693aa6229a5e761720ec80253b024490e0e1ad6157bb9b799f603",
+                  "org/apache/lucene/search/IndexSortSortedNumericDocValuesRangeQuery$3.class": "088a65e3f33d7acfd4c673fb52cf8ac10665f6c40c2cbd11ce1c664cc3ffd8fa",
+                  "org/apache/lucene/search/IndexSortSortedNumericDocValuesRangeQuery$BoundedDocIdSetIterator.class": "544b17f317e12d27b735134e46b5b6ab647be8b6cbeba5411f6c5af0765730a8",
+                  "org/apache/lucene/search/IndexSortSortedNumericDocValuesRangeQuery$IteratorAndCount.class": "1e15cde85a0210e98354f6d75de9d7971ff47b1dcb8467f49c9ea183d1a3c6e3",
+                  "org/apache/lucene/search/IndexSortSortedNumericDocValuesRangeQuery$ValueAndDoc.class": "dab3cdc524ef24f68825e75a27e41a05fd980ae09bb1b1ed4b93e5f1ba4a25ac",
+                  "org/apache/lucene/search/IndexSortSortedNumericDocValuesRangeQuery$ValueComparator.class": "d3df64dbef7d91082bc56e36ab069f801d6c3fe6a0be15228497af097e10bf15",
+                  "org/apache/lucene/search/IndexSortSortedNumericDocValuesRangeQuery.class": "686365d685d8c358f24a861094b94891f39779be856369bd175e1f9aae404d78",
+                  "org/apache/lucene/search/PointRangeQuery$1$1.class": "2554d11ee7263d6ef9e10fcfd7e053fbeda4e75c1083667f84f0702b27ecbb77",
+                  "org/apache/lucene/search/PointRangeQuery$1$2.class": "a34992f91811ca78986e36991ce1d81ab90dbdf79b5f22d3d5867bfb0341fe82",
+                  "org/apache/lucene/search/PointRangeQuery$1$3.class": "ea4b1938aea8c9fb13d7705d1884d0a42e952dc6ae8903adb3f7b1cfa89a263a",
+                  "org/apache/lucene/search/PointRangeQuery$1$4.class": "e6843274e600db84e5e146d5b5b08614726d391f550a8c81182a6acebb7f7721",
+                  "org/apache/lucene/search/PointRangeQuery$1.class": "fcbb9bc5cb51b731c2ace106b5871c58b575e7c87010e29376ab627d296e73b1",
+                  "org/apache/lucene/search/PointRangeQuery$2.class": "a955085f39a43b07616b7fea82bac89f3611230e179078a77dede1ed41a00639",
+                  "org/apache/lucene/search/PointRangeQuery.class": "7bae6b3f2b72e714074ac155c9b5d4dd30efa093d14f3e77a895e0b469118d89"
+                },
+                "name": "lucene-core-11.0.0-SNAPSHOT.jar",
+                "sha256": "eacbd4cab44b02673cf322bab628cdc393786f86cb488d1f82f9b3dc5fa7bbd0"
+              }
+            ],
+            "revision": "bc9adc96cc58d1e20761d961a2ab865eaede3962",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

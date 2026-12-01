@@ -1,0 +1,111 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/fasterxml/jackson-core/pull/1619",
+  "revisions": {
+    "parent": "0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca",
+    "fix": "479765ba7abd52c283e81ed7a47aee0f09ba3032"
+  },
+  "entry": "tools.jackson.core.util.JsonParserSequence",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Sequence [A,B]",
+      "prediction": "Parent callback reads [1,2]. Landed callback reads [1,2,3].",
+      "basis": "The supplied consumer explicitly drains its argument to EOF. A sequence presents both token streams in construction order.",
+      "refutation": "A trailing value disappears on the landed pin, or the callback sees a different order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[1, 2]"
+        },
+        "fix": {
+          "return": "[1, 2, 3]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the component parser order.",
+      "prediction": "Parent [3] → landed [3,1,2].",
+      "basis": "Token order inside each parser remains fixed.",
+      "refutation": "The new implementation emits [1,2,3] after reversal or truncates at 3.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[3]"
+        },
+        "fix": {
+          "return": "[3, 1, 2]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Drive [A,B] by calling nextToken on the sequence directly.",
+      "prediction": "Both give [1,2,3], then null.",
+      "basis": "The nextToken implementation switches delegates at EOF on both revisions.",
+      "refutation": "Either revision loses the second stream.",
+      "control": "Independent expected readback: The nextToken implementation switches delegates at EOF on both revisions.",
+      "expected": {
+        "parent": {
+          "return": "[1, 2, 3]"
+        },
+        "fix": {
+          "return": "[1, 2, 3]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Have the context's readValue(JsonParser,Class) callback record the same integers, and call readValueAs(Object.class) on [A,B].",
+      "prediction": "Parent [1,2] → landed [1,2,3].",
+      "basis": "Typed binding reaches the parser through a distinct public entry.",
+      "refutation": "Only the tree overload sees the complete sequence.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[1, 2]"
+        },
+        "fix": {
+          "return": "[1, 2, 3]"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "args": [
+        "5"
+      ],
+      "history": "Drive a fresh [A,B] by public nextValue() until it returns null. Then call nextToken() once.",
+      "prediction": "Both pins are predicted to report [1,2] followed by premature null from nextValue, and expose value 3 on the subsequent nextToken.",
+      "basis": "JsonParserDelegate forwards nextValue directly and JsonParserSequence does not override it. The sequence has another value to offer at that apparent EOF.",
+      "refutation": "nextValue itself traverses B before signaling exhaustion.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[1, 2]|3"
+        },
+        "fix": {
+          "return": "[1, 2]|3"
+        }
+      }
+    }
+  ]
+}

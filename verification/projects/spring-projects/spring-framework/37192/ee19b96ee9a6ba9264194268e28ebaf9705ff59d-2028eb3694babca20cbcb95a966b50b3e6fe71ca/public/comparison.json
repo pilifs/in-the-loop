@@ -1,0 +1,111 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-framework/pull/37192",
+  "revisions": {
+    "parent": "ee19b96ee9a6ba9264194268e28ebaf9705ff59d",
+    "fix": "2028eb3694babca20cbcb95a966b50b3e6fe71ca"
+  },
+  "entry": "org.springframework.util.MimeType",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Compare A to B.",
+      "prediction": "Parent [false,negative,unequal hashes] → landed [true,zero,equal hashes].",
+      "basis": "Parameter names and charset identifiers are case-insensitive. Equal keys must have equal hash codes. The parent compares these particular unquoted spellings lexically when A is the receiver.",
+      "refutation": "Asymmetric classification, nonzero comparison or unequal hashes on the landed values.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "false|-1|false"
+        },
+        "fix": {
+          "return": "true|0|true"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the direction and compare B to A.",
+      "prediction": "Parent [true,zero,unequal hashes] → landed [true,zero,equal hashes].",
+      "basis": "The parent chooses the charset branch from its lowercase receiver key. Equality must be symmetric and sorting consistent in both directions.",
+      "refutation": "Changing the receiver changes the landed result.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true|0|false"
+        },
+        "fix": {
+          "return": "true|0|true"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Use ordinary parameter pairs text/plain;profile=A and text/plain;PROFILE=B.",
+      "prediction": "Both report unequal; the first compares less than the second.",
+      "basis": "These ordinary parameter values keep their case-sensitive lexical meaning.",
+      "refutation": "The implementation folds ordinary values along with parameter names.",
+      "control": "Independent expected readback: These ordinary parameter values keep their case-sensitive lexical meaning.",
+      "expected": {
+        "parent": {
+          "return": "false|-1"
+        },
+        "fix": {
+          "return": "false|-1"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Parse MediaType text/plain;Q=0.5, call removeQualityValue, then inspect getParameter(\"q\"), getQualityValue() and the original. Separately parse text/plain;Q=1.1.",
+      "prediction": "Parent copy still has \"0.5\" and quality 0.5 and accepts 1.1. Landed copy has no q and quality 1.0, and rejects 1.1 with InvalidMediaTypeException. The original remains 0.5 on both.",
+      "basis": "Quality lookup already ignores key case. Removal should restore the absent default; the accepted interval ends at 1.",
+      "refutation": "A stale uppercase parameter, unexpected mutation, or rejection during a valid parse.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "0.5|0.5|0.5|accepted"
+        },
+        "fix": {
+          "return": "null|1.0|0.5|InvalidMediaTypeException"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "args": [
+        "5"
+      ],
+      "history": "Construct new MediaType(\"text\",\"plain\",Map.of(\"q\",\"0.1234\")) and use toString as an outgoing Accept field value.",
+      "prediction": "Both are predicted to emit text/plain;q=0.1234 unchanged. RFC 9110 permits a sender at most three digits after the decimal point.",
+      "basis": "The constructor checks the parsed double’s range only; exact serialization tests the sender-side requirement independently of parser tolerance.",
+      "refutation": "Construction prevents an over-precision value or the emitted weight uses at most three fractional digits.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "text/plain;q=0.1234"
+        },
+        "fix": {
+          "return": "text/plain;q=0.1234"
+        }
+      }
+    }
+  ]
+}

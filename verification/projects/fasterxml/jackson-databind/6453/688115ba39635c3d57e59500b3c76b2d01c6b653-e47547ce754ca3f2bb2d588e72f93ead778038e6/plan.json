@@ -1,0 +1,127 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/fasterxml/jackson-databind/pull/6453",
+  "revisions": {
+    "parent": "688115ba39635c3d57e59500b3c76b2d01c6b653",
+    "fix": "e47547ce754ca3f2bb2d588e72f93ead778038e6"
+  },
+  "summary": "Reuse a converted value’s delegate once per type and property",
+  "entry": "Use the regression’s public extension points. Annotate Input with @JsonSerialize(converter=ToObject.class), where a StdConverter<Input,Object> returns its wrapped value. Register counting StdScalarSerializer implementations for distinct classes A and B in a SimpleModule; createContextual appends the class label and serialize writes that label. Use a fresh JsonMapper and log for each sequence.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "FasterXML/jackson-databind#6453.1",
+      "role": "Intent",
+      "domain": "Serialize a list wrapping [A,A,B] with writeValueAsString.",
+      "statement": "Both emit [\"A\",\"A\",\"B\"]. Parent contextualization callbacks [A,A,B] → landed [A,B].",
+      "basis": "The two As share an output class and property context. A B needs a separate delegate.",
+      "falsifier": "A wrong JSON sequence, a redundant landed A callback or reuse of A for B.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[\"A\",\"A\",\"B\"]|[A, A, B]"
+        },
+        "fix": {
+          "return": "[\"A\",\"A\",\"B\"]|[A, B]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "FasterXML/jackson-databind#6453.2",
+      "role": "Variation",
+      "domain": "Reverse only the list to [B,A,A].",
+      "statement": "Both emit [\"B\",\"A\",\"A\"]. Parent callbacks [B,A,A] → landed [B,A].",
+      "basis": "First encounter determines contextualization order, repeated output types can reuse the result.",
+      "falsifier": "JSON or callbacks preserve the forward order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[\"B\",\"A\",\"A\"]|[B, A, A]"
+        },
+        "fix": {
+          "return": "[\"B\",\"A\",\"A\"]|[B, A]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "FasterXML/jackson-databind#6453.3",
+      "role": "Control",
+      "domain": "Wrap [null,A,null] as three non-null Input instances.",
+      "statement": "Both emit [null,\"A\",null] with one A contextualization.",
+      "basis": "A conversion result of null has no runtime class to resolve.",
+      "falsifier": "Contextualization for a null result, lost positions, or extra calls.",
+      "control": "Independent expected readback: A conversion result of null has no runtime class to resolve.",
+      "expected": {
+        "parent": {
+          "return": "[null,\"A\",null]|[A]"
+        },
+        "fix": {
+          "return": "[null,\"A\",null]|[A]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "FasterXML/jackson-databind#6453.4",
+      "role": "Challenge",
+      "domain": "Use the same counting A serializer for two named Input properties first and second on two successive beans, explicitly ordering the properties first,second.",
+      "statement": "Both emit two objects with those two \"A\" fields in that order. Parent makes four A contextualizations, landed two, one per property.",
+      "basis": "Reuse within a property must preserve property-specific context.",
+      "falsifier": "A single delegate shared across both properties or four repeated landed resolutions.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[{\"first\":\"A\",\"second\":\"A\"},{\"first\":\"A\",\"second\":\"A\"}]|[A:first, A:second, A:first, A:second]"
+        },
+        "fix": {
+          "return": "[{\"first\":\"A\",\"second\":\"A\"},{\"first\":\"A\",\"second\":\"A\"}]|[A:first, A:second]"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "FasterXML/jackson-databind#6453.5",
+      "role": "Remaining defect",
+      "domain": "On one mapper, write the Unix epoch via a Date-to-Object converter on a Date property patterned HH:mm. Use a UTC ObjectWriter then a GMT+02:00 ObjectWriter, inspecting the same property in order.",
+      "statement": "Parent is predicted to write [\"00:00\",\"02:00\"]; landed [\"00:00\",\"00:00\"]. The PR explicitly describes the first writer’s timezone remaining in effect.",
+      "basis": "Two writer-level timezones at the same instant differ by two hours, even when the output class and property match.",
+      "falsifier": "Landed honors the second writer’s zone or parent also reuses the first zone.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "{\"stamp\":\"00:00\"}|{\"stamp\":\"02:00\"}"
+        },
+        "fix": {
+          "return": "{\"stamp\":\"00:00\"}|{\"stamp\":\"00:00\"}"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Reuse a converted value’s delegate once per type and property",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR reports counts 21/5 → 1/1 for its two-type fixture and identifies the writer-timezone limitation. The landed regression also checks null, NON_EMPTY and cross-mapper isolation. Equal JSON on repeated writes does not establish delegate reuse.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[StdConvertingSerializer.java](https://github.com/FasterXML/jackson-databind/blob/e47547ce754ca3f2bb2d588e72f93ead778038e6/src/main/java/tools/jackson/databind/ser/std/StdConvertingSerializer.java) · [StdConvertingSerializer.java (parent)](https://github.com/FasterXML/jackson-databind/blob/688115ba39635c3d57e59500b3c76b2d01c6b653/src/main/java/tools/jackson/databind/ser/std/StdConvertingSerializer.java) · [ConvertingSerializerCaching6395Test.java](https://github.com/FasterXML/jackson-databind/blob/e47547ce754ca3f2bb2d588e72f93ead778038e6/src/test/java/tools/jackson/databind/convert/ConvertingSerializerCaching6395Test.java) · [Issue 6395](https://github.com/FasterXML/jackson-databind/issues/6395).",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/fasterxml/jackson-databind/6453/688115ba39635c3d57e59500b3c76b2d01c6b653-e47547ce754ca3f2bb2d588e72f93ead778038e6/public",
+    "setupTask": "landed-tests",
+    "provider": "tools.jackson.databind.json.JsonMapper",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "jackson-databind-6453"
+  }
+}

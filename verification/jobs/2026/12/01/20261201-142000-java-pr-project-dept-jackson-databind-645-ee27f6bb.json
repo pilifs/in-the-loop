@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-142000-java-pr-project-dept-jackson-databind-645-ee27f6bb",
+  "title": "Review https://github.com/fasterxml/jackson-databind/pull/6453 on the pinned landed change",
+  "description": "Reuse a converted value’s delegate once per type and property",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-jackson-databin-6453-fba4aef9413b",
+  "batch": {
+    "id": "java-pr-project-depth-proofs",
+    "row": "jackson-databind-6453",
+    "work": "ee27f6bb153c8faaecc11fdeaf985826fcdf91b03064b47b4d87c675819d708b"
+  },
+  "submitted": {
+    "at": "2026-12-01T14:20:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-100000-java-pr-project-dept-jackson-databind-645-96bc3178"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/fasterxml/jackson-databind/6453/688115ba39635c3d57e59500b3c76b2d01c6b653-e47547ce754ca3f2bb2d588e72f93ead778038e6 c37b27c4cce197433ca3231418f800db761b4c414f397c2459174fb50923e611"
+    }
+  ],
+  "outputs": [
+    "verification/projects/fasterxml/jackson-databind/6453/688115ba39635c3d57e59500b3c76b2d01c6b653-e47547ce754ca3f2bb2d588e72f93ead778038e6/runs"
+  ]
+}

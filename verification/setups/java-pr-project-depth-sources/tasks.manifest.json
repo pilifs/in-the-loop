@@ -1,0 +1,378 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "java-pr-project-depth-sources",
+  "title": "Prepare exact project sources for the bounded callers whose original multi-module build stopped",
+  "created": "2026-12-01T14:40:00Z",
+  "submitted": {
+    "by": "Project depth Proof Workflow"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "java-pr-project-depth-sources"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "parquet-java-3870-source-runtime",
+      "override": {
+        "title": "parquet-java-3870: source-runtime on the prepared inputs",
+        "case": "parquet-java-3870",
+        "description": "A task of the setup java-pr-project-depth-sources (request verification/setups/java-pr-project-depth-sources/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/ecb6d2d4cf004ec4093ae170d3fe791c8a796930920ed080e951a9096199bd23.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "ecb6d2d4cf004ec4093ae170d3fe791c8a796930920ed080e951a9096199bd23"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "parent",
+            "phase": "build",
+            "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3870/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3870/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3870 parent 567c0ec92533ef34f87b8bd9005f10e3c9fdc83d eb6bfcfe314b7ca786b04cebbd2ed3b0eb48082e"
+          },
+          {
+            "name": "fix",
+            "phase": "build",
+            "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3870/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3870/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3870 fix 567c0ec92533ef34f87b8bd9005f10e3c9fdc83d eb6bfcfe314b7ca786b04cebbd2ed3b0eb48082e"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth-sources/out/parquet-java-3870/source-runtime/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth-sources/out/parquet-java-3870/source-runtime/artifacts-fix.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "3G",
+          "duration": "4m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
+      "row": "jackson-databind-6048-source-runtime",
+      "override": {
+        "title": "jackson-databind-6048: source-runtime on the prepared inputs",
+        "case": "jackson-databind-6048",
+        "description": "A task of the setup java-pr-project-depth-sources (request verification/setups/java-pr-project-depth-sources/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/b25d63d41586af2cc698b09e4ea009dbc073cf904d18a318c731c54df51163c6.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "b25d63d41586af2cc698b09e4ea009dbc073cf904d18a318c731c54df51163c6"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "parent",
+            "phase": "build",
+            "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py jackson-databind-6048 parent 93a315d523ce8e065595984bad86e9547658245a f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625"
+          },
+          {
+            "name": "fix",
+            "phase": "build",
+            "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py jackson-databind-6048 fix 93a315d523ce8e065595984bad86e9547658245a f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime/artifacts-fix.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "3G",
+          "duration": "4m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
+      "row": "parquet-java-3886-source-runtime",
+      "override": {
+        "title": "parquet-java-3886: source-runtime on the prepared inputs",
+        "case": "parquet-java-3886",
+        "description": "A task of the setup java-pr-project-depth-sources (request verification/setups/java-pr-project-depth-sources/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/72fc8bc4766e796c3af9b4c1e3eb428b4cbb937ec9c73aadfd94008680f27ea8.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "72fc8bc4766e796c3af9b4c1e3eb428b4cbb937ec9c73aadfd94008680f27ea8"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "parent",
+            "phase": "build",
+            "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3886 parent 89e01ee32ade7add1a7202e84772b3a831a9904b 0902b0105b62fdc43d80abe3d3a059b0e8369010"
+          },
+          {
+            "name": "fix",
+            "phase": "build",
+            "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3886 fix 89e01ee32ade7add1a7202e84772b3a831a9904b 0902b0105b62fdc43d80abe3d3a059b0e8369010"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime/artifacts-fix.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "3G",
+          "duration": "4m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
+      "row": "parquet-java-3915-source-runtime",
+      "override": {
+        "title": "parquet-java-3915: source-runtime on the prepared inputs",
+        "case": "parquet-java-3915",
+        "description": "A task of the setup java-pr-project-depth-sources (request verification/setups/java-pr-project-depth-sources/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/f1b15bde86f7c6b72251b936447978aebf2523e4d641f76a1a9124962ac29045.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "f1b15bde86f7c6b72251b936447978aebf2523e4d641f76a1a9124962ac29045"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "parent",
+            "phase": "build",
+            "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3915 parent e6079db9ab9cded591550b9d5953043b41872061 7b7840097ea5d26332d4290a07479d2c23c1ce54"
+          },
+          {
+            "name": "fix",
+            "phase": "build",
+            "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3915 fix e6079db9ab9cded591550b9d5953043b41872061 7b7840097ea5d26332d4290a07479d2c23c1ce54"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime/artifacts-fix.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "3G",
+          "duration": "4m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
+      "row": "jackson-core-1695-source-runtime",
+      "override": {
+        "title": "jackson-core-1695: source-runtime on the prepared inputs",
+        "case": "jackson-core-1695",
+        "description": "A task of the setup java-pr-project-depth-sources (request verification/setups/java-pr-project-depth-sources/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/c7ab4c39f8faa4585c98ecdae1b06a7d43b07c61824ec989f7e9eea741c1dca0.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "c7ab4c39f8faa4585c98ecdae1b06a7d43b07c61824ec989f7e9eea741c1dca0"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "parent",
+            "phase": "build",
+            "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py jackson-core-1695 parent bed91e176ec56a132c08bf55e8377954fdd79670 05ad83b681e60f5724c1a72094065d28a2069f74"
+          },
+          {
+            "name": "fix",
+            "phase": "build",
+            "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py jackson-core-1695 fix bed91e176ec56a132c08bf55e8377954fdd79670 05ad83b681e60f5724c1a72094065d28a2069f74"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime/artifacts-fix.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "3G",
+          "duration": "4m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
+      "row": "parquet-java-3950-source-runtime",
+      "override": {
+        "title": "parquet-java-3950: source-runtime on the prepared inputs",
+        "case": "parquet-java-3950",
+        "description": "A task of the setup java-pr-project-depth-sources (request verification/setups/java-pr-project-depth-sources/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/e2423441d91db163d372313ce44becf75e5a6fa2e72b3790366fc9caa91975e8.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "e2423441d91db163d372313ce44becf75e5a6fa2e72b3790366fc9caa91975e8"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "parent",
+            "phase": "build",
+            "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3950/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3950/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3950 parent 0902b0105b62fdc43d80abe3d3a059b0e8369010 14475eb186aff42b9f2154d86e74587c82d2f0f3"
+          },
+          {
+            "name": "fix",
+            "phase": "build",
+            "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3950/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3950/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3950 fix 0902b0105b62fdc43d80abe3d3a059b0e8369010 14475eb186aff42b9f2154d86e74587c82d2f0f3"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth-sources/out/parquet-java-3950/source-runtime/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth-sources/out/parquet-java-3950/source-runtime/artifacts-fix.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "3G",
+          "duration": "4m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
+      "row": "jackson-core-1619-source-runtime",
+      "override": {
+        "title": "jackson-core-1619: source-runtime on the prepared inputs",
+        "case": "jackson-core-1619",
+        "description": "A task of the setup java-pr-project-depth-sources (request verification/setups/java-pr-project-depth-sources/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/48dfc55d4f03bec2ce3392bea997f5a79e4094552ae641e8d52c46d76980b263.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "48dfc55d4f03bec2ce3392bea997f5a79e4094552ae641e8d52c46d76980b263"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "parent",
+            "phase": "build",
+            "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/jackson-core-1619/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/jackson-core-1619/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py jackson-core-1619 parent 0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca 479765ba7abd52c283e81ed7a47aee0f09ba3032"
+          },
+          {
+            "name": "fix",
+            "phase": "build",
+            "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/jackson-core-1619/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/jackson-core-1619/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py jackson-core-1619 fix 0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca 479765ba7abd52c283e81ed7a47aee0f09ba3032"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth-sources/out/jackson-core-1619/source-runtime/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth-sources/out/jackson-core-1619/source-runtime/artifacts-fix.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "3G",
+          "duration": "4m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
+      "row": "parquet-java-3867-source-runtime",
+      "override": {
+        "title": "parquet-java-3867: source-runtime on the prepared inputs",
+        "case": "parquet-java-3867",
+        "description": "A task of the setup java-pr-project-depth-sources (request verification/setups/java-pr-project-depth-sources/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/2f3c64e1571dabcc4544be2147114c18a42a6454f057a92a6d69dd858d343e8e.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "2f3c64e1571dabcc4544be2147114c18a42a6454f057a92a6d69dd858d343e8e"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "parent",
+            "phase": "build",
+            "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3867/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3867/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3867 parent a415da956ff6c2ff072338dd1c683c95dc20d040 1193f42ac4391705f142e4879f80c04c08f786c8"
+          },
+          {
+            "name": "fix",
+            "phase": "build",
+            "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3867/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3867/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3867 fix a415da956ff6c2ff072338dd1c683c95dc20d040 1193f42ac4391705f142e4879f80c04c08f786c8"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth-sources/out/parquet-java-3867/source-runtime/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth-sources/out/parquet-java-3867/source-runtime/artifacts-fix.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "3G",
+          "duration": "4m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
+      "row": "parquet-java-3805-source-runtime",
+      "override": {
+        "title": "parquet-java-3805: source-runtime on the prepared inputs",
+        "case": "parquet-java-3805",
+        "description": "A task of the setup java-pr-project-depth-sources (request verification/setups/java-pr-project-depth-sources/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/b649734754b232d64f60cbc6411a7e5ee0e5ebc5db265d92b42e1da97e7e6fd3.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "b649734754b232d64f60cbc6411a7e5ee0e5ebc5db265d92b42e1da97e7e6fd3"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "parent",
+            "phase": "build",
+            "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3805/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3805/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3805 parent f045e39bcf7c5f36ee63b20c367b4b101f8734d4 b8cd05b7a83200b9412ca87bf94463a47e57b6bb"
+          },
+          {
+            "name": "fix",
+            "phase": "build",
+            "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3805/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3805/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3805 fix f045e39bcf7c5f36ee63b20c367b4b101f8734d4 b8cd05b7a83200b9412ca87bf94463a47e57b6bb"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth-sources/out/parquet-java-3805/source-runtime/artifacts-parent.json",
+          "verification/setups/java-pr-project-depth-sources/out/parquet-java-3805/source-runtime/artifacts-fix.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "3G",
+          "duration": "4m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-parquet-java-3870-b5dbeaa2f212-proof",
+  "created": "2026-12-01T14:14:05+00:00",
+  "title": "Review https://github.com/apache/parquet-java/pull/3870 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/apache/parquet-java/pull/3870 on the pinned landed change",
+        "description": "JDK-only transitive source closure compiled directly from each locked Git revision. Append into a partially filled ByteBuffer without losing its cursor",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-parquet-java-3870-b5dbeaa2f212",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-144000-java-pr-project-dept-parquet-java-3870-so-80262080"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "5m",
+          "timeout": "18m"
+        },
+        "steps": [
+          {
+            "name": "Compare the exact-source public histories on the registered support runtime",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/parquet-java/3870/567c0ec92533ef34f87b8bd9005f10e3c9fdc83d-eb6bfcfe314b7ca786b04cebbd2ed3b0eb48082e 44c9413a60384a071c35dfeb51ee1228883a9e91f28c8bbbb922f0c988a2ff08"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/parquet-java/3870/567c0ec92533ef34f87b8bd9005f10e3c9fdc83d-eb6bfcfe314b7ca786b04cebbd2ed3b0eb48082e/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-jackson-databin-6197-252607a66398-proof",
+  "created": "2026-12-01T14:14:05+00:00",
+  "title": "Review https://github.com/fasterxml/jackson-databind/pull/6197 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/fasterxml/jackson-databind/pull/6197 on the pinned landed change",
+        "description": "Serialize AutoCloseable beans before closing them on caller-owned generators",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-jackson-databin-6197-252607a66398",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-100000-java-pr-project-dept-jackson-databind-619-a7bda5a7"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/fasterxml/jackson-databind/6197/226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf-fb784dfaebd3db62cdff8623313e36afd74a7ad4 0da786f79167b1ebb7787568d91c028e5c65afc188ac7a1ef4800eba4f84e51b"
+          }
+        ],
+        "outputs": [
+          "verification/projects/fasterxml/jackson-databind/6197/226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf-fb784dfaebd3db62cdff8623313e36afd74a7ad4/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    }
+  ]
+}

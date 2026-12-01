@@ -1,0 +1,134 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/logging-log4j2/pull/4420",
+  "revisions": {
+    "parent": "5077b39cefdd83aaddff50d01a4d737ccb318e07",
+    "fix": "0abfa7ded449895129656ad80b946b3bb2869606"
+  },
+  "summary": "Merge duplicate syslog structured-data IDs with deterministic field precedence",
+  "entry": "Use Rfc5424Layout.newBuilder().build() and a Log4jLogEvent holding a StructuredDataCollectionMessage. Make messages A and B with bare ID \"Transfer\" and type \"Audit\". Give A the fields Key=one and A=x, B the fields Key=two and B=y. Extract the one Transfer element from toSerializable(event). Check exact parameter order and the value of the duplicate key.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/logging-log4j2#4420.1",
+      "role": "Intent",
+      "domain": "Messages [A,B].",
+      "statement": "Parent fails at merge with NullPointerException. Landed emits [Transfer@32473 A=\"x\" B=\"y\" Key=\"two\"] once.",
+      "basis": "The later map overwrites Key, the default enterprise number qualifies the ID, and serialization sorts parameter names.",
+      "falsifier": "Two elements, wrong final Key, changed order or an exception on the landed pin.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException"
+        },
+        "fix": {
+          "return": "[Transfer@32473 A=\"x\" B=\"y\" Key=\"two\"]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/logging-log4j2#4420.2",
+      "role": "Variation",
+      "domain": "Reverse only the message order to [B,A].",
+      "statement": "Parent again fails. Landed emits [Transfer@32473 A=\"x\" B=\"y\" Key=\"one\"] once.",
+      "basis": "Reversal changes key precedence while preserving alphabetical parameter order.",
+      "falsifier": "Key remains two or the parameters are emitted in insertion order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException"
+        },
+        "fix": {
+          "return": "[Transfer@32473 A=\"x\" B=\"y\" Key=\"one\"]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/logging-log4j2#4420.3",
+      "role": "Control",
+      "domain": "Use A alone.",
+      "statement": "Both emit [Transfer@32473 A=\"x\" Key=\"one\"] once.",
+      "basis": "A single element requires formatting but no union.",
+      "falsifier": "Either revision loses a field or changes its output order.",
+      "control": "Independent expected readback: A single element requires formatting but no union.",
+      "expected": {
+        "parent": {
+          "return": "[Transfer@32473 A=\"x\" Key=\"one\"]"
+        },
+        "fix": {
+          "return": "[Transfer@32473 A=\"x\" Key=\"one\"]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/logging-log4j2#4420.4",
+      "role": "Challenge",
+      "domain": "On the original history use explicit ID Transfer@32473 for both messages. Read both input maps again after formatting.",
+      "statement": "Parent raises UnsupportedOperationException. Landed emits the original expected element and leaves both inputs unchanged.",
+      "basis": "The spelling now already contains the enterprise number. An immutable message map must be copied before union.",
+      "falsifier": "The landed string depends on ID spelling, or formatting mutates either source.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "UnsupportedOperationException|true"
+        },
+        "fix": {
+          "return": "[Transfer@32473 A=\"x\" B=\"y\" Key=\"two\"]|true"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "apache/logging-log4j2#4420.5",
+      "role": "Remaining defect",
+      "domain": "Put login=joe into event context data, use message ID mdc with Amount=1, and set mdcPrefix=\"ctx.\" and eventPrefix=\"evt.\".",
+      "statement": "Parent fails merging that bare ID. Landed is predicted to emit ctx.Amount followed by ctx.login, losing the event-specific prefix.",
+      "basis": "The builder documents distinct sources for those two prefixes. The merged element retains a single prefix from its MDC predecessor.",
+      "falsifier": "The merged output uses evt.Amount and ctx.login exactly once each.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException"
+        },
+        "fix": {
+          "return": "ctx.Amount=\"1\" ctx.login=\"joe\""
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Merge duplicate syslog structured-data IDs with deterministic field precedence",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR reports two exception types under a reflection-based run with assertion stand-ins. The landed tests cover distinct fields, both ID spellings and an MDC collision. A substring test of two disjoint fields cannot establish repeated-key precedence or source-specific prefixes.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[Rfc5424LayoutTest.java](https://github.com/apache/logging-log4j2/blob/0abfa7ded449895129656ad80b946b3bb2869606/log4j-core-test/src/test/java/org/apache/logging/log4j/core/layout/Rfc5424LayoutTest.java) · [Rfc5424Layout.java](https://github.com/apache/logging-log4j2/blob/0abfa7ded449895129656ad80b946b3bb2869606/log4j-core/src/main/java/org/apache/logging/log4j/core/layout/Rfc5424Layout.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/logging-log4j2/4420/5077b39cefdd83aaddff50d01a4d737ccb318e07-0abfa7ded449895129656ad80b946b3bb2869606/public",
+    "setupTask": "landed-tests",
+    "provider": "org.apache.logging.log4j.core.layout.Rfc5424Layout",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories",
+    "companionTask": "caller-runtime",
+    "runtimeReceipt": {
+      "key": "bccc2bfee30468c474b3ec9e53794b3e7f66cfc11c565b00567a07facf96d488",
+      "job": "20261201-142400-resolve-bccc2bfee304-logging-log4j2-4420",
+      "receipt": "verification/readiness/receipts/bccc2bfee30468c474b3ec9e53794b3e7f66cfc11c565b00567a07facf96d488.json",
+      "sha256": "61fd4686f4a11c99b9fc28da14f2258bae5e5ab03d9fda5484ef4489f17d08f1"
+    }
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "logging-log4j2-4420"
+  }
+}

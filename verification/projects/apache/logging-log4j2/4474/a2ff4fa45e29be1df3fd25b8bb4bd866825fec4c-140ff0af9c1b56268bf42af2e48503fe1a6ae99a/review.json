@@ -1,0 +1,299 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/logging-log4j2/pull/4474",
+  "kind": "landed",
+  "summary": "Reject unusable configuration keys at construction",
+  "revisions": {
+    "parent": "a2ff4fa45e29be1df3fd25b8bb4bd866825fec4c",
+    "fix": "140ff0af9c1b56268bf42af2e48503fe1a6ae99a"
+  },
+  "compare": "https://github.com/apache/logging-log4j2/compare/a2ff4fa45e29be1df3fd25b8bb4bd866825fec4c...140ff0af9c1b56268bf42af2e48503fe1a6ae99a",
+  "submittedHead": "dc91653991bf0a6b8e069494730d623d02badc1d",
+  "targetTip": "953933a9b781d6e7400252e1bfe54dda166a9762",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/logging-log4j2#4474.1",
+      "role": "Intent",
+      "domain": "Null key",
+      "statement": "Parent constructs a pair returning (null,\"v\"). Landed throws IllegalArgumentException at construction.",
+      "basis": "The public entry represents a named configuration attribute and the landed constructor specifies the empty-key check.",
+      "falsifier": "Construction succeeds after landing or fails on the parent.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "null|v"
+        },
+        "fix": {
+          "return": "IllegalArgumentException"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "null|v"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4474-85fcd9bf/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "IllegalArgumentException"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4474-85fcd9bf/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-logging-log4j2-4474-85fcd9bf",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4474-85fcd9bf/change-plan/receipts/084708f200b5e6e4c33f11b3db8c8a7ba7cab3b0e8cdc448259cd619d6591a82.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4474-85fcd9bf/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/logging-log4j2#4474.2",
+      "role": "Variation",
+      "domain": "Change only the key to the empty string.",
+      "statement": "Parent returns (\"\",\"v\"). Landed throws IllegalArgumentException.",
+      "basis": "Empty and absent names share the same validation boundary.",
+      "falsifier": "The landed constructor distinguishes the two cases by accepting the empty key.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "|v"
+        },
+        "fix": {
+          "return": "IllegalArgumentException"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "|v"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4474-85fcd9bf/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "IllegalArgumentException"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4474-85fcd9bf/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-logging-log4j2-4474-85fcd9bf",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4474-85fcd9bf/change-plan/receipts/ecef6848c8d7608e749616a556cf78f1a41fe2982bd51ca2b443b12d75e718aa.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4474-85fcd9bf/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/logging-log4j2#4474.3",
+      "role": "Control",
+      "domain": "A one-space key and null value",
+      "statement": "Both return (\" \",null) exactly.",
+      "basis": "Whitespace is a nonempty name, and the value is nullable.",
+      "falsifier": "The key is trimmed, the value is replaced, or construction throws.",
+      "control": "Independent expected readback: Whitespace is a nonempty name, and the value is nullable.",
+      "expected": {
+        "parent": {
+          "return": " |null"
+        },
+        "fix": {
+          "return": " |null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": " |null"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4474-85fcd9bf/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": " |null"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4474-85fcd9bf/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-logging-log4j2-4474-85fcd9bf",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4474-85fcd9bf/change-plan/receipts/f129bdd3845eab599e2067f2e01b5a60dd315c9360817b274fff127282145178.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4474-85fcd9bf/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/logging-log4j2#4474.4",
+      "role": "Challenge",
+      "domain": "Pass the original null key and \"v\" to ConfigurationBuilderFactory.newConfigurationBuilder().newKeyValuePair.",
+      "statement": "Parent returns a component builder. Landed throws IllegalArgumentException at the factory call.",
+      "basis": "The configuration API is a separate public route to the same attribute.",
+      "falsifier": "An invalid component survives the landed factory even though direct construction rejects it.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "component"
+        },
+        "fix": {
+          "return": "IllegalArgumentException"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "component"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4474-85fcd9bf/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "IllegalArgumentException"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4474-85fcd9bf/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-logging-log4j2-4474-85fcd9bf",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4474-85fcd9bf/change-plan/receipts/c987bd2bb5eb26e67a4ed5231396c827f99688058cd866b79bebd2da051b7490.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4474-85fcd9bf/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Reject unusable configuration keys at construction",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The issue describes XML with an unusable key. The landed tests express the constructor and configuration-factory expectations. The PR says its local test runner was unavailable. A positive valid-key case alone misses the failure boundary.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-logging-log4j2-4474-85fcd9bf",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "accba30d7cacfb6984e58bf4c00621ff2a0b94b8",
+      "finishedAt": "2026-12-01T14:53:03+00:00",
+      "receiptSha256": "ab371e49034c6973cfd8769bf2847e0b1ee5b266c3410b1c2303f3b6d7e2594c",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-logging-log4j2-4474-85fcd9bf.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4474-85fcd9bf/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4474-85fcd9bf/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/c15ca6c9b31c86ee0477a477ccb3c7021e75e523135e0c1f13ec8c6452cfd8bd.json",
+        "job": "20261201-100000-java-pr-project-dept-logging-log4j2-4474-e5f454e2",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2338.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "runtimeSetup": {
+    "key": "1b212c82f63b3d457a94381dcc897c83c696c023ee776c25c2bf5c24c412312f",
+    "record": "runtime-setup.json"
+  },
+  "originalDeployment": "original-deployment.json"
+}

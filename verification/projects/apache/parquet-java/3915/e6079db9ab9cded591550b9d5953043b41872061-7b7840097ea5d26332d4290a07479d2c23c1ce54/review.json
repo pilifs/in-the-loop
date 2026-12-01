@@ -1,0 +1,410 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/parquet-java/pull/3915",
+  "kind": "landed",
+  "summary": "Keep binary bounds and skip work on repeated bound instances",
+  "revisions": {
+    "parent": "e6079db9ab9cded591550b9d5953043b41872061",
+    "fix": "7b7840097ea5d26332d4290a07479d2c23c1ce54"
+  },
+  "compare": "https://github.com/apache/parquet-java/compare/e6079db9ab9cded591550b9d5953043b41872061...7b7840097ea5d26332d4290a07479d2c23c1ce54",
+  "submittedHead": "723d973d57f658518dc4ad55724cc3231eaec2d3",
+  "targetTip": "6cf8332a53891149b619ef9fe4fae91ba1c6c559",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/parquet-java#3915.1",
+      "role": "Intent",
+      "domain": "Update the already-established bounds in order L, H.",
+      "statement": "Parent calls into the value spies during comparison. Merge records zero calls during these two updates. Both retain the exact L and H objects as min and max with bytes [10] and [30].",
+      "basis": "Reusing the identical bound cannot improve either extremum. The regression checks no interactions before readback.",
+      "falsifier": "A call on the merge, no calls on the parent, or a changed bound identity or value.",
+      "control": "q3",
+      "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/parquet-java#3915.2",
+      "role": "Variation",
+      "domain": "Reverse only the two measured updates to H, L.",
+      "statement": "Both retain the same ordered min/max pair (L,H); positive comparison interactions before become zero after.",
+      "basis": "The extrema of the fixed values do not depend on which bound was repeated first.",
+      "falsifier": "Either order changes a bound or only one ordering eliminates calls.",
+      "control": "q3",
+      "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/parquet-java#3915.3",
+      "role": "Control",
+      "domain": "Pass one new constant Binary instance with content [10], distinct from L.",
+      "statement": "Both retain L and H by identity and continue to examine value bytes through the comparison path.",
+      "basis": "Byte equality does not replace an existing equal extremum under the strict comparison.",
+      "falsifier": "The new equal instance displaces L, or the equal bytes produce a higher maximum.",
+      "control": "Independent expected readback: Byte equality does not replace an existing equal extremum under the strict comparison.",
+      "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/parquet-java#3915.4",
+      "role": "Challenge",
+      "domain": "On fresh statistics use a reused one-byte backing array holding 10, update once, mutate its storage to 30 and update the same reused Binary again. Read min/max, then mutate the array to 20 without another update and read again.",
+      "statement": "Both read [10]/[30] in that order on both reads.",
+      "basis": "Reusable storage is copied into the bounds. The second update represents a new value and subsequent caller writes cannot alter either snapshot.",
+      "falsifier": "One bound tracks a later caller write or the second maximum stays at 10.",
+      "control": "q3",
+      "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+        }
+      }
+    },
+    {
+      "id": "q101",
+      "role": "Narrower obligation",
+      "projectionOf": "q1",
+      "statement": "Parent calls into the value spies during comparison. Merge records zero calls during these two updates. Both retain the exact L and H objects as min and max with bytes [10] and [30].",
+      "domain": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Update the already-established bounds in order L, H.",
+      "basis": "Reusing the identical bound cannot improve either extremum. The regression checks no interactions before readback.",
+      "falsifier": "A call on the merge, no calls on the parent, or a changed bound identity or value.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "true|true|true|10,30"
+        },
+        "fix": {
+          "return": "false|true|true|10,30"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q101",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true|true|true|10,30"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38/observations.json"
+        },
+        "fix": {
+          "claim": "q101",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "false|true|true|10,30"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38/change-plan/receipts/70d0a59910e6340c4fcd5a809dd698202bdffbe15dd671b95abf940214b02993.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q102",
+      "role": "Narrower obligation",
+      "projectionOf": "q2",
+      "statement": "Both retain the same ordered min/max pair (L,H); positive comparison interactions before become zero after.",
+      "domain": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Reverse only the two measured updates to H, L.",
+      "basis": "The extrema of the fixed values do not depend on which bound was repeated first.",
+      "falsifier": "Either order changes a bound or only one ordering eliminates calls.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "true|true|true|10,30"
+        },
+        "fix": {
+          "return": "false|true|true|10,30"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q102",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true|true|true|10,30"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38/observations.json"
+        },
+        "fix": {
+          "claim": "q102",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "false|true|true|10,30"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38/change-plan/receipts/4050063d30f17b7c4fb9bee24f667cf262a1380df33035033de1ab972d77a312.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q103",
+      "role": "Control",
+      "projectionOf": "q3",
+      "statement": "Both retain L and H by identity and continue to examine value bytes through the comparison path.",
+      "domain": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Pass one new constant Binary instance with content [10], distinct from L.",
+      "basis": "Byte equality does not replace an existing equal extremum under the strict comparison.",
+      "falsifier": "The new equal instance displaces L, or the equal bytes produce a higher maximum.",
+      "control": "Independent expected readback: Byte equality does not replace an existing equal extremum under the strict comparison.",
+      "expected": {
+        "parent": {
+          "return": "true|true|true|10,30"
+        },
+        "fix": {
+          "return": "true|true|true|10,30"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q103",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true|true|true|10,30"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38/observations.json"
+        },
+        "fix": {
+          "claim": "q103",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true|true|true|10,30"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38/change-plan/receipts/e480d355e90fbfb724c9a45a20e6e6fdfaafa39549c7d7ad91425f9a019de8f1.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q104",
+      "role": "Narrower obligation",
+      "projectionOf": "q4",
+      "statement": "Both read [10]/[30] in that order on both reads.",
+      "domain": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. On fresh statistics use a reused one-byte backing array holding 10, update once, mutate its storage to 30 and update the same reused Binary again. Read min/max, then mutate the array to 20 without another update and read again.",
+      "basis": "Reusable storage is copied into the bounds. The second update represents a new value and subsequent caller writes cannot alter either snapshot.",
+      "falsifier": "One bound tracks a later caller write or the second maximum stays at 10.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "10,30|10,30"
+        },
+        "fix": {
+          "return": "10,30|10,30"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q104",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "10,30|10,30"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38/observations.json"
+        },
+        "fix": {
+          "claim": "q104",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "10,30|10,30"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38/change-plan/receipts/f308d201e2286c18213a4fd3d3366e27a43051e65f936a0eeb191ab7866b579b.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Keep binary bounds and skip work on repeated bound instances",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The added tests spy on constant Binary values and inspect both bounds. The reused-storage check follows the public input through a second read after a caller mutation. Min/max values alone would miss the comparison work on equal instances. No local runtime call or timing was made.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "5c2ba46df88526877e19c21a89a3663fba08cb68",
+      "finishedAt": "2026-12-01T15:36:08+00:00",
+      "receiptSha256": "8ada6c89f795f7660bbf7dc712c32b11eb05c7583c3b8a069177989286fa66e5",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth-sources/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "source-runtime",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/f1b15bde86f7c6b72251b936447978aebf2523e4d641f76a1a9124962ac29045.json",
+        "job": "20261201-144000-java-pr-project-dept-parquet-java-3915-so-a2060c30",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3",
+      "q103"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "open": 10,
+      "finite original JVM": 8
+    },
+    "timeToFirstUsefulSeconds": 4923.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. The original setup stop and its receipts are retained below. The original-build questions remain separate from the qualified projection.",
+  "originalSetup": {
+    "request": "verification/setups/java-pr-project-depth/request.json",
+    "case": "parquet-java-3915",
+    "record": "../../../../../setups/java-pr-project-depth/setup-record.json",
+    "lock": "../../../../../setups/java-pr-project-depth/input-lock.json",
+    "lockSha256": "ca147183391381f4535ecb3a02455407b6ae37bffc85df39f63d7c14e4b43671"
+  },
+  "setupLimitation": {
+    "operation": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file.",
+    "receipts": [
+      {
+        "title": "First setup stop and release matches",
+        "path": "setup-stop.json",
+        "sha256": "3c1b980438efc5ac170c3ed0cb1c4377d44ba87ffdbd5f5f2d8387b85f4ca02d"
+      },
+      {
+        "title": "match all changed production source files and their binary release",
+        "path": "../../../../../results/2026/12/01/20261201-100000-java-pr-project-dept-released-parquet-jav-016e988c/result.json",
+        "sha256": "af8d1a25feb27877b521956ef56d5faaa25d12de41089ed9235f91c95f291858"
+      }
+    ]
+  },
+  "originalDeployment": "original-deployment.json"
+}

@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/avro/pull/3765",
+  "revisions": {
+    "parent": "e1894b397b1d86c398165a8d31e1a58114498e28",
+    "fix": "4502c1ba1c453702fd26966a5e5c10441e0d1384"
+  },
+  "entry": "org.apache.avro.reflect.ReflectData",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Parameters [A,B] sharing Leaf.",
+      "prediction": "Parent hook trace [A:false,B:false] → landed [A:true,B:true]. Both return named types [Leaf,A,B] with request types [A,B].",
+      "basis": "A schema must be available by name while its fields are being resolved. Its completed definition belongs after the definitions it depends on.",
+      "refutation": "No registration is visible on the merge, or the type list moves Leaf after either container.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[A:false, B:false]|[Leaf, A, B]|[A, B]"
+        },
+        "fix": {
+          "return": "[A:true, B:true]|[Leaf, A, B]|[A, B]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the parameter order in the same one-method protocol.",
+      "prediction": "Parent [B:false,A:false] → landed [B:true,A:true]. Both return types [Leaf,B,A] and request [B,A].",
+      "basis": "The resolver visits parameters in declaration order while emitting each shared type once.",
+      "refutation": "Registration occurs for only the first argument, the type list is sorted by class name, or Leaf appears twice.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[B:false, A:false]|[Leaf, B, A]|[B, A]"
+        },
+        "fix": {
+          "return": "[B:true, A:true]|[Leaf, B, A]|[B, A]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Obtain getSchema(int.class) through the same extension instance with an empty recording list.",
+      "prediction": "Both return INT and the hook trace stays empty.",
+      "basis": "A primitive declares no record fields.",
+      "refutation": "An unexpected callback or record type.",
+      "control": "Independent expected readback: A primitive declares no record fields.",
+      "expected": {
+        "parent": {
+          "return": "INT|[]"
+        },
+        "fix": {
+          "return": "INT|[]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Through the ordinary uninstrumented ReflectData read the original protocol. Fetch the field schema for each containing type by public field lookup and inspect both child types.",
+      "prediction": "Both give the same named Leaf definition with value of type INT and the protocol still enumerates [Leaf,A,B].",
+      "basis": "The extension only observed the registry. Independent consumers must still receive complete field definitions and a usable order.",
+      "refutation": "A child points at an empty, incomplete or differently named schema.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[Leaf, A, B]|[Leaf:INT, Leaf:INT]"
+        },
+        "fix": {
+          "return": "[Leaf, A, B]|[Leaf:INT, Leaf:INT]"
+        }
+      }
+    }
+  ]
+}

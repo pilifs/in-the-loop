@@ -1,0 +1,95 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/lucene/pull/16271",
+  "revisions": {
+    "parent": "8f47440d629058ae1ed85a033eeee702f2e83475",
+    "fix": "4b982fffe24f06aed4228645e705afdb1a7b2c80"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-project-depth/request.json",
+    "case": "lucene-16271",
+    "record": "verification/setups/java-pr-project-depth/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+  "lockSha256": "ca147183391381f4535ecb3a02455407b6ae37bffc85df39f63d7c14e4b43671",
+  "jdk": {
+    "id": "tool:jdk-25",
+    "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+    "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/794433c2aef692c89c8877e7d41419ce31a5fcd4ae624728ee5d688dcfce10d5.json",
+      "receipt": "verification/readiness/receipts/794433c2aef692c89c8877e7d41419ce31a5fcd4ae624728ee5d688dcfce10d5.json",
+      "receiptKey": "794433c2aef692c89c8877e7d41419ce31a5fcd4ae624728ee5d688dcfce10d5",
+      "job": "20261201-100000-java-pr-project-dept-lucene-16271-landed-21ee93c8",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "b76af4eb9d654cec0b30fc37d899503aad01d5e71ab92fd358f962da1a517a38",
+      "testsExecuted": 540,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests/artifacts-fix.json",
+          "sha256": "7595f5e0ff2392265d628c7160a4154f0481cac673d7e55493d652998f33d960",
+          "contents": {
+            "case": "lucene-16271",
+            "changedSources": [
+              "org/apache/lucene/search/AbstractKnnVectorQuery",
+              "org/apache/lucene/search/DocAndScoreQuery"
+            ],
+            "jars": [
+              {
+                "bytes": 4788394,
+                "changedClasses": {
+                  "org/apache/lucene/search/AbstractKnnVectorQuery$OptimisticKnnCollectorManager.class": "3d141eff2b3f8011ec57f4a30abdf96b7bee11bd03d331c751d59b88bba323e8",
+                  "org/apache/lucene/search/AbstractKnnVectorQuery$ReentrantKnnCollectorManager.class": "fe148e2cca8c30d62e1ac67aa986cb71e071cf38dd5cb08d96c74221ef579266",
+                  "org/apache/lucene/search/AbstractKnnVectorQuery.class": "d7d2567720b3d574bdb2f4be12309c2485df1bce613bf18360382913af2852a6",
+                  "org/apache/lucene/search/DocAndScoreQuery$1$1$1.class": "ad87339fb06516f782a80755427631de60086b80bdf155ac366460e8d1f44e6a",
+                  "org/apache/lucene/search/DocAndScoreQuery$1$1.class": "89ac5b1e5fc2bdc4341715f835d8930ea7839b840c21dc3d3fefcb32ad90976e",
+                  "org/apache/lucene/search/DocAndScoreQuery$1.class": "a8d97b55e4e2eda42293d5a7977b775ed4f71b9e9530bf92f4e36551971867bf",
+                  "org/apache/lucene/search/DocAndScoreQuery$NoMatchExplainer.class": "6c3088736c875f90f960946b98c4e722bc91f7584a316955483b65b76edb1fea",
+                  "org/apache/lucene/search/DocAndScoreQuery.class": "288145ad12e156c83e7824835917c522dc840df944ed4f8852535e2620f4003a"
+                },
+                "name": "lucene-core-11.0.0-SNAPSHOT.jar",
+                "sha256": "1b6ff65faab693c1fe7597b7ecf824348080f3b279a832d96815abdc142171ff"
+              }
+            ],
+            "revision": "4b982fffe24f06aed4228645e705afdb1a7b2c80",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests/artifacts-parent.json",
+          "sha256": "86c388830f2137d56368d63db05358cc0f607848945718353b74566e625bf793",
+          "contents": {
+            "case": "lucene-16271",
+            "changedSources": [
+              "org/apache/lucene/search/AbstractKnnVectorQuery",
+              "org/apache/lucene/search/DocAndScoreQuery"
+            ],
+            "jars": [
+              {
+                "bytes": 4786359,
+                "changedClasses": {
+                  "org/apache/lucene/search/AbstractKnnVectorQuery$OptimisticKnnCollectorManager.class": "32f01e2a32afdaafdfd0257d4462f1a592aff299ad4c8517a9fcca4682df5e7b",
+                  "org/apache/lucene/search/AbstractKnnVectorQuery$ReentrantKnnCollectorManager.class": "6743c4748ca246f8a8d05bb0b08cce0026b2cd41b605b3cd9f54d70429557245",
+                  "org/apache/lucene/search/AbstractKnnVectorQuery.class": "1526bbf3d3bb4ac1f2b8ce0461c9c1e3f4aeaa4559ecc32a4cffce0131f5e0ee",
+                  "org/apache/lucene/search/DocAndScoreQuery$1$1$1.class": "9ae4c70c639436a8c1df4ad7f3647e1be521ac9e33499f74292e4b0f5cc88edb",
+                  "org/apache/lucene/search/DocAndScoreQuery$1$1.class": "affa7011de230710ffd9c425e5d51f8e6006797d41eab7536a8d98f51beafb43",
+                  "org/apache/lucene/search/DocAndScoreQuery$1.class": "d2d6d6e712fb2977a213e21b2e45829a4cfee27863442087aa2540c514358d8e",
+                  "org/apache/lucene/search/DocAndScoreQuery.class": "d9859f79028a85e75e82a5021c3f379d3d2a2037d8a260ba10da0a8d20331d96"
+                },
+                "name": "lucene-core-11.0.0-SNAPSHOT.jar",
+                "sha256": "d766f584356ad5bd15cf0dc837c33643081dd947fb47209aa6d19cb4eecff4c4"
+              }
+            ],
+            "revision": "8f47440d629058ae1ed85a033eeee702f2e83475",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

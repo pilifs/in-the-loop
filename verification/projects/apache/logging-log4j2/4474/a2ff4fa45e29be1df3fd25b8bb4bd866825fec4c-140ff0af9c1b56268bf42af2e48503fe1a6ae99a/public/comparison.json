@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/logging-log4j2/pull/4474",
+  "revisions": {
+    "parent": "a2ff4fa45e29be1df3fd25b8bb4bd866825fec4c",
+    "fix": "140ff0af9c1b56268bf42af2e48503fe1a6ae99a"
+  },
+  "entry": "org.apache.logging.log4j.core.util.KeyValuePair",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Null key",
+      "prediction": "Parent constructs a pair returning (null,\"v\"). Landed throws IllegalArgumentException at construction.",
+      "basis": "The public entry represents a named configuration attribute and the landed constructor specifies the empty-key check.",
+      "refutation": "Construction succeeds after landing or fails on the parent.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "null|v"
+        },
+        "fix": {
+          "return": "IllegalArgumentException"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Change only the key to the empty string.",
+      "prediction": "Parent returns (\"\",\"v\"). Landed throws IllegalArgumentException.",
+      "basis": "Empty and absent names share the same validation boundary.",
+      "refutation": "The landed constructor distinguishes the two cases by accepting the empty key.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "|v"
+        },
+        "fix": {
+          "return": "IllegalArgumentException"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "A one-space key and null value",
+      "prediction": "Both return (\" \",null) exactly.",
+      "basis": "Whitespace is a nonempty name, and the value is nullable.",
+      "refutation": "The key is trimmed, the value is replaced, or construction throws.",
+      "control": "Independent expected readback: Whitespace is a nonempty name, and the value is nullable.",
+      "expected": {
+        "parent": {
+          "return": " |null"
+        },
+        "fix": {
+          "return": " |null"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Pass the original null key and \"v\" to ConfigurationBuilderFactory.newConfigurationBuilder().newKeyValuePair.",
+      "prediction": "Parent returns a component builder. Landed throws IllegalArgumentException at the factory call.",
+      "basis": "The configuration API is a separate public route to the same attribute.",
+      "refutation": "An invalid component survives the landed factory even though direct construction rejects it.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "component"
+        },
+        "fix": {
+          "return": "IllegalArgumentException"
+        }
+      }
+    }
+  ]
+}

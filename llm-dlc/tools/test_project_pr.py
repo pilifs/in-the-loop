@@ -73,6 +73,36 @@ class ProjectComparison(unittest.TestCase):
                 self.assertEqual(runtime_jdk.home("21"), tmp)
                 self.assertIsNone(runtime_jdk.home("17"))
 
+    def test_supplemental_setup_checks_both_revision_locks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            primary = {"case": "library-17", "request": "verification/setups/initial/request.json"}
+            secondary = {**primary, "request": "verification/setups/source/request.json"}
+            revisions = {"parent": A, "fix": B}
+            pair = {"url": URL.lower(), "before": A, "after": B, "kind": "landed", "setup": primary}
+            case = {"case": "library-17", "source": "library", "pullRequest": URL.lower(), "revisions": revisions}
+            claim = {"id": "q", "role": "Control", "statement": "Same value", "domain": "one call", "basis": "fixed value"}
+            directory = root / project_pr.folder(pair)
+            project_evidence.write(directory / "plan.json", {"schema": "project-review-plan/v1", "url": pair["url"],
+                                   "revisions": revisions, "claims": [claim], "sourceSetup": secondary})
+            for source in (primary, secondary):
+                request = root / source["request"]
+                project_evidence.write(request, {"schema": "itl-setup-request/v1", "batch": request.parent.name,
+                    "created": "2026-12-01T14:00:00+00:00",
+                    "sources": [{"name": "library", "mirror": "~/cache/library.git",
+                                 "url": "https://github.com/example/library.git"}], "cases": [case]})
+                project_evidence.write(request.with_name("input-lock.json"), {})
+            entries = [{"kind": "revision", "source": "library", "commit": sha, "cases": [{"case": "library-17", "as": side}]}
+                       for side, sha in revisions.items()]
+            good = {"state": "pinned", "entries": entries}
+            wrong = {"state": "pinned", "entries": [entries[0], {**entries[1], "commit": C}]}
+            for initial, alternate, count in [(wrong, good, 1), (good, wrong, 2)]:
+                with self.subTest(count=count), patch.object(project_evidence.job_setup, "read_lock",
+                                                              side_effect=[initial, alternate]) as checked:
+                    with self.assertRaisesRegex(project_pr.Problem, "same two revisions"):
+                        project_evidence.handoff(root, pair, {})
+                    self.assertEqual(checked.call_count, count)
+
     def test_reference_to_original_job_output_can_be_recovered_from_verified_patch_only(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -310,6 +340,21 @@ class ProjectComparison(unittest.TestCase):
             with patch.object(project_review.job_setup, "shown", return_value=b"unrelated caller"):
                 with self.assertRaisesRegex(project_pr.Problem, "job source"):
                     project_review.current_public_caller(root, asset, record, A)
+
+        root = project_evidence.ROOT
+        directory, = (root / "verification/projects/fasterxml/jackson-core/1838").iterdir()
+        run, = (directory / "runs").glob("*-424af692")
+        execution = project_evidence.load(run / "execution.json")
+        change_plan = run / "change-plan/result.json"
+        frozen = {str(p.relative_to(root)): p.read_bytes() for p in
+                  (directory / "plan.json", directory / "public/comparison.json")}
+        with patch.object(project_review.job_setup, "shown", side_effect=lambda rev, path: frozen[path]):
+            stop = project_review.earlier_stops(root, directory, change_plan, execution, A)["q4"]
+            self.assertEqual(stop["stoppedAt"], "parent prediction")
+            self.assertTrue((directory / stop["receipt"]).is_file())
+            frozen[str((directory / "public/comparison.json").relative_to(root))] = b"another registration"
+            with self.assertRaisesRegex(project_pr.Problem, "registration does not match"):
+                project_review.earlier_stops(root, directory, change_plan, execution, A)
 
 
 if __name__ == "__main__":

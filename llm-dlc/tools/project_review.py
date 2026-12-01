@@ -117,7 +117,7 @@ def current_public_caller(root, asset, observations, revision):
     return current
 
 
-def paired_claims(root, path, directory, plan, raw, observations):
+def paired_claims(root, path, directory, plan, raw, observations, registration=None):
     """Check a collected application change plan against this caller's independent original-JVM evidence."""
     from targets import change_plan
     measured = load(path)
@@ -125,7 +125,11 @@ def paired_claims(root, path, directory, plan, raw, observations):
             or measured.get("executionState") != "complete"):
         raise Problem("the change plan does not cover the registered project comparison")
     change_plan.saved_bindings(measured, path.parent)
-    questions = {row["id"]: row for row in load(within(root, plan["route"]["asset"]) / "comparison.json")["questions"]}
+    if registration is None:
+        registration = load(within(root, plan["route"]["asset"]) / "comparison.json")
+    if registration.get("source", plan["url"]) != plan["url"] or registration["revisions"] != plan["revisions"]:
+        raise Problem("public registration identifies another comparison")
+    questions = {row["id"]: row for row in registration["questions"]}
     actual = {(r["id"], r["side"]): r["outcome"] for r in observations["deployments"]["pins"]["observations"]}
     for side, key in (("parent", "old"), ("fix", "new")):
         launch = measured["launches"][key]["production"]
@@ -162,8 +166,31 @@ def paired_claims(root, path, directory, plan, raw, observations):
                 if not detail and child.get("old") is not None and child["old"] != old:
                     detail = (f"Compare the parent readback for {child['arguments']} with the registered prediction. "
                               f"Expected {old}, observed {child['old']}")
+                    if child["old"] == actual.get((ident, "parent")):
+                        results[ident]["stoppedAt"] = "parent prediction"
             results[ident]["firstOperation"] = str(detail or "qualify both original JVM readbacks")
     return results
+
+
+def earlier_stops(root, directory, path, raw, revision):
+    """Recover a superseded attempt's diagnostics from its own registration and physical observations."""
+    if not path.is_file() or not raw.get("observations"):
+        return {}
+    plan_bytes = job_setup.shown(revision, (directory.relative_to(root) / "plan.json").as_posix())
+    if plan_bytes is None or digest(plan_bytes) != raw["planSha256"]:
+        raise Problem("the earlier change plan does not match its job source")
+    plan = json.loads(plan_bytes)
+    if plan["url"] != raw["url"] or plan["revisions"] != raw["revisions"]:
+        raise Problem("the earlier plan identifies another project comparison")
+    asset = within(root, plan["route"]["asset"])
+    comparison = job_setup.shown(revision, (asset.relative_to(root) / "comparison.json").as_posix())
+    observations = load(within(path.parent.parent, raw["observations"]))
+    if digest((path.parent.parent / "runtime.json").read_bytes()) != observations["runtimeSha256"]:
+        raise Problem("the earlier JVM observations identify another runtime")
+    if comparison is None or digest(comparison) != observations["comparisonSha256"]:
+        raise Problem("the earlier public registration does not match its job source")
+    conclusions = paired_claims(root, path, directory, plan, raw, observations, json.loads(comparison))
+    return {key: result for key, result in conclusions.items() if result["status"] == "open"}
 
 
 def collect(root, pair, view):
@@ -232,6 +259,7 @@ def collect(root, pair, view):
             attempt["evidence"] = relative(path, directory)
             if (receipt["status"] == "passed" and (receipt.get("fulfillment") or {}).get("state") == "fulfilled"
                     and any(r["kind"] in ("finite", "target") for r in raw["rows"])):
+                attempt["openPairedClaims"] = earlier_stops(root, directory, change_path, raw, receipt["sourceCommit"])
                 earlier = job_setup.shown(receipt["sourceCommit"], str(folder(pair) / "plan.json"))
                 if earlier and digest(earlier) == raw["planSha256"] and first_useful is None:
                     first_useful = receipt["finishedAt"]
@@ -248,6 +276,7 @@ def collect(root, pair, view):
                 raise Problem("finite JVM observations do not bind the executed runtime")
             if not current_public_caller(root, asset, observations, receipt["sourceCommit"]):
                 attempt["previousRegistration"] = "earlier caller or finite comparison, verified at the original job revision"
+                attempt["openPairedClaims"] = earlier_stops(root, directory, change_path, raw, receipt["sourceCommit"])
                 if first_useful is None:
                     first_useful = receipt["finishedAt"]
                 continue
@@ -459,6 +488,18 @@ def render(review):
     if limitation := review.get("setupLimitation"):
         lines += ["", "## Setup limitation", "", limitation["operation"], ""]
         lines.extend(f"- [{item['title']}]({item['path']})" for item in limitation["receipts"])
+    if original := review.get("originalSetup"):
+        lines += ["", f"The supplemental build uses the same revision pair as the "
+                  f"[original input lock]({original['lock']}). [Original setup record]({original['record']})"]
+    for attempt in review["attempts"]:
+        stop = next((s for s in attempt.get("openPairedClaims", {}).values()
+                     if s.get("stoppedAt") == "parent prediction"), None)
+        if stop:
+            lines += ["", "## Paired-check limitation", "",
+                      "The change plan requires the original parent to satisfy its frozen prediction before it can "
+                      "qualify the change. The independent caller confirmed the differing parent result in this attempt. "
+                      f"[First operation and receipt]({stop['receipt']})"]
+            break
     for attempt in reversed(review["attempts"]):
         if attempt.get("status") == "passed" and attempt.get("evidence"):
             lines += ["", f"[Execution record and original classpath]({attempt['evidence']})"]
@@ -473,6 +514,14 @@ def publish(root, pair, view):
     directory = root / folder(pair)
     review = collect(root, pair, view)
     plan = load(directory / "plan.json")
+    if (directory / "handoff.json").is_file():
+        original = load(directory / "handoff.json").get("originalSetup")
+        if original:
+            path = within(root, original["lock"])
+            if digest(path.read_bytes()) != original["lockSha256"]:
+                raise Problem("the original input lock differs from the supplemental handoff")
+            review["originalSetup"] = {**original, "record": relative(within(root, original["record"]), directory),
+                                       "lock": relative(path, directory)}
     if extra := plan.get("route", {}).get("runtimeReceipt"):
         job = next((j for j in view["jobs"] if j["id"] == extra["job"]), {})
         resolution = JobOutput(root, extra["job"], job.get("result"))

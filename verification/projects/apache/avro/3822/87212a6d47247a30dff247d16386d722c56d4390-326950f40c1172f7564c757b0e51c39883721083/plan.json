@@ -1,0 +1,116 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/avro/pull/3822",
+  "revisions": {
+    "parent": "87212a6d47247a30dff247d16386d722c56d4390",
+    "fix": "326950f40c1172f7564c757b0e51c39883721083"
+  },
+  "summary": "Keep the enum default and declaration order through an IDL round trip",
+  "entry": "Create Schema.createEnum(\"Status\",null,\"naming\",symbols,\"ACTIVE\"). Call IdlUtils.writeIdlProtocol on a StringWriter, parse its UTF-8 bytes with a fresh IdlReader, and look up naming.Status with getNamedSchemas(). Observe getEnumSymbols() in order and getEnumDefault().",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/avro#3822.1",
+      "role": "Intent",
+      "domain": "Use symbols [ACTIVE,INACTIVE].",
+      "statement": "Both retain that symbol order. Parent default null → landed ACTIVE. The landed declaration ends with `} = ACTIVE;`.",
+      "basis": "Symbol position and default are independent parts of an Avro enum schema.",
+      "falsifier": "Default lost or changed, or ordered symbols change after parsing.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[ACTIVE, INACTIVE]|null|false"
+        },
+        "fix": {
+          "return": "[ACTIVE, INACTIVE]|ACTIVE|true"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/avro#3822.2",
+      "role": "Variation",
+      "domain": "Reverse only the symbol list to [INACTIVE,ACTIVE].",
+      "statement": "Both read that reversed order. Parent still gives null, landed still gives ACTIVE, now the second symbol.",
+      "basis": "A default is selected by declared symbol, not inferred from ordinal zero.",
+      "falsifier": "Landed picks INACTIVE or normalizes the symbols into a different order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[INACTIVE, ACTIVE]|null|false"
+        },
+        "fix": {
+          "return": "[INACTIVE, ACTIVE]|ACTIVE|true"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/avro#3822.3",
+      "role": "Control",
+      "domain": "Use the no-default createEnum overload with the original symbols.",
+      "statement": "Both yield [ACTIVE,INACTIVE] and a null default, with no default suffix.",
+      "basis": "Omitting a default in the schema must not invent one.",
+      "falsifier": "A synthesized default or reordered declaration.",
+      "control": "Independent expected readback: Omitting a default in the schema must not invent one.",
+      "expected": {
+        "parent": {
+          "return": "[ACTIVE, INACTIVE]|null|false"
+        },
+        "fix": {
+          "return": "[ACTIVE, INACTIVE]|null|false"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/avro#3822.4",
+      "role": "Challenge",
+      "domain": "On the original input use IdlUtils.writeIdlSchema, parse the result, then inspect getMainSchema().",
+      "statement": "Both retain [ACTIVE,INACTIVE]. Parent again loses the default; landed returns ACTIVE.",
+      "basis": "Standalone schema output must carry the same enum metadata as a protocol declaration.",
+      "falsifier": "One output form preserves the fallback and the other loses it.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[ACTIVE, INACTIVE]|null|false"
+        },
+        "fix": {
+          "return": "[ACTIVE, INACTIVE]|ACTIVE|true"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Keep the enum default and declaration order through an IDL round trip",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The test checks both the textual clause and re-reading named schemas. The PR describes the loss in the previous writer. Finding ACTIVE somewhere in the file is insufficient because it already occurs in the symbols.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[IdlUtils.java](https://github.com/apache/avro/blob/326950f40c1172f7564c757b0e51c39883721083/lang/java/idl/src/main/java/org/apache/avro/idl/IdlUtils.java) · [IdlUtils.java (parent)](https://github.com/apache/avro/blob/87212a6d47247a30dff247d16386d722c56d4390/lang/java/idl/src/main/java/org/apache/avro/idl/IdlUtils.java) · [TestIdlUtils.java](https://github.com/apache/avro/blob/326950f40c1172f7564c757b0e51c39883721083/lang/java/idl/src/test/java/org/apache/avro/idl/TestIdlUtils.java) · [idl_utils_test_enum_default.avdl](https://github.com/apache/avro/blob/326950f40c1172f7564c757b0e51c39883721083/lang/java/idl/src/test/resources/org/apache/avro/idl/idl_utils_test_enum_default.avdl) · [Idl.g4](https://github.com/apache/avro/blob/326950f40c1172f7564c757b0e51c39883721083/share/idl_grammar/org/apache/avro/idl/Idl.g4) · [pom.xml](https://github.com/apache/avro/blob/326950f40c1172f7564c757b0e51c39883721083/lang/java/idl/pom.xml) · [AVRO-4332](https://issues.apache.org/jira/browse/AVRO-4332).",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/avro/3822/87212a6d47247a30dff247d16386d722c56d4390-326950f40c1172f7564c757b0e51c39883721083/public",
+    "setupTask": "landed-tests",
+    "provider": "org.apache.avro.idl.IdlUtils",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories",
+    "companionTask": "caller-runtime",
+    "runtimeReceipt": {
+      "key": "091f2727f27ece9122dc2538b95ae01b76c0966717e9ebe3c0ae97c4eeb4a2d2",
+      "job": "20261201-142400-resolve-091f2727f27e-avro-3822-ordered-c",
+      "receipt": "verification/readiness/receipts/091f2727f27ece9122dc2538b95ae01b76c0966717e9ebe3c0ae97c4eeb4a2d2.json",
+      "sha256": "7255b012aca32bb48b597e6bfc07e314b2b2c49c66402b4e94ed35717b1f2db4"
+    }
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "avro-3822"
+  }
+}

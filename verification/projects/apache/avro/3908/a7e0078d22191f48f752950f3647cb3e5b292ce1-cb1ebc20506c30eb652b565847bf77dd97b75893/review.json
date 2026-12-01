@@ -1,0 +1,295 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/avro/pull/3908",
+  "kind": "landed",
+  "summary": "Return no conversion when a registered Java class has no logical type",
+  "revisions": {
+    "parent": "a7e0078d22191f48f752950f3647cb3e5b292ce1",
+    "fix": "cb1ebc20506c30eb652b565847bf77dd97b75893"
+  },
+  "compare": "https://github.com/apache/avro/compare/a7e0078d22191f48f752950f3647cb3e5b292ce1...cb1ebc20506c30eb652b565847bf77dd97b75893",
+  "submittedHead": "a905c12bebdc470a82bfe4747019823dcbd2e995",
+  "targetTip": "cd998891e595bf8b2444f538e84d9fd7a0336a3f",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/avro#3908.1",
+      "role": "Intent",
+      "domain": "Registered BigDecimal.class with null logical type",
+      "statement": "Parent throws NullPointerException → landed returns null.",
+      "basis": "With no logical type there is no name to select. The parent reaches getName() only when it finds the class registration.",
+      "falsifier": "Landed throws or returns a conversion.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException"
+        },
+        "fix": {
+          "return": "null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "NullPointerException"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3908-254d17f1/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "null"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3908-254d17f1/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-avro-3908-254d17f1",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3908-254d17f1/change-plan/receipts/0eed90ac8647891e9b37364597b45e7d6436517d5215aacb72049d71a40ff558.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-avro-3908-254d17f1/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/avro#3908.2",
+      "role": "Variation",
+      "domain": "Change only the logical-type argument to decimal(8,2)",
+      "statement": "Both return the same instance d.",
+      "basis": "The registration is keyed by both the class identity and the logical type's name.",
+      "falsifier": "Null, an exception or a different object.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "same"
+        },
+        "fix": {
+          "return": "same"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "same"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3908-254d17f1/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "same"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3908-254d17f1/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-avro-3908-254d17f1",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3908-254d17f1/change-plan/receipts/367c47dc9913605edf31e0b350883e8717d102e8bda7e552f2df7e52e1a05686.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-avro-3908-254d17f1/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/avro#3908.3",
+      "role": "Control",
+      "domain": "A locally declared empty marker class with no registration, null type",
+      "statement": "Both return null.",
+      "basis": "There is no conversion map for the marker, so the old path never consults the logical type.",
+      "falsifier": "Either revision throws for an absent registration.",
+      "control": "Independent expected readback: There is no conversion map for the marker, so the old path never consults the logical type.",
+      "expected": {
+        "parent": {
+          "return": "null"
+        },
+        "fix": {
+          "return": "null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "null"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3908-254d17f1/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "null"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3908-254d17f1/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-avro-3908-254d17f1",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3908-254d17f1/change-plan/receipts/fff9f35b0edd2554a23dc03fea5dc0c227223a2033a4ea18bb2f46d7ba694dd7.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-avro-3908-254d17f1/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/avro#3908.4",
+      "role": "Challenge",
+      "domain": "After the intent lookup (catch the parent's exception), read getConversionFor(decimal(8,2)) and then getConversionFor(null) on that same data model",
+      "statement": "Both return d then null.",
+      "basis": "The independently indexed name-based lookup is public and the failed or empty query should leave registration intact.",
+      "falsifier": "The valid registration disappears or the second result is non-null.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true|true"
+        },
+        "fix": {
+          "return": "true|true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true|true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3908-254d17f1/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true|true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3908-254d17f1/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-avro-3908-254d17f1",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-avro-3908-254d17f1/change-plan/receipts/30ff0129b363901736feefc29c68587d64808f9a0d31728685bb13722f2806b7.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-avro-3908-254d17f1/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Return no conversion when a registered Java class has no logical type",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The landed regression uses ReflectData.get() and its default BigDecimal registration. Explicit registration removes service-discovery differences from the public GenericData case. An unregistered datum alone never reaches the changed branch.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-avro-3908-254d17f1",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "7fd725e744471ca9fd3829fdab3f688e34c89f99",
+      "finishedAt": "2026-12-01T14:44:32+00:00",
+      "receiptSha256": "ff84c300271ea010901e99403c489f1eb9d50d3ab61d9c607e30f2458e076a4c",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-avro-3908-254d17f1.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-avro-3908-254d17f1/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-avro-3908-254d17f1/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/e41704c3a9d15248daaf4d7aed2118e10938a62077a6fbbfde9b3887a550d16f.json",
+        "job": "20261201-100000-java-pr-project-dept-avro-3908-landed-tes-999d998e",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 1827.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

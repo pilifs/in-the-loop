@@ -1,0 +1,341 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/lucene/pull/16139",
+  "kind": "landed",
+  "summary": "Distinguish signed zero from a nonnegative SPL score",
+  "revisions": {
+    "parent": "372b1db88a5614ba3f0a927ab05e858e5087782e",
+    "fix": "81b810d73f33367e466c8d2810ee19d6fb736d53"
+  },
+  "compare": "https://github.com/apache/lucene/compare/372b1db88a5614ba3f0a927ab05e858e5087782e...81b810d73f33367e466c8d2810ee19d6fb736d53",
+  "submittedHead": "c717b59244d024b427ab0f7a9865c39ad84eb6c0",
+  "targetTip": "372b1db88a5614ba3f0a927ab05e858e5087782e",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/lucene#16139.1",
+      "role": "Intent",
+      "domain": "tfn = 1e−30, lambda = 0.25.",
+      "statement": "Parent negative zero (raw sign bit set) → landed positive zero (all bits clear).",
+      "basis": "In binary64, 1+tfn rounds to 1 and q becomes exactly zero. The power is 1, the logarithm of the resulting unit fraction is +0 and unary minus changes its sign.",
+      "falsifier": "Different zero bits or any nonzero result.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "8000000000000000"
+        },
+        "fix": {
+          "return": "0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "8000000000000000"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16139-627dece1/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "0"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16139-627dece1/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-16139-627dece1",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16139-627dece1/change-plan/receipts/2738530f30b341fccd562bda0baef3e54dd9c3256a04ae0eacd0be50bf82f5e2.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16139-627dece1/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/lucene#16139.2",
+      "role": "Variation",
+      "domain": "Change only tfn from 1e−30 to 1.",
+      "statement": "Both scores are ln(3) to within 1e−14.",
+      "basis": "q becomes 1/2, sqrt(0.25)=0.5, and the fraction is 1/3.",
+      "falsifier": "Either revision clamps the ordinary positive score or changes it outside the tolerance.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true"
+        },
+        "fix": {
+          "return": "true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16139-627dece1/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16139-627dece1/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-16139-627dece1",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16139-627dece1/change-plan/receipts/54fa67a627b2d9f97330fad801578a2261f8ad35cf961f7171829e232af7c965.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16139-627dece1/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/lucene#16139.3",
+      "role": "Control",
+      "domain": "Use tfn=1 and lambda=4.",
+      "statement": "Both score ln(1.5) to within 1e−14.",
+      "basis": "The fraction is (2−4)/(1−4)=2/3.",
+      "falsifier": "A negative score or an inaccurate positive score.",
+      "control": "Independent expected readback: The fraction is (2−4)/(1−4)=2/3.",
+      "expected": {
+        "parent": {
+          "return": "true"
+        },
+        "fix": {
+          "return": "true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16139-627dece1/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16139-627dece1/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-16139-627dece1",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16139-627dece1/change-plan/receipts/34b2e9015bcd75c5dfdc819509c054c8aab0c1bc17e16f69cd7b00dcf1ff9c00.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16139-627dece1/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/lucene#16139.4",
+      "role": "Challenge",
+      "domain": "Change only the supplied BasicStats field, boost and corpus counts as a group, keeping the intent tfn and lambda.",
+      "statement": "Both reproduce their own intent result bit for bit.",
+      "basis": "This public distribution’s formula consumes the already normalized frequency and lambda, independently of the supplied corpus totals.",
+      "falsifier": "Changing stats changes the zero sign or yields a nonzero score.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "8000000000000000"
+        },
+        "fix": {
+          "return": "0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "8000000000000000"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16139-627dece1/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "0"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16139-627dece1/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-16139-627dece1",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16139-627dece1/change-plan/receipts/e75c505bca153928272003a608e265711b87e192d651f15c08a8df3696b3ab2a.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16139-627dece1/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "apache/lucene#16139.5",
+      "role": "Remaining defect",
+      "domain": "tfn=1 and lambda=Math.nextUp(1.0).",
+      "statement": "Parent is predicted to yield −0 and landed +0, although the real-valued SPL formula gives approximately ln(2).",
+      "basis": "At q=1/2, algebra reduces the fraction to sqrt(lambda)/(1+sqrt(lambda)), near one half. Binary64 subtraction around one loses that distinction.",
+      "falsifier": "Landed returns a positive value close to ln(2) for this adjacent-to-one input.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "8000000000000000"
+        },
+        "fix": {
+          "return": "0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "8000000000000000"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16139-627dece1/observations.json"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "0"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16139-627dece1/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-16139-627dece1",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16139-627dece1/change-plan/receipts/df18f6c3f0a124d7c930e0c9a68895e50658e7a0bdc81899e88291fcc1439501.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16139-627dece1/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Distinguish signed zero from a nonnegative SPL score",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "Issue #16137 reports a negative score from a seeded index test. The new scalar test uses score >= 0, which also accepts negative zero. The signed-zero fixture here is an independently calculated distinction on the actual code. A strictly negative finite parent score at the reported index configuration remains unmeasured.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-lucene-16139-627dece1",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "7fd725e744471ca9fd3829fdab3f688e34c89f99",
+      "finishedAt": "2026-12-01T14:53:03+00:00",
+      "receiptSha256": "b03d52d2459dec324d95cf2918b5fef1689542bc7dcdfe38d63a0961a2c822c6",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-lucene-16139-627dece1.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16139-627dece1/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-lucene-16139-627dece1/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/414e24834fc0efdabc44343e449a7712ee1e8635d794a8b839636ca3d9a87e1b.json",
+        "job": "20261201-100000-java-pr-project-dept-lucene-16139-landed-9cf0bc7d",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 10,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2324.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

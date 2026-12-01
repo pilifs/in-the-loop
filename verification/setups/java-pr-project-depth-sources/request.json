@@ -1,0 +1,984 @@
+{
+  "schema": "itl-setup-request/v1",
+  "batch": "java-pr-project-depth-sources",
+  "created": "2026-12-01T14:40:00Z",
+  "title": "Prepare exact project sources for the bounded callers whose original multi-module build stopped",
+  "askedBy": "Project depth Proof Workflow",
+  "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
+  "pinNetwork": "none",
+  "pinResources": {
+    "cpus": 2,
+    "memory": "2G",
+    "duration": "4m"
+  },
+  "sources": [
+    {
+      "name": "parquet-java",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/parquet-java.git",
+      "url": "https://github.com/apache/parquet-java.git"
+    },
+    {
+      "name": "jackson-databind",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-databind.git",
+      "url": "https://github.com/FasterXML/jackson-databind.git"
+    },
+    {
+      "name": "jackson-core",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+      "url": "https://github.com/FasterXML/jackson-core.git"
+    }
+  ],
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/"
+  ],
+  "tools": [
+    {
+      "id": "jdk-21",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    },
+    {
+      "id": "maven-3.10.0",
+      "kind": "tree",
+      "path": "~/.sdkman/candidates/maven/3.10.0"
+    }
+  ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
+    },
+    "view": {
+      "env": "JPPD_VIEW"
+    },
+    "rounds": 6,
+    "describes": {
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first"
+    }
+  },
+  "cases": [
+    {
+      "case": "parquet-java-3870",
+      "source": "parquet-java",
+      "pullRequest": "https://github.com/apache/parquet-java/pull/3870",
+      "revisions": {
+        "fix": "eb6bfcfe314b7ca786b04cebbd2ed3b0eb48082e",
+        "parent": "567c0ec92533ef34f87b8bd9005f10e3c9fdc83d"
+      },
+      "jdk": "jdk-21",
+      "tools": [
+        "jdk-21",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "source-runtime",
+          "level": "builds",
+          "title": "parquet-java-3870 compile the exact changed Java sources on both locked revisions",
+          "independent": true,
+          "steps": [
+            {
+              "name": "parent",
+              "run": "python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3870 parent 567c0ec92533ef34f87b8bd9005f10e3c9fdc83d eb6bfcfe314b7ca786b04cebbd2ed3b0eb48082e"
+            },
+            {
+              "name": "fix",
+              "run": "python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3870 fix 567c0ec92533ef34f87b8bd9005f10e3c9fdc83d eb6bfcfe314b7ca786b04cebbd2ed3b0eb48082e"
+            }
+          ],
+          "outputs": [
+            {
+              "path": "artifacts-parent.json"
+            },
+            {
+              "path": "artifacts-fix.json"
+            }
+          ],
+          "timeout": 1500,
+          "operation": {
+            "rounds": 12
+          },
+          "resources": {
+            "cpus": 2,
+            "memory": "3G",
+            "duration": "4m"
+          },
+          "consumer": {
+            "steps": [
+              {
+                "name": "parent",
+                "phase": "build",
+                "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3870/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3870/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3870 parent 567c0ec92533ef34f87b8bd9005f10e3c9fdc83d eb6bfcfe314b7ca786b04cebbd2ed3b0eb48082e"
+              },
+              {
+                "name": "fix",
+                "phase": "build",
+                "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3870/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3870/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3870 fix 567c0ec92533ef34f87b8bd9005f10e3c9fdc83d eb6bfcfe314b7ca786b04cebbd2ed3b0eb48082e"
+              }
+            ],
+            "outputs": [
+              "verification/setups/java-pr-project-depth-sources/out/parquet-java-3870/source-runtime/artifacts-parent.json",
+              "verification/setups/java-pr-project-depth-sources/out/parquet-java-3870/source-runtime/artifacts-fix.json"
+            ]
+          },
+          "describes": {
+            "recipeSha256": "9d754a14fa00c121f3693e0c859926c12c96a1d968e8f6e84c8900141945bc27",
+            "configuration": {
+              "sourceRoots": [
+                "parquet-common/src/main/java"
+              ],
+              "alsoCompile": [],
+              "sourceClosure": true,
+              "coordinates": {
+                "parent": [],
+                "fix": []
+              }
+            },
+            "use": "Exact revision source closure on the JDK alone"
+          },
+          "missing": "Bind the exact source recipe, including a separate inventory of changed classes and all JAR members.",
+          "askedBy": "Project depth Proof Workflow"
+        }
+      ]
+    },
+    {
+      "case": "jackson-databind-6048",
+      "source": "jackson-databind",
+      "pullRequest": "https://github.com/FasterXML/jackson-databind/pull/6048",
+      "revisions": {
+        "fix": "f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625",
+        "parent": "93a315d523ce8e065595984bad86e9547658245a"
+      },
+      "jdk": "jdk-21",
+      "tools": [
+        "jdk-21",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "source-runtime",
+          "level": "builds",
+          "title": "jackson-databind-6048 compile the exact changed Java sources on both locked revisions",
+          "independent": true,
+          "steps": [
+            {
+              "name": "parent",
+              "run": "python3 verification/experiments/java-pr-project-depth/source_runtime.py jackson-databind-6048 parent 93a315d523ce8e065595984bad86e9547658245a f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625"
+            },
+            {
+              "name": "fix",
+              "run": "python3 verification/experiments/java-pr-project-depth/source_runtime.py jackson-databind-6048 fix 93a315d523ce8e065595984bad86e9547658245a f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625"
+            }
+          ],
+          "outputs": [
+            {
+              "path": "artifacts-parent.json"
+            },
+            {
+              "path": "artifacts-fix.json"
+            }
+          ],
+          "timeout": 1500,
+          "operation": {
+            "rounds": 12
+          },
+          "resources": {
+            "cpus": 2,
+            "memory": "3G",
+            "duration": "4m"
+          },
+          "consumer": {
+            "steps": [
+              {
+                "name": "parent",
+                "phase": "build",
+                "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py jackson-databind-6048 parent 93a315d523ce8e065595984bad86e9547658245a f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625"
+              },
+              {
+                "name": "fix",
+                "phase": "build",
+                "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py jackson-databind-6048 fix 93a315d523ce8e065595984bad86e9547658245a f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625"
+              }
+            ],
+            "outputs": [
+              "verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime/artifacts-parent.json",
+              "verification/setups/java-pr-project-depth-sources/out/jackson-databind-6048/source-runtime/artifacts-fix.json"
+            ]
+          },
+          "describes": {
+            "recipeSha256": "9d754a14fa00c121f3693e0c859926c12c96a1d968e8f6e84c8900141945bc27",
+            "configuration": {
+              "sourceRoots": [
+                "src/main/java"
+              ],
+              "alsoCompile": [],
+              "sourceClosure": false,
+              "coordinates": {
+                "parent": [
+                  "tools.jackson.core:jackson-databind:3.1.5"
+                ],
+                "fix": [
+                  "tools.jackson.core:jackson-databind:3.1.5"
+                ]
+              },
+              "wholeModule": true
+            },
+            "use": "Every original non-modular Java compilation unit and resource; reproduce PackageVersion from the pinned template and POM. No subject release JAR may supply a class."
+          },
+          "missing": "Bind the exact source recipe, including a separate inventory of changed classes and all JAR members.",
+          "askedBy": "Project depth Proof Workflow"
+        }
+      ]
+    },
+    {
+      "case": "parquet-java-3886",
+      "source": "parquet-java",
+      "pullRequest": "https://github.com/apache/parquet-java/pull/3886",
+      "revisions": {
+        "fix": "0902b0105b62fdc43d80abe3d3a059b0e8369010",
+        "parent": "89e01ee32ade7add1a7202e84772b3a831a9904b"
+      },
+      "jdk": "jdk-21",
+      "tools": [
+        "jdk-21",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "source-runtime",
+          "level": "builds",
+          "title": "parquet-java-3886 compile the exact changed Java sources on both locked revisions",
+          "independent": true,
+          "steps": [
+            {
+              "name": "parent",
+              "run": "python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3886 parent 89e01ee32ade7add1a7202e84772b3a831a9904b 0902b0105b62fdc43d80abe3d3a059b0e8369010"
+            },
+            {
+              "name": "fix",
+              "run": "python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3886 fix 89e01ee32ade7add1a7202e84772b3a831a9904b 0902b0105b62fdc43d80abe3d3a059b0e8369010"
+            }
+          ],
+          "outputs": [
+            {
+              "path": "artifacts-parent.json"
+            },
+            {
+              "path": "artifacts-fix.json"
+            }
+          ],
+          "timeout": 1500,
+          "operation": {
+            "rounds": 12
+          },
+          "resources": {
+            "cpus": 2,
+            "memory": "3G",
+            "duration": "4m"
+          },
+          "consumer": {
+            "steps": [
+              {
+                "name": "parent",
+                "phase": "build",
+                "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3886 parent 89e01ee32ade7add1a7202e84772b3a831a9904b 0902b0105b62fdc43d80abe3d3a059b0e8369010"
+              },
+              {
+                "name": "fix",
+                "phase": "build",
+                "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3886 fix 89e01ee32ade7add1a7202e84772b3a831a9904b 0902b0105b62fdc43d80abe3d3a059b0e8369010"
+              }
+            ],
+            "outputs": [
+              "verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime/artifacts-parent.json",
+              "verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime/artifacts-fix.json"
+            ]
+          },
+          "describes": {
+            "recipeSha256": "e9ff7bb08e30ff5dcd906d84b8a464b147a39c76d9bde828ef6ab0d8e707cb5a",
+            "configuration": {
+              "sourceRoots": [
+                "parquet-column/src/main/java",
+                "parquet-common/src/main/java"
+              ],
+              "alsoCompile": [
+                "parquet-column/src/main/java/org/apache/parquet/schema/ColumnOrder.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/ConversionPatterns.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/DecimalMetadata.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/Float16.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/GroupType.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/IncompatibleSchemaModificationException.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/InvalidSchemaException.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/LogicalTypeAnnotation.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/MessageType.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/MessageTypeParser.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/OriginalType.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/PrimitiveComparator.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/PrimitiveStringifier.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/PrimitiveType.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/Type.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/TypeConverter.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/TypeUtil.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/TypeVisitor.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/Types.java",
+                "parquet-common/src/main/java/org/apache/parquet/bytes/BytesUtils.java"
+              ],
+              "sourceClosure": false,
+              "coordinates": {
+                "parent": [
+                  "org.apache.parquet:parquet-column:1.18.2"
+                ],
+                "fix": [
+                  "org.apache.parquet:parquet-column:1.18.2"
+                ]
+              },
+              "implicitSourceRoots": [
+                "parquet-common/src/main/java"
+              ]
+            },
+            "use": "Narrow exact changed classes on the separately identified released support dependencies. The upstream build stays open.",
+            "recipeDigestScope": "source_runtime.py and the canonical JSON configuration for this case"
+          },
+          "missing": "The original schema stringifier calls BytesUtils.reverse(byte[]), absent from the support release. Compile BytesUtils and its source dependencies from the original parquet-common tree, together with the original schema package.",
+          "askedBy": "Project depth Proof Workflow"
+        }
+      ]
+    },
+    {
+      "case": "parquet-java-3915",
+      "source": "parquet-java",
+      "pullRequest": "https://github.com/apache/parquet-java/pull/3915",
+      "revisions": {
+        "fix": "7b7840097ea5d26332d4290a07479d2c23c1ce54",
+        "parent": "e6079db9ab9cded591550b9d5953043b41872061"
+      },
+      "jdk": "jdk-21",
+      "tools": [
+        "jdk-21",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "source-runtime",
+          "level": "builds",
+          "title": "parquet-java-3915 compile the exact changed Java sources on both locked revisions",
+          "independent": true,
+          "steps": [
+            {
+              "name": "parent",
+              "run": "python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3915 parent e6079db9ab9cded591550b9d5953043b41872061 7b7840097ea5d26332d4290a07479d2c23c1ce54"
+            },
+            {
+              "name": "fix",
+              "run": "python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3915 fix e6079db9ab9cded591550b9d5953043b41872061 7b7840097ea5d26332d4290a07479d2c23c1ce54"
+            }
+          ],
+          "outputs": [
+            {
+              "path": "artifacts-parent.json"
+            },
+            {
+              "path": "artifacts-fix.json"
+            }
+          ],
+          "timeout": 1500,
+          "operation": {
+            "rounds": 12
+          },
+          "resources": {
+            "cpus": 2,
+            "memory": "3G",
+            "duration": "4m"
+          },
+          "consumer": {
+            "steps": [
+              {
+                "name": "parent",
+                "phase": "build",
+                "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3915 parent e6079db9ab9cded591550b9d5953043b41872061 7b7840097ea5d26332d4290a07479d2c23c1ce54"
+              },
+              {
+                "name": "fix",
+                "phase": "build",
+                "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3915 fix e6079db9ab9cded591550b9d5953043b41872061 7b7840097ea5d26332d4290a07479d2c23c1ce54"
+              }
+            ],
+            "outputs": [
+              "verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime/artifacts-parent.json",
+              "verification/setups/java-pr-project-depth-sources/out/parquet-java-3915/source-runtime/artifacts-fix.json"
+            ]
+          },
+          "describes": {
+            "recipeSha256": "9d754a14fa00c121f3693e0c859926c12c96a1d968e8f6e84c8900141945bc27",
+            "configuration": {
+              "sourceRoots": [
+                "parquet-column/src/main/java"
+              ],
+              "alsoCompile": [
+                "parquet-column/src/main/java/org/apache/parquet/io/api/Binary.java"
+              ],
+              "sourceClosure": false,
+              "coordinates": {
+                "parent": [
+                  "org.apache.parquet:parquet-column:1.18.2",
+                  "org.mockito:mockito-core:5.18.0"
+                ],
+                "fix": [
+                  "org.apache.parquet:parquet-column:1.18.2",
+                  "org.mockito:mockito-core:5.18.0"
+                ]
+              }
+            },
+            "use": "Narrow exact changed classes on the separately identified released support dependencies. The upstream build stays open."
+          },
+          "missing": "Bind the exact source recipe, including a separate inventory of changed classes and all JAR members.",
+          "askedBy": "Project depth Proof Workflow"
+        }
+      ]
+    },
+    {
+      "case": "jackson-core-1695",
+      "source": "jackson-core",
+      "pullRequest": "https://github.com/FasterXML/jackson-core/pull/1695",
+      "revisions": {
+        "fix": "05ad83b681e60f5724c1a72094065d28a2069f74",
+        "parent": "bed91e176ec56a132c08bf55e8377954fdd79670"
+      },
+      "jdk": "jdk-21",
+      "tools": [
+        "jdk-21",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "source-runtime",
+          "level": "builds",
+          "title": "jackson-core-1695 compile the exact changed Java sources on both locked revisions",
+          "independent": true,
+          "steps": [
+            {
+              "name": "parent",
+              "run": "python3 verification/experiments/java-pr-project-depth/source_runtime.py jackson-core-1695 parent bed91e176ec56a132c08bf55e8377954fdd79670 05ad83b681e60f5724c1a72094065d28a2069f74"
+            },
+            {
+              "name": "fix",
+              "run": "python3 verification/experiments/java-pr-project-depth/source_runtime.py jackson-core-1695 fix bed91e176ec56a132c08bf55e8377954fdd79670 05ad83b681e60f5724c1a72094065d28a2069f74"
+            }
+          ],
+          "outputs": [
+            {
+              "path": "artifacts-parent.json"
+            },
+            {
+              "path": "artifacts-fix.json"
+            }
+          ],
+          "timeout": 1500,
+          "operation": {
+            "rounds": 12
+          },
+          "resources": {
+            "cpus": 2,
+            "memory": "3G",
+            "duration": "4m"
+          },
+          "consumer": {
+            "steps": [
+              {
+                "name": "parent",
+                "phase": "build",
+                "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py jackson-core-1695 parent bed91e176ec56a132c08bf55e8377954fdd79670 05ad83b681e60f5724c1a72094065d28a2069f74"
+              },
+              {
+                "name": "fix",
+                "phase": "build",
+                "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py jackson-core-1695 fix bed91e176ec56a132c08bf55e8377954fdd79670 05ad83b681e60f5724c1a72094065d28a2069f74"
+              }
+            ],
+            "outputs": [
+              "verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime/artifacts-parent.json",
+              "verification/setups/java-pr-project-depth-sources/out/jackson-core-1695/source-runtime/artifacts-fix.json"
+            ]
+          },
+          "describes": {
+            "recipeSha256": "9d754a14fa00c121f3693e0c859926c12c96a1d968e8f6e84c8900141945bc27",
+            "configuration": {
+              "sourceRoots": [
+                "src/main/java"
+              ],
+              "alsoCompile": [],
+              "sourceClosure": false,
+              "coordinates": {
+                "fix": [
+                  "ch.randelshofer:fastdoubleparser:2.0.1"
+                ],
+                "parent": [
+                  "ch.randelshofer:fastdoubleparser:2.0.1"
+                ]
+              },
+              "wholeModule": true
+            },
+            "use": "Every original non-modular Java compilation unit and resource; reproduce PackageVersion from the pinned template and POM. No subject release JAR may supply a class."
+          },
+          "missing": "Bind the exact source recipe, including a separate inventory of changed classes and all JAR members.",
+          "askedBy": "Project depth Proof Workflow"
+        }
+      ]
+    },
+    {
+      "case": "parquet-java-3950",
+      "source": "parquet-java",
+      "pullRequest": "https://github.com/apache/parquet-java/pull/3950",
+      "revisions": {
+        "fix": "14475eb186aff42b9f2154d86e74587c82d2f0f3",
+        "parent": "0902b0105b62fdc43d80abe3d3a059b0e8369010"
+      },
+      "jdk": "jdk-21",
+      "tools": [
+        "jdk-21",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "source-runtime",
+          "level": "builds",
+          "title": "parquet-java-3950 compile the exact changed Java sources on both locked revisions",
+          "independent": true,
+          "steps": [
+            {
+              "name": "parent",
+              "run": "python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3950 parent 0902b0105b62fdc43d80abe3d3a059b0e8369010 14475eb186aff42b9f2154d86e74587c82d2f0f3"
+            },
+            {
+              "name": "fix",
+              "run": "python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3950 fix 0902b0105b62fdc43d80abe3d3a059b0e8369010 14475eb186aff42b9f2154d86e74587c82d2f0f3"
+            }
+          ],
+          "outputs": [
+            {
+              "path": "artifacts-parent.json"
+            },
+            {
+              "path": "artifacts-fix.json"
+            }
+          ],
+          "timeout": 1500,
+          "operation": {
+            "rounds": 12
+          },
+          "resources": {
+            "cpus": 2,
+            "memory": "3G",
+            "duration": "4m"
+          },
+          "consumer": {
+            "steps": [
+              {
+                "name": "parent",
+                "phase": "build",
+                "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3950/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3950/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3950 parent 0902b0105b62fdc43d80abe3d3a059b0e8369010 14475eb186aff42b9f2154d86e74587c82d2f0f3"
+              },
+              {
+                "name": "fix",
+                "phase": "build",
+                "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3950/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3950/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3950 fix 0902b0105b62fdc43d80abe3d3a059b0e8369010 14475eb186aff42b9f2154d86e74587c82d2f0f3"
+              }
+            ],
+            "outputs": [
+              "verification/setups/java-pr-project-depth-sources/out/parquet-java-3950/source-runtime/artifacts-parent.json",
+              "verification/setups/java-pr-project-depth-sources/out/parquet-java-3950/source-runtime/artifacts-fix.json"
+            ]
+          },
+          "describes": {
+            "recipeSha256": "7134d694d525caac5c012ef2b0bebfd626b78a7d433880ecacb6a8e518eadd42",
+            "configuration": {
+              "sourceRoots": [
+                "parquet-column/src/main/java",
+                "parquet-common/src/main/java",
+                "parquet-hadoop/src/main/java"
+              ],
+              "alsoCompile": [
+                "parquet-column/src/main/java/org/apache/parquet/schema/ColumnOrder.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/ConversionPatterns.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/DecimalMetadata.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/Float16.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/GroupType.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/IncompatibleSchemaModificationException.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/InvalidSchemaException.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/LogicalTypeAnnotation.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/MessageType.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/MessageTypeParser.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/OriginalType.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/PrimitiveComparator.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/PrimitiveStringifier.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/PrimitiveType.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/Type.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/TypeConverter.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/TypeUtil.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/TypeVisitor.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/Types.java",
+                "parquet-common/src/main/java/org/apache/parquet/bytes/BytesUtils.java"
+              ],
+              "sourceClosure": false,
+              "coordinates": {
+                "parent": [
+                  "org.apache.parquet:parquet-hadoop:1.18.2",
+                  "org.apache.hadoop:hadoop-client-api:3.4.2",
+                  "org.apache.hadoop:hadoop-client-runtime:3.4.2"
+                ],
+                "fix": [
+                  "org.apache.parquet:parquet-hadoop:1.18.2",
+                  "org.apache.hadoop:hadoop-client-api:3.4.2",
+                  "org.apache.hadoop:hadoop-client-runtime:3.4.2"
+                ]
+              },
+              "implicitSourceRoots": [
+                "parquet-common/src/main/java"
+              ]
+            },
+            "use": "Narrow exact changed classes on the separately identified released support dependencies. The upstream build stays open.",
+            "recipeDigestScope": "source_runtime.py and the canonical JSON configuration for this case"
+          },
+          "missing": "The original schema stringifier calls BytesUtils.reverse(byte[]), absent from the support release. Compile BytesUtils and its source dependencies from the original parquet-common tree, together with the original schema package.",
+          "askedBy": "Project depth Proof Workflow"
+        }
+      ]
+    },
+    {
+      "case": "jackson-core-1619",
+      "source": "jackson-core",
+      "pullRequest": "https://github.com/FasterXML/jackson-core/pull/1619",
+      "revisions": {
+        "fix": "479765ba7abd52c283e81ed7a47aee0f09ba3032",
+        "parent": "0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca"
+      },
+      "jdk": "jdk-21",
+      "tools": [
+        "jdk-21",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "source-runtime",
+          "level": "builds",
+          "title": "jackson-core-1619 compile the exact changed Java sources on both locked revisions",
+          "independent": true,
+          "steps": [
+            {
+              "name": "parent",
+              "run": "python3 verification/experiments/java-pr-project-depth/source_runtime.py jackson-core-1619 parent 0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca 479765ba7abd52c283e81ed7a47aee0f09ba3032"
+            },
+            {
+              "name": "fix",
+              "run": "python3 verification/experiments/java-pr-project-depth/source_runtime.py jackson-core-1619 fix 0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca 479765ba7abd52c283e81ed7a47aee0f09ba3032"
+            }
+          ],
+          "outputs": [
+            {
+              "path": "artifacts-parent.json"
+            },
+            {
+              "path": "artifacts-fix.json"
+            }
+          ],
+          "timeout": 1500,
+          "operation": {
+            "rounds": 12
+          },
+          "resources": {
+            "cpus": 2,
+            "memory": "3G",
+            "duration": "4m"
+          },
+          "consumer": {
+            "steps": [
+              {
+                "name": "parent",
+                "phase": "build",
+                "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/jackson-core-1619/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/jackson-core-1619/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py jackson-core-1619 parent 0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca 479765ba7abd52c283e81ed7a47aee0f09ba3032"
+              },
+              {
+                "name": "fix",
+                "phase": "build",
+                "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/jackson-core-1619/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/jackson-core-1619/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py jackson-core-1619 fix 0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca 479765ba7abd52c283e81ed7a47aee0f09ba3032"
+              }
+            ],
+            "outputs": [
+              "verification/setups/java-pr-project-depth-sources/out/jackson-core-1619/source-runtime/artifacts-parent.json",
+              "verification/setups/java-pr-project-depth-sources/out/jackson-core-1619/source-runtime/artifacts-fix.json"
+            ]
+          },
+          "describes": {
+            "recipeSha256": "9d754a14fa00c121f3693e0c859926c12c96a1d968e8f6e84c8900141945bc27",
+            "configuration": {
+              "sourceRoots": [
+                "src/main/java"
+              ],
+              "alsoCompile": [],
+              "sourceClosure": false,
+              "coordinates": {
+                "fix": [
+                  "ch.randelshofer:fastdoubleparser:2.0.1"
+                ],
+                "parent": [
+                  "ch.randelshofer:fastdoubleparser:2.0.1"
+                ]
+              },
+              "wholeModule": true
+            },
+            "use": "Every original non-modular Java compilation unit and resource; reproduce PackageVersion from the pinned template and POM. No subject release JAR may supply a class."
+          },
+          "missing": "Bind the exact source recipe, including a separate inventory of changed classes and all JAR members.",
+          "askedBy": "Project depth Proof Workflow"
+        }
+      ]
+    },
+    {
+      "case": "parquet-java-3867",
+      "source": "parquet-java",
+      "pullRequest": "https://github.com/apache/parquet-java/pull/3867",
+      "revisions": {
+        "fix": "1193f42ac4391705f142e4879f80c04c08f786c8",
+        "parent": "a415da956ff6c2ff072338dd1c683c95dc20d040"
+      },
+      "jdk": "jdk-21",
+      "tools": [
+        "jdk-21",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "source-runtime",
+          "level": "builds",
+          "title": "parquet-java-3867 compile the exact changed Java sources on both locked revisions",
+          "independent": true,
+          "steps": [
+            {
+              "name": "parent",
+              "run": "python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3867 parent a415da956ff6c2ff072338dd1c683c95dc20d040 1193f42ac4391705f142e4879f80c04c08f786c8"
+            },
+            {
+              "name": "fix",
+              "run": "python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3867 fix a415da956ff6c2ff072338dd1c683c95dc20d040 1193f42ac4391705f142e4879f80c04c08f786c8"
+            }
+          ],
+          "outputs": [
+            {
+              "path": "artifacts-parent.json"
+            },
+            {
+              "path": "artifacts-fix.json"
+            }
+          ],
+          "timeout": 1500,
+          "operation": {
+            "rounds": 12
+          },
+          "resources": {
+            "cpus": 2,
+            "memory": "3G",
+            "duration": "4m"
+          },
+          "consumer": {
+            "steps": [
+              {
+                "name": "parent",
+                "phase": "build",
+                "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3867/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3867/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3867 parent a415da956ff6c2ff072338dd1c683c95dc20d040 1193f42ac4391705f142e4879f80c04c08f786c8"
+              },
+              {
+                "name": "fix",
+                "phase": "build",
+                "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3867/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3867/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3867 fix a415da956ff6c2ff072338dd1c683c95dc20d040 1193f42ac4391705f142e4879f80c04c08f786c8"
+              }
+            ],
+            "outputs": [
+              "verification/setups/java-pr-project-depth-sources/out/parquet-java-3867/source-runtime/artifacts-parent.json",
+              "verification/setups/java-pr-project-depth-sources/out/parquet-java-3867/source-runtime/artifacts-fix.json"
+            ]
+          },
+          "describes": {
+            "recipeSha256": "9d754a14fa00c121f3693e0c859926c12c96a1d968e8f6e84c8900141945bc27",
+            "configuration": {
+              "sourceRoots": [
+                "parquet-column/src/main/java"
+              ],
+              "alsoCompile": [
+                "parquet-column/src/main/java/org/apache/parquet/column/impl/ColumnReaderImpl.java"
+              ],
+              "sourceClosure": false,
+              "coordinates": {
+                "parent": [
+                  "org.apache.parquet:parquet-column:1.18.2"
+                ],
+                "fix": [
+                  "org.apache.parquet:parquet-column:1.18.2"
+                ]
+              }
+            },
+            "use": "Narrow exact changed classes on the separately identified released support dependencies. The upstream build stays open."
+          },
+          "missing": "Bind the exact source recipe, including a separate inventory of changed classes and all JAR members.",
+          "askedBy": "Project depth Proof Workflow"
+        }
+      ]
+    },
+    {
+      "case": "parquet-java-3805",
+      "source": "parquet-java",
+      "pullRequest": "https://github.com/apache/parquet-java/pull/3805",
+      "revisions": {
+        "fix": "b8cd05b7a83200b9412ca87bf94463a47e57b6bb",
+        "parent": "f045e39bcf7c5f36ee63b20c367b4b101f8734d4"
+      },
+      "jdk": "jdk-21",
+      "tools": [
+        "jdk-21",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "source-runtime",
+          "level": "builds",
+          "title": "parquet-java-3805 compile the exact changed Java sources on both locked revisions",
+          "independent": true,
+          "steps": [
+            {
+              "name": "parent",
+              "run": "python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3805 parent f045e39bcf7c5f36ee63b20c367b4b101f8734d4 b8cd05b7a83200b9412ca87bf94463a47e57b6bb"
+            },
+            {
+              "name": "fix",
+              "run": "python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3805 fix f045e39bcf7c5f36ee63b20c367b4b101f8734d4 b8cd05b7a83200b9412ca87bf94463a47e57b6bb"
+            }
+          ],
+          "outputs": [
+            {
+              "path": "artifacts-parent.json"
+            },
+            {
+              "path": "artifacts-fix.json"
+            }
+          ],
+          "timeout": 1500,
+          "operation": {
+            "rounds": 12
+          },
+          "resources": {
+            "cpus": 2,
+            "memory": "3G",
+            "duration": "4m"
+          },
+          "consumer": {
+            "steps": [
+              {
+                "name": "parent",
+                "phase": "build",
+                "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3805/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3805/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3805 parent f045e39bcf7c5f36ee63b20c367b4b101f8734d4 b8cd05b7a83200b9412ca87bf94463a47e57b6bb"
+              },
+              {
+                "name": "fix",
+                "phase": "build",
+                "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3805/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3805/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3805 fix f045e39bcf7c5f36ee63b20c367b4b101f8734d4 b8cd05b7a83200b9412ca87bf94463a47e57b6bb"
+              }
+            ],
+            "outputs": [
+              "verification/setups/java-pr-project-depth-sources/out/parquet-java-3805/source-runtime/artifacts-parent.json",
+              "verification/setups/java-pr-project-depth-sources/out/parquet-java-3805/source-runtime/artifacts-fix.json"
+            ]
+          },
+          "describes": {
+            "recipeSha256": "9d754a14fa00c121f3693e0c859926c12c96a1d968e8f6e84c8900141945bc27",
+            "configuration": {
+              "sourceRoots": [
+                "parquet-hadoop/src/main/java"
+              ],
+              "alsoCompile": [],
+              "sourceClosure": false,
+              "coordinates": {
+                "parent": [
+                  "org.apache.parquet:parquet-hadoop:1.18.2",
+                  "org.apache.hadoop:hadoop-client-api:3.4.2",
+                  "org.apache.hadoop:hadoop-client-runtime:3.4.2"
+                ],
+                "fix": [
+                  "org.apache.parquet:parquet-hadoop:1.18.2",
+                  "org.apache.hadoop:hadoop-client-api:3.4.2",
+                  "org.apache.hadoop:hadoop-client-runtime:3.4.2"
+                ]
+              }
+            },
+            "use": "Narrow exact changed classes on the separately identified released support dependencies. The upstream build stays open."
+          },
+          "missing": "Bind the exact source recipe, including a separate inventory of changed classes and all JAR members.",
+          "askedBy": "Project depth Proof Workflow"
+        }
+      ]
+    }
+  ]
+}

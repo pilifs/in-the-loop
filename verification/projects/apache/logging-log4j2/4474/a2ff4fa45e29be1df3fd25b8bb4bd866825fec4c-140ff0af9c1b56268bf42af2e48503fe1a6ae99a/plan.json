@@ -1,0 +1,116 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/logging-log4j2/pull/4474",
+  "revisions": {
+    "parent": "a2ff4fa45e29be1df3fd25b8bb4bd866825fec4c",
+    "fix": "140ff0af9c1b56268bf42af2e48503fe1a6ae99a"
+  },
+  "summary": "Reject unusable configuration keys at construction",
+  "entry": "Construct `new KeyValuePair(key,\"v\")` and read the two public getters, recording the exception type if construction rejects the key. Keep the same value on both pins.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/logging-log4j2#4474.1",
+      "role": "Intent",
+      "domain": "Null key",
+      "statement": "Parent constructs a pair returning (null,\"v\"). Landed throws IllegalArgumentException at construction.",
+      "basis": "The public entry represents a named configuration attribute and the landed constructor specifies the empty-key check.",
+      "falsifier": "Construction succeeds after landing or fails on the parent.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "null|v"
+        },
+        "fix": {
+          "return": "IllegalArgumentException"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/logging-log4j2#4474.2",
+      "role": "Variation",
+      "domain": "Change only the key to the empty string.",
+      "statement": "Parent returns (\"\",\"v\"). Landed throws IllegalArgumentException.",
+      "basis": "Empty and absent names share the same validation boundary.",
+      "falsifier": "The landed constructor distinguishes the two cases by accepting the empty key.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "|v"
+        },
+        "fix": {
+          "return": "IllegalArgumentException"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/logging-log4j2#4474.3",
+      "role": "Control",
+      "domain": "A one-space key and null value",
+      "statement": "Both return (\" \",null) exactly.",
+      "basis": "Whitespace is a nonempty name, and the value is nullable.",
+      "falsifier": "The key is trimmed, the value is replaced, or construction throws.",
+      "control": "Independent expected readback: Whitespace is a nonempty name, and the value is nullable.",
+      "expected": {
+        "parent": {
+          "return": " |null"
+        },
+        "fix": {
+          "return": " |null"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/logging-log4j2#4474.4",
+      "role": "Challenge",
+      "domain": "Pass the original null key and \"v\" to ConfigurationBuilderFactory.newConfigurationBuilder().newKeyValuePair.",
+      "statement": "Parent returns a component builder. Landed throws IllegalArgumentException at the factory call.",
+      "basis": "The configuration API is a separate public route to the same attribute.",
+      "falsifier": "An invalid component survives the landed factory even though direct construction rejects it.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "component"
+        },
+        "fix": {
+          "return": "IllegalArgumentException"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Reject unusable configuration keys at construction",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The issue describes XML with an unusable key. The landed tests express the constructor and configuration-factory expectations. The PR says its local test runner was unavailable. A positive valid-key case alone misses the failure boundary.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[ConfigurationBuilderTest.java](https://github.com/apache/logging-log4j2/blob/140ff0af9c1b56268bf42af2e48503fe1a6ae99a/log4j-core-test/src/test/java/org/apache/logging/log4j/core/config/builder/ConfigurationBuilderTest.java) · [KeyValuePairTest.java](https://github.com/apache/logging-log4j2/blob/140ff0af9c1b56268bf42af2e48503fe1a6ae99a/log4j-core-test/src/test/java/org/apache/logging/log4j/core/util/KeyValuePairTest.java) · [ConfigurationBuilder.java](https://github.com/apache/logging-log4j2/blob/140ff0af9c1b56268bf42af2e48503fe1a6ae99a/log4j-core/src/main/java/org/apache/logging/log4j/core/config/builder/api/ConfigurationBuilder.java) · [DefaultConfigurationBuilder.java](https://github.com/apache/logging-log4j2/blob/140ff0af9c1b56268bf42af2e48503fe1a6ae99a/log4j-core/src/main/java/org/apache/logging/log4j/core/config/builder/impl/DefaultConfigurationBuilder.java) · [KeyValuePair.java](https://github.com/apache/logging-log4j2/blob/140ff0af9c1b56268bf42af2e48503fe1a6ae99a/log4j-core/src/main/java/org/apache/logging/log4j/core/util/KeyValuePair.java) · [Issue #3472](https://github.com/apache/logging-log4j2/issues/3472)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/logging-log4j2/4474/a2ff4fa45e29be1df3fd25b8bb4bd866825fec4c-140ff0af9c1b56268bf42af2e48503fe1a6ae99a/public",
+    "setupTask": "landed-tests",
+    "provider": "org.apache.logging.log4j.core.util.KeyValuePair",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories",
+    "companionTask": "caller-runtime",
+    "runtimeReceipt": {
+      "key": "1b212c82f63b3d457a94381dcc897c83c696c023ee776c25c2bf5c24c412312f",
+      "job": "20261201-142400-resolve-1b212c82f63b-logging-log4j2-4474",
+      "receipt": "verification/readiness/receipts/1b212c82f63b3d457a94381dcc897c83c696c023ee776c25c2bf5c24c412312f.json",
+      "sha256": "5f3e96271e20e65c1fc73d27851ec641cd996e99f9c9f57d6a4ff09c9fa56460"
+    }
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "logging-log4j2-4474"
+  }
+}

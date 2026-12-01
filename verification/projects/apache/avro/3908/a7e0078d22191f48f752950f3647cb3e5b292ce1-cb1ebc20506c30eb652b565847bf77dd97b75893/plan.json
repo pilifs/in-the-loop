@@ -1,0 +1,109 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/avro/pull/3908",
+  "revisions": {
+    "parent": "a7e0078d22191f48f752950f3647cb3e5b292ce1",
+    "fix": "cb1ebc20506c30eb652b565847bf77dd97b75893"
+  },
+  "summary": "Return no conversion when a registered Java class has no logical type",
+  "entry": "Create a fresh GenericData and explicitly register a Conversions.DecimalConversion instance d with addLogicalTypeConversion. Look up BigDecimal.class through the two-argument overload. Keep a LogicalTypes.decimal(8,2) for the named lookup.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/avro#3908.1",
+      "role": "Intent",
+      "domain": "Registered BigDecimal.class with null logical type",
+      "statement": "Parent throws NullPointerException → landed returns null.",
+      "basis": "With no logical type there is no name to select. The parent reaches getName() only when it finds the class registration.",
+      "falsifier": "Landed throws or returns a conversion.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException"
+        },
+        "fix": {
+          "return": "null"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/avro#3908.2",
+      "role": "Variation",
+      "domain": "Change only the logical-type argument to decimal(8,2)",
+      "statement": "Both return the same instance d.",
+      "basis": "The registration is keyed by both the class identity and the logical type's name.",
+      "falsifier": "Null, an exception or a different object.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "same"
+        },
+        "fix": {
+          "return": "same"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/avro#3908.3",
+      "role": "Control",
+      "domain": "A locally declared empty marker class with no registration, null type",
+      "statement": "Both return null.",
+      "basis": "There is no conversion map for the marker, so the old path never consults the logical type.",
+      "falsifier": "Either revision throws for an absent registration.",
+      "control": "Independent expected readback: There is no conversion map for the marker, so the old path never consults the logical type.",
+      "expected": {
+        "parent": {
+          "return": "null"
+        },
+        "fix": {
+          "return": "null"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/avro#3908.4",
+      "role": "Challenge",
+      "domain": "After the intent lookup (catch the parent's exception), read getConversionFor(decimal(8,2)) and then getConversionFor(null) on that same data model",
+      "statement": "Both return d then null.",
+      "basis": "The independently indexed name-based lookup is public and the failed or empty query should leave registration intact.",
+      "falsifier": "The valid registration disappears or the second result is non-null.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true|true"
+        },
+        "fix": {
+          "return": "true|true"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Return no conversion when a registered Java class has no logical type",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The landed regression uses ReflectData.get() and its default BigDecimal registration. Explicit registration removes service-discovery differences from the public GenericData case. An unregistered datum alone never reaches the changed branch.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[GenericData.java](https://github.com/apache/avro/blob/cb1ebc20506c30eb652b565847bf77dd97b75893/lang/java/avro/src/main/java/org/apache/avro/generic/GenericData.java) · [TestReflectData.java](https://github.com/apache/avro/blob/cb1ebc20506c30eb652b565847bf77dd97b75893/lang/java/avro/src/test/java/org/apache/avro/reflect/TestReflectData.java) · [AVRO-4321](https://issues.apache.org/jira/browse/AVRO-4321)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/avro/3908/a7e0078d22191f48f752950f3647cb3e5b292ce1-cb1ebc20506c30eb652b565847bf77dd97b75893/public",
+    "setupTask": "landed-tests",
+    "provider": "org.apache.avro.generic.GenericData",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "avro-3908"
+  }
+}

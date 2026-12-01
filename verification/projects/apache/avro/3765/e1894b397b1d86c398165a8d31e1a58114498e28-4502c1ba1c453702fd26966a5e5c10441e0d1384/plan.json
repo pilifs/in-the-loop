@@ -1,0 +1,109 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/avro/pull/3765",
+  "revisions": {
+    "parent": "e1894b397b1d86c398165a8d31e1a58114498e28",
+    "fix": "4502c1ba1c453702fd26966a5e5c10441e0d1384"
+  },
+  "summary": "Register a record before resolving its fields while keeping dependency order",
+  "entry": "Use a public single-method protocol interface void put(A a,B b). A and B are top-level POJOs with one field child of top-level Leaf, whose one field is int value. Subclass ReflectData and override its protected createFieldSchema(Field,Map<String,Schema>) extension point. For the child fields only, append the declaring class name plus names.containsKey(field.getDeclaringClass().getName()) before delegating unchanged to super. Call getProtocol and also read the names from Protocol.getTypes() in iteration order.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/avro#3765.1",
+      "role": "Intent",
+      "domain": "Parameters [A,B] sharing Leaf.",
+      "statement": "Parent hook trace [A:false,B:false] → landed [A:true,B:true]. Both return named types [Leaf,A,B] with request types [A,B].",
+      "basis": "A schema must be available by name while its fields are being resolved. Its completed definition belongs after the definitions it depends on.",
+      "falsifier": "No registration is visible on the merge, or the type list moves Leaf after either container.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[A:false, B:false]|[Leaf, A, B]|[A, B]"
+        },
+        "fix": {
+          "return": "[A:true, B:true]|[Leaf, A, B]|[A, B]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/avro#3765.2",
+      "role": "Variation",
+      "domain": "Reverse only the parameter order in the same one-method protocol.",
+      "statement": "Parent [B:false,A:false] → landed [B:true,A:true]. Both return types [Leaf,B,A] and request [B,A].",
+      "basis": "The resolver visits parameters in declaration order while emitting each shared type once.",
+      "falsifier": "Registration occurs for only the first argument, the type list is sorted by class name, or Leaf appears twice.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[B:false, A:false]|[Leaf, B, A]|[B, A]"
+        },
+        "fix": {
+          "return": "[B:true, A:true]|[Leaf, B, A]|[B, A]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/avro#3765.3",
+      "role": "Control",
+      "domain": "Obtain getSchema(int.class) through the same extension instance with an empty recording list.",
+      "statement": "Both return INT and the hook trace stays empty.",
+      "basis": "A primitive declares no record fields.",
+      "falsifier": "An unexpected callback or record type.",
+      "control": "Independent expected readback: A primitive declares no record fields.",
+      "expected": {
+        "parent": {
+          "return": "INT|[]"
+        },
+        "fix": {
+          "return": "INT|[]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/avro#3765.4",
+      "role": "Challenge",
+      "domain": "Through the ordinary uninstrumented ReflectData read the original protocol. Fetch the field schema for each containing type by public field lookup and inspect both child types.",
+      "statement": "Both give the same named Leaf definition with value of type INT and the protocol still enumerates [Leaf,A,B].",
+      "basis": "The extension only observed the registry. Independent consumers must still receive complete field definitions and a usable order.",
+      "falsifier": "A child points at an empty, incomplete or differently named schema.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[Leaf, A, B]|[Leaf:INT, Leaf:INT]"
+        },
+        "fix": {
+          "return": "[Leaf, A, B]|[Leaf:INT, Leaf:INT]"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Register a record before resolving its fields while keeping dependency order",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "AVRO-4209 reports the historical failure on recursive POJOs. The pinned TestReflect checks nullable child branches point to the root. The trace above observes the changed registration timing directly on a bounded acyclic schema, with no recursion needed. A successful getProtocol alone would miss that timing.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[ReflectData.java](https://github.com/apache/avro/blob/4502c1ba1c453702fd26966a5e5c10441e0d1384/lang/java/avro/src/main/java/org/apache/avro/reflect/ReflectData.java) · [TestReflect.java](https://github.com/apache/avro/blob/4502c1ba1c453702fd26966a5e5c10441e0d1384/lang/java/avro/src/test/java/org/apache/avro/reflect/TestReflect.java) · [AVRO-4209](https://issues.apache.org/jira/browse/AVRO-4209)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/avro/3765/e1894b397b1d86c398165a8d31e1a58114498e28-4502c1ba1c453702fd26966a5e5c10441e0d1384/public",
+    "setupTask": "landed-tests",
+    "provider": "org.apache.avro.reflect.ReflectData",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "avro-3765"
+  }
+}

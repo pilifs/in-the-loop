@@ -1,0 +1,341 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/lucene/pull/17045",
+  "kind": "landed",
+  "summary": "Preserve the complete unsigned ordering of clustered document IDs",
+  "revisions": {
+    "parent": "1a59f96fc6de143c32ac0a8c610f3d470f62d407",
+    "fix": "b5a4546a59645cf1d4280f84d58d4845e668c458"
+  },
+  "compare": "https://github.com/apache/lucene/compare/1a59f96fc6de143c32ac0a8c610f3d470f62d407...b5a4546a59645cf1d4280f84d58d4845e668c458",
+  "submittedHead": "10e8a4742a35db17473769c304f854ab8ef35e13",
+  "targetTip": "f2b061406c4b493a0645cde992acd763a8e94046",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/lucene#17045.1",
+      "role": "Intent",
+      "domain": "Sort the descending prefix, leaving the sentinel outside the requested length.",
+      "statement": "On both, the mutated array contains exactly 1,000,000 through 1,000,064 ascending in the first 65 slots, with 17 still last.",
+      "basis": "Each ID needs up to 20 bits, but the inclusive cluster spans 64. Subtracting and restoring its minimum must preserve every value.",
+      "falsifier": "An inversion, a shifted or missing ID, or a changed sentinel.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[1000000, 1000001, 1000002, 1000003, 1000004, 1000005, 1000006, 1000007, 1000008, 1000009, 1000010, 1000011, 1000012, 1000013, 1000014, 1000015, 1000016, 1000017, 1000018, 1000019, 1000020, 1000021, 1000022, 1000023, 1000024, 1000025, 1000026, 1000027, 1000028, 1000029, 1000030, 1000031, 1000032, 1000033, 1000034, 1000035, 1000036, 1000037, 1000038, 1000039, 1000040, 1000041, 1000042, 1000043, 1000044, 1000045, 1000046, 1000047, 1000048, 1000049, 1000050, 1000051, 1000052, 1000053, 1000054, 1000055, 1000056, 1000057, 1000058, 1000059, 1000060, 1000061, 1000062, 1000063, 1000064, 17]"
+        },
+        "fix": {
+          "return": "[1000000, 1000001, 1000002, 1000003, 1000004, 1000005, 1000006, 1000007, 1000008, 1000009, 1000010, 1000011, 1000012, 1000013, 1000014, 1000015, 1000016, 1000017, 1000018, 1000019, 1000020, 1000021, 1000022, 1000023, 1000024, 1000025, 1000026, 1000027, 1000028, 1000029, 1000030, 1000031, 1000032, 1000033, 1000034, 1000035, 1000036, 1000037, 1000038, 1000039, 1000040, 1000041, 1000042, 1000043, 1000044, 1000045, 1000046, 1000047, 1000048, 1000049, 1000050, 1000051, 1000052, 1000053, 1000054, 1000055, 1000056, 1000057, 1000058, 1000059, 1000060, 1000061, 1000062, 1000063, 1000064, 17]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[1000000, 1000001, 1000002, 1000003, 1000004, 1000005, 1000006, 1000007, 1000008, 1000009, 1000010, 1000011, 1000012, 1000013, 1000014, 1000015, 1000016, 1000017, 1000018, 1000019, 1000020, 1000021, 1000022, 1000023, 1000024, 1000025, 1000026, 1000027, 1000028, 1000029, 1000030, 1000031, 1000032, 1000033, 1000034, 1000035, 1000036, 1000037, 1000038, 1000039, 1000040, 1000041, 1000042, 1000043, 1000044, 1000045, 1000046, 1000047, 1000048, 1000049, 1000050, 1000051, 1000052, 1000053, 1000054, 1000055, 1000056, 1000057, 1000058, 1000059, 1000060, 1000061, 1000062, 1000063, 1000064, 17]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17045-7883fd88/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[1000000, 1000001, 1000002, 1000003, 1000004, 1000005, 1000006, 1000007, 1000008, 1000009, 1000010, 1000011, 1000012, 1000013, 1000014, 1000015, 1000016, 1000017, 1000018, 1000019, 1000020, 1000021, 1000022, 1000023, 1000024, 1000025, 1000026, 1000027, 1000028, 1000029, 1000030, 1000031, 1000032, 1000033, 1000034, 1000035, 1000036, 1000037, 1000038, 1000039, 1000040, 1000041, 1000042, 1000043, 1000044, 1000045, 1000046, 1000047, 1000048, 1000049, 1000050, 1000051, 1000052, 1000053, 1000054, 1000055, 1000056, 1000057, 1000058, 1000059, 1000060, 1000061, 1000062, 1000063, 1000064, 17]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17045-7883fd88/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-17045-7883fd88",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17045-7883fd88/change-plan/receipts/b6ed127b5b5a33cf9e017742731e247aa308a55dd45ccc53e5a847575bb30bc0.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-17045-7883fd88/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/lucene#17045.2",
+      "role": "Variation",
+      "domain": "Reverse only the order of the same 65 inputs.",
+      "statement": "Both retain the complete ascending prefix and trailing 17.",
+      "basis": "The two arrays are permutations of the identical cluster.",
+      "falsifier": "A different slot on either revision after the two sorts.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[1000000, 1000001, 1000002, 1000003, 1000004, 1000005, 1000006, 1000007, 1000008, 1000009, 1000010, 1000011, 1000012, 1000013, 1000014, 1000015, 1000016, 1000017, 1000018, 1000019, 1000020, 1000021, 1000022, 1000023, 1000024, 1000025, 1000026, 1000027, 1000028, 1000029, 1000030, 1000031, 1000032, 1000033, 1000034, 1000035, 1000036, 1000037, 1000038, 1000039, 1000040, 1000041, 1000042, 1000043, 1000044, 1000045, 1000046, 1000047, 1000048, 1000049, 1000050, 1000051, 1000052, 1000053, 1000054, 1000055, 1000056, 1000057, 1000058, 1000059, 1000060, 1000061, 1000062, 1000063, 1000064, 17]"
+        },
+        "fix": {
+          "return": "[1000000, 1000001, 1000002, 1000003, 1000004, 1000005, 1000006, 1000007, 1000008, 1000009, 1000010, 1000011, 1000012, 1000013, 1000014, 1000015, 1000016, 1000017, 1000018, 1000019, 1000020, 1000021, 1000022, 1000023, 1000024, 1000025, 1000026, 1000027, 1000028, 1000029, 1000030, 1000031, 1000032, 1000033, 1000034, 1000035, 1000036, 1000037, 1000038, 1000039, 1000040, 1000041, 1000042, 1000043, 1000044, 1000045, 1000046, 1000047, 1000048, 1000049, 1000050, 1000051, 1000052, 1000053, 1000054, 1000055, 1000056, 1000057, 1000058, 1000059, 1000060, 1000061, 1000062, 1000063, 1000064, 17]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[1000000, 1000001, 1000002, 1000003, 1000004, 1000005, 1000006, 1000007, 1000008, 1000009, 1000010, 1000011, 1000012, 1000013, 1000014, 1000015, 1000016, 1000017, 1000018, 1000019, 1000020, 1000021, 1000022, 1000023, 1000024, 1000025, 1000026, 1000027, 1000028, 1000029, 1000030, 1000031, 1000032, 1000033, 1000034, 1000035, 1000036, 1000037, 1000038, 1000039, 1000040, 1000041, 1000042, 1000043, 1000044, 1000045, 1000046, 1000047, 1000048, 1000049, 1000050, 1000051, 1000052, 1000053, 1000054, 1000055, 1000056, 1000057, 1000058, 1000059, 1000060, 1000061, 1000062, 1000063, 1000064, 17]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17045-7883fd88/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[1000000, 1000001, 1000002, 1000003, 1000004, 1000005, 1000006, 1000007, 1000008, 1000009, 1000010, 1000011, 1000012, 1000013, 1000014, 1000015, 1000016, 1000017, 1000018, 1000019, 1000020, 1000021, 1000022, 1000023, 1000024, 1000025, 1000026, 1000027, 1000028, 1000029, 1000030, 1000031, 1000032, 1000033, 1000034, 1000035, 1000036, 1000037, 1000038, 1000039, 1000040, 1000041, 1000042, 1000043, 1000044, 1000045, 1000046, 1000047, 1000048, 1000049, 1000050, 1000051, 1000052, 1000053, 1000054, 1000055, 1000056, 1000057, 1000058, 1000059, 1000060, 1000061, 1000062, 1000063, 1000064, 17]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17045-7883fd88/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-17045-7883fd88",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17045-7883fd88/change-plan/receipts/4ae80c738315c2ef12d9567438124e5e3fac4935f9f8341d13983cb44b956335.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-17045-7883fd88/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/lucene#17045.3",
+      "role": "Control",
+      "domain": "Give the sorter 32 values alternating between 0 and −1 and pass 32 bits.",
+      "statement": "Both produce sixteen zeros followed by sixteen −1 values.",
+      "basis": "In unsigned order the all-ones pattern follows zero. The prefix is long enough for the full-width radix path.",
+      "falsifier": "A different ordered sequence or multiplicity.",
+      "control": "Independent expected readback: In unsigned order the all-ones pattern follows zero. The prefix is long enough for the full-width radix path.",
+      "expected": {
+        "parent": {
+          "return": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]"
+        },
+        "fix": {
+          "return": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17045-7883fd88/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17045-7883fd88/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-17045-7883fd88",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17045-7883fd88/change-plan/receipts/407d0f3a4125e63d3f8db77f85b624f91da8570f9ba84d33a26ece539174bb5c.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-17045-7883fd88/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/lucene#17045.4",
+      "role": "Challenge",
+      "domain": "On fresh identical arrays, change only the allowed bit count from the known 20 to the documented unknown value 32.",
+      "statement": "Both calls on both pins yield identical full arrays, including the sentinel.",
+      "basis": "Supplying a conservative bit count can change which pass is taken while preserving the integer permutation.",
+      "falsifier": "Either result differs from the other or from the exact ascending prefix.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[1000000, 1000001, 1000002, 1000003, 1000004, 1000005, 1000006, 1000007, 1000008, 1000009, 1000010, 1000011, 1000012, 1000013, 1000014, 1000015, 1000016, 1000017, 1000018, 1000019, 1000020, 1000021, 1000022, 1000023, 1000024, 1000025, 1000026, 1000027, 1000028, 1000029, 1000030, 1000031, 1000032, 1000033, 1000034, 1000035, 1000036, 1000037, 1000038, 1000039, 1000040, 1000041, 1000042, 1000043, 1000044, 1000045, 1000046, 1000047, 1000048, 1000049, 1000050, 1000051, 1000052, 1000053, 1000054, 1000055, 1000056, 1000057, 1000058, 1000059, 1000060, 1000061, 1000062, 1000063, 1000064, 17]|true"
+        },
+        "fix": {
+          "return": "[1000000, 1000001, 1000002, 1000003, 1000004, 1000005, 1000006, 1000007, 1000008, 1000009, 1000010, 1000011, 1000012, 1000013, 1000014, 1000015, 1000016, 1000017, 1000018, 1000019, 1000020, 1000021, 1000022, 1000023, 1000024, 1000025, 1000026, 1000027, 1000028, 1000029, 1000030, 1000031, 1000032, 1000033, 1000034, 1000035, 1000036, 1000037, 1000038, 1000039, 1000040, 1000041, 1000042, 1000043, 1000044, 1000045, 1000046, 1000047, 1000048, 1000049, 1000050, 1000051, 1000052, 1000053, 1000054, 1000055, 1000056, 1000057, 1000058, 1000059, 1000060, 1000061, 1000062, 1000063, 1000064, 17]|true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[1000000, 1000001, 1000002, 1000003, 1000004, 1000005, 1000006, 1000007, 1000008, 1000009, 1000010, 1000011, 1000012, 1000013, 1000014, 1000015, 1000016, 1000017, 1000018, 1000019, 1000020, 1000021, 1000022, 1000023, 1000024, 1000025, 1000026, 1000027, 1000028, 1000029, 1000030, 1000031, 1000032, 1000033, 1000034, 1000035, 1000036, 1000037, 1000038, 1000039, 1000040, 1000041, 1000042, 1000043, 1000044, 1000045, 1000046, 1000047, 1000048, 1000049, 1000050, 1000051, 1000052, 1000053, 1000054, 1000055, 1000056, 1000057, 1000058, 1000059, 1000060, 1000061, 1000062, 1000063, 1000064, 17]|true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17045-7883fd88/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[1000000, 1000001, 1000002, 1000003, 1000004, 1000005, 1000006, 1000007, 1000008, 1000009, 1000010, 1000011, 1000012, 1000013, 1000014, 1000015, 1000016, 1000017, 1000018, 1000019, 1000020, 1000021, 1000022, 1000023, 1000024, 1000025, 1000026, 1000027, 1000028, 1000029, 1000030, 1000031, 1000032, 1000033, 1000034, 1000035, 1000036, 1000037, 1000038, 1000039, 1000040, 1000041, 1000042, 1000043, 1000044, 1000045, 1000046, 1000047, 1000048, 1000049, 1000050, 1000051, 1000052, 1000053, 1000054, 1000055, 1000056, 1000057, 1000058, 1000059, 1000060, 1000061, 1000062, 1000063, 1000064, 17]|true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17045-7883fd88/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-17045-7883fd88",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17045-7883fd88/change-plan/receipts/2b54dbe7256e2b7b9dddda84e977fe299cac5dfc9cb70911d51b243ee5704fdb.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-17045-7883fd88/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "apache/lucene#17045.5",
+      "role": "Remaining defect",
+      "domain": "Give `sort(32, new int[]{0, -1}, 2)` a named array and inspect it afterwards.",
+      "statement": "Both are predicted to produce [−1, 0], contrary to the advertised unsigned ordering [0, −1].",
+      "basis": "The short-prefix branch compares with signed `>`; −1 represents the largest unsigned int.",
+      "falsifier": "Either pin yields [0, −1].",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[-1, 0]"
+        },
+        "fix": {
+          "return": "[-1, 0]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[-1, 0]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17045-7883fd88/observations.json"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[-1, 0]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17045-7883fd88/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-17045-7883fd88",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17045-7883fd88/change-plan/receipts/81754af9ee5c032b57b9e5a96a535cf89f8a7435ed01a2b618dd8256a0a9d8de.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-17045-7883fd88/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Preserve the complete unsigned ordering of clustered document IDs",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The added tests compare clustered data against reference sorts and exercise the sparse document-ID builder. The PR reports timings on its own JMH fixture. Checking that the prefix is merely nondecreasing would miss uniformly displaced values and writes past the requested length. The short full-width prediction comes from reading the two insertion-sort implementations.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-lucene-17045-7883fd88",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "7fd725e744471ca9fd3829fdab3f688e34c89f99",
+      "finishedAt": "2026-12-01T14:58:25+00:00",
+      "receiptSha256": "4757bb70d53eccaf82517f574940b8a91e5b3d9666c2744f8acdfd5a4e735802",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-lucene-17045-7883fd88.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-17045-7883fd88/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-lucene-17045-7883fd88/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/9310a956c8c31392eb8a83b2d299cae83a89faa125169a01d490d4edc005270f.json",
+        "job": "20261201-100000-java-pr-project-dept-lucene-17045-landed-578880df",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 10,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2660.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

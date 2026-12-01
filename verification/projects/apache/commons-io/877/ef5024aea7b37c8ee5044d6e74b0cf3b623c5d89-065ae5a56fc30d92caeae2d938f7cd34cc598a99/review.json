@@ -1,0 +1,357 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/commons-io/pull/877",
+  "kind": "landed",
+  "summary": "Keep a writer builder’s charset and encoder in agreement",
+  "revisions": {
+    "parent": "ef5024aea7b37c8ee5044d6e74b0cf3b623c5d89",
+    "fix": "065ae5a56fc30d92caeae2d938f7cd34cc598a99"
+  },
+  "compare": "https://github.com/apache/commons-io/compare/ef5024aea7b37c8ee5044d6e74b0cf3b623c5d89...065ae5a56fc30d92caeae2d938f7cd34cc598a99",
+  "submittedHead": "d28474039aaee53b4302b99ad25adcde0ba5f7ba",
+  "targetTip": "f720b24227eb6972d4281d330ddb64c1416f81a4",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/commons-io#877.1",
+      "role": "Intent",
+      "domain": "Apply C then E.",
+      "statement": "Parent reports ISO_8859_1 → landed UTF_16LE.",
+      "basis": "The encoder carries its own charset. The last explicit setting should describe the writer the builder will produce.",
+      "falsifier": "The getter advertises the earlier charset after E.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "ISO-8859-1"
+        },
+        "fix": {
+          "return": "UTF-16LE"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "ISO-8859-1"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "UTF-16LE"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-commons-io-877-d7853b00",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/change-plan/receipts/6c2c28f409e9d8ff44a6fe1d9458dbbd71013e84c1280eb5af123619f19c51b4.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/commons-io#877.2",
+      "role": "Variation",
+      "domain": "Reverse only the setter order to E then C.",
+      "statement": "Both report ISO_8859_1.",
+      "basis": "C directly updates the builder’s charset.",
+      "falsifier": "The landed getter still reflects the superseded UTF-16LE encoder.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "ISO-8859-1"
+        },
+        "fix": {
+          "return": "ISO-8859-1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "ISO-8859-1"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "ISO-8859-1"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-commons-io-877-d7853b00",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/change-plan/receipts/5576d99d3838b9bcf1aadc2e8c05127ae3c7958d5b7574994fd4550cab53561d.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/commons-io#877.3",
+      "role": "Control",
+      "domain": "Set only the current platform default via setCharset, then call getCharset.",
+      "statement": "Both report Charset.defaultCharset().",
+      "basis": "The explicit default is a fixed point of both setter implementations.",
+      "falsifier": "A different Charset or a failed setter.",
+      "control": "Independent expected readback: The explicit default is a fixed point of both setter implementations.",
+      "expected": {
+        "parent": {
+          "return": "true"
+        },
+        "fix": {
+          "return": "true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-commons-io-877-d7853b00",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/change-plan/receipts/bf1c00b9d27036ebfe420794e6db813015a7573aa0c03ba9c4888944790ac51f.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/commons-io#877.4",
+      "role": "Challenge",
+      "domain": "On C then E, give the builder a temporary File and call get(), write é, close and read the raw bytes.",
+      "statement": "Parent throws IllegalStateException for the mismatched charset/encoder before writing the character. Landed writes exactly [0xE9,0x00].",
+      "basis": "UTF-16 little endian encodes U+00E9 in two bytes without a BOM.",
+      "falsifier": "A getter claiming UTF-16LE while the bytes use a different encoding, or a landed build failure.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "IllegalStateException|0"
+        },
+        "fix": {
+          "return": "[-23, 0]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "IllegalStateException|0"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[-23, 0]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-commons-io-877-d7853b00",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/change-plan/receipts/a15790134f5b901eace8089e947bae04c6f951b481cc57f4dabd693be3af1586.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Keep a writer builder’s charset and encoder in agreement",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The landed tests use non-default charsets and encoders separately. The historical mismatch guard and new coordinated setters explain the order-sensitive prediction. ASCII-only or default-charset text may hide the bug.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "7fd725e744471ca9fd3829fdab3f688e34c89f99",
+      "finishedAt": "2026-12-01T14:47:46+00:00",
+      "receiptSha256": "e0e5b2c0521529eda28573c321b1f3a308675dd8d7f1094475d537d1b5f96370",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1/execution.json",
+      "previousRegistration": "earlier caller or finite comparison, verified at the original job revision",
+      "openPairedClaims": {
+        "q1": {
+          "status": "open",
+          "job": "20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1",
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1/change-plan/receipts/35922cf6539d66df9d9caa22ac8266377e86d6e76dcdec3b24b461beddcf4e2d.json",
+          "changePlan": "runs/20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1/change-plan/result.json",
+          "stoppedAt": "parent prediction",
+          "firstOperation": "Compare the parent readback for ['1'] with the registered prediction. Expected {'return': 'ISO-8859-1'}, observed {'throws': 'java.lang.NoSuchMethodError'}"
+        },
+        "q2": {
+          "status": "open",
+          "job": "20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1",
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1/change-plan/receipts/8dc2de67616336166c16fca9846c8710379b9af3a06e7660ecbad60bf4983147.json",
+          "changePlan": "runs/20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1/change-plan/result.json",
+          "stoppedAt": "parent prediction",
+          "firstOperation": "Compare the parent readback for ['2'] with the registered prediction. Expected {'return': 'ISO-8859-1'}, observed {'throws': 'java.lang.NoSuchMethodError'}"
+        },
+        "q3": {
+          "status": "open",
+          "job": "20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1",
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1/change-plan/receipts/15aca80247348bb540415b84f7705c1efdee4b2a52e179490c352a9170899318.json",
+          "changePlan": "runs/20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1/change-plan/result.json",
+          "stoppedAt": "parent prediction",
+          "firstOperation": "Compare the parent readback for ['3'] with the registered prediction. Expected {'return': 'true'}, observed {'throws': 'java.lang.NoSuchMethodError'}"
+        },
+        "q4": {
+          "status": "open",
+          "job": "20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1",
+          "receipt": "runs/20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1/change-plan/receipts/955604e61a7cf572fec2813bd7a0dfdbc99e2db01fe3806dedc67d06fc8a32b6.json",
+          "changePlan": "runs/20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1/change-plan/result.json",
+          "stoppedAt": "parent prediction",
+          "firstOperation": "Compare the parent readback for ['4'] with the registered prediction. Expected {'return': 'IllegalStateException|0'}, observed {'throws': 'java.lang.NoSuchMethodError'}"
+        }
+      }
+    },
+    {
+      "job": "20261201-142000-java-pr-project-dept-commons-io-877-d7853b00",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "e1278481b8b54553db425ee3a2a6a9e1b004062f",
+      "finishedAt": "2026-12-01T15:17:07+00:00",
+      "receiptSha256": "62a0ca1f37e5019af904075791f3e77d28f98315dcb29e280c4330e121eef050",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/44601a14e2fd0c1fa2c5ab54bd1d97426807bcda4d0dfa12c113ead695c19331.json",
+        "job": "20261201-100000-java-pr-project-dept-commons-io-877-lande-dd706d9f",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2007.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

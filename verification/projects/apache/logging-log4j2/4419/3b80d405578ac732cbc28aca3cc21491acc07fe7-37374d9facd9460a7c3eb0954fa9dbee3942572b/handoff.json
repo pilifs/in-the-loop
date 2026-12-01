@@ -1,0 +1,84 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/logging-log4j2/pull/4419",
+  "revisions": {
+    "parent": "3b80d405578ac732cbc28aca3cc21491acc07fe7",
+    "fix": "37374d9facd9460a7c3eb0954fa9dbee3942572b"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-project-depth/request.json",
+    "case": "logging-log4j2-4419",
+    "record": "verification/setups/java-pr-project-depth/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+  "lockSha256": "ca147183391381f4535ecb3a02455407b6ae37bffc85df39f63d7c14e4b43671",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/e7f455fe408166ab101865779bbb799689e0df990489032c3d111fff4e8ecd44.json",
+      "receipt": "verification/readiness/receipts/e7f455fe408166ab101865779bbb799689e0df990489032c3d111fff4e8ecd44.json",
+      "receiptKey": "e7f455fe408166ab101865779bbb799689e0df990489032c3d111fff4e8ecd44",
+      "job": "20261201-100000-java-pr-project-dept-logging-log4j2-4419-b68eaf86",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "404d8d57f4f25b19d73f548fb9e566de6e70668f0fb3471e5aaf5718f0aa947c",
+      "testsExecuted": 82,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-project-depth/out/logging-log4j2-4419/landed-tests/artifacts-fix.json",
+          "sha256": "de7329c0d67d4818d3847d8002b34330430038f0baf6f3ce18c659763723c20d",
+          "contents": {
+            "case": "logging-log4j2-4419",
+            "changedSources": [
+              "org/apache/logging/log4j/core/config/AbstractConfiguration",
+              "org/apache/logging/log4j/core/config/Configurator"
+            ],
+            "jars": [
+              {
+                "bytes": 2048913,
+                "changedClasses": {
+                  "org/apache/logging/log4j/core/config/AbstractConfiguration.class": "e503184a64d91a79c3338429db3d5405eed257fe02484c2f88aa69e98d65904d",
+                  "org/apache/logging/log4j/core/config/Configurator.class": "5caf6ef062d795eb59e7a6b5f56854b88633238b781bcc1ef3b8252e69492318"
+                },
+                "name": "log4j-core-2.27.0-SNAPSHOT.jar",
+                "sha256": "4b5ca05db2f98491154fe982bd14a544f826bd230947e567bc09ed805a32841c"
+              }
+            ],
+            "revision": "37374d9facd9460a7c3eb0954fa9dbee3942572b",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-project-depth/out/logging-log4j2-4419/landed-tests/artifacts-parent.json",
+          "sha256": "70c72f4b4ae4a7fc783dd84e66aa986b6c3ad150daa871d9edc7c04d9e202196",
+          "contents": {
+            "case": "logging-log4j2-4419",
+            "changedSources": [
+              "org/apache/logging/log4j/core/config/AbstractConfiguration",
+              "org/apache/logging/log4j/core/config/Configurator"
+            ],
+            "jars": [
+              {
+                "bytes": 2048625,
+                "changedClasses": {
+                  "org/apache/logging/log4j/core/config/AbstractConfiguration.class": "1fe50bb928ef6f2a5e752214c4660b0d0be638e107fe471c6338df6024b7c075",
+                  "org/apache/logging/log4j/core/config/Configurator.class": "66e9d6a97060b0794f35e8ddff367167d79d199533b8a3e685c9d65ecdf916a8"
+                },
+                "name": "log4j-core-2.27.0-SNAPSHOT.jar",
+                "sha256": "39f06df1a1843cfe56e3b00440b8535dde99823d792405edd07f34d79f981a0b"
+              }
+            ],
+            "revision": "3b80d405578ac732cbc28aca3cc21491acc07fe7",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

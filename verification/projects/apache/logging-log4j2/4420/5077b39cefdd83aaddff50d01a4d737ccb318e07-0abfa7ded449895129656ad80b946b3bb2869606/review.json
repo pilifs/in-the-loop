@@ -1,0 +1,345 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/logging-log4j2/pull/4420",
+  "kind": "landed",
+  "summary": "Merge duplicate syslog structured-data IDs with deterministic field precedence",
+  "revisions": {
+    "parent": "5077b39cefdd83aaddff50d01a4d737ccb318e07",
+    "fix": "0abfa7ded449895129656ad80b946b3bb2869606"
+  },
+  "compare": "https://github.com/apache/logging-log4j2/compare/5077b39cefdd83aaddff50d01a4d737ccb318e07...0abfa7ded449895129656ad80b946b3bb2869606",
+  "submittedHead": "7c4b8f19473eaf1a0673af497b5c6ffe139cae9f",
+  "targetTip": "fa95dbb53261dde1f1f13a5c56d6cde8b2f9596d",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/logging-log4j2#4420.1",
+      "role": "Intent",
+      "domain": "Messages [A,B].",
+      "statement": "Parent fails at merge with NullPointerException. Landed emits [Transfer@32473 A=\"x\" B=\"y\" Key=\"two\"] once.",
+      "basis": "The later map overwrites Key, the default enterprise number qualifies the ID, and serialization sorts parameter names.",
+      "falsifier": "Two elements, wrong final Key, changed order or an exception on the landed pin.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException"
+        },
+        "fix": {
+          "return": "[Transfer@32473 A=\"x\" B=\"y\" Key=\"two\"]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "NullPointerException"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4420-2053f1cc/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[Transfer@32473 A=\"x\" B=\"y\" Key=\"two\"]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4420-2053f1cc/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-logging-log4j2-4420-2053f1cc",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4420-2053f1cc/change-plan/receipts/37d821101370b6e37944e9429cbeec8df1e7b273b34ebc00f6d25e4361395162.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4420-2053f1cc/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/logging-log4j2#4420.2",
+      "role": "Variation",
+      "domain": "Reverse only the message order to [B,A].",
+      "statement": "Parent again fails. Landed emits [Transfer@32473 A=\"x\" B=\"y\" Key=\"one\"] once.",
+      "basis": "Reversal changes key precedence while preserving alphabetical parameter order.",
+      "falsifier": "Key remains two or the parameters are emitted in insertion order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException"
+        },
+        "fix": {
+          "return": "[Transfer@32473 A=\"x\" B=\"y\" Key=\"one\"]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "NullPointerException"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4420-2053f1cc/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[Transfer@32473 A=\"x\" B=\"y\" Key=\"one\"]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4420-2053f1cc/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-logging-log4j2-4420-2053f1cc",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4420-2053f1cc/change-plan/receipts/08d04b49d67a90eb89d1e17205b1574f181872cad26d2a7cedce88fa61e1435f.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4420-2053f1cc/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/logging-log4j2#4420.3",
+      "role": "Control",
+      "domain": "Use A alone.",
+      "statement": "Both emit [Transfer@32473 A=\"x\" Key=\"one\"] once.",
+      "basis": "A single element requires formatting but no union.",
+      "falsifier": "Either revision loses a field or changes its output order.",
+      "control": "Independent expected readback: A single element requires formatting but no union.",
+      "expected": {
+        "parent": {
+          "return": "[Transfer@32473 A=\"x\" Key=\"one\"]"
+        },
+        "fix": {
+          "return": "[Transfer@32473 A=\"x\" Key=\"one\"]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[Transfer@32473 A=\"x\" Key=\"one\"]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4420-2053f1cc/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[Transfer@32473 A=\"x\" Key=\"one\"]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4420-2053f1cc/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-logging-log4j2-4420-2053f1cc",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4420-2053f1cc/change-plan/receipts/6ccfe3fd6e2bfa82b98ab985d10c2f138cc801cf9d0f5019647c8e96f01e4347.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4420-2053f1cc/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/logging-log4j2#4420.4",
+      "role": "Challenge",
+      "domain": "On the original history use explicit ID Transfer@32473 for both messages. Read both input maps again after formatting.",
+      "statement": "Parent raises UnsupportedOperationException. Landed emits the original expected element and leaves both inputs unchanged.",
+      "basis": "The spelling now already contains the enterprise number. An immutable message map must be copied before union.",
+      "falsifier": "The landed string depends on ID spelling, or formatting mutates either source.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "UnsupportedOperationException|true"
+        },
+        "fix": {
+          "return": "[Transfer@32473 A=\"x\" B=\"y\" Key=\"two\"]|true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "UnsupportedOperationException|true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4420-2053f1cc/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[Transfer@32473 A=\"x\" B=\"y\" Key=\"two\"]|true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4420-2053f1cc/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-logging-log4j2-4420-2053f1cc",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4420-2053f1cc/change-plan/receipts/9190c8a599ce4479a286431b717ce08ecb1035ffea1074da26f4bb4e701357bd.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4420-2053f1cc/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "apache/logging-log4j2#4420.5",
+      "role": "Remaining defect",
+      "domain": "Put login=joe into event context data, use message ID mdc with Amount=1, and set mdcPrefix=\"ctx.\" and eventPrefix=\"evt.\".",
+      "statement": "Parent fails merging that bare ID. Landed is predicted to emit ctx.Amount followed by ctx.login, losing the event-specific prefix.",
+      "basis": "The builder documents distinct sources for those two prefixes. The merged element retains a single prefix from its MDC predecessor.",
+      "falsifier": "The merged output uses evt.Amount and ctx.login exactly once each.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException"
+        },
+        "fix": {
+          "return": "ctx.Amount=\"1\" ctx.login=\"joe\""
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "NullPointerException"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4420-2053f1cc/observations.json"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "ctx.Amount=\"1\" ctx.login=\"joe\""
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4420-2053f1cc/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-logging-log4j2-4420-2053f1cc",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4420-2053f1cc/change-plan/receipts/37ff3e08fb11ae12a8801a5c103292d70f67489a17338b03f8768cb856d78148.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4420-2053f1cc/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Merge duplicate syslog structured-data IDs with deterministic field precedence",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR reports two exception types under a reflection-based run with assertion stand-ins. The landed tests cover distinct fields, both ID spellings and an MDC collision. A substring test of two disjoint fields cannot establish repeated-key precedence or source-specific prefixes.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-logging-log4j2-4420-2053f1cc",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "accba30d7cacfb6984e58bf4c00621ff2a0b94b8",
+      "finishedAt": "2026-12-01T14:53:09+00:00",
+      "receiptSha256": "d1147b4f5f20c32333f43c9ff69a7064158bb895ddb0a70cbd771326721f62e6",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-logging-log4j2-4420-2053f1cc.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4420-2053f1cc/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-logging-log4j2-4420-2053f1cc/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/5e49485d120beccfc583fdaa8049fb76b30212c90da3ee24f4d22cb28f0ed855.json",
+        "job": "20261201-100000-java-pr-project-dept-logging-log4j2-4420-f14a9bf1",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 10,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2344.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "runtimeSetup": {
+    "key": "bccc2bfee30468c474b3ec9e53794b3e7f66cfc11c565b00567a07facf96d488",
+    "record": "runtime-setup.json"
+  },
+  "originalDeployment": "original-deployment.json"
+}

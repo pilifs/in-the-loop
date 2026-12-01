@@ -1,0 +1,134 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37192",
+  "revisions": {
+    "parent": "ee19b96ee9a6ba9264194268e28ebaf9705ff59d",
+    "fix": "2028eb3694babca20cbcb95a966b50b3e6fe71ca"
+  },
+  "summary": "Make charset and quality parameter names case-insensitive",
+  "entry": "Set A = MimeType.valueOf(\"text/plain;Charset=UTF-8\") and B = MimeType.valueOf(\"text/plain;charset=utf-8\"). Record equals, the sign of compareTo and whether the hash codes match. All calls operate on local values.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "spring-projects/spring-framework#37192.1",
+      "role": "Intent",
+      "domain": "Compare A to B.",
+      "statement": "Parent [false,negative,unequal hashes] → landed [true,zero,equal hashes].",
+      "basis": "Parameter names and charset identifiers are case-insensitive. Equal keys must have equal hash codes. The parent compares these particular unquoted spellings lexically when A is the receiver.",
+      "falsifier": "Asymmetric classification, nonzero comparison or unequal hashes on the landed values.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "false|-1|false"
+        },
+        "fix": {
+          "return": "true|0|true"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "spring-projects/spring-framework#37192.2",
+      "role": "Variation",
+      "domain": "Reverse only the direction and compare B to A.",
+      "statement": "Parent [true,zero,unequal hashes] → landed [true,zero,equal hashes].",
+      "basis": "The parent chooses the charset branch from its lowercase receiver key. Equality must be symmetric and sorting consistent in both directions.",
+      "falsifier": "Changing the receiver changes the landed result.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true|0|false"
+        },
+        "fix": {
+          "return": "true|0|true"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "spring-projects/spring-framework#37192.3",
+      "role": "Control",
+      "domain": "Use ordinary parameter pairs text/plain;profile=A and text/plain;PROFILE=B.",
+      "statement": "Both report unequal; the first compares less than the second.",
+      "basis": "These ordinary parameter values keep their case-sensitive lexical meaning.",
+      "falsifier": "The implementation folds ordinary values along with parameter names.",
+      "control": "Independent expected readback: These ordinary parameter values keep their case-sensitive lexical meaning.",
+      "expected": {
+        "parent": {
+          "return": "false|-1"
+        },
+        "fix": {
+          "return": "false|-1"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "spring-projects/spring-framework#37192.4",
+      "role": "Challenge",
+      "domain": "Parse MediaType text/plain;Q=0.5, call removeQualityValue, then inspect getParameter(\"q\"), getQualityValue() and the original. Separately parse text/plain;Q=1.1.",
+      "statement": "Parent copy still has \"0.5\" and quality 0.5 and accepts 1.1. Landed copy has no q and quality 1.0, and rejects 1.1 with InvalidMediaTypeException. The original remains 0.5 on both.",
+      "basis": "Quality lookup already ignores key case. Removal should restore the absent default; the accepted interval ends at 1.",
+      "falsifier": "A stale uppercase parameter, unexpected mutation, or rejection during a valid parse.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "0.5|0.5|0.5|accepted"
+        },
+        "fix": {
+          "return": "null|1.0|0.5|InvalidMediaTypeException"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "spring-projects/spring-framework#37192.5",
+      "role": "Remaining defect",
+      "domain": "Construct new MediaType(\"text\",\"plain\",Map.of(\"q\",\"0.1234\")) and use toString as an outgoing Accept field value.",
+      "statement": "Both are predicted to emit text/plain;q=0.1234 unchanged. RFC 9110 permits a sender at most three digits after the decimal point.",
+      "basis": "The constructor checks the parsed double’s range only; exact serialization tests the sender-side requirement independently of parser tolerance.",
+      "falsifier": "Construction prevents an over-precision value or the emitted weight uses at most three fractional digits.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "text/plain;q=0.1234"
+        },
+        "fix": {
+          "return": "text/plain;q=0.1234"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Make charset and quality parameter names case-insensitive",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR reports the mixed-case inconsistency and the Q validation gap. MimeTypeTests covers equality, hashes and ordering; MediaTypeTests covers removal and rejection. Testing only the canonical lowercase spelling misses the discrepancy. The four-digit sender prediction is independent of any obligation to reject received fields.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[MimeType.java](https://github.com/spring-projects/spring-framework/blob/2028eb3694babca20cbcb95a966b50b3e6fe71ca/spring-core/src/main/java/org/springframework/util/MimeType.java) · [MimeType.java (parent)](https://github.com/spring-projects/spring-framework/blob/ee19b96ee9a6ba9264194268e28ebaf9705ff59d/spring-core/src/main/java/org/springframework/util/MimeType.java) · [MimeTypeTests.java](https://github.com/spring-projects/spring-framework/blob/2028eb3694babca20cbcb95a966b50b3e6fe71ca/spring-core/src/test/java/org/springframework/util/MimeTypeTests.java) · [MediaType.java](https://github.com/spring-projects/spring-framework/blob/2028eb3694babca20cbcb95a966b50b3e6fe71ca/spring-web/src/main/java/org/springframework/http/MediaType.java) · [MediaTypeTests.java](https://github.com/spring-projects/spring-framework/blob/2028eb3694babca20cbcb95a966b50b3e6fe71ca/spring-web/src/test/java/org/springframework/http/MediaTypeTests.java) · [spring-core.gradle](https://github.com/spring-projects/spring-framework/blob/2028eb3694babca20cbcb95a966b50b3e6fe71ca/spring-core/spring-core.gradle) · [spring-web.gradle](https://github.com/spring-projects/spring-framework/blob/2028eb3694babca20cbcb95a966b50b3e6fe71ca/spring-web/spring-web.gradle) · [RFC 9110 §12.4.2](https://www.rfc-editor.org/rfc/rfc9110.html#section-12.4.2).",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-framework/37192/ee19b96ee9a6ba9264194268e28ebaf9705ff59d-2028eb3694babca20cbcb95a966b50b3e6fe71ca/public",
+    "setupTask": "landed-tests",
+    "provider": "org.springframework.util.MimeType",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories",
+    "companionTask": "caller-runtime",
+    "runtimeReceipt": {
+      "key": "d7f322fa2b2281e694c566cddc1e945530fedbb82bef06575d7728b751faafe1",
+      "job": "20261201-142400-resolve-d7f322fa2b22-spring-framework-37",
+      "receipt": "verification/readiness/receipts/d7f322fa2b2281e694c566cddc1e945530fedbb82bef06575d7728b751faafe1.json",
+      "sha256": "50082ea270d49e536f5f85f5ce4c9a06ef0d5ff69ccbe1fb0b038c33d05b0d3e"
+    }
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "spring-framework-37192"
+  }
+}

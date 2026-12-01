@@ -1,0 +1,341 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/lucene/pull/16271",
+  "kind": "landed",
+  "summary": "Explain filtered and missing-vector documents without changing top-K hits",
+  "revisions": {
+    "parent": "8f47440d629058ae1ed85a033eeee702f2e83475",
+    "fix": "4b982fffe24f06aed4228645e705afdb1a7b2c80"
+  },
+  "compare": "https://github.com/apache/lucene/compare/8f47440d629058ae1ed85a033eeee702f2e83475...4b982fffe24f06aed4228645e705afdb1a7b2c80",
+  "submittedHead": "39c24d1c431451fe7b17c17a570e28e7f5a6ff50",
+  "targetTip": "4856c11d1c00f05c195076f1391587e961c4dd1d",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/lucene#16271.1",
+      "role": "Intent",
+      "domain": "Explain doc 3 then 5. Record each isMatch, value and description",
+      "statement": "Both return two nonmatches of score zero. Parent descriptions both read “not in top 3 docs”. Landed reports “Not in top 3 doc(s): excluded by filter”, then “Not in top 3 doc(s): no vector value in field \"f\"”.",
+      "basis": "Doc 3 has a vector but fails the filter; doc 5 passes the filter but has no vector.",
+      "falsifier": "A generic description on landed, a swapped explanation, or a nonzero value.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[false:0:not in top 3 docs, false:0:not in top 3 docs]"
+        },
+        "fix": {
+          "return": "[false:0:Not in top 3 doc(s): excluded by filter, false:0:Not in top 3 doc(s): no vector value in field \"f\"]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[false:0:not in top 3 docs, false:0:not in top 3 docs]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[false:0:Not in top 3 doc(s): excluded by filter, false:0:Not in top 3 doc(s): no vector value in field \"f\"]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-16271-79933161",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/change-plan/receipts/4eddf7d39df0ad071fdf35371ef50e720c7ee1d5ab0bff07b6052bb2176b7c01.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/lucene#16271.2",
+      "role": "Variation",
+      "domain": "Reverse only the order of the two explain calls",
+      "statement": "Parent repeats the generic reason twice. Landed returns the missing-vector reason for doc 5 first, then the filter reason for doc 3. Both scores remain zero.",
+      "basis": "Explanations belong to document IDs independently of prior lookups.",
+      "falsifier": "Reversing the calls changes a reason for the same document.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[false:0:not in top 3 docs, false:0:not in top 3 docs]"
+        },
+        "fix": {
+          "return": "[false:0:Not in top 3 doc(s): no vector value in field \"f\", false:0:Not in top 3 doc(s): excluded by filter]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[false:0:not in top 3 docs, false:0:not in top 3 docs]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[false:0:Not in top 3 doc(s): no vector value in field \"f\", false:0:Not in top 3 doc(s): excluded by filter]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-16271-79933161",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/change-plan/receipts/4ffa4c0721015057b751aed3291c7f1b988ef7bdd8a8a6d103ff8ae0a6da9917.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/lucene#16271.3",
+      "role": "Control",
+      "domain": "Explain matching doc 2 on the same query",
+      "statement": "Both report a match with a positive score. Parent says “within top 3 docs”, landed “Within top 3 doc(s)”.",
+      "basis": "Its squared distance is 1 and it passes the filter.",
+      "falsifier": "Matching status, label or score sign is wrong.",
+      "control": "Independent expected readback: Its squared distance is 1 and it passes the filter.",
+      "expected": {
+        "parent": {
+          "return": "[true:1:within top 3 docs]"
+        },
+        "fix": {
+          "return": "[true:1:Within top 3 doc(s)]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[true:1:within top 3 docs]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[true:1:Within top 3 doc(s)]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-16271-79933161",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/change-plan/receipts/fcb2c9c13d042b8ece80708695c2d58e0df2f644261828557c73d936e6cbf202.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/lucene#16271.4",
+      "role": "Challenge",
+      "domain": "Search the same reader, then explain every returned doc from the ordered ScoreDocs",
+      "statement": "Both return [2,1,0] with descending scores and matching explanations for those IDs. Docs 3 and 5 remain absent.",
+      "basis": "The eligible squared distances in ranked order are 1,5,13. That ranking is independent of explanation formatting.",
+      "falsifier": "An explanation improvement changes membership, ordering or the identity of the best match.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[2, 1, 0]|true|true"
+        },
+        "fix": {
+          "return": "[2, 1, 0]|true|true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[2, 1, 0]|true|true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[2, 1, 0]|true|true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-16271-79933161",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/change-plan/receipts/be3773e137086cd1090b03970a70d86121f54478330830113aeef49b728ad994.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "apache/lucene#16271.5",
+      "role": "Remaining defect",
+      "domain": "Put only doc 5 into a second segment with no f field (prevent merging), with other documents, fields, filter and query unchanged. Explain doc 5",
+      "statement": "Parent generic reason as before. Landed is predicted to fall back to “Not in top 3 doc(s)” and lose the missing-vector reason that the single-segment case supplies.",
+      "basis": "explainNotCollected returns null when FieldInfo is absent from this leaf. The global result and the document's missing vector are unchanged.",
+      "falsifier": "The explicit no-vector reason survives the segment split.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[false:0:not in top 3 docs]"
+        },
+        "fix": {
+          "return": "[false:0:Not in top 3 doc(s)]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[false:0:not in top 3 docs]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/observations.json"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[false:0:Not in top 3 doc(s)]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-16271-79933161",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/change-plan/receipts/89fe2c460c7e0e1b6cf41d00a36405d3528bdc39bae81779582cfa6d33688554.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Explain filtered and missing-vector documents without changing top-K hits",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "BaseKnnVectorQueryTestCase exercises filter, missing-value and tie explanations. The branch that returns null for a leaf without FieldInfo is separate from the per-document missing-value branch. The PR's sample wording differs from the landed strings; the predictions use the pinned implementation.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-lucene-16271-79933161",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "accba30d7cacfb6984e58bf4c00621ff2a0b94b8",
+      "finishedAt": "2026-12-01T14:53:31+00:00",
+      "receiptSha256": "bbf70b18ee9fa9f8b8679c4290a09fe7b806d967b166cdb3ae57d0d2a913e248",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-lucene-16271-79933161.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/794433c2aef692c89c8877e7d41419ce31a5fcd4ae624728ee5d688dcfce10d5.json",
+        "job": "20261201-100000-java-pr-project-dept-lucene-16271-landed-21ee93c8",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 10,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2352.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

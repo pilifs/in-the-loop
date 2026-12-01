@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/avro/pull/3908",
+  "revisions": {
+    "parent": "a7e0078d22191f48f752950f3647cb3e5b292ce1",
+    "fix": "cb1ebc20506c30eb652b565847bf77dd97b75893"
+  },
+  "entry": "org.apache.avro.generic.GenericData",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Registered BigDecimal.class with null logical type",
+      "prediction": "Parent throws NullPointerException → landed returns null.",
+      "basis": "With no logical type there is no name to select. The parent reaches getName() only when it finds the class registration.",
+      "refutation": "Landed throws or returns a conversion.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException"
+        },
+        "fix": {
+          "return": "null"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Change only the logical-type argument to decimal(8,2)",
+      "prediction": "Both return the same instance d.",
+      "basis": "The registration is keyed by both the class identity and the logical type's name.",
+      "refutation": "Null, an exception or a different object.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "same"
+        },
+        "fix": {
+          "return": "same"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "A locally declared empty marker class with no registration, null type",
+      "prediction": "Both return null.",
+      "basis": "There is no conversion map for the marker, so the old path never consults the logical type.",
+      "refutation": "Either revision throws for an absent registration.",
+      "control": "Independent expected readback: There is no conversion map for the marker, so the old path never consults the logical type.",
+      "expected": {
+        "parent": {
+          "return": "null"
+        },
+        "fix": {
+          "return": "null"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "After the intent lookup (catch the parent's exception), read getConversionFor(decimal(8,2)) and then getConversionFor(null) on that same data model",
+      "prediction": "Both return d then null.",
+      "basis": "The independently indexed name-based lookup is public and the failed or empty query should leave registration intact.",
+      "refutation": "The valid registration disappears or the second result is non-null.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true|true"
+        },
+        "fix": {
+          "return": "true|true"
+        }
+      }
+    }
+  ]
+}

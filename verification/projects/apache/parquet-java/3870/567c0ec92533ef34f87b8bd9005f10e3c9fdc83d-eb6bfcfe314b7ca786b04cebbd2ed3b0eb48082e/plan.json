@@ -1,0 +1,130 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/parquet-java/pull/3870",
+  "revisions": {
+    "parent": "567c0ec92533ef34f87b8bd9005f10e3c9fdc83d",
+    "fix": "eb6bfcfe314b7ca786b04cebbd2ed3b0eb48082e"
+  },
+  "summary": "Append into a partially filled ByteBuffer without losing its cursor",
+  "entry": "Wrap a heap ByteBuffer containing [1,2] with ByteBufferInputStream.wrap. Allocate an eight-byte destination, put byte 9, then call read(destination). Record the return count, position, limit, stream.position(), and bytes using absolute indexes.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/parquet-java#3870.1",
+      "role": "Intent",
+      "domain": "One source [1,2] at destination position 1",
+      "statement": "Both return 2 and consume 2. Parent leaves (position,limit)=(0,3), landed (3,8). Absolute bytes 0..2 are [9,1,2] on both.",
+      "basis": "Two bytes of input extend a one-byte prefix. The issue supplies this exact cursor discrepancy.",
+      "falsifier": "The count or bytes differ, or the landed limit shrinks.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "2|2|0,3|[9, 1, 2]"
+        },
+        "fix": {
+          "return": "2|2|3,8|[9, 1, 2]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/parquet-java#3870.2",
+      "role": "Variation",
+      "domain": "Reverse only the source bytes to [2,1]",
+      "statement": "Same counts and cursors on each respective revision. Absolute bytes become [9,2,1].",
+      "basis": "The stream copies bytes in encounter order independently of cursor bookkeeping.",
+      "falsifier": "Data are reordered or reversing them changes the cursor.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "2|2|0,3|[9, 2, 1]"
+        },
+        "fix": {
+          "return": "2|2|3,8|[9, 2, 1]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/parquet-java#3870.3",
+      "role": "Control",
+      "domain": "Keep the payload [1,2], split into two one-byte sources",
+      "statement": "Both return 2 and leave (3,8) with [9,1,2].",
+      "basis": "The public multi-buffer path already appends. The contract does not vary with physical segmentation.",
+      "falsifier": "Either path returns a different count, cursor or prefix.",
+      "control": "Independent expected readback: The public multi-buffer path already appends. The contract does not vary with physical segmentation.",
+      "expected": {
+        "parent": {
+          "return": "2|2|3,8|[9, 1, 2]"
+        },
+        "fix": {
+          "return": "2|2|3,8|[9, 1, 2]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/parquet-java#3870.4",
+      "role": "Challenge",
+      "domain": "Following the intent read, put byte 7 then flip once and drain via ByteBuffer.get()",
+      "statement": "Parent yields [7], landed [9,1,2,7].",
+      "basis": "Relative put uses the returned cursor and flip bounds the readable interval. A count-only check cannot observe the lost prefix.",
+      "falsifier": "The independent consumer sees extra, lost or overwritten bytes on landed.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[7]"
+        },
+        "fix": {
+          "return": "[9, 1, 2, 7]"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Append into a partially filled ByteBuffer without losing its cursor",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "Issue #3869 and the PR report twelve failing single-buffer cases and twelve passing multi-buffer controls before the fix, then all twenty-four passing. Those are upstream results. Two further public boundaries follow from the source. With unread source bytes and destination position=limit=2, both return 0. The parent flips to (0,2) and landed keeps (2,2). With an exhausted source and a fresh destination at position 1, limit 8, parent returns 0 and flips to (0,1). Landed returns −1 and retains (1,8). The second consumer, boundary states and byte-order reversal remain predictions.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[ByteBufferInputStream.java](https://github.com/apache/parquet-java/blob/eb6bfcfe314b7ca786b04cebbd2ed3b0eb48082e/parquet-common/src/main/java/org/apache/parquet/bytes/ByteBufferInputStream.java) · [SingleBufferInputStream.java](https://github.com/apache/parquet-java/blob/eb6bfcfe314b7ca786b04cebbd2ed3b0eb48082e/parquet-common/src/main/java/org/apache/parquet/bytes/SingleBufferInputStream.java) · [TestByteBufferInputStreamRead.java](https://github.com/apache/parquet-java/blob/eb6bfcfe314b7ca786b04cebbd2ed3b0eb48082e/parquet-common/src/test/java/org/apache/parquet/bytes/TestByteBufferInputStreamRead.java) · [Issue #3869](https://github.com/apache/parquet-java/issues/3869) · [MultiBufferInputStream.java](https://github.com/apache/parquet-java/blob/eb6bfcfe314b7ca786b04cebbd2ed3b0eb48082e/parquet-common/src/main/java/org/apache/parquet/bytes/MultiBufferInputStream.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/parquet-java/3870/567c0ec92533ef34f87b8bd9005f10e3c9fdc83d-eb6bfcfe314b7ca786b04cebbd2ed3b0eb48082e/public",
+    "setupTask": "source-runtime",
+    "provider": "org.apache.parquet.bytes.ByteBufferInputStream",
+    "sourceOnly": true,
+    "qualification": "JDK-only transitive source closure compiled directly from each locked Git revision."
+  },
+  "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file.",
+  "setupLimitation": {
+    "operation": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file.",
+    "receipts": [
+      {
+        "title": "First setup stop and release matches",
+        "path": "verification/projects/apache/parquet-java/3870/567c0ec92533ef34f87b8bd9005f10e3c9fdc83d-eb6bfcfe314b7ca786b04cebbd2ed3b0eb48082e/setup-stop.json"
+      },
+      {
+        "title": "match all changed production source files and their binary release",
+        "path": "verification/results/2026/12/01/20261201-100000-java-pr-project-dept-released-parquet-jav-fc06d523/result.json"
+      }
+    ]
+  },
+  "priorWork": "JDK-only transitive source closure compiled directly from each locked Git revision. The original setup stop and its receipts are retained below. Every executed product class in this deployment is compiled from the pinned project sources.",
+  "sourceSetup": {
+    "request": "verification/setups/java-pr-project-depth-sources/request.json",
+    "case": "parquet-java-3870",
+    "record": "verification/setups/java-pr-project-depth-sources/setup-record.json",
+    "created": false
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "parquet-java-3870"
+  }
+}

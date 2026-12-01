@@ -1,0 +1,409 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1695",
+  "kind": "landed",
+  "summary": "Close the underlying UTF-8 stream even when pending bytes cannot be written",
+  "revisions": {
+    "parent": "bed91e176ec56a132c08bf55e8377954fdd79670",
+    "fix": "05ad83b681e60f5724c1a72094065d28a2069f74"
+  },
+  "compare": "https://github.com/FasterXML/jackson-core/compare/bed91e176ec56a132c08bf55e8377954fdd79670...05ad83b681e60f5724c1a72094065d28a2069f74",
+  "submittedHead": "09619b6b2a808bf6704cbe9a25671daa345a76f6",
+  "targetTip": "bed91e176ec56a132c08bf55e8377954fdd79670",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "FasterXML/jackson-core#1695.1",
+      "role": "Intent",
+      "domain": "Buffered a,b, stream refuses writes",
+      "statement": "Parent throws W on both closes, records write[61,62] twice (hex), no C or release. Landed throws W then returns normally, records write[61,62], C, release in order.",
+      "basis": "The output bytes follow UTF-8. A close that unwinds must still release ownership once.",
+      "falsifier": "Missing cleanup on landed, a retried write or different first exception.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[write6162, write6162]|[W[], W[]]"
+        },
+        "fix": {
+          "return": "[write6162, close, release]|[W[], ok]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[write6162, write6162]|[W[], W[]]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[write6162, close, release]|[W[], ok]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91/change-plan/receipts/1af1a5adfa08c6773e94525b45c2f26176303a1c0c4fa320dfaa8e6482021d40.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "FasterXML/jackson-core#1695.2",
+      "role": "Variation",
+      "domain": "Reverse only the input characters to b,a",
+      "statement": "Each revision has its intent trace with bytes [62,61] on every attempted write.",
+      "basis": "Reversal changes encoding order without changing ownership or the failure.",
+      "falsifier": "Cleanup order changes or the prefix is reordered.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[write6261, write6261]|[W[], W[]]"
+        },
+        "fix": {
+          "return": "[write6261, close, release]|[W[], ok]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[write6261, write6261]|[W[], W[]]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[write6261, close, release]|[W[], ok]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91/change-plan/receipts/77179b7dc5dc8da1c0b6c8686ba68dd24b77c6843fe54216aa50d51c75115edb.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "FasterXML/jackson-core#1695.3",
+      "role": "Control",
+      "domain": "Allow writes and closes to succeed",
+      "statement": "Both write [61,62] once and close once. Parent records write, release, C. Landed records write, C, release. Second close succeeds on both.",
+      "basis": "The two implementations place the recycler callback on opposite sides of the underlying close on the success path.",
+      "falsifier": "Duplicate output, wrong callback order, or failure after successful close.",
+      "control": "Independent expected readback: The two implementations place the recycler callback on opposite sides of the underlying close on the success path.",
+      "expected": {
+        "parent": {
+          "return": "[write6162, release, close]|[ok, ok]"
+        },
+        "fix": {
+          "return": "[write6162, close, release]|[ok, ok]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[write6162, release, close]|[ok, ok]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[write6162, close, release]|[ok, ok]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91/change-plan/receipts/664871ea01a68dd67b15526b37476e362be1183ad4b6ed67375208bd3563b060.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "FasterXML/jackson-core#1695.4",
+      "role": "Challenge",
+      "domain": "Make close of the underlying stream throw a distinct IOException K as well as write throwing W",
+      "statement": "Parent reports W alone and never calls C. Landed reports the original W with exactly [K] in getSuppressed(), then releases the buffer.",
+      "basis": "Java try-with-resources preserves the primary failure and attaches the close failure in order.",
+      "falsifier": "W is replaced by K, or K vanishes or appears twice.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[write6162]|[W[]]"
+        },
+        "fix": {
+          "return": "[write6162, close, release]|[W[K]]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[write6162]|[W[]]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[write6162, close, release]|[W[K]]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91/change-plan/receipts/f6a6e177528d2eaf04cd09484c03c77b88ce9189737db03ca219c1753d5cf7e2.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "FasterXML/jackson-core#1695.5",
+      "role": "Remaining defect",
+      "domain": "Retain write failure W and successful stream close. In the recording recycler throw a distinct unchecked R when releasing BYTE_WRITE_ENCODING_BUFFER.",
+      "statement": "Parent exposes W and never reaches release. Landed closes the stream, invokes the recycler and is predicted to expose R with W absent from its suppressed exceptions.",
+      "basis": "The public recycler override runs in a plain finally. A new cleanup failure can replace the primary write failure even though try-with-resources preserves the separate stream-close failure.",
+      "falsifier": "Landed reports W as primary or retains W on R.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[write6162]|[W[]]"
+        },
+        "fix": {
+          "return": "[write6162, close, release]|[R[]]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[write6162]|[W[]]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91/observations.json"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[write6162, close, release]|[R[]]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91/change-plan/receipts/fb5b8735b439a3b5578809ae0386cc0804e51db724c3f0669e784dbab248c3f3.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q6",
+      "briefId": "FasterXML/jackson-core#1695.6",
+      "role": "Remaining defect",
+      "domain": "Let both stream.write and stream.close throw the very same IOException W. Keep the recycler successful.",
+      "statement": "Parent exposes W and never calls stream.close. Landed attempts the close and is predicted to expose IllegalArgumentException from self-suppression, despite the original buffered write failure. Its buffer is still released once.",
+      "basis": "The generated try-with-resources cleanup calls addSuppressed on the primary failure when close also fails. Throwable rejects adding itself. The distinct-W-and-K Challenge cannot expose this case.",
+      "falsifier": "Landed exposes W itself, or fails to release the buffer.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[write6162]|[W[]]"
+        },
+        "fix": {
+          "return": "[write6162, close, release]|[IllegalArgumentException[]]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[write6162]|[W[]]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91/observations.json"
+        },
+        "fix": {
+          "claim": "q6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[write6162, close, release]|[IllegalArgumentException[]]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91/change-plan/receipts/a31138955d702b2ff171eff9fff302c0e05dd58218ca1b07526dfb82fade18d9.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Close the underlying UTF-8 stream even when pending bytes cannot be written",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "UTF8WriterTest checks checked and unchecked write failures, buffer release and a harmless second close. The suppressed-exception identity check and complete callback order are predictions. Merely checking that close throws misses resource ownership.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "eceae15f965a60f76cb0a157f5f9d0a19a738820",
+      "finishedAt": "2026-12-01T15:35:55+00:00",
+      "receiptSha256": "b162cbefb0955d637c8764da2453b70e2ccdde1252d18c8416fddfdcdbc850fd",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth-sources/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "source-runtime",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/c7ab4c39f8faa4585c98ecdae1b06a7d43b07c61824ec989f7e9eea741c1dca0.json",
+        "job": "20261201-144000-java-pr-project-dept-jackson-core-1695-so-d946f74d",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 12,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 4896.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": "Complete classpath build from this exact Jackson Core revision, its original resources and version template, and the FastDoubleParser 2.0.1 dependency named in its own POM. The original setup stop and its receipts are retained below. Every executed product class in this deployment is compiled from the pinned project sources.",
+  "originalSetup": {
+    "request": "verification/setups/java-pr-project-depth/request.json",
+    "case": "jackson-core-1695",
+    "record": "../../../../../setups/java-pr-project-depth/setup-record.json",
+    "lock": "../../../../../setups/java-pr-project-depth/input-lock.json",
+    "lockSha256": "ca147183391381f4535ecb3a02455407b6ae37bffc85df39f63d7c14e4b43671"
+  },
+  "setupLimitation": {
+    "operation": "Resolve the original tools.jackson:jackson-base:3.1.7-SNAPSHOT parent POM. The recorded fetch was withheld as absent.",
+    "receipts": [
+      {
+        "title": "First setup stop and release matches",
+        "path": "setup-stop.json",
+        "sha256": "fac704abc46f2e9b46055a7b921b1fd8174c53e6d057da6f37537022133dcb12"
+      },
+      {
+        "title": "fetch absent",
+        "path": "../../../../../results/2026/12/01/20261201-102337-resolve-7eb2de810b59-jackson-core-1695-f/result.json",
+        "sha256": "c6d90d5af7558982bebc172c7bc53140e65b3285c859fcf890475c1d5391585b"
+      }
+    ]
+  },
+  "originalDeployment": "original-deployment.json"
+}

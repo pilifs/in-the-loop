@@ -1,0 +1,195 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/fasterxml/jackson-databind/pull/6462",
+  "revisions": {
+    "parent": "03bfcb7481207dc53e6d09be6389bad77576f0e4",
+    "fix": "1019408ac599fe3a283791a64fad6f2f5cb58b3c"
+  },
+  "summary": "Update an AtomicReference when the value deserializer has no update opinion",
+  "entry": "Register a StringDeserializer subclass through SimpleModule on a Jackson 2 ObjectMapper. Its supportsUpdate returns a configurable Boolean. Make an AtomicReference<String> holding \"a\", then call mapper.readerForUpdating(ref).readValue on the JSON string \"b\". Record the return identity and ref.get() even after failure.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "FasterXML/jackson-databind#6462.1",
+      "role": "Intent",
+      "domain": "supportsUpdate returns null.",
+      "statement": "Parent fails with NullPointerException at the update decision (inspect the cause if wrapped) and ref still contains \"a\". Landed returns the original ref containing \"b\".",
+      "basis": "Null means capability unknown. The pinned test asserts reference identity and content.",
+      "falsifier": "A different value or reference is returned, or the failed call modifies its input.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException|a"
+        },
+        "fix": {
+          "return": "true|b|b"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "FasterXML/jackson-databind#6462.2",
+      "role": "Variation",
+      "domain": "Change only the update opinion to Boolean.TRUE.",
+      "statement": "Both return the original ref containing \"b\".",
+      "basis": "An affirmative response selects the merge route on both pins.",
+      "falsifier": "Either pin throws or fails to update the supplied holder.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true|b|b"
+        },
+        "fix": {
+          "return": "true|b|b"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "FasterXML/jackson-databind#6462.3",
+      "role": "Control",
+      "domain": "Use Boolean.FALSE with the same input.",
+      "statement": "Both return the original holder with a newly deserialized \"b\".",
+      "basis": "The value may be replaced while its enclosing reference is updated.",
+      "falsifier": "The supplied reference retains \"a\" or identity changes.",
+      "control": "Independent expected readback: The value may be replaced while its enclosing reference is updated.",
+      "expected": {
+        "parent": {
+          "return": "true|b|b"
+        },
+        "fix": {
+          "return": "true|b|b"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "FasterXML/jackson-databind#6462.4",
+      "role": "Challenge",
+      "domain": "Keep the null opinion and add a second Java alias pointing to the original holder. Read that alias immediately after the call.",
+      "statement": "Parent alias remains \"a\" after failure. Landed alias reads \"b\".",
+      "basis": "Observation through an independent alias distinguishes mutation from a replacement holder.",
+      "falsifier": "The return looks right but the alias has stale contents.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException|a"
+        },
+        "fix": {
+          "return": "true|b|b"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "FasterXML/jackson-databind#6462.5",
+      "role": "Remaining defect",
+      "domain": "Keep the null opinion and change the holder's initial value to null.",
+      "statement": "Parent still fails and the original remains empty. Landed is predicted to return a different AtomicReference holding \"b\" while the original stays empty.",
+      "basis": "The empty-content branch calls referenceValue, bypassing updateReference. This loses the updating reader's holder identity.",
+      "falsifier": "Landed fills the original and returns that same reference.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException|null"
+        },
+        "fix": {
+          "return": "false|b|null"
+        }
+      }
+    },
+    {
+      "id": "q6",
+      "role": "Control",
+      "statement": "Both original mappers return a distinct holder containing b and leave the original a unchanged.",
+      "domain": "Non-updating reader with explicit AtomicReference<String> type, JSON string b, and a separate holder containing a.",
+      "basis": "Ordinary typed deserialization constructs a value, independently of whether an updater consults its custom value deserializer.",
+      "falsifier": "The read fails, mutates the separate holder or returns anything other than b.",
+      "control": "Independent construction and alias readback.",
+      "expected": {
+        "parent": {
+          "return": "b|a|true"
+        },
+        "fix": {
+          "return": "b|a|true"
+        }
+      }
+    },
+    {
+      "id": "q7",
+      "role": "Narrower obligation",
+      "statement": "Both pins consult the custom true opinion and update the same holder to b.",
+      "domain": "Supply the AtomicReference<String> JavaType to readerFor(...).withValueToUpdate(holder). The registered StringDeserializer reports true and records every supportsUpdate call.",
+      "basis": "An explicit JavaType retains the element class when selecting the reference content deserializer. The holder alias reads the independent poststate.",
+      "falsifier": "The hook is absent or repeated, an exception escapes, or either the identity or the new content differs.",
+      "control": "q6",
+      "expected": {
+        "parent": {
+          "return": "true|b|b|[true]"
+        },
+        "fix": {
+          "return": "true|b|b|[true]"
+        }
+      }
+    },
+    {
+      "id": "q8",
+      "role": "Narrower obligation",
+      "statement": "Both pins consult the custom false opinion and update the same holder to b.",
+      "domain": "Supply the AtomicReference<String> JavaType to readerFor(...).withValueToUpdate(holder). The registered StringDeserializer reports false and records every supportsUpdate call.",
+      "basis": "An explicit JavaType retains the element class when selecting the reference content deserializer. The holder alias reads the independent poststate.",
+      "falsifier": "The hook is absent or repeated, an exception escapes, or either the identity or the new content differs.",
+      "control": "q6",
+      "expected": {
+        "parent": {
+          "return": "true|b|b|[false]"
+        },
+        "fix": {
+          "return": "true|b|b|[false]"
+        }
+      }
+    },
+    {
+      "id": "q9",
+      "role": "Narrower obligation",
+      "statement": "The erased updating reader does not consult this StringDeserializer. Parent fails before changing a and the landing fills the original holder with b.",
+      "domain": "Use readerForUpdating on a plain AtomicReference with a false-opinion recording StringDeserializer. Record callback invocations alongside outcome and independent alias.",
+      "basis": "ObjectMapper.readerForUpdating derives its JavaType from the raw receiver class. Selecting a generic content deserializer does not make the configured string hook observable.",
+      "falsifier": "The custom hook is called or a pin yields a different holder state.",
+      "control": "q6",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException|a|[]"
+        },
+        "fix": {
+          "return": "true|b|b|[]"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Update an AtomicReference when the value deserializer has no update opinion",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The issue and landed regression cover the unknown opinion with non-null prior content. The older failure and the new empty-holder prediction follow different branches. Reading only the returned contents hides the second discrepancy.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[ReferenceTypeDeserializer.java](https://github.com/FasterXML/jackson-databind/blob/1019408ac599fe3a283791a64fad6f2f5cb58b3c/src/main/java/com/fasterxml/jackson/databind/deser/std/ReferenceTypeDeserializer.java) · [JDKAtomicTypesDeserTest.java](https://github.com/FasterXML/jackson-databind/blob/1019408ac599fe3a283791a64fad6f2f5cb58b3c/src/test/java/com/fasterxml/jackson/databind/deser/jdk/JDKAtomicTypesDeserTest.java) · [Issue #6461](https://github.com/FasterXML/jackson-databind/issues/6461)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/fasterxml/jackson-databind/6462/03bfcb7481207dc53e6d09be6389bad77576f0e4-1019408ac599fe3a283791a64fad6f2f5cb58b3c/public",
+    "setupTask": "landed-tests",
+    "provider": "com.fasterxml.jackson.databind.ObjectMapper",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "jackson-databind-6462"
+  }
+}

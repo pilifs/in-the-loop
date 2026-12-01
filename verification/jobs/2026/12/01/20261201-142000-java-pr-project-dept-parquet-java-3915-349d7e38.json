@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38",
+  "title": "Review https://github.com/apache/parquet-java/pull/3915 on the pinned landed change",
+  "description": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Keep binary bounds and skip work on repeated bound instances",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-parquet-java-3915-973e0161c9ae",
+  "batch": {
+    "id": "java-pr-project-depth-proofs",
+    "row": "parquet-java-3915",
+    "work": "349d7e38138b55402d296e028772905e29d0c4e94d2f1d35f8c124511d63a674"
+  },
+  "submitted": {
+    "at": "2026-12-01T14:20:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-144000-java-pr-project-dept-parquet-java-3915-so-a2060c30"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "5m",
+    "timeout": "18m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the exact-source public histories on the registered support runtime",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/parquet-java/3915/e6079db9ab9cded591550b9d5953043b41872061-7b7840097ea5d26332d4290a07479d2c23c1ce54 2a2fd4a91ed416bb7490e4a8aeeff5f870d0949ff1c9d73aa7bfafbbee4c00e6"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/parquet-java/3915/e6079db9ab9cded591550b9d5953043b41872061-7b7840097ea5d26332d4290a07479d2c23c1ce54/runs"
+  ]
+}

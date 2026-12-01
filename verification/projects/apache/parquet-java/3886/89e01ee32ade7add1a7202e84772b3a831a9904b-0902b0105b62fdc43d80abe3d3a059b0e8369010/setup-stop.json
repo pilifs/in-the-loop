@@ -1,0 +1,20 @@
+{
+  "schema": "project-setup-stop/v1",
+  "url": "https://github.com/apache/parquet-java/pull/3886",
+  "revisions": {
+    "parent": "89e01ee32ade7add1a7202e84772b3a831a9904b",
+    "fix": "0902b0105b62fdc43d80abe3d3a059b0e8369010"
+  },
+  "firstOperation": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file.",
+  "evidence": [
+    {
+      "operation": "match all changed production source files and their binary release",
+      "receipt": "verification/results/2026/12/01/20261201-100000-java-pr-project-dept-released-parquet-jav-df95159e/result.json"
+    },
+    {
+      "operation": "match all changed production source files and their binary release",
+      "receipt": "verification/results/2026/12/01/20261201-100000-java-pr-project-dept-released-parquet-jav-109eff0a/result.json"
+    }
+  ],
+  "releasedInputs": []
+}

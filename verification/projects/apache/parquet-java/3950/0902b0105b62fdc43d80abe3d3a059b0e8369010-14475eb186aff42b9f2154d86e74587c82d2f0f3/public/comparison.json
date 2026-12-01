@@ -1,0 +1,111 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/parquet-java/pull/3950",
+  "revisions": {
+    "parent": "0902b0105b62fdc43d80abe3d3a059b0e8369010",
+    "fix": "14475eb186aff42b9f2154d86e74587c82d2f0f3"
+  },
+  "entry": "org.apache.parquet.schema.Type",
+  "questions": [
+    {
+      "id": "q101",
+      "role": "Narrower obligation",
+      "args": [
+        "1"
+      ],
+      "history": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Request the name total.",
+      "prediction": "Parent lookup of withName(String) fails with NoSuchMethodException. Landed returns a PrimitiveType named total with repetition OPTIONAL, length 4, DECIMAL(8,2), undefined column order and ID 17. Original remains amount.",
+      "basis": "A rename changes exactly the caller-supplied name.",
+      "refutation": "Missing attributes, different original name or a changed concrete type.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "absent|amount|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17"
+        },
+        "fix": {
+          "return": "total|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17|amount"
+        }
+      }
+    },
+    {
+      "id": "q102",
+      "role": "Narrower obligation",
+      "args": [
+        "2"
+      ],
+      "history": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Change only the new-name argument to gross.",
+      "prediction": "Parent still lacks the member. Landed yields the same metadata tuple under gross.",
+      "basis": "Metadata describes the values independently of the spelling of their column.",
+      "refutation": "A second name changes length, annotation, order or ID.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "absent|amount|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17"
+        },
+        "fix": {
+          "return": "gross|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17|amount"
+        }
+      }
+    },
+    {
+      "id": "q103",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Read the source field on both revisions with no rename.",
+      "prediction": "Both expose the initial tuple and the name amount.",
+      "basis": "The builder explicitly set each attribute.",
+      "refutation": "A difference in the control would invalidate a rename comparison.",
+      "control": "Independent expected readback: The builder explicitly set each attribute.",
+      "expected": {
+        "parent": {
+          "return": "amount|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17"
+        },
+        "fix": {
+          "return": "amount|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17"
+        }
+      }
+    },
+    {
+      "id": "q104",
+      "role": "Narrower obligation",
+      "args": [
+        "4"
+      ],
+      "history": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Through RewriteOptions.renameColumns and ParquetRewriter rename a top-level optional BINARY(STRING) field s to t, leaving a second int field n in place. Write one row (\"hi\",7) and reopen the output with ParquetFileReader.",
+      "prediction": "Parent is predicted to expose [t,n] with t unannotated BINARY. Landed must expose [t,n] with t annotated STRING. Read the two physical values in order as hi and 7.",
+      "basis": "This uses the pre-existing consumer API and an independent footer reader, where #3949 reports the loss.",
+      "refutation": "Landed loses STRING, moves n or changes either value.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "[t, n]|null|hi|7|true"
+        },
+        "fix": {
+          "return": "[t, n]|STRING|hi|7|true"
+        }
+      }
+    },
+    {
+      "id": "q105",
+      "role": "Narrower obligation",
+      "args": [
+        "5"
+      ],
+      "history": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Construct a plain GroupType using a mutable ArrayList with child a. Rename the group and append a new child b to that caller-owned list. Read the renamed group's field count, names and containsField(\"b\").",
+      "prediction": "Parent lacks withName. Landed is predicted to report count 2 and names [a,b] while containsField(\"b\") is false.",
+      "basis": "The landed copy shares the original list and name index. A field visible by position should also be visible by name.",
+      "refutation": "The renamed group has a consistent snapshot, or lookup agrees with its enumerated names.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "absent|group"
+        },
+        "fix": {
+          "return": "2|[a, b]|false"
+        }
+      }
+    }
+  ]
+}

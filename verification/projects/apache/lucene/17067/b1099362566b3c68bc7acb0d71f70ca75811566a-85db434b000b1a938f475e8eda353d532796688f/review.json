@@ -1,0 +1,341 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/lucene/pull/17067",
+  "kind": "landed",
+  "summary": "Preserve vector score order and delegate bulk scoring as a single operation",
+  "revisions": {
+    "parent": "b1099362566b3c68bc7acb0d71f70ca75811566a",
+    "fix": "85db434b000b1a938f475e8eda353d532796688f"
+  },
+  "compare": "https://github.com/apache/lucene/compare/b1099362566b3c68bc7acb0d71f70ca75811566a...85db434b000b1a938f475e8eda353d532796688f",
+  "submittedHead": "1d3f93a17a2d89bbf916ef5afb039939a225c7ed",
+  "targetTip": "b1099362566b3c68bc7acb0d71f70ca75811566a",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/lucene#17067.1",
+      "role": "Intent",
+      "domain": "Nodes [0,1], numNodes=2, scores initially [-1,-1,77].",
+      "statement": "Both give [1,2,77] and return 2. Parent delegate trace [score(0),score(1)]; landed [bulk(0,1)].",
+      "basis": "A wrapper can preserve values while discarding a specialized bulk implementation. The counters identify the method actually called.",
+      "falsifier": "A reordered score, changed sentinel or return, or a scalar callback on the landed route.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[1.0, 2.0, 77.0]|2.0|[score0, score1]"
+        },
+        "fix": {
+          "return": "[1.0, 2.0, 77.0]|2.0|[bulk[0, 1]]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[1.0, 2.0, 77.0]|2.0|[score0, score1]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17067-cd2cf394/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[1.0, 2.0, 77.0]|2.0|[bulk[0, 1]]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17067-cd2cf394/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-17067-cd2cf394",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17067-cd2cf394/change-plan/receipts/517f02c7732f15111f0ce01d8b85de81e45e3d08a6829a98669a8bdfd1c3fd44.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-17067-cd2cf394/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/lucene#17067.2",
+      "role": "Variation",
+      "domain": "Reverse only the nodes to [1,0].",
+      "statement": "Both give [2,1,77], return 2. Parent [score(1),score(0)] → landed [bulk(1,0)].",
+      "basis": "Array position follows requested ordinal order.",
+      "falsifier": "Sorting nodes or scores, changing the maximum or delegating in the wrong order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[2.0, 1.0, 77.0]|2.0|[score1, score0]"
+        },
+        "fix": {
+          "return": "[2.0, 1.0, 77.0]|2.0|[bulk[1, 0]]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[2.0, 1.0, 77.0]|2.0|[score1, score0]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17067-cd2cf394/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[2.0, 1.0, 77.0]|2.0|[bulk[1, 0]]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17067-cd2cf394/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-17067-cd2cf394",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17067-cd2cf394/change-plan/receipts/722bf04ff41a5e415a86c71027d6caeb426fb750e8670a5a29183407a5209223.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-17067-cd2cf394/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/lucene#17067.3",
+      "role": "Control",
+      "domain": "Call score(1) directly.",
+      "statement": "Both return 2 and delegate exactly one scalar call.",
+      "basis": "Single-node scoring remains a separate public entry.",
+      "falsifier": "A bulk call, wrong value or duplicated callback.",
+      "control": "Independent expected readback: Single-node scoring remains a separate public entry.",
+      "expected": {
+        "parent": {
+          "return": "2.0|[score1]"
+        },
+        "fix": {
+          "return": "2.0|[score1]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "2.0|[score1]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17067-cd2cf394/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "2.0|[score1]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17067-cd2cf394/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-17067-cd2cf394",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17067-cd2cf394/change-plan/receipts/8fdfb3eed207af54a84758cf3a6db5d800f3d55a120f8eaff92d093525af22fb.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-17067-cd2cf394/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/lucene#17067.4",
+      "role": "Challenge",
+      "domain": "Keep [0,1] but pass numNodes=1. Read back the full destination and the maximum.",
+      "statement": "Both give [1,-1,77] and return 1. Parent trace [score(0)] → landed [bulk(0)].",
+      "basis": "The count bounds both consumed nodes and written slots, independently of array lengths.",
+      "falsifier": "A suffix is prefetched as a score, written, included in the maximum, or sent as a second requested node.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[1.0, -1.0, 77.0]|1.0|[score0]"
+        },
+        "fix": {
+          "return": "[1.0, -1.0, 77.0]|1.0|[bulk[0]]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[1.0, -1.0, 77.0]|1.0|[score0]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17067-cd2cf394/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[1.0, -1.0, 77.0]|1.0|[bulk[0]]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17067-cd2cf394/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-17067-cd2cf394",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17067-cd2cf394/change-plan/receipts/93b6b2a1f41d820ed467026f26fd374e0784a7aae630253bd57ff62c441b092a.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-17067-cd2cf394/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "apache/lucene#17067.5",
+      "role": "Remaining defect",
+      "domain": "Through the public fixed-target float-array overload of the same wrapper supply a FlatVectorsScorer whose return implements RandomVectorScorer directly, outside the nested AbstractRandomVectorScorer base class.",
+      "statement": "Both pins are predicted to throw ClassCastException before the caller can score.",
+      "basis": "The public delegate interface permits RandomVectorScorer, while this neighboring wrapper route casts to the narrower implementation class.",
+      "falsifier": "The wrapper accepts the interface implementation and produces its correct scalar score.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "ClassCastException"
+        },
+        "fix": {
+          "return": "ClassCastException"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "ClassCastException"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17067-cd2cf394/observations.json"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "ClassCastException"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17067-cd2cf394/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-17067-cd2cf394",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17067-cd2cf394/change-plan/receipts/9a1787dc5953dce93de91428b30b6c07fc00813b581d5522d33b27b58e500702.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-17067-cd2cf394/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Preserve vector score order and delegate bulk scoring as a single operation",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR and package-level regression count bulk and scalar callbacks. The proposed recording supplier reaches the same change through the exported wrapper, and makes the maximum and output array independently observable. Timing cannot distinguish dispatch reliably.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-lucene-17067-cd2cf394",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "accba30d7cacfb6984e58bf4c00621ff2a0b94b8",
+      "finishedAt": "2026-12-01T14:58:25+00:00",
+      "receiptSha256": "b13c1eac31d4d2433328f1c07424692ee3315219ebf0dadc2c0b4c177be38444",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-lucene-17067-cd2cf394.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-17067-cd2cf394/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-lucene-17067-cd2cf394/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/19db64a67fc56d5f7e08e640dd1b8ceb803f878920c31fbd830327f612b3e0bc.json",
+        "job": "20261201-100000-java-pr-project-dept-lucene-17067-landed-bce2468d",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 10,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2646.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

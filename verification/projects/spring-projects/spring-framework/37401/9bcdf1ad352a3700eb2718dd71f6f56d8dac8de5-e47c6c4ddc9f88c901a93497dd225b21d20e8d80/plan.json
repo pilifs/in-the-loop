@@ -1,0 +1,109 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37401",
+  "revisions": {
+    "parent": "9bcdf1ad352a3700eb2718dd71f6f56d8dac8de5",
+    "fix": "e47c6c4ddc9f88c901a93497dd225b21d20e8d80"
+  },
+  "summary": "Make equality symmetric for a composite map's visible entries",
+  "entry": "Create c with CollectionUtils.compositeMap over {a=1} and {b=2}, and an independent ordinary map e with those two entries. Test equality in each direction. For the hash-table observation use an ordinary HashSet and insert e first.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "spring-projects/spring-framework#37401.1",
+      "role": "Intent",
+      "domain": "c.equals(e)",
+      "statement": "Parent false → landed true.",
+      "basis": "Maps are equal exactly when they have the same key/value mappings. The objects were allocated independently.",
+      "falsifier": "Landed rejects the equal ordinary map or parent already accepts it.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "false"
+        },
+        "fix": {
+          "return": "true"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "spring-projects/spring-framework#37401.2",
+      "role": "Variation",
+      "domain": "Reverse only the receiver and argument to e.equals(c)",
+      "statement": "True on both.",
+      "basis": "The regular map checks the composite's visible key/value lookups.",
+      "falsifier": "Direction still changes the landed answer.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true"
+        },
+        "fix": {
+          "return": "true"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "spring-projects/spring-framework#37401.3",
+      "role": "Control",
+      "domain": "Change e's value at b from 2 to 3",
+      "statement": "Both return false for c.equals(e).",
+      "basis": "Equal keys and sizes do not compensate for differing values.",
+      "falsifier": "Landed ignores the changed value.",
+      "control": "Independent expected readback: Equal keys and sizes do not compensate for differing values.",
+      "expected": {
+        "parent": {
+          "return": "false"
+        },
+        "fix": {
+          "return": "false"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "spring-projects/spring-framework#37401.4",
+      "role": "Challenge",
+      "domain": "Add e, then c, to an initially empty HashSet. Record both add results and size. Also read c.hashCode()",
+      "statement": "Parent [true,true], size 2. Landed [true,false], size 1, with hash 192.",
+      "basis": "A map's hash is the sum of key/value XOR hashes: (97 XOR 1)+(98 XOR 2)=192. Parent identity equality ensures distinct entries even in the event of a hash collision.",
+      "falsifier": "Equal maps occupy two slots on landed, or its hash differs from 192.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true|true|2"
+        },
+        "fix": {
+          "return": "true|false|1|192"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Make equality symmetric for a composite map's visible entries",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR reports the asymmetric parent result. Landed tests include null values and a colliding hidden key. Comparing only the ordinary map to the composite would pass the parent. Readback through HashSet tests the joint equality and hash contract.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[CompositeMap.java](https://github.com/spring-projects/spring-framework/blob/e47c6c4ddc9f88c901a93497dd225b21d20e8d80/spring-core/src/main/java/org/springframework/util/CompositeMap.java) · [CompositeMapTests.java](https://github.com/spring-projects/spring-framework/blob/e47c6c4ddc9f88c901a93497dd225b21d20e8d80/spring-core/src/test/java/org/springframework/util/CompositeMapTests.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-framework/37401/9bcdf1ad352a3700eb2718dd71f6f56d8dac8de5-e47c6c4ddc9f88c901a93497dd225b21d20e8d80/public",
+    "setupTask": "landed-tests",
+    "provider": "org.springframework.util.CollectionUtils",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "spring-framework-37401"
+  }
+}

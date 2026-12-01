@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/lucene/pull/16582",
+  "revisions": {
+    "parent": "bc9adc96cc58d1e20761d961a2ab865eaede3962",
+    "fix": "a4d32c044e06430dd9ad452cc41ff4f6550073ef"
+  },
+  "entry": "org.apache.lucene.search.IndexSearcher",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Supply equivalent alternatives A then B.",
+      "prediction": "Parent returns its wrapper. Landed returns A by identity.",
+      "basis": "Either leaf matches precisely f:x. Once the rewrites compare equal the first alternative suffices.",
+      "refutation": "The landed result remains wrapped or chooses a different object.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "wrapper|true"
+        },
+        "fix": {
+          "return": "A|true"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the ordered alternatives to B then A.",
+      "prediction": "Parent returns the reversed wrapper. Landed returns B by identity.",
+      "basis": "The implementation picks the first of the equal alternatives.",
+      "refutation": "The second leaf is returned, or either pin changes the represented term.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "wrapper|true"
+        },
+        "fix": {
+          "return": "B|true"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Use the same match-all leaf on both sides.",
+      "prediction": "Both return a MatchAllDocsQuery.",
+      "basis": "Match-all simplification predates this PR.",
+      "refutation": "A wrapper remains on either pin.",
+      "control": "Independent expected readback: Match-all simplification predates this PR.",
+      "expected": {
+        "parent": {
+          "return": "MatchAllDocsQuery"
+        },
+        "fix": {
+          "return": "MatchAllDocsQuery"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "On a single in-memory segment index three documents in order with indexed sorted numeric field f=[100, absent, 102]. Rewrite SortedNumericDocValuesField.newSlowRangeQuery(\"f\",0,250) and search in Sort.INDEXORDER.",
+      "prediction": "Parent preserves its range query. Landed rewrites to FieldExistsQuery(\"f\"). Both give ordered document IDs [0,2].",
+      "basis": "All stored values fit the range, but doc 1 lacks the field.",
+      "refutation": "Match-all leaks the absent document, another hit order appears, or the landed range stays wrapped.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "SortedNumericDocValuesRangeQuery|[0, 2]"
+        },
+        "fix": {
+          "return": "exists:f|[0, 2]"
+        }
+      }
+    }
+  ]
+}

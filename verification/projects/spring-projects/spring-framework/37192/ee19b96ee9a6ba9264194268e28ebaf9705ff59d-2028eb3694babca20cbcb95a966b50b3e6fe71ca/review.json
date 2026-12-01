@@ -1,0 +1,345 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37192",
+  "kind": "landed",
+  "summary": "Make charset and quality parameter names case-insensitive",
+  "revisions": {
+    "parent": "ee19b96ee9a6ba9264194268e28ebaf9705ff59d",
+    "fix": "2028eb3694babca20cbcb95a966b50b3e6fe71ca"
+  },
+  "compare": "https://github.com/spring-projects/spring-framework/compare/ee19b96ee9a6ba9264194268e28ebaf9705ff59d...2028eb3694babca20cbcb95a966b50b3e6fe71ca",
+  "submittedHead": "2028eb3694babca20cbcb95a966b50b3e6fe71ca",
+  "targetTip": "ee19b96ee9a6ba9264194268e28ebaf9705ff59d",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "spring-projects/spring-framework#37192.1",
+      "role": "Intent",
+      "domain": "Compare A to B.",
+      "statement": "Parent [false,negative,unequal hashes] → landed [true,zero,equal hashes].",
+      "basis": "Parameter names and charset identifiers are case-insensitive. Equal keys must have equal hash codes. The parent compares these particular unquoted spellings lexically when A is the receiver.",
+      "falsifier": "Asymmetric classification, nonzero comparison or unequal hashes on the landed values.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "false|-1|false"
+        },
+        "fix": {
+          "return": "true|0|true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "false|-1|false"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-371-9c164e2a/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true|0|true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-371-9c164e2a/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-spring-framework-371-9c164e2a",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-371-9c164e2a/change-plan/receipts/4ba3ae2de0c364413a1831ce9cd008dd956de6bad3203dd1472e73ff1a7c7fa1.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-371-9c164e2a/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "spring-projects/spring-framework#37192.2",
+      "role": "Variation",
+      "domain": "Reverse only the direction and compare B to A.",
+      "statement": "Parent [true,zero,unequal hashes] → landed [true,zero,equal hashes].",
+      "basis": "The parent chooses the charset branch from its lowercase receiver key. Equality must be symmetric and sorting consistent in both directions.",
+      "falsifier": "Changing the receiver changes the landed result.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true|0|false"
+        },
+        "fix": {
+          "return": "true|0|true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true|0|false"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-371-9c164e2a/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true|0|true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-371-9c164e2a/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-spring-framework-371-9c164e2a",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-371-9c164e2a/change-plan/receipts/65d4888fb3a389591c2b61d5b22036dae6bf303f09a7868bbcb8cbb1358b4a72.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-371-9c164e2a/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "spring-projects/spring-framework#37192.3",
+      "role": "Control",
+      "domain": "Use ordinary parameter pairs text/plain;profile=A and text/plain;PROFILE=B.",
+      "statement": "Both report unequal; the first compares less than the second.",
+      "basis": "These ordinary parameter values keep their case-sensitive lexical meaning.",
+      "falsifier": "The implementation folds ordinary values along with parameter names.",
+      "control": "Independent expected readback: These ordinary parameter values keep their case-sensitive lexical meaning.",
+      "expected": {
+        "parent": {
+          "return": "false|-1"
+        },
+        "fix": {
+          "return": "false|-1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "false|-1"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-371-9c164e2a/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "false|-1"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-371-9c164e2a/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-spring-framework-371-9c164e2a",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-371-9c164e2a/change-plan/receipts/9c068aa4a440ddcda92f5590c1f9f8426fe56c69788597d5587ab631197d830c.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-371-9c164e2a/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "spring-projects/spring-framework#37192.4",
+      "role": "Challenge",
+      "domain": "Parse MediaType text/plain;Q=0.5, call removeQualityValue, then inspect getParameter(\"q\"), getQualityValue() and the original. Separately parse text/plain;Q=1.1.",
+      "statement": "Parent copy still has \"0.5\" and quality 0.5 and accepts 1.1. Landed copy has no q and quality 1.0, and rejects 1.1 with InvalidMediaTypeException. The original remains 0.5 on both.",
+      "basis": "Quality lookup already ignores key case. Removal should restore the absent default; the accepted interval ends at 1.",
+      "falsifier": "A stale uppercase parameter, unexpected mutation, or rejection during a valid parse.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "0.5|0.5|0.5|accepted"
+        },
+        "fix": {
+          "return": "null|1.0|0.5|InvalidMediaTypeException"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "0.5|0.5|0.5|accepted"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-371-9c164e2a/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "null|1.0|0.5|InvalidMediaTypeException"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-371-9c164e2a/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-spring-framework-371-9c164e2a",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-371-9c164e2a/change-plan/receipts/b7ebd831a9f03bceedfc145b332ffa36c7200c8f21366586e4b4e6fd59c02059.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-371-9c164e2a/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "spring-projects/spring-framework#37192.5",
+      "role": "Remaining defect",
+      "domain": "Construct new MediaType(\"text\",\"plain\",Map.of(\"q\",\"0.1234\")) and use toString as an outgoing Accept field value.",
+      "statement": "Both are predicted to emit text/plain;q=0.1234 unchanged. RFC 9110 permits a sender at most three digits after the decimal point.",
+      "basis": "The constructor checks the parsed double’s range only; exact serialization tests the sender-side requirement independently of parser tolerance.",
+      "falsifier": "Construction prevents an over-precision value or the emitted weight uses at most three fractional digits.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "text/plain;q=0.1234"
+        },
+        "fix": {
+          "return": "text/plain;q=0.1234"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "text/plain;q=0.1234"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-371-9c164e2a/observations.json"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "text/plain;q=0.1234"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-371-9c164e2a/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-spring-framework-371-9c164e2a",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-371-9c164e2a/change-plan/receipts/f4b24ebfa5771a7460d8ab0903dac90161601442e3468064809fc3243c89d704.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-371-9c164e2a/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Make charset and quality parameter names case-insensitive",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR reports the mixed-case inconsistency and the Q validation gap. MimeTypeTests covers equality, hashes and ordering; MediaTypeTests covers removal and rejection. Testing only the canonical lowercase spelling misses the discrepancy. The four-digit sender prediction is independent of any obligation to reject received fields.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-spring-framework-371-9c164e2a",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "e1278481b8b54553db425ee3a2a6a9e1b004062f",
+      "finishedAt": "2026-12-01T15:17:30+00:00",
+      "receiptSha256": "27ae2902ebea6a69aac1636ad6c9bf112d36cbe375fd22a6ec189660120ebd15",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-spring-framework-371-9c164e2a.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-371-9c164e2a/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-spring-framework-371-9c164e2a/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/0b9e6b69659997cebf5d810afedccd732217e9ff307d2fe0746f22472475d992.json",
+        "job": "20261201-100000-java-pr-project-dept-spring-framework-371-a66bf8c3",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 10,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 3791.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "runtimeSetup": {
+    "key": "d7f322fa2b2281e694c566cddc1e945530fedbb82bef06575d7728b751faafe1",
+    "record": "runtime-setup.json"
+  },
+  "originalDeployment": "original-deployment.json"
+}

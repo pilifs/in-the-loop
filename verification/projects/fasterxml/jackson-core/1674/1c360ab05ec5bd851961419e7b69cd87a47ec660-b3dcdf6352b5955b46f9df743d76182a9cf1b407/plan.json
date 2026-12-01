@@ -1,0 +1,109 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1674",
+  "revisions": {
+    "parent": "1c360ab05ec5bd851961419e7b69cd87a47ec660",
+    "fix": "b3dcdf6352b5955b46f9df743d76182a9cf1b407"
+  },
+  "summary": "Preserve Base64 text, padding and separator position at a line boundary",
+  "entry": "Construct a padded Base64Variant from the MIME alphabet with maximum line length four. Call the quoted encode overload with separator U+007E with bytes 01 02 03. Record the entire returned Java String including outer double quotes.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "FasterXML/jackson-core#1674.1",
+      "role": "Intent",
+      "domain": "01 02 03, maximum four characters per line",
+      "statement": "Both return the characters `\"AQID~\"` including the two quotation marks and the trailing tilde.",
+      "basis": "One complete 24-bit group consumes four sextets and completes exactly one line before the closing quote.",
+      "falsifier": "Missing final separator, different sextets, or wrong quote position.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "\"AQID~\""
+        },
+        "fix": {
+          "return": "\"AQID~\""
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "FasterXML/jackson-core#1674.2",
+      "role": "Variation",
+      "domain": "Reverse only the input bytes to 03 02 01",
+      "statement": "Both produce `\"AwIB~\"`.",
+      "basis": "The same 24 bits in reverse byte order have sextets 0,48,8,1.",
+      "falsifier": "Reversed bytes are treated as the original sequence or change padding.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "\"AwIB~\""
+        },
+        "fix": {
+          "return": "\"AwIB~\""
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "FasterXML/jackson-core#1674.3",
+      "role": "Control",
+      "domain": "Use just 01 02 with the same settings",
+      "statement": "Both produce `\"AQI=\"`.",
+      "basis": "A two-byte tail needs one padding character and the partial-chunk path emits no separator.",
+      "falsifier": "Spurious separator or incorrect padding.",
+      "control": "Independent expected readback: A two-byte tail needs one padding character and the partial-chunk path emits no separator.",
+      "expected": {
+        "parent": {
+          "return": "\"AQI=\""
+        },
+        "fix": {
+          "return": "\"AQI=\""
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "FasterXML/jackson-core#1674.4",
+      "role": "Challenge",
+      "domain": "Use the intent bytes with the default two-argument encode(input,false) on the same variant and decode the resulting sextets after removing the final two-character backslash-n separator",
+      "statement": "Both yield AQID followed by literal backslash and n. Decoding AQID yields 01 02 03.",
+      "basis": "The two-argument API's wire separator and the decoder provide a second public boundary.",
+      "falsifier": "Wrong separator representation or different decoded bytes.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "AQID\\n|[1, 2, 3]"
+        },
+        "fix": {
+          "return": "AQID\\n|[1, 2, 3]"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Preserve Base64 text, padding and separator position at a line boundary",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR describes an allocation change and promises identical text, including trailing separators. The pinned codec test supplies boundary examples. Output equality cannot establish allocation counts or the benchmark's speed. The PR description's general preservation claim has one explicit exception. The parent returns the empty string for empty input, no quotes and a null separator. The landed overload explicitly rejects null with NullPointerException before encoding. Its Javadoc and test document this compatibility change.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[Base64Variant.java](https://github.com/FasterXML/jackson-core/blob/b3dcdf6352b5955b46f9df743d76182a9cf1b407/src/main/java/tools/jackson/core/Base64Variant.java) · [Base64CodecTest.java](https://github.com/FasterXML/jackson-core/blob/b3dcdf6352b5955b46f9df743d76182a9cf1b407/src/test/java/tools/jackson/core/unittest/base64/Base64CodecTest.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/fasterxml/jackson-core/1674/1c360ab05ec5bd851961419e7b69cd87a47ec660-b3dcdf6352b5955b46f9df743d76182a9cf1b407/public",
+    "setupTask": "landed-tests",
+    "provider": "tools.jackson.core.Base64Variant",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "jackson-core-1674"
+  }
+}

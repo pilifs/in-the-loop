@@ -1,0 +1,295 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/lucene/pull/16530",
+  "kind": "landed",
+  "summary": "Route directory copies through the destination wrapper's public output hook",
+  "revisions": {
+    "parent": "e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60",
+    "fix": "7fbd268187fbac24853291acb098f03e65233ba1"
+  },
+  "compare": "https://github.com/apache/lucene/compare/e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60...7fbd268187fbac24853291acb098f03e65233ba1",
+  "submittedHead": "c022b219276280b558b910efa954dfe7906bcdc4",
+  "targetTip": "e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/lucene#16530.1",
+      "role": "Intent",
+      "domain": "Copy a→x then b→y",
+      "statement": "Parent hook trace [], landed [x,y]. Both copies contain x=[11], y=[22].",
+      "basis": "The wrapper owns per-file bookkeeping. The original forwarding path bypasses its createOutput override.",
+      "falsifier": "Bytes arrive but the landed hook misses a name, repeats one or sees the wrong order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[]|11|22"
+        },
+        "fix": {
+          "return": "[x, y]|11|22"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[]|11|22"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16530-c9db178d/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[x, y]|11|22"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16530-c9db178d/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-16530-c9db178d",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16530-c9db178d/change-plan/receipts/5aa5bad6a9c1d59ae9872e3f583e67c042dc711c7c01eaf65621e505641a2d70.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16530-c9db178d/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/lucene#16530.2",
+      "role": "Variation",
+      "domain": "Reverse only the order of the two copy calls",
+      "statement": "Parent [], landed [y,x]. Destination payloads on both remain x=[11], y=[22].",
+      "basis": "Each call has a distinct destination and must consult the wrapper synchronously.",
+      "falsifier": "The trace stays [x,y] or names are attached to the wrong bytes.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[]|11|22"
+        },
+        "fix": {
+          "return": "[y, x]|11|22"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[]|11|22"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16530-c9db178d/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[y, x]|11|22"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16530-c9db178d/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-16530-c9db178d",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16530-c9db178d/change-plan/receipts/c03dcbe72edf5b3137c541dccfc7220bbfdea808a84d7f0ab033b4332a5ce293.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16530-c9db178d/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/lucene#16530.3",
+      "role": "Control",
+      "domain": "Create x directly with wrapper.createOutput and write byte 11",
+      "statement": "Both log [x] and read back [11].",
+      "basis": "Direct output dispatch establishes the hook and independent reader work without copyFrom.",
+      "falsifier": "Missing hook or incorrect source-independent byte.",
+      "control": "Independent expected readback: Direct output dispatch establishes the hook and independent reader work without copyFrom.",
+      "expected": {
+        "parent": {
+          "return": "[x]|11"
+        },
+        "fix": {
+          "return": "[x]|11"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[x]|11"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16530-c9db178d/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[x]|11"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16530-c9db178d/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-16530-c9db178d",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16530-c9db178d/change-plan/receipts/0f9f6e55729241415bb59df3edfaea3947252554c91a78fe86f0317a7b38e232.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16530-c9db178d/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/lucene#16530.4",
+      "role": "Challenge",
+      "domain": "Make the wrapper's createOutput throw a designated IOException E for the fresh x before allocation; call just copyFrom(a,x)",
+      "statement": "Parent bypasses the hook and x reads [11]. Landed propagates E, records [x] and leaves the underlying directory empty. Source a still reads [11] on both.",
+      "basis": "A wrapper veto must stop the file creation. listAll and source readback test cleanup separately from exception type.",
+      "falsifier": "The caller sees E but x exists, the original file changes, or the parent consults the hook.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "false|[]|[x]|11|11"
+        },
+        "fix": {
+          "return": "true|[x]|[]|11"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "false|[]|[x]|11|11"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16530-c9db178d/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true|[x]|[]|11"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16530-c9db178d/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-16530-c9db178d",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16530-c9db178d/change-plan/receipts/8302e248ee12620ba6da3e60777d901ce36741e1a2c758fa43e91b4de0aabce3.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16530-c9db178d/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Route directory copies through the destination wrapper's public output hook",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "TestFilterDirectory uses an in-memory copy, a recording wrapper and independent IndexInput. The migration notes also document the abstract method on Directory. Existence of the copied file alone would pass the old delegation path.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-lucene-16530-c9db178d",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "7fd725e744471ca9fd3829fdab3f688e34c89f99",
+      "finishedAt": "2026-12-01T14:58:14+00:00",
+      "receiptSha256": "33a496b98cf1bc2bf8d096d41e043a8d6892f04a54bded394d1325c48e2c1d60",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-lucene-16530-c9db178d.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16530-c9db178d/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-lucene-16530-c9db178d/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/95dc1dc707a69171cf1db9bd3a78c3000557aad5061855a2435eda92664ba634.json",
+        "job": "20261201-100000-java-pr-project-dept-lucene-16530-landed-b1219401",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2635.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

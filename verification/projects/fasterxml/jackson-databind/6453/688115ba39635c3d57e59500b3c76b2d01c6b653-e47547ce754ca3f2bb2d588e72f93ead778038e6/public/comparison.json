@@ -1,0 +1,111 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/fasterxml/jackson-databind/pull/6453",
+  "revisions": {
+    "parent": "688115ba39635c3d57e59500b3c76b2d01c6b653",
+    "fix": "e47547ce754ca3f2bb2d588e72f93ead778038e6"
+  },
+  "entry": "tools.jackson.databind.json.JsonMapper",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Serialize a list wrapping [A,A,B] with writeValueAsString.",
+      "prediction": "Both emit [\"A\",\"A\",\"B\"]. Parent contextualization callbacks [A,A,B] → landed [A,B].",
+      "basis": "The two As share an output class and property context. A B needs a separate delegate.",
+      "refutation": "A wrong JSON sequence, a redundant landed A callback or reuse of A for B.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[\"A\",\"A\",\"B\"]|[A, A, B]"
+        },
+        "fix": {
+          "return": "[\"A\",\"A\",\"B\"]|[A, B]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the list to [B,A,A].",
+      "prediction": "Both emit [\"B\",\"A\",\"A\"]. Parent callbacks [B,A,A] → landed [B,A].",
+      "basis": "First encounter determines contextualization order, repeated output types can reuse the result.",
+      "refutation": "JSON or callbacks preserve the forward order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[\"B\",\"A\",\"A\"]|[B, A, A]"
+        },
+        "fix": {
+          "return": "[\"B\",\"A\",\"A\"]|[B, A]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Wrap [null,A,null] as three non-null Input instances.",
+      "prediction": "Both emit [null,\"A\",null] with one A contextualization.",
+      "basis": "A conversion result of null has no runtime class to resolve.",
+      "refutation": "Contextualization for a null result, lost positions, or extra calls.",
+      "control": "Independent expected readback: A conversion result of null has no runtime class to resolve.",
+      "expected": {
+        "parent": {
+          "return": "[null,\"A\",null]|[A]"
+        },
+        "fix": {
+          "return": "[null,\"A\",null]|[A]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Use the same counting A serializer for two named Input properties first and second on two successive beans, explicitly ordering the properties first,second.",
+      "prediction": "Both emit two objects with those two \"A\" fields in that order. Parent makes four A contextualizations, landed two, one per property.",
+      "basis": "Reuse within a property must preserve property-specific context.",
+      "refutation": "A single delegate shared across both properties or four repeated landed resolutions.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[{\"first\":\"A\",\"second\":\"A\"},{\"first\":\"A\",\"second\":\"A\"}]|[A:first, A:second, A:first, A:second]"
+        },
+        "fix": {
+          "return": "[{\"first\":\"A\",\"second\":\"A\"},{\"first\":\"A\",\"second\":\"A\"}]|[A:first, A:second]"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "args": [
+        "5"
+      ],
+      "history": "On one mapper, write the Unix epoch via a Date-to-Object converter on a Date property patterned HH:mm. Use a UTC ObjectWriter then a GMT+02:00 ObjectWriter, inspecting the same property in order.",
+      "prediction": "Parent is predicted to write [\"00:00\",\"02:00\"]; landed [\"00:00\",\"00:00\"]. The PR explicitly describes the first writer’s timezone remaining in effect.",
+      "basis": "Two writer-level timezones at the same instant differ by two hours, even when the output class and property match.",
+      "refutation": "Landed honors the second writer’s zone or parent also reuses the first zone.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "{\"stamp\":\"00:00\"}|{\"stamp\":\"02:00\"}"
+        },
+        "fix": {
+          "return": "{\"stamp\":\"00:00\"}|{\"stamp\":\"00:00\"}"
+        }
+      }
+    }
+  ]
+}

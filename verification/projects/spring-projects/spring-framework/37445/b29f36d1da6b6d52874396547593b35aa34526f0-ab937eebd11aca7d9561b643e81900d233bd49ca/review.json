@@ -1,0 +1,299 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37445",
+  "kind": "landed",
+  "summary": "Destroy filters in reverse registration order and preserve the first failure",
+  "revisions": {
+    "parent": "b29f36d1da6b6d52874396547593b35aa34526f0",
+    "fix": "ab937eebd11aca7d9561b643e81900d233bd49ca"
+  },
+  "compare": "https://github.com/spring-projects/spring-framework/compare/b29f36d1da6b6d52874396547593b35aa34526f0...ab937eebd11aca7d9561b643e81900d233bd49ca",
+  "submittedHead": "2b2e0af23c970f8583ff96a854b99336585a18f8",
+  "targetTip": "bcb4fbf31ca15f88697da1281894281ba4d6324d",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "spring-projects/spring-framework#37445.1",
+      "role": "Intent",
+      "domain": "Register [A,B,C].",
+      "statement": "Parent calls [C], throws c with no suppressed exceptions. Landed calls [C,B,A], throws the same c with suppressed [a].",
+      "basis": "Destruction is reverse registration order. First failure remains primary and subsequent failures retain encounter order.",
+      "falsifier": "Missing B, a new wrapper, a different primary or missing suppressed a.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[C]|c|[]"
+        },
+        "fix": {
+          "return": "[C, B, A]|c|[a]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[C]|c|[]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-1fff1f6e/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[C, B, A]|c|[a]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-1fff1f6e/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-spring-framework-374-1fff1f6e",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-1fff1f6e/change-plan/receipts/8baac080ea381b4c083fea6f30247dc541c71e0af606a79cf6bbaf0f2a4d7d7f.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-1fff1f6e/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "spring-projects/spring-framework#37445.2",
+      "role": "Variation",
+      "domain": "Reverse only registration to [C,B,A].",
+      "statement": "Parent [A], throws a alone. Landed [A,B,C], throws a with suppressed [c].",
+      "basis": "The first failing callback is now A.",
+      "falsifier": "The landed primary stays c or B is skipped.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[A]|a|[]"
+        },
+        "fix": {
+          "return": "[A, B, C]|a|[c]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[A]|a|[]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-1fff1f6e/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[A, B, C]|a|[c]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-1fff1f6e/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-spring-framework-374-1fff1f6e",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-1fff1f6e/change-plan/receipts/cb193bba49c9afd041399478d09152fc4bb9fb73093300acd8713de3ea1772f2.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-1fff1f6e/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "spring-projects/spring-framework#37445.3",
+      "role": "Control",
+      "domain": "All three destroy callbacks succeed, registered [A,B,C].",
+      "statement": "Both call [C,B,A] exactly once and return normally.",
+      "basis": "Previous lifecycle order is preserved on the success path.",
+      "falsifier": "Changed order, duplicate callback or thrown exception.",
+      "control": "Independent expected readback: Previous lifecycle order is preserved on the success path.",
+      "expected": {
+        "parent": {
+          "return": "[C, B, A]|ok"
+        },
+        "fix": {
+          "return": "[C, B, A]|ok"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[C, B, A]|ok"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-1fff1f6e/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[C, B, A]|ok"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-1fff1f6e/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-spring-framework-374-1fff1f6e",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-1fff1f6e/change-plan/receipts/2b7b3aeb29544a0429a0c434e3b68f93d6affb93517acbe8eae00093bcd79f71.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-1fff1f6e/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "spring-projects/spring-framework#37445.4",
+      "role": "Challenge",
+      "domain": "For [A,B,C] let all three throw distinct exceptions a,b,c. Also check the actual suppression array's object identities.",
+      "statement": "Parent calls only C, rethrows c alone. Landed calls [C,B,A], rethrows c and exposes suppressed [b,a].",
+      "basis": "The secondary failure order is observable independently of mere callback completion.",
+      "falsifier": "Suppressed order is swapped, contains c, or contains wrapper objects.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[C]|c|[]"
+        },
+        "fix": {
+          "return": "[C, B, A]|c|[b, a]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[C]|c|[]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-1fff1f6e/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[C, B, A]|c|[b, a]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-1fff1f6e/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-spring-framework-374-1fff1f6e",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-1fff1f6e/change-plan/receipts/e0205fcc043089b33284b249bbc2f3d21cef5343ebd51e974a5b2dd4fb68c0fc.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-1fff1f6e/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Destroy filters in reverse registration order and preserve the first failure",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The pinned tests assert reverse destruction, propagation across RuntimeException and Error, suppression ordering, and skipping self-suppression for the same throwable. Merely catching the first error cannot establish that B released its resources.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-spring-framework-374-1fff1f6e",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "accba30d7cacfb6984e58bf4c00621ff2a0b94b8",
+      "finishedAt": "2026-12-01T14:58:52+00:00",
+      "receiptSha256": "b4fc0eb14f4018af6284743d54890fb8271400798ccfea2c8f4c42d011418a79",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-spring-framework-374-1fff1f6e.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-1fff1f6e/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-1fff1f6e/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/5ddf4c3b225eeaeab10dd396306af8960752bc94ece7f16b7e48c45b34c2c530.json",
+        "job": "20261201-100000-java-pr-project-dept-spring-framework-374-99ceadd7",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2673.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "runtimeSetup": {
+    "key": "1107e11c82b4e20d321f1bd9dff12c1d7cc5f3d25e79f2ba92d7834db1ff1b27",
+    "record": "runtime-setup.json"
+  },
+  "originalDeployment": "original-deployment.json"
+}
