@@ -1,0 +1,855 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-015531-pr-eclipse-collect-1-review-78c8f944",
+  "title": "Review https://github.com/eclipse-collections/eclipse-collections/pull/1434 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 28.3s, peak 497.8 MiB (estimated 10m00s, 6.0 GiB); 62 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-015531-pr-eclipse-collect-1-review-78c8f944.json",
+    "sha256": "7c599591dfc2b17d2e80c3318388ea093f28603479e1c94ad46670dc94d948f5",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-015531-pr-eclipse-collect-1-review-78c8f944",
+      "title": "Review https://github.com/eclipse-collections/eclipse-collections/pull/1434 on the pinned landed change",
+      "description": "Fixed a bug in addAllAtIndex method. Closes #1433.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove",
+          "target:replay"
+        ],
+        "proof-line": [
+          "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4"
+        ],
+        "proof-generation": [
+          "a1b7688218056669ff91cca3af7f45c24c8e724917710c602c9df5444bd0c911"
+        ],
+        "proof-producer": [
+          "pr-eclipse-collect-1434-d3be70b705ed-brief"
+        ],
+        "proof-setup": [
+          "verification/setups/assembly-eclipse-collections-1434"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-eclipse-collect-1434-d3be70b705ed",
+      "batch": {
+        "id": "pr-eclipse-collect-1434-d3be70b705ed-proof",
+        "row": "review",
+        "work": "78c8f944954251250882368999c9ec72d4b1b8854fd4469cbd002299f100cebc"
+      },
+      "submitted": {
+        "at": "2026-12-01T01:55:31+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "edbabc899e1f14ac40453fc822d34abcb064ed6095c6a569e1aaf3ee6c3a1f9d"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "6G",
+        "duration": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4 ba6c9e185d401a29d0b0ba7f1cbe58c8f11a88ac77371ec4ef43a80ea2331f08",
+          "phase": "proof"
+        }
+      ],
+      "outputs": [
+        "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs"
+      ],
+      "supersedes": "20261201-015531-pr-eclipse-collect-1-review-7d51e2e5"
+    }
+  },
+  "sourceCommit": "5b5775c68cbe735c52045a2bc950b3455ef380f1",
+  "startedAt": "2026-12-01T02:49:28+00:00",
+  "finishedAt": "2026-12-01T02:50:07+00:00",
+  "wallSeconds": 39.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 504475,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 2400.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 522018816,
+    "wallSeconds": 28.3,
+    "cpuSeconds": 31.4,
+    "memoryOfEstimate": 0.08,
+    "durationOfEstimate": 0.05
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4 ba6c9e185d401a29d0b0ba7f1cbe58c8f11a88ac77371ec4ef43a80ea2331f08",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2400.0,
+      "cancelled": false,
+      "wallSeconds": 28.281,
+      "cpuSeconds": 31.418,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 522018816,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 4,
+        "bytes": 632,
+        "sha256": "b91fddac155e5b33192e0b857f7378d93d991a98340391f806c652f88d9af57c",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "359-eclipse-boolean-list-insertion: task returns-parent: refuted (completed), receipt receipts/returns-parent/20261201T024939Z-26a4b717/result.json",
+        "359-eclipse-boolean-list-insertion: task returns-fix: established (completed), receipt receipts/returns-fix/20261201T024944Z-d8ee26b1/result.json",
+        "359-eclipse-boolean-list-insertion: task ordinary-contents-parent: established (completed), receipt receipts/ordinary-contents-parent/20261201T025005Z-505fd983/result.json",
+        "359-eclipse-boolean-list-insertion: task ordinary-contents-fix: established (completed), receipt receipts/ordinary-contents-fix/20261201T025006Z-3b816712/result.json"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/execution.json",
+      "change": "added",
+      "bytes": 1540,
+      "sha256": "56fc84c7e0ca52558c89c86f40fdb63539df79c532f344c857d09deed9a1b57a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-fix/20261201T025006Z-3b816712/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "3ff8b60b584a88ae67f3a763389c52670f35b9b9ca7e124d7c9e3b668baf5556",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-fix/20261201T025006Z-3b816712/plan.json",
+      "change": "added",
+      "bytes": 7436,
+      "sha256": "d38006b95c1c1c42dc225c4c46b7a975f1858004f915b18737a20b7fe84487f0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-fix/20261201T025006Z-3b816712/records/control-fix-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-fix/20261201T025006Z-3b816712/records/control-fix-jdk21.stdout",
+      "change": "added",
+      "bytes": 524288,
+      "sha256": "4b1f5da62fde2dc763b66ea32949c9cb04bf4b93ea0fe594665c2b4ed662279d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-fix/20261201T025006Z-3b816712/records/controls.json",
+      "change": "added",
+      "bytes": 524288,
+      "sha256": "43882e50a90d2e0cc7f6f9c862ae7028cbc0a7dc43b6fdc10347b3e71bcbb290",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-fix/20261201T025006Z-3b816712/records/execution.json",
+      "change": "added",
+      "bytes": 626541,
+      "sha256": "21aa5d29bab32bc0b74c39a739dde7fdd578b19572cdb4c7e48f3923a491ccfc",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-fix/20261201T025006Z-3b816712/records/streams.json",
+      "change": "added",
+      "bytes": 1950,
+      "sha256": "8282591f41ee1b724ef89f162a4be8cc6fe5e418a7268dcd436600ff452bdf15",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-fix/20261201T025006Z-3b816712/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 293,
+      "sha256": "81884d2a6d125e9f53426ca1a5108379bd9db59e6bf84a9e94d0f5e81a10454e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-fix/20261201T025006Z-3b816712/records/verifier.json",
+      "change": "added",
+      "bytes": 14570,
+      "sha256": "926bca5eef9ba21311645a477d906b103a9667dedf72b1c2f836b3b236232700",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-fix/20261201T025006Z-3b816712/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-fix/20261201T025006Z-3b816712/records/verifier.stdout",
+      "change": "added",
+      "bytes": 5287,
+      "sha256": "09082432f7f8a58363c975eedd8b1e026b80a08e0d8c3555d7eb9dd2db310f38",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-fix/20261201T025006Z-3b816712/result.json",
+      "change": "added",
+      "bytes": 16971,
+      "sha256": "1d936317380acb138209a436a4219bf297dfa83917eb5b45f99bf28d2c3c64f7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-fix/executions/20261201T025006Z-3b816712/attempt.json",
+      "change": "added",
+      "bytes": 12282,
+      "sha256": "eddab3c680d30f866aabbdf8e51edf5ad635cc4a577b2a0705d13b8228b7d471",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-fix/executions/20261201T025006Z-3b816712/checker.json",
+      "change": "added",
+      "bytes": 6782,
+      "sha256": "f775080701caf932992aafb7c80c789d387d631236bff0b4cd94fca7fed2ac13",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-fix/executions/20261201T025006Z-3b816712/correspondence.json",
+      "change": "added",
+      "bytes": 1459,
+      "sha256": "6da8f933832e64cd2c9455b788d2bf06415d74c06adbfd8b1f71a2421538093e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-parent/20261201T025005Z-505fd983/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "51e2f3669c0267511aad8973019397e300350d31d1fe39b1ce5caa31eb4f122c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-parent/20261201T025005Z-505fd983/plan.json",
+      "change": "added",
+      "bytes": 7345,
+      "sha256": "4f8bbc5650740e8ebd6c749ba32260add038b817da0a72e1ddb513f80f9a680d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-parent/20261201T025005Z-505fd983/records/control-parent-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-parent/20261201T025005Z-505fd983/records/control-parent-jdk21.stdout",
+      "change": "added",
+      "bytes": 524288,
+      "sha256": "a5c8490d96eb667c70a32ca3c7604edb0d957205f00c6c6d0050ceff58788118",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-parent/20261201T025005Z-505fd983/records/controls.json",
+      "change": "added",
+      "bytes": 524288,
+      "sha256": "23b3ceee51d5564bc29e7b660b5d0c43886e330a8ac1dfda71eba12089bd0598",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-parent/20261201T025005Z-505fd983/records/execution.json",
+      "change": "added",
+      "bytes": 626392,
+      "sha256": "e89f0198235721d6394db8d9ce2bdcc67f78a866bbb914e0d7f89a19a4ac05a9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-parent/20261201T025005Z-505fd983/records/streams.json",
+      "change": "added",
+      "bytes": 1974,
+      "sha256": "0b70777360d13156dbe4d55c710b71cdcb01091e8ecfe59123b96f466ae879bc",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-parent/20261201T025005Z-505fd983/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 293,
+      "sha256": "043dd191b5ba4c247c05d74cb7d206d3ccd9fce3c9f72cab8345d561004dbdcf",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-parent/20261201T025005Z-505fd983/records/verifier.json",
+      "change": "added",
+      "bytes": 14630,
+      "sha256": "9ca03ef7126366fbe7494bd8232c56da55761152a1bcb09c35bc88883b885a11",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-parent/20261201T025005Z-505fd983/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-parent/20261201T025005Z-505fd983/records/verifier.stdout",
+      "change": "added",
+      "bytes": 5291,
+      "sha256": "914b64d08f966d23158370b95303a317e05602e98bb9418aa6195bc21a93b57d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-parent/20261201T025005Z-505fd983/result.json",
+      "change": "added",
+      "bytes": 17035,
+      "sha256": "a37a936ae7aaf5ac01a66d3f6a9ca6375f16314b1aaf6760c089ab30fc009bd4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-parent/executions/20261201T025005Z-505fd983/attempt.json",
+      "change": "added",
+      "bytes": 12345,
+      "sha256": "94569e82190fc0d758db656eae07405c4db519d7bf6f5d0d99548cc89e9468fd",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-parent/executions/20261201T025005Z-505fd983/checker.json",
+      "change": "added",
+      "bytes": 6798,
+      "sha256": "13b9a92b1221caa9befd8a6c9bae4f219ecaaab90d65deed8645dc3d65dc3e10",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-parent/executions/20261201T025005Z-505fd983/correspondence.json",
+      "change": "added",
+      "bytes": 1462,
+      "sha256": "d306dcf457ca1fa7463de337c8731b29113aeaa6315a8acd6e8dc082e2e95393",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-fix/20261201T024944Z-d8ee26b1/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "9cd829f523f07a28ba03eb73148d1c6f7b9e7ba990f8461d35a26f3973c06b04",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-fix/20261201T024944Z-d8ee26b1/plan.json",
+      "change": "added",
+      "bytes": 7358,
+      "sha256": "2b52d61d9f4e2cde189cb842dad18612cde47b5668a8009dd0817d11a699361a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-fix/20261201T024944Z-d8ee26b1/records/control-fix-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-fix/20261201T024944Z-d8ee26b1/records/control-fix-jdk21.stdout",
+      "change": "added",
+      "bytes": 524288,
+      "sha256": "4b1f5da62fde2dc763b66ea32949c9cb04bf4b93ea0fe594665c2b4ed662279d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-fix/20261201T024944Z-d8ee26b1/records/controls.json",
+      "change": "added",
+      "bytes": 524288,
+      "sha256": "76de8835530a9fad59ab70c8f86e08df909ac7517e6510c34186d2515c16b1a7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-fix/20261201T024944Z-d8ee26b1/records/execution.json",
+      "change": "added",
+      "bytes": 626546,
+      "sha256": "bb6124656b428e68af02457b883dec557f26806ff9107fa195e6d0494a9f9167",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-fix/20261201T024944Z-d8ee26b1/records/streams.json",
+      "change": "added",
+      "bytes": 1950,
+      "sha256": "6fb17dbac7889b413b456a34ea84d2ab3acef54cf2999bf62cd16c02c6d98930",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-fix/20261201T024944Z-d8ee26b1/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 290,
+      "sha256": "fe9f7b1d8adcfc0a73e7edf5fd25744e4d60db064f63e667e5c3539dc0b457e5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-fix/20261201T024944Z-d8ee26b1/records/verifier.json",
+      "change": "added",
+      "bytes": 14575,
+      "sha256": "13164f415b8bf3ef4935ce980a5cab93b6e5d5ef86e942323a329b26d0fbb9ea",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-fix/20261201T024944Z-d8ee26b1/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-fix/20261201T024944Z-d8ee26b1/records/verifier.stdout",
+      "change": "added",
+      "bytes": 5296,
+      "sha256": "1b15eed72cf9e9cce733d5f918a62245764b11ae20e101ef568360db018d3e6d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-fix/20261201T024944Z-d8ee26b1/result.json",
+      "change": "added",
+      "bytes": 16925,
+      "sha256": "0003a9c0d94613c5432ad53bca79fbbbda2fdce2f7d1504b4077aaf1200d6b9a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-fix/executions/20261201T024944Z-d8ee26b1/attempt.json",
+      "change": "added",
+      "bytes": 12272,
+      "sha256": "55286f9fe308331f28e9e8e84f8b2d990acfdbf6cf404a8096b5ec93d5855325",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-fix/executions/20261201T024944Z-d8ee26b1/checker.json",
+      "change": "added",
+      "bytes": 6790,
+      "sha256": "d84f9ab2baafc2e8987577546b0a01b7d9aeb8523502aad349ff9a73baacad7b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-fix/executions/20261201T024944Z-d8ee26b1/correspondence.json",
+      "change": "added",
+      "bytes": 1462,
+      "sha256": "a624006dc361ed30f78e8b88381331b43f13510c6baa14f60d8631c7f07eb286",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-parent/20261201T024939Z-26a4b717/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "38472c7d868bdc79831363bbb42c44b297873e4b772a186041bb2ea820882b6f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-parent/20261201T024939Z-26a4b717/plan.json",
+      "change": "added",
+      "bytes": 7263,
+      "sha256": "3ca5ad83110931f98663bbc729c1c8e8ba218c6bbd27d15d62cc2980a7086f7f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-parent/20261201T024939Z-26a4b717/records/control-parent-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-parent/20261201T024939Z-26a4b717/records/control-parent-jdk21.stdout",
+      "change": "added",
+      "bytes": 524288,
+      "sha256": "a5c8490d96eb667c70a32ca3c7604edb0d957205f00c6c6d0050ceff58788118",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-parent/20261201T024939Z-26a4b717/records/controls.json",
+      "change": "added",
+      "bytes": 524288,
+      "sha256": "8e6735cc2c57d924352a5958fcea0967aa7f23420a2fb07a237b16739ca4f91d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-parent/20261201T024939Z-26a4b717/records/execution.json",
+      "change": "added",
+      "bytes": 628446,
+      "sha256": "c9677e486b17f8cadd39897171a5050f4f554013f73f5f014941eefc75d0ba7d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-parent/20261201T024939Z-26a4b717/records/streams.json",
+      "change": "added",
+      "bytes": 1974,
+      "sha256": "e26421d80db33fdac236099f096b4738cb48a29fa4b9be659da9b9078eee5278",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-parent/20261201T024939Z-26a4b717/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 527,
+      "sha256": "7076cbc5a218e73884e80f5a9b0b79a4c0e4392382b4fd866c602eda3d910c06",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-parent/20261201T024939Z-26a4b717/records/verifier.json",
+      "change": "added",
+      "bytes": 15132,
+      "sha256": "6c6f56beb59babd48fc70cdfbf951e8f39f69d1dc3aa888fd6e10b5e27bfe992",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-parent/20261201T024939Z-26a4b717/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-parent/20261201T024939Z-26a4b717/records/verifier.stdout",
+      "change": "added",
+      "bytes": 5746,
+      "sha256": "d89855837ce631b175456737768aeb619112b8b14239bf0c0ecc045bf14b44c2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-parent/20261201T024939Z-26a4b717/result.json",
+      "change": "added",
+      "bytes": 17733,
+      "sha256": "0529eb270ea2e431c39808012f910d046a8b57df0bf86860905acfb077d955ea",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-parent/executions/20261201T024939Z-26a4b717/attempt.json",
+      "change": "added",
+      "bytes": 12453,
+      "sha256": "0ce654572587234cfd744adf47eaebfc02506bc7a1314db93be41eb1980e422f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-parent/executions/20261201T024939Z-26a4b717/checker.json",
+      "change": "added",
+      "bytes": 7277,
+      "sha256": "5caab51e9b27579c5c4b5a2974dd576cc116e2dabc4bf737fc9a17915a43b5b0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-parent/executions/20261201T024939Z-26a4b717/correspondence.json",
+      "change": "added",
+      "bytes": 1465,
+      "sha256": "12b77dc7c17b877727605a9bdf37fcd4f56938bf0c73728540ba6bb217fd7236",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-parent/executions/20261201T024939Z-26a4b717/replay.json",
+      "change": "added",
+      "bytes": 2290,
+      "sha256": "a7dc7887ce9ac0f61a71c343bf6a095af55043b9815298e897d6b25b0fcc288a",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T02:51:03+00:00",
+    "applied": [
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/execution.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-fix/20261201T025006Z-3b816712/completion.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-fix/20261201T025006Z-3b816712/plan.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-fix/20261201T025006Z-3b816712/records/control-fix-jdk21.stderr",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-fix/20261201T025006Z-3b816712/records/control-fix-jdk21.stdout",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-fix/20261201T025006Z-3b816712/records/controls.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-fix/20261201T025006Z-3b816712/records/execution.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-fix/20261201T025006Z-3b816712/records/streams.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-fix/20261201T025006Z-3b816712/records/verifier-output.txt",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-fix/20261201T025006Z-3b816712/records/verifier.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-fix/20261201T025006Z-3b816712/records/verifier.stderr",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-fix/20261201T025006Z-3b816712/records/verifier.stdout",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-fix/20261201T025006Z-3b816712/result.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-fix/executions/20261201T025006Z-3b816712/attempt.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-fix/executions/20261201T025006Z-3b816712/checker.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-fix/executions/20261201T025006Z-3b816712/correspondence.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-parent/20261201T025005Z-505fd983/completion.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-parent/20261201T025005Z-505fd983/plan.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-parent/20261201T025005Z-505fd983/records/control-parent-jdk21.stderr",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-parent/20261201T025005Z-505fd983/records/control-parent-jdk21.stdout",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-parent/20261201T025005Z-505fd983/records/controls.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-parent/20261201T025005Z-505fd983/records/execution.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-parent/20261201T025005Z-505fd983/records/streams.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-parent/20261201T025005Z-505fd983/records/verifier-output.txt",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-parent/20261201T025005Z-505fd983/records/verifier.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-parent/20261201T025005Z-505fd983/records/verifier.stderr",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-parent/20261201T025005Z-505fd983/records/verifier.stdout",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-parent/20261201T025005Z-505fd983/result.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-parent/executions/20261201T025005Z-505fd983/attempt.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-parent/executions/20261201T025005Z-505fd983/checker.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/ordinary-contents-parent/executions/20261201T025005Z-505fd983/correspondence.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-fix/20261201T024944Z-d8ee26b1/completion.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-fix/20261201T024944Z-d8ee26b1/plan.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-fix/20261201T024944Z-d8ee26b1/records/control-fix-jdk21.stderr",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-fix/20261201T024944Z-d8ee26b1/records/control-fix-jdk21.stdout",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-fix/20261201T024944Z-d8ee26b1/records/controls.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-fix/20261201T024944Z-d8ee26b1/records/execution.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-fix/20261201T024944Z-d8ee26b1/records/streams.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-fix/20261201T024944Z-d8ee26b1/records/verifier-output.txt",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-fix/20261201T024944Z-d8ee26b1/records/verifier.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-fix/20261201T024944Z-d8ee26b1/records/verifier.stderr",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-fix/20261201T024944Z-d8ee26b1/records/verifier.stdout",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-fix/20261201T024944Z-d8ee26b1/result.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-fix/executions/20261201T024944Z-d8ee26b1/attempt.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-fix/executions/20261201T024944Z-d8ee26b1/checker.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-fix/executions/20261201T024944Z-d8ee26b1/correspondence.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-parent/20261201T024939Z-26a4b717/completion.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-parent/20261201T024939Z-26a4b717/plan.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-parent/20261201T024939Z-26a4b717/records/control-parent-jdk21.stderr",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-parent/20261201T024939Z-26a4b717/records/control-parent-jdk21.stdout",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-parent/20261201T024939Z-26a4b717/records/controls.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-parent/20261201T024939Z-26a4b717/records/execution.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-parent/20261201T024939Z-26a4b717/records/streams.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-parent/20261201T024939Z-26a4b717/records/verifier-output.txt",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-parent/20261201T024939Z-26a4b717/records/verifier.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-parent/20261201T024939Z-26a4b717/records/verifier.stderr",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-parent/20261201T024939Z-26a4b717/records/verifier.stdout",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-parent/20261201T024939Z-26a4b717/result.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-parent/executions/20261201T024939Z-26a4b717/attempt.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-parent/executions/20261201T024939Z-26a4b717/checker.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-parent/executions/20261201T024939Z-26a4b717/correspondence.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-78c8f944/receipts/returns-parent/executions/20261201T024939Z-26a4b717/replay.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "0fe6526eda650df97fc9a1474adcb528ab49bcd74581448ff309f3ad98b96400",
+    "changesDiff": {
+      "bytes": 4915634,
+      "kept": "changes.diff.gz",
+      "how": "gzipped"
+    }
+  },
+  "attempt": {
+    "id": "20261201-015531-pr-eclipse-collect-1-review-78c8f944.001.fa223f",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-015531-pr-eclipse-collect-1-review-78c8f944/001-fa223f",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "edbabc899e1f14ac40453fc822d34abcb064ed6095c6a569e1aaf3ee6c3a1f9d",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-015531-pr-eclipse-collect-1-review-78c8f944/001-fa223f/readiness/edbabc899e1f14ac",
+      "env": "ASSEMBLY_INPUTS",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-015531-pr-eclipse-collect-1-review-78c8f944/001-fa223f/readiness/edbabc899e1f14ac/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-015531-pr-eclipse-collect-1-review-78c8f944/001-fa223f/readiness/edbabc899e1f14ac/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-015531-pr-eclipse-collect-1-review-78c8f944/001-fa223f/readiness/edbabc899e1f14ac/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-01T02:38:59+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "/home/filip/.cache/in-the-loop/targets/sha256/c6/c628b4efe382d596b0fd41960019640d2b2be6c63690e5ee7cd82de580b88a8b",
+          "verified": true,
+          "sha256": "c628b4efe382d596b0fd41960019640d2b2be6c63690e5ee7cd82de580b88a8b",
+          "files": 1,
+          "bytes": 10109368
+        },
+        {
+          "path": "/home/filip/.cache/in-the-loop/targets/sha256/5a/5a95f8c6b49996fa0dfe81d930ea59ee13dc23b5bedf899988ee0446eafdf3ae",
+          "verified": true,
+          "sha256": "5a95f8c6b49996fa0dfe81d930ea59ee13dc23b5bedf899988ee0446eafdf3ae",
+          "files": 1,
+          "bytes": 1634433
+        },
+        {
+          "path": "/home/filip/.cache/in-the-loop/targets/sha256/10/10cf64ee6b1c58769a160f870b019fb819b89cba1fa3db01e20f001331b30f75",
+          "verified": true,
+          "sha256": "10cf64ee6b1c58769a160f870b019fb819b89cba1fa3db01e20f001331b30f75",
+          "files": 1,
+          "bytes": 10109374
+        },
+        {
+          "path": "/home/filip/.cache/in-the-loop/targets/sha256/fe/fe48f4b5999ef92a6d10e30f6d4e7775317377db77279d5152c4e93b2af5259f",
+          "verified": true,
+          "sha256": "fe48f4b5999ef92a6d10e30f6d4e7775317377db77279d5152c4e93b2af5259f",
+          "files": 1,
+          "bytes": 1634434
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/eclipse-collections.git",
+          "verified": false
+        },
+        {
+          "path": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261201-023653-resolve-edbabc899e1f-compile-one-public",
+        "host": "claude-vm"
+      }
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "39301a96f0e79a68e84ea72af8c559a7a6d71432",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/39301a96f0e79a68e84ea72af8c559a7a6d71432/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 10.6,
+  "declared": [
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 62
+      },
+      "producer": "20261201-015531-pr-eclipse-collect-1-review-78c8f944.001.fa223f"
+    }
+  ],
+  "changesDiff": "changes.diff.gz",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 3237.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 39.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 10.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 28.3,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 31.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 28.3
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T025007Z-37762329f5f54682",
+      "outputs": "20261201T025007Z-44137007e9d17239",
+      "diff": "20261201T025007Z-49241375804004c0"
+    }
+  }
+}

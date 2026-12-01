@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-01T02:50:27.811Z",
-  "duration_seconds": 212678,
+  "ended": "2026-12-01T02:51:18.752Z",
+  "duration_seconds": 212729,
   "stats": {
     "turns": 25,
-    "api_calls": 524,
-    "tool_calls": 967,
+    "api_calls": 530,
+    "tool_calls": 978,
     "tool_errors": 21,
     "compactions": 1,
     "peak_context_tokens": 549598,
     "usage": {
-      "input_tokens": 980855,
-      "output_tokens": 163085,
-      "cache_read_input_tokens": 141640576,
+      "input_tokens": 983828,
+      "output_tokens": 163810,
+      "cache_read_input_tokens": 142402816,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 456,
-    "exec": 456,
+    "exec": 462,
+    "Bash": 461,
     "wait": 40,
     "apply_patch": 12,
     "send_message_to_user_async": 3
@@ -64,24 +64,24 @@
     {
       "index": 1,
       "started": "2026-12-01T02:34:04.596Z",
-      "ended": "2026-12-01T02:50:27.811Z",
+      "ended": "2026-12-01T02:51:18.752Z",
       "turns": 0,
-      "api_calls": 78,
+      "api_calls": 84,
       "usage": {
-        "input_tokens": 99889,
-        "output_tokens": 18528,
-        "cache_read_input_tokens": 7340928,
+        "input_tokens": 102862,
+        "output_tokens": 19253,
+        "cache_read_input_tokens": 8103168,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 126260
+      "peak_context_tokens": 129551
     }
   ],
   "log": {
-    "sha256": "e0db87ec4a8efb0690a666343d3a6a9ca9113f304c4b57c5465892bb0dcefa38",
-    "bytes": 7523853,
-    "lines": 3628,
-    "gzip_bytes": 1395266,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/e0db87ec4a8efb0690a666343d3a6a9ca9113f304c4b57c5465892bb0dcefa38.jsonl.gz"
+    "sha256": "9db4da69edab795f644ddfe548b658a237c07c71bb87617d856777470ada6f57",
+    "bytes": 7576154,
+    "lines": 3663,
+    "gzip_bytes": 1403366,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/9db4da69edab795f644ddfe548b658a237c07c71bb87617d856777470ada6f57.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -652,6 +652,22 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261201-015531-pr-commons-lang-1635-review-ed72bfcb: passed: 1 passed step(s) in 4.2s, peak 148.0 MiB (estimated 10m00s, 6.0 GiB); 62 output file(s) changed Applied 62 output(s). Collected by the watcher of the in-the-loop-proof-assembly-line run, which keeps the queue while the run is under way.",
       "log_sha256": "e0db87ec4a8efb0690a666343d3a6a9ca9113f304c4b57c5465892bb0dcefa38"
+    },
+    {
+      "change_id": "xvtowruurzrqznpsxvkpznpzuqxxlkky",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Close VF-095 after replaying both original Spring Boot builds",
+      "body": "The watcher collected a fulfilled replay of T05.4 on the registered parent and fix. Its independently verified receipt records the 31-byte diagnostic, exception chain and absent destination on the parent and an empty stdout and matching output file on the fix. The finding links the JAR comparison, promotion and JVM evidence, and all seven suites selected for the register edit passed.",
+      "log_sha256": "e0db87ec4a8efb0690a666343d3a6a9ca9113f304c4b57c5465892bb0dcefa38"
+    },
+    {
+      "change_id": "qktpzxuxyysxulqtunxypzwuzzmrvtnw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261201-015531-pr-eclipse-collect-1-review-78c8f944: passed: 1 passed step(s) in 28.3s, peak 497.8 MiB (estimated 10m00s, 6.0 GiB); 62 output file(s) changed Applied 62 output(s). Collected by the watcher of the in-the-loop-proof-assembly-line run, which keeps the queue while the run is under way.",
+      "log_sha256": "9db4da69edab795f644ddfe548b658a237c07c71bb87617d856777470ada6f57"
     }
   ],
   "logs": {
@@ -761,6 +777,12 @@
       "bytes": 4940484,
       "lines": 2419,
       "gzip_bytes": 907365,
+      "url": null
+    },
+    "9db4da69edab795f644ddfe548b658a237c07c71bb87617d856777470ada6f57": {
+      "bytes": 7576154,
+      "lines": 3663,
+      "gzip_bytes": 1403366,
       "url": null
     },
     "bd29520e2c1ed88bc30be66d83a0e307de79c8a214ce0a03d3257332996c3a7c": {
