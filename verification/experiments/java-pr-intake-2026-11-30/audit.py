@@ -4,6 +4,7 @@ import ast
 from collections import Counter
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -97,6 +98,8 @@ def main():
     batch = evidence.load(ROOT / "verification/batches" / (NAME + "-proofs.json"))["rows"]
     jobs = {j["id"]: j for j in evidence.job_setup.queue_view()["jobs"]} if options.collector else {}
     totals = Counter()
+    index_rows = [] if not INDEX.is_file() else [line for line in INDEX.read_text().splitlines() if line.startswith("| [")]
+    expected_index = []
     for section in BRIEF.read_text().split("\n## Setup record\n")[0].split("\n## ")[2:]:
         project, n = section.split(" · ", 1)[0].split("#")
         before, after = re.search(r"/compare/([0-9a-f]{40})\.\.\.([0-9a-f]{40})", section).groups()
@@ -210,11 +213,17 @@ def main():
             totals["reopened"] += 1
         totals["comparisons"] += 1
         totals["reviewLinks"] += links(d / "review.md")
-        if INDEX.is_file():
-            require((d / "review.md").relative_to(ROOT).as_posix() in INDEX.read_text(), name + ": missing index link")
+        cohorts = ([r for r in claims if r.get("briefId")], [r for r in claims if not r.get("briefId") and r["id"] != "general"])
+        columns = []
+        for cohort in cohorts:
+            states = Counter(r.get("paired", {}).get("status", "open") for r in cohort)
+            columns.append(" / ".join(str(states[key]) for key in ("established", "refuted", "open")))
+        ref = os.path.relpath(d / "review.md", INDEX.parent)
+        expected_index.append(f"| [{project}#{n}]({ref}) | {columns[0]} | {columns[1]} | {len(history)} |")
     require(totals["comparisons"] == len(batch) == 10 and sum(v for k, v in totals.items() if k.startswith("original_")) == 47,
             "campaign denominator changed")
     if INDEX.is_file():
+        require(index_rows == expected_index, "campaign table differs from its per-comparison reviews")
         totals["indexLinks"] += links(INDEX)
     print(json.dumps(dict(totals), indent=2))
 

@@ -22,10 +22,10 @@ Falsifier — A lookup during landed G, no lookup during landed L, a different t
 
 Independent control — q3
 
-The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/change-plan/receipts/49ce9d490dda5c2d9e1970102834b2d4ccddf2cc07797910245e5e61b54b37f8.json) · [Change plan](runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/change-plan/result.json)
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/change-plan/receipts/efddfbbdb89779e59e3eae5efe0b658c802313c38ddf621a77f6ff7de7c10661.json) · [Change plan](runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/change-plan/result.json)
 
-- **parent** · finite original JVM · matched. {"return": "root=true@1|lazy=false@0"} [Evidence](runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/observations.json)
-- **fix** · finite original JVM · matched. {"return": "root=true@0|lazy=false@1"} [Evidence](runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/observations.json)
+- **parent** · finite original JVM · matched. {"return": "root=true@1|lazy=false@0"} [Evidence](runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json)
+- **fix** · finite original JVM · matched. {"return": "root=true@0|lazy=false@1"} [Evidence](runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json)
 
 ### Variation · q2
 
@@ -39,10 +39,10 @@ Falsifier — A second lookup during G, no lookup during initial L, or an incorr
 
 Independent control — q3
 
-The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/change-plan/receipts/ea3fac4bbd5d8aa23ba459998814fd5ffd1631037982178d80abd139e364c015.json) · [Change plan](runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/change-plan/result.json)
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/change-plan/receipts/9bcd23bb472e4f8780b4fa7372254531b65b02fa691f2ba946c70f2e293edd0c.json) · [Change plan](runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/change-plan/result.json)
 
-- **parent** · finite original JVM · matched. {"return": "lazy=false@1|root=true@0"} [Evidence](runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/observations.json)
-- **fix** · finite original JVM · matched. {"return": "lazy=false@1|root=true@0"} [Evidence](runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/observations.json)
+- **parent** · finite original JVM · matched. {"return": "lazy=false@1|root=true@0"} [Evidence](runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json)
+- **fix** · finite original JVM · matched. {"return": "lazy=false@1|root=true@0"} [Evidence](runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json)
 
 ### Control · q3
 
@@ -56,10 +56,10 @@ Falsifier — A new exception object, a wrapper or null.
 
 Independent control — Independent expected readback: The terminal throwable in a one-element causal chain is its root.
 
-The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/change-plan/receipts/2efccd2979d13c3878b8c43db2d73454a9f979b539a666a28e257893171e237a.json) · [Change plan](runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/change-plan/result.json)
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/change-plan/receipts/1a29c3b1ec899019189540025856d2bba5e65ff0f2ffcc6bb0ace978cecb4c04.json) · [Change plan](runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/change-plan/result.json)
 
-- **parent** · finite original JVM · matched. {"return": "same=true"} [Evidence](runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/observations.json)
-- **fix** · finite original JVM · matched. {"return": "same=true"} [Evidence](runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/observations.json)
+- **parent** · finite original JVM · matched. {"return": "same=true"} [Evidence](runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json)
+- **fix** · finite original JVM · matched. {"return": "same=true"} [Evidence](runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json)
 
 ### Challenge · q4
 
@@ -73,10 +73,10 @@ Falsifier — The first snapshot changes, either sequence is reordered, or the r
 
 Independent control — q3
 
-The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/change-plan/receipts/7148b68f396862a7b6207dd073c758fab2e37780e6931cb941833cafec91bc5c.json) · [Change plan](runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/change-plan/result.json)
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/change-plan/receipts/8b43e5b42f448f8403aa6a907a7f1cba34945c8026b356672a8af34fde36de0f.json) · [Change plan](runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/change-plan/result.json)
 
-- **parent** · finite original JVM · matched. {"return": "A,B|B,A|A,B|UnsupportedOperationException"} [Evidence](runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/observations.json)
-- **fix** · finite original JVM · matched. {"return": "A,B|B,A|A,B|UnsupportedOperationException"} [Evidence](runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/observations.json)
+- **parent** · finite original JVM · matched. {"return": "A,B|B,A|A,B|UnsupportedOperationException"} [Evidence](runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json)
+- **fix** · finite original JVM · matched. {"return": "A,B|B,A|A,B|UnsupportedOperationException"} [Evidence](runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json)
 
 ### Additional formal obligation · bounded-chains
 
@@ -90,8 +90,25 @@ Falsifier — A different object returned at any admitted chain length.
 
 Independent control — q3
 
-- **parent** · finite original JVM · matched on every replayed input. 9 direct predicate readbacks. The strict checker remains open at `the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at com.google.common.base.Throwables.getJla:489). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)`. [Evidence](runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/native-parent.json)
-- **fix** · finite original JVM · matched on every replayed input. 9 direct predicate readbacks. The strict checker remains open at `qualify the checker candidate verified independently`. [Evidence](runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/native-fix.json)
+- **parent** · finite original JVM · matched on every replayed input. 9 direct predicate readbacks. The strict checker remains open at `the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at com.google.common.base.Throwables.getJla:489). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)`. [Evidence](runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/native-parent.json)
+- **fix** · finite original JVM · matched on every replayed input. 9 direct predicate readbacks. The strict checker remains open at `qualify the checker candidate verified independently`. [Evidence](runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/native-fix.json)
+
+### Narrower obligation · q5
+
+The original terminal object is returned at all nine lengths, on both revisions.
+
+One fresh OpenJDK 17.0.10+7 JVM. In order, construct fresh acyclic Exception chains with 0 through 8 links and compare the root by object identity.
+
+The previously registered bounded predicate retains the terminal independently of the traversal. This history exhausts the nine declared lengths in a single JVM. The strict attempt has a separate fresh JVM per length.
+
+Falsifier — A false identity result, an omitted length or a different traversal result after startup.
+
+Independent control — q3
+
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/change-plan/receipts/6b5e403d6c6fff9ca0fe425c5d4adb85a4025f7618f6b15229c8db654722b3b3.json) · [Change plan](runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/change-plan/result.json)
+
+- **parent** · finite original JVM · matched. {"return": "0=true,1=true,2=true,3=true,4=true,5=true,6=true,7=true,8=true"} [Evidence](runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json)
+- **fix** · finite original JVM · matched. {"return": "0=true,1=true,2=true,3=true,4=true,5=true,6=true,7=true,8=true"} [Evidence](runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json)
 
 ### Formal obligation · general
 
@@ -118,17 +135,25 @@ The changed-method denominator is unknown.
 
 ## Execution
 
-1 job attempt(s). 0 maintainer question(s).
+2 job attempt(s). 0 maintainer question(s).
 
 [Setup-bound original artifacts in launch order, JDK and task receipt](original-deployment.json)
 The first useful job result arrived 49.7 minutes after submission.
+
+Attempt `20261201-180000-java-pr-intake-2026-guava-8921-b45128db` used an earlier registration. [Original execution](runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/execution.json)
 
 [Change-plan attempt 20261201-180000-java-pr-intake-2026-guava-8921-b45128db](runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/change-plan/result.json)
 
 [`20261201-180000-java-pr-intake-2026-guava-8921-b45128db` job specification](../../../../../jobs/2026/12/01/20261201-180000-java-pr-intake-2026-guava-8921-b45128db.json)
 
+[Change-plan attempt 20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b](runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/change-plan/result.json)
+
+[`20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b` job specification](../../../../../jobs/2026/12/01/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b.json)
+
 The supplemental build uses the same revision pair as the [original input lock](../../../../../setups/java-pr-intake-2026-11-30/input-lock.json). [Original setup record](../../../../../setups/java-pr-intake-2026-11-30/setup-record.json)
 
-[Execution record and original classpath](runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/execution.json)
+[Execution record and original classpath](runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/execution.json)
+
+The first native attempt checked the previously registered bounded chain predicate. The parent stopped at the bootstrap class lookup. The landed checker returned a verified candidate. Question q5 separately registers an ordered, exhaustive JVM history for the bounded predicate. The strict raw receipts and the broader API obligation are retained.
 
 [Job states, qualified conclusions and reproduction details](review.json)
