@@ -1,0 +1,56 @@
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/spring-framework-37445/landed-tests/tests-fix.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "spring-framework-37445", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.web.filter.CompositeFilterTests"], "reports": 2, "revision": "ab937eebd11aca7d9561b643e81900d233bd49ca", "skipped": 0, "step": "fix", "tests": 11}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/spring-framework-37445/landed-tests/artifacts-fix.json
+@@ -0,0 +1,19 @@
++{
++ "case": "spring-framework-37445",
++ "changedSources": [
++  "org/springframework/web/filter/CompositeFilter"
++ ],
++ "jars": [
++  {
++   "bytes": 2299471,
++   "changedClasses": {
++    "org/springframework/web/filter/CompositeFilter$VirtualFilterChain.class": "4ceb74fddedd2f076a76acf193217eb9a87db54dc21465d4084fe4576461660b",
++    "org/springframework/web/filter/CompositeFilter.class": "065c3dadce23533d6237156eee82f0f45ac399e8993827bdc96761e2e46445b6"
++   },
++   "name": "spring-web-7.1.0-SNAPSHOT.jar",
++   "sha256": "7823153e2ce108336bb7e4076aab73ef06feaf27428dac01aedb290b4f21105a"
++  }
++ ],
++ "revision": "ab937eebd11aca7d9561b643e81900d233bd49ca",
++ "step": "fix"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/spring-framework-37445/landed-tests/tests-parent.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "spring-framework-37445", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.web.filter.CompositeFilterTests"], "reports": 2, "revision": "b29f36d1da6b6d52874396547593b35aa34526f0", "skipped": 0, "step": "parent", "tests": 5}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/spring-framework-37445/landed-tests/artifacts-parent.json
+@@ -0,0 +1,19 @@
++{
++ "case": "spring-framework-37445",
++ "changedSources": [
++  "org/springframework/web/filter/CompositeFilter"
++ ],
++ "jars": [
++  {
++   "bytes": 2299227,
++   "changedClasses": {
++    "org/springframework/web/filter/CompositeFilter$VirtualFilterChain.class": "b178a14e6fbd062a1168bc47658a4a674ca608e97d4fd9f71456523bfcfaec9c",
++    "org/springframework/web/filter/CompositeFilter.class": "d9dbf35d70e0c8a1a0f7a07ffb046d2697ab78ae23cbb250104f87c2cd0f4058"
++   },
++   "name": "spring-web-7.1.0-SNAPSHOT.jar",
++   "sha256": "61c03d4e5f96f342577c3156365f2ed7145292acbcf661f99b8a2cd949a2ad7c"
++  }
++ ],
++ "revision": "b29f36d1da6b6d52874396547593b35aa34526f0",
++ "step": "parent"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/spring-framework-37445/landed-tests/tests-transplant.json
+@@ -0,0 +1 @@
++{"buildExit": 1, "case": "spring-framework-37445", "errors": 0, "failing": ["org.springframework.web.filter.CompositeFilterTests.destroyAddsLaterRuntimeExceptionsAsSuppressed()", "org.springframework.web.filter.CompositeFilterTests.destroyContinuesAfterErrorAndRethrowsIt()", "org.springframework.web.filter.CompositeFilterTests.destroyContinuesWhenSameExceptionInstanceIsThrown()", "org.springframework.web.filter.CompositeFilterTests.destroyInvokesRemainingFilterAfterRuntimeException()", "org.springframework.web.filter.CompositeFilterTests.destroySuppressesErrorAfterRuntimeException()"], "failures": 5, "landedClasses": ["org.springframework.web.filter.CompositeFilterTests"], "reports": 2, "revision": "b29f36d1da6b6d52874396547593b35aa34526f0", "skipped": 0, "step": "transplant", "tests": 11, "verdict": "fails"}

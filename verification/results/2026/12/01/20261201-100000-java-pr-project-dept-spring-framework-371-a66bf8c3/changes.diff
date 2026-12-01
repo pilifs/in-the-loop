@@ -1,0 +1,96 @@
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/spring-framework-37192/landed-tests/tests-fix.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "spring-framework-37192", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.util.MimeTypeTests", "org.springframework.http.MediaTypeTests"], "reports": 6, "revision": "2028eb3694babca20cbcb95a966b50b3e6fe71ca", "skipped": 0, "step": "fix", "tests": 90}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/spring-framework-37192/landed-tests/artifacts-fix.json
+@@ -0,0 +1,39 @@
++{
++ "case": "spring-framework-37192",
++ "changedSources": [
++  "org/springframework/util/MimeType",
++  "org/springframework/http/MediaType"
++ ],
++ "jars": [
++  {
++   "bytes": 2058574,
++   "changedClasses": {
++    "org/springframework/util/MimeType.class": "ee717bad37a8345d1a115b4baa3ad01f4a0ecd9941934187d6d3bfbcee8e3c88"
++   },
++   "name": "spring-core-7.1.0-SNAPSHOT.jar",
++   "sha256": "6720e2941a3791a1d1ba786a119e72d8f0d140b220bf191756af7c55a1dcb8fe"
++  },
++  {
++   "bytes": 108473,
++   "changedClasses": {},
++   "name": "spring-javapoet-repack-0.10.0.jar",
++   "sha256": "44f626eed79def0bc72ef00c3844d05f80755a83f29afdefd68665f6f69a13fd"
++  },
++  {
++   "bytes": 52009,
++   "changedClasses": {},
++   "name": "spring-objenesis-repack-3.5.jar",
++   "sha256": "066f61072767a9f18192c16fc7a6981508daafc04c1c52ee16ba9d9e49b2c4b3"
++  },
++  {
++   "bytes": 2275504,
++   "changedClasses": {
++    "org/springframework/http/MediaType.class": "d67d379cacfbcf370ecf3185eabac7802cccbc37b290e69de6b9b29f29620f2d"
++   },
++   "name": "spring-web-7.1.0-SNAPSHOT.jar",
++   "sha256": "910eb6db18c7ae5feb51d567088a929d860ba71ca00e90a045b6fa42a3b592f8"
++  }
++ ],
++ "revision": "2028eb3694babca20cbcb95a966b50b3e6fe71ca",
++ "step": "fix"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/spring-framework-37192/landed-tests/tests-parent.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "spring-framework-37192", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.util.MimeTypeTests", "org.springframework.http.MediaTypeTests"], "reports": 6, "revision": "ee19b96ee9a6ba9264194268e28ebaf9705ff59d", "skipped": 0, "step": "parent", "tests": 85}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/spring-framework-37192/landed-tests/artifacts-parent.json
+@@ -0,0 +1,39 @@
++{
++ "case": "spring-framework-37192",
++ "changedSources": [
++  "org/springframework/util/MimeType",
++  "org/springframework/http/MediaType"
++ ],
++ "jars": [
++  {
++   "bytes": 2058568,
++   "changedClasses": {
++    "org/springframework/util/MimeType.class": "c2ffb0213e0a51274dae92d9f8485c9e17d22ec31e35e48b4a2ac8500e30ff1d"
++   },
++   "name": "spring-core-7.1.0-SNAPSHOT.jar",
++   "sha256": "e84cd3001368551fcf0020d768d8442bce6e0f80dda9d1f097395fc1d2ede7b0"
++  },
++  {
++   "bytes": 108473,
++   "changedClasses": {},
++   "name": "spring-javapoet-repack-0.10.0.jar",
++   "sha256": "44f626eed79def0bc72ef00c3844d05f80755a83f29afdefd68665f6f69a13fd"
++  },
++  {
++   "bytes": 52009,
++   "changedClasses": {},
++   "name": "spring-objenesis-repack-3.5.jar",
++   "sha256": "066f61072767a9f18192c16fc7a6981508daafc04c1c52ee16ba9d9e49b2c4b3"
++  },
++  {
++   "bytes": 2275420,
++   "changedClasses": {
++    "org/springframework/http/MediaType.class": "dfc90da3a8a7300af71e4c28daf2d77b0174cdc236cf4217f5b0f33ad5897f8b"
++   },
++   "name": "spring-web-7.1.0-SNAPSHOT.jar",
++   "sha256": "ccf9d0e338d633c094972955fe33de7985eb1997a49bb33cc809f53659913c93"
++  }
++ ],
++ "revision": "ee19b96ee9a6ba9264194268e28ebaf9705ff59d",
++ "step": "parent"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/spring-framework-37192/landed-tests/tests-transplant.json
+@@ -0,0 +1 @@
++{"buildExit": 1, "case": "spring-framework-37192", "errors": 0, "failing": ["org.springframework.http.MediaTypeTests.parseMediaTypeIllegalQualityFactorWithUpperCaseParameterName()", "org.springframework.http.MediaTypeTests.removeQualityValueWithUpperCaseParameterName()", "org.springframework.util.MimeTypeTests.equalsIsCaseInsensitiveForCharsetParameterName()", "org.springframework.util.MimeTypeTests.equalsIsCaseInsensitiveForParameterNames()"], "failures": 4, "landedClasses": ["org.springframework.util.MimeTypeTests", "org.springframework.http.MediaTypeTests"], "reports": 6, "revision": "ee19b96ee9a6ba9264194268e28ebaf9705ff59d", "skipped": 0, "step": "transplant", "tests": 90, "verdict": "fails"}
