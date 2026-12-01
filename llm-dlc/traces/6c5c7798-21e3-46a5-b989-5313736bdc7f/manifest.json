@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-01T16:08:23.197Z",
-  "duration_seconds": 1377656,
+  "ended": "2026-12-01T16:26:21.829Z",
+  "duration_seconds": 1378735,
   "stats": {
-    "turns": 2350,
-    "api_calls": 9814,
-    "tool_calls": 8544,
+    "turns": 2352,
+    "api_calls": 9819,
+    "tool_calls": 8548,
     "tool_errors": 95,
     "compactions": 21,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 24548,
-      "output_tokens": 3890457,
-      "cache_read_input_tokens": 3262174574,
-      "cache_creation_input_tokens": 13492589
+      "input_tokens": 24562,
+      "output_tokens": 3892599,
+      "cache_read_input_tokens": 3264943356,
+      "cache_creation_input_tokens": 13496506
     }
   },
   "tools": {
-    "Bash": 8168,
+    "Bash": 8172,
     "SendMessage": 173,
     "Edit": 59,
     "ToolSearch": 31,
@@ -385,24 +385,24 @@
     {
       "index": 21,
       "started": "2026-12-01T04:00:00.690Z",
-      "ended": "2026-12-01T16:08:23.197Z",
-      "turns": 176,
-      "api_calls": 604,
+      "ended": "2026-12-01T16:26:21.829Z",
+      "turns": 178,
+      "api_calls": 609,
       "usage": {
-        "input_tokens": 1578,
-        "output_tokens": 197813,
-        "cache_read_input_tokens": 223018935,
-        "cache_creation_input_tokens": 523106
+        "input_tokens": 1592,
+        "output_tokens": 199955,
+        "cache_read_input_tokens": 225787717,
+        "cache_creation_input_tokens": 527023
       },
-      "peak_context_tokens": 552023
+      "peak_context_tokens": 555942
     }
   ],
   "log": {
-    "sha256": "bcd68a5d6579373c213cb4f263ff911c63084314aee0348c06b16800933aebed",
-    "bytes": 146978124,
-    "lines": 87465,
-    "gzip_bytes": 22459617,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/bcd68a5d6579373c213cb4f263ff911c63084314aee0348c06b16800933aebed.jsonl.gz"
+    "sha256": "32b741a82158fe18c34cfe91c2434ff83eec863a0b5cff3413b1105171b6e0da",
+    "bytes": 147048470,
+    "lines": 87515,
+    "gzip_bytes": 22470364,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/32b741a82158fe18c34cfe91c2434ff83eec863a0b5cff3413b1105171b6e0da.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -23352,19 +23352,27 @@
     },
     {
       "change_id": "nwxtqrzmtrvtsqovsmxnvmkulvuulltu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "59c1fe9238e4a01f08acc54c0c12f2a668b7e51c",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
       "log_sha256": "2a66a2804e0bfbdeb26982352f0306db5b8b801c7c296071fda4e59c34c0cad4"
     },
     {
       "change_id": "uywywvmunpoplntmzkqtpruumtrkskvx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "cae089130a10167a3536f59b6aa1ee16b68f5678",
+      "immutable": true,
       "summary": "Bring the script inventory up to date after entry 38's landing",
       "body": "Entry 38's domain run brought new experiment scripts (java-pr-project-depth audit.py, export_runtime.py and others); verification/scripts.md and scripts.json were regenerated with jobs/script_inventory.py --write (148 scripts, up from 145). jobs/test_script_inventory.py failed after the landing and passes after the regeneration.",
       "log_sha256": "bcd68a5d6579373c213cb4f263ff911c63084314aee0348c06b16800933aebed"
+    },
+    {
+      "change_id": "qqokyxnkzuxruryzpwkssnvomruvvwvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's answer to the java-pr-intake-2026-11-30 brief generation",
+      "body": "D001 ended java-pr-intake-2026-11-30-generate with its outcome reached: the 10-case brief and its generation record are committed and audited.",
+      "log_sha256": "32b741a82158fe18c34cfe91c2434ff83eec863a0b5cff3413b1105171b6e0da"
     }
   ],
   "logs": {
@@ -25237,6 +25245,12 @@
       "url": null,
       "withheldOccurrence": "20261129T171305Z-104566f30fe21419",
       "withdrawn": "withheld before publication by Filip Stankovic: VF-088: keep this historical signed-URL snapshot private. Its exact bytes were restored and verified in restricted storage."
+    },
+    "32b741a82158fe18c34cfe91c2434ff83eec863a0b5cff3413b1105171b6e0da": {
+      "bytes": 147048470,
+      "lines": 87515,
+      "gzip_bytes": 22470364,
+      "url": null
     },
     "3318a822f1f79687ff32dc38a71a9b69eb9722945628a8272bc935e4a1b20ec8": {
       "bytes": 121595072,
