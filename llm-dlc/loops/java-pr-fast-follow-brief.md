@@ -541,3 +541,108 @@ The submission lists bare PR URLs. It supplies no Proof Workflow comparison reco
 **Technical notes.** Use the Gradle simulator module and its console reporter configuration. All four observations replace JVM-global stdout, require exclusive use and restore it even on failure. A synchronous in-memory sink suffices.
 
 **Sources.** [TextReporter.java](https://github.com/ben-manes/caffeine/blob/b1a39030476a7667bc1b78de687d901686d93618/simulator/src/main/java/com/github/benmanes/caffeine/cache/simulator/report/TextReporter.java) · [TextReporterTest.java](https://github.com/ben-manes/caffeine/blob/b1a39030476a7667bc1b78de687d901686d93618/simulator/src/test/java/com/github/benmanes/caffeine/cache/simulator/report/TextReporterTest.java) · [build.gradle.kts](https://github.com/ben-manes/caffeine/blob/b1a39030476a7667bc1b78de687d901686d93618/build.gradle.kts) · [TableReporter.java](https://github.com/ben-manes/caffeine/blob/b1a39030476a7667bc1b78de687d901686d93618/simulator/src/main/java/com/github/benmanes/caffeine/cache/simulator/report/table/TableReporter.java)
+
+## assertj/assertj#4423 · assertj #4423 — Preserve URI fragment assertions through the move into AbstractUriAssert
+
+**Change and revisions.** Move URI assertion implementations to `AbstractUriAssert`. Merged. Compare parent `01230a16a2812f8596974c09b4fee9a128c556c0` with landed `ef7ca9655ec8200a072cc4bc2f81a1e1944927f3`. Submitted head `3cc8c278c4c9256904195355d7e9a68ceaabd6b4`. Target tip `01230a16a2812f8596974c09b4fee9a128c556c0`. [PR](https://github.com/assertj/assertj/pull/4423) · [Immutable comparison](https://github.com/assertj/assertj/compare/01230a16a2812f8596974c09b4fee9a128c556c0...ef7ca9655ec8200a072cc4bc2f81a1e1944927f3)
+
+**Public scenario.** Obtain an assertion with `Assertions.assertThat(URI.create("https://example.org/p#part"))`. Exercise the public fluent fragment methods, record whether the receiver itself is returned, and catch the first AssertionError. Identify the failing assertion by which call threw.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| assertj/assertj#4423.1 · Intent | Call hasFragment("part") followed by hasNoFragment() on the returned receiver. | Both pins return the same receiver from the first call, then throw AssertionError on the second. | The JDK URI reports fragment "part"; successful fluent assertions continue with the same object. | The positive check throws, the fluent chain loses its receiver or the absence check passes. |
+| assertj/assertj#4423.2 · Variation | Reverse only the order of those two assertions on a fresh equivalent receiver. | Both throw on hasNoFragment() first. The positive assertion is never reached. | Sequential assertion chains stop on their first failure. | The second call executes, the first succeeds or either revision throws a different exception type. |
+| assertj/assertj#4423.3 · Control | Use the same URI without the #part suffix and call hasNoFragment(). | Both return the same assertion object. | URI.getFragment() is null for an omitted fragment. | The assertion fails or returns a different receiver. |
+| assertj/assertj#4423.4 · Challenge | Hold the decoded fragment fixed and encode its p as %70. Call hasFragment("part") and hasFragment("%70art") independently. | Both accept "part" and reject "%70art" with AssertionError. | URI.getFragment() decodes escaped octets, while getRawFragment() exposes the spelling. | The raw spelling is accepted, or only one pin accepts the decoded spelling. |
+
+**Evidence and limits.** The PR relocates URI checks and their tests. UriAssert_hasFragment_Test and UriAssert_hasNoFragment_Test illustrate the public contract. Calling an internal helper would miss a broken fluent bridge. Percent encoding and call order are independent extensions.
+
+**Technical notes.** Use Maven's assertj-core module, java.net.URI and the public AssertJ entry point. Scope is fragment behavior within the larger URI refactor.
+
+**Sources.** [AbstractUriAssert.java](https://github.com/assertj/assertj/blob/ef7ca9655ec8200a072cc4bc2f81a1e1944927f3/assertj-core/src/main/java/org/assertj/core/api/AbstractUriAssert.java) · [UriAssert_hasFragment_Test.java](https://github.com/assertj/assertj/blob/ef7ca9655ec8200a072cc4bc2f81a1e1944927f3/assertj-tests/assertj-integration-tests/assertj-core-tests/src/test/java/org/assertj/tests/core/api/uri/UriAssert_hasFragment_Test.java) · [UriAssert_hasNoFragment_Test.java](https://github.com/assertj/assertj/blob/ef7ca9655ec8200a072cc4bc2f81a1e1944927f3/assertj-tests/assertj-integration-tests/assertj-core-tests/src/test/java/org/assertj/tests/core/api/uri/UriAssert_hasNoFragment_Test.java) · [pom.xml](https://github.com/assertj/assertj/blob/ef7ca9655ec8200a072cc4bc2f81a1e1944927f3/assertj-core/pom.xml)
+
+## jhy/jsoup#2567 · jsoup #2567 — Clone a node at each selected DOM insertion point
+
+**Change and revisions.** Add Elements.before(Node) and after/prepend/append(Node) #953. Merged. Compare parent `3c6e73f0fdede3679a05e41b4cb55a35b3c3ae94` with landed `25abf40684f598f93b1fdbb7ca80a99bf8107c94`. Submitted head `965283d310bb4a3adb037ea8adf27715664a85c9`. Target tip `3c6e73f0fdede3679a05e41b4cb55a35b3c3ae94`. [PR](https://github.com/jhy/jsoup/pull/2567) · [Immutable comparison](https://github.com/jhy/jsoup/compare/3c6e73f0fdede3679a05e41b4cb55a35b3c3ae94...25abf40684f598f93b1fdbb7ca80a99bf8107c94)
+
+**Public scenario.** Parse `<main><p id=a></p><p id=b></p></main><aside><i>x</i></aside>`. Select both p elements and retain the attached i node from aside. Apply Elements.before(Node) and inspect main's child list by index, the node identities, both parent links and the source in aside. Record overload availability on each revision.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| jhy/jsoup#2567.1 · Intent | Call before(source) on the two paragraphs. | Before, the Node overload is absent on Elements. After, main has [i(x),p#a,i(x),p#b]; the i nodes are distinct clones and the original remains under aside. | A DOM node has one parent. One reference cannot remain under aside and occupy both sibling positions. | The merge moves the original, duplicates at only one position, changes order or shares a clone. |
+| jhy/jsoup#2567.2 · Variation | Reverse only the relative insertion direction, using after(source) on the same selection in a fresh document. | Before, this overload is also absent. After, the order is [p#a,i(x),p#b,i(x)] with the same ownership and distinctness. | The insertion direction fixes which side of each target receives its new sibling. | A clone appears before either target or parentage differs from the first observation. |
+| jhy/jsoup#2567.3 · Control | Use the established before(String) overload with "<i>x</i>" on both paragraphs. | Both produce [i(x),p#a,i(x),p#b] and leave the aside child untouched. | Markup insertion is a rendered-content control for this literal element. | Either revision produces a different sibling sequence. |
+| jhy/jsoup#2567.4 · Challenge | Change the first clone’s text to y. Verify the second clone and original by identity and child text. | Before, the Node overload is absent. After, texts in observation order [first clone,second clone,original] are [y,x,x] and all three keep their post-insertion parents. | Independent deep copies preserve child ownership as well as top-level element identity. | Mutating one clone changes another text or detaches another node. |
+
+**Evidence and limits.** Issue #953 describes the former outerHtml workaround. ElementsTest adds Node-overload cases. Equal serialization alone cannot establish source ownership or independence of the inserted subtrees.
+
+**Technical notes.** Use jsoup’s Maven root, the HTML parser and org.jsoup.select.Elements. Reflection can distinguish an absent overload on the parent from an exception inside an overload that exists.
+
+**Sources.** [Elements.java](https://github.com/jhy/jsoup/blob/25abf40684f598f93b1fdbb7ca80a99bf8107c94/src/main/java/org/jsoup/select/Elements.java) · [ElementsTest.java](https://github.com/jhy/jsoup/blob/25abf40684f598f93b1fdbb7ca80a99bf8107c94/src/test/java/org/jsoup/select/ElementsTest.java) · [pom.xml](https://github.com/jhy/jsoup/blob/25abf40684f598f93b1fdbb7ca80a99bf8107c94/pom.xml) · [Issue #953](https://github.com/jhy/jsoup/issues/953)
+
+## apache/commons-lang#1729 · commons-lang #1729 — Retain supplementary decimal digits in their encounter order
+
+**Change and revisions.** Fix StringUtils.getDigits dropping supplementary digits. Merged. Compare parent `ae9c787a68a7a97aead7d2d7e02e78aed56922c9` with landed `7e29cde71c6c1673c2dd1d7f88f58416582d7158`. Submitted head `f7f523984d5d1a4be43b55f4085af86f4c5bc7fe`. Target tip `4c6abb128d952e7369fae8a18656bed9338d293c`. [PR](https://github.com/apache/commons-lang/pull/1729) · [Immutable comparison](https://github.com/apache/commons-lang/compare/ae9c787a68a7a97aead7d2d7e02e78aed56922c9...7e29cde71c6c1673c2dd1d7f88f58416582d7158)
+
+**Public scenario.** Construct D from `Character.toChars(0x1D7CF)`. Pass a String to StringUtils.getDigits and read the result as Unicode code points, including its UTF-16 length.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| apache/commons-lang#1729.1 · Intent | Use the input "a" + D + "9". | Before, expect [U+0039] of length 1. After, expect [U+1D7CF,U+0039] of UTF-16 length 3. | D is one decimal digit encoded in two UTF-16 code units. Filtering preserves the full digit and encounter order. | The landed output loses a surrogate, substitutes ASCII 1 or emits the wrong order. |
+| apache/commons-lang#1729.2 · Variation | Reverse only the order of the two digit tokens, using "a9" + D. | Before, still [U+0039]. After, [U+0039,U+1D7CF], again of UTF-16 length 3. | The retention predicate stays identical and only the matching positions change. | The merge sorts the digits or drops D in this position. |
+| apache/commons-lang#1729.3 · Control | Pass "a" followed by Devanagari digit U+0967 and ASCII 9. | Both return [U+0967,U+0039]. | Both code points are decimal digits in the BMP, each represented by a single char. | Either disappears or is normalized to a different digit. |
+| apache/commons-lang#1729.4 · Challenge | Insert a stray high surrogate separated from D by x immediately before D in the main input. | Before, expect only ASCII 9. After, expect precisely [U+1D7CF,U+0039] with no isolated surrogate. | A standalone surrogate is not a decimal digit and cannot consume the following valid pair. | A stray surrogate survives or the adjacent valid digit is skipped. |
+
+**Evidence and limits.** The PR reports loss of the supplementary digit and adds a regression in StringUtilsTest. A count or a check for ASCII 9 cannot distinguish normalization from retention of the actual code point.
+
+**Technical notes.** Use the commons-lang3 Maven root. The oracle is the JDK code-point digit predicate on a JDK recognizing U+1D7CF as a decimal digit.
+
+**Sources.** [StringUtils.java](https://github.com/apache/commons-lang/blob/7e29cde71c6c1673c2dd1d7f88f58416582d7158/src/main/java/org/apache/commons/lang3/StringUtils.java) · [StringUtilsTest.java](https://github.com/apache/commons-lang/blob/7e29cde71c6c1673c2dd1d7f88f58416582d7158/src/test/java/org/apache/commons/lang3/StringUtilsTest.java) · [pom.xml](https://github.com/apache/commons-lang/blob/7e29cde71c6c1673c2dd1d7f88f58416582d7158/pom.xml)
+
+## spring-projects/spring-framework#37586 · spring-framework #37586 — Reject saturation at the first out-of-range double-to-long boundary
+
+**Change and revisions.** Detect overflow for floating-point numbers in `NumberUtils`. Merged. Compare parent `e52815a5cbb01bc9f3a585f1425644091f38d820` with landed `a13ae0678b35b4d676f47ce3b05c0acae8b38163`. Submitted head `afc046f2a912314fc97be869814e442d5f3e84f0`. Target tip `62c0f6f59e6be8cd4f20046cceceb5b31f56f63c`. [PR](https://github.com/spring-projects/spring-framework/pull/37586) · [Immutable comparison](https://github.com/spring-projects/spring-framework/compare/e52815a5cbb01bc9f3a585f1425644091f38d820...a13ae0678b35b4d676f47ce3b05c0acae8b38163)
+
+**Public scenario.** Call `NumberUtils.convertNumberToTargetClass(x, Long.class)` with a boxed Double. Read the returned long exactly or record the thrown type. Construct the boundary with hexadecimal binary floating-point literals, avoiding decimal parsing differences.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| spring-projects/spring-framework#37586.1 · Intent | Use x = 0x1.0p63, exactly +2^63. | Before, expect Long.MAX_VALUE. After, expect IllegalArgumentException. | The largest signed long is 2^63 − 1. Narrowing via Double.longValue() saturates at that limit. | The positive boundary returns a Long on the merge or raises no overflow signal. |
+| spring-projects/spring-framework#37586.2 · Variation | Change only the sign, x = -0x1.0p63. | Both return Long.MIN_VALUE exactly. | The signed range includes its negative endpoint. Rejection at both endpoints would lose one legal value. | The merge rejects or rounds the negative endpoint. |
+| spring-projects/spring-framework#37586.3 · Control | Use -1.75 with the same target. | Both return Long(-1). | In-range conversion truncates towards zero. | Either returns -2, a different type or an exception. |
+| spring-projects/spring-framework#37586.4 · Challenge | At public DefaultConversionService.convert, hold the source 1.0e20 fixed and target BigInteger.class. | Before, expect BigInteger.valueOf(Long.MAX_VALUE). After, expect the integer 100000000000000000000. | 10^20 lies beyond signed long yet is exactly representable as this double and has an integral BigInteger representation. | The service clips the result on the merge, throws for this finite input or drops decimal places. |
+
+**Evidence and limits.** The PR reports both saturation and the conversion-service case. NumberUtilsTests covers range handling. Asserting that a conversion merely succeeds would lose the large integer silently.
+
+**Technical notes.** Use Gradle spring-core. The direct NumberUtils call exposes its own exception type. The service adds conversion exception wrapping on failing inputs. Pin the target class on every observation.
+
+**Sources.** [NumberUtils.java](https://github.com/spring-projects/spring-framework/blob/a13ae0678b35b4d676f47ce3b05c0acae8b38163/spring-core/src/main/java/org/springframework/util/NumberUtils.java) · [NumberUtilsTests.java](https://github.com/spring-projects/spring-framework/blob/a13ae0678b35b4d676f47ce3b05c0acae8b38163/spring-core/src/test/java/org/springframework/util/NumberUtilsTests.java) · [spring-core.gradle](https://github.com/spring-projects/spring-framework/blob/a13ae0678b35b4d676f47ce3b05c0acae8b38163/spring-core/spring-core.gradle) · [NumberToNumberConverterFactory.java](https://github.com/spring-projects/spring-framework/blob/a13ae0678b35b4d676f47ce3b05c0acae8b38163/spring-core/src/main/java/org/springframework/core/convert/support/NumberToNumberConverterFactory.java)
+
+## junit-team/junit-framework#6180 · junit-framework #6180 — Restore all three JVM locale defaults after a Jupiter test
+
+**Change and revisions.** `@DefaultLocale` restores locale for each category. Merged. Compare parent `07663f0ccae40bfed632b42470c7a8456d62df30` with landed `df9857ddc678e459e9220c19779ed1ac3c76013b`. Submitted head `cdcd2591985e2d101ed0a38578cc918b3a6dd6dd`. Target tip `07663f0ccae40bfed632b42470c7a8456d62df30`. [PR](https://github.com/junit-team/junit-framework/pull/6180) · [Immutable comparison](https://github.com/junit-team/junit-framework/compare/07663f0ccae40bfed632b42470c7a8456d62df30...df9857ddc678e459e9220c19779ed1ac3c76013b)
+
+**Public scenario.** In an exclusive in-process Jupiter launch, save the ordinary, DISPLAY and FORMAT defaults. Establish the baseline by calling Locale.setDefault(US), setDefault(DISPLAY,FRANCE), then setDefault(FORMAT,JAPAN). Execute a public test fixture annotated @DefaultLocale("de-DE") through the JUnit Platform launcher. Sample the three locales in the test and immediately after execute returns. Always restore the three original defaults in that order, ordinary default first.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| junit-team/junit-framework#6180.1 · Intent | Use the baseline-setting order described above. | Both should expose German defaults during the test. Before, expect [US,US,US] afterward; after, [US,FRANCE,JAPAN] in ordinary/DISPLAY/FORMAT order. | Setting an ordinary default overwrites both categories, whereas category-specific setters can make the three defaults differ. | The merge loses either category or leaves the annotated locale installed. |
+| junit-team/junit-framework#6180.2 · Variation | Reverse only the order of setDefault(US) and setDefault(DISPLAY,FRANCE), keeping the FORMAT call last. | Both still see German defaults inside. Before, [US,US,US] afterward. After, [US,US,JAPAN], exactly the baseline at launch. | The later ordinary setter supersedes the earlier DISPLAY setter; FORMAT remains distinct. | The fix restores FRANCE here or loses JAPAN. |
+| junit-team/junit-framework#6180.3 · Control | Start with all defaults US and apply the same annotation. | Both see the annotated locale during the test and all US afterward. | When all defaults coincide, saving the ordinary default suffices. | A category diverges after an otherwise successful test. |
+| junit-team/junit-framework#6180.4 · Challenge | Keep the original three distinct defaults, but make the annotated test fail intentionally after recording all three. Observe the launcher summary and process state. | Both report a failed test. Before, cleanup leaves [US,US,US]. After, cleanup restores [US,FRANCE,JAPAN]. | Teardown must restore shared process state even after a test assertion fails. | The failure disappears or any landed locale leaks after execute returns. |
+
+**Evidence and limits.** DefaultLocaleTests and the release note describe restoration after @DefaultLocale. Reading only Locale.getDefault() after execution passes even when both categorical defaults were lost.
+
+**Technical notes.** Use the matching Jupiter engine, test fixtures and Platform launcher. All four observations require the Jupiter lifecycle and exclusive access to JVM-wide locale state; disable parallel execution and use a finally block. A second process is unnecessary.
+
+**Sources.** [DefaultLocaleExtension.java](https://github.com/junit-team/junit-framework/blob/df9857ddc678e459e9220c19779ed1ac3c76013b/junit-jupiter-api/src/main/java/org/junit/jupiter/api/util/DefaultLocaleExtension.java) · [DefaultLocaleTests.java](https://github.com/junit-team/junit-framework/blob/df9857ddc678e459e9220c19779ed1ac3c76013b/jupiter-tests/src/test/java/org/junit/jupiter/api/util/DefaultLocaleTests.java) · [junit-jupiter-api.gradle.kts](https://github.com/junit-team/junit-framework/blob/df9857ddc678e459e9220c19779ed1ac3c76013b/junit-jupiter-api/junit-jupiter-api.gradle.kts) · [DefaultLocale.java](https://github.com/junit-team/junit-framework/blob/df9857ddc678e459e9220c19779ed1ac3c76013b/junit-jupiter-api/src/main/java/org/junit/jupiter/api/util/DefaultLocale.java)

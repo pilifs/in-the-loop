@@ -29,11 +29,11 @@ The submission contains 50 distinct URLs in the order below. No comparison recor
 | junit-team/junit-framework#5852 | written | Read CsvArgumentsProvider’s old LF join, new per-element readers, CsvSource’s document rule and the exact provider regression. Ordered values delivered to an ArgumentsAccessor on both pins remain open. |
 | FasterXML/jackson-databind#6427 | written | Checked the fixed-arity adaptation and the delegating/factory and property fixtures against the PR. Typed failure, array depth and mixed-element order still need public readback. |
 | ben-manes/caffeine#1990 | written | Checked public print(List), the concrete TableReporter test, and the explicit follow-up adding println() before flush(). Console survival, report order and the extra separator remain open. |
-| assertj/assertj#4423 | not yet | Await the case review and two-revision observations. |
-| jhy/jsoup#2567 | not yet | Await the case review and two-revision observations. |
-| apache/commons-lang#1729 | not yet | Await the case review and two-revision observations. |
-| spring-projects/spring-framework#37586 | not yet | Await the case review and two-revision observations. |
-| junit-team/junit-framework#6180 | not yet | Await the case review and two-revision observations. |
+| assertj/assertj#4423 | written | Compared the fragment accessor and assertion failure paths in AbstractUriAssert/Uris and the moved public tests. Decoded form and reversed fluent chain remain open. |
+| jhy/jsoup#2567 | written | Checked Elements’ per-target cloning and its before/after tests. Sibling order, clone independence and the original parent still need public observation. |
+| apache/commons-lang#1729 | written | Compared the char loop with the code-point traversal and its regression. Reversal, malformed-neighbor handling and exact UTF-16 readback remain open. |
+| spring-projects/spring-framework#37586 | written | Compared checkedLongValue, BigInteger conversion and range tests. Exact endpoint and conversion-service readback remain open. |
+| junit-team/junit-framework#6180 | written | Checked DefaultLocaleExtension’s three saved locale values and the annotated fixture. Baseline-setting reversal and cleanup after a failing test remain open. |
 | FasterXML/jackson-core#1838 | not yet | Await the case review and two-revision observations. |
 | google/gson#3144 | not yet | Await the case review and two-revision observations. |
 | apache/commons-collections#702 | not yet | Await the case review and two-revision observations. |
